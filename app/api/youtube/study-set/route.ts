@@ -5,6 +5,13 @@ import type {
   VideoStudySetResponse,
 } from "@/shared/types";
 import { GEMINI_MODELS } from "@/shared/constants/aiEngine";
+import { sanitizeInput } from "@/infrastructure/security/validation";
+import { consumeDailyCounterQuota } from "@/infrastructure/security/telemetryGuard";
+import { getLocalDateString } from "@/shared/utils/dateUtils";
+
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
+const VALID_VIDEO_ID_RE = /^[A-Za-z0-9_-]{4,50}$/;
+const MAX_DAILY_STUDY_SET_AI = 25;
 
 export type { GeneratedFlashcard, GeneratedQuiz, VideoStudySetResponse };
 
@@ -182,17 +189,25 @@ export async function POST(req: NextRequest) {
     );
     if ("errorResponse" in guard) return guard.errorResponse;
 
-    const body = await req.json();
-    const { videoId, videoTitle, subtitles } = body as {
-      videoId: string;
-      videoTitle: string;
-      subtitles: SubtitleItem[];
-    };
+    let body: any;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Payload JSON không hợp lệ." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
 
-    if (!videoId || !subtitles || !Array.isArray(subtitles) || subtitles.length === 0) {
+    const rawVideoId = typeof body?.videoId === "string" ? body.videoId.trim() : "";
+    const videoId = VALID_VIDEO_ID_RE.test(rawVideoId) ? rawVideoId : "";
+    const videoTitle = sanitizeInput(String(body?.videoTitle || "English Lesson")).slice(0, 200);
+    const subtitles = Array.isArray(body?.subtitles) ? (body.subtitles as SubtitleItem[]) : [];
+
+    if (!videoId || subtitles.length === 0) {
       return NextResponse.json(
         { error: "Dữ liệu video hoặc phụ đề không hợp lệ" },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -207,8 +222,17 @@ export async function POST(req: NextRequest) {
       .slice(0, 12_000);
 
     const apiKey = getServerGeminiApiKey() || "";
+    const dailyAiAllowed = apiKey
+      ? (await consumeDailyCounterQuota(
+          "youtube_study_set_ai",
+          guard.userId,
+          getLocalDateString(new Date()),
+          1,
+          MAX_DAILY_STUDY_SET_AI
+        )) > 0
+      : false;
 
-    if (apiKey) {
+    if (apiKey && dailyAiAllowed) {
       const systemPrompt = `You are an elite bilingual English Pedagogy and Lexicography AI Assistant.
 Your task is to analyze the provided YouTube English video transcript and generate a high-impact Vocabulary Study Set (Flashcards) and Comprehension Quizzes.
 
@@ -258,7 +282,7 @@ STRICT JSON OUTPUT FORMAT (Return ONLY raw JSON, without markdown formatting or 
   ]
 }`;
 
-      const userPrompt = `VIDEO TITLE: "${videoTitle || "English Lesson"}"
+      const userPrompt = `VIDEO TITLE: ${JSON.stringify(videoTitle || "English Lesson")}
 TRANSCRIPT EXCERPTS:
 ${transcriptText}
 
@@ -296,29 +320,32 @@ Generate the comprehensive study set with 8-12 flashcards and 3-5 quizzes now.`;
               if (jsonMatch) {
                 const parsed = JSON.parse(jsonMatch[0]);
                 if (Array.isArray(parsed.flashcards) && parsed.flashcards.length > 0) {
-                  return NextResponse.json({
-                    summary: parsed.summary || {
-                      en: `Study set generated for "${videoTitle}".`,
-                      vn: `Bộ bài học và flashcard tạo từ video "${videoTitle}".`,
-                    },
-                    flashcards: parsed.flashcards.map((f: any, idx: number) => ({
-                      id: f.id || `fc_${videoId}_${idx + 1}`,
-                      word: f.word || "Word",
-                      phonetic: f.phonetic || "/.../",
-                      pos: f.pos || "vocabulary",
-                      definitionVn: f.definitionVn || "Nghĩa tiếng Việt",
-                      contextSentence: f.contextSentence || "",
-                      contextTranslation: f.contextTranslation || "",
-                      memoryTip: f.memoryTip || "",
-                    })),
-                    quizzes: Array.isArray(parsed.quizzes)
-                      ? parsed.quizzes.map((q: any, idx: number) =>
-                          normalizeValidatedQuizItem(q, videoId, idx)
-                        )
-                      : [],
-                    totalWords: parsed.flashcards.length,
-                    sourceVideoId: videoId,
-                  } as VideoStudySetResponse);
+                  return NextResponse.json(
+                    {
+                      summary: parsed.summary || {
+                        en: `Study set generated for "${videoTitle}".`,
+                        vn: `Bộ bài học và flashcard tạo từ video "${videoTitle}".`,
+                      },
+                      flashcards: parsed.flashcards.map((f: any, idx: number) => ({
+                        id: f.id || `fc_${videoId}_${idx + 1}`,
+                        word: f.word || "Word",
+                        phonetic: f.phonetic || "/.../",
+                        pos: f.pos || "vocabulary",
+                        definitionVn: f.definitionVn || "Nghĩa tiếng Việt",
+                        contextSentence: f.contextSentence || "",
+                        contextTranslation: f.contextTranslation || "",
+                        memoryTip: f.memoryTip || "",
+                      })),
+                      quizzes: Array.isArray(parsed.quizzes)
+                        ? parsed.quizzes.map((q: any, idx: number) =>
+                            normalizeValidatedQuizItem(q, videoId, idx)
+                          )
+                        : [],
+                      totalWords: parsed.flashcards.length,
+                      sourceVideoId: videoId,
+                    } as VideoStudySetResponse,
+                    { headers: NO_STORE_HEADERS }
+                  );
                 }
               }
             }
@@ -329,14 +356,25 @@ Generate the comprehensive study set with 8-12 flashcards and 3-5 quizzes now.`;
       }
     }
 
-    // Heuristic fallback if Gemini fails or API key missing
+    // Heuristic fallback if Gemini fails, quota reached, or API key missing
     const fallbackSet = generateHeuristicStudySet(videoId, videoTitle, sampledSubs);
-    return NextResponse.json(fallbackSet);
+    return NextResponse.json(fallbackSet, { headers: NO_STORE_HEADERS });
   } catch (error: unknown) {
-    const { safeApiErrorMessage, resolveApiErrorStatus } = await import("@/infrastructure/database/prisma");
+    const { DB_UNAVAILABLE_MESSAGE } = await import("@/infrastructure/database/dbErrors");
+    const {
+      isDatabaseUnavailableError,
+      safeApiErrorMessage,
+      resolveApiErrorStatus,
+    } = await import("@/infrastructure/database/prisma");
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
     return NextResponse.json(
       { error: safeApiErrorMessage(error, "Lỗi nội bộ khi tạo bộ bài học từ video.") },
-      { status: resolveApiErrorStatus(error, 500) }
+      { status: resolveApiErrorStatus(error, 500), headers: NO_STORE_HEADERS }
     );
   }
 }

@@ -281,6 +281,10 @@ describe("Comprehensive Backend & API Deep Audit Suite", () => {
 
     it("GET: Restricts signal retrieval strictly to the authenticated user", async () => {
       vi.mocked(getAuthenticatedUserId).mockResolvedValue("user_alice");
+      vi.mocked(prisma.studyRoom.findUnique).mockResolvedValue({
+        id: "room_1",
+        createdById: "user_alice",
+      } as any);
 
       const req = new NextRequest("http://localhost:3000/api/study-rooms/room_1/signal?userId=user_bob");
       const res = await getSignal(req, { params: Promise.resolve({ id: "room_1" }) });

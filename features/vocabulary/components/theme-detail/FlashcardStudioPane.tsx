@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { useDialogA11y } from "@/shared/hooks/useDialogA11y";
 import {
   Volume2,
   Bookmark,
@@ -135,10 +136,19 @@ export function FlashcardStudioPane({
 }: FlashcardStudioPaneProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const [showFullImageModal, setShowFullImageModal] = useState(false);
+  const lightboxContainerRef = useRef<HTMLDivElement>(null);
+  const closeLightboxBtnRef = useRef<HTMLButtonElement>(null);
 
   const isLearned = learnedVocabIds.has(activeVocab.id);
   const illustrationUrl = getVocabIllustration(activeVocab.word, theme);
   const imageError = failedUrl === illustrationUrl;
+
+  useDialogA11y({
+    isOpen: showFullImageModal && !imageError,
+    onClose: () => setShowFullImageModal(false),
+    containerRef: lightboxContainerRef,
+    initialFocusRef: closeLightboxBtnRef,
+  });
   const posInfo = formatPos(activeVocab.pos);
   const parsedVn = parseDefinitionVn(activeVocab.definitionVn);
   const progressPercent = Math.round(((currentIndex + 1) / Math.max(1, totalVocabs)) * 100);
@@ -502,7 +512,12 @@ export function FlashcardStudioPane({
           onClick={() => setShowFullImageModal(false)}
         >
           <div
-            className="relative max-w-2xl w-full rounded-2xl overflow-hidden bg-surface border border-theme shadow-2xl"
+            ref={lightboxContainerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="flashcard-lightbox-title"
+            tabIndex={-1}
+            className="relative max-w-2xl w-full rounded-2xl overflow-hidden bg-surface border border-theme shadow-2xl focus:outline-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -513,12 +528,16 @@ export function FlashcardStudioPane({
             />
             <div className="p-4 flex items-center justify-between gap-3 text-main">
               <div>
-                <h4 className="text-base font-bold font-display capitalize">
+                <h4
+                  id="flashcard-lightbox-title"
+                  className="text-base font-bold font-display capitalize"
+                >
                   {activeVocab.word}
                 </h4>
                 <p className="text-xs text-sub">{activeVocab.definitionVn}</p>
               </div>
               <button
+                ref={closeLightboxBtnRef}
                 type="button"
                 onClick={() => setShowFullImageModal(false)}
                 aria-label="Đóng ảnh"

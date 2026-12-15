@@ -550,7 +550,8 @@ describe("PR2 XP Economy Regression — R7, D2, D3, D9, D16, D7 & Cap Notificati
       })
     );
     const rbJson = await rbRes.json();
-    expect(rbJson.data).toBeNull();
+    expect(rbRes.status).toBeGreaterThanOrEqual(500);
+    expect(rbJson.data ?? null).toBeNull();
     expect(simDb.profiles.get(uidRollback)!.totalXp).toBe(0);
     expect(simDb.dailySkills.filter((r) => r.userId === uidRollback)).toHaveLength(0);
   });

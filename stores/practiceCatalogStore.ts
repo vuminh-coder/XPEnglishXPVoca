@@ -54,6 +54,8 @@ export const INITIAL_PRACTICE_VOCABS: PracticeWord[] = BASIC_VOCABULARIES.filter
   }));
 
 interface PracticeCatalogStoreState {
+  ownerUserId: string | null;
+
   // Practice Words Cache
   practiceVocabs: PracticeWord[];
   practiceVocabsTimestamp: number;
@@ -90,11 +92,14 @@ interface PracticeCatalogStoreState {
   restartSession: () => void;
   resetFilters: () => void;
 
-  // Cache Invalidation
+  // Cache Invalidation & Session Isolation
   invalidateCache: (scope?: "all" | "vocabs") => void;
+  resetForUser: (nextUserId?: string | null) => void;
 }
 
 export const usePracticeCatalogStore = create<PracticeCatalogStoreState>((set, get) => ({
+  ownerUserId: null,
+
   // Synchronous initialization with verified 25 rich items for 0ms Frame-0 render
   practiceVocabs: INITIAL_PRACTICE_VOCABS,
   practiceVocabsTimestamp: Date.now(),
@@ -325,10 +330,28 @@ export const usePracticeCatalogStore = create<PracticeCatalogStoreState>((set, g
       isCompleted: false,
     }),
 
-  // Cache Invalidation
+  // Cache Invalidation & User Isolation
   invalidateCache: (scope = "all") =>
     set({
       practiceVocabsTimestamp: 0,
       customVocabsCache: {},
+    }),
+
+  resetForUser: (nextUserId = null) =>
+    set({
+      ownerUserId: nextUserId,
+      practiceVocabs: INITIAL_PRACTICE_VOCABS,
+      practiceVocabsTimestamp: Date.now(),
+      isVocabsLoading: false,
+      vocabsError: null,
+      customVocabsCache: {
+        default: { data: INITIAL_PRACTICE_VOCABS, timestamp: Date.now() },
+      },
+      subMode: "quiz",
+      currentIndex: 0,
+      elapsedTime: 0,
+      totalEarnedXp: 0,
+      isCompleted: false,
+      filters: { ...DEFAULT_PRACTICE_FILTERS },
     }),
 }));

@@ -6,12 +6,19 @@ import {
   addSkillPracticeMinutes,
   addSkillPracticeSession,
   clearUserAnalyticsLocalStorage,
+  SKILL_CONFIGS,
   SkillType,
 } from "./skillChartStore";
 import { useAnalyticsCatalogStore } from "./analyticsCatalogStore";
 import { useReadingCatalogStore } from "./readingCatalogStore";
+import { usePracticeCatalogStore } from "./practiceCatalogStore";
+import { useGameCatalogStore } from "./gameCatalogStore";
+import { clearUserStudyRoomLocalStorage, useStudyRoomStore } from "./studyRoomStore";
+import { clearUserMyVideoLocalStorage, useVideoStore } from "./videoStore";
+import { clearUserGameRecordsLocalStorage } from "@/features/games/utils/gameRecords";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
 import { clearUserRoadmapLocalStorage } from "@/shared/utils/storageKeys";
+import { resetVocabXpRewardGuards } from "@/shared/utils/vocabXpGuards";
 import { calculateLevelFromXp, calculateLevelProgression } from "@/shared/utils/xp";
 import { useNotificationStore } from "./notificationStore";
 import {
@@ -299,10 +306,9 @@ export const useUserStore = create<UserState>((set, get) => ({
     if (typeof window !== "undefined") {
       localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
 
-      // Record daily active date and daily XP locally
+      // Record daily active date locally
       const todayStr = getLocalDateString(new Date());
       const activeDatesKey = `xp_voca_active_dates_${user.id}`;
-      const dailyXpKey = `xp_voca_daily_xp_${user.id}`;
       
       try {
         const storedDates = localStorage.getItem(activeDatesKey);
@@ -315,16 +321,7 @@ export const useUserStore = create<UserState>((set, get) => ({
         console.error("Error saving active dates:", e);
       }
 
-      try {
-        const storedXp = localStorage.getItem(dailyXpKey);
-        const dailyXp = storedXp ? JSON.parse(storedXp) : {};
-        dailyXp[todayStr] = (dailyXp[todayStr] || 0) + finalAmount;
-        localStorage.setItem(dailyXpKey, JSON.stringify(dailyXp));
-      } catch (e) {
-        console.error("Error saving daily XP:", e);
-      }
-
-      // Record per-skill XP session
+      // Record per-skill + general daily XP once in local cache (DB sync is handled by enqueueXpTelemetry below)
       addSkillPracticeSession(user.id, (skill || "vocab") as any, 0, finalAmount);
     }
     
@@ -341,7 +338,7 @@ export const useUserStore = create<UserState>((set, get) => ({
     const user = get().user;
     if (!user || typeof minutes !== "number" || isNaN(minutes) || minutes <= 0) return;
 
-    // Normalize skill key and Vietnamese name
+    // Normalize skill key and legacy Vietnamese alias
     const rawSkill = (skill || "vocab").toString().toLowerCase();
     let englishKey: SkillType = "vocab";
     let vnSkillName: "Dictation" | "Shadowing" | "Nói" | "Từ vựng" | "Viết" = "Từ vựng";
@@ -363,13 +360,13 @@ export const useUserStore = create<UserState>((set, get) => ({
       vnSkillName = "Từ vựng";
     }
 
-    // 1. Sync per-skill chart minutes and session tracker (English key used by skillChartStore & Dashboard)
+    // 1. Sync per-skill & general daily chart minutes once in localStorage
     addSkillPracticeMinutes(user.id, englishKey, minutes);
-    addSkillPracticeSession(user.id, englishKey, minutes, 0);
 
-    // 2. Sync legacy / analytics per-skill keys (both English and VN keys)
-    recordSkillPractice(user.id, vnSkillName, minutes, 0);
-    recordSkillPractice(user.id, englishKey as any, minutes, 0);
+    // Preserve distinct legacy Vietnamese keys ("Nói", "Viết") without doubling shared mode labels
+    if (vnSkillName !== SKILL_CONFIGS[englishKey].label) {
+      recordSkillPractice(user.id, vnSkillName, minutes, 0);
+    }
 
     const prevMinutes = user.minutesStudied || 0;
     const newMinutes = prevMinutes + Math.round(minutes);
@@ -378,18 +375,6 @@ export const useUserStore = create<UserState>((set, get) => ({
 
     if (typeof window !== "undefined") {
       localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
-
-      const todayStr = getLocalDateString(new Date());
-      const dailyMinKey = `xp_voca_daily_minutes_${user.id}`;
-      
-      try {
-        const storedMin = localStorage.getItem(dailyMinKey);
-        const dailyMin = storedMin ? JSON.parse(storedMin) : {};
-        dailyMin[todayStr] = (dailyMin[todayStr] || 0) + Math.round(minutes);
-        localStorage.setItem(dailyMinKey, JSON.stringify(dailyMin));
-      } catch (e) {
-        console.error("Error saving daily minutes:", e);
-      }
     }
 
     if (user.id !== "local_user" && !user.id.startsWith("local_user")) {
@@ -665,9 +650,13 @@ export const useUserStore = create<UserState>((set, get) => ({
       }
     }
     if (!isSameAccount) {
+      resetVocabXpRewardGuards();
       clearUserRoadmapLocalStorage(existingUser?.id);
       useVocabularyStore.getState().resetForUser(mergedUser.id);
       useVocabularyCatalogStore.getState().resetUserSessions();
+      usePracticeCatalogStore.getState().resetForUser(mergedUser.id);
+      useGameCatalogStore.getState().resetForUser(mergedUser.id);
+      useStudyRoomStore.getState().resetForUser(mergedUser.id);
       useAnalyticsCatalogStore.getState().resetCatalog(mergedUser.id);
       useReadingCatalogStore.getState().resetForUser(mergedUser.id);
       void import("./examCatalogStore")
@@ -693,7 +682,9 @@ export const useUserStore = create<UserState>((set, get) => ({
       }).catch(() => {});
       void import("./dailyChallengeStore").then((m) => m.useDailyChallengeStore.getState().initChallenges()).catch(() => {});
       void import("./readingCatalogStore").then((m) => m.useReadingCatalogStore.getState().fetchReadingProgress({ forceRefresh: true })).catch(() => {});
-      void import("./videoStore").then((m) => m.useVideoStore.getState().loadSavedVideos(mergedUser.id)).catch(() => {});
+      clearUserMyVideoLocalStorage(existingUser?.id);
+      useVideoStore.getState().resetForUser(mergedUser.id);
+      useVideoStore.getState().loadSavedVideos(mergedUser.id);
     }
     get().syncStreak(false);
   },
@@ -981,20 +972,28 @@ export const useUserStore = create<UserState>((set, get) => ({
   logout: async () => {
     const prevUserId = get().user?.id;
     resetXpTelemetryQueue(prevUserId);
+    resetVocabXpRewardGuards();
     set({ user: null, isAuthenticated: false, hasCheckedSession: true });
     clearUserRoadmapLocalStorage(prevUserId);
     useVocabularyStore.getState().resetForUser(null);
     useVocabularyCatalogStore.getState().resetUserSessions();
+    usePracticeCatalogStore.getState().resetForUser(null);
+    useGameCatalogStore.getState().resetForUser(null);
+    useStudyRoomStore.getState().resetForUser(null);
     useAnalyticsCatalogStore.getState().resetCatalog(null);
     useReadingCatalogStore.getState().resetForUser(null);
     if (typeof window !== "undefined") {
       localStorage.removeItem("xp_voca_active_userId");
       if (prevUserId) {
         clearUserAnalyticsLocalStorage(prevUserId);
+        clearUserGameRecordsLocalStorage(prevUserId);
+        clearUserStudyRoomLocalStorage(prevUserId);
         localStorage.removeItem(`xp_reading_completed_passages_${prevUserId}`);
         localStorage.removeItem(`xp_voca_custom_notebook_${prevUserId}`);
         localStorage.removeItem(`xp_voca_learned_${prevUserId}`);
         localStorage.removeItem(`xp_voca_bookmarked_${prevUserId}`);
+        localStorage.removeItem(`xp_bookmarked_words_${prevUserId}`);
+        localStorage.removeItem(`xp_grammar_progress_${prevUserId}`);
         try {
           const quickPrefix = `xp_quick_vocab_reward_${prevUserId}_`;
           for (let i = localStorage.length - 1; i >= 0; i--) {
@@ -1010,6 +1009,8 @@ export const useUserStore = create<UserState>((set, get) => ({
       void import("./examCatalogStore").then((m) => m.useExamCatalogStore.getState().resetUserSession(null)).catch(() => {});
       void import("./grammarProgressStore").then((m) => m.useGrammarProgressStore.getState().resetProgress()).catch(() => {});
       void import("./dailyChallengeStore").then((m) => m.useDailyChallengeStore.getState().initChallenges()).catch(() => {});
+      clearUserMyVideoLocalStorage(prevUserId);
+      useVideoStore.getState().resetForUser(null);
       try {
         await fetch("/api/auth/logout", { method: "POST" });
       } catch (err) {

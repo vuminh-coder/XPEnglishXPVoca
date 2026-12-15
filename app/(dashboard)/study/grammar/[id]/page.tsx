@@ -103,7 +103,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
           </p>
           <Link
             href="/study/grammar"
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-[2.75rem] lg:min-h-[2.25rem] px-4 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Quay lại Kho ngữ pháp</span>
@@ -129,7 +129,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
           nextTopic ? (
             <Link
               href={`/study/grammar/${nextTopic.id}`}
-              className="inline-flex items-center gap-1 min-h-[2.25rem] px-2 text-xs font-semibold text-sub hover:text-brand-text transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 min-h-[2.75rem] px-2.5 text-xs font-semibold text-sub hover:text-brand-text transition-colors whitespace-nowrap"
             >
               <span>Bài tiếp</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -229,7 +229,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
                   type="button"
                   onClick={() => handleTabChange("practice")}
                   disabled={loadingExercises}
-                  className="w-full h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+                  className="w-full min-h-[2.75rem] lg:min-h-[2.25rem] px-4 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
                 >
                   {loadingExercises ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -242,7 +242,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
                 <button
                   type="button"
                   onClick={() => handleTabChange("lesson")}
-                  className="w-full h-9 px-3.5 rounded-lg bg-surface-hover border border-theme text-xs sm:text-sm font-semibold text-main hover:border-brand/40 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="w-full min-h-[2.75rem] lg:min-h-[2.25rem] px-3.5 rounded-lg bg-surface-hover border border-theme text-xs sm:text-sm font-semibold text-main hover:border-brand/40 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-brand-text" />
                   <span>Xem lại lý thuyết</span>

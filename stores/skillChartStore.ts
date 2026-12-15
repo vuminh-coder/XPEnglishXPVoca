@@ -233,28 +233,8 @@ export function addSkillPracticeSession(
       store.setItem(genXpKey, JSON.stringify(genXpMap));
     }
 
-    // 3. Sync to PostgreSQL Neon DB in background if user is authenticated
-    if (
-      typeof window !== "undefined" &&
-      validUserId !== "guest" &&
-      validUserId !== "local_user" &&
-      !validUserId.startsWith("local_user")
-    ) {
-      const payload: { skill: string; minutes?: number; xp?: number; date: string } = {
-        skill: skillType,
-        date: todayStr,
-      };
-      if (typeof minutes === "number" && minutes > 0) payload.minutes = Math.round(minutes);
-      if (typeof xp === "number" && xp > 0) payload.xp = Math.round(xp);
-
-      if (payload.minutes || payload.xp) {
-        fetch("/api/user/skill-practice", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }).catch((err) => console.error("Error syncing skill practice to DB:", err));
-      }
-    }
+    // DB persistence is handled once via userStore's enqueueXpTelemetry (/api/user/activity-award)
+    // or server-authoritative submission routes, never duplicated here via /api/user/skill-practice.
   } catch (e) {
     console.error(`Error saving skill practice session for ${skillType}:`, e);
   }

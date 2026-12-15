@@ -127,7 +127,7 @@ export function PracticeCompanionSpeech({
       <div className="shrink-0 flex items-center justify-center">
         <div className="relative w-14 h-20 sm:w-20 sm:h-26 lg:w-22 lg:h-28 flex items-end justify-center select-none pointer-events-none">
           {/* Soft floor shadow */}
-          <div className="absolute bottom-0 w-11 sm:w-15 lg:w-16 h-2 rounded-[100%] bg-slate-400/25 dark:bg-black/40 blur-[2px]" />
+          <div className="absolute bottom-0 w-11 sm:w-15 lg:w-16 h-2 rounded-[100%] bg-theme-strong/30 blur-[2px]" />
           <img
             src={activeCharacter.avatarUrl}
             alt={activeCharacter.name}
@@ -148,18 +148,18 @@ export function PracticeCompanionSpeech({
                 onClick={() => speak(0.9)}
                 title={`Nghe giọng ${activeCharacter.name} - Tốc độ chuẩn (Phím A)`}
                 aria-label="Nghe phát âm chuẩn"
-                className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
+                className="min-w-[2.75rem] min-h-[2.75rem] sm:min-w-0 sm:min-h-0 p-1.5 flex items-center justify-center rounded-xl text-brand-text hover:text-brand hover:bg-brand-tint transition-all active:scale-90 cursor-pointer focus:outline-none"
               >
-                <Volume2 className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
+                <Volume2 className="w-7 h-7 sm:w-8 sm:h-8 fill-brand/15 stroke-[2.2]" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => speak(0.65)}
                 title="Nghe phát âm chậm rãi (Phím S)"
                 aria-label="Nghe phát âm chậm rãi"
-                className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
+                className="min-w-[2.75rem] min-h-[2.75rem] sm:min-w-0 sm:min-h-0 p-1.5 flex items-center justify-center rounded-xl text-brand-text hover:text-brand hover:bg-brand-tint transition-all active:scale-90 cursor-pointer focus:outline-none"
               >
-                <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
+                <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-brand/15 stroke-[2.2]" aria-hidden="true" />
               </button>
             </div>
 
@@ -175,8 +175,8 @@ export function PracticeCompanionSpeech({
               className={`font-semibold leading-snug ${
                 isAnswered
                   ? isCorrect
-                    ? "text-emerald-700 dark:text-emerald-400"
-                    : "text-rose-700 dark:text-rose-400"
+                    ? "text-emerald-text"
+                    : "text-crimson-text"
                   : speechData.targetWord
                   ? "text-xs sm:text-sm text-sub truncate"
                   : "text-sm sm:text-base md:text-lg text-main"

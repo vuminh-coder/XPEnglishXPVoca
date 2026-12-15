@@ -37,23 +37,29 @@ export function GrammarResultReview({
   return (
     <div className="space-y-6">
       {/* Unboxed Editorial Score Summary */}
-      <div className="pb-5 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div
+        role="status"
+        aria-live="polite"
+        className="pb-5 border-b border-theme flex flex-col sm:flex-row sm:items-end justify-between gap-4"
+      >
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
             <span
               className={
                 isMastered
-                  ? "text-emerald-700 dark:text-emerald-300"
-                  : "text-amber-700 dark:text-amber-300"
+                  ? "text-emerald-text"
+                  : "text-amber-text"
               }
             >
               {isMastered ? "Đạt ngưỡng làm chủ chuyên đề" : "Cần ôn lại công thức"}
             </span>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+            <span aria-hidden="true" className="text-theme-strong">
               ·
             </span>
-            <span className="text-slate-500 dark:text-slate-400 tabular-nums">
-              +{estimatedXp} XP (tối đa +35 XP)
+            <span className="text-sub tabular-nums">
+              {isMastered
+                ? `+${estimatedXp} XP (tối đa +35 XP)`
+                : "0 XP (cần ≥ 60% để nhận XP)"}
             </span>
           </div>
 
@@ -77,7 +83,7 @@ export function GrammarResultReview({
           <button
             type="button"
             onClick={onReviewTheory}
-            className="h-9 px-3.5 rounded-lg bg-canvas-subtle border border-theme text-xs sm:text-sm font-semibold text-main hover:border-brand/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="min-h-[2.75rem] lg:min-h-[2.25rem] px-3.5 rounded-lg bg-canvas-subtle border border-theme text-xs sm:text-sm font-semibold text-main hover:border-brand/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <BookOpen className="w-3.5 h-3.5 text-brand-text" />
             <span>Xem lại lý thuyết</span>
@@ -87,7 +93,7 @@ export function GrammarResultReview({
             type="button"
             onClick={onRetry}
             disabled={loading}
-            className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+            className="min-h-[2.75rem] lg:min-h-[2.25rem] px-4 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
             <span>Làm bộ đề mới</span>
@@ -117,12 +123,12 @@ export function GrammarResultReview({
                   </p>
 
                   {isCorrect ? (
-                    <span className="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                    <span className="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-emerald-text">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>Đúng</span>
                     </span>
                   ) : (
-                    <span className="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-rose-700 dark:text-rose-300">
+                    <span className="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-crimson-text">
                       <XCircle className="w-3.5 h-3.5" />
                       <span>Sai</span>
                     </span>
@@ -135,8 +141,8 @@ export function GrammarResultReview({
                     <strong
                       className={
                         isCorrect
-                          ? "text-emerald-700 dark:text-emerald-300"
-                          : "text-rose-700 dark:text-rose-300"
+                          ? "text-emerald-text"
+                          : "text-crimson-text"
                       }
                     >
                       {picked || "Chưa chọn"}
@@ -145,14 +151,14 @@ export function GrammarResultReview({
                   {!isCorrect && (
                     <span>
                       Đáp án chuẩn:{" "}
-                      <strong className="text-emerald-700 dark:text-emerald-300">
+                      <strong className="text-emerald-text">
                         {ex.correctAnswer}
                       </strong>
                     </span>
                   )}
                 </div>
 
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed pl-5">
+                <p className="text-xs sm:text-sm text-sub leading-relaxed pl-5">
                   {ex.explanation}
                 </p>
               </div>

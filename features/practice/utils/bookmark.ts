@@ -15,6 +15,24 @@ export function getBookmarkedWords(): string[] {
   }
 }
 
+export function setBookmarkedWord(wordId: string, saved: boolean): boolean {
+  if (typeof window === "undefined") return false;
+  const storageKey = getBookmarkStorageKey();
+  const current = getBookmarkedWords();
+  const exists = current.includes(wordId);
+  if (saved && !exists) {
+    current.push(wordId);
+    localStorage.setItem(storageKey, JSON.stringify(current));
+    return true;
+  }
+  if (!saved && exists) {
+    const filtered = current.filter((id) => id !== wordId);
+    localStorage.setItem(storageKey, JSON.stringify(filtered));
+    return false;
+  }
+  return exists;
+}
+
 export function toggleBookmark(wordId: string): boolean {
   if (typeof window === "undefined") return false;
   const storageKey = getBookmarkStorageKey();

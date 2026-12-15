@@ -2,7 +2,8 @@
 
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { GrammarExercise, GrammarLevel } from "../types/grammarTypes";
-import { useUserStore, recordSkillPractice } from "@/stores/userStore";
+import { useUserStore } from "@/stores/userStore";
+import { addSkillPracticeSession } from "@/stores/skillChartStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useGrammarProgressStore } from "@/stores/grammarProgressStore";
 
@@ -128,10 +129,9 @@ export function useGrammarExercise({
     recordQuizResult(topicId, correctCount, exercises.length);
 
     if (!isAuthenticatedUser) {
-      // Guest: update local state only without firing redundant server APIs
+      // Guest: update local state once without firing server APIs
       awardXp(computedXp, "writing");
       useUserStore.getState().addPracticeTime(3, "writing");
-      recordSkillPractice(currentUser?.id, "Viết", 3, computedXp);
       addToast({
         type: "xp",
         title: `+${computedXp} XP!`,
@@ -152,31 +152,64 @@ export function useGrammarExercise({
           xpEarned: computedXp,
         }),
       });
-      const json = await res.json();
-      const serverXp = typeof json?.xpEarned === "number" ? json.xpEarned : computedXp;
+      const json = await res.json().catch(() => null);
 
-      if (res.ok && json?.success && json?.profile) {
+      if (!res.ok || !json?.success) {
+        addToast({
+          type: "warning",
+          title:
+            res.status === 429
+              ? "Thao tác quá nhanh"
+              : "Chưa đồng bộ được điểm thưởng",
+          message:
+            json?.error ||
+            `Đạt ${correctCount}/${exercises.length} câu (${finalScore}%). Không có XP ảo nào được cộng khi máy chủ gián đoạn.`,
+        });
+        return;
+      }
+
+      const serverXp = typeof json.xpEarned === "number" ? json.xpEarned : 0;
+
+      if (json.profile) {
         useUserStore.getState().updateUserStats({
           totalXp: json.profile.totalXp,
           minutesStudied: json.profile.minutesStudied,
           level: json.profile.level,
+          ...(typeof json.profile.title === "string" ? { title: json.profile.title } : {}),
+          ...(typeof json.profile.coins === "number" ? { coins: json.profile.coins } : {}),
           currentStreak: json.profile.currentStreak,
         });
       }
-      useUserStore.getState().syncStreak(true);
-      recordSkillPractice(currentUser?.id, "Viết", 3, serverXp);
 
-      addToast({
-        type: "xp",
-        title: `+${serverXp} XP!`,
-        message: `Hoàn thành bài luyện! Đúng ${correctCount}/${exercises.length} câu.`,
-      });
+      if (serverXp > 0) {
+        useUserStore.getState().syncStreak(true);
+        addSkillPracticeSession(currentUser?.id, "writing", 3, serverXp);
+        addToast({
+          type: "xp",
+          title: `+${serverXp} XP!`,
+          message: `Hoàn thành bài luyện! Đúng ${correctCount}/${exercises.length} câu.`,
+        });
+      } else if (finalScore < 60) {
+        addToast({
+          type: "info",
+          title: "Chưa đạt ngưỡng nhận XP",
+          message: `Đúng ${correctCount}/${exercises.length} câu (${finalScore}%). Đạt từ 60% trở lên để mở khóa XP chuyên đề.`,
+        });
+      } else {
+        addToast({
+          type: "info",
+          title: "Hoàn thành ôn tập chuyên đề",
+          message: json.replayQuotaReached
+            ? `Đúng ${correctCount}/${exercises.length} câu (${finalScore}%). Bạn đã đạt trần XP ôn lại ngữ pháp hôm nay.`
+            : `Đúng ${correctCount}/${exercises.length} câu (${finalScore}%).`,
+        });
+      }
     } catch (err) {
       console.warn("Failed to sync grammar progress to server:", err);
       addToast({
-        type: "success",
-        title: "Đã chấm điểm bài luyện",
-        message: `Đúng ${correctCount}/${exercises.length} câu (${finalScore}%).`,
+        type: "warning",
+        title: "Mất kết nối máy chủ",
+        message: `Đúng ${correctCount}/${exercises.length} câu (${finalScore}%). Không thể đồng bộ XP lúc này.`,
       });
     }
   }, [submitted, exercises, answers, awardXp, topicId, topicLevel, recordQuizResult, addToast]);

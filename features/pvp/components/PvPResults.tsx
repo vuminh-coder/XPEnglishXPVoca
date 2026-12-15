@@ -33,7 +33,7 @@ export function PvPResults({
       <div
         className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto ${
           isWin
-            ? "bg-amber-50 text-amber-500 dark:bg-amber-950/50"
+            ? "bg-amber-tint text-amber-accent"
             : isDraw
             ? "bg-brand-tint text-brand-text"
             : "bg-surface-hover text-sub"
@@ -67,19 +67,19 @@ export function PvPResults({
           <span className="block text-xs text-sub truncate">
             {opponent?.name || "Đối thủ"}
           </span>
-          <span className="text-2xl font-display font-bold text-rose-500 font-mono">
+          <span className="text-2xl font-display font-bold text-crimson-accent font-mono">
             {oppScore}
           </span>
         </div>
         <div>
           <span className="block text-xs text-sub">XP thưởng</span>
-          <span className="text-2xl font-display font-bold text-[#10b981] dark:text-emerald-400 font-mono">
+          <span className="text-2xl font-display font-bold text-emerald-text font-mono">
             +{xpAwarded}
           </span>
         </div>
         <div>
           <span className="block text-xs text-sub">Vàng thưởng</span>
-          <span className="text-2xl font-display font-bold text-amber-500 font-mono">
+          <span className="text-2xl font-display font-bold text-amber-accent font-mono">
             +{coinsAwarded}
           </span>
         </div>
@@ -96,7 +96,7 @@ export function PvPResults({
         <button
           type="button"
           onClick={onRematch}
-          className="w-full sm:w-auto h-11 px-6 bg-brand hover:bg-brand-hover text-white font-semibold text-sm rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          className="w-full sm:w-auto min-h-[2.75rem] h-11 px-6 bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-semibold text-sm rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
           <RotateCcw className="w-4 h-4" />
           <span>Đấu lại trận mới</span>

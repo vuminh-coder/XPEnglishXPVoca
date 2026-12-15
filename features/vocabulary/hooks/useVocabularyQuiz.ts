@@ -3,13 +3,14 @@
 import { useState, useMemo, useCallback } from "react";
 import { useUserStore } from "@/stores/userStore";
 import { useVocabularyCatalogStore } from "@/stores/vocabularyCatalogStore";
-import { getLocalDateString } from "@/shared/utils/dateUtils";
-
-// In-memory per-user/per-theme/per-day guard against repeatable quiz XP farming via Reset button
-const awardedThemeQuizKeys = new Set<string>();
+import {
+  hasVocabXpRewardClaimed,
+  markVocabXpRewardClaimed,
+  resetVocabXpRewardGuards,
+} from "@/shared/utils/vocabXpGuards";
 
 export function resetVocabularyQuizXpGuards() {
-  awardedThemeQuizKeys.clear();
+  resetVocabXpRewardGuards();
 }
 
 export interface UseVocabularyQuizProps {
@@ -137,15 +138,15 @@ export function useVocabularyQuiz({
 
       const activeUserId = useUserStore.getState().user?.id || "local_user";
       const isAuth = Boolean(activeUserId && activeUserId !== "local_user" && !activeUserId.startsWith("local_user"));
-      const todayVn = getLocalDateString(new Date());
-      const rewardGuardKey = `${activeUserId}:${themeId || "default"}:${todayVn}`;
+      const rewardScopeToken = `quiz:${themeId || "default"}`;
       const passThreshold = vocabs.length > 0 ? Math.ceil(vocabs.length * 0.5) : 1;
       const meetsThreshold = quizScore >= passThreshold && quizScore > 0;
-      const canGrantBonus = meetsThreshold && !awardedThemeQuizKeys.has(rewardGuardKey);
+      const canGrantBonus =
+        meetsThreshold && !hasVocabXpRewardClaimed(activeUserId, rewardScopeToken);
       const bonusXp = canGrantBonus ? Math.min(30, quizScore * 2 + 5) : 0;
 
       if (bonusXp > 0) {
-        awardedThemeQuizKeys.add(rewardGuardKey);
+        markVocabXpRewardClaimed(activeUserId, rewardScopeToken);
         awardXp(bonusXp, "vocab");
       }
 

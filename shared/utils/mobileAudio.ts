@@ -183,7 +183,12 @@ export function unlockMobileAudio(): boolean {
 }
 
 // Attach valid click/touchend unlock listeners (skip passive touchstart/scroll which cannot unlock audio)
-if (typeof window !== "undefined" && !globalUnlockListenersAttached) {
+if (
+  typeof window !== "undefined" &&
+  typeof document !== "undefined" &&
+  typeof document.addEventListener === "function" &&
+  !globalUnlockListenersAttached
+) {
   globalUnlockListenersAttached = true;
 
   const detachUnlockListeners = () => {

@@ -1,10 +1,30 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import {
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+  resolveApiErrorStatus,
+} from "@/infrastructure/database/dbErrors";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { sharedStore } from "@/infrastructure/cache/sharedStore";
+import { consumeDailyCounterQuota } from "@/infrastructure/security/telemetryGuard";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { calculateLevelAndTitle } from "@/shared/utils/xp";
+
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
+const VALID_GAME_TYPES = new Set([
+  "memory",
+  "scramble",
+  "wordle",
+  "blitz",
+  "sentence",
+  "picture",
+  "audio",
+  "wordlink",
+]);
+const MAX_DAILY_GAME_XP = 300;
+const MAX_DAILY_GAME_COINS = 75;
 
 // Anti-Cheat constraints
 const MIN_PLAY_DURATION_SECONDS = 8;
@@ -124,13 +144,38 @@ function calculateAuthorizedRewards(
 export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
-    const body = await request.json().catch(() => ({}));
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { success: false, error: "Dữ liệu ván chơi không hợp lệ." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
 
-    const gameType = typeof body?.gameType === "string" ? body.gameType : "unknown";
-    const score = typeof body?.score === "number" ? Math.max(0, body.score) : 0;
-    const wordsCompleted = typeof body?.wordsCompleted === "number" ? Math.max(0, body.wordsCompleted) : 0;
-    const attempts = typeof body?.attempts === "number" ? Math.max(1, body.attempts) : 6;
-    const durationSeconds = typeof body?.durationSeconds === "number" ? Math.max(0, body.durationSeconds) : 0;
+    const gameType = typeof body?.gameType === "string" ? body.gameType.trim() : "";
+    if (!VALID_GAME_TYPES.has(gameType)) {
+      return NextResponse.json(
+        { success: false, error: "Chế độ trò chơi không hợp lệ." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const score =
+      typeof body?.score === "number" && Number.isFinite(body.score)
+        ? Math.min(5000, Math.max(0, Math.round(body.score)))
+        : 0;
+    const wordsCompleted =
+      typeof body?.wordsCompleted === "number" && Number.isFinite(body.wordsCompleted)
+        ? Math.min(50, Math.max(0, Math.round(body.wordsCompleted)))
+        : 0;
+    const attempts =
+      typeof body?.attempts === "number" && Number.isFinite(body.attempts)
+        ? Math.min(20, Math.max(1, Math.round(body.attempts)))
+        : 6;
+    const durationSeconds =
+      typeof body?.durationSeconds === "number" && Number.isFinite(body.durationSeconds)
+        ? Math.min(3600, Math.max(0, Math.round(body.durationSeconds)))
+        : 0;
 
     // Server authoritative reward computation
     const { xp: authorizedXp, coins: authorizedCoins } = calculateAuthorizedRewards(
@@ -143,16 +188,19 @@ export async function POST(request: Request) {
 
     // Guest mode: return computed reward without DB mutation
     if (!userId) {
-      return NextResponse.json({
-        success: true,
-        guest: true,
-        data: {
-          gameType,
-          score,
-          xpGained: authorizedXp,
-          coinsGained: authorizedCoins,
+      return NextResponse.json(
+        {
+          success: true,
+          guest: true,
+          data: {
+            gameType,
+            score,
+            xpGained: authorizedXp,
+            coinsGained: authorizedCoins,
+          },
         },
-      });
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     // Rate Limiting & Cooldown Protection (serverless-safe via sharedStore)
@@ -167,7 +215,7 @@ export async function POST(request: Request) {
           code: "GAME_COOLDOWN_ACTIVE",
           error: "Vui lòng nghỉ ngơi giây lát trước khi bắt đầu ván chơi mới.",
         },
-        { status: 429, headers: { "Retry-After": "10" } }
+        { status: 429, headers: { ...NO_STORE_HEADERS, "Retry-After": "10" } }
       );
     }
 
@@ -175,31 +223,64 @@ export async function POST(request: Request) {
 
     // If duration was too fast, acknowledge game over but grant 0 rewards
     if (durationSeconds < getMinDurationForGame(gameType)) {
-      return NextResponse.json({
-        success: true,
-        antiCheatFlagged: true,
-        data: {
-          gameType,
-          score,
-          xpGained: 0,
-          coinsGained: 0,
-          message: "Ván chơi quá ngắn để ghi nhận phần thưởng.",
+      return NextResponse.json(
+        {
+          success: true,
+          antiCheatFlagged: true,
+          data: {
+            gameType,
+            score,
+            xpGained: 0,
+            coinsGained: 0,
+            message: "Ván chơi quá ngắn để ghi nhận phần thưởng.",
+          },
         },
-      });
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
-    // Atomic database update with resilience
-    const updatedProfile = await prisma.$transaction(
+    const todayDate = getLocalDateString(new Date());
+
+    // Atomic database update with resilience + per-user daily game cap
+    const txOutcome = await prisma.$transaction(
       async (tx) => {
         const profile = await tx.profile.findUnique({
           where: { id: userId },
           select: { id: true, totalXp: true, level: true, coins: true },
         });
 
-        if (!profile) return null;
+        if (!profile) {
+          return {
+            updatedProfile: null,
+            grantedXp: 0,
+            grantedCoins: 0,
+            dailyQuotaReached: false,
+          };
+        }
 
-        const newXp = profile.totalXp + authorizedXp;
-        const newCoins = (profile.coins ?? 100) + authorizedCoins;
+        const txEphemeral = (tx as any).ephemeralState
+          ? { ephemeralState: (tx as any).ephemeralState }
+          : undefined;
+        const grantedXp = await consumeDailyCounterQuota(
+          "games_daily_xp",
+          userId,
+          todayDate,
+          authorizedXp,
+          MAX_DAILY_GAME_XP,
+          txEphemeral
+        );
+        const grantedCoins = await consumeDailyCounterQuota(
+          "games_daily_coins",
+          userId,
+          todayDate,
+          authorizedCoins,
+          MAX_DAILY_GAME_COINS,
+          txEphemeral
+        );
+        const dailyQuotaReached = authorizedXp > 0 && grantedXp === 0 && grantedCoins === 0;
+
+        const newXp = profile.totalXp + grantedXp;
+        const newCoins = (profile.coins ?? 100) + grantedCoins;
         const { level: newLevel, title: newTitle } = calculateLevelAndTitle(newXp, profile.level);
         const practiceMinutes = Math.max(1, Math.round(durationSeconds / 60));
 
@@ -210,7 +291,7 @@ export async function POST(request: Request) {
             coins: newCoins,
             level: newLevel,
             title: newTitle,
-            ...(authorizedXp > 0 ? { minutesStudied: { increment: practiceMinutes } } : {}),
+            ...(grantedXp > 0 ? { minutesStudied: { increment: practiceMinutes } } : {}),
           },
           select: {
             id: true,
@@ -222,9 +303,7 @@ export async function POST(request: Request) {
         });
 
         // Sync to DailySkillPractice for 7-day analytics & skill charts if XP earned
-        if (authorizedXp > 0) {
-          const todayDate = getLocalDateString(new Date());
-          const practiceMinutes = Math.max(1, Math.round(durationSeconds / 60));
+        if (grantedXp > 0) {
           await tx.dailySkillPractice.upsert({
             where: {
               userId_skill_date: {
@@ -235,19 +314,24 @@ export async function POST(request: Request) {
             },
             update: {
               minutes: { increment: practiceMinutes },
-              xpEarned: { increment: authorizedXp },
+              xpEarned: { increment: grantedXp },
             },
             create: {
               userId,
               skill: "vocab",
               date: todayDate,
               minutes: practiceMinutes,
-              xpEarned: authorizedXp,
+              xpEarned: grantedXp,
             },
           });
         }
 
-        return updated;
+        return {
+          updatedProfile: updated,
+          grantedXp,
+          grantedCoins,
+          dailyQuotaReached,
+        };
       },
       {
         maxWait: 10000,
@@ -259,21 +343,35 @@ export async function POST(request: Request) {
       invalidateDashboardCache(userId);
     }
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        gameType,
-        score,
-        xpGained: authorizedXp,
-        coinsGained: authorizedCoins,
-        updatedProfile,
+    return NextResponse.json(
+      {
+        success: true,
+        dailyQuotaReached: txOutcome.dailyQuotaReached,
+        data: {
+          gameType,
+          score,
+          xpGained: txOutcome.grantedXp,
+          coinsGained: txOutcome.grantedCoins,
+          updatedProfile: txOutcome.updatedProfile,
+          ...(txOutcome.dailyQuotaReached
+            ? { message: "Đã đạt trần thưởng Mini-Games hôm nay. Ván chơi vẫn được ghi nhận kỷ lục." }
+            : {}),
+        },
       },
-    });
-  } catch (error: any) {
+      { headers: NO_STORE_HEADERS }
+    );
+  } catch (error: unknown) {
     console.error("POST /api/games/record error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
+    const status = resolveApiErrorStatus(error, 500);
     return NextResponse.json(
       { success: false, error: "Không thể lưu kết quả ván chơi." },
-      { status: 500 }
+      { status, headers: NO_STORE_HEADERS }
     );
   }
 }

@@ -61,7 +61,7 @@ export function PracticeScoreCard({
       {/* 1. Companion Character & Victory Headline */}
       <div className="flex flex-col items-center justify-center text-center space-y-2 pt-2">
         <div className="relative w-24 h-32 sm:w-32 sm:h-40 flex items-end justify-center pointer-events-none">
-          <div className="absolute bottom-0 w-20 sm:w-26 h-3 rounded-[100%] bg-slate-400/25 dark:bg-black/40 blur-[2px]" />
+          <div className="absolute bottom-0 w-20 sm:w-26 h-3 rounded-[100%] bg-theme-strong/30 blur-[2px]" />
           <img
             src={character.avatarUrl}
             alt={character.name}
@@ -74,8 +74,8 @@ export function PracticeScoreCard({
           <div
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-black uppercase tracking-wider shadow-2xs ${
               checkpointFailed
-                ? "bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300"
-                : "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+                ? "bg-crimson-tint border-crimson-accent/40 text-crimson-text"
+                : "bg-emerald-tint border-emerald-accent/40 text-emerald-text"
             }`}
           >
             {checkpointFailed ? <Target className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
@@ -89,14 +89,14 @@ export function PracticeScoreCard({
                 : "Hoàn Thành Xuất Sắc"}
             </span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-black font-display text-main tracking-tight">
             {checkpointFailed
               ? `Cố Lên! Cần Thêm Điểm${unitNumber ? ` Cho Unit ${unitNumber}` : ""}`
               : isCheckpoint
               ? "Đạt Chuẩn Cột Mốc Unit!"
               : "Tổng Kết Buổi Luyện Tập!"}
           </h2>
-          <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+          <p className="text-xs sm:text-sm font-medium text-sub">
             {checkpointFailed
               ? `Bạn trả lời đúng ${safeCorrect}/${totalWords} câu (${accuracyPercent}%). Hãy đạt từ 70% trở lên để mở khóa Unit tiếp theo!`
               : isCheckpoint
@@ -109,23 +109,23 @@ export function PracticeScoreCard({
       {/* 2. Key Metrics Grid (Flat 2D cards with crisp 1px border — zero 3D bottom ledge) */}
       <div className="grid grid-cols-3 gap-2.5 sm:gap-4 max-w-xl mx-auto w-full">
         {/* XP Earned */}
-        <div className="p-3 sm:p-4 rounded-2xl bg-amber-50/75 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/70 text-center space-y-1">
-          <div className="flex items-center justify-center gap-1 text-amber-700 dark:text-amber-300 text-xs font-bold">
-            <Zap className="w-4 h-4 fill-amber-500 text-amber-500" />
+        <div className="p-3 sm:p-4 rounded-2xl bg-amber-tint border border-amber-accent/40 text-center space-y-1">
+          <div className="flex items-center justify-center gap-1 text-amber-text text-xs font-bold">
+            <Zap className="w-4 h-4 fill-amber-accent text-amber-accent" />
             <span>XP Thưởng</span>
           </div>
-          <p className="text-xl sm:text-2xl font-black font-display text-amber-900 dark:text-amber-100 tabular-nums">
+          <p className="text-xl sm:text-2xl font-black font-display text-amber-text tabular-nums">
             +{totalEarnedXp}
           </p>
         </div>
 
         {/* Accuracy */}
-        <div className="p-3 sm:p-4 rounded-2xl bg-emerald-50/75 dark:bg-emerald-950/35 border border-emerald-200/80 dark:border-emerald-800/70 text-center space-y-1">
-          <div className="flex items-center justify-center gap-1 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+        <div className="p-3 sm:p-4 rounded-2xl bg-emerald-tint border border-emerald-accent/40 text-center space-y-1">
+          <div className="flex items-center justify-center gap-1 text-emerald-text text-xs font-bold">
+            <CheckCircle2 className="w-4 h-4 text-emerald-accent" />
             <span>Ghi nhớ</span>
           </div>
-          <p className="text-xl sm:text-2xl font-black font-display text-emerald-900 dark:text-emerald-100 tabular-nums">
+          <p className="text-xl sm:text-2xl font-black font-display text-emerald-text tabular-nums">
             {accuracyPercent}%
           </p>
         </div>
@@ -155,7 +155,7 @@ export function PracticeScoreCard({
             <button
               type="button"
               onClick={onRestartSession}
-              className="w-full sm:flex-1 h-11 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
+              className="w-full sm:flex-1 h-11 rounded-xl bg-crimson-accent hover:opacity-90 text-[var(--color-primary-contrast)] text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
             >
               <RotateCcw className="w-4 h-4 stroke-[2.4]" />
               <span>Thi lại Cột mốc</span>
@@ -176,7 +176,7 @@ export function PracticeScoreCard({
               <button
                 type="button"
                 onClick={onNextPart}
-                className="w-full sm:flex-1 h-11 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
+                className="w-full sm:flex-1 h-11 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
               >
                 <span>Sang Phần {nextPartNumber}</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -184,7 +184,7 @@ export function PracticeScoreCard({
             ) : (
               <Link
                 href={roadmapReturnUrl}
-                className="w-full sm:flex-1 h-11 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
+                className="w-full sm:flex-1 h-11 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
               >
                 <span>{returnLabel}</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />

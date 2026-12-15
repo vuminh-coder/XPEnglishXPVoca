@@ -24,20 +24,17 @@ const LEVEL_COVER_CONFIG: Record<
 > = {
   basic: {
     cefr: "A1 – A2",
-    gradient:
-      "from-sky-50/95 via-blue-50/60 to-indigo-50/75 dark:from-slate-900 dark:via-slate-900 dark:to-sky-950/45",
+    gradient: "from-brand-tint/85 via-canvas-subtle to-surface",
     accentBorder: "border-theme group-hover:border-brand-subtle",
   },
   intermediate: {
     cefr: "B1 – B2",
-    gradient:
-      "from-amber-50/85 via-orange-50/45 to-stone-100/75 dark:from-slate-900 dark:via-slate-900 dark:to-amber-950/35",
+    gradient: "from-amber-tint/75 via-canvas-subtle to-surface",
     accentBorder: "border-theme group-hover:border-brand-subtle",
   },
   advanced: {
     cefr: "C1",
-    gradient:
-      "from-violet-50/85 via-purple-50/45 to-slate-100/80 dark:from-slate-900 dark:via-slate-900 dark:to-violet-950/40",
+    gradient: "from-emerald-tint/65 via-canvas-subtle to-brand-tint/45",
     accentBorder: "border-theme group-hover:border-brand-subtle",
   },
 };
@@ -59,7 +56,7 @@ export function GrammarTopicCard({
       <div
         className={`relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-gradient-to-br ${cover.gradient} border transition-colors ${
           isCompleted
-            ? "border-emerald-300/80 dark:border-emerald-800/70 group-hover:border-emerald-500/60"
+            ? "border-emerald-accent/60 group-hover:border-emerald-accent"
             : cover.accentBorder
         }`}
       >
@@ -88,7 +85,7 @@ export function GrammarTopicCard({
 
         {/* Top-right status badge only when learned/in progress */}
         {isCompleted && (
-          <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50/95 dark:bg-emerald-950/85 border border-emerald-200/90 dark:border-emerald-800/70 text-xs sm:text-[0.625rem] font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+          <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-tint/95 border border-emerald-accent/40 text-xs sm:text-[0.625rem] font-bold text-emerald-text tabular-nums">
             <CheckCircle2 className="w-3 h-3" />
             <span>{status?.score ? `${status.score}%` : "Đã thuộc"}</span>
           </span>

@@ -4,7 +4,7 @@ import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { ensureVocabularyExists } from "@/infrastructure/database/vocabHelper";
-import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 
 const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
 
@@ -13,6 +13,13 @@ export async function GET(request: Request) {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
+    }
+
+    if (await isDistributedRateLimited(`user_vocab_get_${userId}`, 60, 60_000)) {
+      return NextResponse.json(
+        { error: "Too many requests. Please slow down." },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
     }
 
     const { searchParams } = new URL(request.url);
@@ -125,7 +132,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
     }
 
-    if (isRateLimited(`user_vocab_post_${userId}`, 15, 30_000)) {
+    if (await isDistributedRateLimited(`user_vocab_get_${userId}`, 60, 60_000)) {
+      return NextResponse.json(
+        { error: "Too many requests. Please slow down." },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    if (await isDistributedRateLimited(`user_vocab_post_${userId}`, 15, 30_000)) {
       return NextResponse.json(
         { error: "Too many requests. Please slow down." },
         { status: 429, headers: NO_STORE_HEADERS }

@@ -266,7 +266,8 @@ export function VocabSentenceCatalogHub({
       </AppTopHeader>
 
       {/* 2. SPACIOUS CENTERED UNBOXED EDITORIAL CATALOG */}
-      <PageEntranceWrapper className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6 pb-24">
+      <main className="flex-1 w-full">
+        <PageEntranceWrapper className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6 pb-24">
         {/* A. EDITORIAL HEADER + GROUNDED UNDERLINE MACRO TABS (0ms) */}
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-x-6 gap-y-3 border-b border-theme">
           <div className="min-w-0 space-y-1 pb-1 sm:pb-3.5">
@@ -312,7 +313,7 @@ export function VocabSentenceCatalogHub({
                       );
                     }
                   }}
-                  className={`relative pb-3 text-xs sm:text-sm cursor-pointer transition-colors flex items-center gap-1.5 select-none focus-visible:outline-none ${
+                  className={`relative min-h-[2.75rem] lg:min-h-0 pb-3 text-xs sm:text-sm cursor-pointer transition-colors flex items-center gap-1.5 select-none focus-visible:outline-none ${
                     isActive
                       ? "text-main font-extrabold"
                       : "text-sub hover:text-main font-semibold"
@@ -367,7 +368,7 @@ export function VocabSentenceCatalogHub({
             <div>
               <Link
                 href={roadmapQuickHref}
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[2.75rem] lg:min-h-[2.25rem] px-4 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98]"
               >
                 <span>Tiếp tục Unit {activeRoadmapMeta.unitNumber}</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -383,7 +384,7 @@ export function VocabSentenceCatalogHub({
               className="group flex items-center justify-between gap-3 sm:gap-4 py-2.5 px-2.5 -mx-2.5 rounded-lg hover:bg-surface-hover/75 transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-amber-tint text-amber-text flex items-center justify-center shrink-0">
                   <AlertCircle className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
@@ -396,7 +397,7 @@ export function VocabSentenceCatalogHub({
                 </div>
               </div>
               <div className="shrink-0 flex items-center gap-1.5 pl-2">
-                <span className="text-xs font-semibold text-amber-700 dark:text-amber-400 tabular-nums whitespace-nowrap">
+                <span className="text-xs font-semibold text-amber-text tabular-nums whitespace-nowrap">
                   {smartCounts.mistakesCount > 0 ? (
                     <>
                       {smartCounts.mistakesCount} từ
@@ -419,7 +420,7 @@ export function VocabSentenceCatalogHub({
               className="group flex items-center justify-between gap-3 sm:gap-4 py-2.5 px-2.5 -mx-2.5 rounded-lg hover:bg-surface-hover/75 transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-emerald-tint text-emerald-text flex items-center justify-center shrink-0">
                   <BookMarked className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
@@ -432,7 +433,7 @@ export function VocabSentenceCatalogHub({
                 </div>
               </div>
               <div className="shrink-0 flex items-center gap-1.5 pl-2">
-                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap">
+                <span className="text-xs font-semibold text-emerald-text tabular-nums whitespace-nowrap">
                   {smartCounts.bookmarksCount > 0 ? (
                     <>
                       {smartCounts.bookmarksCount} từ
@@ -526,7 +527,7 @@ export function VocabSentenceCatalogHub({
                     setFilterTab(tab.id);
                     setVisibleCount(20);
                   }}
-                  className={`relative pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none flex items-center gap-1 sm:gap-1.5 border-b-2 -mb-px shrink-0 ${
+                  className={`relative min-h-[2.75rem] lg:min-h-0 pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none flex items-center gap-1 sm:gap-1.5 border-b-2 -mb-px shrink-0 ${
                     isActive
                       ? "border-brand text-main font-bold"
                       : "border-transparent text-sub hover:text-main font-semibold"
@@ -571,7 +572,7 @@ export function VocabSentenceCatalogHub({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm chủ đề: Du lịch, Công nghệ, IELTS..."
-                className="w-full h-9 pl-8.5 pr-8 text-xs sm:text-sm rounded-lg bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
+                className="w-full min-h-[2.75rem] lg:min-h-0 lg:h-9 pl-8.5 pr-11 sm:pr-8 text-base sm:text-sm rounded-lg bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
               />
               {search && (
                 <button
@@ -579,7 +580,7 @@ export function VocabSentenceCatalogHub({
                   onClick={() => setSearch("")}
                   aria-label="Xóa từ khóa tìm kiếm"
                   title="Xóa từ khóa tìm kiếm"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
+                  className="absolute right-0 lg:right-1.5 top-1/2 -translate-y-1/2 w-11 h-11 lg:w-7 lg:h-7 inline-flex items-center justify-center rounded-md text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -610,7 +611,7 @@ export function VocabSentenceCatalogHub({
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + 20)}
-                    className="h-10 px-6 rounded-xl border border-theme bg-surface hover:bg-surface-hover text-xs sm:text-sm font-bold text-main cursor-pointer transition-colors active:scale-[0.98]"
+                    className="min-h-[2.75rem] h-11 px-6 rounded-xl border border-theme bg-surface hover:bg-surface-hover text-xs sm:text-sm font-bold text-main cursor-pointer transition-colors active:scale-[0.98]"
                   >
                     Xem thêm chủ đề ({displayedThemes.length}/
                     {matchedThemes.length})
@@ -641,13 +642,14 @@ export function VocabSentenceCatalogHub({
                 setSearch("");
                 setFilterTab("all");
               }}
-              className="h-9 px-4 rounded-lg border border-theme bg-surface hover:bg-surface-hover text-xs font-bold text-main cursor-pointer transition-colors"
+              className="min-h-[2.75rem] lg:min-h-[2.25rem] px-4 rounded-lg border border-theme bg-surface hover:bg-surface-hover text-xs font-bold text-main cursor-pointer transition-colors"
             >
               Xem tất cả 215 chủ đề
             </button>
           </div>
         )}
-      </PageEntranceWrapper>
+        </PageEntranceWrapper>
+      </main>
     </div>
   );
 }

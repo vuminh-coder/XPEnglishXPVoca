@@ -7,7 +7,6 @@ export * from "./utils/vietnameseSearchUtils";
 
 // Shared Reusable Components
 export * from "./components/shared/ThemeCardItem";
-export * from "./components/shared/VocabularyStatsBar";
 export * from "./components/shared/VocabCardItem";
 
 // Theme Detail Sub-Panes

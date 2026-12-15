@@ -39,7 +39,13 @@ export function useVoiceChannel(options: VoiceChannelOptions = {}) {
   const animationFrameRef = useRef<number | null>(null);
   const speakingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const heartbeatTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const reconnectTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const isConnectedRef = useRef<boolean>(false);
   const reconnectAttemptRef = useRef<number>(0);
+
+  useEffect(() => {
+    isConnectedRef.current = isConnected;
+  }, [isConnected]);
 
   // Enumerate Audio Devices
   const enumerateDevices = useCallback(async () => {
@@ -133,6 +139,10 @@ export function useVoiceChannel(options: VoiceChannelOptions = {}) {
 
   // Disconnect from Voice Channel
   const disconnectVoice = useCallback(() => {
+    if (reconnectTimerRef.current) {
+      clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
     if (heartbeatTimerRef.current) {
       clearInterval(heartbeatTimerRef.current);
       heartbeatTimerRef.current = null;
@@ -154,6 +164,7 @@ export function useVoiceChannel(options: VoiceChannelOptions = {}) {
       localStreamRef.current = null;
     }
     setLocalStream(null);
+    isConnectedRef.current = false;
 
     setIsConnected(false);
     setIsReconnecting(false);
@@ -175,7 +186,11 @@ export function useVoiceChannel(options: VoiceChannelOptions = {}) {
     optionsRef.current.onConnectionStateChange?.("reconnecting");
 
     const backoffDelay = Math.min(5000, 1000 * Math.pow(2, reconnectAttemptRef.current));
-    setTimeout(async () => {
+    if (reconnectTimerRef.current) {
+      clearTimeout(reconnectTimerRef.current);
+    }
+    reconnectTimerRef.current = setTimeout(async () => {
+      reconnectTimerRef.current = null;
       try {
         await connectVoiceRef.current();
       } catch {
@@ -221,6 +236,7 @@ export function useVoiceChannel(options: VoiceChannelOptions = {}) {
       });
 
       startAudioAnalyser(stream);
+      isConnectedRef.current = true;
       setIsConnected(true);
       reconnectAttemptRef.current = 0;
       optionsRef.current.onConnectionStateChange?.("connected");
@@ -230,7 +246,7 @@ export function useVoiceChannel(options: VoiceChannelOptions = {}) {
       heartbeatTimerRef.current = setInterval(() => {
         if (localStreamRef.current && localStreamRef.current.active) {
           // Heartbeat ping OK
-        } else if (isConnected) {
+        } else if (isConnectedRef.current) {
           handleAutoReconnectRef.current();
         }
       }, 10000);
@@ -243,7 +259,7 @@ export function useVoiceChannel(options: VoiceChannelOptions = {}) {
       optionsRef.current.onConnectionStateChange?.("disconnected");
       throw err;
     }
-  }, [selectedInputId, isMuted, isConnected, enumerateDevices]);
+  }, [selectedInputId, isMuted, enumerateDevices]);
 
   useEffect(() => {
     connectVoiceRef.current = connectVoice;

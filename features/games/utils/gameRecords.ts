@@ -61,3 +61,13 @@ export function updateBestRecord(
     return { isNewBest: false, bestScore: score };
   }
 }
+
+/** Clears scoped mini-game high-score records for a user on logout. */
+export function clearUserGameRecordsLocalStorage(userId?: string | null): void {
+  const cleanId = typeof userId === "string" ? userId.trim() : "";
+  if (typeof window === "undefined" && typeof localStorage === "undefined") return;
+  if (!cleanId) return;
+  try {
+    localStorage.removeItem(`${STORAGE_KEY}_${cleanId}`);
+  } catch {}
+}

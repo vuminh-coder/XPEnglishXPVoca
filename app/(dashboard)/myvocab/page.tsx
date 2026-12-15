@@ -23,7 +23,8 @@ import { VocabSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
-import { useAuthStore } from "@/stores/authStore";
+import { useUserStore } from "@/stores/userStore";
+import { hasVocabXpRewardClaimed, markVocabXpRewardClaimed } from "@/shared/utils/vocabXpGuards";
 import { useNotificationStore } from "@/stores/notificationStore";
 import {
   useVocabularyCatalogStore,
@@ -71,6 +72,7 @@ export default function MyVocabularyPage() {
   });
   const [playingAudioText, setPlayingAudioText] = useState<string | null>(null);
   const [submittingVocabId, setSubmittingVocabId] = useState<string | null>(null);
+  const [srsLiveStatus, setSrsLiveStatus] = useState<string>("");
   const [renderNowMs, setRenderNowMs] = useState<number>(() => Date.now());
   const sessionQuickRewardedRef = useRef<Set<string>>(new Set());
 
@@ -97,7 +99,8 @@ export default function MyVocabularyPage() {
     submitReview,
     loadLearnedWords,
   } = useVocabularyStore();
-  const { user, awardXp } = useAuthStore();
+  const user = useUserStore((s) => s.user);
+  const awardXp = useUserStore((s) => s.awardXp);
   const { addToast } = useNotificationStore();
 
   // Telemetry: Track vocabulary study/review time in personal vocabulary notebook
@@ -192,13 +195,30 @@ export default function MyVocabularyPage() {
     });
   };
 
-  // Authoritative SM-2 SRS quick rating with anti-farm XP guard (VR-01 & VR-02)
+  // Authoritative SM-2 SRS quick rating with persistent F5-safe anti-farm XP guard (VR-01 / VR-02 / VR2-02)
   const handleQuickSrsReview = async (vocabId: string, quality: number) => {
     if (submittingVocabId === vocabId) return;
     setSubmittingVocabId(vocabId);
+    const uid = user?.id || "local_user";
+    const todayVn = getLocalDateString(new Date());
+    const prevEntry = learned.find(
+      (l) =>
+        l.vocabId === vocabId &&
+        (l.userId === uid ||
+          ((!user?.id || uid === "local_user") && (!l.userId || l.userId === "local_user")))
+    );
+    const wordLabel =
+      enrichedLearned.find((w) => w.vocabId === vocabId)?.word || vocabId;
+    const wasMastered = (prevEntry?.proficiency ?? 0) >= 5;
+    const wasPracticedToday = Boolean(
+      prevEntry?.lastPracticed &&
+        getLocalDateString(new Date(prevEntry.lastPracticed)) === todayVn
+    );
+
     try {
       const ok = await submitReview(vocabId, quality);
       if (!ok) {
+        setSrsLiveStatus(`Chưa thể lưu lượt ôn tập cho từ ${wordLabel}.`);
         addToast({
           type: "error",
           title: "Chưa thể lưu lượt ôn tập",
@@ -208,14 +228,25 @@ export default function MyVocabularyPage() {
       }
 
       if (quality >= 3) {
-        const uid = user?.id || "local_user";
-        const guardKey = `${uid}:${vocabId}:${getLocalDateString(new Date())}`;
-        if (!sessionQuickRewardedRef.current.has(guardKey)) {
+        const guardKey = `${uid}:${vocabId}:${todayVn}`;
+        const scopeToken = `srs:${vocabId}`;
+        const canAwardQuickXp =
+          !wasMastered &&
+          !wasPracticedToday &&
+          !sessionQuickRewardedRef.current.has(guardKey) &&
+          !hasVocabXpRewardClaimed(uid, scopeToken);
+
+        if (canAwardQuickXp) {
           sessionQuickRewardedRef.current.add(guardKey);
+          markVocabXpRewardClaimed(uid, scopeToken);
           awardXp(5, "vocab");
+          setSrsLiveStatus(`Đã cập nhật SM-2 cho từ ${wordLabel} (+5 XP).`);
+        } else {
+          setSrsLiveStatus(`Đã cập nhật lịch ôn SM-2 cho từ ${wordLabel}.`);
         }
         playSyntheticAudioFeedback("correct");
       } else {
+        setSrsLiveStatus(`Đã đặt lại lịch ôn sớm cho từ ${wordLabel}.`);
         playSyntheticAudioFeedback("incorrect");
       }
     } finally {
@@ -273,7 +304,7 @@ export default function MyVocabularyPage() {
         rightDesktopContent={
           <Link
             href="/study/practice"
-            className="h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover border border-transparent border-b-2 border-b-[var(--color-primary-lip)] text-[var(--color-primary-contrast)] text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:translate-y-[1px] shrink-0 font-display"
+            className="h-11 sm:h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover border border-transparent border-b-2 border-b-[var(--color-primary-lip)] text-[var(--color-primary-contrast)] text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:translate-y-[1px] shrink-0 font-display"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-tint stroke-[2]" />
             <span>Luyện Tập Ngay</span>
@@ -285,10 +316,14 @@ export default function MyVocabularyPage() {
 
       {/* ─── MAIN CONTENT CONTAINER ─── */}
       <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-4 pt-2">
-        {/* Sync Error Alert Banner (VR-05) */}
+        <div className="sr-only" aria-live="polite" role="status">
+          {srsLiveStatus}
+        </div>
+        {/* Sync Error Alert Banner (VR-05 / VR2-06) */}
         {vocabSyncError && (
           <div
             role="alert"
+            aria-live="polite"
             className="p-3 rounded-xl bg-amber-tint border border-amber-accent/30 text-amber-text text-xs font-semibold flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-2 min-w-0">

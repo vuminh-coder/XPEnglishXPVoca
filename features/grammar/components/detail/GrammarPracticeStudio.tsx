@@ -108,7 +108,7 @@ export function GrammarPracticeStudio({
         <button
           type="button"
           onClick={onGenerateExercises}
-          className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          className="min-h-[2.75rem] lg:min-h-[2.25rem] px-4 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Tạo bộ câu hỏi ngay</span>
@@ -152,7 +152,7 @@ export function GrammarPracticeStudio({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
       <div className="lg:col-span-8 min-w-0">{mainPracticePane}</div>
-      <div className="lg:col-span-4 lg:border-l lg:border-slate-200/80 lg:dark:border-slate-800 lg:pl-7 min-w-0">
+      <div className="lg:col-span-4 lg:border-l lg:border-theme lg:pl-7 min-w-0">
         <GrammarAiCompanion
           topicName={topic.name}
           chatMessages={chatMessages}

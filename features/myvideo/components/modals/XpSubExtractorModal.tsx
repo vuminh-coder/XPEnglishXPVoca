@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Sparkles,
@@ -29,6 +29,7 @@ import { SubtitleSentence, YouTubeVideoItem } from "@/stores/videoStore";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
 import { Toast } from "@/stores/notificationStore";
 import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
+import { useDialogA11y } from "@/shared/hooks/useDialogA11y";
 
 interface XpSubExtractorModalProps {
   isOpen: boolean;
@@ -63,6 +64,13 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
   const [isExtractingPreview, setIsExtractingPreview] = useState<boolean>(false);
   const [xpSubError, setXpSubError] = useState<string | null>(null);
   const [searchPreviewQuery, setSearchPreviewQuery] = useState<string>("");
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useDialogA11y({
+    isOpen: Boolean(isOpen && activeVideo),
+    onClose,
+    containerRef: dialogRef,
+  });
 
   const fetchPreviewSubtitles = async (baseUrl: string, targetLang: string, bilingual: boolean) => {
     if (!activeVideo || !baseUrl) return;
@@ -252,32 +260,36 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center lg:pl-64 p-3 sm:p-4 bg-slate-950/70 backdrop-blur-md"
+        className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center lg:pl-64 p-3 sm:p-4 bg-[var(--bg-modal-overlay)] backdrop-blur-md"
         onClick={onClose}
       >
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="xp-sub-extractor-title"
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-4xl lg:max-w-5xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] select-none font-sans"
+          className="w-full max-w-4xl lg:max-w-5xl bg-surface rounded-2xl border border-theme shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] select-none font-sans"
         >
           {/* Modal Header */}
-          <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white dark:bg-slate-900">
+          <div className="p-4 sm:p-5 border-b border-theme flex items-center justify-between shrink-0 bg-surface">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 flex items-center justify-center shrink-0 shadow-2xs">
-                <Sparkles className="w-5 h-5 fill-purple-500/30 text-purple-600 dark:text-purple-400 stroke-[2]" />
+              <div className="w-10 h-10 rounded-xl bg-[var(--color-primary-tint)] text-ai-accent border border-brand-subtle flex items-center justify-center shrink-0 shadow-2xs">
+                <Sparkles className="w-5 h-5 text-ai-accent stroke-[2]" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">
+                  <h3 id="xp-sub-extractor-title" className="text-base font-bold font-display text-main">
                     XP-Sub AI Extractor Engine
                   </h3>
-                  <span className="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-[0.625rem] font-mono font-bold border border-purple-200/60 dark:border-purple-800/40">
+                  <span className="px-2 py-0.5 rounded-md bg-[var(--color-primary-tint)] text-ai-accent text-[0.625rem] font-mono font-bold border border-brand-subtle">
                     AI ENGINE
                   </span>
                 </div>
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                <p className="text-xs font-medium text-sub truncate mt-0.5">
                   Trích xuất & đồng bộ phụ đề song ngữ tự động cho video: {activeVideo.title}
                 </p>
               </div>
@@ -285,7 +297,8 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-all cursor-pointer"
+              aria-label="Đóng cửa sổ"
+              className="min-w-[2.75rem] min-h-[2.75rem] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded-xl bg-canvas-subtle hover:bg-surface-hover text-muted-theme hover:text-main border border-theme transition-all cursor-pointer"
               title="Đóng cửa sổ"
             >
               <X className="w-4 h-4" />
@@ -297,8 +310,8 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
             {/* Stage 1: Track & Translation Selection Controls */}
             <div className="p-4 rounded-xl bg-canvas-subtle border border-theme space-y-3.5 shadow-2xs">
               <div className="flex items-center justify-between border-b border-theme pb-2.5">
-                <span className="font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 text-[0.6875rem] flex items-center gap-1.5 font-display">
-                  <Settings2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" /> BƯỚC 1: CHỌN NGUỒN PHỤ ĐỀ & NGÔN NGỮ DỊCH
+                <span className="font-bold uppercase tracking-wider text-ai-accent text-[0.6875rem] flex items-center gap-1.5 font-display">
+                  <Settings2 className="w-3.5 h-3.5 text-ai-accent" /> BƯỚC 1: CHỌN NGUỒN PHỤ ĐỀ & NGÔN NGỮ DỊCH
                 </span>
                 {isFetchingTracks && (
                   <span
@@ -315,17 +328,18 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {/* Track Selection */}
                 <div className="space-y-1.5">
-                  <label className="font-bold text-main block text-[0.6875rem]">
+                  <label htmlFor="xp-sub-track-select" className="font-bold text-main block text-[0.6875rem]">
                     1. Phụ đề gốc từ YouTube ({xpSubTracks.length} bản khả dụng):
                   </label>
                   <select
+                    id="xp-sub-track-select"
                     value={selectedTrackUrl}
                     onChange={(e) => {
                       setSelectedTrackUrl(e.target.value);
                       fetchPreviewSubtitles(e.target.value, selectedTargetLang, isBilingual);
                     }}
                     disabled={isFetchingTracks || xpSubTracks.length === 0}
-                    className="w-full p-2.5 rounded-xl bg-surface-input border border-theme text-main font-bold text-xs shadow-2xs focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 focus:outline-hidden transition-all"
+                    className="w-full p-2.5 rounded-xl bg-surface-input border border-theme text-main font-bold text-base sm:text-xs shadow-2xs focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand focus:outline-hidden transition-all"
                   >
                     {xpSubTracks.length === 0 ? (
                       <option value="">-- Đang tìm phụ đề khả dụng --</option>
@@ -342,7 +356,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                 {/* Translation Controls */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="font-bold text-main block text-[0.6875rem]">
+                    <label htmlFor="xp-sub-lang-select" className="font-bold text-main block text-[0.6875rem]">
                       2. Tự động dịch sang Tiếng Việt:
                     </label>
                     <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
@@ -353,20 +367,21 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                           setIsBilingual(e.target.checked);
                           fetchPreviewSubtitles(selectedTrackUrl, selectedTargetLang, e.target.checked);
                         }}
-                        className="rounded-md border-slate-300 text-purple-600 focus:ring-purple-500 cursor-pointer"
+                        className="rounded-md border-theme accent-[var(--xp-brand)] focus:ring-[var(--color-primary-ring)] cursor-pointer"
                       />
-                      <span className="text-[0.6875rem] font-bold text-purple-700 dark:text-purple-300">Song ngữ</span>
+                      <span className="text-[0.6875rem] font-bold text-ai-accent">Song ngữ</span>
                     </label>
                   </div>
 
                   <select
+                    id="xp-sub-lang-select"
                     value={selectedTargetLang}
                     onChange={(e) => {
                       setSelectedTargetLang(e.target.value);
                       fetchPreviewSubtitles(selectedTrackUrl, e.target.value, isBilingual);
                     }}
                     disabled={!isBilingual || isFetchingTracks}
-                    className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold text-xs shadow-2xs focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 focus:outline-hidden disabled:opacity-50 transition-all"
+                    className="w-full p-2.5 rounded-xl bg-surface-input border border-theme text-main font-bold text-base sm:text-xs shadow-2xs focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand focus:outline-hidden disabled:opacity-50 transition-all"
                   >
                     <option value="vi">🇻🇳 Tiếng Việt (Vietnamese)</option>
                     {xpSubTranslations.map((l) => (
@@ -382,22 +397,23 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
             {/* Stage 2: Interactive Live Preview Terminal */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 text-[0.6875rem] flex items-center gap-1.5 font-display">
-                  <Eye className="w-3.5 h-3.5 text-emerald-500" /> BƯỚC 2: XEM TRƯỚC VÀ KIỂM TRA PHỤ ĐỀ (LIVE PREVIEW)
+                <span className="font-bold uppercase tracking-wider text-sub text-[0.6875rem] flex items-center gap-1.5 font-display">
+                  <Eye className="w-3.5 h-3.5 text-emerald-text" /> BƯỚC 2: XEM TRƯỚC VÀ KIỂM TRA PHỤ ĐỀ (LIVE PREVIEW)
                 </span>
 
                 <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
                   <div className="relative flex-1 sm:flex-initial min-w-[8.75rem]">
-                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-theme" />
                     <input
                       type="text"
                       value={searchPreviewQuery}
                       onChange={(e) => setSearchPreviewQuery(e.target.value)}
                       placeholder="Lọc từ vựng..."
-                      className="h-9 sm:h-8 pl-8 pr-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 text-base sm:text-xs font-bold focus:outline-hidden focus:ring-2 focus:ring-purple-500/20 w-full sm:w-40"
+                      aria-label="Lọc từ vựng xem trước"
+                      className="h-11 sm:h-8 pl-8 pr-3 rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme text-base sm:text-xs font-bold focus:outline-hidden focus:ring-2 focus:ring-[var(--color-primary-ring)] w-full sm:w-40"
                     />
                   </div>
-                  <span className="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-mono text-[0.6875rem] font-bold border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs">
+                  <span className="px-2.5 py-1 rounded-xl bg-emerald-tint text-emerald-text font-mono text-[0.6875rem] font-bold border border-emerald-accent/30 shadow-2xs">
                     {xpSubPreviewSentences.length} Câu
                   </span>
                 </div>
@@ -416,7 +432,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                     ))}
                   </div>
                 ) : xpSubPreviewSentences.length === 0 ? (
-                  <div className="py-10 text-center text-slate-400 font-medium">
+                  <div className="py-10 text-center text-muted-theme font-medium">
                     Chưa chọn track phụ đề. Vui lòng chọn track từ danh sách ở Bước 1.
                   </div>
                 ) : (
@@ -430,17 +446,17 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                     .map((s, idx) => (
                       <div
                         key={idx}
-                        className="p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-purple-50/30 dark:hover:bg-purple-950/20 border border-slate-200/80 dark:border-slate-800/80 flex items-start gap-3 group transition-all shadow-2xs"
+                        className="p-3 rounded-xl bg-surface hover:bg-[var(--color-primary-tint)] border border-theme flex items-start gap-3 group transition-all shadow-2xs"
                       >
-                        <span className="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/40 text-[0.65625rem] font-mono font-bold shrink-0">
+                        <span className="px-2 py-0.5 rounded-md bg-[var(--color-primary-tint)] text-ai-accent border border-brand-subtle text-[0.65625rem] font-mono font-bold shrink-0">
                           {formatSubTime(s.startTime)}
                         </span>
                         <div className="space-y-0.5 flex-1 min-w-0">
-                          <p className="text-slate-900 dark:text-slate-100 font-bold leading-snug break-words">
+                          <p className="text-main font-bold leading-snug break-words">
                             {s.textEn}
                           </p>
                           {s.textVn && (
-                            <p className="text-slate-500 dark:text-slate-400 text-[0.6875rem] font-medium leading-relaxed">
+                            <p className="text-sub text-[0.6875rem] font-medium leading-relaxed">
                               {s.textVn}
                             </p>
                           )}
@@ -448,7 +464,8 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                         <button
                           type="button"
                           onClick={() => speakLessonText(s.textEn)}
-                          className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors cursor-pointer shrink-0 opacity-60 group-hover:opacity-100"
+                          aria-label={`Nghe thử câu ${idx + 1}`}
+                          className="min-w-[2.75rem] min-h-[2.75rem] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-lg hover:bg-surface-hover text-muted-theme hover:text-ai-accent transition-colors cursor-pointer shrink-0 opacity-60 group-hover:opacity-100"
                           title="Nghe thử âm thanh"
                         >
                           <Volume2 className="w-4 h-4" />
@@ -461,19 +478,23 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
 
             {/* Error Alert */}
             {xpSubError && (
-              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-medium flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />
+              <div
+                role="alert"
+                aria-live="polite"
+                className="p-3 rounded-xl bg-crimson-tint border border-crimson-accent/40 text-crimson-text text-xs font-medium flex items-center gap-2"
+              >
+                <AlertTriangle className="w-4 h-4 text-crimson-text shrink-0" />
                 <span>{xpSubError}</span>
               </div>
             )}
           </div>
 
           {/* Modal Footer & Action Toolbar */}
-          <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5 shrink-0 rounded-b-2xl">
+          <div className="p-4 sm:p-5 bg-canvas-subtle border-t border-theme flex flex-wrap items-center justify-between gap-2.5 shrink-0 rounded-b-2xl">
             <button
               type="button"
               onClick={onClose}
-              className="h-9 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer"
+              className="min-h-[2.75rem] sm:min-h-0 h-11 sm:h-9 px-4 rounded-xl bg-surface hover:bg-surface-hover text-main border border-theme text-xs font-bold transition-all cursor-pointer"
             >
               Đóng
             </button>
@@ -483,9 +504,9 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                 type="button"
                 onClick={() => handleDownloadXpSubtitle("txt")}
                 disabled={xpSubPreviewSentences.length === 0}
-                className="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-200/80 dark:border-slate-700/60 transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-40"
+                className="min-h-[2.75rem] sm:min-h-0 h-11 sm:h-9 px-3 rounded-xl bg-surface hover:bg-surface-hover text-main text-xs font-bold border border-theme transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-40"
               >
-                <FileText className="w-3.5 h-3.5 text-slate-500" />
+                <FileText className="w-3.5 h-3.5 text-sub" />
                 <span>.TXT</span>
               </button>
 
@@ -493,9 +514,9 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                 type="button"
                 onClick={() => handleDownloadXpSubtitle("vtt")}
                 disabled={xpSubPreviewSentences.length === 0}
-                className="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-200/80 dark:border-slate-700/60 transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-40"
+                className="min-h-[2.75rem] sm:min-h-0 h-11 sm:h-9 px-3 rounded-xl bg-surface hover:bg-surface-hover text-main text-xs font-bold border border-theme transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-40"
               >
-                <FileCode className="w-3.5 h-3.5 text-amber-500" />
+                <FileCode className="w-3.5 h-3.5 text-amber-text" />
                 <span>.VTT</span>
               </button>
 
@@ -503,7 +524,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                 type="button"
                 onClick={() => handleDownloadXpSubtitle("srt")}
                 disabled={xpSubPreviewSentences.length === 0}
-                className="h-9 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs disabled:opacity-40"
+                className="min-h-[2.75rem] sm:min-h-0 h-11 sm:h-9 px-3 rounded-xl bg-emerald-accent hover:opacity-90 text-[var(--color-primary-contrast)] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs disabled:opacity-40"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Tải .SRT</span>
@@ -513,9 +534,9 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                 type="button"
                 onClick={handleApply}
                 disabled={xpSubPreviewSentences.length === 0}
-                className="h-9 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
+                className="min-h-[2.75rem] sm:min-h-0 h-11 sm:h-9 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-[var(--color-primary-contrast)] text-xs font-bold shadow-md flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
               >
-                <Sparkles className="w-4 h-4 text-sky-200 fill-sky-200/40" />
+                <Sparkles className="w-4 h-4 text-[var(--color-primary-contrast)]" />
                 <span>1-Click Nạp Vào Video (0ms)</span>
               </button>
             </div>

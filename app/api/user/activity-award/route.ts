@@ -1,15 +1,18 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
-import { prisma, handlePrismaError, safeDbExecute } from "@/infrastructure/database/prisma";
+import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { resolveNextUnifiedStreak } from "@/infrastructure/services/streakService";
 import { calculateLevelFromXp } from "@/shared/utils/xp";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
-import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import {
   consumeDailyTelemetryQuota,
   normalizeTelemetrySkill,
 } from "@/infrastructure/security/telemetryGuard";
+
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
 
 /**
  * Server-Hardened Activity Telemetry Award Endpoint (R7, D9).
@@ -43,10 +46,10 @@ export async function POST(request: Request) {
       });
     }
 
-    if (isRateLimited(`activity_award_${userId}`, 12, 60_000)) {
+    if (await isDistributedRateLimited(`activity_award_${userId}`, 12, 60_000)) {
       return NextResponse.json(
         { error: "Bạn đang gửi yêu cầu nhận thưởng quá nhanh. Vui lòng chờ giây lát." },
-        { status: 429 }
+        { status: 429, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -56,20 +59,22 @@ export async function POST(request: Request) {
     const safeMinutes = quota.grantedMinutes;
 
     if (safeXp <= 0 && safeMinutes <= 0) {
-      return NextResponse.json({
-        success: true,
-        quotaReached: true,
-        message: "Đã đạt giới hạn ghi nhận tự động trong ngày.",
-        data: {
-          awardedXp: 0,
-          awardedCoins: 0,
-          awardedMinutes: 0,
+      return NextResponse.json(
+        {
+          success: true,
+          quotaReached: true,
+          message: "Đã đạt giới hạn ghi nhận tự động trong ngày.",
+          data: {
+            awardedXp: 0,
+            awardedCoins: 0,
+            awardedMinutes: 0,
+          },
         },
-      });
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
-    const result = await safeDbExecute(async () => {
-      return await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
         // 0. Check server-authoritative 2X XP multipliers (VIP Premium or active Double XP Boost)
         const bonusState =
           typeof (tx.profile as any)?.findUnique === "function"
@@ -208,33 +213,41 @@ export async function POST(request: Request) {
           });
         }
 
-        return {
-          totalXp: updatedProfile.totalXp,
-          awardedXp: grantedXp,
-          awardedCoins: awardedLevelCoins,
-          awardedMinutes: safeMinutes,
-          multiplier: hasDoubleXp ? 2 : 1,
-          level: finalLevel,
-          title: finalTitle,
-          coins: updatedProfile.coins + awardedLevelCoins,
-          minutesStudied: updatedProfile.minutesStudied,
-          currentStreak: finalStreak,
-          longestStreak: finalLongest,
-          streakFreezes: finalFreezes,
-          levelUp,
-        };
-      });
-    }, "Activity Award Persistence");
+      return {
+        totalXp: updatedProfile.totalXp,
+        awardedXp: grantedXp,
+        awardedCoins: awardedLevelCoins,
+        awardedMinutes: safeMinutes,
+        multiplier: hasDoubleXp ? 2 : 1,
+        level: finalLevel,
+        title: finalTitle,
+        coins: updatedProfile.coins + awardedLevelCoins,
+        minutesStudied: updatedProfile.minutesStudied,
+        currentStreak: finalStreak,
+        longestStreak: finalLongest,
+        streakFreezes: finalFreezes,
+        levelUp,
+      };
+    });
 
     // Invalidate RAM cache for dashboard and analytics to immediately reflect new XP/Level/Coins
     invalidateDashboardCache(userId);
 
-    return NextResponse.json({
-      success: true,
-      data: result,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        data: result,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error: unknown) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
     const { error: errorMsg, status } = handlePrismaError(error);
-    return NextResponse.json({ error: errorMsg }, { status });
+    return NextResponse.json({ error: errorMsg }, { status, headers: NO_STORE_HEADERS });
   }
 }

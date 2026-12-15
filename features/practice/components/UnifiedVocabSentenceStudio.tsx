@@ -270,7 +270,8 @@ export function UnifiedVocabSentenceStudio({
   // ── BRANCH A: WORD LINK STUDIO MODE ──
   if (activeMacroTab === "word-link" && !session.isCheckpoint) {
     return (
-      <div className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
+      <main className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
+        <h1 className="sr-only">Luyện Nối Từ — {contextualDeck.topicLabel}</h1>
         <WordLinkGame
           pool={contextualPartition.items}
           themeId={contextualDeck.themeId}
@@ -295,14 +296,15 @@ export function UnifiedVocabSentenceStudio({
             />
           }
         />
-      </div>
+      </main>
     );
   }
 
   // ── BRANCH B: SENTENCE BUILDER STUDIO MODE ──
   if (activeMacroTab === "sentence" && !session.isCheckpoint) {
     return (
-      <div className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
+      <main className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
+        <h1 className="sr-only">Luyện Ghép Câu — {contextualDeck.topicLabel}</h1>
         <SentenceBuilderGame
           pool={contextualPartition.items}
           themeId={contextualDeck.themeId}
@@ -328,7 +330,7 @@ export function UnifiedVocabSentenceStudio({
             />
           }
         />
-      </div>
+      </main>
     );
   }
 
@@ -408,7 +410,10 @@ export function UnifiedVocabSentenceStudio({
       : returnTarget.href;
 
   return (
-    <div className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
+    <main className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
+      <h1 className="sr-only">
+        {displayTopic ? `Luyện Từ Vựng — ${displayTopic}` : "Luyện Từ Vựng & Phát Âm"}
+      </h1>
       {/* 1. TOP STUDIO HEADER & UNIFIED UNDERLINE MODE BAR */}
       <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-2.5 sm:pt-4 pb-1 shrink-0 space-y-2.5">
         <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
@@ -418,7 +423,7 @@ export function UnifiedVocabSentenceStudio({
             onClick={() => router.push(returnTarget.href)}
             title={returnTarget.label}
             aria-label={returnTarget.label}
-            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
+            className="w-11 h-11 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
           >
             <X className="w-6 h-6 stroke-[2.6]" />
           </button>
@@ -426,12 +431,12 @@ export function UnifiedVocabSentenceStudio({
           {/* Emerald Progress Bar */}
           <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-surface-hover border border-theme/60 overflow-hidden">
             <motion.div
-              className="absolute inset-y-0 left-0 rounded-full bg-emerald-500"
+              className="absolute inset-y-0 left-0 rounded-full bg-emerald-accent"
               initial={{ width: 0 }}
               animate={{ width: `${Math.max(progressPct, 6)}%` }}
               transition={{ type: "spring", stiffness: 80, damping: 15 }}
             >
-              <div className="absolute inset-x-2 top-[3px] h-[3px] rounded-full bg-white/40" />
+              <div className="absolute inset-x-2 top-[3px] h-[3px] rounded-full bg-[var(--color-primary-contrast)]/35" />
             </motion.div>
           </div>
 
@@ -457,7 +462,7 @@ export function UnifiedVocabSentenceStudio({
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="hidden sm:flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-black text-xs tabular-nums"
+                className="hidden sm:flex items-center gap-1 text-emerald-text font-black text-xs tabular-nums"
               >
                 <Sparkles className="w-3.5 h-3.5 fill-current" />
                 <span>+{session.totalEarnedXp} XP</span>
@@ -469,7 +474,7 @@ export function UnifiedVocabSentenceStudio({
               onClick={toggleAudio}
               title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
               aria-label={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
+              className="w-11 h-11 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
             >
               {isMuted ? (
                 <VolumeX className="w-5 h-5 text-muted-theme" />
@@ -485,8 +490,8 @@ export function UnifiedVocabSentenceStudio({
             )}
 
             {session.isCheckpoint && (
-              <div className="flex items-center gap-1 text-amber-600 dark:text-amber-300 font-extrabold text-xs shrink-0">
-                <Trophy className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+              <div className="flex items-center gap-1 text-amber-text font-extrabold text-xs shrink-0">
+                <Trophy className="w-3.5 h-3.5 fill-amber-accent text-amber-accent" />
                 <span>
                   Cột Mốc{" "}
                   {session.roadmapUnitNumber
@@ -509,7 +514,7 @@ export function UnifiedVocabSentenceStudio({
               onClick={session.handleRestartSession}
               title="Luyện lại từ đầu"
               aria-label="Luyện lại từ đầu"
-              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
+              className="w-11 h-11 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
             >
               <RotateCcw className="w-5 h-5 stroke-[2.2]" />
             </button>
@@ -720,6 +725,6 @@ export function UnifiedVocabSentenceStudio({
           }
         />
       )}
-    </div>
+    </main>
   );
 }

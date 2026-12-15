@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
+import { isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { BASIC_VOCABULARIES } from "@/features/vocabulary/data/basicVocabularies";
 import { ADVANCED_VOCABULARIES } from "@/features/vocabulary/data/advancedVocabularies";
 
@@ -118,6 +119,7 @@ export async function GET(request: Request) {
 
     // 2. Query PostgreSQL database records safely so Admin-added words also surface
     let dbVocabs: any[] = [];
+    let dbFallbackDueToError = false;
     if (typeof prisma?.vocabulary?.findMany === "function") {
       try {
         const where: any = {};
@@ -166,6 +168,9 @@ export async function GET(request: Request) {
           dbVocabs = queried;
         }
       } catch (dbErr) {
+        if (isDatabaseUnavailableError(dbErr)) {
+          dbFallbackDueToError = true;
+        }
         console.warn("[API /api/vocabulary] DB merge fallback to static bank:", dbErr);
       }
     }
@@ -206,7 +211,7 @@ export async function GET(request: Request) {
         total: mergedList.length,
         source: dbVocabs.length > 0 ? "merged_db_and_file" : "file_store",
       },
-      { headers: CACHE_HEADERS }
+      { headers: dbFallbackDueToError ? { "Cache-Control": "no-store" } : CACHE_HEADERS }
     );
   } catch (error) {
     const prismaErr = handlePrismaError(error);

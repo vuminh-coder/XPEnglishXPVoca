@@ -173,8 +173,8 @@ describe("YouTube AI Study Set Generator (Flashcards & Quiz Engine)", () => {
 
       expect(result.savedCount).toBe(2);
       expect(result.skippedCount).toBe(0);
-      expect(result.totalXpAwarded).toBe(6); // 2 * 3 XP
-      expect(awardedXpAmount).toBe(6);
+      expect(result.totalXpAwarded).toBe(0);
+      expect(awardedXpAmount).toBe(0);
 
       // Verify store state
       const learned = useVocabularyStore.getState().learned;
@@ -231,8 +231,8 @@ describe("YouTube AI Study Set Generator (Flashcards & Quiz Engine)", () => {
 
       expect(result.savedCount).toBe(1); // Only "confidence"
       expect(result.skippedCount).toBe(1); // "fluency" was skipped
-      expect(result.totalXpAwarded).toBe(3); // 1 * 3 XP
-      expect(awardedXpAmount).toBe(3);
+      expect(result.totalXpAwarded).toBe(0);
+      expect(awardedXpAmount).toBe(0);
 
       const learned = useVocabularyStore.getState().learned;
       expect(learned.length).toBe(2);

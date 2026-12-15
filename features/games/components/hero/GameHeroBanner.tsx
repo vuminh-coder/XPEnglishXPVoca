@@ -94,16 +94,16 @@ export function GameHeroBanner({
           <dt className="text-xs font-medium text-sub">
             Kỷ lục cá nhân cao nhất
           </dt>
-          <dd className="mt-0.5 text-lg sm:text-xl font-bold font-display text-emerald-600 dark:text-emerald-400 tabular-nums">
+          <dd className="mt-0.5 text-lg sm:text-xl font-bold font-display text-emerald-text tabular-nums">
             {bestScorePeak > 0 ? `${bestScorePeak} điểm` : "Chưa có"}
           </dd>
         </div>
 
         <div>
-          <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <dt className="text-xs font-medium text-sub">
             Thưởng chuẩn mỗi ván
           </dt>
-          <dd className="mt-0.5 text-lg sm:text-xl font-bold font-display text-amber-500 tabular-nums">
+          <dd className="mt-0.5 text-lg sm:text-xl font-bold font-display text-amber-accent tabular-nums">
             +10–60 XP · +15 Vàng
           </dd>
         </div>

@@ -117,10 +117,10 @@ export function GameResultScreen({
       <div className="flex-1 flex flex-col items-center justify-center text-center my-auto">
         <div className="relative flex flex-col items-center">
           {/* Victory Radial Glow Behind Mascot */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-gradient-to-tr from-amber-300/30 via-sky-300/20 to-blue-400/20 blur-3xl pointer-events-none" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-gradient-to-tr from-[var(--color-warning)]/25 via-[var(--color-primary)]/15 to-[var(--color-accent-ai)]/15 blur-3xl pointer-events-none" />
 
           {/* Unboxed Companion Praise Line */}
-          <p className="relative z-10 mb-2 sm:mb-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 max-w-xs sm:max-w-sm leading-snug">
+          <p className="relative z-10 mb-2 sm:mb-2.5 text-xs sm:text-sm font-bold text-main max-w-xs sm:max-w-sm leading-snug">
             {praiseText}
           </p>
 
@@ -133,21 +133,21 @@ export function GameResultScreen({
               className="w-36 h-48 sm:w-48 sm:h-60 lg:w-52 lg:h-64 object-contain drop-shadow-xl select-none pointer-events-none transition-transform"
             />
             {/* Soft floor shadow matching enlarged mascot */}
-            <div className="w-32 sm:w-40 h-3 bg-slate-900/10 dark:bg-black/40 rounded-full blur-xs mx-auto -mt-1.5" />
+            <div className="w-32 sm:w-40 h-3 bg-main/15 rounded-full blur-xs mx-auto -mt-1.5" />
           </div>
 
           {/* Companion Name Tag */}
-          <span className="mt-2 text-[0.6875rem] sm:text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <span className="mt-2 text-[0.6875rem] sm:text-xs font-black uppercase tracking-wider text-muted-theme">
             {activeChar.name}
           </span>
         </div>
 
         {/* Main Title & Subtitle */}
-        <h2 className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-black font-display text-slate-900 dark:text-white tracking-tight">
+        <h2 className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-black font-display text-main tracking-tight">
           {mainTitle}
         </h2>
         {subtitle && (
-          <p className="mt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-semibold max-w-md mx-auto">
+          <p className="mt-1 text-xs sm:text-sm text-sub font-semibold max-w-md mx-auto">
             {subtitle}
           </p>
         )}
@@ -155,27 +155,27 @@ export function GameResultScreen({
         {/* 2. Three Dynamic Stat Pills (Sleek, Compact & Balanced) */}
         <div className="grid grid-cols-3 gap-2 my-2.5 sm:my-3 w-full max-w-md mx-auto">
           {/* XP Pill */}
-          <div className="py-1.5 px-2 rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/60 text-center flex flex-col items-center justify-center gap-0.5 shadow-2xs">
-            <div className="flex items-center gap-1 text-amber-500">
-              <Zap className="w-3 h-3 fill-amber-500" />
+          <div className="py-1.5 px-2 rounded-xl bg-amber-tint border border-amber-accent/40 text-center flex flex-col items-center justify-center gap-0.5 shadow-2xs">
+            <div className="flex items-center gap-1 text-amber-accent">
+              <Zap className="w-3 h-3 fill-current" />
               <span className="text-[0.625rem] font-black uppercase tracking-wider">
                 XP Thưởng
               </span>
             </div>
-            <div className="text-base sm:text-lg font-black font-display text-amber-600 dark:text-amber-400">
+            <div className="text-base sm:text-lg font-black font-display text-amber-text">
               +{xpEarned !== undefined ? xpEarned : 15}
             </div>
           </div>
 
           {/* Accuracy Pill */}
-          <div className="py-1.5 px-2 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/60 text-center flex flex-col items-center justify-center gap-0.5 shadow-2xs">
-            <div className="flex items-center gap-1 text-emerald-500">
+          <div className="py-1.5 px-2 rounded-xl bg-emerald-tint border border-emerald-accent/40 text-center flex flex-col items-center justify-center gap-0.5 shadow-2xs">
+            <div className="flex items-center gap-1 text-emerald-accent">
               <Target className="w-3 h-3 stroke-[2.5]" />
               <span className="text-[0.625rem] font-black uppercase tracking-wider">
                 Chính xác
               </span>
             </div>
-            <div className="text-base sm:text-lg font-black font-display text-emerald-600 dark:text-emerald-400">
+            <div className="text-base sm:text-lg font-black font-display text-emerald-text">
               {computedAccuracy}%
             </div>
           </div>
@@ -204,8 +204,8 @@ export function GameResultScreen({
 
         {/* 3. Review Mistakes Block (Only shown if mistakes occurred) */}
         {wrongItems.length > 0 && (
-          <div className="w-full max-w-md mx-auto mb-2 p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/90 dark:border-rose-900/60 text-left">
-            <div className="text-[0.625rem] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+          <div className="w-full max-w-md mx-auto mb-2 p-2.5 rounded-xl bg-crimson-tint border border-crimson-accent/40 text-left">
+            <div className="text-[0.625rem] font-bold text-crimson-text uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
               <XCircle className="w-3 h-3 shrink-0" />
               <span>Xem lại {wrongItems.length} từ bạn đã nối nhầm:</span>
             </div>
@@ -213,7 +213,7 @@ export function GameResultScreen({
               {wrongItems.map((item, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between text-xs py-1 px-2 rounded-lg bg-surface border border-rose-200/60 dark:border-rose-900/50"
+                  className="flex items-center justify-between text-xs py-1 px-2 rounded-lg bg-surface border border-crimson-accent/30"
                 >
                   <div className="flex items-center gap-1.5 truncate">
                     <span className="font-black text-main">
@@ -256,7 +256,7 @@ export function GameResultScreen({
         <button
           type="button"
           onClick={onBack}
-          className="flex-1 h-11 px-4 sm:px-5 rounded-xl bg-brand hover:bg-brand-hover text-white font-black text-xs sm:text-sm tracking-wide transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
+          className="flex-1 h-11 px-4 sm:px-5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-black text-xs sm:text-sm tracking-wide transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
         >
           <span>{backLabel ? backLabel.toUpperCase() : "TIẾP TỤC LỘ TRÌNH"}</span>
           <ArrowRight className="w-4 h-4 stroke-[2.5]" />

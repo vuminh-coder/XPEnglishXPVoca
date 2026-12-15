@@ -4,11 +4,12 @@ import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useAuthStore } from "@/stores/authStore";
-import { useUserStore, recordSkillPractice } from "@/stores/userStore";
+import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useDailyChallengeStore } from "@/stores/dailyChallengeStore";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
+import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 import { partitionVocabularyPool } from "@/features/vocabulary/utils/vocabularyPartition";
 import { syncRoadmapSessionProgress } from "@/features/roadmap/utils/roadmapSessionSync";
 import {
@@ -19,7 +20,7 @@ import {
 import { gameAudio } from "@/features/games/utils/gameAudio";
 import { usePracticeCatalogStore, INITIAL_PRACTICE_VOCABS } from "@/stores/practiceCatalogStore";
 import { PracticeWord, SubMode, QuizOption, FlashcardRating } from "../types";
-import { getBookmarkedWords, toggleBookmark } from "../utils/bookmark";
+import { getBookmarkedWords, getBookmarkStorageKey, setBookmarkedWord } from "../utils/bookmark";
 import { seededShuffle } from "../utils/shuffle";
 import {
   stripParentheses,
@@ -49,7 +50,8 @@ export function usePracticeSession() {
   const modeParam = searchParams.get("subMode") || searchParams.get("mode");
   const isCheckpoint = searchParams.get("mode") === "checkpoint" || modeParam === "checkpoint";
 
-  const { submitReview } = useVocabularyStore();
+  const { submitReview, learned: learnedVocabs } = useVocabularyStore();
+  const activeSessionUserId = useUserStore((s) => s.user?.id || "local_user");
   const { addToast } = useNotificationStore();
   const { awardXp } = useAuthStore();
   const { incrementProgress } = useDailyChallengeStore();
@@ -329,30 +331,157 @@ export function usePracticeSession() {
 
   const currentWord = vocabs[effectiveCurrentIndex] || vocabs[0];
 
-  // Bookmarks
+  // Bookmarks synchronized with SM-2 Vocabulary Store & /api/user/vocab (0 XP to prevent bookmark farming)
   const [bookmarkedList, setBookmarkedList] = useState<string[]>([]);
   useEffect(() => {
     setBookmarkedList(getBookmarkedWords());
-  }, []);
+  }, [activeSessionUserId]);
 
   const isCurrentBookmarked = Boolean(
-    currentWord && bookmarkedList.includes(currentWord.id || currentWord.word)
+    currentWord &&
+      (bookmarkedList.includes(currentWord.id || currentWord.word) ||
+        learnedVocabs.some(
+          (item) =>
+            Boolean(item.isFavorite) &&
+            ((item.vocabId && item.vocabId === (currentWord.id || currentWord.word)) ||
+              (item.word && item.word.toLowerCase() === currentWord.word.toLowerCase()))
+        ))
   );
 
-  const handleToggleBookmark = useCallback(() => {
+  const handleToggleBookmark = useCallback(async () => {
     if (!currentWord) return;
     const wordKey = currentWord.id || currentWord.word;
-    const isSaved = toggleBookmark(wordKey);
+    const wordLower = currentWord.word.trim().toLowerCase();
+    const activeUser = useUserStore.getState().user;
+    const activeUserId = activeUser?.id || "local_user";
+    const authenticated = isAuthenticatedUserId(activeUserId);
+
+    const prevLearned = useVocabularyStore.getState().learned;
+    const existingItem = prevLearned.find(
+      (item) =>
+        (item.vocabId && item.vocabId === wordKey) ||
+        (item.word && item.word.toLowerCase() === wordLower)
+    );
+    const wasSaved = Boolean(bookmarkedList.includes(wordKey) || existingItem?.isFavorite);
+    const nextSaved = !wasSaved;
+
+    const bookmarkKey = getBookmarkStorageKey(activeUserId);
+    const learnedStorageKey = `xp_voca_learned_${activeUserId}`;
+    const prevBookmarkRaw =
+      typeof window !== "undefined" ? localStorage.getItem(bookmarkKey) : null;
+    const prevLearnedRaw =
+      typeof window !== "undefined" ? localStorage.getItem(learnedStorageKey) : null;
+    const prevUserSnapshot = activeUser;
+
+    // 1. Optimistic local bookmark + SM-2 store update (0 XP awarded)
+    setBookmarkedWord(wordKey, nextSaved);
     setBookmarkedList(getBookmarkedWords());
+
+    const nowIso = new Date().toISOString();
+    const updatedLearned = existingItem
+      ? prevLearned.map((item) =>
+          item === existingItem ? { ...item, isFavorite: nextSaved } : item
+        )
+      : nextSaved
+      ? [
+          {
+            userId: activeUserId,
+            vocabId: wordKey,
+            word: currentWord.word,
+            phonetic: currentWord.ipa || `/${wordLower}/`,
+            pos: currentWord.type || "vocabulary",
+            definitionVn: currentWord.meaning,
+            proficiency: 0,
+            isFavorite: true,
+            lastPracticed: null,
+            nextReview: null,
+          },
+          ...prevLearned,
+        ]
+      : prevLearned;
+
+    useVocabularyStore.setState({ learned: updatedLearned });
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(learnedStorageKey, JSON.stringify(updatedLearned));
+      } catch {}
+    }
+    if (prevUserSnapshot) {
+      const savedCount = updatedLearned.filter(
+        (l) => l.userId === prevUserSnapshot.id && (l.isFavorite || (l.proficiency && l.proficiency > 0))
+      ).length;
+      useUserStore.setState({ user: { ...prevUserSnapshot, wordsLearned: savedCount } });
+    }
+
+    const rollbackBookmark = () => {
+      if (typeof window !== "undefined") {
+        try {
+          if (prevBookmarkRaw === null) {
+            localStorage.removeItem(bookmarkKey);
+          } else {
+            localStorage.setItem(bookmarkKey, prevBookmarkRaw);
+          }
+          if (prevLearnedRaw === null) {
+            localStorage.removeItem(learnedStorageKey);
+          } else {
+            localStorage.setItem(learnedStorageKey, prevLearnedRaw);
+          }
+        } catch {}
+      }
+      setBookmarkedList(getBookmarkedWords());
+      useVocabularyStore.setState({ learned: prevLearned });
+      const latestUser = useUserStore.getState().user;
+      if (latestUser && prevUserSnapshot && latestUser.id === prevUserSnapshot.id) {
+        useUserStore.setState({
+          user: { ...latestUser, wordsLearned: prevUserSnapshot.wordsLearned || 0 },
+        });
+      }
+    };
+
+    if (authenticated && typeof fetch === "function") {
+      try {
+        const res = await fetch("/api/user/vocab", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            vocabId: wordKey,
+            word: currentWord.word,
+            phonetic: currentWord.ipa || undefined,
+            pos: currentWord.type || undefined,
+            definition: currentWord.meaning,
+            definitionVn: currentWord.meaning,
+            isFavorite: nextSaved,
+            ...(nextSaved ? { lastPracticed: nowIso } : {}),
+          }),
+        });
+        if (!res.ok) {
+          rollbackBookmark();
+          addToast({
+            type: "error",
+            title: "Không thể đồng bộ Sổ tay",
+            message: `Máy chủ trả lỗi (${res.status}). Trạng thái lưu từ đã được hoàn tác.`,
+          });
+          return;
+        }
+      } catch {
+        rollbackBookmark();
+        addToast({
+          type: "error",
+          title: "Lỗi kết nối máy chủ",
+          message: "Không thể đồng bộ từ vựng lên Sổ tay. Đã hoàn tác thay đổi.",
+        });
+        return;
+      }
+    }
+
     addToast({
-      type: isSaved ? "success" : "info",
-      title: isSaved ? "Đã lưu vào Sổ tay từ vựng" : "Đã bỏ lưu từ vựng",
-      message: isSaved
-        ? `+5 XP cho từ "${currentWord.word}"`
+      type: nextSaved ? "success" : "info",
+      title: nextSaved ? "Đã lưu vào Sổ tay từ vựng (SM-2)" : "Đã bỏ lưu từ vựng",
+      message: nextSaved
+        ? `Từ "${currentWord.word}" đã được đồng bộ vào danh sách ôn tập.`
         : `Đã gỡ "${currentWord.word}" khỏi danh sách lưu.`,
     });
-    if (isSaved) awardXp(5);
-  }, [currentWord, addToast, awardXp]);
+  }, [currentWord, bookmarkedList, addToast]);
 
   // Mute-aware Audio helper
   const playWordAudio = useCallback(
@@ -425,7 +554,7 @@ export function usePracticeSession() {
         gameAudio.playCorrectDing();
         correctWordIdsRef.current.add(wordKey);
         setLastEarnedXp(10);
-        awardXp(10);
+        awardXp(10, "vocab");
         setQXp((prev) => prev + 10);
         setQCorrectCount((prev) => prev + 1);
         incrementProgress("practice_words", 1);
@@ -492,7 +621,7 @@ export function usePracticeSession() {
       correctWordIdsRef.current.add(wordKey);
       const earned = wShowHint ? 8 : 15;
       setLastEarnedXp(earned);
-      awardXp(earned);
+      awardXp(earned, "writing");
       setWXp((prev) => prev + earned);
       setWCorrectCount((prev) => prev + 1);
       incrementProgress("write_practice", 1);
@@ -525,7 +654,7 @@ export function usePracticeSession() {
       gameAudio.playCorrectDing();
       correctWordIdsRef.current.add(currentWord.id || currentWord.word);
       setLastEarnedXp(15);
-      awardXp(15);
+      awardXp(15, "speaking");
       setSXp((prev) => prev + 15);
       setSCorrectCount((prev) => prev + 1);
       incrementProgress("speak_practice", 1);
@@ -698,7 +827,6 @@ export function usePracticeSession() {
   const isCheckpointPassed = !isCheckpoint || accuracyPercent >= CHECKPOINT_PASS_PERCENT;
 
   const finishSession = useCallback(async () => {
-    const user = useAuthStore.getState().user;
     const mins = Math.max(1, Math.ceil(elapsedTimeRef.current / 60));
     const finalCorrect = Math.min(
       vocabs.length,
@@ -716,10 +844,9 @@ export function usePracticeSession() {
         ? "speaking"
         : "vocab";
 
-    // 1. Immediately record in client stores & Roadmap progress before showing scorecard
-    // so quick return clicks to /roadmap never race behind network skill-practice sync.
+    // 1. Record practice minutes via the unified telemetry pipeline (addPracticeTime already syncs
+    // SkillChart localStorage and queues authenticated minutes without double-posting XP via /skill-practice).
     useUserStore.getState().addPracticeTime(mins, targetSkill);
-    recordSkillPractice(user?.id || "local_user", "Từ vựng", mins, totalEarnedXp);
 
     const activeBridgeTheme = resolvedDeck?.themeId || themeParam || resolvedContext.themeId;
     const activeRoadmapUnit = resolvedDeck?.roadmapUnitNumber;
@@ -737,6 +864,7 @@ export function usePracticeSession() {
     if (
       fromParam !== "hub" &&
       fromParam !== "vocab" &&
+      !deckParam &&
       (Boolean(unitParam) || isCheckpoint)
     ) {
       syncRoadmapSessionProgress({
@@ -769,44 +897,13 @@ export function usePracticeSession() {
         message: `Tổng điểm thưởng: +${totalEarnedXp} XP • ${mins} phút thực hành!`,
       });
     }
-
-    // 2. Sync to PostgreSQL Neon DailySkillPractice and Profile + atomic cache invalidation
-    try {
-      const syncRes = await fetch("/api/user/skill-practice", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          skill: targetSkill,
-          minutes: mins,
-          xp: totalEarnedXp,
-        }),
-      });
-      const syncJson = await syncRes.json().catch(() => null);
-      if (syncRes.status === 429) {
-        addToast({
-          type: "warning",
-          title: "Đồng bộ tiến độ quá nhanh",
-          message:
-            syncJson?.error ||
-            "Bạn đang đồng bộ tiến độ quá nhanh (tối đa 12 lượt/phút). Vui lòng đợi giây lát.",
-        });
-      } else if (syncRes.ok && syncJson?.quotaReached) {
-        addToast({
-          type: "info",
-          title: "Đã đạt giới hạn tự học hôm nay",
-          message:
-            "Bạn đã đạt giới hạn ghi nhận tự động 500 XP / 180 phút trong ngày. Kết quả ôn tập vẫn được lưu.",
-        });
-      }
-    } catch (e) {
-      console.warn("[PracticeSession] Background DB sync notice:", e);
-    }
   }, [
     setIsCompleted,
     totalEarnedXp,
     addToast,
     resolvedDeck,
     themeParam,
+    deckParam,
     resolvedContext.themeId,
     resolvedContext.unitNumber,
     fromParam,
@@ -860,7 +957,7 @@ export function usePracticeSession() {
       const xp = quality === "easy" ? 15 : quality === "good" ? 10 : 5;
       const qualityNum = quality === "easy" ? 5 : quality === "good" ? 4 : 1;
       setLastEarnedXp(xp);
-      awardXp(xp);
+      awardXp(xp, "vocab");
       setFXp((prev) => prev + xp);
       if (quality === "easy" || quality === "good") {
         gameAudio.playCorrectDing();

@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGrammarLesson } from "@/features/grammar/data/grammarContent";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
-import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { GEMINI_MODELS, getServerGeminiApiKey } from "@/infrastructure/security/aiGuard";
-import { getTrustedClientIp, safeApiErrorMessage } from "@/infrastructure/security/validation";
+import { getTrustedClientIp, safeApiErrorMessage, sanitizeDisplayName } from "@/infrastructure/security/validation";
+
+const ALLOWED_LEVELS = new Set(["basic", "intermediate", "advanced", "beginner"]);
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
+const GEMINI_TIMEOUT_MS = 15_000;
 
 export async function POST(req: NextRequest) {
   try {
@@ -13,31 +18,46 @@ export async function POST(req: NextRequest) {
       ? `ai_grammar_${userId}`
       : `ai_grammar_guest_${getTrustedClientIp(req)}`;
 
-    if (isRateLimited(callerKey, 25, 60 * 1000)) {
+    if (await isDistributedRateLimited(callerKey, 25, 60 * 1000)) {
       return NextResponse.json(
         { error: "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút." },
-        { status: 429 }
+        { status: 429, headers: NO_STORE_HEADERS }
       );
     }
 
-    const { topic, level, mode } = await req.json();
-
-    if (!topic) {
-      return NextResponse.json({ error: "Missing topic" }, { status: 400 });
+    let body: { topic?: unknown; level?: unknown; mode?: unknown };
+    try {
+      body = (await req.json()) as { topic?: unknown; level?: unknown; mode?: unknown };
+    } catch {
+      return NextResponse.json(
+        { error: "Payload JSON không hợp lệ." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
     }
 
-    const userLevel = level || "intermediate";
-    const lesson = getGrammarLesson(topic);
+    const { topic, level, mode } = body || {};
+    const safeTopic = typeof topic === "string" ? sanitizeDisplayName(topic, 80) : "";
+
+    if (!safeTopic) {
+      return NextResponse.json(
+        { error: "Missing topic" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const rawLevel = typeof level === "string" ? level.trim().toLowerCase() : "intermediate";
+    const userLevel = ALLOWED_LEVELS.has(rawLevel) ? rawLevel : "intermediate";
+    const lesson = getGrammarLesson(safeTopic);
 
     // ── Mode: "lesson" → Return static lesson content ──
     if (mode === "lesson") {
       if (!lesson) {
         return NextResponse.json(
           { error: "Lesson not found for this topic" },
-          { status: 404 }
+          { status: 404, headers: NO_STORE_HEADERS }
         );
       }
-      return NextResponse.json({ lesson });
+      return NextResponse.json({ lesson }, { headers: NO_STORE_HEADERS });
     }
 
     // Only call external Gemini API for authenticated learners; guests smoothly receive local lesson-derived drills without 401 failures
@@ -70,11 +90,11 @@ Signal Words: ${signalText}
 
 ${contextBlock}
 
-Generate exactly 5 fill-in-the-blank grammar exercises about "${lesson?.titleEn || topic}" for a ${userLevel}-level student.
+Generate exactly 5 fill-in-the-blank grammar exercises about "${lesson?.titleEn || safeTopic}" for a ${userLevel}-level student.
 
 Return ONLY valid JSON in this exact format:
 {
-  "topic": "${topic}",
+  "topic": "${safeTopic}",
   "exercises": [
     {
       "id": 1,
@@ -102,12 +122,15 @@ Rules:
       const modelsToTry = GEMINI_MODELS;
 
       for (const modelName of modelsToTry) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
         try {
           const res = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
+              signal: controller.signal,
               body: JSON.stringify({
                 contents: [{ parts: [{ text: prompt }] }],
                 generationConfig: {
@@ -132,13 +155,15 @@ Rules:
           }
         } catch (mErr) {
           console.warn(`Model ${modelName} call failed, trying next fallback:`, mErr);
+        } finally {
+          clearTimeout(timeoutId);
         }
       }
     }
 
     // Fallback dynamic generator if AI API key is missing or calls failed
     if (!parsed || !parsed.exercises || parsed.exercises.length === 0) {
-      console.log("Generating high-quality dynamic fallback exercises for topic:", topic);
+      console.log("Generating high-quality dynamic fallback exercises for topic:", safeTopic);
       const itemsToUse: Array<{ en: string; vi: string; highlight: string }> = [];
 
       if (lesson?.examples && lesson.examples.length > 0) {
@@ -209,16 +234,22 @@ Rules:
       });
 
       parsed = {
-        topic: topic,
+        topic: safeTopic,
         exercises: fallbackExercises,
       };
     }
 
-    return NextResponse.json({ success: true, ...parsed });
+    return NextResponse.json({ success: true, ...parsed }, { headers: NO_STORE_HEADERS });
   } catch (error: unknown) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
     return NextResponse.json(
       { error: safeApiErrorMessage(error, "Không thể tạo bài tập ngữ pháp lúc này.") },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

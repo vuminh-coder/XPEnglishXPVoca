@@ -1,39 +1,66 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { getGrammarLesson } from "@/features/grammar/data/grammarContent";
-import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { sharedStore } from "@/infrastructure/cache/sharedStore";
 import { GEMINI_MODELS, getServerGeminiApiKey } from "@/infrastructure/security/aiGuard";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import { safeApiErrorMessage, sanitizeDisplayName } from "@/infrastructure/security/validation";
 import fs from "fs";
 import path from "path";
 
 const ALLOWED_GRAMMAR_LEVELS = new Set(["beginner", "intermediate", "advanced"]);
 const SAFE_TOPIC_ID_REGEX = /^[a-zA-Z0-9_-]{1,64}$/;
 const GRAMMAR_CACHE_TTL_SECONDS = 30 * 24 * 60 * 60;
+const MAX_CHAT_MESSAGES = 12;
+const MAX_CHAT_TEXT_LENGTH = 1000;
+const GEMINI_TIMEOUT_MS = 15_000;
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
 
 export async function POST(req: NextRequest) {
   try {
     const GEMINI_API_KEY = getServerGeminiApiKey();
     const userId = await getAuthenticatedUserId(req);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401, headers: NO_STORE_HEADERS }
+      );
     }
 
-    if (isRateLimited(`ai_grammar_explain_${userId}`, 20, 60 * 1000)) {
-      return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
+    if (await isDistributedRateLimited(`ai_grammar_explain_${userId}`, 20, 60 * 1000)) {
+      return NextResponse.json(
+        { error: "Too many requests. Please slow down." },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
     }
 
-    const { topicId, level, mode, messages } = await req.json();
+    let body: { topicId?: unknown; level?: unknown; mode?: unknown; messages?: unknown };
+    try {
+      body = (await req.json()) as { topicId?: unknown; level?: unknown; mode?: unknown; messages?: unknown };
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid JSON payload" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const { topicId, level, mode, messages } = body || {};
 
     const safeTopicId = typeof topicId === "string" && SAFE_TOPIC_ID_REGEX.test(topicId) ? path.basename(topicId) : null;
     if (!safeTopicId) {
-      return NextResponse.json({ error: "Invalid topicId" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid topicId" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
     }
 
     const lesson = getGrammarLesson(safeTopicId);
     if (!lesson) {
-      return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Lesson not found" },
+        { status: 404, headers: NO_STORE_HEADERS }
+      );
     }
 
     const normalizedLevel = typeof level === "string" ? level.trim().toLowerCase() : "intermediate";
@@ -48,28 +75,31 @@ export async function POST(req: NextRequest) {
     if (mode === "generate_guide") {
       const distributedGuide = await sharedStore.get<string>(sharedCacheKey).catch(() => null);
       if (distributedGuide) {
-        return NextResponse.json({ guide: distributedGuide });
+        return NextResponse.json({ guide: distributedGuide }, { headers: NO_STORE_HEADERS });
       }
 
       if (cachePath.startsWith(cacheDir + path.sep) && fs.existsSync(cachePath)) {
         try {
           const cachedGuide = fs.readFileSync(cachePath, "utf-8");
-          return NextResponse.json({ guide: cachedGuide });
+          return NextResponse.json({ guide: cachedGuide }, { headers: NO_STORE_HEADERS });
         } catch (readErr) {
           console.warn("Failed to read grammar cache file:", readErr);
         }
       }
       if (!GEMINI_API_KEY) {
         // Fallback mockup guide if API key is not present
-        return NextResponse.json({
-          guide: `## Hướng dẫn chuyên sâu: ${lesson.title}\n\nĐây là bài học phân tích chuyên sâu về **${lesson.titleEn}**.\n\n### 1. Phân tích Bản chất & Cách sử dụng\n- Cấu trúc này dùng để diễn đạt hoặc diễn tả các hành động mang tính chất cốt lõi.\n- Hãy chú ý phân biệt với các cấu trúc tương đồng.\n\n### 2. Bảng tổng hợp cấu trúc\n| Thể | Cấu trúc | Ví dụ |\n|---|---|---|\n| Khẳng định | ${lesson.formulas[0] || ""} | ${lesson.examples[0]?.en || ""} |\n| Phủ định | ${lesson.formulas[1] || ""} | ${lesson.examples[1]?.en || ""} |\n\n### 3. Chiến thuật làm bài\n- Xác định các từ chỉ thị tần suất hoặc dấu hiệu nhận biết.\n- Chú ý chia động từ phù hợp với ngôi chủ ngữ số ít hay số nhiều.\n\n*Lưu ý: Bạn hãy thiết lập GEMINI_API_KEY trong file .env để xem giáo án chuyên sâu sinh bởi AI.*`
-        });
+        return NextResponse.json(
+          {
+            guide: `## Hướng dẫn chuyên sâu: ${lesson.title}\n\nĐây là bài học phân tích chuyên sâu về **${lesson.titleEn}**.\n\n### 1. Phân tích Bản chất & Cách sử dụng\n- Cấu trúc này dùng để diễn đạt hoặc diễn tả các hành động mang tính chất cốt lõi.\n- Hãy chú ý phân biệt với các cấu trúc tương đồng.\n\n### 2. Bảng tổng hợp cấu trúc\n| Thể | Cấu trúc | Ví dụ |\n|---|---|---|\n| Khẳng định | ${lesson.formulas[0] || ""} | ${lesson.examples[0]?.en || ""} |\n| Phủ định | ${lesson.formulas[1] || ""} | ${lesson.examples[1]?.en || ""} |\n\n### 3. Chiến thuật làm bài\n- Xác định các từ chỉ thị tần suất hoặc dấu hiệu nhận biết.\n- Chú ý chia động từ phù hợp với ngôi chủ ngữ số ít hay số nhiều.\n\n*Lưu ý: Bạn hãy thiết lập GEMINI_API_KEY trong file .env để xem giáo án chuyên sâu sinh bởi AI.*`,
+          },
+          { headers: NO_STORE_HEADERS }
+        );
       }
 
       const prompt = `You are a high-end, expert English grammar professor. 
 Create an extremely comprehensive, deeply analytical, and detailed grammar lecture guide for Vietnamese students studying for IELTS and TOEIC exams.
 
-The topic is: "${lesson.titleEn} (${lesson.title})" for level "${level || 'intermediate'}".
+The topic is: "${lesson.titleEn} (${lesson.title})" for level "${safeLevel}".
 
 Here is the static core summary context for this topic:
 - Formulas: ${lesson.formulas.join(" | ")}
@@ -93,29 +123,36 @@ Return ONLY the raw markdown text. No JSON wrapper, no metadata.`;
       let guideText = "";
       try {
         for (const modelName of GEMINI_MODELS) {
-          const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: {
-                  temperature: 0.7,
-                  maxOutputTokens: 3000,
-                },
-              }),
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+          try {
+            const response = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                signal: controller.signal,
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: prompt }] }],
+                  generationConfig: {
+                    temperature: 0.7,
+                    maxOutputTokens: 3000,
+                  },
+                }),
+              }
+            );
+
+            if (response.status === 429) break;
+            if (!response.ok) continue;
+
+            const data = await response.json();
+            const candidate = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            if (candidate) {
+              guideText = candidate;
+              break;
             }
-          );
-
-          if (response.status === 429) break;
-          if (!response.ok) continue;
-
-          const data = await response.json();
-          const candidate = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          if (candidate) {
-            guideText = candidate;
-            break;
+          } finally {
+            clearTimeout(timeoutId);
           }
         }
 
@@ -132,25 +169,47 @@ Return ONLY the raw markdown text. No JSON wrapper, no metadata.`;
         guideText = `## Hướng dẫn Chuyên sâu: ${lesson.title}\n\nĐây là bài học phân tích chi tiết về cấu trúc **${lesson.titleEn}**.\n\n### 1. Công thức cốt lõi\n${lesson.formulas.map(f => `- ${f}`).join("\n")}\n\n### 2. Mẹo học tập & Ghi nhớ\n> [LƯU Ý]\n> ${lesson.memoryTip}\n\n### 3. Ví dụ tiêu biểu\n${lesson.examples.map(ex => `- **${ex.en}**\n  *Ý nghĩa:* ${ex.vi}`).join("\n\n")}\n\n### 4. Lỗi sai cần tránh\n${lesson.commonMistakes.map(m => `- **Sai:** *${m.wrong}* → **Đúng:** *${m.correct}*\n  *Giải thích:* ${m.explanation}`).join("\n\n")}`;
       }
 
-      return NextResponse.json({ guide: guideText });
+      return NextResponse.json({ guide: guideText }, { headers: NO_STORE_HEADERS });
     }
 
     // ── CASE 2: LIVE CHAT Q&A COMPANION ──
     if (mode === "chat") {
-      if (!messages || !Array.isArray(messages)) {
-        return NextResponse.json({ error: "Missing messages" }, { status: 400 });
+      if (!messages || !Array.isArray(messages) || messages.length === 0) {
+        return NextResponse.json(
+          { error: "Missing messages" },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
       }
 
-      const lastUserMsg = messages[messages.length - 1]?.text?.toLowerCase() || "";
+      const sanitizedMessages = messages
+        .slice(-MAX_CHAT_MESSAGES)
+        .filter((m): m is { role?: unknown; text?: unknown } => Boolean(m && typeof m === "object"))
+        .map((m) => ({
+          role: m.role === "ai" || m.role === "model" ? "model" : "user",
+          text: typeof m.text === "string" ? sanitizeDisplayName(m.text, MAX_CHAT_TEXT_LENGTH) : "",
+        }))
+        .filter((m) => m.text.length > 0);
+
+      if (sanitizedMessages.length === 0) {
+        return NextResponse.json(
+          { error: "Missing valid message text" },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
+      }
+
+      const lastUserMsg = sanitizedMessages[sanitizedMessages.length - 1]?.text.toLowerCase() || "";
 
       if (!GEMINI_API_KEY) {
-        return NextResponse.json({
-          reply: `Cảm ơn bạn đã hỏi về ${lesson.title}. Hiện tại AI Tutor đang hoạt động ở chế độ mô phỏng. Hãy cấu hình GEMINI_API_KEY để trò chuyện trực tiếp nhé!`
-        });
+        return NextResponse.json(
+          {
+            reply: `Cảm ơn bạn đã hỏi về ${lesson.title}. Hiện tại AI Tutor đang hoạt động ở chế độ mô phỏng. Hãy cấu hình GEMINI_API_KEY để trò chuyện trực tiếp nhé!`,
+          },
+          { headers: NO_STORE_HEADERS }
+        );
       }
 
       const systemPrompt = `You are a supportive, high-end native English grammar tutor named "Grammar AI Companion".
-The user is a Vietnamese student studying the grammar topic: "${lesson.titleEn} (${lesson.title})" at level "${level || 'intermediate'}".
+The user is a Vietnamese student studying the grammar topic: "${lesson.titleEn} (${lesson.title})" at level "${safeLevel}".
 
 Context of the current topic:
 - Key formulas: ${lesson.formulas.join("\n")}
@@ -167,9 +226,9 @@ Instructions:
 
       let replyText = "";
       try {
-        const contents = messages.map((m: any) => ({
-          role: m.role === "ai" ? "model" : "user",
-          parts: [{ text: m.text }]
+        const contents = sanitizedMessages.map((m) => ({
+          role: m.role,
+          parts: [{ text: m.text }],
         }));
 
         if (contents.length > 0 && contents[0].role === "model") {
@@ -177,32 +236,39 @@ Instructions:
         }
 
         for (const modelName of GEMINI_MODELS) {
-          const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: contents,
-                systemInstruction: {
-                  parts: [{ text: systemPrompt }]
-                },
-                generationConfig: {
-                  temperature: 0.7,
-                  maxOutputTokens: 1024,
-                },
-              }),
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+          try {
+            const response = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                signal: controller.signal,
+                body: JSON.stringify({
+                  contents: contents,
+                  systemInstruction: {
+                    parts: [{ text: systemPrompt }],
+                  },
+                  generationConfig: {
+                    temperature: 0.7,
+                    maxOutputTokens: 1024,
+                  },
+                }),
+              }
+            );
+
+            if (response.status === 429) break;
+            if (!response.ok) continue;
+
+            const data = await response.json();
+            const candidate = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            if (candidate) {
+              replyText = candidate;
+              break;
             }
-          );
-
-          if (response.status === 429) break;
-          if (!response.ok) continue;
-
-          const data = await response.json();
-          const candidate = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          if (candidate) {
-            replyText = candidate;
-            break;
+          } finally {
+            clearTimeout(timeoutId);
           }
         }
 
@@ -222,14 +288,23 @@ Instructions:
         }
       }
 
-      return NextResponse.json({ reply: replyText });
+      return NextResponse.json({ reply: replyText }, { headers: NO_STORE_HEADERS });
     }
 
-    return NextResponse.json({ error: "Invalid mode" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid mode" },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
   } catch (error: unknown) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
     return NextResponse.json(
       { error: safeApiErrorMessage(error, "Không thể xử lý yêu cầu gia sư ngữ pháp lúc này.") },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

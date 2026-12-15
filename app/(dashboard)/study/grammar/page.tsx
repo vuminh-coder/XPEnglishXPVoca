@@ -92,7 +92,7 @@ export default function GrammarCatalogPage() {
           {nextRecommendedTopic && (
             <Link
               href={`/study/grammar/${nextRecommendedTopic.id}`}
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[2.75rem] lg:min-h-[2.25rem] px-3.5 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
             >
               <span className="truncate max-w-[13.125rem] sm:max-w-[16.25rem]">
                 Tiếp tục: {nextRecommendedTopic.name}

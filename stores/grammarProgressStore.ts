@@ -380,9 +380,17 @@ export const useGrammarProgressStore = create<GrammarProgressState>()(
 
       resetProgress: () => {
         set({
+          syncedUserId: null,
           completedTopicIds: [],
           inProgressTopicIds: [],
           quizScores: {},
+          exerciseSessions: {},
+          aiChatSessions: {},
+          topicWorkspaceTabs: {},
+          catalogFilters: {
+            activeLevel: "all",
+            searchQuery: "",
+          },
         });
       },
     }),

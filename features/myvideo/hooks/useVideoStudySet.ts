@@ -147,7 +147,7 @@ export function useVideoStudySet({
     setIsSavedAll(true);
     addToast({
       type: "success",
-      title: `Đã lưu ${result.savedCount} từ mới vào Sổ Từ! (+${result.totalXpAwarded} XP)`,
+      title: `Đã lưu ${result.savedCount} từ mới vào Sổ Từ!`,
       message: result.skippedCount > 0
         ? `Đã nạp ${result.savedCount} từ mới (${result.skippedCount} từ đã có trước đó) vào hệ thống ôn tập Spaced Repetition.`
         : `Tất cả ${result.savedCount} từ vựng từ video đã được đồng bộ vào sổ từ của bạn!`,
@@ -174,6 +174,8 @@ export function useVideoStudySet({
       }
     }
 
+    const accuracyPct = Math.round((correctCount / studySet.quizzes.length) * 100);
+    const isPassedQuiz = correctCount > 0 && accuracyPct >= 60;
     const userId = user?.id || "local_user";
     const rewardKey = `xp_voca_video_quiz_done_${userId}`;
     let alreadyRewarded = false;
@@ -182,13 +184,15 @@ export function useVideoStudySet({
       try {
         const doneList = JSON.parse(localStorage.getItem(rewardKey) || "[]");
         alreadyRewarded = Array.isArray(doneList) && doneList.includes(videoKey);
-        if (!alreadyRewarded && correctCount > 0) {
+        if (!alreadyRewarded && isPassedQuiz) {
           localStorage.setItem(rewardKey, JSON.stringify([...(Array.isArray(doneList) ? doneList : []), videoKey]));
         }
       } catch {}
     }
 
-    const rawXp = correctCount * 5 + (correctCount === studySet.quizzes.length ? 10 : 0);
+    const rawXp = isPassedQuiz
+      ? correctCount * 5 + (correctCount === studySet.quizzes.length ? 10 : 0)
+      : 0;
     const xpEarned = alreadyRewarded ? 0 : rawXp;
     if (xpEarned > 0) {
       awardXp(xpEarned, "vocab");

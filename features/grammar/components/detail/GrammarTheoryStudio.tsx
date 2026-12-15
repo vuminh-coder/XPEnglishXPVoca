@@ -43,14 +43,14 @@ export function GrammarTheoryStudio({
 
   if (!lessonData) {
     return (
-      <div className="py-12 border-t border-slate-200/80 dark:border-slate-800 space-y-3">
-        <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+      <div className="py-12 border-t border-theme space-y-3">
+        <p className="text-sm font-semibold text-main">
           Chưa tìm thấy dữ liệu lý thuyết chi tiết cho chuyên đề {topic.name}.
         </p>
         <button
           type="button"
           onClick={onStartPractice}
-          className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+          className="min-h-[2.75rem] lg:min-h-[2.25rem] px-4 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
         >
           Luyện tập trắc nghiệm ngay
         </button>
@@ -99,9 +99,9 @@ export function GrammarTheoryStudio({
                 ? "(?) Nghi vấn"
                 : `Mẫu ${idx + 1}`;
               const tagClass = isPos
-                ? "text-emerald-700 dark:text-emerald-300"
+                ? "text-emerald-text"
                 : isNeg
-                ? "text-rose-700 dark:text-rose-300"
+                ? "text-crimson-text"
                 : "text-brand-text";
 
               return (
@@ -149,33 +149,33 @@ export function GrammarTheoryStudio({
         <section aria-labelledby="grammar-usages-heading" className="space-y-3">
           <h2
             id="grammar-usages-heading"
-            className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight"
+            className="text-base sm:text-lg font-bold text-main font-display tracking-tight"
           >
             Trường hợp sử dụng trọng tâm
           </h2>
-          <div className="border-t border-slate-200/80 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800/80">
+          <div className="border-t border-theme divide-y divide-[var(--xp-border)]">
             {lessonData.usages.map((usage, idx) => {
               const isPlaying = playingText === usage.example;
               return (
                 <div key={`${usage.context}-${idx}`} className="py-4 space-y-2">
                   <div className="flex items-baseline gap-2.5">
-                    <span className="text-xs font-mono font-bold text-slate-400 dark:text-slate-500 tabular-nums shrink-0">
+                    <span className="text-xs font-mono font-bold text-muted-theme tabular-nums shrink-0">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-sm sm:text-base font-bold text-main">
                       {usage.context}
                     </h3>
                   </div>
 
                   {usage.note && (
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed pl-6">
+                    <p className="text-xs sm:text-sm text-sub leading-relaxed pl-6">
                       {usage.note}
                     </p>
                   )}
 
                   {usage.example && (
                     <div className="pl-6 flex items-start justify-between gap-3 pt-0.5">
-                      <p className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 italic leading-relaxed">
+                      <p className="text-xs sm:text-sm font-medium text-main italic leading-relaxed">
                         &ldquo;{usage.example}&rdquo;
                       </p>
                       <button
@@ -183,9 +183,9 @@ export function GrammarTheoryStudio({
                         onClick={() => handlePlayAudio(usage.example)}
                         aria-label={`Nghe ví dụ: ${usage.example}`}
                         title="Nghe phát âm mẫu"
-                        className={`shrink-0 h-7 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                        className={`shrink-0 min-h-[2.75rem] lg:min-h-[1.75rem] px-3 lg:px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                           isPlaying
-                            ? "bg-brand border-brand text-white"
+                            ? "bg-brand border-brand text-[var(--color-primary-contrast)]"
                             : "bg-canvas-subtle border-theme text-sub hover:border-brand/40"
                         }`}
                       >
@@ -239,9 +239,9 @@ export function GrammarTheoryStudio({
                     onClick={() => handlePlayAudio(ex.en)}
                     aria-label={`Phát âm ví dụ ${idx + 1}`}
                     title="Nghe câu tiếng Anh"
-                    className={`shrink-0 w-8 h-8 rounded-lg border flex items-center justify-center cursor-pointer transition-colors ${
+                    className={`shrink-0 w-11 h-11 lg:w-8 lg:h-8 rounded-lg border flex items-center justify-center cursor-pointer transition-colors ${
                       isPlaying
-                        ? "bg-brand border-brand text-white"
+                        ? "bg-brand border-brand text-[var(--color-primary-contrast)]"
                         : "bg-canvas-subtle border-theme text-sub hover:border-brand/40"
                     }`}
                   >
@@ -259,11 +259,11 @@ export function GrammarTheoryStudio({
         <section aria-labelledby="grammar-extra-rules-heading" className="space-y-2.5">
           <h2
             id="grammar-extra-rules-heading"
-            className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight"
+            className="text-base sm:text-lg font-bold text-main font-display tracking-tight"
           >
             Lưu ý mở rộng
           </h2>
-          <ul className="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 list-disc pl-5 leading-relaxed">
+          <ul className="space-y-1.5 text-xs sm:text-sm text-sub list-disc pl-5 leading-relaxed">
             {lessonData.extraRules.map((rule, idx) => (
               <li key={idx}>{rule}</li>
             ))}
@@ -276,28 +276,28 @@ export function GrammarTheoryStudio({
         <section aria-labelledby="grammar-mistakes-heading" className="space-y-3">
           <h2
             id="grammar-mistakes-heading"
-            className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight"
+            className="text-base sm:text-lg font-bold text-main font-display tracking-tight"
           >
             Lỗi bẫy đề thi hay gặp
           </h2>
-          <div className="border-t border-slate-200/80 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800/80">
+          <div className="border-t border-theme divide-y divide-[var(--xp-border)]">
             {lessonData.commonMistakes.map((m, idx) => (
               <div key={`${m.wrong}-${idx}`} className="py-4 space-y-2">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="flex items-start gap-2 text-xs sm:text-sm">
-                    <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-                    <span className="text-rose-800 dark:text-rose-300 line-through">
+                    <XCircle className="w-4 h-4 text-crimson-text shrink-0 mt-0.5" />
+                    <span className="text-crimson-text line-through">
                       {m.wrong}
                     </span>
                   </div>
                   <div className="flex items-start gap-2 text-xs sm:text-sm">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                    <span className="text-emerald-800 dark:text-emerald-300 font-semibold">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-text shrink-0 mt-0.5" />
+                    <span className="text-emerald-text font-semibold">
                       {m.correct}
                     </span>
                   </div>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs sm:text-sm text-sub leading-relaxed">
                   {m.explanation}
                 </p>
               </div>

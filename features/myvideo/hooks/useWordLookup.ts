@@ -98,7 +98,7 @@ export function lookupLocalVocabularyEntry(cleanWord: string): LocalDictEntry | 
 
 export interface UseWordLookupProps {
   user: { id?: string } | null;
-  awardXp: (
+  awardXp?: (
     amount: number,
     skill?: "vocab" | "grammar" | "listening" | "speaking" | "reading" | "writing" | "dictation" | "shadowing"
   ) => void;
@@ -107,14 +107,14 @@ export interface UseWordLookupProps {
 }
 
 export function useWordLookup({
-  user,
-  awardXp,
-  addToast,
+  user: _user,
+  addToast: _addToast,
   onPauseVideo,
 }: UseWordLookupProps) {
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
   const [wordLookupData, setWordLookupData] = useState<WordLookupData | null>(null);
   const lookupSeqRef = useRef(0);
+  const lookupAbortRef = useRef<AbortController | null>(null);
 
   // 1-Click Word Lookup (Instant Local Vietnamese Dictionary + Online Bilingual Fallback)
   const handleWordClick = useCallback(
@@ -126,6 +126,10 @@ export function useWordLookup({
       if (!cleanWord) return;
 
       const reqSeq = ++lookupSeqRef.current;
+      lookupAbortRef.current?.abort();
+      const abortController = new AbortController();
+      lookupAbortRef.current = abortController;
+      const timeoutId = setTimeout(() => abortController.abort(), 4000);
       onPauseVideo?.();
       setSelectedWord(cleanWord);
       speakLessonText(cleanWord, { lessonId: "video_subtitle_word", rate: 1.0 });
@@ -133,6 +137,7 @@ export function useWordLookup({
       // Tier 1: Instant 0ms lookup from internal 2,700+ Vietnamese vocabulary bank
       const localMatch = lookupLocalVocabularyEntry(cleanWord);
       if (localMatch) {
+        clearTimeout(timeoutId);
         setWordLookupData({
           word: cleanWord.toUpperCase(),
           phonetic: localMatch.phonetic,
@@ -152,11 +157,14 @@ export function useWordLookup({
       // Tier 2: Parallel fetch IPA/POS from dictionaryapi.dev + Vietnamese meaning from Google Translate GTX
       try {
         const [dictRes, transRes] = await Promise.allSettled([
-          fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanWord)}`),
+          fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleanWord)}`, {
+            signal: abortController.signal,
+          }),
           fetch(
             `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=${encodeURIComponent(
               cleanWord
-            )}`
+            )}`,
+            { signal: abortController.signal }
           ),
         ]);
 
@@ -193,7 +201,8 @@ export function useWordLookup({
             const defTransRes = await fetch(
               `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=${encodeURIComponent(
                 enDef
-              )}`
+              )}`,
+              { signal: abortController.signal }
             );
             if (defTransRes.ok) {
               const defTransData = await defTransRes.json();
@@ -218,7 +227,9 @@ export function useWordLookup({
           });
           return;
         }
-      } catch {}
+      } catch {} finally {
+        clearTimeout(timeoutId);
+      }
 
       if (reqSeq !== lookupSeqRef.current) return;
 
@@ -234,19 +245,16 @@ export function useWordLookup({
 
   const { saveWordToNotebook } = useSaveVocabularyWord();
 
-  // Save Word to Notebook via shared SM-2 hook
+  // Save Word to Notebook via shared SM-2 hook (0 XP — consistent anti-bookmark-farm rule)
   const handleSaveWordToNotebook = useCallback(async () => {
     if (!wordLookupData) return;
-    const saved = await saveWordToNotebook({
+    await saveWordToNotebook({
       word: wordLookupData.word,
       phonetic: wordLookupData.phonetic,
       pos: wordLookupData.pos,
       definitionVn: wordLookupData.definitionVn,
     });
-    if (saved) {
-      awardXp(5, "vocab");
-    }
-  }, [wordLookupData, saveWordToNotebook, awardXp]);
+  }, [wordLookupData, saveWordToNotebook]);
 
   const resetWordLookup = useCallback(() => {
     setWordLookupData(null);

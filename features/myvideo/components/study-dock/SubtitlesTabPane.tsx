@@ -74,13 +74,13 @@ export function SubtitlesTabPane({
       />
 
       {/* Subtitle Mode Switcher Header — Always 1 Single Sleek Line */}
-      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800/80 overflow-hidden">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-theme overflow-hidden">
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate whitespace-nowrap">
+          <span className="text-xs font-medium text-muted-theme truncate whitespace-nowrap">
             Chạm câu để phát · Chạm từ để tra
           </span>
           {hasAiSubtitles && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 text-[0.6875rem] font-bold shrink-0">
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[var(--color-primary-tint)] text-ai-accent text-[0.6875rem] font-bold shrink-0">
               <Sparkles className="w-3 h-3" />
               <span>AI</span>
             </span>
@@ -168,7 +168,7 @@ export function SubtitlesTabPane({
                           }}
                           className={`px-0.5 py-0.5 rounded text-xs sm:text-[0.84375rem] transition-colors cursor-pointer font-sans ${
                             isKaraokeFocused
-                              ? "bg-amber-300/95 text-slate-950 font-bold"
+                              ? "bg-amber-accent text-[var(--color-primary-contrast)] font-bold"
                               : isPastWord
                               ? "text-brand-text font-semibold"
                               : "text-main font-semibold hover:bg-brand-tint hover:text-brand-text"
@@ -242,7 +242,7 @@ export function SubtitlesTabPane({
                         }}
                         className={`px-0.5 py-0.5 rounded text-xs sm:text-[0.84375rem] font-sans transition-colors cursor-pointer ${
                           isKaraokeFocused
-                            ? "bg-amber-300/95 text-slate-950 font-bold"
+                            ? "bg-amber-accent text-[var(--color-primary-contrast)] font-bold"
                             : isPastWord
                             ? "text-brand-text font-semibold"
                             : "hover:bg-brand-tint hover:text-brand-text text-main font-semibold"

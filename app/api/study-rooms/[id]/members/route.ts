@@ -2,6 +2,15 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { verifyRoomPasscode } from "@/infrastructure/security/roomPasscode";
+import {
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+  resolveApiErrorStatus,
+} from "@/infrastructure/database/dbErrors";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
+
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
+const VALID_MEMBER_STATUSES = new Set(["FOCUSING", "RESTING", "OFFLINE"]);
 
 export async function POST(
   req: Request,
@@ -9,16 +18,41 @@ export async function POST(
 ) {
   try {
     const { id: roomId } = await params;
-    const userId = await getAuthenticatedUserId(req);
-
-    if (!userId) {
+    if (!roomId || !roomId.trim()) {
       return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 }
+        { success: false, error: "Invalid room id" },
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
-    const { action, status, passcode } = await req.json();
+    const userId = await getAuthenticatedUserId(req);
+    if (!userId) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    if (await isDistributedRateLimited(`study_rooms_members_${userId}`, 25, 60_000)) {
+      return NextResponse.json(
+        { success: false, error: "Bạn đang thao tác phòng quá nhanh. Vui lòng chờ giây lát." },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { success: false, error: "Invalid payload" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const { action, status: rawStatus, passcode } = body;
+    const safeStatus =
+      typeof rawStatus === "string" && VALID_MEMBER_STATUSES.has(rawStatus)
+        ? rawStatus
+        : "FOCUSING";
 
     const room = await prisma.studyRoom.findUnique({
       where: { id: roomId },
@@ -34,7 +68,7 @@ export async function POST(
     if (!room) {
       return NextResponse.json(
         { success: false, error: "Room not found" },
-        { status: 404 }
+        { status: 404, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -42,62 +76,90 @@ export async function POST(
       if (room.isPrivate && room.passcode && !verifyRoomPasscode(String(passcode || ""), room.passcode)) {
         return NextResponse.json(
           { success: false, error: "Mật khẩu phòng không đúng!" },
-          { status: 403 }
+          { status: 403, headers: NO_STORE_HEADERS }
         );
       }
 
-      // SECURITY: Enforce maxMembers limit atomically to prevent TOCTOU overflow
-      if (room._count?.members !== undefined && room.maxMembers && room._count.members >= room.maxMembers) {
-        // Check if user is already a member (allow re-join)
-        const existingMember = await prisma.studyRoomMember.findUnique({
-          where: { roomId_userId: { roomId, userId } },
-          select: { userId: true },
-        });
-        if (!existingMember) {
-          return NextResponse.json(
-            { success: false, error: "Phòng đã đầy, không thể tham gia!" },
-            { status: 409 }
-          );
-        }
-      }
+      const executeJoin = async (db: typeof prisma) => {
+        const currentCount =
+          typeof db.studyRoomMember?.count === "function"
+            ? await db.studyRoomMember.count({ where: { roomId } })
+            : room._count?.members ?? 0;
 
-      // Ensure profile exists for user with selective projection
-      let profile = await prisma.profile.findUnique({
-        where: { id: userId },
-        select: { id: true },
-      });
-      if (!profile) {
-        profile = await prisma.profile.create({
-          data: {
-            id: userId,
-            fullName: "Học viên",
-            avatarEmoji: "🎓",
-          },
+        if (room.maxMembers && currentCount >= room.maxMembers) {
+          const existingMember = await db.studyRoomMember.findUnique({
+            where: { roomId_userId: { roomId, userId } },
+            select: { userId: true },
+          });
+          if (!existingMember) {
+            return { full: true };
+          }
+        }
+
+        let profile = await db.profile.findUnique({
+          where: { id: userId },
           select: { id: true },
         });
-      }
+        if (!profile) {
+          profile = await db.profile.create({
+            data: {
+              id: userId,
+              fullName: "Học viên",
+              avatarEmoji: "🎓",
+            },
+            select: { id: true },
+          });
+        }
 
-      await prisma.studyRoomMember.upsert({
-        where: {
-          roomId_userId: {
+        await db.studyRoomMember.upsert({
+          where: {
+            roomId_userId: {
+              roomId,
+              userId,
+            },
+          },
+          update: {
+            status: safeStatus,
+          },
+          create: {
             roomId,
             userId,
+            status: safeStatus,
           },
-        },
-        update: {
-          status: status || "FOCUSING",
-        },
-        create: {
-          roomId,
-          userId,
-          status: status || "FOCUSING",
-        },
-      });
+        });
+        return { full: false };
+      };
 
-      return NextResponse.json({ success: true, message: "Joined room" });
+      const joinOutcome =
+        typeof prisma.$transaction === "function"
+          ? await prisma.$transaction(async (tx) => executeJoin(tx as unknown as typeof prisma))
+          : await executeJoin(prisma);
+
+      if (joinOutcome.full) {
+        return NextResponse.json(
+          { success: false, error: "Phòng đã đầy, không thể tham gia!" },
+          { status: 409, headers: NO_STORE_HEADERS }
+        );
+      }
+
+      return NextResponse.json(
+        { success: true, message: "Joined room" },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     if (action === "update_status") {
+      const existingMember = await prisma.studyRoomMember.findUnique({
+        where: { roomId_userId: { roomId, userId } },
+        select: { userId: true },
+      });
+      if (!existingMember) {
+        return NextResponse.json(
+          { success: false, error: "Bạn chưa tham gia phòng này." },
+          { status: 403, headers: NO_STORE_HEADERS }
+        );
+      }
+
       await prisma.studyRoomMember.update({
         where: {
           roomId_userId: {
@@ -106,35 +168,59 @@ export async function POST(
           },
         },
         data: {
-          status: status || "FOCUSING",
+          status: safeStatus,
         },
       });
 
-      return NextResponse.json({ success: true, message: "Status updated" });
+      return NextResponse.json(
+        { success: true, message: "Status updated" },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     if (action === "leave") {
-      await prisma.studyRoomMember.delete({
-        where: {
-          roomId_userId: {
+      if (typeof prisma.studyRoomMember.deleteMany === "function") {
+        await prisma.studyRoomMember.deleteMany({
+          where: {
             roomId,
             userId,
           },
-        },
-      });
+        });
+      } else {
+        await prisma.studyRoomMember
+          .delete({
+            where: {
+              roomId_userId: {
+                roomId,
+                userId,
+              },
+            },
+          })
+          .catch(() => {});
+      }
 
-      return NextResponse.json({ success: true, message: "Left room" });
+      return NextResponse.json(
+        { success: true, message: "Left room" },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     return NextResponse.json(
       { success: false, error: "Invalid action" },
-      { status: 400 }
+      { status: 400, headers: NO_STORE_HEADERS }
     );
   } catch (error) {
     console.error("POST /api/study-rooms/[id]/members error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
+    const status = resolveApiErrorStatus(error, 500);
     return NextResponse.json(
       { success: false, error: "Internal server error" },
-      { status: 500 }
+      { status, headers: NO_STORE_HEADERS }
     );
   }
 }
@@ -151,7 +237,7 @@ export async function GET(
     if (!userId) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
-        { status: 401 }
+        { status: 401, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -164,7 +250,7 @@ export async function GET(
     if (!room) {
       return NextResponse.json(
         { success: false, error: "Room not found" },
-        { status: 404 }
+        { status: 404, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -176,12 +262,12 @@ export async function GET(
       if (!membership) {
         return NextResponse.json(
           { success: false, error: "Bạn không phải thành viên phòng này" },
-          { status: 403 }
+          { status: 403, headers: NO_STORE_HEADERS }
         );
       }
     }
 
-    const members = await prisma.studyRoomMember.findMany({
+    const rawMembers = await prisma.studyRoomMember.findMany({
       where: { roomId },
       select: {
         roomId: true,
@@ -203,12 +289,33 @@ export async function GET(
       take: 50,
     });
 
-    return NextResponse.json({ success: true, members });
+    const members = rawMembers.map((m) => ({
+      ...m,
+      user: m.user
+        ? {
+            id: m.user.id,
+            fullName: m.user.fullName,
+            avatarEmoji: m.user.avatarEmoji,
+            title: m.user.title,
+            totalXp: m.user.totalXp,
+            username: m.userId === userId ? m.user.username : null,
+          }
+        : m.user,
+    }));
+
+    return NextResponse.json({ success: true, members }, { headers: NO_STORE_HEADERS });
   } catch (error) {
     console.error("GET /api/study-rooms/[id]/members error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
+    const status = resolveApiErrorStatus(error, 500);
     return NextResponse.json(
       { success: false, error: "Internal server error" },
-      { status: 500 }
+      { status, headers: NO_STORE_HEADERS }
     );
   }
 }

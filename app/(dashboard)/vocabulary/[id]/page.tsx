@@ -10,7 +10,7 @@ import { BASIC_VOCABULARY_THEMES, BASIC_VOCABULARIES } from "@/features/vocabula
 import { ADVANCED_VOCABULARY_THEMES, ADVANCED_VOCABULARIES } from "@/features/vocabulary/data/advancedVocabularies";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useVocabularyCatalogStore } from "@/stores/vocabularyCatalogStore";
-import { useAuthStore } from "@/stores/authStore";
+import { hasVocabXpRewardClaimed, markVocabXpRewardClaimed } from "@/shared/utils/vocabXpGuards";
 import { useUserStore } from "@/stores/userStore";
 import { useUiStore } from "@/stores/uiStore";
 import { safeSpeakText } from "@/shared/utils/mobileAudio";
@@ -68,12 +68,14 @@ export default function ThemeDetailPage({
   const firstLearnRewardedRef = useRef<Set<string>>(new Set());
 
   const userId = useUserStore((s) => s.user?.id);
-  const { toggleFavorite, learned, practiceWord } = useVocabularyStore();
-  const { awardXp } = useAuthStore();
+  const awardXp = useUserStore((s) => s.awardXp);
+  const { toggleFavorite, learned, practiceWord, vocabSyncError, clearVocabSyncError, loadLearnedWords } =
+    useVocabularyStore();
   const { setSidebarCollapsed } = useUiStore();
 
-  // Hydrate persisted vocabulary mastery & favorites on direct route visits
+  // Hydrate persisted vocabulary mastery & favorites and isolate in-memory XP guard on account switch
   useEffect(() => {
+    firstLearnRewardedRef.current.clear();
     useVocabularyStore.getState().loadLearnedWords(userId || "local_user");
   }, [userId]);
 
@@ -275,16 +277,23 @@ export default function ThemeDetailPage({
     });
   }, [vocabs, searchQuery, filterStatus, learned]);
 
-  // Guard XP reward so each word grants first-time mastery XP strictly once per user (VR-02)
+  // Guard XP reward so each word grants first-time mastery XP strictly once per user (VR-02 / VR2-02)
   const handleMarkWordLearned = useCallback(
     (vocabId: string) => {
+      const uid = userId || "local_user";
       const existing = useVocabularyStore.getState().learned.find((l) => l.vocabId === vocabId);
       const alreadyLearned = Boolean(existing?.isLearned || (existing?.proficiency ?? 0) > 0);
-      const guardKey = `${userId || "local_user"}:${vocabId}`;
+      const guardKey = `${uid}:${vocabId}`;
+      const scopeToken = `learn:${vocabId}`;
       const wordLabel = vocabs.find((x) => x.id === vocabId)?.word || "";
       practiceWord(vocabId, true);
-      if (!alreadyLearned && !firstLearnRewardedRef.current.has(guardKey)) {
+      if (
+        !alreadyLearned &&
+        !firstLearnRewardedRef.current.has(guardKey) &&
+        !hasVocabXpRewardClaimed(uid, scopeToken)
+      ) {
         firstLearnRewardedRef.current.add(guardKey);
+        markVocabXpRewardClaimed(uid, scopeToken);
         awardXp(15, "vocab");
         showToastMsg("Đã thuộc từ!", `+15 XP cho từ "${wordLabel}".`);
       } else {
@@ -475,6 +484,38 @@ export default function ThemeDetailPage({
             ) : undefined
           }
         />
+
+        {/* Sync Error Alert Banner (VR2-03 / VR2-06) */}
+        {vocabSyncError && (
+          <div
+            role="alert"
+            aria-live="polite"
+            className="p-3 rounded-xl bg-amber-tint border border-amber-accent/30 text-amber-text text-xs font-semibold flex items-center justify-between gap-3"
+          >
+            <span className="truncate">{vocabSyncError}</span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  clearVocabSyncError();
+                  useVocabularyStore.getState().invalidateVocabCache();
+                  loadLearnedWords(userId || "local_user");
+                }}
+                className="min-h-[2.75rem] sm:min-h-0 px-2.5 py-1 rounded-lg bg-surface border border-theme text-main hover:bg-surface-hover cursor-pointer"
+              >
+                Thử lại
+              </button>
+              <button
+                type="button"
+                onClick={clearVocabSyncError}
+                aria-label="Đóng thông báo lỗi đồng bộ"
+                className="min-h-[2.75rem] sm:min-h-0 px-2.5 py-1 rounded-lg bg-surface border border-theme text-sub hover:text-main hover:bg-surface-hover cursor-pointer"
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* MODE 1: FLASHCARD STUDIO */}
         {viewMode === "flashcard" &&

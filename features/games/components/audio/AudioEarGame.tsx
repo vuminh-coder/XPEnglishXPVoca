@@ -324,23 +324,23 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
             type="button"
             onClick={toggleAudio}
             title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
+            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-surface-hover hover:bg-canvas-subtle border border-theme text-sub transition-all cursor-pointer active:scale-90"
           >
             {isMuted ? (
-              <VolumeX className="w-3.5 h-3.5 text-rose-500" />
+              <VolumeX className="w-3.5 h-3.5 text-crimson-text" />
             ) : (
-              <Volume2 className="w-3.5 h-3.5 text-cyan-600" />
+              <Volume2 className="w-3.5 h-3.5 text-brand-text" />
             )}
           </button>
 
           <Badge variant="primary" size="sm">
-            <Zap className="w-3 h-3 mr-1 text-amber-400 stroke-[2.5]" />
+            <Zap className="w-3 h-3 mr-1 text-amber-accent stroke-[2.5]" />
             {score} điểm
           </Badge>
 
           {combo >= 2 && (
             <Badge variant="warning" size="sm">
-              <Flame className="w-3 h-3 mr-0.5 text-amber-500 fill-amber-500" />
+              <Flame className="w-3 h-3 mr-0.5 text-amber-accent fill-[var(--color-warning)]" />
               x{combo} Combo!
             </Badge>
           )}
@@ -354,7 +354,7 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
             type="button"
             onClick={generateQuestions}
             title="Làm mới ván mới"
-            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
+            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-surface-hover hover:bg-canvas-subtle border border-theme text-sub transition-all cursor-pointer active:scale-90"
           >
             <RotateCcw className="w-3.5 h-3.5 stroke-[2.2]" />
           </button>
@@ -362,9 +362,9 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
       </div>
 
       {/* 2. Progress Bar */}
-      <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+      <div className="h-2 rounded-full bg-surface-hover overflow-hidden">
         <motion.div
-          className="h-full rounded-full bg-cyan-600"
+          className="h-full rounded-full bg-brand"
           initial={{ width: 0 }}
           animate={{
             width: questions.length ? `${((currentIdx + 1) / questions.length) * 100}%` : 0,
@@ -385,24 +385,24 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
             className="space-y-4"
           >
             <div
-              className={`p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border transition-all shadow-xs text-center space-y-5 relative overflow-hidden ${
+              className={`p-6 sm:p-8 rounded-2xl bg-surface border transition-all shadow-xs text-center space-y-5 relative overflow-hidden ${
                 feedback === "correct"
-                  ? "border-emerald-500 ring-4 ring-emerald-500/15"
+                  ? "border-emerald-accent ring-4 ring-[var(--color-success)]/15"
                   : feedback === "wrong"
-                  ? "border-rose-500 ring-4 ring-rose-500/15"
-                  : "border-slate-200/90 dark:border-slate-800"
+                  ? "border-crimson-accent ring-4 ring-[var(--color-danger)]/15"
+                  : "border-theme"
               }`}
             >
               {/* Question Index & Hint Toggle */}
               <div className="flex items-center justify-between">
-                <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">
+                <span className="text-xs text-muted-theme font-bold uppercase tracking-wider">
                   Câu hỏi nghe {currentIdx + 1} / {questions.length}
                 </span>
 
                 <button
                   type="button"
                   onClick={() => setShowHint((h) => !h)}
-                  className="py-1 px-2.5 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-[0.6875rem] font-bold min-h-[2.75rem] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
+                  className="py-1 px-2.5 rounded-full bg-amber-tint hover:bg-amber-tint/80 text-amber-text border border-amber-accent/30 text-[0.6875rem] font-bold min-h-[2.75rem] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
                 >
                   <HelpCircle className="w-3 h-3 stroke-[2.2]" />
                   <span>Gợi ý</span>
@@ -426,7 +426,7 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
                     }}
                     className={`w-1.5 sm:w-2 rounded-full ${
                       isPlayingAudio
-                        ? "bg-gradient-to-t from-cyan-500 to-[var(--color-primary)]"
+                        ? "bg-brand"
                         : "bg-surface-hover"
                     }`}
                     style={{ height: `${height * 36}px` }}
@@ -439,7 +439,7 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
                 <button
                   type="button"
                   onClick={() => playPronunciation(currentQ.word, 0.9)}
-                  className="py-3 px-6 rounded-2xl bg-cyan-600 hover:bg-cyan-700 active:scale-95 text-white font-bold text-sm flex items-center gap-2 shadow-md shadow-cyan-600/20 cursor-pointer transition-all"
+                  className="min-h-[2.75rem] py-3 px-6 rounded-2xl bg-brand hover:bg-brand-hover active:scale-95 text-[var(--color-primary-contrast)] font-bold text-sm flex items-center gap-2 shadow-md shadow-[var(--color-primary)]/20 cursor-pointer transition-all"
                 >
                   <Volume2 className="w-5 h-5 stroke-[2.4]" />
                   <span>Nghe lại (1.0x)</span>
@@ -448,7 +448,7 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
                 <button
                   type="button"
                   onClick={() => playPronunciation(currentQ.word, 0.7)}
-                  className="py-3 px-4 rounded-2xl bg-surface-hover hover:bg-canvas-subtle border border-theme active:scale-95 text-main font-bold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+                  className="min-h-[2.75rem] py-3 px-4 rounded-2xl bg-surface-hover hover:bg-canvas-subtle border border-theme active:scale-95 text-main font-bold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
                   title="Nghe tốc độ chậm để nhận diện âm đuôi"
                 >
                   <RotateCw className="w-4 h-4 stroke-[2.2]" />
@@ -461,9 +461,9 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
                 <motion.div
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="p-3 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-center space-y-0.5"
+                  className="p-3 rounded-2xl bg-amber-tint border border-amber-accent/30 text-center space-y-0.5"
                 >
-                  <span className="text-[0.625rem] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+                  <span className="text-[0.625rem] font-bold text-amber-text uppercase tracking-wider">
                     Gợi ý nghĩa tiếng Việt
                   </span>
                   <p className="text-xs sm:text-[0.8125rem] text-main font-semibold">
@@ -477,13 +477,15 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
                 <motion.div
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-center space-y-1"
+                  role="status"
+                  aria-live="polite"
+                  className="p-3 rounded-2xl bg-emerald-tint border border-emerald-accent/30 text-center space-y-1"
                 >
-                  <div className="text-sm font-black text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-2 font-display">
+                  <div className="text-sm font-black text-emerald-text flex items-center justify-center gap-2 font-display">
                     <span>Chính xác: {currentQ.word}</span>
                   </div>
                   {currentQ.phonetic && (
-                    <div className="text-xs text-emerald-600 dark:text-emerald-400 font-mono">
+                    <div className="text-xs text-emerald-text font-mono">
                       {currentQ.phonetic}
                     </div>
                   )}
@@ -506,10 +508,10 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
                 if (feedback !== null) {
                   if (isCorrectOption) {
                     btnStyle =
-                      "bg-emerald-500 border-emerald-600 text-white shadow-md shadow-emerald-500/20";
+                      "bg-emerald-accent border-emerald-accent text-[var(--color-primary-contrast)] shadow-md shadow-[var(--color-success)]/20";
                   } else if (isSelected && !isCorrectOption) {
                     btnStyle =
-                      "bg-rose-500 border-rose-600 text-white shadow-md shadow-rose-500/20";
+                      "bg-crimson-accent border-crimson-accent text-[var(--color-primary-contrast)] shadow-md shadow-[var(--color-danger)]/20";
                   }
                 }
 
@@ -519,32 +521,32 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
                     whileTap={{ scale: 0.98 }}
                     onClick={() => handleSelectWord(opt.word)}
                     disabled={feedback !== null}
-                    className={`p-3.5 sm:p-4 rounded-2xl border text-left flex items-center justify-between text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer shadow-2xs ${btnStyle}`}
+                    className={`min-h-[2.75rem] p-3.5 sm:p-4 rounded-2xl border text-left flex items-center justify-between text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer shadow-2xs ${btnStyle}`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-xs sm:text-[0.6875rem] font-black flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-lg bg-surface-hover text-sub text-xs sm:text-[0.6875rem] font-black flex items-center justify-center shrink-0">
                         {optIdx + 1}
                       </span>
                       <div className="min-w-0">
                         <div className="font-display tracking-wide">{opt.word}</div>
-                        <div className="text-xs sm:text-[0.6875rem] text-slate-400 font-normal truncate">
+                        <div className={`text-xs sm:text-[0.6875rem] font-normal truncate ${feedback !== null && (isCorrectOption || isSelected) ? "text-[var(--color-primary-contrast)] opacity-85" : "text-muted-theme"}`}>
                           {opt.definitionVn}
                         </div>
                       </div>
                     </div>
 
                     {feedback !== null && isCorrectOption && (
-                      <CheckCircle2 className="w-4 h-4 text-white shrink-0 ml-1" />
+                      <CheckCircle2 className="w-4 h-4 text-[var(--color-primary-contrast)] shrink-0 ml-1" />
                     )}
                     {feedback !== null && isSelected && !isCorrectOption && (
-                      <XCircle className="w-4 h-4 text-white shrink-0 ml-1" />
+                      <XCircle className="w-4 h-4 text-[var(--color-primary-contrast)] shrink-0 ml-1" />
                     )}
                   </motion.button>
                 );
               })}
             </div>
 
-            <p className="hidden sm:block text-[0.6875rem] text-center text-slate-400 font-semibold">
+            <p className="hidden sm:block text-[0.6875rem] text-center text-muted-theme font-semibold">
               Mẹo: Nhấn phím 1, 2, 3, 4 trên bàn phím để chọn từ nhanh
             </p>
           </motion.div>

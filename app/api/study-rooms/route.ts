@@ -2,6 +2,29 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { hashRoomPasscode } from "@/infrastructure/security/roomPasscode";
+import {
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+  resolveApiErrorStatus,
+} from "@/infrastructure/database/dbErrors";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
+import { sanitizeDisplayName, sanitizeInput } from "@/infrastructure/security/validation";
+
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
+const VALID_CATEGORIES = new Set(["TOEIC", "IELTS", "SPEAKING", "VOCAB"]);
+const VALID_ACCENTS = new Set([
+  "indigo",
+  "brand",
+  "emerald",
+  "amber",
+  "violet",
+  "cyan",
+  "rose",
+  "#0059bb",
+  "#10b981",
+  "#f59e0b",
+  "#8b5cf6",
+]);
 
 const PUBLIC_ROOM_SELECT = {
   id: true,
@@ -43,18 +66,60 @@ const PUBLIC_ROOM_SELECT = {
 
 export async function GET(req: Request) {
   try {
-    const rooms = await prisma.studyRoom.findMany({
+    let viewerId: string | null = null;
+    try {
+      viewerId = await getAuthenticatedUserId(req);
+    } catch (authError) {
+      if (isDatabaseUnavailableError(authError)) {
+        throw authError;
+      }
+    }
+
+    const rawRooms = await prisma.studyRoom.findMany({
       take: 20,
       select: PUBLIC_ROOM_SELECT,
       orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json({ success: true, rooms });
+    const rooms = rawRooms.map((room) => ({
+      ...room,
+      creator: room.creator
+        ? {
+            fullName: room.creator.fullName,
+            avatarEmoji: room.creator.avatarEmoji,
+            ...(viewerId ? { username: room.creator.username } : {}),
+          }
+        : room.creator,
+      members: Array.isArray(room.members)
+        ? room.members.map((member) => ({
+            ...member,
+            user: member.user
+              ? {
+                  id: member.user.id,
+                  fullName: member.user.fullName,
+                  avatarEmoji: member.user.avatarEmoji,
+                  title: member.user.title,
+                  totalXp: member.user.totalXp,
+                  ...(viewerId ? { username: member.user.username } : {}),
+                }
+              : member.user,
+          }))
+        : [],
+    }));
+
+    return NextResponse.json({ success: true, rooms }, { headers: NO_STORE_HEADERS });
   } catch (error) {
     console.error("GET /api/study-rooms error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
+    const status = resolveApiErrorStatus(error, 500);
     return NextResponse.json(
       { success: false, error: "Internal server error" },
-      { status: 500 }
+      { status, headers: NO_STORE_HEADERS }
     );
   }
 }
@@ -65,17 +130,49 @@ export async function POST(req: Request) {
     if (!userId) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
-        { status: 401 }
+        { status: 401, headers: NO_STORE_HEADERS }
       );
     }
 
-    const body = await req.json();
-    const { name, description, category, accentColor, maxMembers, isPrivate, passcode } = body;
+    if (await isDistributedRateLimited(`study_rooms_create_${userId}`, 5, 60_000)) {
+      return NextResponse.json(
+        { success: false, error: "Bạn đang tạo phòng quá nhanh. Vui lòng chờ giây lát." },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
+    }
 
-    if (!name || !category) {
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { success: false, error: "Invalid request payload" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const rawName = sanitizeDisplayName(body.name, 80);
+    const rawCategory = typeof body.category === "string" ? body.category.trim().toUpperCase() : "";
+    if (!rawName || !rawCategory) {
       return NextResponse.json(
         { success: false, error: "Missing required fields" },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const safeName = rawName.slice(0, 80);
+    const safeCategory = VALID_CATEGORIES.has(rawCategory) ? rawCategory : "VOCAB";
+    const safeDesc = sanitizeInput(typeof body.description === "string" ? body.description.trim() : "").slice(0, 300);
+    const rawAccent = typeof body.accentColor === "string" ? body.accentColor.trim() : "indigo";
+    const safeAccent = VALID_ACCENTS.has(rawAccent) ? rawAccent : "indigo";
+    const parsedMax = Number(body.maxMembers);
+    const safeMaxMembers = Number.isFinite(parsedMax)
+      ? Math.min(100, Math.max(2, Math.round(parsedMax)))
+      : 20;
+    const isPrivate = Boolean(body.isPrivate);
+    const rawPasscode = typeof body.passcode === "string" ? body.passcode.trim() : "";
+    if (isPrivate && (rawPasscode.length < 4 || rawPasscode.length > 20)) {
+      return NextResponse.json(
+        { success: false, error: "Mật khẩu phòng riêng phải dài từ 4–20 ký tự." },
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -101,13 +198,13 @@ export async function POST(req: Request) {
     const room = await prisma.studyRoom.create({
       data: {
         id: roomId6Digits,
-        name,
-        description: description || "",
-        category,
-        accentColor: accentColor || "indigo",
-        maxMembers: maxMembers ? parseInt(maxMembers) : 20,
-        isPrivate: !!isPrivate,
-        passcode: isPrivate && passcode ? hashRoomPasscode(String(passcode)) : null,
+        name: safeName,
+        description: safeDesc,
+        category: safeCategory,
+        accentColor: safeAccent,
+        maxMembers: safeMaxMembers,
+        isPrivate,
+        passcode: isPrivate && rawPasscode ? hashRoomPasscode(rawPasscode) : null,
         createdById: userId,
         members: {
           create: {
@@ -117,7 +214,8 @@ export async function POST(req: Request) {
         },
         messages: {
           create: {
-            content: `Chào mừng bạn đến với phòng ${name}! Hãy cùng tập trung học tập nào 🚀`,
+            content: `Chào mừng bạn đến với phòng ${safeName}! Hãy cùng tập trung học tập nào 🚀`,
+            isAi: false,
             isSystem: true,
           },
         },
@@ -150,12 +248,20 @@ export async function POST(req: Request) {
     });
 
     const { passcode: _omittedPasscode, ...safeRoom } = room;
-    return NextResponse.json({ success: true, room: safeRoom });
+    void _omittedPasscode;
+    return NextResponse.json({ success: true, room: safeRoom }, { headers: NO_STORE_HEADERS });
   } catch (error) {
     console.error("POST /api/study-rooms error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
+    const status = resolveApiErrorStatus(error, 500);
     return NextResponse.json(
       { success: false, error: "Internal server error" },
-      { status: 500 }
+      { status, headers: NO_STORE_HEADERS }
     );
   }
 }

@@ -4,8 +4,9 @@ import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
-import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { consumeDailyTelemetryQuota } from "@/infrastructure/security/telemetryGuard";
+import { calculateLevelProgression } from "@/shared/utils/xp";
 import {
   PRACTICE_SKILLS,
   PracticeSkillKey,
@@ -139,10 +140,10 @@ export async function POST(request: Request) {
     const authUserId = await getAuthenticatedUserId(request);
     const userId = authUserId || "local_user";
 
-    if (userId !== "local_user" && isRateLimited(`skill_practice_${userId}`, 12, 60_000)) {
+    if (userId !== "local_user" && (await isDistributedRateLimited(`skill_practice_${userId}`, 12, 60_000))) {
       return NextResponse.json(
         { success: false, error: "Bạn đang đồng bộ tiến độ quá nhanh. Vui lòng chờ giây lát." },
-        { status: 429 }
+        { status: 429, headers: { "Cache-Control": "private, no-store" } }
       );
     }
 
@@ -224,7 +225,7 @@ export async function POST(request: Request) {
               },
             });
 
-            // 2. Increment Profile minutesStudied & totalXp
+            // 2. Increment Profile minutesStudied & totalXp (and synchronize level/title/coins if XP increased)
             const profile = await tx.profile.update({
               where: { id: userId },
               data: {
@@ -234,9 +235,28 @@ export async function POST(request: Request) {
               select: {
                 minutesStudied: true,
                 totalXp: true,
+                level: true,
                 currentStreak: true,
               },
             });
+
+            if (
+              validXp > 0 &&
+              typeof profile.totalXp === "number" &&
+              typeof (tx.profile as { updateMany?: unknown })?.updateMany === "function"
+            ) {
+              const prog = calculateLevelProgression(profile.totalXp, profile.level || 1);
+              if (prog.level > (profile.level || 1)) {
+                await tx.profile.updateMany({
+                  where: { id: userId, level: { lt: prog.level } },
+                  data: {
+                    level: prog.level,
+                    title: prog.title,
+                    coins: { increment: prog.levelUpCoins },
+                  },
+                });
+              }
+            }
 
             newMinutesStudied = profile.minutesStudied;
           },
@@ -246,11 +266,7 @@ export async function POST(request: Request) {
           }
         );
       } catch (txError: any) {
-        if (
-          txError?.code === "P1001" ||
-          txError?.code === "P1000" ||
-          txError?.code === "P1002"
-        ) {
+        if (isDatabaseUnavailableError(txError)) {
           throw txError;
         }
         console.warn("[skill-practice] Transaction timed out or pool busy, executing resilient fallback:", txError?.message || txError);
@@ -285,6 +301,7 @@ export async function POST(request: Request) {
           select: {
             minutesStudied: true,
             totalXp: true,
+            level: true,
             currentStreak: true,
           },
         });
@@ -295,26 +312,32 @@ export async function POST(request: Request) {
       invalidateDashboardCache(userId);
     }
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        skill: normalizedSkill,
-        date: targetDate,
-        addedMinutes: validMinutes,
-        addedXp: validXp,
-        totalSkillMinutesToday: updatedRecord?.minutes ?? validMinutes,
-        totalMinutesStudied: newMinutesStudied,
+    return NextResponse.json(
+      {
+        success: true,
+        data: {
+          skill: normalizedSkill,
+          date: targetDate,
+          addedMinutes: validMinutes,
+          addedXp: validXp,
+          totalSkillMinutesToday: updatedRecord?.minutes ?? validMinutes,
+          totalMinutesStudied: newMinutesStudied,
+        },
       },
-    });
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   } catch (error: unknown) {
     console.error("Error in POST /api/user/skill-practice:", error);
     if (isDatabaseUnavailableError(error)) {
       return NextResponse.json(
         { success: false, error: DB_UNAVAILABLE_MESSAGE },
-        { status: 503 }
+        { status: 503, headers: { "Cache-Control": "private, no-store" } }
       );
     }
     const { error: errorMsg, status } = handlePrismaError(error);
-    return NextResponse.json({ success: false, error: errorMsg }, { status });
+    return NextResponse.json(
+      { success: false, error: errorMsg },
+      { status, headers: { "Cache-Control": "private, no-store" } }
+    );
   }
 }

@@ -39,8 +39,8 @@ export function PracticeQuizArena({
               aria-label={`Thời gian còn lại: ${questionTimeLeft} giây`}
               className={`inline-flex items-center gap-1.5 text-xs font-display tabular-nums transition-colors ${
                 isUrgent
-                  ? "font-extrabold text-rose-600 dark:text-rose-400"
-                  : "font-bold text-slate-500 dark:text-slate-400"
+                  ? "font-extrabold text-crimson-text"
+                  : "font-bold text-sub"
               }`}
             >
               <Timer className="w-3.5 h-3.5 stroke-[2.3]" aria-hidden="true" />
@@ -56,15 +56,15 @@ export function PracticeQuizArena({
               onClick={onToggleBookmark}
               title={isCurrentBookmarked ? "Đã lưu vào sổ tay" : "Lưu vào sổ tay"}
               aria-label="Lưu vào sổ tay"
-              className={`h-7 px-2 rounded-lg flex items-center gap-1 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[2.75rem] lg:min-h-[1.75rem] px-2.5 lg:px-2 rounded-lg flex items-center gap-1 text-xs font-semibold transition-colors cursor-pointer ${
                 isCurrentBookmarked
-                  ? "text-amber-600 dark:text-amber-400 bg-amber-50/90 dark:bg-amber-950/40"
-                  : "text-slate-400 hover:text-amber-500 hover:bg-slate-100/70 dark:hover:bg-slate-800/60"
+                  ? "text-amber-text bg-amber-tint"
+                  : "text-muted-theme hover:text-amber-accent hover:bg-surface-hover"
               }`}
             >
               <Star
                 className={`w-3.5 h-3.5 stroke-[2.2] ${
-                  isCurrentBookmarked ? "fill-amber-400 stroke-amber-500" : ""
+                  isCurrentBookmarked ? "fill-amber-accent stroke-amber-accent" : ""
                 }`}
               />
               <span>{isCurrentBookmarked ? "Đã lưu" : "Lưu từ"}</span>
@@ -94,12 +94,12 @@ export function PracticeQuizArena({
           if (qIsAnswered) {
             if (opt.isCorrect) {
               btnStyle =
-                "border border-emerald-500 dark:border-emerald-500/80 bg-emerald-50/85 dark:bg-emerald-950/45 text-emerald-800 dark:text-emerald-200";
-              letterStyle = "text-emerald-600 dark:text-emerald-400 font-black";
+                "border border-emerald-accent bg-emerald-tint text-emerald-text";
+              letterStyle = "text-emerald-text font-black";
             } else if (isSelected && !opt.isCorrect) {
               btnStyle =
-                "border border-rose-500 dark:border-rose-500/80 bg-rose-50/85 dark:bg-rose-950/45 text-rose-800 dark:text-rose-200";
-              letterStyle = "text-rose-600 dark:text-rose-400 font-black";
+                "border border-crimson-accent bg-crimson-tint text-crimson-text";
+              letterStyle = "text-crimson-text font-black";
             } else {
               btnStyle =
                 "border border-theme bg-canvas-subtle/50 text-muted-theme opacity-50 cursor-default";
@@ -131,10 +131,10 @@ export function PracticeQuizArena({
 
               {/* Status Icons */}
               {qIsAnswered && opt.isCorrect && (
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[2.5]" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-text shrink-0 stroke-[2.5]" />
               )}
               {qIsAnswered && isSelected && !opt.isCorrect && (
-                <X className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 stroke-[2.5]" />
+                <X className="w-5 h-5 text-crimson-text shrink-0 stroke-[2.5]" />
               )}
             </button>
           );

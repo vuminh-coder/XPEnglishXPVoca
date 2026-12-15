@@ -33,6 +33,8 @@ export function WordLookupCard({
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
+          role="status"
+          aria-live="polite"
           className="sticky top-0 z-10 py-2.5 px-3 border-l-2 border-brand border-b border-b-[var(--xp-border)] bg-navbar backdrop-blur-md text-main space-y-1.5"
         >
           <div className="flex items-center justify-between gap-2">
@@ -41,14 +43,14 @@ export function WordLookupCard({
                 <BookOpen className="w-4 h-4 text-brand-text shrink-0" />
                 <span>{wordLookupData.word}</span>
               </h4>
-              <span className="font-mono text-xs text-slate-500 dark:text-slate-400 shrink-0">
+              <span className="font-mono text-xs text-sub shrink-0">
                 {wordLookupData.phonetic}
               </span>
               <button
                 type="button"
                 onClick={() => onSpeakWord(wordLookupData.word)}
                 aria-label="Phát âm từ này"
-                className="w-7 h-7 rounded-full border border-theme text-sub hover:border-brand-subtle hover:text-brand-text hover:bg-surface-hover cursor-pointer transition-colors flex items-center justify-center shrink-0"
+                className="w-11 h-11 sm:w-7 sm:h-7 rounded-full border border-theme text-sub hover:border-brand-subtle hover:text-brand-text hover:bg-surface-hover cursor-pointer transition-colors flex items-center justify-center shrink-0"
                 title="Phát âm từ này"
               >
                 <Volume2 className="w-3.5 h-3.5" />
@@ -59,7 +61,7 @@ export function WordLookupCard({
               <button
                 type="button"
                 onClick={onSaveWord}
-                className="px-2.5 py-1 rounded-lg border border-theme bg-surface text-brand-text hover:border-brand hover:bg-surface-hover text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer font-sans"
+                className="min-h-[2.75rem] sm:min-h-0 px-2.5 py-1 rounded-lg border border-theme bg-surface text-brand-text hover:border-brand hover:bg-surface-hover text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer font-sans"
               >
                 <BookmarkPlus className="w-3.5 h-3.5" />
                 <span>Lưu từ</span>
@@ -68,7 +70,7 @@ export function WordLookupCard({
                 type="button"
                 onClick={onClose}
                 aria-label="Đóng tra từ"
-                className="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer transition-colors flex items-center justify-center"
+                className="w-11 h-11 sm:w-7 sm:h-7 rounded-lg text-muted-theme hover:text-main cursor-pointer transition-colors flex items-center justify-center"
                 title="Đóng tra từ"
               >
                 <X className="w-3.5 h-3.5" />
@@ -76,8 +78,8 @@ export function WordLookupCard({
             </div>
           </div>
 
-          <p className="text-xs font-medium text-slate-700 dark:text-slate-200 leading-snug">
-            <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-1.5">
+          <p className="text-xs font-medium text-main leading-snug">
+            <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme mr-1.5">
               {wordLookupData.pos}
             </span>
             {wordLookupData.definitionVn}

@@ -33,7 +33,7 @@ import {
 
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useVocabularyCatalogStore } from "@/stores/vocabularyCatalogStore";
-import { useAuthStore } from "@/stores/authStore";
+import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { safeSpeakText, stopTTS } from "@/shared/utils/mobileAudio";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
@@ -130,6 +130,7 @@ export function ReviewWorkspace() {
   );
   const [playingAudioText, setPlayingAudioText] = useState<string | null>(null);
   const [submittingWordId, setSubmittingWordId] = useState<string | null>(null);
+  const [srsLiveStatus, setSrsLiveStatus] = useState<string>("");
   const {
     learned,
     vocabSyncError,
@@ -138,7 +139,7 @@ export function ReviewWorkspace() {
     toggleFavorite,
     submitReview,
   } = useVocabularyStore();
-  const { user } = useAuthStore();
+  const user = useUserStore((s) => s.user);
   const { addToast } = useNotificationStore();
 
   const setReviewFilter = useVocabularyCatalogStore((s) => s.setReviewFilter);
@@ -468,6 +469,11 @@ export function ReviewWorkspace() {
   const handleToggleBookmark = (wordId: string) => {
     const wasFavorite = bookmarkedIds.has(wordId);
     toggleFavorite(wordId);
+    setSrsLiveStatus(
+      !wasFavorite
+        ? "Đã lưu từ vựng vào mục Yêu thích / Ghi nhớ."
+        : "Đã bỏ từ vựng khỏi danh sách ghi nhớ."
+    );
     addToast({
       type: !wasFavorite ? "success" : "info",
       title: !wasFavorite ? "Đã lưu ghi nhớ" : "Đã bỏ ghi nhớ",
@@ -484,6 +490,7 @@ export function ReviewWorkspace() {
     try {
       const ok = await submitReview(wordId, quality);
       if (!ok) {
+        setSrsLiveStatus(`Chưa lưu được đánh giá SRS cho từ ${wordLabel || wordId}.`);
         addToast({
           type: "error",
           title: "Chưa lưu được đánh giá SRS",
@@ -491,6 +498,11 @@ export function ReviewWorkspace() {
         });
         return;
       }
+      setSrsLiveStatus(
+        quality >= 3
+          ? `Đã cập nhật lịch SM-2 cho từ ${wordLabel || wordId}.`
+          : `Đã đặt lại chu kỳ ôn cho từ ${wordLabel || wordId}.`
+      );
       addToast({
         type: quality >= 3 ? "success" : "info",
         title: quality >= 3 ? "Đã cập nhật lịch SM-2" : "Đã đặt lại chu kỳ ôn",
@@ -560,7 +572,7 @@ export function ReviewWorkspace() {
           <div className="flex items-center gap-2">
             <Link
               href="/study/practice?mode=review"
-              className="h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-[var(--color-primary-contrast)] text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 font-display"
+              className="h-11 sm:h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-[var(--color-primary-contrast)] text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 font-display"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-tint stroke-[2]" />
               <span>Bắt Đầu Ôn Tập</span>
@@ -573,10 +585,14 @@ export function ReviewWorkspace() {
 
       {/* ─── MAIN CANVAS CONTAINER WITH PAGE ENTRANCE WRAPPER ─── */}
       <PageEntranceWrapper className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-3 sm:py-4 space-y-4">
-        {/* Sync Error Alert Banner (VR-05) */}
+        <div className="sr-only" aria-live="polite" role="status">
+          {srsLiveStatus}
+        </div>
+        {/* Sync Error Alert Banner (VR-05 / VR2-06) */}
         {vocabSyncError && (
           <div
             role="alert"
+            aria-live="polite"
             className="p-3 rounded-xl bg-amber-tint border border-amber-accent/30 text-amber-text text-xs font-semibold flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-2 min-w-0">

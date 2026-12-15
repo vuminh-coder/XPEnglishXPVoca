@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { useNotificationStore } from "@/stores/notificationStore";
 import { VideoStudySetResponse } from "@/shared/types";
 
 export interface SubtitleSentence {
@@ -63,6 +64,35 @@ function getDeletedVideosStorageKey(userId?: string | null): string {
   return `xp_voca_my_videos_deleted_${uid}`;
 }
 
+export function clearUserMyVideoLocalStorage(userId?: string | null): void {
+  const uid = userId?.trim();
+  if (!uid) return;
+  if (typeof window !== "undefined") {
+    const keysToRemove = [
+      getMyVideosStorageKey(uid),
+      getDeletedVideosStorageKey(uid),
+      `xp_voca_video_dict_rewards_${uid}`,
+      `xp_voca_video_shadow_rewards_${uid}`,
+      `xp_voca_video_dict_done_${uid}`,
+      `xp_voca_video_quiz_done_${uid}`,
+    ];
+    for (const key of keysToRemove) {
+      try {
+        localStorage.removeItem(key);
+      } catch {}
+    }
+    try {
+      const studySetSuffix = `_${uid}`;
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const sKey = sessionStorage.key(i);
+        if (sKey && sKey.startsWith("xp_video_study_set_") && sKey.endsWith(studySetSuffix)) {
+          sessionStorage.removeItem(sKey);
+        }
+      }
+    } catch {}
+  }
+}
+
 /**
  * Strips heavy per-word karaoke arrays before localStorage serialization so QuotaExceededError cannot crash writes.
  */
@@ -114,21 +144,45 @@ function readDeletedIds(userId: string): string[] {
 
 const positionSyncTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
-async function syncVideoToApi(method: "POST" | "PATCH" | "DELETE", payload: Record<string, any>) {
-  if (typeof window === "undefined" || typeof fetch !== "function") return;
+async function syncVideoToApi(
+  method: "POST" | "PATCH" | "DELETE",
+  payload: Record<string, any>,
+  notifyOnError: boolean = false
+): Promise<boolean> {
+  if (typeof window === "undefined" || typeof fetch !== "function") return false;
   try {
-    if (method === "DELETE") {
-      await fetch(`/api/myvideo?videoId=${encodeURIComponent(String(payload.videoId || ""))}`, {
-        method: "DELETE",
-      });
-      return;
+    const res =
+      method === "DELETE"
+        ? await fetch(
+            `/api/myvideo?videoId=${encodeURIComponent(String(payload.videoId || ""))}`,
+            { method: "DELETE" }
+          )
+        : await fetch("/api/myvideo", {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+    if (!res.ok) {
+      if (notifyOnError) {
+        useNotificationStore.getState().addToast({
+          type: "warning",
+          title: "Đồng bộ thư viện video bị gián đoạn",
+          message: "Thay đổi đã được giữ cục bộ nhưng chưa thể đồng bộ lên máy chủ.",
+        });
+      }
+      return false;
     }
-    await fetch("/api/myvideo", {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-  } catch {}
+    return true;
+  } catch {
+    if (notifyOnError) {
+      useNotificationStore.getState().addToast({
+        type: "warning",
+        title: "Không thể kết nối máy chủ",
+        message: "Thay đổi thư viện video tạm thời chỉ được lưu cục bộ.",
+      });
+    }
+    return false;
+  }
 }
 
 interface VideoState {
@@ -144,6 +198,7 @@ interface VideoState {
   updateVideoStudySet: (id: string, studySet: VideoStudySetResponse) => void;
   loadSavedVideos: (userId?: string | null) => void;
   hydrateUserVideos: (userId?: string | null) => Promise<void>;
+  resetForUser: (nextUserId?: string | null) => void;
   setSession: (session: Partial<MyVideoSessionState>) => void;
   resetSession: () => void;
   setVideoExercisePosition: (videoId: string, subIndex: number) => void;
@@ -164,6 +219,20 @@ export const useVideoStore = create<VideoState>((set, get) => ({
     set({
       session: { ...DEFAULT_MYVIDEO_SESSION },
     }),
+
+  resetForUser: (nextUserId = null) => {
+    for (const timer of positionSyncTimers.values()) {
+      clearTimeout(timer);
+    }
+    positionSyncTimers.clear();
+    const uid = nextUserId?.trim() || "guest";
+    set({
+      activeUserId: uid,
+      savedVideos: uid === "guest" ? PRESET_YOUTUBE_VIDEOS : [],
+      deletedVideoIds: [],
+      session: { ...DEFAULT_MYVIDEO_SESSION },
+    });
+  },
 
   setVideoExercisePosition: (videoId, subIndex) => {
     set((state) => ({
@@ -360,7 +429,7 @@ export const useVideoStore = create<VideoState>((set, get) => ({
     writeVideosToLocalStorage(uid, next, nextDeleted);
 
     if (isAuthenticatedUserId(uid)) {
-      void syncVideoToApi("POST", video);
+      void syncVideoToApi("POST", video, true);
     }
   },
 
@@ -372,7 +441,7 @@ export const useVideoStore = create<VideoState>((set, get) => ({
     writeVideosToLocalStorage(uid, next, nextDeleted);
 
     if (isAuthenticatedUserId(uid)) {
-      void syncVideoToApi("DELETE", { videoId: id });
+      void syncVideoToApi("DELETE", { videoId: id }, true);
     }
   },
 
@@ -387,11 +456,15 @@ export const useVideoStore = create<VideoState>((set, get) => ({
     writeVideosToLocalStorage(uid, next);
 
     if (isAuthenticatedUserId(uid)) {
-      void syncVideoToApi("PATCH", {
-        videoId: id,
-        isFavorite: nextFav,
-        fallbackVideo: target,
-      });
+      void syncVideoToApi(
+        "PATCH",
+        {
+          videoId: id,
+          isFavorite: nextFav,
+          fallbackVideo: target,
+        },
+        true
+      );
     }
   },
 

@@ -289,7 +289,7 @@ export function WordLinkGame({
       const score = Math.max(20, base - mistakeCount * 4 + Math.max(0, Math.round(40 - durationSeconds / 2)));
       setFinalDurationSeconds(durationSeconds);
       setFinalScore(score);
-      setRewards({ xp: 30, coins: 15 });
+      setRewards({ xp: 0, coins: 0 });
       setGameOver(true);
       triggerHaptic("victory");
       gameAudio.playVictoryFanfare();
@@ -323,12 +323,27 @@ export function WordLinkGame({
         wordsCompleted: pairCount,
         attempts: pairCount + mistakeCount,
       }).then((res) => {
-        if (res.success && (res.xpGained > 0 || res.coinsGained > 0)) {
-          setRewards({ xp: res.xpGained, coins: res.coinsGained });
+        if (!res.success) {
+          setRewards({ xp: 0, coins: 0 });
+          addToast({
+            type: "warning",
+            title: "Chưa ghi nhận được phần thưởng",
+            message: res.message || "Máy chủ tạm bận hoặc đang trong thời gian chờ giữa các ván.",
+          });
+          return;
+        }
+        setRewards({ xp: res.xpGained, coins: res.coinsGained });
+        if (res.xpGained > 0 || res.coinsGained > 0) {
           addToast({
             type: "info",
             title: `+${res.xpGained} XP & +${res.coinsGained} Vàng!`,
             message: `Hoàn thành Nối Từ (${pairCount} cặp) với ${mistakeCount} lần nối sai!`,
+          });
+        } else if (res.message) {
+          addToast({
+            type: "info",
+            title: "Hoàn thành Nối Từ",
+            message: res.message,
           });
         }
       });
@@ -524,7 +539,7 @@ export function WordLinkGame({
       case "matched":
         return (
           base +
-          "border-emerald-500 dark:border-emerald-500/80 bg-emerald-50/90 dark:bg-emerald-950/45 text-emerald-700 dark:text-emerald-200 scale-[1.015] cursor-default"
+          "border-emerald-accent bg-emerald-tint text-emerald-text scale-[1.015] cursor-default"
         );
       case "linked":
         return (
@@ -539,7 +554,7 @@ export function WordLinkGame({
       case "wrong":
         return (
           base +
-          "border-rose-500 dark:border-rose-500/80 bg-rose-50/90 dark:bg-rose-950/45 text-rose-700 dark:text-rose-200 animate-shake cursor-default"
+          "border-crimson-accent bg-crimson-tint text-crimson-text animate-shake cursor-default"
         );
       default:
         return (
@@ -603,17 +618,17 @@ export function WordLinkGame({
             onClick={onBack}
             title="Thoát bài"
             aria-label="Thoát bài"
-            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
+            className="w-11 h-11 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
           >
             <X className="w-6 h-6 stroke-[2.6]" />
           </button>
 
-          <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-surface-hover overflow-hidden">
             <div
-              className="h-full rounded-full bg-emerald-500 transition-all duration-300 relative"
+              className="h-full rounded-full bg-emerald-accent transition-all duration-300 relative"
               style={{ width: `${Math.max(progressPct, 4)}%` }}
             >
-              <div className="absolute inset-x-2 top-[3px] h-[3px] rounded-full bg-white/40" />
+              <div className="absolute inset-x-2 top-[3px] h-[3px] rounded-full bg-[var(--color-primary-contrast)]/40" />
             </div>
           </div>
 
@@ -685,7 +700,7 @@ export function WordLinkGame({
           <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 w-full">
             <div className="shrink-0 flex items-center justify-center">
               <div className="relative w-14 h-20 sm:w-20 sm:h-26 lg:w-22 lg:h-28 flex items-end justify-center select-none pointer-events-none">
-                <div className="absolute bottom-0 w-11 sm:w-15 lg:w-16 h-2 rounded-[100%] bg-slate-400/25 dark:bg-black/40 blur-[2px]" />
+                <div className="absolute bottom-0 w-11 sm:w-15 lg:w-16 h-2 rounded-[100%] bg-[var(--color-text-primary)]/15 blur-[2px]" />
                 <img
                   src={activeCharacter.avatarUrl}
                   alt={activeCharacter.name}
@@ -702,31 +717,31 @@ export function WordLinkGame({
                   onClick={() => speakCurrent(0.9)}
                   title="Nghe phát âm chuẩn (Phím A)"
                   aria-label="Nghe phát âm chuẩn"
-                  className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
+                  className="min-w-[2.75rem] min-h-[2.75rem] p-2 rounded-xl text-brand-text hover:bg-brand-tint transition-all active:scale-90 cursor-pointer flex items-center justify-center"
                 >
-                  <Volume2 className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
+                  <Volume2 className="w-7 h-7 sm:w-8 sm:h-8 fill-[var(--color-primary)]/15 stroke-[2.2]" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => speakCurrent(0.65)}
                   title="Nghe phát âm chậm rãi (Phím S)"
                   aria-label="Nghe phát âm chậm rãi"
-                  className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
+                  className="min-w-[2.75rem] min-h-[2.75rem] p-2 rounded-xl text-brand-text hover:bg-brand-tint transition-all active:scale-90 cursor-pointer flex items-center justify-center"
                 >
-                  <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
+                  <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-[var(--color-primary)]/15 stroke-[2.2]" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="h-7 sm:h-8 w-px bg-slate-200/80 dark:bg-slate-800 shrink-0" />
+              <div className="h-7 sm:h-8 w-px bg-[var(--color-border)] shrink-0" />
 
               <div className="min-w-0 flex-1">
                 <p
                   className={`font-semibold leading-snug ${
                     promptState.tone === "wrong"
-                      ? "text-sm sm:text-base text-rose-600 dark:text-rose-400"
+                      ? "text-sm sm:text-base text-crimson-text"
                       : promptState.focusText
-                      ? "text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate"
-                      : "text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100"
+                      ? "text-xs sm:text-sm text-sub truncate"
+                      : "text-base sm:text-lg font-bold text-main"
                   }`}
                 >
                   {promptState.subtitle}
@@ -734,18 +749,18 @@ export function WordLinkGame({
 
                 {promptState.focusText ? (
                   <div className="flex items-baseline gap-2 flex-wrap pt-0.5">
-                    <span className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight leading-none">
+                    <span className="text-2xl sm:text-3xl font-black font-display text-main tracking-tight leading-none">
                       {promptState.focusText}
                     </span>
                     {promptState.phonetic && (
-                      <span className="text-sm sm:text-base font-sans font-semibold text-slate-500 dark:text-slate-400">
+                      <span className="text-sm sm:text-base font-sans font-semibold text-sub">
                         {promptState.phonetic}
                       </span>
                     )}
                   </div>
                 ) : (
                   promptState.tone === "idle" && (
-                    <p className="text-xs text-slate-400 dark:text-slate-500 pt-0.5 hidden sm:block">
+                    <p className="text-xs text-muted-theme pt-0.5 hidden sm:block">
                       Chạm 1 từ cột trái và 1 nghĩa cột phải (hoặc dùng phím 1–4, 5–8)
                     </p>
                   )
@@ -756,7 +771,7 @@ export function WordLinkGame({
 
           {/* 3. Symmetric Two-Column Match Grid (4 Pairs = 8 Flat 1px-Border Cards) */}
           <div className="w-full max-w-2xl mx-auto space-y-2">
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 px-1 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 px-1 text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme">
               <span>Tiếng Anh</span>
               <span>Tiếng Việt</span>
             </div>
@@ -862,7 +877,7 @@ export function WordLinkGame({
                           {rightItem.meaning}
                         </span>
                         {rightIsLinked && !rightIsMatched && (
-                          <Check className="hidden sm:block absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-500/70" aria-hidden="true" />
+                          <Check className="hidden sm:block absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-accent opacity-75" aria-hidden="true" />
                         )}
                       </button>
                     ) : (
@@ -879,17 +894,17 @@ export function WordLinkGame({
       {/* 4. FULL-BLEED STICKY BOTTOM STATUS BAR */}
       <div
         data-testid="wordlink-bottom-bar"
-        className="sticky bottom-0 z-20 w-full border-t border-slate-200/60 dark:border-slate-800/70 bg-transparent shrink-0"
+        className="sticky bottom-0 z-20 w-full border-t border-theme bg-transparent shrink-0"
       >
-        <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+        <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between text-xs sm:text-sm font-semibold text-sub">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="w-2 h-2 rounded-full bg-emerald-accent" />
             <span>Đã ghép đúng:</span>
-            <span className="font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+            <span className="font-extrabold text-emerald-text tabular-nums">
               {linked.length} / {items.length} cặp
             </span>
             {combo >= 2 && (
-              <span className="text-amber-600 dark:text-amber-400 font-bold tabular-nums">
+              <span className="text-amber-text font-bold tabular-nums">
                 · Chuỗi x{combo}
               </span>
             )}
@@ -900,8 +915,8 @@ export function WordLinkGame({
             <span
               className={`font-extrabold tabular-nums transition-colors ${
                 mistakes > 0
-                  ? "text-rose-600 dark:text-rose-400"
-                  : "text-slate-600 dark:text-slate-300"
+                  ? "text-crimson-text"
+                  : "text-main"
               }`}
             >
               {mistakes}
@@ -917,7 +932,7 @@ export function WordLinkGame({
           className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center select-none"
         >
           <div className="animate-combo-float-fade flex flex-col items-center select-none pointer-events-none">
-            <span className="font-black font-display text-8xl sm:text-9xl md:text-[10rem] tracking-tight bg-gradient-to-b from-amber-300 via-orange-500 to-amber-600 bg-clip-text text-transparent drop-shadow-[0_12px_28px_rgba(245,158,11,0.65)] filter">
+            <span className="font-black font-display text-8xl sm:text-9xl md:text-[10rem] tracking-tight bg-gradient-to-b from-[var(--color-warning)] to-[var(--color-warning-text)] bg-clip-text text-transparent drop-shadow-[0_12px_28px_var(--color-warning)] filter">
               {comboAlert}
             </span>
           </div>

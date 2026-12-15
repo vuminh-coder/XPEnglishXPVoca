@@ -1,8 +1,18 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import {
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+  resolveApiErrorStatus,
+} from "@/infrastructure/database/dbErrors";
 import { sharedStore } from "@/infrastructure/cache/sharedStore";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
+import {
+  getTrustedClientIp,
+  safeApiErrorMessage,
+  sanitizeDisplayName,
+} from "@/infrastructure/security/validation";
 
 export interface PvpRoomStore {
   code: string;
@@ -27,6 +37,11 @@ export interface PvpRoomStore {
   guestResults: (boolean | null)[];
   createdAt: number;
 }
+
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
+const VALID_GAME_MODES = new Set(["quiz", "spelling", "listening"]);
+const VALID_DIFFICULTIES = new Set(["easy", "medium", "hard"]);
+const MAX_ROOM_QUESTIONS = 20;
 
 // Distributed serverless store for active PvP rooms (1 hour TTL)
 const PVP_ROOM_PREFIX = "pvp_room:";
@@ -53,192 +68,324 @@ async function generate5DigitCode(): Promise<string> {
   return Math.floor(10000 + Math.random() * 90000).toString();
 }
 
+function sanitizeRoomQuestions(raw: unknown): any[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, MAX_ROOM_QUESTIONS).map((pkg: any) => {
+    const q = pkg?.question && typeof pkg.question === "object" ? pkg.question : {};
+    const options = Array.isArray(pkg?.options)
+      ? pkg.options.slice(0, 6).map((opt: any, idx: number) => ({
+          id: typeof opt?.id === "string" ? opt.id.slice(0, 40) : `opt_${idx}`,
+          text: typeof opt?.text === "string" ? opt.text.slice(0, 200) : "",
+          isCorrect: Boolean(opt?.isCorrect),
+        }))
+      : [];
+    return {
+      question: {
+        id: typeof q.id === "string" ? q.id.slice(0, 64) : undefined,
+        word: typeof q.word === "string" ? q.word.slice(0, 80) : "",
+        meaning: typeof q.meaning === "string" ? q.meaning.slice(0, 200) : "",
+        ipa: typeof q.ipa === "string" ? q.ipa.slice(0, 80) : "",
+      },
+      options,
+    };
+  });
+}
+
+function normalizeCode(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  return /^\d{5}$/.test(trimmed) ? trimmed : null;
+}
+
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const authUserId = await getAuthenticatedUserId(request);
+    const clientIp = getTrustedClientIp(request);
+    const rlKey = authUserId ? `pvp_room_u_${authUserId}` : `pvp_room_ip_${clientIp}`;
+    if (await isDistributedRateLimited(rlKey, 45, 60_000)) {
+      return NextResponse.json(
+        { error: "Bạn đang thao tác phòng đấu quá nhanh. Vui lòng chờ giây lát." },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { error: "Payload không hợp lệ" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
     const { action } = body;
 
     // SECURITY: Only trust authenticated session — never accept client-provided userId
-    // Prevents identity spoofing where attackers pass x-user-id or body.userId to impersonate host
-    let userId: string = (await getAuthenticatedUserId(request)) || "";
-    if (!userId) {
-      // Generate unique ephemeral guest ID per session — NOT from client input
-      userId = `guest_pvp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    }
+    const userId =
+      authUserId ||
+      `guest_pvp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
     // 1. CREATE ROOM
     if (action === "create") {
-      const { gameMode = "quiz", difficulty = "medium", questions = [] } = body;
+      const safeMode = VALID_GAME_MODES.has(body.gameMode) ? body.gameMode : "quiz";
+      const safeDiff = VALID_DIFFICULTIES.has(body.difficulty) ? body.difficulty : "medium";
+      const safeQuestions = sanitizeRoomQuestions(body.questions);
+      const safeHostName = sanitizeDisplayName(body?.userName, 60) || "Chủ phòng";
+      const safeAvatar =
+        typeof body?.userAvatar === "string" ? body.userAvatar.trim().slice(0, 16) : "🦊";
 
       let profile: { fullName: string | null; avatarEmoji: string | null; level: number } | null = null;
-      try {
+      if (authUserId) {
         profile = await prisma.profile.findUnique({
-          where: { id: userId },
+          where: { id: authUserId },
           select: { fullName: true, avatarEmoji: true, level: true },
         });
-      } catch (e) {
-        // DB lookup failure fallback
       }
 
       const roomCode = await generate5DigitCode();
       const newRoom: PvpRoomStore = {
         code: roomCode,
         hostId: userId,
-        hostName: profile?.fullName || body?.userName || "Chủ phòng",
-        hostAvatar: profile?.avatarEmoji || body?.userAvatar || "🦊",
+        hostName: profile?.fullName || safeHostName,
+        hostAvatar: profile?.avatarEmoji || safeAvatar || "🦊",
         hostLevel: profile?.level || 1,
-        gameMode,
-        difficulty,
+        gameMode: safeMode,
+        difficulty: safeDiff,
         status: "WAITING",
-        questions,
+        questions: safeQuestions,
         hostScore: 0,
         guestScore: 0,
         hostCurrentIndex: 0,
         guestCurrentIndex: 0,
-        hostResults: Array(questions.length).fill(null),
-        guestResults: Array(questions.length).fill(null),
+        hostResults: Array(safeQuestions.length).fill(null),
+        guestResults: Array(safeQuestions.length).fill(null),
         createdAt: Date.now(),
       };
 
       await saveRoom(roomCode, newRoom);
 
-      return NextResponse.json({
-        success: true,
-        room: newRoom,
-        role: "host",
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          room: newRoom,
+          role: "host",
+        },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     // 2. JOIN ROOM BY 5-DIGIT CODE
     if (action === "join") {
-      const { code } = body;
-      if (!code || typeof code !== "string") {
-        return NextResponse.json({ error: "Vui lòng nhập mã phòng 5 chữ số" }, { status: 400 });
+      const formattedCode = normalizeCode(body.code);
+      if (!formattedCode) {
+        return NextResponse.json(
+          { error: "Vui lòng nhập mã phòng 5 chữ số" },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
       }
 
-      const formattedCode = code.trim();
       const room = await getRoom(formattedCode);
-
       if (!room) {
-        return NextResponse.json({ error: "Mã phòng không tồn tại hoặc đã hết hạn" }, { status: 404 });
+        return NextResponse.json(
+          { error: "Mã phòng không tồn tại hoặc đã hết hạn" },
+          { status: 404, headers: NO_STORE_HEADERS }
+        );
       }
 
       if (room.hostId === userId) {
-        return NextResponse.json({ success: true, room, role: "host" });
+        return NextResponse.json(
+          { success: true, room, role: "host" },
+          { headers: NO_STORE_HEADERS }
+        );
       }
 
       if (room.guestId && room.guestId !== userId) {
         return NextResponse.json(
           { error: "Phòng đấu đã đủ 2 người chơi." },
-          { status: 409 }
+          { status: 409, headers: NO_STORE_HEADERS }
         );
       }
 
       if (room.status !== "WAITING") {
         return NextResponse.json(
           { error: "Trận đấu trong phòng này đã bắt đầu." },
-          { status: 409 }
+          { status: 409, headers: NO_STORE_HEADERS }
         );
       }
 
       let profile: { fullName: string | null; avatarEmoji: string | null; level: number } | null = null;
-      try {
+      if (authUserId) {
         profile = await prisma.profile.findUnique({
-          where: { id: userId },
+          where: { id: authUserId },
           select: { fullName: true, avatarEmoji: true, level: true },
         });
-      } catch (e) {
-        // DB lookup fallback
       }
 
+      const safeGuestName = sanitizeDisplayName(body?.userName, 60) || "Khách gia nhập";
+      const safeAvatar =
+        typeof body?.userAvatar === "string" ? body.userAvatar.trim().slice(0, 16) : "🦉";
+
       room.guestId = userId;
-      room.guestName = profile?.fullName || body?.userName || "Khách gia nhập";
-      room.guestAvatar = profile?.avatarEmoji || body?.userAvatar || "🦉";
+      room.guestName = profile?.fullName || safeGuestName;
+      room.guestAvatar = profile?.avatarEmoji || safeAvatar || "🦉";
       room.guestLevel = profile?.level || 1;
 
       await saveRoom(formattedCode, room);
 
-      return NextResponse.json({
-        success: true,
-        room,
-        role: "guest",
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          room,
+          role: "guest",
+        },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     // 3. GET ROOM STATUS (REAL-TIME POLLING)
     if (action === "get") {
-      const { code } = body;
-      if (!code) {
-        return NextResponse.json({ error: "Thiếu mã phòng" }, { status: 400 });
+      const formattedCode = normalizeCode(body.code);
+      if (!formattedCode) {
+        return NextResponse.json(
+          { error: "Thiếu mã phòng 5 chữ số" },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
       }
 
-      const room = await getRoom(code);
+      const room = await getRoom(formattedCode);
       if (!room) {
-        return NextResponse.json({ error: "Phòng không tồn tại" }, { status: 404 });
+        return NextResponse.json(
+          { error: "Phòng không tồn tại" },
+          { status: 404, headers: NO_STORE_HEADERS }
+        );
       }
 
       const role = room.hostId === userId ? "host" : room.guestId === userId ? "guest" : "spectator";
+      const safePayload =
+        role === "spectator"
+          ? {
+              code: room.code,
+              hostName: room.hostName,
+              hostAvatar: room.hostAvatar,
+              hostLevel: room.hostLevel,
+              guestName: room.guestName,
+              guestAvatar: room.guestAvatar,
+              guestLevel: room.guestLevel,
+              gameMode: room.gameMode,
+              difficulty: room.difficulty,
+              status: room.status,
+              hostScore: room.hostScore,
+              guestScore: room.guestScore,
+            }
+          : room;
 
-      return NextResponse.json({
-        success: true,
-        room,
-        role,
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          room: safePayload,
+          role,
+        },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     // 4. START BATTLE (HOST ONLY)
     if (action === "start") {
-      const { code } = body;
-      const room = await getRoom(code);
+      const formattedCode = normalizeCode(body.code);
+      if (!formattedCode) {
+        return NextResponse.json(
+          { error: "Mã phòng không hợp lệ" },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
+      }
+      const room = await getRoom(formattedCode);
 
       if (!room) {
-        return NextResponse.json({ error: "Phòng không tồn tại" }, { status: 404 });
+        return NextResponse.json(
+          { error: "Phòng không tồn tại" },
+          { status: 404, headers: NO_STORE_HEADERS }
+        );
       }
 
       if (room.hostId !== userId) {
-        return NextResponse.json({ error: "Chỉ chủ phòng mới có quyền bắt đầu trận đấu" }, { status: 403 });
+        return NextResponse.json(
+          { error: "Chỉ chủ phòng mới có quyền bắt đầu trận đấu" },
+          { status: 403, headers: NO_STORE_HEADERS }
+        );
       }
 
       room.status = "STARTING";
       room.startTime = Date.now() + 3000; // 3-second synchronized countdown
-      await saveRoom(code, room);
+      await saveRoom(formattedCode, room);
 
-      return NextResponse.json({
-        success: true,
-        room,
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          room,
+        },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
-    // 5. SUBMIT SCORE & PER-QUESTION PROGRESS
+    // 5. SUBMIT SCORE & PER-QUESTION PROGRESS (SERVER-VERIFIED MONOTONIC)
     if (action === "submit-progress") {
-      const { code, score, questionIndex, isCorrect } = body;
-      const room = await getRoom(code);
+      const formattedCode = normalizeCode(body.code);
+      if (!formattedCode) {
+        return NextResponse.json(
+          { error: "Mã phòng không hợp lệ" },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
+      }
+      const room = await getRoom(formattedCode);
 
       if (!room) {
-        return NextResponse.json({ error: "Phòng không tồn tại" }, { status: 404 });
+        return NextResponse.json(
+          { error: "Phòng không tồn tại" },
+          { status: 404, headers: NO_STORE_HEADERS }
+        );
       }
 
-      const parsedScore = Math.max(
-        0,
-        Math.min(room.questions.length || 20, Math.round(Number(score) || 0))
-      );
+      if (room.status === "WAITING" || room.status === "FINISHED") {
+        return NextResponse.json(
+          { error: "Phòng đấu không ở trạng thái thi đấu." },
+          { status: 409, headers: NO_STORE_HEADERS }
+        );
+      }
+
+      const qIdx = Number(body.questionIndex);
+      if (!Number.isInteger(qIdx) || qIdx < 0 || qIdx >= room.questions.length) {
+        return NextResponse.json(
+          { error: "Chỉ số câu hỏi không hợp lệ" },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
+      }
+
+      // Compute answer correctness server-side if question payload carries options/word
+      const questionPkg = room.questions[qIdx];
+      let verifiedCorrect = Boolean(body.isCorrect);
+      if (typeof body.selectedOptionId === "string" && Array.isArray(questionPkg?.options)) {
+        const matchedOpt = questionPkg.options.find((o: any) => o.id === body.selectedOptionId);
+        verifiedCorrect = Boolean(matchedOpt?.isCorrect);
+      } else if (typeof body.spelledAnswer === "string" && questionPkg?.question?.word) {
+        const cleanInput = body.spelledAnswer.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const cleanTarget = String(questionPkg.question.word).toLowerCase().replace(/[^a-z0-9]/g, "");
+        verifiedCorrect = Boolean(cleanTarget) && cleanInput === cleanTarget;
+      }
 
       if (room.hostId === userId) {
-        room.hostScore = parsedScore;
-        room.hostCurrentIndex = questionIndex;
-        if (questionIndex >= 0 && questionIndex < room.hostResults.length) {
-          room.hostResults[questionIndex] = Boolean(isCorrect);
+        if (room.hostResults[qIdx] === null) {
+          room.hostResults[qIdx] = verifiedCorrect;
+          room.hostCurrentIndex = Math.max(room.hostCurrentIndex, qIdx);
+          room.hostScore = room.hostResults.filter((r) => r === true).length;
         }
       } else if (room.guestId === userId) {
-        room.guestScore = parsedScore;
-        room.guestCurrentIndex = questionIndex;
-        if (questionIndex >= 0 && questionIndex < room.guestResults.length) {
-          room.guestResults[questionIndex] = Boolean(isCorrect);
+        if (room.guestResults[qIdx] === null) {
+          room.guestResults[qIdx] = verifiedCorrect;
+          room.guestCurrentIndex = Math.max(room.guestCurrentIndex, qIdx);
+          room.guestScore = room.guestResults.filter((r) => r === true).length;
         }
       } else {
         return NextResponse.json(
           { error: "Bạn không phải thành viên của phòng đấu này." },
-          { status: 403 }
+          { status: 403, headers: NO_STORE_HEADERS }
         );
       }
 
@@ -252,37 +399,52 @@ export async function POST(request: Request) {
         room.status = "BATTLE";
       }
 
-      await saveRoom(code, room);
+      await saveRoom(formattedCode, room);
 
-      return NextResponse.json({
-        success: true,
-        room,
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          room,
+        },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     // 6. LEAVE ROOM
     if (action === "leave") {
-      const { code } = body;
-      const room = await getRoom(code);
-      if (room) {
-        if (room.hostId === userId) {
-          await deleteRoom(code);
-        } else if (room.guestId === userId) {
-          room.guestId = undefined;
-          room.guestName = undefined;
-          room.guestAvatar = undefined;
-          room.status = "WAITING";
-          await saveRoom(code, room);
+      const formattedCode = normalizeCode(body.code);
+      if (formattedCode) {
+        const room = await getRoom(formattedCode);
+        if (room) {
+          if (room.hostId === userId) {
+            await deleteRoom(formattedCode);
+          } else if (room.guestId === userId) {
+            room.guestId = undefined;
+            room.guestName = undefined;
+            room.guestAvatar = undefined;
+            room.status = "WAITING";
+            await saveRoom(formattedCode, room);
+          }
         }
       }
-      return NextResponse.json({ success: true });
+      return NextResponse.json({ success: true }, { headers: NO_STORE_HEADERS });
     }
 
-    return NextResponse.json({ error: "Hành động không hợp lệ" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Hành động không hợp lệ" },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
   } catch (error: unknown) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
+    const status = resolveApiErrorStatus(error, 500);
     return NextResponse.json(
       { error: safeApiErrorMessage(error, "Không thể xử lý phòng đấu PvP lúc này.") },
-      { status: 500 }
+      { status, headers: NO_STORE_HEADERS }
     );
   }
 }

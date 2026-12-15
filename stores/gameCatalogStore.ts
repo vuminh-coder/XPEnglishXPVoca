@@ -17,6 +17,7 @@ export const DEFAULT_GAME_SESSION: GameCatalogSession = {
 };
 
 export interface GameCatalogStoreState {
+  ownerUserId: string | null;
   // Vocabulary Pool Cache
   basePool: any[];
   poolTimestamp: number;
@@ -31,6 +32,7 @@ export interface GameCatalogStoreState {
   setSelectedDeck: (deck: VocabDeckType) => void;
   setSelectedCategory: (category: string) => void;
   resetSession: () => void;
+  resetForUser: (nextUserId?: string | null) => void;
 }
 
 // Synchronous verified fallback pool for 0ms Frame 0 instant render
@@ -42,6 +44,7 @@ function getInitialGameVocabs(): any[] {
 }
 
 export const useGameCatalogStore = create<GameCatalogStoreState>((set, get) => ({
+  ownerUserId: null,
   basePool: getInitialGameVocabs(),
   poolTimestamp: typeof window !== "undefined" ? Date.now() : 0,
   isLoadingPool: false,
@@ -64,6 +67,15 @@ export const useGameCatalogStore = create<GameCatalogStoreState>((set, get) => (
 
   resetSession: () =>
     set({
+      session: { ...DEFAULT_GAME_SESSION },
+    }),
+
+  resetForUser: (nextUserId = null) =>
+    set({
+      ownerUserId: nextUserId,
+      basePool: getInitialGameVocabs(),
+      poolTimestamp: 0,
+      isLoadingPool: false,
       session: { ...DEFAULT_GAME_SESSION },
     }),
 

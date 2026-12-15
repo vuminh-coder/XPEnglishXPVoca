@@ -255,6 +255,9 @@ describe("PvP Battle Database Performance & UI/UX Standards", () => {
         .mockResolvedValueOnce(10) // total
         .mockResolvedValueOnce(7)  // wins
         .mockResolvedValueOnce(1);  // draws
+      vi.spyOn(prisma.matchHistory, "aggregate").mockResolvedValueOnce({
+        _sum: { xpGained: 35 },
+      } as any);
 
       const req = new Request("http://localhost/api/pvp/match-submit", { method: "GET" });
       const res = await GET(req);

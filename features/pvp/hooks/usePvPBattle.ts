@@ -19,7 +19,7 @@ import {
   DEFAULT_FALLBACK_QUESTIONS,
 } from "../data/pvpData";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
-import { useAuthStore } from "@/stores/authStore";
+import { useNotificationStore } from "@/stores/notificationStore";
 import { useUserStore } from "@/stores/userStore";
 import { playPvPSound } from "../utils/pvpSoundEngine";
 
@@ -42,7 +42,8 @@ function prepareMatchQuestions(diff: PvPDifficulty): QuestionPackage[] {
 }
 
 export function usePvPBattle() {
-  const { user } = useAuthStore();
+  const user = useUserStore((s) => s.user);
+  const activeUserId = user?.id ?? null;
   const [matchType, setMatchType] = useState<PvPMatchType>("quick");
   const [gameState, setGameState] = useState<PvPGameState>("lobby");
   const [difficulty, setDifficulty] = useState<PvPDifficulty>("medium");
@@ -180,7 +181,20 @@ export function usePvPBattle() {
 
   useEffect(() => {
     loadMatchHistory();
-  }, [loadMatchHistory]);
+  }, [loadMatchHistory, activeUserId]);
+
+  const prevBattleUserIdRef = useRef<string | null>(activeUserId);
+  useEffect(() => {
+    if (prevBattleUserIdRef.current !== activeUserId) {
+      prevBattleUserIdRef.current = activeUserId;
+      clearAllTimers();
+      setRoomCode(null);
+      setRoomGuestName(null);
+      setIsHost(false);
+      setRoomError(null);
+      setGameState("lobby");
+    }
+  }, [activeUserId, clearAllTimers]);
 
   const playWordAudio = useCallback((word: string) => {
     speakLessonText(word, {
@@ -223,6 +237,11 @@ export function usePvPBattle() {
           setXpAwarded(0);
           setCoinsAwarded(0);
           setLevelUp(false);
+          useNotificationStore.getState().addToast({
+            type: "warning",
+            title: "Chưa lưu được điểm thưởng PvP",
+            message: data?.error || "Máy chủ tạm bận hoặc vượt giới hạn lượt đấu.",
+          });
           return;
         }
 
@@ -373,7 +392,7 @@ export function usePvPBattle() {
   }, [gameState, currentQuestionIndex, roomCode, handleNextQuestion]);
 
   const handleSelectOption = useCallback(
-    (optId: string, isCorrect: boolean) => {
+    (optId: string, isCorrect: boolean, spelledAnswer?: string) => {
       if (answeredRef.current) return;
       answeredRef.current = true;
       setAnswered(true);
@@ -403,6 +422,8 @@ export function usePvPBattle() {
             score: userScoreRef.current,
             questionIndex: currentQuestionIndex,
             isCorrect,
+            ...(optId && optId !== "spelling_opt" ? { selectedOptionId: optId } : {}),
+            ...(typeof spelledAnswer === "string" ? { spelledAnswer } : {}),
           }),
         }).catch(() => {});
       }
@@ -436,7 +457,7 @@ export function usePvPBattle() {
       );
       if (targetWord && nextVal.length === targetWord.length) {
         const isCorrect = normalizeWordForCheck(nextVal) === targetWord;
-        handleSelectOption("spelling_opt", isCorrect);
+        handleSelectOption("spelling_opt", isCorrect, nextVal);
       }
     },
     [usedTileIndices, scrambledLetters, spellingInput, currentQuestionIndex, handleSelectOption]

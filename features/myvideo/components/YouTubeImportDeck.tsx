@@ -39,42 +39,42 @@ const CATEGORY_OPTIONS: CategoryOption[] = [
     labelVn: "Kinh doanh",
     labelEn: "Business",
     icon: Briefcase,
-    color: "text-amber-600 dark:text-amber-400",
+    color: "text-amber-text",
   },
   {
     value: "TED Talks",
     labelVn: "TED Talks",
     labelEn: "Tư duy & Thuyết trình",
     icon: Sparkles,
-    color: "text-purple-600 dark:text-purple-400",
+    color: "text-ai-accent",
   },
   {
     value: "Movies",
     labelVn: "Phim ảnh",
     labelEn: "Movies & Cinema",
     icon: Film,
-    color: "text-rose-600 dark:text-rose-400",
+    color: "text-crimson-text",
   },
   {
     value: "News",
     labelVn: "Tin tức",
     labelEn: "News & Thời sự",
     icon: Newspaper,
-    color: "text-emerald-600 dark:text-emerald-400",
+    color: "text-emerald-text",
   },
   {
     value: "IELTS/TOEIC",
     labelVn: "IELTS / TOEIC",
     labelEn: "Academic & Exam Prep",
     icon: GraduationCap,
-    color: "text-indigo-600 dark:text-indigo-400",
+    color: "text-brand-text",
   },
   {
     value: "General",
     labelVn: "Tổng hợp",
     labelEn: "Đời sống & Kiến thức",
     icon: Layers,
-    color: "text-slate-600 dark:text-slate-400",
+    color: "text-sub",
   },
 ];
 
@@ -269,7 +269,7 @@ export function YouTubeImportDeck({
                     setImportError(null);
                   }}
                   placeholder="Dán link YouTube để tạo bài học (youtube.com/watch?v=...)"
-                  className="w-full h-9.5 pl-9 pr-8 rounded-xl bg-surface-input border border-theme text-main text-xs sm:text-[0.8125rem] font-medium focus:border-brand focus:ring-1 focus:ring-brand focus:outline-hidden transition-colors placeholder:text-muted-theme"
+                  className="w-full h-11 sm:h-9.5 pl-9 pr-8 rounded-xl bg-surface-input border border-theme text-main text-base sm:text-[0.8125rem] font-medium focus:border-brand focus:ring-1 focus:ring-brand focus:outline-hidden transition-colors placeholder:text-muted-theme"
                 />
                 {youtubeInput && (
                   <button
@@ -391,9 +391,9 @@ export function YouTubeImportDeck({
                 className="inline-flex items-center gap-2.5"
               >
                 {[
-                  { id: "Easy" as const, label: "Dễ", activeColor: "text-emerald-600 dark:text-emerald-400 border-emerald-500" },
+                  { id: "Easy" as const, label: "Dễ", activeColor: "text-emerald-text border-emerald-accent" },
                   { id: "Medium" as const, label: "TB", fullLabel: "Trung bình", activeColor: "text-brand-text border-brand" },
-                  { id: "Hard" as const, label: "Khó", activeColor: "text-amber-600 dark:text-amber-400 border-amber-500" },
+                  { id: "Hard" as const, label: "Khó", activeColor: "text-amber-text border-amber-accent" },
                 ].map((lvl) => {
                   const isActive = importLevel === lvl.id;
                   return (
@@ -419,7 +419,7 @@ export function YouTubeImportDeck({
               <button
                 type="submit"
                 disabled={isImporting || !youtubeInput.trim()}
-                className="h-9.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
+                className="min-h-[2.75rem] sm:min-h-0 h-11 sm:h-9.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 {isImporting ? (
                   <>
@@ -456,9 +456,13 @@ export function YouTubeImportDeck({
         )}
 
         {importError && (
-          <div className="py-2 pl-3 border-l-2 border-rose-500 text-rose-700 dark:text-rose-300 text-xs font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div
+            role="status"
+            aria-live="polite"
+            className="py-2 pl-3 border-l-2 border-crimson-accent text-crimson-text text-xs font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+          >
             <div className="flex items-start gap-1.5">
-              <HelpCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+              <HelpCircle className="w-4 h-4 text-crimson-accent shrink-0 mt-0.5" />
               <span>{importError}</span>
             </div>
             {onRescueShellImport && (

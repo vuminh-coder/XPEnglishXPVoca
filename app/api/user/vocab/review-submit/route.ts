@@ -5,7 +5,8 @@ import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { calculateSM2 } from "@/shared/utils/sm2";
 import { ensureVocabularyExists } from "@/infrastructure/database/vocabHelper";
-import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
+import { getLocalDateString } from "@/shared/utils/dateUtils";
 
 const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
 
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
     }
 
-    if (isRateLimited(`user_vocab_review_${userId}`, 60, 60_000)) {
+    if (await isDistributedRateLimited(`user_vocab_review_${userId}`, 60, 60_000)) {
       return NextResponse.json(
         { error: "Too many review submissions. Please slow down." },
         { status: 429, headers: NO_STORE_HEADERS }
@@ -169,24 +170,54 @@ export async function POST(request: Request) {
         easeFactor: true,
         repetitions: true,
         proficiency: true,
+        lastPracticed: true,
+        nextReview: true,
       },
     });
 
+    const serverNow = new Date();
     const prevInterval = existing?.interval ?? 1;
     const prevEaseFactor = existing?.easeFactor ?? 2.5;
     const prevRepetitions = existing?.repetitions ?? 0;
+    const prevProficiency =
+      typeof existing?.proficiency === "number" && existing.proficiency > 5
+        ? Math.min(5, Math.max(1, Math.round(existing.proficiency / 20)))
+        : Math.min(5, Math.max(0, Number(existing?.proficiency) || 0));
 
-    const realSm2Result = calculateSM2(
-      rating,
-      prevInterval,
-      prevEaseFactor,
-      prevRepetitions
+    // VR2-01: Prevent same-day (+07:00) positive SM-2 spamming from escalating interval/repetitions/proficiency.
+    // Downgrades (quality < 3, e.g. forgotten card) still reset immediately.
+    const todayVn = getLocalDateString(serverNow);
+    const lastPracticedVn = existing?.lastPracticed
+      ? getLocalDateString(new Date(existing.lastPracticed))
+      : null;
+    const isSameDayPositiveRepeat = Boolean(
+      existing &&
+        rating >= 3 &&
+        lastPracticedVn === todayVn &&
+        prevRepetitions >= 1 &&
+        prevProficiency >= 1
     );
 
-    const realNextReviewDate = new Date();
-    realNextReviewDate.setDate(realNextReviewDate.getDate() + realSm2Result.interval);
+    const realSm2Result = isSameDayPositiveRepeat
+      ? {
+          interval: prevInterval,
+          easeFactor: prevEaseFactor,
+          repetitions: prevRepetitions,
+        }
+      : calculateSM2(rating, prevInterval, prevEaseFactor, prevRepetitions);
 
-    const realNewProficiency = computeNextSrsProficiency(existing?.proficiency, rating);
+    const realNextReviewDate =
+      isSameDayPositiveRepeat && existing?.nextReview
+        ? new Date(existing.nextReview)
+        : (() => {
+            const d = new Date(serverNow);
+            d.setDate(d.getDate() + realSm2Result.interval);
+            return d;
+          })();
+
+    const realNewProficiency = isSameDayPositiveRepeat
+      ? prevProficiency
+      : computeNextSrsProficiency(existing?.proficiency, rating);
 
     const updated = await prisma.userVocabulary.upsert({
       where: {
@@ -197,7 +228,7 @@ export async function POST(request: Request) {
       },
       update: {
         proficiency: realNewProficiency,
-        lastPracticed: new Date(),
+        lastPracticed: serverNow,
         nextReview: realNextReviewDate,
         interval: realSm2Result.interval,
         easeFactor: realSm2Result.easeFactor,
@@ -207,7 +238,7 @@ export async function POST(request: Request) {
         userId: userId,
         vocabId: targetVocab.id,
         proficiency: realNewProficiency,
-        lastPracticed: new Date(),
+        lastPracticed: serverNow,
         nextReview: realNextReviewDate,
         interval: realSm2Result.interval,
         easeFactor: realSm2Result.easeFactor,
@@ -241,6 +272,7 @@ export async function POST(request: Request) {
           repetitions: updated.repetitions,
           lastPracticed: updated.lastPracticed ? updated.lastPracticed.toISOString() : null,
           nextReview: updated.nextReview ? updated.nextReview.toISOString() : null,
+          ...(isSameDayPositiveRepeat ? { cooldownApplied: true } : {}),
         },
       },
       { headers: NO_STORE_HEADERS }

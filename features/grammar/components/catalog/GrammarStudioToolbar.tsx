@@ -40,7 +40,7 @@ export function GrammarStudioToolbar({
   onRefresh,
 }: GrammarStudioToolbarProps) {
   return (
-    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800">
+    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-theme">
       {/* Level Filter Underline Tabs — visible across Mobile & Desktop */}
       <div
         role="tablist"
@@ -57,7 +57,7 @@ export function GrammarStudioToolbar({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelectLevel(tab.id)}
-              className={`relative pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none flex items-center gap-1.5 border-b-2 -mb-px shrink-0 ${
+              className={`relative min-h-[2.75rem] lg:min-h-0 pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none flex items-center gap-1.5 border-b-2 -mb-px shrink-0 ${
                 isActive
                   ? "border-brand text-main font-bold"
                   : "border-transparent text-sub hover:text-main font-semibold"
@@ -94,7 +94,7 @@ export function GrammarStudioToolbar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Tìm thì, câu bị động, từ nối..."
-            className="w-full h-9 pl-8.5 pr-9 sm:pr-8 text-base sm:text-sm rounded-lg bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
+            className="w-full min-h-[2.75rem] lg:min-h-0 lg:h-9 pl-8.5 pr-11 sm:pr-8 text-base sm:text-sm rounded-lg bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
           />
           {searchQuery && (
             <button
@@ -102,7 +102,7 @@ export function GrammarStudioToolbar({
               onClick={() => onSearchChange("")}
               aria-label="Xóa tìm kiếm"
               title="Xóa bộ lọc tìm kiếm"
-              className="absolute right-0 sm:right-2 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center rounded-md text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
+              className="absolute right-0 lg:right-2 top-1/2 -translate-y-1/2 w-11 h-11 lg:w-auto lg:h-auto lg:p-1 inline-flex items-center justify-center rounded-md text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -115,7 +115,7 @@ export function GrammarStudioToolbar({
             onClick={onRefresh}
             aria-label="Làm mới tiến độ"
             title="Làm mới tiến độ từ máy chủ"
-            className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-main hover:border-brand/40 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 select-none"
+            className="min-h-[2.75rem] lg:min-h-[2.25rem] px-3 rounded-lg bg-canvas-subtle border border-theme text-main hover:border-brand/40 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 select-none"
           >
             <RefreshCw className="w-3.5 h-3.5 text-brand-text" />
             <span className="hidden sm:inline">Làm mới</span>

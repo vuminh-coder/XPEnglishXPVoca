@@ -128,7 +128,9 @@ describe("Study Rooms Performance & Query Standards", () => {
       });
 
       (vi.spyOn(prisma.profile, "findUnique") as any).mockResolvedValue({ id: userId });
+      (vi.spyOn(prisma.studyRoomMember, "count") as any).mockResolvedValue(0);
       (vi.spyOn(prisma.studyRoomMember, "upsert") as any).mockResolvedValue({ roomId: "123456", userId });
+      (vi.spyOn(prisma, "$transaction") as any).mockImplementation(async (cb: any) => cb(prisma));
 
       const req = new Request("http://localhost/api/study-rooms/123456/members", {
         method: "POST",
@@ -186,6 +188,9 @@ describe("Study Rooms Performance & Query Standards", () => {
         id: "123456",
         isPrivate: false,
         createdById: "creator_id",
+      });
+      (vi.spyOn(prisma.studyRoomMember, "findUnique") as any).mockResolvedValue({
+        userId,
       });
       (vi.spyOn(prisma.profile, "findUnique") as any).mockResolvedValue({ id: userId });
       (vi.spyOn(prisma.roomMessage, "create") as any).mockResolvedValue({

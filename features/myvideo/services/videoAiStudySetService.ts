@@ -2,6 +2,7 @@ import { YouTubeVideoItem } from "@/stores/videoStore";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { GeneratedFlashcard, LearnedVocabulary, VideoStudySetResponse } from "@/shared/types";
 import { useUserStore } from "@/stores/userStore";
+import { useNotificationStore } from "@/stores/notificationStore";
 import { getScopedStorageKey, resolveActiveStorageUserId } from "@/shared/utils/storageKeys";
 
 const STUDY_SET_CACHE_PREFIX = "xp_video_study_set_";
@@ -69,7 +70,7 @@ export interface BatchSaveResult {
 export function batchSaveFlashcardsToNotebook(
   flashcards: GeneratedFlashcard[],
   userId: string = "local_user",
-  awardXp: (
+  _awardXp?: (
     amount: number,
     skill?: "vocab" | "grammar" | "listening" | "speaking" | "reading" | "writing" | "dictation" | "shadowing"
   ) => void
@@ -80,7 +81,7 @@ export function batchSaveFlashcardsToNotebook(
 
   const scopedNotebookKey = `xp_voca_custom_notebook_${userId}`;
 
-  // 1. Sync to user-scoped notebook cache
+  // 1. Snapshot previous notebook & learned caches for clean DB failure rollback
   let notebookList: any[] = [];
   if (typeof window !== "undefined") {
     try {
@@ -91,9 +92,11 @@ export function batchSaveFlashcardsToNotebook(
       notebookList = [];
     }
   }
+  const previousNotebookSnapshot = [...notebookList];
 
   // 2. Sync to useVocabularyStore
   const currentLearned = useVocabularyStore.getState().learned;
+  const previousLearnedSnapshot = [...currentLearned];
   const newLearnedItems: LearnedVocabulary[] = [];
   let savedCount = 0;
   let skippedCount = 0;
@@ -150,55 +153,110 @@ export function batchSaveFlashcardsToNotebook(
       }
     }
 
-    // Background PostgreSQL sync via /api/user/vocab for authenticated accounts
-    const isAuthenticatedUser = Boolean(
-      userId && userId !== "local_user" && userId !== "guest" && !userId.startsWith("demo_")
-    );
-    if (isAuthenticatedUser && typeof fetch === "function") {
-      void (async () => {
-        for (const item of newLearnedItems) {
-          try {
-            await fetch("/api/user/vocab", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                vocabId: item.vocabId,
-                word: item.word,
-                phonetic: item.phonetic,
-                pos: item.pos,
-                definition: item.definitionVn,
-                definitionVn: item.definitionVn,
-                proficiency: 1,
-                isFavorite: true,
-                lastPracticed: item.lastPracticed,
-                nextReview: item.nextReview,
-              }),
-            });
-          } catch {}
-        }
-      })();
-    }
-
-    // Increment user words learned counter
+    const previousWordsLearned = useUserStore.getState().user?.wordsLearned || 0;
     const currentUser = useUserStore.getState().user;
     if (currentUser) {
       useUserStore.setState({
         user: {
           ...currentUser,
-          wordsLearned: (currentUser.wordsLearned || 0) + newLearnedItems.length,
+          wordsLearned: previousWordsLearned + newLearnedItems.length,
         },
       });
     }
+
+    // Background PostgreSQL sync via /api/user/vocab for authenticated accounts (with rollback on error)
+    const isAuthenticatedUser = Boolean(
+      useUserStore.getState().isAuthenticated &&
+        userId &&
+        userId !== "local_user" &&
+        userId !== "guest" &&
+        !userId.startsWith("demo_")
+    );
+    if (isAuthenticatedUser && typeof fetch === "function") {
+      void (async () => {
+        const syncedWordIds = new Set<string>();
+        const failedWords: string[] = [];
+
+        for (const item of newLearnedItems) {
+          const itemWord = item.word || item.vocabId || "";
+          if (!itemWord) continue;
+          try {
+            const res = await fetch("/api/user/vocab", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                vocabId: item.vocabId,
+                word: itemWord,
+                phonetic: item.phonetic,
+                pos: item.pos,
+                definition: item.definitionVn,
+                definitionVn: item.definitionVn,
+                isFavorite: true,
+              }),
+            });
+            if (res.ok) {
+              syncedWordIds.add(itemWord.toLowerCase());
+            } else {
+              failedWords.push(itemWord);
+            }
+          } catch {
+            failedWords.push(itemWord);
+          }
+        }
+
+        if (failedWords.length > 0) {
+          const failedSet = new Set(failedWords.map((w) => w.toLowerCase()));
+          const rolledBackLearned = [
+            ...newLearnedItems.filter((item) =>
+              syncedWordIds.has((item.word || item.vocabId || "").toLowerCase())
+            ),
+            ...previousLearnedSnapshot,
+          ];
+          const rolledBackNotebook = [
+            ...previousNotebookSnapshot,
+            ...notebookList.filter(
+              (entry: any) =>
+                !previousNotebookSnapshot.some((p: any) => p.word === entry.word) &&
+                !failedSet.has(String(entry.word || "").toLowerCase())
+            ),
+          ];
+
+          useVocabularyStore.setState({ learned: rolledBackLearned });
+          if (typeof window !== "undefined") {
+            try {
+              localStorage.setItem(
+                `xp_voca_learned_${userId}`,
+                JSON.stringify(rolledBackLearned)
+              );
+              localStorage.setItem(scopedNotebookKey, JSON.stringify(rolledBackNotebook));
+            } catch {}
+          }
+
+          const latestUser = useUserStore.getState().user;
+          if (latestUser) {
+            useUserStore.setState({
+              user: {
+                ...latestUser,
+                wordsLearned: Math.max(0, previousWordsLearned + syncedWordIds.size),
+              },
+            });
+          }
+
+          useNotificationStore.getState().addToast({
+            type: "error",
+            title: "Đồng bộ từ vựng thất bại",
+            message: `Không thể lưu ${failedWords.length} từ lên máy chủ. Vui lòng thử lại sau.`,
+          });
+        }
+      })();
+    }
   }
 
-  const xpEarned = savedCount * 3;
-  if (xpEarned > 0) {
-    awardXp(xpEarned, "vocab");
-  }
-
+  // Saving words into SM-2 notebook awards 0 XP (consistent with anti-bookmark-farm policy)
+  void _awardXp;
   return {
     savedCount,
     skippedCount,
-    totalXpAwarded: xpEarned,
+    totalXpAwarded: 0,
   };
 }

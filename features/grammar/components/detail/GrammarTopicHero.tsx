@@ -80,7 +80,7 @@ export function GrammarTopicHero({
                 <span>{topic.focus}</span>
               </span>
               {topicStatus?.completed && (
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-emerald-700 dark:text-emerald-300 font-bold tabular-nums">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-emerald-text font-bold tabular-nums">
                   <span aria-hidden="true">·</span>
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Đã thuộc {topicStatus.score ? `(${topicStatus.score}%)` : ""}</span>
@@ -108,7 +108,7 @@ export function GrammarTopicHero({
               type="button"
               onClick={onGenerateExercises}
               disabled={loadingExercises}
-              className="h-9 px-3.5 rounded-lg bg-canvas-subtle border border-theme text-main hover:border-brand/40 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60 whitespace-nowrap"
+              className="min-h-[2.75rem] lg:min-h-[2.25rem] px-3.5 rounded-lg bg-canvas-subtle border border-theme text-main hover:border-brand/40 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60 whitespace-nowrap"
             >
               {loadingExercises ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-text" />
@@ -132,7 +132,7 @@ export function GrammarTopicHero({
           role="tab"
           aria-selected={activeTab === "lesson"}
           onClick={() => onTabChange("lesson")}
-          className={`pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none border-b-2 -mb-px ${
+          className={`min-h-[2.75rem] lg:min-h-0 pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none border-b-2 -mb-px ${
             activeTab === "lesson"
               ? "border-brand text-main font-bold"
               : "border-transparent text-sub hover:text-main font-semibold"
@@ -146,7 +146,7 @@ export function GrammarTopicHero({
           role="tab"
           aria-selected={activeTab === "practice"}
           onClick={() => onTabChange("practice")}
-          className={`pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none inline-flex items-center gap-1.5 border-b-2 -mb-px ${
+          className={`min-h-[2.75rem] lg:min-h-0 pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none inline-flex items-center gap-1.5 border-b-2 -mb-px ${
             activeTab === "practice"
               ? "border-brand text-main font-bold"
               : "border-transparent text-sub hover:text-main font-semibold"

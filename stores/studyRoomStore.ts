@@ -1,4 +1,8 @@
 import { create } from "zustand";
+import {
+  isAuthenticatedStorageUser,
+  resolveActiveStorageUserId,
+} from "@/shared/utils/storageKeys";
 
 export interface StudyRoomMember {
   id?: string;
@@ -7,7 +11,7 @@ export interface StudyRoomMember {
   user: {
     id: string;
     fullName: string | null;
-    username: string | null;
+    username?: string | null;
     avatarEmoji: string | null;
     title: string;
     totalXp: number;
@@ -23,7 +27,7 @@ export interface RoomMessage {
   user?: {
     id: string;
     fullName: string | null;
-    username: string | null;
+    username?: string | null;
     avatarEmoji: string | null;
   } | null;
 }
@@ -40,7 +44,7 @@ export interface StudyRoom {
   createdAt: string;
   creator: {
     fullName: string | null;
-    username: string | null;
+    username?: string | null;
     avatarEmoji: string | null;
   };
   members: StudyRoomMember[];
@@ -56,24 +60,46 @@ export interface PomodoroSessionState {
   lastTickTimestamp: number;
 }
 
+const ROOM_CACHE_BASE = "xp_study_rooms_cache";
+const ACTIVE_ROOM_BASE = "xp_active_study_room";
+const ROOM_CATEGORY_BASE = "xp_study_rooms_category";
+const ROOM_MESSAGES_BASE = "xp_study_room_messages";
+
+function getRoomStorageKey(baseKey: string, explicitUserId?: string | null): string {
+  const uid = resolveActiveStorageUserId(explicitUserId);
+  return isAuthenticatedStorageUser(uid) ? `${baseKey}_${uid}` : baseKey;
+}
+
+function getWebStorage(): Storage | null {
+  try {
+    if (typeof window !== "undefined" && typeof window.localStorage !== "undefined") {
+      return window.localStorage;
+    }
+    if (typeof localStorage !== "undefined") {
+      return localStorage;
+    }
+  } catch {}
+  return null;
+}
+
 export const PRE_SEEDED_STUDY_ROOMS: StudyRoom[] = [
   {
     id: "room_toeic_800",
     name: "Cày 200 từ vựng TOEIC 800+ mỗi ngày",
     description: "Cùng nhau giải đề ETS và luyện phản xạ từ vựng trọng tâm Part 5, 6, 7.",
     category: "TOEIC",
-    accentColor: "#0059bb",
+    accentColor: "var(--color-primary)",
     maxMembers: 20,
     isPrivate: false,
     createdAt: new Date().toISOString(),
-    creator: { fullName: "Minh Vũ (IELTS 8.0)", username: "minhvu", avatarEmoji: "🦉" },
+    creator: { fullName: "Minh Vũ (IELTS 8.0)", avatarEmoji: "🦉" },
     members: [
       {
         status: "FOCUSING",
-        user: { id: "u_host", fullName: "Minh Vũ", username: "minhvu", avatarEmoji: "🦉", title: "Study Leader", totalXp: 12500 }
-      }
+        user: { id: "u_host", fullName: "Minh Vũ", avatarEmoji: "🦉", title: "Study Leader", totalXp: 12500 },
+      },
     ],
-    _count: { members: 6 }
+    _count: { members: 6 },
   },
   {
     id: "room_ielts_speaking",
@@ -84,54 +110,55 @@ export const PRE_SEEDED_STUDY_ROOMS: StudyRoom[] = [
     maxMembers: 15,
     isPrivate: false,
     createdAt: new Date().toISOString(),
-    creator: { fullName: "Sarah Connor", username: "sarah_c", avatarEmoji: "🦊" },
+    creator: { fullName: "Sarah Connor", avatarEmoji: "🦊" },
     members: [
       {
         status: "FOCUSING",
-        user: { id: "u_sarah", fullName: "Sarah Connor", username: "sarah_c", avatarEmoji: "🦊", title: "Speaking Pro", totalXp: 9800 }
-      }
+        user: { id: "u_sarah", fullName: "Sarah Connor", avatarEmoji: "🦊", title: "Speaking Pro", totalXp: 9800 },
+      },
     ],
-    _count: { members: 8 }
+    _count: { members: 8 },
   },
   {
     id: "room_vocab_deep",
     name: "SuperMemo SM-2 Focus Room • Nhớ 3000 Từ Cốt Lõi",
     description: "Pomodoro 25 phút không ngắt quãng, ôn tập ngắt quãng flashcards và chia sẻ mẹo nhớ dai.",
     category: "VOCAB",
-    accentColor: "#10b981",
+    accentColor: "var(--color-success)",
     maxMembers: 25,
     isPrivate: false,
     createdAt: new Date().toISOString(),
-    creator: { fullName: "Alex Nguyen", username: "alex_n", avatarEmoji: "🦁" },
+    creator: { fullName: "Alex Nguyen", avatarEmoji: "🦁" },
     members: [
       {
         status: "FOCUSING",
-        user: { id: "u_alex", fullName: "Alex Nguyen", username: "alex_n", avatarEmoji: "🦁", title: "Vocab Master", totalXp: 14200 }
-      }
+        user: { id: "u_alex", fullName: "Alex Nguyen", avatarEmoji: "🦁", title: "Vocab Master", totalXp: 14200 },
+      },
     ],
-    _count: { members: 12 }
+    _count: { members: 12 },
   },
   {
     id: "room_ielts_academic",
     name: "IELTS Academic Reading & Writing Task 2",
     description: "Phân tích bài đọc chuyên sâu, bóc tách cấu trúc câu nâng cao và collocations C1.",
     category: "IELTS",
-    accentColor: "#f59e0b",
+    accentColor: "var(--color-warning)",
     maxMembers: 20,
     isPrivate: false,
     createdAt: new Date().toISOString(),
-    creator: { fullName: "Elena Rostova", username: "elena_r", avatarEmoji: "🐨" },
+    creator: { fullName: "Elena Rostova", avatarEmoji: "🐨" },
     members: [
       {
         status: "FOCUSING",
-        user: { id: "u_elena", fullName: "Elena Rostova", username: "elena_r", avatarEmoji: "🐨", title: "Grammar Wizard", totalXp: 8900 }
-      }
+        user: { id: "u_elena", fullName: "Elena Rostova", avatarEmoji: "🐨", title: "Grammar Wizard", totalXp: 8900 },
+      },
     ],
-    _count: { members: 5 }
-  }
+    _count: { members: 5 },
+  },
 ];
 
 interface StudyRoomStoreState {
+  ownerUserId: string | null;
   // Lobby state
   rooms: StudyRoom[];
   roomsLoadedAt: number;
@@ -161,6 +188,7 @@ interface StudyRoomStoreState {
   resetPomodoro: (mode?: "FOCUS" | "BREAK") => void;
 
   setDraftMessage: (msg: string) => void;
+  resetForUser: (nextUserId?: string | null) => void;
 }
 
 // ─── Frame 0 Fast Probe Helpers ───
@@ -171,9 +199,10 @@ export function getInitialStudyRoomsProbe(): { rooms: StudyRoom[]; hasData: bool
     return { rooms: ramRooms, hasData: true };
   }
 
-  if (typeof window !== "undefined") {
+  const store = getWebStorage();
+  if (store) {
     try {
-      const localStr = localStorage.getItem("xp_study_rooms_cache");
+      const localStr = store.getItem(getRoomStorageKey(ROOM_CACHE_BASE));
       if (localStr) {
         const parsed = JSON.parse(localStr);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -184,7 +213,6 @@ export function getInitialStudyRoomsProbe(): { rooms: StudyRoom[]; hasData: bool
     } catch {}
   }
 
-  // Fallback to pre-seeded rooms at Frame 0
   return { rooms: PRE_SEEDED_STUDY_ROOMS, hasData: true };
 }
 
@@ -194,9 +222,10 @@ export function getInitialActiveRoomProbe(): StudyRoom | null {
     return ramActive;
   }
 
-  if (typeof window !== "undefined") {
+  const store = getWebStorage();
+  if (store) {
     try {
-      const localStr = localStorage.getItem("xp_active_study_room");
+      const localStr = store.getItem(getRoomStorageKey(ACTIVE_ROOM_BASE));
       if (localStr) {
         const parsed = JSON.parse(localStr);
         if (parsed && parsed.id) {
@@ -216,9 +245,10 @@ export function getInitialRoomCategoryProbe(): string {
     return ramCat;
   }
 
-  if (typeof window !== "undefined") {
+  const store = getWebStorage();
+  if (store) {
     try {
-      const saved = localStorage.getItem("xp_study_rooms_category");
+      const saved = store.getItem(getRoomStorageKey(ROOM_CATEGORY_BASE));
       if (saved) {
         useStudyRoomStore.getState().setSelectedCategory(saved);
         return saved;
@@ -232,7 +262,6 @@ export function getInitialRoomCategoryProbe(): string {
 export function getInitialPomodoroProbe(): PomodoroSessionState {
   const ramPomodoro = useStudyRoomStore.getState().pomodoro;
 
-  // Calculate elapsed time if timer was running
   if (ramPomodoro.isTimerRunning && ramPomodoro.lastTickTimestamp > 0) {
     const elapsedSeconds = Math.floor((Date.now() - ramPomodoro.lastTickTimestamp) / 1000);
     if (elapsedSeconds > 0) {
@@ -259,9 +288,10 @@ export function getInitialRoomMessagesProbe(roomId?: string): RoomMessage[] {
     return ramMsgs;
   }
 
-  if (typeof window !== "undefined") {
+  const store = getWebStorage();
+  if (store) {
     try {
-      const localStr = localStorage.getItem(`xp_study_room_messages_${roomId}`);
+      const localStr = store.getItem(getRoomStorageKey(`${ROOM_MESSAGES_BASE}_${roomId}`));
       if (localStr) {
         const parsed = JSON.parse(localStr);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -275,7 +305,27 @@ export function getInitialRoomMessagesProbe(roomId?: string): RoomMessage[] {
   return [];
 }
 
+/** Clears scoped study-room localStorage keys belonging to a user on logout. */
+export function clearUserStudyRoomLocalStorage(userId?: string | null): void {
+  const cleanId = typeof userId === "string" ? userId.trim() : "";
+  const store = getWebStorage();
+  if (!store || !cleanId || !isAuthenticatedStorageUser(cleanId)) return;
+
+  try {
+    store.removeItem(`${ROOM_CACHE_BASE}_${cleanId}`);
+    store.removeItem(`${ACTIVE_ROOM_BASE}_${cleanId}`);
+    store.removeItem(`${ROOM_CATEGORY_BASE}_${cleanId}`);
+    for (let i = store.length - 1; i >= 0; i--) {
+      const key = store.key(i);
+      if (key && key.startsWith(`${ROOM_MESSAGES_BASE}_`) && key.endsWith(`_${cleanId}`)) {
+        store.removeItem(key);
+      }
+    }
+  } catch {}
+}
+
 export const useStudyRoomStore = create<StudyRoomStoreState>((set) => ({
+  ownerUserId: null,
   rooms: PRE_SEEDED_STUDY_ROOMS,
   roomsLoadedAt: 0,
   selectedCategory: "ALL",
@@ -292,18 +342,20 @@ export const useStudyRoomStore = create<StudyRoomStoreState>((set) => ({
   draftMessage: "",
 
   setRooms: (rooms) => {
-    if (typeof window !== "undefined") {
+    const store = getWebStorage();
+    if (store) {
       try {
-        localStorage.setItem("xp_study_rooms_cache", JSON.stringify(rooms));
+        store.setItem(getRoomStorageKey(ROOM_CACHE_BASE), JSON.stringify(rooms));
       } catch {}
     }
     set({ rooms, roomsLoadedAt: Date.now() });
   },
 
   setSelectedCategory: (selectedCategory) => {
-    if (typeof window !== "undefined") {
+    const store = getWebStorage();
+    if (store) {
       try {
-        localStorage.setItem("xp_study_rooms_category", selectedCategory);
+        store.setItem(getRoomStorageKey(ROOM_CATEGORY_BASE), selectedCategory);
       } catch {}
     }
     set({ selectedCategory });
@@ -312,18 +364,20 @@ export const useStudyRoomStore = create<StudyRoomStoreState>((set) => ({
   setIsCreateOpen: (isCreateOpen) => set({ isCreateOpen }),
 
   enterRoom: (room) => {
-    if (typeof window !== "undefined") {
+    const store = getWebStorage();
+    if (store) {
       try {
-        localStorage.setItem("xp_active_study_room", JSON.stringify(room));
+        store.setItem(getRoomStorageKey(ACTIVE_ROOM_BASE), JSON.stringify(room));
       } catch {}
     }
     set({ activeRoom: room });
   },
 
   leaveRoom: () => {
-    if (typeof window !== "undefined") {
+    const store = getWebStorage();
+    if (store) {
       try {
-        localStorage.removeItem("xp_active_study_room");
+        store.removeItem(getRoomStorageKey(ACTIVE_ROOM_BASE));
       } catch {}
     }
     set({
@@ -342,18 +396,20 @@ export const useStudyRoomStore = create<StudyRoomStoreState>((set) => ({
     set((state) => {
       if (!state.activeRoom) return state;
       const updated = { ...state.activeRoom, ...roomPartial };
-      if (typeof window !== "undefined") {
+      const store = getWebStorage();
+      if (store) {
         try {
-          localStorage.setItem("xp_active_study_room", JSON.stringify(updated));
+          store.setItem(getRoomStorageKey(ACTIVE_ROOM_BASE), JSON.stringify(updated));
         } catch {}
       }
       return { activeRoom: updated };
     }),
 
   setRoomMessages: (roomId, messages) => {
-    if (typeof window !== "undefined") {
+    const store = getWebStorage();
+    if (store) {
       try {
-        localStorage.setItem(`xp_study_room_messages_${roomId}`, JSON.stringify(messages));
+        store.setItem(getRoomStorageKey(`${ROOM_MESSAGES_BASE}_${roomId}`), JSON.stringify(messages));
       } catch {}
     }
     set((state) => ({
@@ -368,9 +424,10 @@ export const useStudyRoomStore = create<StudyRoomStoreState>((set) => ({
     set((state) => {
       const current = state.roomMessages[roomId] || [];
       const updated = [...current, message];
-      if (typeof window !== "undefined") {
+      const store = getWebStorage();
+      if (store) {
         try {
-          localStorage.setItem(`xp_study_room_messages_${roomId}`, JSON.stringify(updated));
+          store.setItem(getRoomStorageKey(`${ROOM_MESSAGES_BASE}_${roomId}`), JSON.stringify(updated));
         } catch {}
       }
       return {
@@ -418,4 +475,22 @@ export const useStudyRoomStore = create<StudyRoomStoreState>((set) => ({
     }),
 
   setDraftMessage: (draftMessage) => set({ draftMessage }),
+
+  resetForUser: (nextUserId = null) =>
+    set({
+      ownerUserId: nextUserId,
+      rooms: PRE_SEEDED_STUDY_ROOMS,
+      roomsLoadedAt: 0,
+      selectedCategory: "ALL",
+      isCreateOpen: false,
+      activeRoom: null,
+      pomodoro: {
+        timerSeconds: 25 * 60,
+        isTimerRunning: false,
+        timerMode: "FOCUS",
+        lastTickTimestamp: 0,
+      },
+      roomMessages: {},
+      draftMessage: "",
+    }),
 }));

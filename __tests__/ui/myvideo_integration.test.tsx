@@ -186,7 +186,7 @@ describe("MyVideo Exercises, Word Lookup DB Sync & /api/myvideo Integration", ()
     expect(useVideoStore.getState().session.videoExercisePositions["vidB"]).toBe(2);
   });
 
-  it("syncs saved word from useWordLookup directly to PostgreSQL POST /api/user/vocab with skill='vocab'", async () => {
+  it("syncs saved word from useWordLookup directly to PostgreSQL POST /api/user/vocab with zero bookmark XP", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
       ok: true,
       json: async () => ({ success: true }),
@@ -215,7 +215,7 @@ describe("MyVideo Exercises, Word Lookup DB Sync & /api/myvideo Integration", ()
       await result.current.handleSaveWordToNotebook();
     });
 
-    expect(awardXp).toHaveBeenCalledWith(5, "vocab");
+    expect(awardXp).not.toHaveBeenCalled();
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/user/vocab",
       expect.objectContaining({ method: "POST" })

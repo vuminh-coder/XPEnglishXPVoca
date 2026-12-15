@@ -62,13 +62,13 @@ export function VoiceControlPanel({
       <Button
         variant="secondary"
         size="sm"
-        className={`rounded-lg font-bold cursor-pointer text-xs sm:text-[0.6875rem] transition-all duration-300 flex items-center justify-center h-9 sm:h-8 px-3 shrink-0 ${
+        className={`rounded-lg font-bold cursor-pointer text-xs sm:text-[0.6875rem] transition-all duration-300 flex items-center justify-center min-h-[2.75rem] sm:min-h-0 h-11 sm:h-8 px-3 shrink-0 ${
           isConnected
             ? isMuted
-              ? "bg-rose-50/80 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/30 hover:bg-rose-100/50"
+              ? "bg-crimson-tint text-crimson-text border border-crimson-accent/40 hover:opacity-90"
               : isSpeaking
-              ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-2 border-emerald-500 animate-pulse ring-4 ring-emerald-500/20"
-              : "bg-emerald-50/80 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/30 hover:bg-emerald-100/50"
+              ? "bg-emerald-tint text-emerald-text border-2 border-emerald-accent animate-pulse ring-4 ring-[var(--color-success)]/20"
+              : "bg-emerald-tint text-emerald-text border border-emerald-accent/40 hover:opacity-90"
             : "bg-surface-hover border border-theme text-main hover:bg-surface"
         }`}
         onClick={isConnected ? onToggleMute : onConnect}
@@ -77,13 +77,13 @@ export function VoiceControlPanel({
         {isConnected ? (
           isMuted ? (
             <>
-              <MicOff className="h-3.5 w-3.5 text-rose-500 mr-1 stroke-[2.5]" />
+              <MicOff className="h-3.5 w-3.5 text-crimson-accent mr-1 stroke-[2.5]" />
               <span className="hidden sm:inline">Muted</span>
               <span className="sm:hidden">Mute</span>
             </>
           ) : (
             <>
-              <Mic className="h-3.5 w-3.5 text-emerald-500 mr-1 stroke-[2.5]" />
+              <Mic className="h-3.5 w-3.5 text-emerald-accent mr-1 stroke-[2.5]" />
               <span className="hidden sm:inline">{isSpeaking ? "Đang phát tiếng..." : "Đã vào Kênh Thoại"}</span>
               <span className="sm:hidden">{isSpeaking ? "Nói" : "Bật"}</span>
             </>
@@ -104,22 +104,22 @@ export function VoiceControlPanel({
           <Button
             variant="ghost"
             size="sm"
-            className={`rounded-lg h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center border transition-all shrink-0 p-0 ${
+            className={`rounded-lg h-11 w-11 sm:h-8 sm:w-8 flex items-center justify-center border transition-all shrink-0 p-0 ${
               isDeaf
-                ? "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/30"
+                ? "bg-crimson-tint text-crimson-text border-crimson-accent/40"
                 : "bg-surface-hover border border-theme text-main hover:bg-surface"
             }`}
             onClick={onToggleDeaf}
             title={isDeaf ? "Mở tai nghe" : "Tắt tai nghe (Deaf)"}
           >
-            <Headphones className={`h-3.5 w-3.5 ${isDeaf ? "text-rose-500" : "text-sub"}`} />
+            <Headphones className={`h-3.5 w-3.5 ${isDeaf ? "text-crimson-accent" : "text-sub"}`} />
           </Button>
 
           {/* Quick Audio Settings Toggle */}
           <Button
             variant="ghost"
             size="sm"
-            className="rounded-lg h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center border bg-surface-hover border-theme text-main hover:bg-surface shrink-0 p-0"
+            className="rounded-lg h-11 w-11 sm:h-8 sm:w-8 flex items-center justify-center border bg-surface-hover border-theme text-main hover:bg-surface shrink-0 p-0"
             onClick={() => setShowSettings(!showSettings)}
             title="Cài đặt Audio & Mic"
           >
@@ -130,11 +130,11 @@ export function VoiceControlPanel({
           <Button
             variant="ghost"
             size="sm"
-            className="rounded-lg h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center border bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/30 hover:bg-rose-100/50 shrink-0 p-0"
+            className="rounded-lg h-11 w-11 sm:h-8 sm:w-8 flex items-center justify-center border bg-crimson-tint text-crimson-text border-crimson-accent/40 hover:opacity-90 shrink-0 p-0"
             onClick={onDisconnect}
             title="Ngắt kết nối Kênh thoại"
           >
-            <XCircle className="h-3.5 w-3.5 text-rose-500" />
+            <XCircle className="h-3.5 w-3.5 text-crimson-accent" />
           </Button>
         </>
       )}
@@ -144,12 +144,12 @@ export function VoiceControlPanel({
         <div className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] sm:inset-x-auto sm:bottom-auto sm:absolute sm:right-0 sm:top-11 z-[var(--z-modal)] sm:w-72 p-4 bg-surface border border-theme rounded-2xl shadow-2xl space-y-3">
           <div className="flex items-center justify-between border-b pb-2 border-theme">
             <h4 className="text-xs font-black text-main flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-amber-500" /> Cài Đặt Âm Thanh Realtime
+              <Sparkles className="h-3.5 w-3.5 text-amber-accent" /> Cài Đặt Âm Thanh Realtime
             </h4>
             <button
               onClick={() => setShowSettings(false)}
               aria-label="Đóng cài đặt âm thanh"
-              className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-hover text-muted-theme hover:text-main text-xs font-bold cursor-pointer"
+              className="w-11 h-11 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg hover:bg-surface-hover text-muted-theme hover:text-main text-xs font-bold cursor-pointer"
             >
               ✕
             </button>
@@ -159,14 +159,14 @@ export function VoiceControlPanel({
           <div>
             <div className="flex justify-between items-center text-[0.625rem] font-bold text-sub mb-1">
               <span>Đo âm lượng Mic</span>
-              <span className={volumeLevel > noiseGateThreshold ? "text-emerald-500 font-extrabold" : "text-muted-theme"}>
+              <span className={volumeLevel > noiseGateThreshold ? "text-emerald-text font-extrabold" : "text-muted-theme"}>
                 {volumeLevel}%
               </span>
             </div>
             <div className="h-2 w-full bg-surface-hover rounded-full overflow-hidden">
               <div
                 className={`h-full transition-all duration-75 ${
-                  volumeLevel > noiseGateThreshold ? "bg-emerald-500" : "bg-brand"
+                  volumeLevel > noiseGateThreshold ? "bg-emerald-accent" : "bg-brand"
                 }`}
                 style={{ width: `${volumeLevel}%` }}
               />
@@ -207,21 +207,24 @@ export function VoiceControlPanel({
 
           {/* Push to Talk Toggle */}
           <div className="flex items-center justify-between pt-1">
-            <span className="text-[0.6875rem] font-bold text-slate-700 dark:text-slate-300">Push-to-Talk (Spacebar)</span>
+            <label htmlFor="voice-ptt-toggle" className="text-[0.6875rem] font-bold text-sub">
+              Push-to-Talk (Spacebar)
+            </label>
             <input
+              id="voice-ptt-toggle"
               type="checkbox"
               checked={isPushToTalk}
               onChange={(e) => setIsPushToTalk(e.target.checked)}
-              className="w-4 h-4 rounded text-blue-600 cursor-pointer"
+              className="w-4 h-4 rounded accent-[var(--color-primary)] cursor-pointer"
             />
           </div>
 
           {/* Latency / Ping Quality Indicator */}
-          <div className="pt-2 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-between text-[0.625rem]">
-            <span className="flex items-center gap-1 font-bold text-slate-500">
-              <Wifi className="h-3 w-3 text-emerald-500" /> Ping audio: {latency}ms
+          <div className="pt-2 border-t border-theme flex items-center justify-between text-[0.625rem]">
+            <span className="flex items-center gap-1 font-bold text-sub">
+              <Wifi className="h-3 w-3 text-emerald-accent" /> Ping audio: {latency}ms
             </span>
-            <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-600 font-black">
+            <span className="px-1.5 py-0.5 rounded bg-emerald-tint text-emerald-text font-black">
               Rất tốt
             </span>
           </div>

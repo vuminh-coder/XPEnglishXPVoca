@@ -388,17 +388,17 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
             type="button"
             onClick={toggleAudio}
             title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
+            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-surface-hover hover:bg-canvas-subtle border border-theme text-sub transition-all cursor-pointer active:scale-90"
           >
             {isMuted ? (
-              <VolumeX className="w-3.5 h-3.5 text-rose-500" />
+              <VolumeX className="w-3.5 h-3.5 text-crimson-text" />
             ) : (
-              <Volume2 className="w-3.5 h-3.5 text-amber-500" />
+              <Volume2 className="w-3.5 h-3.5 text-amber-text" />
             )}
           </button>
 
           <Badge variant="warning" size="sm">
-            <Sparkles className="w-3 h-3 mr-1 text-amber-500 stroke-[2.5]" />
+            <Sparkles className="w-3 h-3 mr-1 text-amber-accent stroke-[2.5]" />
             Lượt {Math.min(currentRow + 1, MAX_ATTEMPTS)}/{MAX_ATTEMPTS}
           </Badge>
 
@@ -406,7 +406,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
             type="button"
             onClick={() => setShowHint((h) => !h)}
             title="Gợi ý nghĩa tiếng Việt"
-            className="py-1.5 px-2.5 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800/60 text-xs font-bold min-h-[2.75rem] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
+            className="py-1.5 px-2.5 rounded-full bg-amber-tint hover:bg-amber-tint/80 text-amber-text border border-amber-accent/30 text-xs font-bold min-h-[2.75rem] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
           >
             <HelpCircle className="w-3.5 h-3.5 stroke-[2.2]" />
             <span>Nghĩa</span>
@@ -440,9 +440,9 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
         <motion.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-3 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-center space-y-0.5 shadow-2xs"
+          className="p-3 rounded-2xl bg-amber-tint border border-amber-accent/30 text-center space-y-0.5 shadow-2xs"
         >
-          <span className="text-[0.6875rem] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+          <span className="text-[0.6875rem] font-bold text-amber-text uppercase tracking-wider">
             Nghĩa từ vựng
           </span>
           <p className="text-xs sm:text-[0.8125rem] text-main font-semibold">
@@ -486,13 +486,13 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
 
                 if (status === "correct") {
                   tileBg =
-                    "bg-emerald-500 border-emerald-600 text-white shadow-md shadow-emerald-500/20";
+                    "bg-emerald-accent border-emerald-accent text-[var(--color-primary-contrast)] shadow-md shadow-[var(--color-success)]/20";
                 } else if (status === "present") {
                   tileBg =
-                    "bg-amber-500 border-amber-600 text-white shadow-md shadow-amber-500/20";
+                    "bg-amber-accent border-amber-accent text-[var(--color-primary-contrast)] shadow-md shadow-[var(--color-warning)]/20";
                 } else if (status === "absent") {
                   tileBg =
-                    "bg-slate-400 dark:bg-slate-700 border-slate-400 dark:border-slate-600 text-white opacity-85";
+                    "bg-surface-hover border-theme text-muted-theme opacity-75";
                 } else if (char) {
                   tileBg =
                     "bg-brand-tint border-brand text-brand-text scale-105";
@@ -524,37 +524,39 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/60 text-center space-y-2 shadow-2xs"
+          role="status"
+          aria-live="polite"
+          className="p-4 rounded-2xl bg-crimson-tint border border-crimson-accent/30 text-center space-y-2 shadow-2xs"
         >
-          <div className="text-xs font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
+          <div className="text-xs font-bold text-crimson-text uppercase tracking-wider">
             Đáp án chính xác
           </div>
-          <div className="text-xl font-black text-rose-700 dark:text-rose-300 font-display flex items-center justify-center gap-2">
+          <div className="text-xl font-black text-crimson-text font-display flex items-center justify-center gap-2">
             <span>{targetPackage.word} {targetPackage.ipa ? `(${targetPackage.ipa})` : ""}</span>
             <button
               type="button"
               onClick={() => speakTarget(targetPackage.word)}
               title="Nghe phát âm"
-              className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-rose-200/60 dark:bg-rose-800 text-rose-800 dark:text-rose-200 cursor-pointer"
+              className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-surface text-crimson-text border border-crimson-accent/30 cursor-pointer"
             >
               <Volume2 className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
+          <p className="text-xs text-sub font-medium">
             {targetPackage.definitionVn}
           </p>
           <div className="pt-2 flex justify-center gap-2">
             <button
               type="button"
               onClick={onBack}
-              className="py-1.5 px-3 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer"
+              className="min-h-[2.75rem] py-2 px-3 rounded-xl bg-surface text-sub border border-theme text-xs font-bold cursor-pointer"
             >
               Quay lại
             </button>
             <button
               type="button"
               onClick={initGame}
-              className="py-1.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-rose-500/20 cursor-pointer"
+              className="min-h-[2.75rem] py-2 px-4 rounded-xl bg-crimson-accent hover:opacity-90 text-[var(--color-primary-contrast)] text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[var(--color-danger)]/20 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Thử lại từ khác</span>
@@ -572,15 +574,15 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
               const isAction = key === "ENTER" || key === "BACKSPACE";
 
               let keyStyle =
-                "bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border-slate-200/80 dark:border-slate-700/80";
+                "bg-surface hover:bg-surface-hover text-main border-theme";
 
               if (status === "correct") {
-                keyStyle = "bg-emerald-500 text-white border-emerald-600";
+                keyStyle = "bg-emerald-accent text-[var(--color-primary-contrast)] border-emerald-accent";
               } else if (status === "present") {
-                keyStyle = "bg-amber-500 text-white border-amber-600";
+                keyStyle = "bg-amber-accent text-[var(--color-primary-contrast)] border-amber-accent";
               } else if (status === "absent") {
                 keyStyle =
-                  "bg-slate-300 dark:bg-slate-900/60 text-slate-400 dark:text-slate-500 border-transparent opacity-60";
+                  "bg-surface-hover text-muted-theme border-transparent opacity-60";
               }
 
               return (
@@ -588,7 +590,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
                   key={key}
                   type="button"
                   onClick={() => handleKeyPress(key)}
-                  className={`h-10 sm:h-11 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center transition-all duration-150 cursor-pointer active:scale-90 select-none shadow-2xs ${
+                  className={`h-11 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center transition-all duration-150 cursor-pointer active:scale-90 select-none shadow-2xs ${
                     isAction
                       ? "flex-[1.5] max-w-[3.375rem] px-1.5 sm:flex-none sm:max-w-none sm:px-3 text-[0.6875rem] font-black"
                       : "flex-1 max-w-[2.125rem] sm:flex-none sm:max-w-none sm:w-9"

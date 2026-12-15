@@ -276,23 +276,23 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
             type="button"
             onClick={toggleAudio}
             title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
+            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-surface-hover hover:bg-canvas-subtle border border-theme text-sub transition-all cursor-pointer active:scale-90"
           >
             {isMuted ? (
-              <VolumeX className="w-3.5 h-3.5 text-rose-500" />
+              <VolumeX className="w-3.5 h-3.5 text-crimson-text" />
             ) : (
-              <Volume2 className="w-3.5 h-3.5 text-blue-500" />
+              <Volume2 className="w-3.5 h-3.5 text-brand-text" />
             )}
           </button>
 
           <Badge variant="primary" size="sm">
-            <Zap className="w-3 h-3 mr-1 text-amber-400 stroke-[2.5]" />
+            <Zap className="w-3 h-3 mr-1 text-amber-accent stroke-[2.5]" />
             {score} điểm
           </Badge>
 
           {combo >= 2 && (
             <Badge variant="warning" size="sm">
-              <Flame className="w-3 h-3 mr-0.5 text-amber-500 fill-amber-500" />
+              <Flame className="w-3 h-3 mr-0.5 text-amber-accent fill-[var(--color-warning)]" />
               x{combo} Combo!
             </Badge>
           )}
@@ -306,7 +306,7 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
             type="button"
             onClick={generateQuestions}
             title="Làm mới ván mới"
-            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
+            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-surface-hover hover:bg-canvas-subtle border border-theme text-sub transition-all cursor-pointer active:scale-90"
           >
             <RotateCcw className="w-3.5 h-3.5 stroke-[2.2]" />
           </button>
@@ -317,7 +317,7 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
       <div className="h-2 rounded-full bg-surface-hover overflow-hidden">
         <motion.div
           className={`h-full rounded-full transition-colors ${
-            timeLeft <= 8 ? "bg-rose-500" : "bg-brand"
+            timeLeft <= 8 ? "bg-crimson-accent" : "bg-brand"
           }`}
           style={{ width: `${(timeLeft / TOTAL_TIME) * 100}%` }}
         />
@@ -338,9 +338,9 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
             <div
               className={`p-6 sm:p-8 rounded-2xl text-center space-y-2 bg-surface border transition-all shadow-xs ${
                 feedback === "correct"
-                  ? "border-emerald-500 ring-4 ring-emerald-500/15"
+                  ? "border-emerald-accent ring-4 ring-[var(--color-success)]/15"
                   : feedback === "wrong"
-                  ? "border-rose-500 ring-4 ring-rose-500/15"
+                  ? "border-crimson-accent ring-4 ring-[var(--color-danger)]/15"
                   : "border-theme"
               }`}
             >
@@ -387,10 +387,10 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
                 if (feedback !== null) {
                   if (isCorrectOption) {
                     optStyle =
-                      "bg-emerald-500 border-emerald-600 text-white shadow-md shadow-emerald-500/20";
+                      "bg-emerald-accent border-emerald-accent text-[var(--color-primary-contrast)] shadow-md shadow-[var(--color-success)]/20";
                   } else if (isSelected && !isCorrectOption) {
                     optStyle =
-                      "bg-rose-500 border-rose-600 text-white shadow-md shadow-rose-500/20";
+                      "bg-crimson-accent border-crimson-accent text-[var(--color-primary-contrast)] shadow-md shadow-[var(--color-danger)]/20";
                   }
                 }
 
@@ -400,27 +400,27 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
                     whileTap={{ scale: 0.98 }}
                     onClick={() => handleSelectOption(opt)}
                     disabled={feedback !== null}
-                    className={`p-4 rounded-2xl border text-left flex items-center justify-between text-xs sm:text-[0.8125rem] font-bold transition-all duration-150 cursor-pointer shadow-2xs ${optStyle}`}
+                    className={`p-4 min-h-[2.75rem] rounded-2xl border text-left flex items-center justify-between text-xs sm:text-[0.8125rem] font-bold transition-all duration-150 cursor-pointer shadow-2xs ${optStyle}`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-xs sm:text-[0.6875rem] font-black flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-lg bg-surface-hover text-sub text-xs sm:text-[0.6875rem] font-black flex items-center justify-center shrink-0">
                         {optIdx + 1}
                       </span>
                       <span className="leading-snug">{opt}</span>
                     </div>
 
                     {feedback !== null && isCorrectOption && (
-                      <CheckCircle2 className="w-4 h-4 text-white shrink-0 ml-1" />
+                      <CheckCircle2 className="w-4 h-4 text-[var(--color-primary-contrast)] shrink-0 ml-1" />
                     )}
                     {feedback !== null && isSelected && !isCorrectOption && (
-                      <XCircle className="w-4 h-4 text-white shrink-0 ml-1" />
+                      <XCircle className="w-4 h-4 text-[var(--color-primary-contrast)] shrink-0 ml-1" />
                     )}
                   </motion.button>
                 );
               })}
             </div>
 
-            <p className="hidden sm:block text-[0.6875rem] text-center text-slate-400 font-semibold">
+            <p className="hidden sm:block text-[0.6875rem] text-center text-muted-theme font-semibold">
               Mẹo: Bạn có thể nhấn phím 1, 2, 3, 4 trên bàn phím để trả lời thần tốc
             </p>
           </motion.div>

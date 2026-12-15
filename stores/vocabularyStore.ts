@@ -38,6 +38,43 @@ const safeFetchWithStatus = async (url: string, options?: RequestInit): Promise<
 const isLocalOrGuestId = (userId?: string | null): boolean =>
   !userId || userId === "local_user" || userId.startsWith("local_user") || userId === "guest_user";
 
+function persistLearnedSnapshot(
+  updatedList: LearnedVocabulary[],
+  reqUserId: string
+): void {
+  const activeUser = useUserStore.getState().user;
+  if (activeUser && activeUser.id === reqUserId) {
+    const activeSavedCount = updatedList.filter(
+      (l) => l.userId === activeUser.id && (l.isFavorite || (l.proficiency && l.proficiency > 0))
+    ).length;
+    useUserStore.setState({ user: { ...activeUser, wordsLearned: activeSavedCount } });
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(
+          `xp_voca_user_${activeUser.id}`,
+          JSON.stringify({ ...activeUser, wordsLearned: activeSavedCount })
+        );
+      } catch {}
+    }
+  }
+
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.setItem(`xp_voca_learned_${reqUserId}`, JSON.stringify(updatedList));
+    } catch {}
+  }
+}
+
+function buildVocabSyncErrorMessage(status: number, actionLabel: string): string {
+  if (status === 429) {
+    return `Bạn ${actionLabel} quá nhanh (429). Vui lòng thử lại sau.`;
+  }
+  if (status === 401 || status === 403) {
+    return "Phiên đăng nhập đã hết hạn. Dữ liệu thay đổi đã được hoàn tác.";
+  }
+  return `Không thể đồng bộ ${actionLabel} lên máy chủ (${status || "mạng gián đoạn"}). Thay đổi đã được hoàn tác.`;
+}
+
 // Module-level in-flight deduplication and cache timestamp scoped strictly to active userId
 let inFlightVocabPromise: Promise<void> | null = null;
 let activeFetchUserId = "";
@@ -176,6 +213,7 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
     const itemIdx = list.findIndex(
       (l) => l.vocabId === vocabId && (l.userId === userId || (isGuestUser && isLocalOrGuestId(l.userId)))
     );
+    const previousItem = itemIdx >= 0 ? { ...list[itemIdx] } : null;
     const updatedList =
       itemIdx >= 0
         ? list.map((l, idx) => (idx === itemIdx ? { ...l, isFavorite: !l.isFavorite } : l))
@@ -190,24 +228,8 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
               isFavorite: true,
             },
           ];
-    set({ learned: updatedList });
-
-    if (user) {
-      const activeSavedCount = updatedList.filter(
-        (l) => l.userId === user.id && (l.isFavorite || (l.proficiency && l.proficiency > 0))
-      ).length;
-      useUserStore.setState({ user: { ...user, wordsLearned: activeSavedCount } });
-      if (typeof window !== "undefined") {
-        localStorage.setItem(
-          `xp_voca_user_${user.id}`,
-          JSON.stringify({ ...user, wordsLearned: activeSavedCount })
-        );
-      }
-    }
-
-    if (typeof window !== "undefined") {
-      localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
-    }
+    set({ learned: updatedList, vocabSyncError: null });
+    persistLearnedSnapshot(updatedList, userId);
 
     const activeItem = updatedList.find((l) => l.vocabId === vocabId && l.userId === userId);
     if (activeItem && !isGuestUser) {
@@ -219,14 +241,26 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
           isFavorite: activeItem.isFavorite,
         }),
       }).then((res) => {
-        if (!res.ok && (res.status === 429 || res.status === 503 || res.status >= 500)) {
-          set({
-            vocabSyncError:
-              res.status === 429
-                ? "Bạn thao tác yêu thích quá nhanh (429). Vui lòng thử lại sau."
-                : "Không thể đồng bộ trạng thái yêu thích lên máy chủ lúc này.",
-          });
+        const currentUid = useUserStore.getState().user?.id || "local_user";
+        if (currentUid !== userId) return;
+
+        if (res.ok && res.json?.success) {
+          set({ vocabSyncError: null });
+          return;
         }
+
+        const latest = get().learned;
+        const rollbackList = previousItem
+          ? latest.some((l) => l.vocabId === vocabId && l.userId === userId)
+            ? latest.map((l) => (l.vocabId === vocabId && l.userId === userId ? previousItem : l))
+            : [...latest, previousItem]
+          : latest.filter((l) => !(l.vocabId === vocabId && l.userId === userId));
+
+        set({
+          learned: rollbackList,
+          vocabSyncError: buildVocabSyncErrorMessage(res.status, "trạng thái yêu thích"),
+        });
+        persistLearnedSnapshot(rollbackList, userId);
       });
     }
   },
@@ -238,6 +272,7 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
     const itemIdx = list.findIndex(
       (l) => l.vocabId === vocabId && (l.userId === userId || (isGuestUser && isLocalOrGuestId(l.userId)))
     );
+    const previousItem = itemIdx >= 0 ? { ...list[itemIdx] } : null;
     const nowIso = new Date().toISOString();
     const tomorrowIso = new Date(Date.now() + 86_400_000).toISOString();
 
@@ -278,27 +313,11 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
         useDailyChallengeStore.getState().incrementProgress("learn_words");
       }
     }
-    set({ learned: updatedList });
-
-    if (user) {
-      const activeSavedCount = updatedList.filter(
-        (l) => l.userId === user.id && (l.isFavorite || (l.proficiency && l.proficiency > 0))
-      ).length;
-      useUserStore.setState({ user: { ...user, wordsLearned: activeSavedCount } });
-      if (typeof window !== "undefined") {
-        localStorage.setItem(
-          `xp_voca_user_${user.id}`,
-          JSON.stringify({ ...user, wordsLearned: activeSavedCount })
-        );
-      }
-    }
-
-    if (typeof window !== "undefined") {
-      localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
-    }
+    set({ learned: updatedList, vocabSyncError: null });
+    persistLearnedSnapshot(updatedList, userId);
 
     if (!isGuestUser) {
-      // Delegate authoritative SM-2 progression exclusively to POST /api/user/vocab/review-submit (VR-02)
+      // Delegate authoritative SM-2 progression exclusively to POST /api/user/vocab/review-submit (VR-02 / VR2-03)
       void safeFetchWithStatus("/api/user/vocab/review-submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -307,6 +326,9 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
           quality: isCorrect ? 4 : 1,
         }),
       }).then((res) => {
+        const currentUid = useUserStore.getState().user?.id || "local_user";
+        if (currentUid !== userId) return;
+
         if (res.ok && res.json?.success && res.json.data) {
           const updatedVocab = res.json.data;
           const current = get().learned;
@@ -324,18 +346,23 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
                 : l
             );
             set({ learned: reconciled, vocabSyncError: null });
-            if (typeof window !== "undefined") {
-              localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(reconciled));
-            }
+            persistLearnedSnapshot(reconciled, userId);
           }
-        } else if (res.status === 429 || res.status === 503 || res.status >= 500) {
-          set({
-            vocabSyncError:
-              res.status === 429
-                ? "Bạn luyện tập quá nhanh (429). Vui lòng thử lại sau."
-                : "Không thể đồng bộ tiến độ ôn tập lên máy chủ (503).",
-          });
+          return;
         }
+
+        const latest = get().learned;
+        const rollbackList = previousItem
+          ? latest.some((l) => l.vocabId === vocabId && l.userId === userId)
+            ? latest.map((l) => (l.vocabId === vocabId && l.userId === userId ? previousItem : l))
+            : [...latest, previousItem]
+          : latest.filter((l) => !(l.vocabId === vocabId && l.userId === userId));
+
+        set({
+          learned: rollbackList,
+          vocabSyncError: buildVocabSyncErrorMessage(res.status, "tiến độ ôn tập"),
+        });
+        persistLearnedSnapshot(rollbackList, userId);
       });
     }
   },
