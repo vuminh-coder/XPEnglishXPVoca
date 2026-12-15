@@ -40,7 +40,10 @@ import {
   resolveLessonMedia,
   buildEffectiveSentence,
 } from "@/features/listening/utils/lessonMedia";
-import { syncRoadmapSessionProgress } from "@/features/roadmap/utils/roadmapSessionSync";
+import {
+  isRoadmapContextOrCurrentStep,
+  syncRoadmapSessionProgress,
+} from "@/features/roadmap/utils/roadmapSessionSync";
 import {
   parseRoadmapUrlContext,
   buildRoadmapReturnUrl,
@@ -1515,11 +1518,23 @@ export function ListeningSpeakingPageContent({
       if (roadmapCtx.isFromRoadmap && lockedRoadmapSkillRef.current !== modeSkill) {
         return;
       }
+      const targetSkill = roadmapCtx.isFromRoadmap ? lockedRoadmapSkillRef.current : modeSkill;
+      const targetLessonId = lessonId || rawIdParam || undefined;
+      if (
+        !isRoadmapContextOrCurrentStep({
+          themeId: roadmapCtx.themeId,
+          unitNumber: roadmapCtx.unitNumber,
+          lessonId: targetLessonId,
+          skillType: targetSkill,
+        })
+      ) {
+        return;
+      }
       syncRoadmapSessionProgress({
         themeId: roadmapCtx.themeId,
         unitNumber: roadmapCtx.unitNumber,
-        lessonId: lessonId || rawIdParam || undefined,
-        skillType: roadmapCtx.isFromRoadmap ? lockedRoadmapSkillRef.current : modeSkill,
+        lessonId: targetLessonId,
+        skillType: targetSkill,
         completedPart: 1,
         totalParts: 1,
       });

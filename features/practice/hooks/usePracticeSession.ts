@@ -40,6 +40,7 @@ export function usePracticeSession() {
   const dateParam = searchParams.get("date");
   const themeParam = searchParams.get("themeId") || searchParams.get("theme");
   const unitParam = searchParams.get("unit");
+  const fromParam = searchParams.get("from");
   const partParam = searchParams.get("part");
   const totalPartsParam = searchParams.get("totalParts");
   const levelParam = searchParams.get("level");
@@ -733,7 +734,11 @@ export function usePracticeSession() {
       mergeExistingMistakes: true,
     });
 
-    if (activeRoadmapUnit || isCheckpoint) {
+    if (
+      fromParam !== "hub" &&
+      fromParam !== "vocab" &&
+      (Boolean(unitParam) || isCheckpoint)
+    ) {
       syncRoadmapSessionProgress({
         themeId: activeBridgeTheme,
         unitNumber: activeRoadmapUnit ?? resolvedContext.unitNumber,
@@ -804,6 +809,8 @@ export function usePracticeSession() {
     themeParam,
     resolvedContext.themeId,
     resolvedContext.unitNumber,
+    fromParam,
+    unitParam,
     isCheckpoint,
     partitionResult.currentPart,
     partitionResult.totalParts,

@@ -24,9 +24,9 @@
 
 ## 3. Lộ Trình AI, Từ Vựng & Từ Điển
 - `GET /api/onboarding/status`, `POST /api/onboarding/complete` — Kiểm tra trạng thái & chấm điểm bài đánh giá đầu vào tại máy chủ (`placement` / `quick_goal`), cộng XP thưởng lần đầu chống farm lặp và khởi tạo `StudyPlan` + 30 `DailyTask` nguyên tử.
-- `GET /api/study-plan/current`, `POST /api/study-plan/generate` — Lộ trình 30 ngày / TOEIC / IELTS / Giao tiếp (fallback khách không chạm DB, trả kèm `dailyTasks`).
+- `GET /api/study-plan/current`, `POST /api/study-plan/generate` — Lộ trình 30 ngày / TOEIC / IELTS / Giao tiếp (fallback khách không chạm DB; lỗi kết nối DB `P1001` fail-closed trả `503` + `private, no-store`).
 - `POST /api/study-plan/task` & `POST /api/study-plan/task-complete` — Dùng `updateMany({ where: { id, xpClaimed: false } })` chống Race Condition cộng XP lặp.
-- `GET / POST /api/roadmap/progress` — Đồng bộ tiến độ hoàn thành chặng S-Curve 24 Unit / 144 bước.
+- `GET / POST /api/roadmap/progress` — Đồng bộ tiến độ S-Curve 24 Unit / 144 bước đơn điệu tuần tự (chặn nhảy cóc `400`, bỏ `mode: "replace"` xóa lùi, rate limit `429`, fail-closed `503` khi lỗi DB, trao thưởng Milestone Checkpoint `120 XP / 60 Coins` idempotent phía server).
 - `GET /api/vocabulary`, `GET /api/vocabulary/[id]`, `GET /api/vocabulary/themes` — Truy vấn kho 60 chủ đề A1–A2 (1.248+ từ) & 155 chủ đề B1–C2 (8.900+ từ) bằng Selective Projection (hỗ trợ điều kiện `AND` đồng thời `level` + `themeId`).
 - `GET / POST /api/user/vocab` & `POST /api/user/vocab/review-submit` — Đồng bộ Sổ từ cá nhân (`private, no-store`; `POST /api/user/vocab` khóa authority `proficiency <= 1` & server `nextReview`) và chấm Spaced Repetition SM-2 chuẩn (`review-submit` xử lý chặt `quality=0..5`, RL `60/phút`, fail-closed `503` khi DB lỗi).
 - `GET /api/dictionary/lookup` & `GET /api/dictionary/deep-lookup` — Tra từ nhanh & tra sâu (IPA, collocations, word family, từ đồng nghĩa).

@@ -20,7 +20,7 @@
 |:---|:---|:---|
 | `/dashboard` | Trung tâm chỉ huy học tập | Grid 12 cột Bento (Hero, MissionDeck, Check-in Emerald CTA StreakStudio, SkillChart 5 kỹ năng, DailyQuests, Wide Leaderboard), SWR Frame-0 + Rollback, ẩn `AppTopHeader` Desktop (`lg:hidden`), 1:1 `loading.tsx`. |
 | `/analytics` | Thống kê chuyên sâu & BXH XP | Tab "Hoạt động" (168 ô Heatmap 6 tháng + 2 biểu đồ Interval Bucketing 30 ngày) & Tab "Bảng xếp hạng XP" (Podium Top 3 khớp đáy `0px Delta`), ẩn `AppTopHeader` Desktop (`lg:hidden`). |
-| `/roadmap` | Lộ trình Duolingo S-Curve 24 Unit / 144 chặng | Sticky Banner theo `?unit=N` (`unitScrollSpy.ts`), Guide modal Portal `z-[500]`, Goal-Setting Form, ẩn `AppTopHeader` Desktop (`lg:hidden`). |
+| `/roadmap` | Lộ trình Duolingo S-Curve 24 Unit / 144 chặng | `<h1>` + tóm tắt mục tiêu `StudyPlan` & nhảy nhanh cụm Unit, Sticky Banner theo `?unit=N` (chỉ đồng bộ URL khi cuộn hoặc có `?unit=`), Guide modal (`useDialogA11y` + `44px`), ẩn Finishing Line khi tìm kiếm/`0` kết quả, ẩn `AppTopHeader` Desktop (`lg:hidden`). |
 | `/onboarding` | Đánh giá năng lực & thiết lập mục tiêu | Quiz 10 câu (chấm máy chủ & chống farm XP), chọn TOEIC/IELTS/Giao tiếp, sinh lộ trình 30 ngày, 1:1 `loading.tsx` + `layout.tsx`. |
 
 ---

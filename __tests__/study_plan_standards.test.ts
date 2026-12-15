@@ -102,6 +102,21 @@ describe("Study Plan & Daily Tasks Standards (/api/study-plan/*)", () => {
         }),
       });
     });
+
+    it("2b. Fails closed with HTTP 503 and private no-store header when DB returns P1001", async () => {
+      vi.mocked(getAuthenticatedUserId).mockResolvedValue("user_learner_1");
+      vi.mocked(prisma.studyPlan.findUnique).mockRejectedValueOnce(
+        Object.assign(new Error("Can't reach database server"), { code: "P1001" })
+      );
+
+      const req = new Request("http://localhost:3000/api/study-plan/current");
+      const res = await getCurrentPlan(req);
+      const json = await res.json();
+
+      expect(res.status).toBe(503);
+      expect(res.headers.get("Cache-Control")).toBe("private, no-store");
+      expect(json.success).toBe(false);
+    });
   });
 
   describe("POST /api/study-plan/task", () => {

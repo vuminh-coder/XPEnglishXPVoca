@@ -5,7 +5,10 @@ import { ADVANCED_VOCABULARIES } from "@/features/vocabulary/data/advancedVocabu
 import { BasicVocabularyItem } from "@/features/vocabulary/data/types";
 import { isPureVocabularyWord } from "@/features/practice/utils/cleanText";
 import { useAuthStore } from "@/stores/authStore";
-import { resolveActiveStorageUserId } from "@/shared/utils/storageKeys";
+import {
+  registerUserSessionCleanup,
+  resolveActiveStorageUserId,
+} from "@/shared/utils/storageKeys";
 
 export interface StageVocabBridgePayload {
   themeId?: string;
@@ -38,6 +41,12 @@ export interface ResolvedRoadmapContext {
 
 const STORAGE_PREFIX = "xp_roadmap_vocab_bridge";
 const memoryBridge = new Map<string, StageVocabBridgeRecord>();
+
+export function clearRoadmapVocabBridgeMemory(): void {
+  memoryBridge.clear();
+}
+
+registerUserSessionCleanup(clearRoadmapVocabBridgeMemory);
 
 export function getVocabBridgeKey(params: {
   themeId?: string;

@@ -404,7 +404,7 @@ export function UnifiedVocabSentenceStudio({
     session.isCheckpointPassed &&
     returnTarget.isFromRoadmap &&
     session.roadmapUnitNumber
-      ? buildRoadmapReturnUrl(session.roadmapUnitNumber + 1)
+      ? buildRoadmapReturnUrl(Math.min(24, session.roadmapUnitNumber + 1))
       : returnTarget.href;
 
   return (

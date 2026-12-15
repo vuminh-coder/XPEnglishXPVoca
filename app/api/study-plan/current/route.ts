@@ -1,10 +1,16 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
-import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
+import { prisma } from "@/infrastructure/database/prisma";
+import {
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+} from "@/infrastructure/database/dbErrors";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
 
 export const dynamic = "force-dynamic";
+
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" } as const;
 
 export async function GET(request: Request) {
   try {
@@ -35,42 +41,40 @@ export async function GET(request: Request) {
     };
 
     if (!userId || userId === "guest_user" || userId === "local_user") {
-      return NextResponse.json({ success: true, data: fallbackPlan });
+      return NextResponse.json({ success: true, data: fallbackPlan }, { headers: NO_STORE_HEADERS });
     }
 
-    const plan = await safeDbExecute(async () => {
-      return await prisma.studyPlan.findUnique({
-        where: { userId },
-        select: {
-          id: true,
-          userId: true,
-          targetExam: true,
-          targetScore: true,
-          targetDate: true,
-          currentLevel: true,
-          weeklyHours: true,
-          createdAt: true,
-          updatedAt: true,
-          dailyTasks: {
-            take: 60,
-            orderBy: { date: "asc" },
-            select: {
-              id: true,
-              planId: true,
-              date: true,
-              taskType: true,
-              description: true,
-              isCompleted: true,
-              xpReward: true,
-              xpClaimed: true,
-            },
+    const plan = await prisma.studyPlan.findUnique({
+      where: { userId },
+      select: {
+        id: true,
+        userId: true,
+        targetExam: true,
+        targetScore: true,
+        targetDate: true,
+        currentLevel: true,
+        weeklyHours: true,
+        createdAt: true,
+        updatedAt: true,
+        dailyTasks: {
+          take: 60,
+          orderBy: { date: "asc" },
+          select: {
+            id: true,
+            planId: true,
+            date: true,
+            taskType: true,
+            description: true,
+            isCompleted: true,
+            xpReward: true,
+            xpClaimed: true,
           },
         },
-      });
-    }, "Get Current Study Plan");
+      },
+    });
 
     if (!plan || !plan.dailyTasks || plan.dailyTasks.length === 0) {
-      return NextResponse.json({ success: true, data: fallbackPlan });
+      return NextResponse.json({ success: true, data: fallbackPlan }, { headers: NO_STORE_HEADERS });
     }
 
     // Check if there is a task for today, otherwise inject today's adaptive task
@@ -92,11 +96,17 @@ export async function GET(request: Request) {
       } as any);
     }
 
-    return NextResponse.json({ success: true, data: plan });
+    return NextResponse.json({ success: true, data: plan }, { headers: NO_STORE_HEADERS });
   } catch (error: unknown) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
     return NextResponse.json(
       { error: safeApiErrorMessage(error, "Không thể tải kế hoạch học tập hiện tại.") },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

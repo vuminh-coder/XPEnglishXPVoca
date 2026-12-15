@@ -1,5 +1,6 @@
 import { CURATED_ROADMAP_STEPS } from "../data/curatedRoadmapPathway";
 import { useAuthStore } from "@/stores/authStore";
+import { useNotificationStore } from "@/stores/notificationStore";
 
 export const STORAGE_KEY_COMPLETED_STEPS = "xp_ziczac_completed_steps";
 export const STORAGE_KEY_STEP_SESSIONS = "xp_ziczac_step_sessions";
@@ -137,24 +138,54 @@ export async function persistRoadmapProgressToServer(params: {
   completedStepIds?: string[];
   stepSessions?: Record<string, number>;
   checkpointScores?: Record<string, number>;
-  mode?: "merge" | "replace";
-}): Promise<void> {
+}): Promise<{ xpAwarded: number; coinsAwarded: number } | null> {
   if (typeof window === "undefined" || !isAuthenticatedRoadmapUser(params.userId)) {
-    return;
+    return null;
   }
   try {
-    await fetch("/api/roadmap/progress", {
+    const res = await fetch("/api/roadmap/progress", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         completedStepIds: params.completedStepIds,
         stepSessions: params.stepSessions,
         checkpointScores: params.checkpointScores,
-        mode: params.mode || "merge",
+        mode: "merge",
       }),
     });
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json?.success) {
+      return null;
+    }
+
+    if (json.profile && typeof json.profile === "object") {
+      useAuthStore.getState().updateUserStats({
+        totalXp: json.profile.totalXp,
+        level: json.profile.level,
+        title: json.profile.title,
+        coins: json.profile.coins,
+      });
+    }
+
+    const xpAwarded = Number(json.milestoneReward?.xpAwarded || 0);
+    const coinsAwarded = Number(json.milestoneReward?.coinsAwarded || 0);
+    if (xpAwarded > 0 || coinsAwarded > 0) {
+      const units = Array.isArray(json.milestoneReward?.checkpoints)
+        ? json.milestoneReward.checkpoints
+            .map((c: { unitNumber?: number }) => `Unit ${c.unitNumber}`)
+            .join(", ")
+        : "Cột mốc";
+      useNotificationStore.getState().addToast({
+        type: "success",
+        title: `🏆 Thưởng Cột Mốc ${units}!`,
+        message: `Nhận +${xpAwarded} XP & +${coinsAwarded} Xu từ máy chủ khi chinh phục bài thi tổng hợp.`,
+      });
+      return { xpAwarded, coinsAwarded };
+    }
+    return null;
   } catch (err) {
     console.warn("[RoadmapSync] Background DB sync notice:", err);
+    return null;
   }
 }
 

@@ -14,7 +14,7 @@
 ---
 
 ## 2. Lộ Trình S-Curve (`/roadmap`) & Trợ Lý AI Toàn Cầu (`FloatingAiChatbot`)
-- **Lộ trình AI (`features/roadmap/`):** Chế độ *Đường cong Duolingo S-Curve* **24 Units / 144 Steps** với `ZiczacUnitHeader` (`position: sticky`), tự cập nhật URL `?unit=N` (`unitScrollSpy.ts`), modal Sổ Tay Hướng Dẫn Portal `z-[500]` và Form Goal-Setting (TOEIC `550–950` / IELTS `5.5–8.5`, lộ trình 30–60 ngày).
+- **Lộ trình AI (`features/roadmap/`):** Chế độ *Đường cong Duolingo S-Curve* **24 Units / 144 Steps** với `ZiczacUnitHeader` (`position: sticky`), thanh tóm tắt `StudyPlan` & nhảy nhanh cấp độ, cập nhật URL `?unit=N` có kiểm soát (`unitScrollSpy.ts`), modal Sổ Tay Hướng Dẫn `useDialogA11y` Portal `z-[500]`, đồng bộ tiến độ chỉ trong ngữ cảnh lộ trình/chặng hiện tại, và trao thưởng Milestone Checkpoint idempotent phía server.
 - **Messenger AI Mentor (`features/ai/components/FloatingAiChatbot/`):** Nhúng tại Root Layout (tự động ẩn trong phòng thi `/study/exam-prep`), vật lý kéo thả `snap-to-edge` 60fps, phím tắt **`Ctrl + /`** (`Cmd + /`, `Alt + C`), Markdown parser sạch, 4 nút thao tác nhanh, Dual-mode STT (`EN`/`VI`) và thẻ gợi ý từ Neon DB (`/api/ai/chatbot/recommendations`).
 
 ---

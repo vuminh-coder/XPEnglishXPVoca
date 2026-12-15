@@ -76,7 +76,6 @@ export function useActiveRoadmapMission(
               userId,
               completedStepIds: mergedCompletedArr,
               stepSessions: mergedSessions,
-              mode: "merge",
             });
           }
         })

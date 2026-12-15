@@ -8,6 +8,7 @@ import {
   getScopedCompletedStepsKey,
   getScopedStepSessionsKey,
   readRoadmapProgressFromLocal,
+  syncRoadmapSessionProgress,
 } from "@/features/roadmap/utils/roadmapSessionSync";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useAuthStore } from "@/stores/authStore";
@@ -87,25 +88,36 @@ describe("useRoadmapManager Hook Standards & Storage Isolation (__tests__/roadma
     expect(hookResult.result.current.stepSessions["step-2"]).toBe(1);
   });
 
-  it("2. Enforces storage isolation: guest writes to STORAGE_KEY_COMPLETED_STEPS and STORAGE_KEY_STEP_SESSIONS (R1)", async () => {
+  it("2. Enforces guest storage isolation and removes client-side manual toggle/XP handlers (RM-02)", async () => {
     useAuthStore.setState({ user: null }); // Guest
     let hookResult: any;
     await act(async () => {
       hookResult = renderHook(() => useRoadmapManager());
     });
 
+    // Client manual step toggle / advance handlers removed to close XP exploit
+    expect((hookResult.result.current as any).handleToggleStepCompleted).toBeUndefined();
+    expect((hookResult.result.current as any).handleAdvanceStepSession).toBeUndefined();
+
+    const awardXpSpy = vi.spyOn(useAuthStore.getState(), "awardXp");
     await act(async () => {
-      hookResult.result.current.handleToggleStepCompleted("step-1");
+      syncRoadmapSessionProgress({
+        unitNumber: 1,
+        skillType: "VOCAB",
+        completedPart: 2,
+        totalParts: 2,
+      });
     });
+
+    // Never invokes client awardXp cheat path
+    expect(awardXpSpy).not.toHaveBeenCalled();
 
     // Writes to global guest keys
     expect(mockStorage[STORAGE_KEY_COMPLETED_STEPS]).toBeDefined();
-    const guestCompleted = JSON.parse(mockStorage[STORAGE_KEY_COMPLETED_STEPS]);
-    expect(guestCompleted).toContain("step-1");
-
+    expect(JSON.parse(mockStorage[STORAGE_KEY_COMPLETED_STEPS])).toContain("step-1");
     expect(mockStorage[STORAGE_KEY_STEP_SESSIONS]).toBeDefined();
     const guestSessions = JSON.parse(mockStorage[STORAGE_KEY_STEP_SESSIONS]);
-    expect(guestSessions["step-1"]).toBeGreaterThan(0);
+    expect(guestSessions["step-1"]).toBe(2);
 
     // Never writes to any scoped user key
     const scopedKeys = Object.keys(mockStorage).filter((k) =>
@@ -114,7 +126,7 @@ describe("useRoadmapManager Hook Standards & Storage Isolation (__tests__/roadma
     expect(scopedKeys).toHaveLength(0);
   });
 
-  it("3. Enforces storage isolation: authenticated user writes ONLY to scoped key and NEVER overwrites guest key (R1)", async () => {
+  it("3. Enforces storage isolation: authenticated user sync writes ONLY to scoped key and NEVER overwrites guest key (R1)", async () => {
     const testUserId = "usr_alice_789";
     useAuthStore.setState({
       user: createMockUser({
@@ -135,22 +147,26 @@ describe("useRoadmapManager Hook Standards & Storage Isolation (__tests__/roadma
     mockStorage[STORAGE_KEY_COMPLETED_STEPS] = JSON.stringify(["guest-step"]);
     mockStorage[STORAGE_KEY_STEP_SESSIONS] = JSON.stringify({ "guest-step": 1 });
 
-    let hookResult: any;
     await act(async () => {
-      hookResult = renderHook(() => useRoadmapManager());
+      renderHook(() => useRoadmapManager());
     });
 
     await act(async () => {
-      hookResult.result.current.handleToggleStepCompleted("step-3");
+      syncRoadmapSessionProgress({
+        unitNumber: 1,
+        skillType: "LISTENING",
+        completedPart: 1,
+        totalParts: 1,
+      });
     });
 
     const userCompletedKey = getScopedCompletedStepsKey(testUserId);
     const userSessionsKey = getScopedStepSessionsKey(testUserId);
 
-    // Scoped keys for Alice are written
+    // Scoped keys for Alice are written (Unit 1 LISTENING = step-4)
     expect(mockStorage[userCompletedKey]).toBeDefined();
     const aliceCompleted = JSON.parse(mockStorage[userCompletedKey]);
-    expect(aliceCompleted).toContain("step-3");
+    expect(aliceCompleted).toContain("step-4");
 
     expect(mockStorage[userSessionsKey]).toBeDefined();
 
@@ -216,7 +232,7 @@ describe("useRoadmapManager Hook Standards & Storage Isolation (__tests__/roadma
     expect(hookResult.result.current.stepSessions).toEqual({});
   });
 
-  it("7. Advances step session and awards +15 XP correctly via handleAdvanceStepSession", async () => {
+  it("7. Syncs server-authoritative milestoneReward via applyLocalReward without client awardXp", async () => {
     useAuthStore.setState({
       user: createMockUser({
         id: "usr_learner",
@@ -224,6 +240,7 @@ describe("useRoadmapManager Hook Standards & Storage Isolation (__tests__/roadma
         fullName: "Learner",
         level: 1,
         totalXp: 100,
+        coins: 50,
         username: "learner",
         bio: "",
         title: "Tân Binh",
@@ -232,21 +249,72 @@ describe("useRoadmapManager Hook Standards & Storage Isolation (__tests__/roadma
       }),
     });
 
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: any, init?: RequestInit) => {
+        if (String(url).includes("/api/roadmap/progress") && init?.method === "POST") {
+          return {
+            ok: true,
+            json: async () => ({
+              success: true,
+              persisted: true,
+              data: {
+                completedStepIds: ["step-6"],
+                stepSessions: { "step-6": 1 },
+                checkpointScores: { "step-6": 90 },
+              },
+              milestoneReward: {
+                xpAwarded: 120,
+                coinsAwarded: 60,
+                checkpoints: [{ unitNumber: 1, stepId: "step-6" }],
+              },
+              profile: {
+                id: "usr_learner",
+                totalXp: 220,
+                level: 2,
+                title: "Khám Phá",
+                coins: 110,
+              },
+            }),
+          };
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            persisted: false,
+            data: { completedStepIds: [], stepSessions: {}, checkpointScores: {} },
+          }),
+        };
+      })
+    );
+
     const awardXpSpy = vi.spyOn(useAuthStore.getState(), "awardXp");
-    let hookResult: any;
-    await act(async () => {
-      hookResult = renderHook(() => useRoadmapManager());
-    });
+    const updateStatsSpy = vi.spyOn(useAuthStore.getState(), "updateUserStats");
 
     await act(async () => {
-      hookResult.result.current.handleAdvanceStepSession("step-1");
+      syncRoadmapSessionProgress({
+        unitNumber: 1,
+        skillType: "CHECKPOINT",
+        completedPart: 1,
+        totalParts: 1,
+        checkpointScore: 90,
+        checkpointPassed: true,
+      });
+      await new Promise((resolve) => setTimeout(resolve, 10));
     });
 
-    expect(hookResult.result.current.stepSessions["step-1"]).toBe(1);
-    expect(awardXpSpy).toHaveBeenCalledWith(15);
+    expect(awardXpSpy).not.toHaveBeenCalled();
+    expect(updateStatsSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        totalXp: 220,
+        coins: 110,
+        level: 2,
+      })
+    );
   });
 
-  it("8. Correctly toggles step completion, updates sessions count, and awards XP on lesson complete", async () => {
+  it("8. Sets roadmapLoadError on HTTP 503 DB outage and merges persisted DB progress on healthy GET", async () => {
     useAuthStore.setState({
       user: createMockUser({
         id: "usr_learner",
@@ -262,28 +330,47 @@ describe("useRoadmapManager Hook Standards & Storage Isolation (__tests__/roadma
       }),
     });
 
-    const awardXpSpy = vi.spyOn(useAuthStore.getState(), "awardXp");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: false,
+        status: 503,
+        json: async () => ({ success: false, error: "Máy chủ cơ sở dữ liệu tạm gián đoạn." }),
+      }))
+    );
+
     let hookResult: any;
     await act(async () => {
       hookResult = renderHook(() => useRoadmapManager());
     });
 
-    // Mark step-1 complete
+    expect(hookResult.result.current.roadmapLoadError).toBeTruthy();
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          success: true,
+          persisted: true,
+          data: {
+            completedStepIds: ["step-1", "step-2"],
+            stepSessions: { "step-1": 2, "step-2": 1 },
+            checkpointScores: {},
+          },
+        }),
+      }))
+    );
+
+    let hydratedResult: any;
     await act(async () => {
-      hookResult.result.current.handleToggleStepCompleted("step-1");
+      hydratedResult = renderHook(() => useRoadmapManager());
     });
 
-    expect(hookResult.result.current.completedStepIds.has("step-1")).toBe(true);
-    expect(hookResult.result.current.stepSessions["step-1"]).toBe(2);
-    expect(awardXpSpy).toHaveBeenCalledWith(expect.any(Number));
-
-    // Toggle back to incomplete
-    await act(async () => {
-      hookResult.result.current.handleToggleStepCompleted("step-1");
-    });
-
-    expect(hookResult.result.current.completedStepIds.has("step-1")).toBe(false);
-    expect(hookResult.result.current.stepSessions["step-1"]).toBe(0);
+    expect(hydratedResult.result.current.roadmapLoadError).toBeNull();
+    expect(hydratedResult.result.current.completedStepIds.has("step-1")).toBe(true);
+    expect(hydratedResult.result.current.completedStepIds.has("step-2")).toBe(true);
   });
 
   it("9. Keeps memoized return identity stable across unrelated auth/notification store updates (P1)", async () => {

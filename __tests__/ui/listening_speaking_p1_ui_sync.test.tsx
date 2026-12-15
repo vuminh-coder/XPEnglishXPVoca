@@ -95,6 +95,7 @@ vi.mock("@/shared/utils/ttsEngine", () => ({
 }));
 
 vi.mock("@/features/roadmap/utils/roadmapSessionSync", () => ({
+  isRoadmapContextOrCurrentStep: vi.fn(() => true),
   syncRoadmapSessionProgress: vi.fn((payload: Record<string, unknown>) => {
     p1UiMocks.syncRoadmapCalls.push(payload);
     return { completedSessions: 1, totalSessions: 1, isCompleted: true };

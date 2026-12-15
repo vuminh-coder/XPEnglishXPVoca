@@ -570,6 +570,12 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
       "features/vocabulary/components/theme-detail/ThemeDetailHeaderBanner.tsx",
       "features/vocabulary/components/theme-detail/VocabularyListPane.tsx",
       "features/review/components/ReviewWorkspace.tsx",
+      "app/(dashboard)/roadmap/page.tsx",
+      "app/(dashboard)/roadmap/loading.tsx",
+      "features/roadmap/components/ziczac/ZiczacRoadmapPathway.tsx",
+      "features/roadmap/components/ziczac/ZiczacUnitHeader.tsx",
+      "features/roadmap/components/ziczac/ZiczacStepNode.tsx",
+      "features/roadmap/components/ziczac/ZiczacMilestoneCheckpoint.tsx",
     ];
 
     const violations: string[] = [];

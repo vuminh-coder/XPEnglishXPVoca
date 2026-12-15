@@ -21,9 +21,7 @@ interface ZiczacRoadmapPathwayProps {
   completedStepIds: Set<string>;
   stepSessions?: Record<string, number>;
   getStepProgress?: (stepId: string) => ZiczacStepProgress;
-  onAdvanceSession?: (stepId: string) => void;
   onSelectStep: (step: ZiczacPathStep) => void;
-  onToggleComplete?: (stepId: string) => void;
   onLockedStepClick?: (step: ZiczacPathStep) => void;
   searchQuery?: string;
   initialUnitNumber?: number;
@@ -60,9 +58,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
   selectedStepId,
   completedStepIds,
   getStepProgress,
-  onAdvanceSession,
   onSelectStep,
-  onToggleComplete,
   onLockedStepClick,
   searchQuery,
   initialUnitNumber,
@@ -90,12 +86,16 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
   const autoScrollLockUntilRef = useRef(0);
 
   const applyActiveUnit = useCallback(
-    (activeUnit: number) => {
+    (activeUnit: number, syncUrl: boolean) => {
       if (typeof window === "undefined") return;
 
       if (lastSyncedUnitRef.current !== activeUnit) {
         lastSyncedUnitRef.current = activeUnit;
         onActiveUnitChange?.(activeUnit);
+      }
+
+      if (!syncUrl || searchQuery?.trim()) {
+        return;
       }
 
       const nextUrl = buildUnitRoadmapUrl(
@@ -109,32 +109,47 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
         window.history.replaceState(null, "", nextUrl);
       }
     },
-    [onActiveUnitChange]
+    [onActiveUnitChange, searchQuery]
   );
 
-  const syncActiveUnitToUrl = useCallback(() => {
-    if (typeof window === "undefined") return;
-    if (Date.now() < autoScrollLockUntilRef.current) return;
+  const shouldSyncUrlNow = useCallback(() => {
+    if (typeof window === "undefined") return false;
+    if (searchQuery?.trim()) return false;
+    const hasExistingUnitParam = Boolean(
+      initialUnitNumber ||
+        window.location.search.includes("unit=") ||
+        window.location.hash.startsWith("#unit-")
+    );
+    return window.scrollY > 0 || hasExistingUnitParam;
+  }, [initialUnitNumber, searchQuery]);
 
-    const measurements = units
-      .map((u) => {
-        const el = sectionRefs.current.get(u.unitNumber);
-        if (!el) return null;
-        const rect = el.getBoundingClientRect();
-        return {
-          unitNumber: u.unitNumber,
-          top: rect.top,
-          bottom: rect.bottom,
-        };
-      })
-      .filter((item): item is NonNullable<typeof item> => item !== null);
+  const syncActiveUnitToUrl = useCallback(
+    (allowUrlReplace?: boolean) => {
+      if (typeof window === "undefined") return;
+      if (Date.now() < autoScrollLockUntilRef.current) return;
 
-    const activationOffset = getStickyActivationOffset(window.innerWidth);
-    const activeUnit = resolveActiveUnitNumber(measurements, activationOffset);
-    if (activeUnit === null) return;
+      const measurements = units
+        .map((u) => {
+          const el = sectionRefs.current.get(u.unitNumber);
+          if (!el) return null;
+          const rect = el.getBoundingClientRect();
+          return {
+            unitNumber: u.unitNumber,
+            top: rect.top,
+            bottom: rect.bottom,
+          };
+        })
+        .filter((item): item is NonNullable<typeof item> => item !== null);
 
-    applyActiveUnit(activeUnit);
-  }, [units, applyActiveUnit]);
+      const activationOffset = getStickyActivationOffset(window.innerWidth);
+      const activeUnit = resolveActiveUnitNumber(measurements, activationOffset);
+      if (activeUnit === null) return;
+
+      const allowSync = allowUrlReplace !== undefined ? allowUrlReplace : shouldSyncUrlNow();
+      applyActiveUnit(activeUnit, allowSync);
+    },
+    [units, applyActiveUnit, shouldSyncUrlNow]
+  );
 
   // Support deep-linking directly to `/roadmap?unit=N` or `#unit-N` on initial mount
   useEffect(() => {
@@ -145,7 +160,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
 
     if (!resolvedInitialUnit) {
       hasAppliedInitialScrollRef.current = true;
-      syncActiveUnitToUrl();
+      syncActiveUnitToUrl(false);
       return;
     }
 
@@ -154,7 +169,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
 
     if (resolvedInitialUnit === units[0]?.unitNumber) {
       hasAppliedInitialScrollRef.current = true;
-      syncActiveUnitToUrl();
+      syncActiveUnitToUrl(true);
       return;
     }
 
@@ -179,7 +194,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
       hasAppliedInitialScrollRef.current = true;
       scrollToTargetUnit();
       autoScrollLockUntilRef.current = 0;
-      syncActiveUnitToUrl();
+      syncActiveUnitToUrl(true);
     }, 150);
 
     return () => {
@@ -233,7 +248,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
             resolvedUnit = units[0]?.unitNumber ?? null;
           }
           if (resolvedUnit !== null) {
-            applyActiveUnit(resolvedUnit);
+            applyActiveUnit(resolvedUnit, shouldSyncUrlNow());
           }
         },
         {
@@ -266,7 +281,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
       window.removeEventListener("resize", handleResize);
       if (resizeRafId !== null) window.cancelAnimationFrame(resizeRafId);
     };
-  }, [units, applyActiveUnit, syncActiveUnitToUrl]);
+  }, [units, applyActiveUnit, syncActiveUnitToUrl, shouldSyncUrlNow]);
 
   // R3: O(1) step lookup Map & memoized first unfinished step index
   const firstUnfinishedIndex = useMemo(() => {
@@ -298,13 +313,13 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
       <div className="space-y-6 sm:space-y-10">
         {units.length === 0 ? (
           <div className="py-20 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center">
-              <Sparkles className="w-6 h-6 stroke-[1.8] text-amber-500" />
+            <div className="w-12 h-12 rounded-2xl bg-canvas-subtle border border-theme text-amber-accent mx-auto flex items-center justify-center">
+              <Sparkles className="w-6 h-6 stroke-[1.8]" />
             </div>
-            <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
+            <p className="text-sm font-bold text-main">
               Không tìm thấy chủ đề hoặc chặng nào khớp với &quot;{searchQuery}&quot;
             </p>
-            <p className="text-xs text-slate-400 font-sans">
+            <p className="text-xs text-sub font-sans">
               Hãy thử tìm theo tên chủ đề (VD: Giao tiếp, Ẩm thực, Sân bay) hoặc số Unit.
             </p>
           </div>
@@ -346,9 +361,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
                               state={state}
                               isSelected={isSelected}
                               stepProgress={stepProg}
-                              onAdvanceSession={onAdvanceSession}
                               onSelect={onSelectStep}
-                              onToggleComplete={onToggleComplete}
                               onLockedClick={onLockedStepClick}
                             />
                           </div>
@@ -373,9 +386,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
                               state={state}
                               isSelected={isSelected}
                               stepProgress={stepProg}
-                              onAdvanceSession={onAdvanceSession}
                               onSelect={onSelectStep}
-                              onToggleComplete={onToggleComplete}
                               onLockedClick={onLockedStepClick}
                               side={side}
                             />
@@ -391,17 +402,19 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
         )}
       </div>
 
-      {/* Finishing Line Monument */}
-      <div className="mt-8 sm:mt-14 mb-4 sm:mb-8 pb-24 lg:pb-28 text-center space-y-2">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 text-xs font-bold font-display shadow-2xs">
-          <Trophy className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-          <span>ĐÍCH ĐẾN: HOÀN THÀNH TOÀN DIỆN {steps.length} CHẶNG HỌC TẬP</span>
-          <Sparkles className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+      {/* Finishing Line Monument (hidden when filtering/searching or 0 matches — RM-05) */}
+      {!searchQuery?.trim() && units.length > 0 && (
+        <div className="mt-8 sm:mt-14 mb-4 sm:mb-8 pb-24 lg:pb-28 text-center space-y-2">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-tint border border-amber-accent/35 text-amber-text text-xs font-bold font-display shadow-2xs">
+            <Trophy className="w-3.5 h-3.5 text-amber-accent" />
+            <span>ĐÍCH ĐẾN: HOÀN THÀNH TOÀN DIỆN {steps.length} CHẶNG HỌC TẬP</span>
+            <Sparkles className="w-3.5 h-3.5 text-amber-accent" />
+          </div>
+          <p className="hidden sm:block text-xs text-sub font-sans">
+            Bạn sẽ sẵn sàng bước vào kỳ thi chuẩn hóa quốc tế hoặc giao tiếp công sở tự tin.
+          </p>
         </div>
-        <p className="hidden sm:block text-xs text-sub font-sans">
-          Bạn sẽ sẵn sàng bước vào kỳ thi chuẩn hóa quốc tế hoặc giao tiếp công sở tự tin.
-        </p>
-      </div>
+      )}
     </div>
   );
 };

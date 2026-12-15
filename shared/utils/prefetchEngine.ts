@@ -30,6 +30,7 @@ const ROUTE_API_MAP: Record<string, string[]> = {
   "/study/shadowing": ["/api/listening/lessons"],
   "/study/reading": ["/api/user/profile", "/api/reading/progress"],
   "/analytics": ["/api/user/analytics"],
+  "/roadmap": ["/api/roadmap/progress"],
   "/community/leaderboard": ["/api/leaderboard?period=week"],
   "/profile": ["/api/user/analytics", "/api/user/profile"],
 };

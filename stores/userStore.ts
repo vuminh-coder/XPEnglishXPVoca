@@ -11,6 +11,7 @@ import {
 import { useAnalyticsCatalogStore } from "./analyticsCatalogStore";
 import { useReadingCatalogStore } from "./readingCatalogStore";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
+import { clearUserRoadmapLocalStorage } from "@/shared/utils/storageKeys";
 import { calculateLevelFromXp, calculateLevelProgression } from "@/shared/utils/xp";
 import { useNotificationStore } from "./notificationStore";
 import {
@@ -664,6 +665,7 @@ export const useUserStore = create<UserState>((set, get) => ({
       }
     }
     if (!isSameAccount) {
+      clearUserRoadmapLocalStorage(existingUser?.id);
       useVocabularyStore.getState().resetForUser(mergedUser.id);
       useVocabularyCatalogStore.getState().resetUserSessions();
       useAnalyticsCatalogStore.getState().resetCatalog(mergedUser.id);
@@ -977,6 +979,7 @@ export const useUserStore = create<UserState>((set, get) => ({
     const prevUserId = get().user?.id;
     resetXpTelemetryQueue(prevUserId);
     set({ user: null, isAuthenticated: false, hasCheckedSession: true });
+    clearUserRoadmapLocalStorage(prevUserId);
     useVocabularyStore.getState().resetForUser(null);
     useVocabularyCatalogStore.getState().resetUserSessions();
     useAnalyticsCatalogStore.getState().resetCatalog(null);

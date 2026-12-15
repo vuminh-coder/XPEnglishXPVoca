@@ -118,3 +118,56 @@ export function removeScopedStorageItem(
     store.removeItem(getScopedStorageKey(baseKey, explicitUserId));
   } catch {}
 }
+
+const sessionCleanupCallbacks = new Set<() => void>();
+
+/** Registers a synchronous in-memory cleanup handler invoked on account switch or logout. */
+export function registerUserSessionCleanup(callback: () => void): () => void {
+  sessionCleanupCallbacks.add(callback);
+  return () => {
+    sessionCleanupCallbacks.delete(callback);
+  };
+}
+
+/**
+ * Clears in-memory and Web Storage Roadmap / StudyPlan state when switching accounts or logging out (RM-03).
+ */
+export function clearUserRoadmapLocalStorage(prevUserId?: string | null): void {
+  sessionCleanupCallbacks.forEach((cb) => {
+    try {
+      cb();
+    } catch {}
+  });
+
+  const store = getBrowserStorage("local");
+  if (!store) return;
+
+  try {
+    store.removeItem("xp_ziczac_completed_steps");
+    store.removeItem("xp_ziczac_step_sessions");
+    store.removeItem("xp_voca_study_plan_local_user");
+
+    const cleanPrev = typeof prevUserId === "string" ? prevUserId.trim() : "";
+    if (cleanPrev) {
+      store.removeItem(`xp_ziczac_completed_steps_${cleanPrev}`);
+      store.removeItem(`xp_ziczac_step_sessions_${cleanPrev}`);
+      store.removeItem(`xp_voca_study_plan_${cleanPrev}`);
+    }
+
+    const keysToDelete: string[] = [];
+    for (let i = 0; i < store.length; i++) {
+      const k = typeof store.key === "function" ? store.key(i) : null;
+      if (!k) continue;
+      if (
+        k.startsWith("xp_roadmap_vocab_bridge_local_user_") ||
+        k.startsWith("xp_ziczac_rewarded_steps_") ||
+        (cleanPrev && k.startsWith(`xp_roadmap_vocab_bridge_${cleanPrev}_`))
+      ) {
+        keysToDelete.push(k);
+      }
+    }
+    for (const k of keysToDelete) {
+      store.removeItem(k);
+    }
+  } catch {}
+}
