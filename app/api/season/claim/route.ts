@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import {
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+} from "@/infrastructure/database/dbErrors";
+import {
   claimSeasonReward,
   ensureSeasonClaimsTable,
   getUserSeasonXp,
@@ -45,8 +49,17 @@ export async function POST(request: Request) {
       success: true,
       data: { seasonId: prev.id, tier: tier.id, coinsAwarded: tier.rewardCoins, coins: result.coins },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[Season] claim error:", error);
-    return NextResponse.json({ success: false, error: "Không thể nhận thưởng, vui lòng thử lại." }, { status: 500 });
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: { "Cache-Control": "private, no-store" } }
+      );
+    }
+    return NextResponse.json(
+      { success: false, error: "Không thể nhận thưởng, vui lòng thử lại." },
+      { status: 500, headers: { "Cache-Control": "private, no-store" } }
+    );
   }
 }

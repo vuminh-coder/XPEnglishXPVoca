@@ -43,11 +43,11 @@ export const ActiveFriendsList: React.FC<ActiveFriendsListProps> = ({
   if (friends.length === 0) {
     return (
       <div className="py-12 text-center space-y-2">
-        <Users className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
-        <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
+        <Users className="w-8 h-8 text-muted-theme mx-auto" />
+        <p className="text-sm font-bold text-main">
           Bạn chưa kết nối với học viên nào
         </p>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-sub">
           Hãy tìm kiếm theo tên hoặc xem danh sách gợi ý để bắt đầu kết bạn +10 XP!
         </p>
       </div>
@@ -55,7 +55,7 @@ export const ActiveFriendsList: React.FC<ActiveFriendsListProps> = ({
   }
 
   return (
-    <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+    <ul className="divide-y divide-[var(--xp-border)]">
       {friends.map((friend) => {
         const cleanName = formatCleanName(friend.fullName || friend.username || "Học viên XP");
         const isConfirming = confirmingId === friend.id;
@@ -70,13 +70,13 @@ export const ActiveFriendsList: React.FC<ActiveFriendsListProps> = ({
                 emoji={friend.avatarEmoji}
                 name={cleanName}
                 size="w-10 h-10"
-                className="shrink-0 ring-1 ring-slate-200/80 dark:ring-slate-700"
+                className="shrink-0 ring-1 ring-[var(--xp-border)]"
               />
               <div className="min-w-0">
-                <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                <p className="text-sm font-bold text-main truncate">
                   {cleanName}
                 </p>
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-xs font-medium text-sub truncate">
                   Cấp {friend.level || 1} · {Number(friend.xp || 0).toLocaleString("vi-VN")} XP
                 </p>
               </div>
@@ -91,14 +91,14 @@ export const ActiveFriendsList: React.FC<ActiveFriendsListProps> = ({
                       setConfirmingId(null);
                       onRemoveFriend(friend.id);
                     }}
-                    className="h-9 sm:h-8 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer transition-colors"
+                    className="min-h-[2.75rem] sm:min-h-0 sm:h-8 px-3.5 sm:px-3 rounded-lg bg-crimson-accent hover:opacity-90 text-[var(--color-primary-contrast)] text-xs font-semibold cursor-pointer transition-colors"
                   >
                     Xác nhận
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmingId(null)}
-                    className="h-9 sm:h-8 px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main text-xs font-semibold cursor-pointer transition-colors"
+                    className="min-h-[2.75rem] sm:min-h-0 sm:h-8 px-3 sm:px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main text-xs font-semibold cursor-pointer transition-colors"
                   >
                     Hủy
                   </button>
@@ -108,7 +108,7 @@ export const ActiveFriendsList: React.FC<ActiveFriendsListProps> = ({
                   type="button"
                   onClick={() => setConfirmingId(friend.id)}
                   aria-label={`Hủy kết bạn với ${cleanName}`}
-                  className="h-9 sm:h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-theme hover:border-rose-200 dark:hover:border-rose-800 text-sub hover:text-rose-600 dark:hover:text-rose-400 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="min-h-[2.75rem] sm:min-h-0 sm:h-8 px-3.5 sm:px-3 rounded-lg bg-canvas-subtle hover:bg-crimson-tint border border-theme hover:border-crimson-accent/40 text-sub hover:text-crimson-text text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <UserMinus className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Hủy kết bạn</span>

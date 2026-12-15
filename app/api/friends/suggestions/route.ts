@@ -1,7 +1,13 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import {
+  buildCommunityErrorResponse,
+  COMMUNITY_NO_STORE_HEADERS,
+} from "@/features/community/utils/communityServerReward";
+
+export const dynamic = "force-dynamic";
 
 const OAUTH_USER_AVATARS = [
   "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
@@ -18,7 +24,17 @@ export async function GET(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
+    }
+
+    if (isRateLimited(`friends_suggestions_${userId}`, 30, 60_000)) {
+      return NextResponse.json(
+        { error: "Bạn tải gợi ý quá nhanh. Vui lòng đợi giây lát." },
+        { status: 429, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
     }
 
     // Find all friendships involving the current user (accepted or pending)
@@ -78,11 +94,11 @@ export async function GET(request: Request) {
       imageUrl: (s as any).avatarUrl || (s as any).imageUrl || (s as any).avatar || OAUTH_USER_AVATARS[index % OAUTH_USER_AVATARS.length],
     }));
 
-    return NextResponse.json({ success: true, data: formattedSuggestions });
-  } catch (error: unknown) {
     return NextResponse.json(
-      { error: safeApiErrorMessage(error, "Không thể tải gợi ý kết bạn lúc này.") },
-      { status: 500 }
+      { success: true, data: formattedSuggestions },
+      { status: 200, headers: COMMUNITY_NO_STORE_HEADERS }
     );
+  } catch (error: unknown) {
+    return buildCommunityErrorResponse(error, "Không thể tải gợi ý kết bạn lúc này.");
   }
 }

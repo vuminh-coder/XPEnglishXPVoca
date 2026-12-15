@@ -1,14 +1,25 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import {
+  buildCommunityErrorResponse,
+  claimDailyFriendPairXpTx,
+  COMMUNITY_NO_STORE_HEADERS,
+} from "@/features/community/utils/communityServerReward";
+
+export const dynamic = "force-dynamic";
 
 // GET /api/friends - Get list of accepted friends
 export async function GET(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
     }
 
     const friendships = await prisma.friendship.findMany({
@@ -65,110 +76,183 @@ export async function GET(request: Request) {
       };
     });
 
-    return NextResponse.json({ success: true, data: friendsList });
-  } catch (error: unknown) {
     return NextResponse.json(
-      { error: safeApiErrorMessage(error, "Không thể tải danh sách bạn bè.") },
-      { status: 500 }
+      { success: true, data: friendsList },
+      { status: 200, headers: COMMUNITY_NO_STORE_HEADERS }
     );
+  } catch (error: unknown) {
+    return buildCommunityErrorResponse(error, "Không thể tải danh sách bạn bè.");
   }
 }
 
-// POST /api/friends - Send or accept a friend request
+// POST /api/friends - Send or mutually accept a friend request
 export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
     }
 
-    const body = await request.json();
-    const { receiverId } = body;
+    if (isRateLimited(`friends_post_${userId}`, 20, 60_000)) {
+      return NextResponse.json(
+        { error: "Bạn gửi lời mời quá nhanh. Vui lòng đợi giây lát." },
+        { status: 429, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
+    }
 
-    if (!receiverId) {
+    const body = await request.json().catch(() => ({}));
+    const { receiverId } = body as { receiverId?: unknown };
+
+    if (typeof receiverId !== "string" || !receiverId.trim()) {
       return NextResponse.json(
         { error: "Receiver ID is required" },
-        { status: 400 }
+        { status: 400, headers: COMMUNITY_NO_STORE_HEADERS }
       );
     }
 
     if (receiverId === userId) {
       return NextResponse.json(
         { error: "Cannot add yourself as a friend" },
-        { status: 400 }
+        { status: 400, headers: COMMUNITY_NO_STORE_HEADERS }
       );
     }
 
-    // Check if the receiver profile exists with selective projection
-    const receiverExists = await prisma.profile.findUnique({
-      where: { id: receiverId },
-      select: { id: true },
+    const txResult = await prisma.$transaction(async (tx) => {
+      const receiverExists = await tx.profile.findUnique({
+        where: { id: receiverId },
+        select: { id: true },
+      });
+
+      if (!receiverExists) {
+        return { kind: "not_found" } as const;
+      }
+
+      const existingFriendship = await tx.friendship.findFirst({
+        where: {
+          OR: [
+            { senderId: userId, receiverId },
+            { senderId: receiverId, receiverId: userId },
+          ],
+        },
+        select: {
+          id: true,
+          senderId: true,
+          receiverId: true,
+          status: true,
+        },
+      });
+
+      if (existingFriendship) {
+        if (existingFriendship.status === "ACCEPTED") {
+          return {
+            kind: "already_friends",
+            data: existingFriendship,
+          } as const;
+        }
+
+        if (existingFriendship.senderId === receiverId && existingFriendship.status === "PENDING") {
+          const updatedMany = await tx.friendship.updateMany({
+            where: { id: existingFriendship.id, status: "PENDING" },
+            data: { status: "ACCEPTED" },
+          });
+          const updated = await tx.friendship.findUnique({
+            where: { id: existingFriendship.id },
+          });
+
+          if (updatedMany.count !== 1) {
+            return { kind: "already_friends", data: updated ?? existingFriendship } as const;
+          }
+
+          const reward = await claimDailyFriendPairXpTx(tx, userId, userId, receiverId);
+          return {
+            kind: "accepted",
+            data: updated,
+            xpAwarded: reward.xpAwarded,
+            profile: reward.profile,
+          } as const;
+        }
+
+        return {
+          kind: "already_pending",
+          data: existingFriendship,
+        } as const;
+      }
+
+      const newFriendship = await tx.friendship.create({
+        data: {
+          senderId: userId,
+          receiverId,
+          status: "PENDING",
+        },
+      });
+
+      return {
+        kind: "created",
+        data: newFriendship,
+      } as const;
     });
 
-    if (!receiverExists) {
-      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+    if (txResult.kind === "not_found") {
+      return NextResponse.json(
+        { error: "Profile not found" },
+        { status: 404, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
     }
 
-    // Check existing friendships with selective projection
-    const existingFriendship = await prisma.friendship.findFirst({
-      where: {
-        OR: [
-          { senderId: userId, receiverId },
-          { senderId: receiverId, receiverId: userId },
-        ],
-      },
-      select: {
-        id: true,
-        senderId: true,
-        receiverId: true,
-        status: true,
-      },
-    });
-
-    if (existingFriendship) {
-      if (existingFriendship.status === "ACCEPTED") {
-        return NextResponse.json({
+    if (txResult.kind === "already_friends") {
+      return NextResponse.json(
+        {
           success: true,
           message: "Already friends",
-          data: existingFriendship,
-        });
-      }
-
-      // If existing is sent by the other user, accept it
-      if (existingFriendship.senderId === receiverId && existingFriendship.status === "PENDING") {
-        const updated = await prisma.friendship.update({
-          where: { id: existingFriendship.id },
-          data: { status: "ACCEPTED" },
-        });
-        return NextResponse.json({ success: true, message: "Request accepted", data: updated });
-      }
-
-      return NextResponse.json({
-        success: true,
-        message: "Friend request already pending",
-        data: existingFriendship,
-      });
+          data: txResult.data,
+          xpAwarded: 0,
+        },
+        { status: 200, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
     }
 
-    // Create a new pending friendship
-    const newFriendship = await prisma.friendship.create({
-      data: {
-        senderId: userId,
-        receiverId,
-        status: "PENDING",
-      },
-    });
+    if (txResult.kind === "accepted") {
+      if (txResult.xpAwarded > 0) {
+        invalidateDashboardCache(userId);
+      }
+      return NextResponse.json(
+        {
+          success: true,
+          message: "Request accepted",
+          data: txResult.data,
+          xpAwarded: txResult.xpAwarded,
+          profile: txResult.profile,
+        },
+        { status: 200, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
+    }
 
-    return NextResponse.json({
-      success: true,
-      message: "Friend request sent",
-      data: newFriendship,
-    });
-  } catch (error: unknown) {
+    if (txResult.kind === "already_pending") {
+      return NextResponse.json(
+        {
+          success: true,
+          message: "Friend request already pending",
+          data: txResult.data,
+          xpAwarded: 0,
+        },
+        { status: 200, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
+    }
+
     return NextResponse.json(
-      { error: safeApiErrorMessage(error, "Không thể gửi lời mời kết bạn lúc này.") },
-      { status: 500 }
+      {
+        success: true,
+        message: "Friend request sent",
+        data: txResult.data,
+        xpAwarded: 0,
+      },
+      { status: 200, headers: COMMUNITY_NO_STORE_HEADERS }
     );
+  } catch (error: unknown) {
+    return buildCommunityErrorResponse(error, "Không thể gửi lời mời kết bạn lúc này.");
   }
 }
 
@@ -177,7 +261,17 @@ export async function DELETE(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
+    }
+
+    if (isRateLimited(`friends_delete_${userId}`, 20, 60_000)) {
+      return NextResponse.json(
+        { error: "Bạn thao tác quá nhanh. Vui lòng đợi giây lát." },
+        { status: 429, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
     }
 
     const { searchParams } = new URL(request.url);
@@ -186,11 +280,10 @@ export async function DELETE(request: Request) {
     if (!friendId) {
       return NextResponse.json(
         { error: "Friend ID is required" },
-        { status: 400 }
+        { status: 400, headers: COMMUNITY_NO_STORE_HEADERS }
       );
     }
 
-    // Find friendship with selective projection
     const friendship = await prisma.friendship.findFirst({
       where: {
         OR: [
@@ -204,7 +297,7 @@ export async function DELETE(request: Request) {
     if (!friendship) {
       return NextResponse.json(
         { error: "Friendship not found" },
-        { status: 404 }
+        { status: 404, headers: COMMUNITY_NO_STORE_HEADERS }
       );
     }
 
@@ -212,11 +305,11 @@ export async function DELETE(request: Request) {
       where: { id: friendship.id },
     });
 
-    return NextResponse.json({ success: true, message: "Friendship removed" });
-  } catch (error: unknown) {
     return NextResponse.json(
-      { error: safeApiErrorMessage(error, "Không thể hủy kết bạn lúc này.") },
-      { status: 500 }
+      { success: true, message: "Friendship removed" },
+      { status: 200, headers: COMMUNITY_NO_STORE_HEADERS }
     );
+  } catch (error: unknown) {
+    return buildCommunityErrorResponse(error, "Không thể hủy kết bạn lúc này.");
   }
 }

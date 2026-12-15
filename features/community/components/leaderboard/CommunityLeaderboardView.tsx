@@ -18,6 +18,7 @@ export const CommunityLeaderboardView: React.FC<CommunityLeaderboardViewProps> =
   const {
     totalCount,
     loading,
+    loadError,
     period,
     setPeriod,
     criterion,
@@ -39,6 +40,15 @@ export const CommunityLeaderboardView: React.FC<CommunityLeaderboardViewProps> =
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0">
       {/* Left 8/12: Editorial Unboxed Leaderboard Stage */}
       <div className="lg:col-span-8 lg:pr-8 space-y-6 min-w-0">
+        {loadError && (
+          <div
+            role="alert"
+            className="p-3.5 rounded-xl bg-amber-tint border border-amber-accent/35 text-xs font-medium text-amber-text"
+          >
+            {loadError}
+          </div>
+        )}
+
         <LeaderboardPeriodFilter
           period={period}
           setPeriod={setPeriod}
@@ -69,7 +79,7 @@ export const CommunityLeaderboardView: React.FC<CommunityLeaderboardViewProps> =
       </div>
 
       {/* Right 4/12: Hairline-Split Podium Mist Context Sidebar */}
-      <aside className="lg:col-span-4 lg:border-l border-slate-200/80 dark:border-slate-800/80 lg:pl-7 space-y-5 divide-y divide-slate-200/70 dark:divide-slate-800/70 [&>*:not(:first-child)]:pt-5">
+      <aside className="lg:col-span-4 lg:border-l border-theme lg:pl-7 space-y-5 divide-y divide-[var(--xp-border)] [&>*:not(:first-child)]:pt-5">
         <LeaderboardUserStatusWidget
           currentUserItem={currentUserItem}
           userRankNum={userRankNum}

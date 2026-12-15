@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   X,
   Users,
@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { UserAvatar } from "@/shared/components/feedback/UserAvatar";
 import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
+import { useDialogA11y } from "@/shared/hooks/useDialogA11y";
 
 interface GroupDetailModalProps {
   groupId: string | null;
@@ -21,30 +22,91 @@ interface GroupDetailModalProps {
   isJoined?: boolean;
 }
 
+const WEEKDAY_VN = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"] as const;
+
+function formatChartDayLabels(dates?: string[]): string[] {
+  if (Array.isArray(dates) && dates.length === 7) {
+    return dates.map((iso) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
+      if (!m) return iso;
+      const utcDay = new Date(
+        Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+      ).getUTCDay();
+      return WEEKDAY_VN[utcDay] ?? iso;
+    });
+  }
+  const now = new Date();
+  const labels: string[] = [];
+  for (let offset = -6; offset <= 0; offset++) {
+    const vnDate = new Date(now.getTime() + (7 * 60 * 60 * 1000) + offset * 86_400_000);
+    labels.push(WEEKDAY_VN[vnDate.getUTCDay()]);
+  }
+  return labels;
+}
+
 export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
   groupId,
   onClose,
   onJoinToggle,
   isJoined = false,
 }) => {
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(groupId));
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [criterion, setCriterion] = useState<"time" | "xp">("time");
   const [statsData, setStatsData] = useState<any>(null);
+  const fetchKey = groupId ? `${groupId}:${criterion}` : null;
+  const [prevFetchKey, setPrevFetchKey] = useState<string | null>(fetchKey);
+  const dialogContainerRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  if (fetchKey !== prevFetchKey) {
+    setPrevFetchKey(fetchKey);
+    if (!groupId) {
+      setStatsData(null);
+      setLoadError(null);
+      setLoading(false);
+    } else {
+      setLoadError(null);
+      setLoading(true);
+    }
+  }
+
+  useDialogA11y({
+    isOpen: Boolean(groupId),
+    onClose,
+    containerRef: dialogContainerRef,
+    initialFocusRef: closeButtonRef,
+  });
 
   useEffect(() => {
-    if (!groupId) return;
+    if (!groupId) {
+      return;
+    }
 
     let isMounted = true;
-    setLoading(true);
 
-    fetch(`/api/groups/${groupId}/stats?criterion=${criterion}`)
-      .then((res) => res.json())
+    fetch(`/api/groups/${encodeURIComponent(groupId)}/stats?criterion=${criterion}`)
+      .then(async (res) => {
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(json?.error || "Không thể tải thống kê nhóm học lúc này.");
+        }
+        return json;
+      })
       .then((json) => {
         if (json.success && json.data && isMounted) {
           setStatsData(json.data);
+          setLoadError(null);
         }
       })
-      .catch((err) => console.error("Error loading group stats:", err))
+      .catch((err) => {
+        console.error("Error loading group stats:", err);
+        if (isMounted) {
+          setLoadError(
+            err instanceof Error ? err.message : "Không thể tải thống kê nhóm học."
+          );
+        }
+      })
       .finally(() => {
         if (isMounted) setLoading(false);
       });
@@ -53,6 +115,11 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
       isMounted = false;
     };
   }, [groupId, criterion]);
+
+  const dayLabels = useMemo(
+    () => formatChartDayLabels(statsData?.chart?.dates),
+    [statsData?.chart?.dates]
+  );
 
   if (!groupId) return null;
 
@@ -99,18 +166,20 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
   }
   const areaD = `${pathD} L ${svgW - padRight},${baselineY} L ${padLeft},${baselineY} Z`;
 
-  const dayLabels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="group-modal-title"
-      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto"
-      onClick={onClose}
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 sm:p-4 bg-[var(--bg-modal-overlay)] backdrop-blur-sm overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div
-        className="w-full max-w-2xl bg-surface rounded-2xl border border-theme shadow-2xl overflow-hidden my-auto"
+        ref={dialogContainerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="group-modal-title"
+        tabIndex={-1}
+        className="w-full max-w-2xl bg-surface rounded-2xl border border-theme shadow-2xl overflow-hidden my-auto focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -127,8 +196,8 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                 >
                   {group?.name || "Chi Tiết Nhóm Học"}
                 </h2>
-                <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-900/40 shrink-0">
-                  {group?.themeName || "General"}
+                <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-brand-tint text-brand-text border border-brand-subtle shrink-0">
+                  {group?.themeName || group?.tag || "General"}
                 </span>
               </div>
               <p className="text-xs text-sub font-medium truncate mt-0.5">
@@ -138,10 +207,11 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             aria-label="Đóng cửa sổ"
             onClick={onClose}
-            className="w-9 h-9 rounded-lg hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-11 h-11 sm:w-9 sm:h-9 rounded-lg hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -167,6 +237,13 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                 ))}
               </div>
             </div>
+          ) : loadError ? (
+            <div
+              role="alert"
+              className="p-4 rounded-xl bg-amber-tint border border-amber-accent/35 text-xs font-medium text-amber-text"
+            >
+              {loadError}
+            </div>
           ) : (
             <>
               {/* SECTION 1: 7-DAY GROUP MINUTES CHART */}
@@ -183,7 +260,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                     <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text font-bold border border-brand-subtle">
                       Tổng: {totalMins}m
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-200/60 dark:border-emerald-800/40">
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-tint text-emerald-text font-bold border border-emerald-accent/35">
                       Đỉnh: {bestDay}m
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-surface text-sub border border-theme font-bold">
@@ -249,9 +326,12 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                     ))}
                   </svg>
 
-                  {/* Day Labels */}
+                  {/* Dynamic Day Labels from chart.dates (CM-04) */}
                   <div
-                    style={{ paddingLeft: `${(padLeft / svgW) * 100}%`, paddingRight: `${(padRight / svgW) * 100}%` }}
+                    style={{
+                      paddingLeft: `${(padLeft / svgW) * 100}%`,
+                      paddingRight: `${(padRight / svgW) * 100}%`,
+                    }}
                     className="grid grid-cols-7 text-center pt-1 border-t border-theme"
                   >
                     {dayLabels.map((lbl, i) => (
@@ -267,7 +347,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
               <div className="space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Trophy className="w-4 h-4 text-amber-500 stroke-[2.2]" />
+                    <Trophy className="w-4 h-4 text-amber-accent stroke-[2.2]" />
                     <h3 className="text-xs sm:text-sm font-bold text-main font-display">
                       Bảng Xếp Hạng Thành Viên ({leaderboard.length})
                     </h3>
@@ -278,7 +358,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setCriterion("time")}
-                      className={`pb-2 pt-1 -mb-px text-xs font-mono border-b-2 transition-colors cursor-pointer flex items-center gap-1 ${
+                      className={`min-h-[2.75rem] sm:min-h-0 pb-2 pt-1 -mb-px text-xs font-mono border-b-2 transition-colors cursor-pointer flex items-center gap-1 ${
                         criterion === "time"
                           ? "border-brand text-brand-text font-extrabold"
                           : "border-transparent text-sub font-semibold"
@@ -290,7 +370,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setCriterion("xp")}
-                      className={`pb-2 pt-1 -mb-px text-xs font-mono border-b-2 transition-colors cursor-pointer flex items-center gap-1 ${
+                      className={`min-h-[2.75rem] sm:min-h-0 pb-2 pt-1 -mb-px text-xs font-mono border-b-2 transition-colors cursor-pointer flex items-center gap-1 ${
                         criterion === "xp"
                           ? "border-brand text-brand-text font-extrabold"
                           : "border-transparent text-sub font-semibold"
@@ -311,10 +391,10 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
 
                     return (
                       <div
-                        key={member.id}
+                        key={member.id || member.rank}
                         className={`flex items-center justify-between p-2.5 sm:p-3 rounded-xl border transition-colors ${
                           isTop1
-                            ? "bg-amber-50/60 dark:bg-amber-950/30 border-amber-200/80 dark:border-amber-900/50"
+                            ? "bg-amber-tint border-amber-accent/40"
                             : "bg-canvas-subtle border-transparent"
                         }`}
                       >
@@ -322,11 +402,11 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                           <span
                             className={`w-5 h-5 rounded-md flex items-center justify-center font-mono text-xs font-black shrink-0 ${
                               isTop1
-                                ? "bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/40"
+                                ? "bg-amber-accent/20 text-amber-text border border-amber-accent/40"
                                 : isTop2
                                 ? "bg-surface text-main border border-theme"
                                 : isTop3
-                                ? "bg-amber-600/15 text-amber-700 dark:text-amber-500 border border-amber-600/30"
+                                ? "bg-amber-tint text-amber-text border border-amber-accent/30"
                                 : "text-muted-theme"
                             }`}
                           >
@@ -346,7 +426,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                                 {member.fullName}
                               </span>
                               {member.role === "ADMIN" && (
-                                <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-purple-50 text-purple-600 dark:bg-purple-950 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+                                <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-brand-tint text-ai-accent border border-brand-subtle">
                                   Trưởng nhóm
                                 </span>
                               )}
@@ -359,8 +439,8 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
 
                         <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-surface border border-theme text-brand-text shadow-2xs shrink-0">
                           {criterion === "time"
-                            ? `${member.weeklyMinutes || member.minutesStudied || 0}m`
-                            : `${member.weeklyXp || member.totalXp || 0} XP`}
+                            ? `${member.weeklyMinutes ?? 0}m`
+                            : `${member.weeklyXp ?? 0} XP`}
                         </span>
                       </div>
                     );
@@ -382,10 +462,10 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
             onClick={() => {
               if (groupId) onJoinToggle(groupId);
             }}
-            className={`h-8 px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
+            className={`min-h-[2.75rem] sm:min-h-0 sm:h-8 px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
               isJoined
-                ? "bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-300"
-                : "bg-brand hover:bg-brand-hover text-white"
+                ? "bg-emerald-tint text-emerald-text border border-emerald-accent/35 hover:bg-crimson-tint hover:text-crimson-text hover:border-crimson-accent/40"
+                : "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)]"
             }`}
           >
             {isJoined ? (

@@ -62,5 +62,5 @@
 ## 6. Mini-Games, PvP, Study Rooms, Shop, Mùa Giải, Cộng Đồng & Zero Blank Screen
 - **Mini-Games (`/study/games`, `match`, `word-link`, `sentence-builder`):** Ma trận 3x3 trò chơi (Word Scramble, Memory Match, Wordle English, Sentence Builder, 1v1 PvP, Gauntlet...), nạp tức thì 150 từ via `gameCatalogStore` SWR, khóa Z-index Toolbar chống che dropdown.
 - **Shop & Season Rank:** 6 hạng E-Sports (**Đồng -> Bạc -> Vàng -> Bạch Kim -> Kim Cương -> Thách Đấu**), vật phẩm Streak Freeze Shield, 2X XP, khung avatar, nón cử nhân (`GraduationCap`).
-- **Community Hub (`/community`):** 4 tab trong 1 Hub `0ms` chuyển đổi (Feed, Leaderboard, Friends, Groups) với động cơ đối soát thứ hạng `processLeaderboardWithUser` + polling `10s`.
+- **Community Hub (`/community`):** 4 tab (Feed, Leaderboard, Friends, Groups) chuyển route thực qua `router.push`, semantic tokens & `useDialogA11y` trên `GroupDetailModal`, cô lập toàn bộ hook state theo `userId`, đối soát thứ hạng nghiêm ngặt theo `id` + `currentUser`, thưởng xã hội server-authoritative tách khỏi kỹ năng `/analytics`.
 - **Zero Blank Screen (`DEFAULT_LEARNER_USER`):** `userStore.ts` tự khởi tạo hồ sơ học viên mẫu `150 XP / 100 Coins / Lv.1` khi chưa đăng nhập, loại bỏ mọi `if (!user) return null` trên UI để không bao giờ trắng trang.

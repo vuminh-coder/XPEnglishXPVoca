@@ -53,9 +53,9 @@ export const GroupCardItem: React.FC<GroupCardItemProps> = ({
         <button
           type="button"
           onClick={() => onJoinGroup(group.id)}
-          className={`h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors border ${
+          className={`min-h-[2.75rem] sm:min-h-0 sm:h-8 px-3.5 sm:px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors border ${
             group.joined
-              ? "bg-emerald-50/70 hover:bg-rose-50 dark:bg-emerald-950/30 dark:hover:bg-rose-950/30 border-emerald-200/80 hover:border-rose-200 dark:border-emerald-800/60 text-emerald-700 hover:text-rose-600 dark:text-emerald-300 dark:hover:text-rose-400"
+              ? "bg-emerald-tint hover:bg-crimson-tint border-emerald-accent/35 hover:border-crimson-accent/40 text-emerald-text hover:text-crimson-text"
               : "bg-canvas-subtle hover:bg-surface-hover border-theme text-main hover:text-brand-text"
           }`}
         >

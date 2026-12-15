@@ -321,7 +321,7 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
 
                   {topLeaders.length < 3 && (
                     <Link
-                      href="/community"
+                      href="/community/friends"
                       className="flex items-center justify-center gap-2 p-2.5 rounded-lg border border-dashed border-theme-strong text-xs font-medium text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer"
                     >
                       <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />

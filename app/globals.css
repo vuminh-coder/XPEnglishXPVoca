@@ -78,7 +78,6 @@
    ============================================================ */
 @import "./landing.css";
 @import "./(auth)/auth.css";
-@import "./(dashboard)/community/community.css";
 @import "./(dashboard)/ai/ai-chat.css";
 @import "./(dashboard)/profile/profile.css";
 @import "./(dashboard)/admin/admin.css";

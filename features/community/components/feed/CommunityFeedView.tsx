@@ -13,6 +13,7 @@ import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/Skeleton
 export interface CommunityFeedViewProps {
   posts: Post[];
   loading: boolean;
+  loadError?: string | null;
   user: any;
   currentUserName: string;
   currentUserAvatar?: string;
@@ -34,6 +35,7 @@ const POST_SKELETONS = [0, 1, 2];
 export const CommunityFeedView: React.FC<CommunityFeedViewProps> = ({
   posts,
   loading,
+  loadError,
   user,
   currentUserName,
   currentUserAvatar,
@@ -99,6 +101,13 @@ export const CommunityFeedView: React.FC<CommunityFeedViewProps> = ({
               </div>
             ))}
           </div>
+        ) : loadError && filteredPosts.length === 0 ? (
+          <div
+            role="alert"
+            className="p-4 rounded-xl bg-amber-tint border border-amber-accent/35 text-xs font-medium text-amber-text"
+          >
+            {loadError}
+          </div>
         ) : filteredPosts.length === 0 ? (
           <div className="py-12 text-center space-y-2 border-t border-theme">
             <MessageSquare className="w-8 h-8 text-muted-theme mx-auto" />
@@ -107,7 +116,7 @@ export const CommunityFeedView: React.FC<CommunityFeedViewProps> = ({
                 ? "Chưa có bài viết nào"
                 : `Chưa có bài viết nào thuộc "${selectedCategory}"`}
             </h3>
-            <p className="text-xs text-slate-400 max-w-xs mx-auto">
+            <p className="text-xs text-sub max-w-xs mx-auto">
               Hãy là người đầu tiên chia sẻ bài viết hoặc từ vựng mới để nhận ngay +20 XP!
             </p>
           </div>
@@ -119,7 +128,7 @@ export const CommunityFeedView: React.FC<CommunityFeedViewProps> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.14, ease: [0.2, 0, 0, 1] }}
-              className="divide-y divide-slate-200/70 dark:divide-slate-800/70"
+              className="divide-y divide-[var(--xp-border)]"
             >
               {filteredPosts.map((post) => (
                 <PostCard
@@ -146,7 +155,7 @@ export const CommunityFeedView: React.FC<CommunityFeedViewProps> = ({
       </div>
 
       {/* Right 4/12: Hairline-Split Context Sidebar */}
-      <div className="lg:col-span-4 lg:border-l border-slate-200/80 dark:border-slate-800/80 lg:pl-7">
+      <div className="lg:col-span-4 lg:border-l border-theme lg:pl-7">
         <div className="lg:sticky lg:top-4">
           <CommunitySidebar user={user} />
         </div>

@@ -13,7 +13,9 @@ const PUBLIC_PREFETCH_ROUTES = new Set<string>([
   "/study/listening-speaking",
   "/study/dictation",
   "/study/shadowing",
+  "/community",
   "/community/leaderboard",
+  "/community/groups",
 ]);
 
 /**
@@ -31,7 +33,14 @@ const ROUTE_API_MAP: Record<string, string[]> = {
   "/study/reading": ["/api/user/profile", "/api/reading/progress"],
   "/analytics": ["/api/user/analytics"],
   "/roadmap": ["/api/roadmap/progress"],
-  "/community/leaderboard": ["/api/leaderboard?period=week"],
+  "/community": [
+    "/api/posts",
+    "/api/leaderboard?period=week&criterion=xp&limit=10",
+    "/api/groups",
+  ],
+  "/community/leaderboard": ["/api/leaderboard?period=week", "/api/season"],
+  "/community/friends": ["/api/friends", "/api/friends/requests", "/api/friends/suggestions"],
+  "/community/groups": ["/api/groups"],
   "/profile": ["/api/user/analytics", "/api/user/profile"],
 };
 

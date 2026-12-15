@@ -1,13 +1,44 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { sanitizeDisplayName } from "@/infrastructure/security/validation";
+import {
+  buildCommunityErrorResponse,
+  COMMUNITY_NO_STORE_HEADERS,
+  sanitizeSocialText,
+} from "@/features/community/utils/communityServerReward";
+
+export const dynamic = "force-dynamic";
+
+const ALLOWED_ACCENTS = new Set(["cyan", "blue", "amber", "purple", "emerald"]);
+const ALLOWED_THEMES = new Set([
+  "General",
+  "IELTS / TOEIC Prep",
+  "IELTS",
+  "TOEIC",
+  "Technology",
+  "Business",
+  "Daily Conversations",
+  "Giao tiếp & IPA",
+  "Từ vựng",
+]);
 
 // Prepopulate groups if database is empty (called only when group table is empty)
 async function ensureDefaultGroups() {
   const count = await prisma.group.count();
   if (count === 0) {
-    const adminProfile = await prisma.profile.findFirst();
+    const adminProfile =
+      (await prisma.profile.findFirst({
+        where: { level: { gte: 15 } },
+        orderBy: [{ level: "desc" }, { id: "asc" }],
+        select: { id: true },
+      })) ??
+      (await prisma.profile.findFirst({
+        orderBy: [{ level: "desc" }, { id: "asc" }],
+        select: { id: true },
+      }));
+
     if (adminProfile) {
       const defaultGroups = [
         {
@@ -130,7 +161,7 @@ export async function GET(request: Request) {
           });
         }
       } catch {
-        // Fallback silently to bounded member preview if relation lookup isn't needed/mocked
+        // Fallback silently to bounded member preview if relation lookup isn't mocked
       }
     }
 
@@ -144,6 +175,7 @@ export async function GET(request: Request) {
         name: g.name,
         description: g.description,
         themeName: g.themeName,
+        tag: g.themeName,
         accent: g.accent,
         memberCount: g._count?.members ?? g.members.length,
         maxMembers: g.maxMembers,
@@ -151,8 +183,11 @@ export async function GET(request: Request) {
         role,
         membersList: g.members.slice(0, 4).map((m) => {
           const authorName = m.user?.fullName || m.user?.username || "Thành viên";
-          const dbAvatar = (m.user as any)?.avatarUrl || (m.user as any)?.imageUrl || (m.user as any)?.avatar;
-          const avatarImage = dbAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(authorName)}&background=0059bb&color=fff`;
+          const dbAvatar =
+            (m.user as any)?.avatarUrl || (m.user as any)?.imageUrl || (m.user as any)?.avatar;
+          const avatarImage =
+            dbAvatar ||
+            `https://ui-avatars.com/api/?name=${encodeURIComponent(authorName)}&background=0059bb&color=fff`;
 
           return {
             id: m.userId,
@@ -164,12 +199,12 @@ export async function GET(request: Request) {
       };
     });
 
-    return NextResponse.json({ success: true, data: formattedGroups });
-  } catch (error: unknown) {
     return NextResponse.json(
-      { error: safeApiErrorMessage(error, "Không thể tải danh sách nhóm học.") },
-      { status: 500 }
+      { success: true, data: formattedGroups },
+      { status: 200, headers: COMMUNITY_NO_STORE_HEADERS }
     );
+  } catch (error: unknown) {
+    return buildCommunityErrorResponse(error, "Không thể tải danh sách nhóm học.");
   }
 }
 
@@ -177,7 +212,17 @@ export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
+    }
+
+    if (isRateLimited(`create_group_${userId}`, 5, 10 * 60_000)) {
+      return NextResponse.json(
+        { error: "Bạn đang tạo nhóm quá nhanh. Vui lòng đợi ít phút trước khi thử lại." },
+        { status: 429, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
     }
 
     const profile = await prisma.profile.findUnique({
@@ -186,30 +231,73 @@ export async function POST(request: Request) {
     });
 
     if (!profile) {
-      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Profile not found" },
+        { status: 404, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
     }
 
     if (profile.level < 15) {
       return NextResponse.json(
         { error: "Khởi tạo nhóm mới yêu cầu cấp độ 15 trở lên!" },
-        { status: 400 }
+        { status: 400, headers: COMMUNITY_NO_STORE_HEADERS }
       );
     }
 
-    const body = await request.json();
-    const { name, description, themeName, accent = "cyan", maxMembers = 50 } = body;
+    const body = await request.json().catch(() => ({}));
+    const {
+      name,
+      description,
+      themeName = "General",
+      accent = "blue",
+      maxMembers = 50,
+    } = body as {
+      name?: unknown;
+      description?: unknown;
+      themeName?: unknown;
+      accent?: unknown;
+      maxMembers?: unknown;
+    };
 
-    if (!name || !name.trim()) {
-      return NextResponse.json({ error: "Group name is required" }, { status: 400 });
+    const cleanName =
+      typeof name === "string" ? sanitizeDisplayName(sanitizeSocialText(name, 80, false), 80) : "";
+    if (cleanName.length < 3) {
+      return NextResponse.json(
+        { error: "Tên nhóm cần tối thiểu 3 ký tự hợp lệ (tối đa 80 ký tự)." },
+        { status: 400, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
+    }
+
+    const cleanDescription =
+      typeof description === "string" ? sanitizeSocialText(description, 400, true) : "";
+
+    const rawAccent = typeof accent === "string" ? accent.trim().toLowerCase() : "blue";
+    const safeAccent = ALLOWED_ACCENTS.has(rawAccent) ? rawAccent : "blue";
+
+    const rawTheme = typeof themeName === "string" ? sanitizeDisplayName(themeName, 40) : "General";
+    const safeTheme = ALLOWED_THEMES.has(rawTheme) ? rawTheme : "General";
+
+    const parsedMaxMembers =
+      typeof maxMembers === "number"
+        ? maxMembers
+        : typeof maxMembers === "string" && maxMembers.trim()
+        ? Number.parseInt(maxMembers, 10)
+        : 50;
+
+    if (!Number.isInteger(parsedMaxMembers) || parsedMaxMembers < 2 || parsedMaxMembers > 200) {
+      return NextResponse.json(
+        { error: "Sĩ số tối đa của nhóm phải nằm trong khoảng 2 đến 200 thành viên." },
+        { status: 400, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
     }
 
     const group = await prisma.group.create({
       data: {
-        name: name.trim(),
-        description: description || "",
-        themeName: themeName || "General",
-        accent,
-        maxMembers: parseInt(maxMembers) || 50,
+        name: cleanName,
+        description: cleanDescription,
+        themeName: safeTheme,
+        accent: safeAccent,
+        maxMembers: parsedMaxMembers,
         createdById: userId,
         members: {
           create: {
@@ -238,6 +326,7 @@ export async function POST(request: Request) {
       name: group.name,
       description: group.description,
       themeName: group.themeName,
+      tag: group.themeName,
       accent: group.accent,
       memberCount: group.members.length,
       maxMembers: group.maxMembers,
@@ -245,11 +334,11 @@ export async function POST(request: Request) {
       role: "ADMIN",
     };
 
-    return NextResponse.json({ success: true, data: formattedGroup });
-  } catch (error: unknown) {
     return NextResponse.json(
-      { error: safeApiErrorMessage(error, "Không thể tạo nhóm học lúc này.") },
-      { status: 500 }
+      { success: true, data: formattedGroup },
+      { status: 200, headers: COMMUNITY_NO_STORE_HEADERS }
     );
+  } catch (error: unknown) {
+    return buildCommunityErrorResponse(error, "Không thể tạo nhóm học lúc này.");
   }
 }

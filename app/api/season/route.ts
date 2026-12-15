@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import {
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+} from "@/infrastructure/database/dbErrors";
+import {
   ensureSeasonClaimsTable,
   getUserSeasonXp,
   getUserSeasonRank,
@@ -63,8 +67,17 @@ export async function GET(request: Request) {
       },
       { headers: NO_STORE }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[Season] GET error:", error);
-    return NextResponse.json({ success: true, data: { ...base, me: null } }, { headers: NO_STORE });
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: NO_STORE }
+      );
+    }
+    return NextResponse.json(
+      { success: false, error: "Không thể tải bảng xếp hạng mùa giải lúc này." },
+      { status: 500, headers: NO_STORE }
+    );
   }
 }

@@ -19,7 +19,7 @@
 - `POST /api/user/activity-award` & `GET / POST /api/user/skill-practice` — Cộng dồn XP/Coins/phút học vào `Profile` & `DailySkillPractice` (chuẩn hóa `ai_ask → speaking`, tách `reading`/`system_bonus`, `+07:00`, fail-closed `503`), tự động gọi `invalidateDashboardCache(userId)` & `invalidateAnalyticsCache(userId)`.
 - `GET / POST / PATCH /api/user/profile` — Lấy/cập nhật hồ sơ & tùy chọn riêng tư bảng xếp hạng (`hideFromLeaderboard`, `leaderboardAlias` tối đa 32 ký tự trong `preferences`), khóa cứng Mass-Assignment (`totalXp`, `level`, `coins`, `streakFreezes`).
 - `GET /api/user/profile/overview` — Single Root Query hồ sơ cá nhân (TTL `60s`, vô hiệu hóa qua `invalidateProfileCache`/`invalidateDashboardCache`), tổng hợp `DailySkillPractice`, `_count` học tập thật, 8 thành tích, danh hiệu `LEVEL_TITLES`, `PurchaseLog` & `StudyPlan`.
-- `GET /api/season` & `POST /api/season/claim` — 6 Rank Tiers mùa giải (`Cache-Control: private, no-store`); nhận thưởng cuối mùa chống nhận lặp (`409`).
+- `GET /api/season` & `POST /api/season/claim` — 6 Rank Tiers mùa giải (`Cache-Control: private, no-store`, fail-closed `503` khi lỗi DB); nhận thưởng cuối mùa chống nhận lặp (`409`).
 - `GET /api/leaderboard` — Top 50 theo `period=week|month|all`, TTL `60s`, sắp xếp đa tầng tất định (`xp DESC, minutes DESC, user_id ASC`); tối thiểu hóa PII cho khách (ẩn `id`, `username`, `avatarUrl`, `streak`, `minutesStudied`), hỗ trợ ẩn danh `hideFromLeaderboard`/`leaderboardAlias` kèm hàng `currentUser` riêng (`private, no-store`), fail-closed `503` khi lỗi DB.
 
 ## 3. Lộ Trình AI, Từ Vựng & Từ Điển
@@ -56,8 +56,9 @@
 - `POST /api/games/record` — Ghi nhận Mini-game chống gian lận (`>= 8s/ván`, `>= 12s` cooldown, trần `60 XP / 15 Coins`), trả về `updatedProfile` để client sync không gọi lặp `activity-award`.
 - `POST /api/pvp/room` & `GET / POST /api/pvp/match-submit` — Phòng đấu 1v1 mã PIN 5 số (`create/join` 404 & 409, `get/start/submit-progress` 403/clamp), kiểm tra thời lượng thắng hợp lệ (`>= 8s`), đối chiếu server + `MatchHistory` & `updatedProfile`, trần thưởng `50 XP`.
 - `GET / POST /api/study-rooms`, `/[id]/members`, `/[id]/messages`, `/[id]/signal` — Phòng học nhóm & tín hiệu WebRTC Voice Channel.
-- `GET / POST /api/posts`, `/posts/[id]/like`, `/comment`, `/comments` — Bảng tin cộng đồng Optimistic UI (`+20 XP`).
-- `GET / POST /api/friends`, `/requests`, `/search`, `/suggestions` & `GET / POST /api/groups`, `/[id]/join`, `/stats` — Kết bạn và Nhóm học tập.
+- `GET / POST /api/posts`, `/posts/[id]/like`, `/comment`, `/comments` — Bảng tin cộng đồng Optimistic UI kèm rollback lỗi (`+20 XP` đăng bài, tối đa 3 bài/ngày theo `+07:00`); `POST /comment` cấp tối đa 5 lượt `+5 XP`/ngày phía máy chủ (`Profile`, không cộng vào biểu đồ kỹ năng); `GET /comments` phân trang tải bình luận `#11+`, rate limit `/like` & fail-closed `503`.
+- `GET / POST / DELETE /api/friends`, `POST /api/friends/requests`, `GET /api/friends/search`, `/suggestions` — Kết bạn (`+10 XP` idempotent 1 lần/cặp, tối đa 3 cặp/ngày trong `ephemeralState`), `/search` bắt buộc đăng nhập + rate limit & chỉ trả trường công khai tối thiểu (`id, fullName, level, title, avatarEmoji`), fail-closed `503`.
+- `GET / POST /api/groups`, `/[id]/join`, `/stats` — Nhóm học tập validate chặt `maxMembers` (`2..200`) & allowlist accent/theme (`400`), tham gia/rời nhóm trong `$transaction` chống vượt sĩ số kèm xóa cache `group_stats:*`, `/stats` dùng chuỗi `-6..0` (`+07:00`) tách PII khách & fail-closed `503` (chỉ `404` khi nhóm không tồn tại).
 - `GET /api/shop/inventory`, `POST /api/shop/purchase`, `POST /api/shop/equip` — Bảng giá cố định `ITEM_COSTS`, trừ Coins nguyên tử và chặn `409 Conflict` khi mua trùng ngoại trang vĩnh viễn.
 - `POST /api/subscription/checkout`, `/confirm`, `/webhook`, `GET /status`, `/history` — Tạo đơn VietQR (`transferSyntax` đồng bộ `useCheckoutPayment`), xác thực HMAC Webhook & Idempotency key, chặn self-activation phía client (`403 pendingVerification`).
 - `GET /api/admin/overview`, `/api/admin/vocab` — Chỉ `role === "ADMIN"` (bắt buộc bởi `proxy.ts`).

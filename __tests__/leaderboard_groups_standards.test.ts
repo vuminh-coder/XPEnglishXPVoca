@@ -27,6 +27,7 @@ vi.mock("@/infrastructure/database/prisma", () => ({
   prisma: mockPrisma,
   safeDbExecute: async <T>(fn: () => Promise<T>) => await fn(),
   handlePrismaError: (e: any) => ({ error: e.message, status: 500 }),
+  isDatabaseUnavailableError: (e: any) => Boolean(e && (e.code === "P1001" || String(e.message).includes("Can't reach database"))),
 }));
 
 vi.mock("@/infrastructure/auth/auth", () => ({
@@ -273,6 +274,7 @@ describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () =>
 
   describe("2. Group Minute Charts & Internal Leaderboard (GET /api/groups/[id]/stats)", () => {
     it("should return 7-day rolling minute curve and member leaderboard in exactly 2 bounded DB calls", async () => {
+      mockAuth.userId = "mem_1";
       vi.useFakeTimers();
       vi.setSystemTime(new Date("2026-09-24T12:00:00Z"));
       try {
@@ -382,6 +384,7 @@ describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () =>
     });
 
     it("should sort group members by XP when criterion=xp", async () => {
+      mockAuth.userId = "user_fast";
       const groupId = "group_xp_sort";
 
       mockPrisma.group.findUnique.mockResolvedValueOnce({
@@ -449,6 +452,58 @@ describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () =>
       expect(json.data.leaderboard[1].id).toBe("user_slow");
       expect(json.data.leaderboard[1].rank).toBe(2);
       expect(json.data.leaderboard[1].weeklyXp).toBe(100);
+    });
+
+    it("CM-04: fails closed with HTTP 503 on DB P1001 outage and strips Guest PII from group stats", async () => {
+      const p1001 = Object.assign(new Error("Can't reach database server"), { code: "P1001" });
+      mockPrisma.group.findUnique.mockRejectedValueOnce(p1001);
+
+      const outageReq = new NextRequest("http://localhost:3000/api/groups/grp_down/stats?criterion=xp");
+      const outageRes = await getGroupStats(outageReq, { params: Promise.resolve({ id: "grp_down" }) });
+      expect(outageRes.status).toBe(503);
+
+      mockAuth.userId = null;
+      mockPrisma.group.findUnique.mockResolvedValueOnce({
+        id: "grp_guest",
+        name: "Guest Safe Group",
+        description: "desc",
+        themeName: "IELTS",
+        accent: "brand",
+        maxMembers: 50,
+        createdById: "c1",
+        createdAt: new Date(),
+        members: [
+          {
+            userId: "mem_secret",
+            role: "ADMIN",
+            joinedAt: new Date(),
+            user: {
+              id: "mem_secret",
+              fullName: "Nguyễn Văn Minh",
+              username: "minh_email_prefix",
+              avatarUrl: "https://example.com/private.jpg",
+              avatarEmoji: "🦁",
+              level: 10,
+              title: "Scholar",
+              totalXp: 9999,
+              minutesStudied: 888,
+            },
+          },
+        ],
+      });
+      mockPrisma.dailySkillPractice.findMany.mockResolvedValueOnce([]);
+
+      const guestReq = new NextRequest("http://localhost:3000/api/groups/grp_guest/stats?criterion=xp");
+      const guestRes = await getGroupStats(guestReq, { params: Promise.resolve({ id: "grp_guest" }) });
+      const guestJson = await guestRes.json();
+
+      expect(guestRes.status).toBe(200);
+      expect(guestJson.data.leaderboard[0].id).toBeUndefined();
+      expect(guestJson.data.leaderboard[0].username).toBeUndefined();
+      expect(guestJson.data.leaderboard[0].avatarUrl).toBeUndefined();
+      expect(guestJson.data.leaderboard[0].weeklyXp).toBe(0);
+      expect(guestJson.data.leaderboard[0].weeklyMinutes).toBe(0);
+      expect(guestJson.data.leaderboard[0].fullName).toBe("Nguyễn V. M.");
     });
   });
 

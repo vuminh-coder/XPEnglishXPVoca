@@ -7,31 +7,74 @@ import { StudyGroup } from "../types";
 export function useGroupsData(user: any, _awardXp?: (amt: number) => void) {
   void _awardXp;
   const { addToast } = useNotificationStore();
-  const isAuthenticatedUser = Boolean(user?.id && user.id !== "local_user");
+  const userId = typeof user?.id === "string" ? user.id : undefined;
+  const isAuthenticatedUser = Boolean(userId && userId !== "local_user");
 
   const [groups, setGroups] = useState<StudyGroup[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [filter, setFilter] = useState("all");
+  const [prevUserId, setPrevUserId] = useState(userId);
+
+  if (userId !== prevUserId) {
+    setPrevUserId(userId);
+    setGroups([]);
+    setLoadError(null);
+    setLoading(true);
+  }
+
+  const fetchGroupsList = useCallback(async () => {
+    const res = await fetch("/api/groups");
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(json?.error || "Không thể tải danh sách nhóm học.");
+    }
+    return json;
+  }, []);
 
   const loadGroups = useCallback(() => {
     setLoading(true);
-    fetch("/api/groups")
-      .then((res) => res.json())
+    setLoadError(null);
+    fetchGroupsList()
       .then((res) => {
-        if (res.success && res.data) {
+        if (res.success && Array.isArray(res.data)) {
+          setLoadError(null);
           setGroups(res.data);
         }
         setLoading(false);
       })
       .catch((err) => {
         console.error("Error fetching groups:", err);
+        setLoadError(
+          err instanceof Error ? err.message : "Không thể tải danh sách nhóm học lúc này."
+        );
         setLoading(false);
       });
-  }, []);
+  }, [fetchGroupsList]);
 
   useEffect(() => {
-    loadGroups();
-  }, [loadGroups]);
+    let active = true;
+    fetchGroupsList()
+      .then((res) => {
+        if (active && res.success && Array.isArray(res.data)) {
+          setLoadError(null);
+          setGroups(res.data);
+        }
+        if (active) setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Error fetching groups:", err);
+        if (active) {
+          setLoadError(
+            err instanceof Error ? err.message : "Không thể tải danh sách nhóm học lúc này."
+          );
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchGroupsList, userId]);
 
   const handleJoinGroup = async (id: string) => {
     if (!isAuthenticatedUser) {
@@ -129,21 +172,31 @@ export function useGroupsData(user: any, _awardXp?: (amt: number) => void) {
   const filteredGroups = useMemo(() => {
     if (filter === "joined") return groups.filter((g) => g.joined);
     if (filter === "exam")
-      return groups.filter(
-        (g) =>
-          g.name?.toLowerCase().includes("toeic") ||
-          g.name?.toLowerCase().includes("ielts") ||
-          g.tag?.toLowerCase().includes("toeic") ||
-          g.tag?.toLowerCase().includes("ielts")
-      );
+      return groups.filter((g) => {
+        const tag = ((g.tag || (g as StudyGroup & { themeName?: string }).themeName || "")).toLowerCase();
+        const name = (g.name || "").toLowerCase();
+        return (
+          name.includes("toeic") ||
+          name.includes("ielts") ||
+          tag.includes("toeic") ||
+          tag.includes("ielts")
+        );
+      });
     if (filter === "speaking")
-      return groups.filter(
-        (g) =>
-          g.name?.toLowerCase().includes("giao tiếp") ||
-          g.name?.toLowerCase().includes("ipa") ||
-          g.name?.toLowerCase().includes("speaking") ||
-          g.name?.toLowerCase().includes("chat")
-      );
+      return groups.filter((g) => {
+        const tag = ((g.tag || (g as StudyGroup & { themeName?: string }).themeName || "")).toLowerCase();
+        const name = (g.name || "").toLowerCase();
+        return (
+          name.includes("giao tiếp") ||
+          name.includes("ipa") ||
+          name.includes("speaking") ||
+          name.includes("chat") ||
+          tag.includes("giao tiếp") ||
+          tag.includes("ipa") ||
+          tag.includes("speaking") ||
+          tag.includes("conversations")
+        );
+      });
     return groups;
   }, [groups, filter]);
 
@@ -152,6 +205,7 @@ export function useGroupsData(user: any, _awardXp?: (amt: number) => void) {
   return {
     groups,
     loading,
+    loadError,
     filter,
     setFilter,
     handleJoinGroup,

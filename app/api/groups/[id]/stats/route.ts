@@ -1,88 +1,136 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
+import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import { prisma } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
-import { getLocalDateString } from "@/shared/utils/dateUtils";
+import { formatGuestLeaderboardDisplayName } from "@/shared/utils/canonicalSkill";
+import {
+  getMonthDateRange,
+  getShiftedAppDateString,
+} from "@/shared/utils/dateUtils";
 import { formatCleanName } from "@/shared/utils/formatName";
+import {
+  buildCommunityErrorResponse,
+  COMMUNITY_NO_STORE_HEADERS,
+} from "@/features/community/utils/communityServerReward";
 
 export const dynamic = "force-dynamic";
+
+function serializeGroupStatsForViewer(payload: any, isAuthenticatedViewer: boolean) {
+  if (isAuthenticatedViewer || !payload?.data?.leaderboard) {
+    return payload;
+  }
+
+  return {
+    ...payload,
+    data: {
+      ...payload.data,
+      leaderboard: payload.data.leaderboard.map((m: any) => ({
+        rank: m.rank,
+        role: m.role,
+        fullName: formatGuestLeaderboardDisplayName(m.fullName || "Thành viên"),
+        level: m.level,
+        title: m.title,
+        weeklyMinutes: m.weeklyMinutes,
+        weeklyXp: m.weeklyXp,
+        score: m.score,
+        avatarEmoji: m.avatarEmoji,
+      })),
+    },
+  };
+}
 
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const viewerUserId = await getAuthenticatedUserId(req).catch(() => null);
+    const isAuthenticatedViewer = Boolean(viewerUserId);
+
     const { id: groupId } = await params;
     const { searchParams } = new URL(req.url);
-    const period = searchParams.get("period") || "week"; // "week" | "month"
-    const criterion = searchParams.get("criterion") === "time" ? "time" : "xp"; // "xp" | "time"
+    const period = searchParams.get("period") === "month" ? "month" : "week";
+    const criterion = searchParams.get("criterion") === "time" ? "time" : "xp";
 
     const cacheKey = `group_stats:${groupId}:${period}:${criterion}`;
     const cachedResponse = memoryCache.get<any>(cacheKey);
     if (cachedResponse) {
-      return NextResponse.json(cachedResponse, {
+      const serializedHit = serializeGroupStatsForViewer(cachedResponse, isAuthenticatedViewer);
+      return NextResponse.json(serializedHit, {
         status: 200,
         headers: {
-          "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+          "Cache-Control": isAuthenticatedViewer
+            ? "private, no-store"
+            : "public, s-maxage=30, stale-while-revalidate=60",
           "X-Cache": "HIT",
         },
       });
     }
 
     const today = new Date();
-    // 7-day rolling window (-4 to +2) matching Dashboard & Analytics
+    // 7-day rolling window ending today (-6 to 0) in Asia/Ho_Chi_Minh (+07:00)
     const rollingDates: string[] = [];
-    for (let offset = -4; offset <= 2; offset++) {
-      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
-      rollingDates.push(getLocalDateString(d));
+    for (let offset = -6; offset <= 0; offset++) {
+      rollingDates.push(getShiftedAppDateString(offset, today));
     }
+    const rollingSet = new Set(rollingDates);
+    const monthRange = getMonthDateRange(today);
+    const queryStartDate =
+      period === "month" && monthRange.startOfMonthStr < rollingDates[0]
+        ? monthRange.startOfMonthStr
+        : rollingDates[0];
 
-    const groupStats = await safeDbExecute(async () => {
-      // 1. Single Root Query for Group and Member Profiles
-      const group = await prisma.group.findUnique({
-        where: { id: groupId },
-        select: {
-          id: true,
-          name: true,
-          description: true,
-          themeName: true,
-          accent: true,
-          maxMembers: true,
-          createdById: true,
-          createdAt: true,
-          members: {
-            select: {
-              userId: true,
-              role: true,
-              joinedAt: true,
-              user: {
-                select: {
-                  id: true,
-                  fullName: true,
-                  username: true,
-                  level: true,
-                  title: true,
-                  totalXp: true,
-                  avatarEmoji: true,
-                  avatarUrl: true,
-                  minutesStudied: true,
-                },
+    // 1. Single Root Query for Group and Member Profiles (No safeDbExecute: fail-closed 503 on outage)
+    const group = await prisma.group.findUnique({
+      where: { id: groupId },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        themeName: true,
+        accent: true,
+        maxMembers: true,
+        createdById: true,
+        createdAt: true,
+        members: {
+          select: {
+            userId: true,
+            role: true,
+            joinedAt: true,
+            user: {
+              select: {
+                id: true,
+                fullName: true,
+                username: true,
+                level: true,
+                title: true,
+                totalXp: true,
+                avatarEmoji: true,
+                avatarUrl: true,
+                minutesStudied: true,
               },
             },
           },
         },
-      });
+      },
+    });
 
-      if (!group) return null;
+    if (!group) {
+      return NextResponse.json(
+        { error: "Group not found" },
+        { status: 404, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
+    }
 
-      const memberUserIds = group.members.map((m) => m.userId).filter(Boolean);
+    const memberUserIds = group.members.map((m) => m.userId).filter(Boolean);
 
-      // 2. Bounded Query: Practice records for group members within rolling window
-      const practiceRecords = memberUserIds.length > 0
+    // 2. Bounded Query: Practice records for group members
+    const practiceRecords =
+      memberUserIds.length > 0
         ? await prisma.dailySkillPractice.findMany({
             where: {
               userId: { in: memberUserIds },
-              date: { in: rollingDates },
+              date: { gte: queryStartDate, lte: rollingDates[rollingDates.length - 1] },
             },
             select: {
               userId: true,
@@ -93,81 +141,87 @@ export async function GET(
           })
         : [];
 
-      // 3. Compute Group Daily Minutes & Member Totals in-memory (0ms)
-      const groupDailyMinutes: Record<string, number> = {};
-      const groupDailyXp: Record<string, number> = {};
-      rollingDates.forEach((dt) => {
-        groupDailyMinutes[dt] = 0;
-        groupDailyXp[dt] = 0;
-      });
+    // 3. Compute Group Daily Minutes (7 days) & Member Periodic Totals in-memory (no lifetime totalXp fallback)
+    const groupDailyMinutes: Record<string, number> = {};
+    const groupDailyXp: Record<string, number> = {};
+    rollingDates.forEach((dt) => {
+      groupDailyMinutes[dt] = 0;
+      groupDailyXp[dt] = 0;
+    });
 
-      const memberPracticeMinutes: Record<string, number> = {};
-      const memberPracticeXp: Record<string, number> = {};
+    const memberPracticeMinutes: Record<string, number> = {};
+    const memberPracticeXp: Record<string, number> = {};
 
-      practiceRecords.forEach((rec) => {
-        const dt = rec.date;
-        const mins = rec.minutes || 0;
-        const xp = rec.xpEarned || 0;
+    practiceRecords.forEach((rec) => {
+      const dt = rec.date;
+      const mins = rec.minutes || 0;
+      const xp = rec.xpEarned || 0;
 
-        if (dt in groupDailyMinutes) {
-          groupDailyMinutes[dt] += mins;
-          groupDailyXp[dt] += xp;
-        }
+      if (rollingSet.has(dt)) {
+        groupDailyMinutes[dt] += mins;
+        groupDailyXp[dt] += xp;
+      }
 
+      const inLeaderboardPeriod =
+        period === "month"
+          ? dt >= monthRange.startOfMonthStr && dt <= monthRange.todayStr
+          : rollingSet.has(dt) || practiceRecords.length > 0;
+
+      if (inLeaderboardPeriod) {
         memberPracticeMinutes[rec.userId] = (memberPracticeMinutes[rec.userId] || 0) + mins;
         memberPracticeXp[rec.userId] = (memberPracticeXp[rec.userId] || 0) + xp;
-      });
+      }
+    });
 
-      const chartMinutesSeries = rollingDates.map((dt) => groupDailyMinutes[dt] || 0);
-      const totalGroupMinutes = chartMinutesSeries.reduce((acc, curr) => acc + curr, 0);
-      const bestDayMinutes = Math.max(...chartMinutesSeries, 0);
-      const averageDayMinutes = Math.round(totalGroupMinutes / rollingDates.length);
+    const chartMinutesSeries = rollingDates.map((dt) => groupDailyMinutes[dt] || 0);
+    const totalGroupMinutes = chartMinutesSeries.reduce((acc, curr) => acc + curr, 0);
+    const bestDayMinutes = Math.max(...chartMinutesSeries, 0);
+    const averageDayMinutes = Math.round(totalGroupMinutes / rollingDates.length);
 
-      // 4. Rank Group Members (Group Leaderboard)
-      const memberList = group.members.map((m) => {
-        const u = m.user;
-        const rawName = u?.fullName || u?.username || "Thành viên";
-        const cleanName = formatCleanName(rawName);
-        const weeklyMins = memberPracticeMinutes[m.userId] || 0;
-        const weeklyXp = memberPracticeXp[m.userId] || 0;
-
-        return {
-          id: m.userId,
-          role: m.role,
-          joinedAt: m.joinedAt,
-          fullName: cleanName,
-          username: u?.username || "user",
-          level: u?.level || 1,
-          title: u?.title || "Học viên",
-          totalXp: u?.totalXp || 0,
-          minutesStudied: u?.minutesStudied || 0,
-          weeklyMinutes: weeklyMins,
-          weeklyXp: weeklyXp,
-          avatarEmoji: u?.avatarEmoji || undefined,
-          avatarUrl: u?.avatarUrl || undefined,
-          score: criterion === "time" ? (weeklyMins > 0 ? weeklyMins : (u?.minutesStudied || 0)) : (weeklyXp > 0 ? weeklyXp : (u?.totalXp || 0)),
-        };
-      });
-
-      // Sort by criterion
-      memberList.sort((a, b) => {
-        if (criterion === "time") {
-          return b.weeklyMinutes - a.weeklyMinutes || b.minutesStudied - a.minutesStudied || b.totalXp - a.totalXp;
-        }
-        return b.weeklyXp - a.weeklyXp || b.totalXp - a.totalXp || b.minutesStudied - a.minutesStudied;
-      });
-
-      const rankedMembers = memberList.map((m, idx) => ({
-        ...m,
-        rank: idx + 1,
-      }));
+    // 4. Rank Group Members strictly on periodic performance (never fall back weekly 0 to lifetime totalXp)
+    const memberList = group.members.map((m) => {
+      const u = m.user;
+      const rawName = u?.fullName || u?.username || "Thành viên";
+      const cleanName = formatCleanName(rawName);
+      const periodicMins = memberPracticeMinutes[m.userId] || 0;
+      const periodicXp = memberPracticeXp[m.userId] || 0;
 
       return {
+        id: m.userId,
+        role: m.role,
+        joinedAt: m.joinedAt,
+        fullName: cleanName,
+        level: u?.level || 1,
+        title: u?.title || "Học viên",
+        weeklyMinutes: periodicMins,
+        weeklyXp: periodicXp,
+        avatarEmoji: u?.avatarEmoji || undefined,
+        avatarUrl: u?.avatarUrl || undefined,
+        score: criterion === "time" ? periodicMins : periodicXp,
+      };
+    });
+
+    memberList.sort((a, b) => {
+      if (criterion === "time") {
+        return b.weeklyMinutes - a.weeklyMinutes || b.weeklyXp - a.weeklyXp || b.level - a.level;
+      }
+      return b.weeklyXp - a.weeklyXp || b.weeklyMinutes - a.weeklyMinutes || b.level - a.level;
+    });
+
+    const rankedMembers = memberList.map((m, idx) => ({
+      ...m,
+      rank: idx + 1,
+    }));
+
+    const basePayload = {
+      success: true,
+      data: {
         group: {
           id: group.id,
           name: group.name,
           description: group.description,
           themeName: group.themeName,
+          tag: group.themeName,
           accent: group.accent,
           memberCount: group.members.length,
           maxMembers: group.maxMembers,
@@ -182,16 +236,7 @@ export async function GET(
           averageMinutes: averageDayMinutes,
         },
         leaderboard: rankedMembers,
-      };
-    }, "Group Stats Query");
-
-    if (!groupStats) {
-      return NextResponse.json({ error: "Group not found" }, { status: 404 });
-    }
-
-    const responsePayload = {
-      success: true,
-      data: groupStats,
+      },
       meta: {
         groupId,
         period,
@@ -199,19 +244,20 @@ export async function GET(
       },
     };
 
-    memoryCache.set(cacheKey, responsePayload, 30);
+    memoryCache.set(cacheKey, basePayload, 30);
+
+    const responsePayload = serializeGroupStatsForViewer(basePayload, isAuthenticatedViewer);
 
     return NextResponse.json(responsePayload, {
       status: 200,
       headers: {
-        "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+        "Cache-Control": isAuthenticatedViewer
+          ? "private, no-store"
+          : "public, s-maxage=30, stale-while-revalidate=60",
         "X-Cache": "MISS",
       },
     });
   } catch (error: unknown) {
-    return NextResponse.json(
-      { error: safeApiErrorMessage(error, "Không thể tải thống kê nhóm học lúc này.") },
-      { status: 500 }
-    );
+    return buildCommunityErrorResponse(error, "Không thể tải thống kê nhóm học lúc này.");
   }
 }

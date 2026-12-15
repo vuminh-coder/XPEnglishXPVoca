@@ -68,10 +68,10 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
   return (
     <section aria-label="Bục vinh danh Top 3" className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <h2 className="text-xs font-extrabold uppercase tracking-wider text-sub">
           Vinh danh dẫn đầu
         </h2>
-        <span className="text-[0.6875rem] font-medium text-slate-400 dark:text-slate-500">
+        <span className="text-[0.6875rem] font-medium text-muted-theme">
           {criterion === "xp" ? "Tính theo tổng XP" : "Tính theo phút luyện tập"}
         </span>
       </div>
@@ -96,7 +96,7 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
               key={item.id || rank}
               className={`rounded-xl border px-3.5 py-3 flex items-center justify-between gap-3 transition-colors ${
                 rank === 1
-                  ? "border-amber-200/90 dark:border-amber-800/60 bg-amber-50/40 dark:bg-amber-950/15"
+                  ? "border-amber-accent/45 bg-amber-tint"
                   : "border-theme bg-canvas-subtle"
               } ${item.isCurrentUser ? "ring-1 ring-[var(--color-primary-ring)]" : ""}`}
             >
@@ -109,8 +109,8 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
                   size={isSingleLeader ? "w-11 h-11" : "w-10 h-10"}
                   className={
                     rank === 1
-                      ? "shrink-0 ring-2 ring-amber-400/80 dark:ring-amber-500/70"
-                      : "shrink-0 ring-1 ring-slate-200 dark:ring-slate-700"
+                      ? "shrink-0 ring-2 ring-[var(--color-warning)]/80"
+                      : "shrink-0 ring-1 ring-[var(--xp-border)]"
                   }
                 />
 
@@ -118,10 +118,10 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
                   <span
                     className={`inline-block text-[0.6875rem] font-extrabold whitespace-nowrap leading-tight ${
                       rank === 1
-                        ? "text-amber-700 dark:text-amber-300"
+                        ? "text-amber-text"
                         : rank === 2
-                        ? "text-slate-600 dark:text-slate-300"
-                        : "text-orange-700 dark:text-orange-300"
+                        ? "text-sub"
+                        : "text-amber-accent"
                     }`}
                   >
                     {label}
@@ -136,10 +136,10 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
                     )}
                   </p>
 
-                  <p className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <p className="text-[0.6875rem] font-medium text-sub flex items-center gap-1.5">
                     <span>Cấp {item.level || 1}</span>
                     <span>·</span>
-                    <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-semibold">
+                    <span className="inline-flex items-center gap-0.5 text-amber-text font-semibold">
                       <Flame className="w-3 h-3 fill-current" />
                       {streak}d
                     </span>
@@ -151,11 +151,7 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
                 <div
                   className={`font-black tabular-nums leading-none ${
                     isSingleLeader ? "text-lg sm:text-xl" : "text-base"
-                  } ${
-                    rank === 1
-                      ? "text-amber-700 dark:text-amber-300"
-                      : "text-slate-900 dark:text-white"
-                  }`}
+                  } ${rank === 1 ? "text-amber-text" : "text-main"}`}
                 >
                   {formatScore(item)}{" "}
                   <span className="text-[0.6875rem] font-bold opacity-75">{unitLabel}</span>

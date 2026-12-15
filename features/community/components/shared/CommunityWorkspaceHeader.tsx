@@ -29,9 +29,9 @@ const COMMUNITY_TABS: {
   accentClass: string;
 }[] = [
   { id: "FEED", label: "Bảng Tin", Icon: MessageSquare, accentClass: "text-brand-text" },
-  { id: "LEADERBOARD", label: "Xếp Hạng", Icon: Trophy, accentClass: "text-amber-500" },
-  { id: "FRIENDS", label: "Bạn Bè", Icon: UserPlus, accentClass: "text-sky-600 dark:text-sky-400" },
-  { id: "GROUPS", label: "Nhóm Học", Icon: Users, accentClass: "text-indigo-500 dark:text-indigo-400" },
+  { id: "LEADERBOARD", label: "Xếp Hạng", Icon: Trophy, accentClass: "text-amber-accent" },
+  { id: "FRIENDS", label: "Bạn Bè", Icon: UserPlus, accentClass: "text-brand-text" },
+  { id: "GROUPS", label: "Nhóm Học", Icon: Users, accentClass: "text-ai-accent" },
 ];
 
 const TAB_HEADINGS: Record<CommunityTab, { title: string; subtitle: string }> = {
@@ -112,14 +112,14 @@ export const CommunityWorkspaceHeader: React.FC<CommunityWorkspaceHeaderProps> =
   };
 
   return (
-    <div className="space-y-3 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div className="space-y-3 border-b border-theme">
       {/* Row 1: Page Title & Crisp Hairline Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-display leading-tight">
+          <h1 className="text-xl sm:text-2xl font-black text-main font-display leading-tight">
             {title}
           </h1>
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">
+          <p className="text-xs font-medium text-sub leading-relaxed mt-0.5">
             {subtitle}
           </p>
         </div>
@@ -144,7 +144,7 @@ export const CommunityWorkspaceHeader: React.FC<CommunityWorkspaceHeaderProps> =
               role="tab"
               aria-selected={isActive}
               onClick={() => onChangeTab(id)}
-              className={`relative min-h-[2.25rem] sm:min-h-0 pb-2.5 pt-1 text-xs sm:text-[0.8125rem] flex items-center gap-1.5 whitespace-nowrap cursor-pointer select-none transition-colors border-b-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+              className={`relative min-h-[2.75rem] sm:min-h-0 pb-2.5 pt-1 text-xs sm:text-[0.8125rem] flex items-center gap-1.5 whitespace-nowrap cursor-pointer select-none transition-colors border-b-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                 isActive
                   ? "border-brand text-brand-text font-extrabold"
                   : "border-transparent text-sub hover:text-main font-semibold"

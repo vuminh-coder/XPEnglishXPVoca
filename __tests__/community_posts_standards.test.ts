@@ -1,13 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { GET as getPosts, POST as createPost } from "@/app/api/posts/route";
 import { POST as addComment } from "@/app/api/posts/[id]/comment/route";
-import { POST as addCommentAlias } from "@/app/api/posts/[id]/comments/route";
+import { GET as getComments, POST as addCommentAlias } from "@/app/api/posts/[id]/comments/route";
 import { POST as toggleLike } from "@/app/api/posts/[id]/like/route";
 import { GET as getGroups } from "@/app/api/groups/route";
 import { POST as joinGroup } from "@/app/api/groups/[id]/join/route";
 import { prisma } from "@/infrastructure/database/prisma";
 import * as authModule from "@/infrastructure/auth/auth";
 import * as cacheModule from "@/infrastructure/cache/dashboardCache";
+import { memoryCache } from "@/infrastructure/cache/memoryCache";
 
 describe("Community & Social Performance & Query Standards", () => {
   beforeEach(() => {
@@ -83,6 +84,7 @@ describe("Community & Social Performance & Query Standards", () => {
           }),
         },
         post: {
+          count: vi.fn().mockResolvedValue(0),
           create: vi.fn().mockImplementation((args) => {
             postCreateArgs = args;
             return Promise.resolve({
@@ -133,32 +135,56 @@ describe("Community & Social Performance & Query Standards", () => {
     });
   });
 
-  describe("2. POST /api/posts/[id]/comment & comments alias", () => {
-    it("creates comment with selective projection and without leaking sensitive user data", async () => {
+  describe("2. POST /api/posts/[id]/comment & comments pagination/alias", () => {
+    it("creates comment atomically inside transaction with server +5 XP daily cap and no skill-chart write", async () => {
       const userId = "user_commenter";
       vi.spyOn(authModule, "getAuthenticatedUserId").mockResolvedValue(userId);
+      const invalidateDashboardSpy = vi.spyOn(cacheModule, "invalidateDashboardCache");
 
       let postFindArgs: any = null;
       let commentCreateArgs: any = null;
+      const dailySkillCreateSpy = vi.fn();
 
-      (vi.spyOn(prisma.post, "findUnique") as any).mockImplementation(async (args: any) => {
-        postFindArgs = args;
-        return { id: "post_abc" };
-      });
-
-      (vi.spyOn(prisma.comment, "create") as any).mockImplementation(async (args: any) => {
-        commentCreateArgs = args;
-        return {
-          id: "cmt_123",
-          content: "Great post!",
-          user: {
+      const mockTx = {
+        post: {
+          findUnique: vi.fn().mockImplementation(async (args: any) => {
+            postFindArgs = args;
+            return { id: "post_abc" };
+          }),
+        },
+        comment: {
+          count: vi.fn().mockResolvedValue(2),
+          create: vi.fn().mockImplementation(async (args: any) => {
+            commentCreateArgs = args;
+            return {
+              id: "cmt_123",
+              content: "Great post!",
+              user: {
+                id: userId,
+                fullName: "Commenter",
+                username: "commenter",
+                avatarEmoji: "🦉",
+                avatarUrl: null,
+              },
+            };
+          }),
+        },
+        profile: {
+          findUnique: vi.fn().mockResolvedValue({ id: userId, totalXp: 100, level: 2 }),
+          update: vi.fn().mockResolvedValue({
             id: userId,
-            fullName: "Commenter",
-            username: "commenter",
-            avatarEmoji: "🦉",
-          },
-        };
-      });
+            totalXp: 105,
+            level: 2,
+            title: "Explorer",
+          }),
+        },
+        dailySkillPractice: {
+          upsert: dailySkillCreateSpy,
+          create: dailySkillCreateSpy,
+        },
+      };
+
+      vi.spyOn(prisma, "$transaction").mockImplementation(async (callback: any) => callback(mockTx));
 
       const req = new Request("http://localhost/api/posts/post_abc/comment", {
         method: "POST",
@@ -172,6 +198,10 @@ describe("Community & Social Performance & Query Standards", () => {
       expect(res.status).toBe(200);
       expect(json.success).toBe(true);
       expect(json.data.author).toBe("Commenter");
+      expect(json.xpAwarded).toBe(5);
+      expect(json.profile.totalXp).toBe(105);
+      expect(dailySkillCreateSpy).not.toHaveBeenCalled();
+      expect(invalidateDashboardSpy).toHaveBeenCalledWith(userId);
 
       // Verify selective projection on post check
       expect(postFindArgs.select).toEqual({ id: true });
@@ -181,8 +211,31 @@ describe("Community & Social Performance & Query Standards", () => {
       expect(commentCreateArgs.select.user.select.passwordHash).toBeUndefined();
     });
 
-    it("verifies comments alias re-export route operates identically", async () => {
+    it("supports GET /api/posts/[id]/comments pagination for comments #11+ and keeps POST alias identical", async () => {
       expect(addCommentAlias).toBe(addComment);
+
+      (vi.spyOn(prisma.post, "findUnique") as any).mockResolvedValue({ id: "post_abc" });
+      (vi.spyOn(prisma.comment, "findMany") as any).mockResolvedValue([
+        {
+          id: "cmt_11",
+          content: "Comment 11",
+          createdAt: new Date("2026-12-15T10:00:00Z"),
+          user: { id: "u_11", fullName: "Minh Anh", username: "ma", avatarEmoji: "✨", avatarUrl: null },
+        },
+      ]);
+      (vi.spyOn(prisma.comment, "count") as any).mockResolvedValue(12);
+
+      const req = new Request("http://localhost/api/posts/post_abc/comments?skip=10&limit=1");
+      const res = await getComments(req, { params: Promise.resolve({ id: "post_abc" }) });
+      const json = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(json.success).toBe(true);
+      expect(json.data).toHaveLength(1);
+      expect(json.data[0].id).toBe("cmt_11");
+      expect(json.skip).toBe(10);
+      expect(json.limit).toBe(1);
+      expect(json.hasMore).toBe(true);
     });
   });
 
@@ -232,6 +285,10 @@ describe("Community & Social Performance & Query Standards", () => {
         ];
       });
 
+      (vi.spyOn(prisma.groupMember, "findMany") as any).mockResolvedValueOnce([
+        { groupId: "grp_1", role: "MEMBER" },
+      ]);
+
       const req = new Request("http://localhost/api/groups");
       const res = await getGroups(req);
       const json = await res.json();
@@ -241,23 +298,31 @@ describe("Community & Social Performance & Query Standards", () => {
       expect(groupFindManyArgs.select.members.take).toBe(10);
     });
 
-    it("POST /api/groups/[id]/join leverages _count to verify capacity without loading all member rows", async () => {
+    it("POST /api/groups/[id]/join runs inside $transaction with _count capacity guard and invalidates group_stats cache", async () => {
       const userId = "user_joiner";
       vi.spyOn(authModule, "getAuthenticatedUserId").mockResolvedValue(userId);
+      const cacheInvalidateSpy = vi.spyOn(memoryCache, "invalidatePattern");
 
       let groupLookupArgs: any = null;
-      (vi.spyOn(prisma.group, "findUnique") as any).mockImplementation(async (args: any) => {
-        groupLookupArgs = args;
-        return {
-          id: "grp_tech",
-          maxMembers: 30,
-          _count: { members: 10 },
-        };
-      });
+      const mockTx = {
+        group: {
+          findUnique: vi.fn().mockImplementation(async (args: any) => {
+            groupLookupArgs = args;
+            return {
+              id: "grp_tech",
+              maxMembers: 30,
+              _count: { members: 10 },
+            };
+          }),
+        },
+        groupMember: {
+          findUnique: vi.fn().mockResolvedValue(null),
+          create: vi.fn().mockResolvedValue({ id: "gm_new" }),
+          count: vi.fn().mockResolvedValue(11),
+        },
+      };
 
-      (vi.spyOn(prisma.groupMember, "findUnique") as any).mockResolvedValue(null);
-      (vi.spyOn(prisma.groupMember, "create") as any).mockResolvedValue({ id: "gm_new" });
-      (vi.spyOn(prisma.groupMember, "count") as any).mockResolvedValue(11);
+      vi.spyOn(prisma, "$transaction").mockImplementation(async (callback: any) => callback(mockTx));
 
       const req = new Request("http://localhost/api/groups/grp_tech/join", { method: "POST" });
       const res = await joinGroup(req, { params: Promise.resolve({ id: "grp_tech" }) });
@@ -266,6 +331,7 @@ describe("Community & Social Performance & Query Standards", () => {
       expect(res.status).toBe(200);
       expect(json.data.joined).toBe(true);
       expect(json.data.memberCount).toBe(11);
+      expect(cacheInvalidateSpy).toHaveBeenCalledWith("group_stats:grp_tech:");
 
       // Verify selective count projection (No full member array loaded into memory)
       expect(groupLookupArgs.select._count).toBeDefined();

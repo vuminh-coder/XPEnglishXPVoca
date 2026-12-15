@@ -65,8 +65,8 @@
 ## 5. Cộng Đồng, Hồ Sơ, Thương Mại & Quản Trị
 | Route | Mục Đích | Ghi Chú Kỹ Thuật |
 |:---|:---|:---|
-| `/community` | Unified Multi-Tab Social Hub (Feed, Ranks, Friends, Groups) | Zero Reload `?tab=`, polling BXH 10s + `processLeaderboardWithUser`. |
-| `/community/leaderboard`, `/friends`, `/groups` | Route trực tiếp delegate sang `CommunityHub` | Mở đúng `initialTab` tương ứng với `0ms` chuyển qua lại. |
+| `/community` | Unified Multi-Tab Social Hub (Feed, Ranks, Friends, Groups) | Chuyển tab bằng `router.push` (lịch sử Back/Forward chuẩn), đã gỡ bỏ `community.css` di sản, BXH đối soát theo `id` + `currentUser`, prefetch dữ liệu đa nhánh qua `prefetchEngine`. |
+| `/community/leaderboard`, `/friends`, `/groups` | Route trực tiếp delegate sang `CommunityHub` | Mở đúng `initialTab` tương ứng, liên kết chéo từ `DashboardLeaderboardCard` trỏ thẳng `/community/friends`. |
 | `/profile` | Hồ sơ cá nhân, thống kê 5 kỹ năng, danh hiệu & kho vật phẩm | Unboxed Editorial hydrated qua `/api/user/profile/overview`, trang bị trực tiếp từ `PurchaseLog` & liên kết lộ trình `/onboarding`. |
 | `/profile/achievements` | Bộ sưu tập huy chương thành tích | Đồng bộ dữ liệu thật với `/profile`, lọc trạng thái & danh mục, liên kết trực tiếp tới bài luyện tập. |
 | `/settings` | Cài đặt tài khoản, mục tiêu ngày, thông báo & 8 giao diện sáng/tối | Unboxed Editorial 2 cột đồng bộ Profile Suite, gạt Sáng/Tối (`getOppositeModeTheme`) + lưới 8 thẻ xem trước `ThemeVisualCardsGrid` qua `useUiStore` (`xp_theme_preference`), xác thực `/api/user/profile`. |

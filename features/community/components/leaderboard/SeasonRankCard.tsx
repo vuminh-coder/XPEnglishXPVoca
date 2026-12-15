@@ -31,25 +31,39 @@ interface SeasonPayload {
 }
 
 const TIER_TEXT_ACCENT: Record<RankTier["id"], string> = {
-  bronze: "text-amber-800 dark:text-amber-400",
-  silver: "text-slate-700 dark:text-slate-200",
-  gold: "text-amber-600 dark:text-amber-400",
-  platinum: "text-sky-700 dark:text-sky-300",
+  bronze: "text-amber-text",
+  silver: "text-main",
+  gold: "text-amber-accent",
+  platinum: "text-brand-text",
   diamond: "text-brand-text",
 };
 
 export const SeasonRankCard: React.FC = () => {
   const [data, setData] = useState<SeasonPayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [claiming, setClaiming] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const userId = useUserStore((s) => s.user?.id);
   const updateUserStats = useUserStore((s) => s.updateUserStats);
+  const [prevUserId, setPrevUserId] = useState(userId);
+
+  if (userId !== prevUserId) {
+    setPrevUserId(userId);
+    setData(null);
+    setMessage(null);
+    setLoadError(null);
+    setLoading(true);
+  }
 
   const refreshData = async () => {
     try {
       const res = await fetch("/api/season", { credentials: "include", cache: "no-store" });
-      const json = await res.json();
-      if (json?.success) setData(json.data);
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json?.success) {
+        setLoadError(null);
+        setData(json.data);
+      }
     } catch {
       /* ignore */
     }
@@ -57,23 +71,31 @@ export const SeasonRankCard: React.FC = () => {
 
   useEffect(() => {
     let active = true;
+
     const fetchSeason = async () => {
       try {
         const res = await fetch("/api/season", { credentials: "include", cache: "no-store" });
-        const json = await res.json();
-        if (active && json?.success) setData(json.data);
+        const json = await res.json().catch(() => ({}));
+        if (!active) return;
+        if (!res.ok) {
+          setLoadError(json?.error || "Không thể tải bảng xếp hạng mùa giải.");
+          return;
+        }
+        if (json?.success) {
+          setData(json.data);
+        }
       } catch {
-        /* keep empty on network error */
+        if (active) setLoadError("Không thể kết nối máy chủ mùa giải.");
       } finally {
         if (active) setLoading(false);
       }
     };
 
-    fetchSeason();
+    void fetchSeason();
     return () => {
       active = false;
     };
-  }, []);
+  }, [userId]);
 
   const handleClaim = async () => {
     setClaiming(true);
@@ -81,7 +103,7 @@ export const SeasonRankCard: React.FC = () => {
     try {
       const res = await fetch("/api/season/claim", { method: "POST", credentials: "include" });
       const json = await res.json();
-      if (json?.success) {
+      if (res.ok && json?.success) {
         setMessage(`Đã nhận +${json.data.coinsAwarded} Coins!`);
         if (typeof json.data.coins === "number") updateUserStats({ coins: json.data.coins });
         await refreshData();
@@ -112,6 +134,17 @@ export const SeasonRankCard: React.FC = () => {
     );
   }
 
+  if (loadError) {
+    return (
+      <div
+        role="alert"
+        className="p-3 rounded-xl bg-amber-tint border border-amber-accent/35 text-xs font-medium text-amber-text"
+      >
+        {loadError}
+      </div>
+    );
+  }
+
   if (!data || !data.season || !Array.isArray(data.tiers) || data.tiers.length === 0) {
     return null;
   }
@@ -126,10 +159,10 @@ export const SeasonRankCard: React.FC = () => {
     <section aria-label="Mùa giải và hạng" className="space-y-4">
       {/* Header: Editorial Title + Plain Countdown Text */}
       <div className="flex items-baseline justify-between gap-2">
-        <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <h4 className="text-xs font-extrabold uppercase tracking-wider text-sub">
           {season.name}
         </h4>
-        <span className="text-xs font-mono text-slate-400 dark:text-slate-500 tabular-nums shrink-0">
+        <span className="text-xs font-mono text-muted-theme tabular-nums shrink-0">
           Còn {season.daysLeft} ngày
         </span>
       </div>
@@ -145,7 +178,7 @@ export const SeasonRankCard: React.FC = () => {
                   Hạng {currentTier.name}
                 </div>
                 {me.rank > 0 && (
-                  <div className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                  <div className="text-[0.6875rem] font-medium text-sub tabular-nums">
                     Xếp #{me.rank} mùa này
                   </div>
                 )}
@@ -153,15 +186,15 @@ export const SeasonRankCard: React.FC = () => {
             </div>
 
             <div className="text-right shrink-0">
-              <div className="text-lg font-black tabular-nums text-slate-900 dark:text-white leading-none">
+              <div className="text-lg font-black tabular-nums text-main leading-none">
                 {me.xp.toLocaleString("vi-VN")}{" "}
-                <span className="text-[0.6875rem] font-bold text-slate-400">XP</span>
+                <span className="text-[0.6875rem] font-bold text-muted-theme">XP</span>
               </div>
             </div>
           </div>
 
           <div
-            className="h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden"
+            className="h-1.5 w-full rounded-full bg-canvas-subtle overflow-hidden"
             role="progressbar"
             aria-valuenow={progress?.percent ?? 0}
             aria-valuemin={0}
@@ -173,42 +206,42 @@ export const SeasonRankCard: React.FC = () => {
             />
           </div>
 
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-sub">
             {progress?.nextTier ? (
               <>
                 Còn{" "}
-                <strong className="font-bold text-slate-800 dark:text-slate-200 tabular-nums">
+                <strong className="font-bold text-main tabular-nums">
                   {progress.xpToNext.toLocaleString("vi-VN")} XP
                 </strong>{" "}
                 để lên {progress.nextTier.name}
               </>
             ) : (
-              <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="font-semibold text-emerald-text">
                 Đã đạt hạng cao nhất mùa giải
               </span>
             )}
           </p>
         </div>
       ) : (
-        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        <p className="text-xs text-sub leading-relaxed">
           Đăng nhập để ghi nhận XP mùa giải và thăng hạng theo từng mốc.
         </p>
       )}
 
       {/* Unboxed Typographic Tier Ladder (Single-line rows, zero cramped 5-col mini boxes) */}
       <div className="space-y-1.5 pt-1">
-        <div className="flex items-center justify-between text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <div className="flex items-center justify-between text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme">
           <span>Mốc thăng hạng</span>
           <span>Ngưỡng XP</span>
         </div>
 
         <ul
-          className="divide-y divide-slate-200/60 dark:divide-slate-800/60 border-t border-slate-200/70 dark:border-slate-800/70"
+          className="divide-y divide-[var(--xp-border)] border-t border-theme"
           aria-label="Các hạng và mốc XP"
         >
           {tiers.map((t) => {
             const isCurrent = Boolean(me && t.id === currentTier.id);
-            const tAccent = TIER_TEXT_ACCENT[t.id] || "text-slate-700 dark:text-slate-300";
+            const tAccent = TIER_TEXT_ACCENT[t.id] || "text-main";
 
             return (
               <li
@@ -223,7 +256,7 @@ export const SeasonRankCard: React.FC = () => {
                   <TierShieldIcon tierId={t.id} className="w-4 h-4 shrink-0" />
                   <span
                     className={`truncate ${
-                      isCurrent ? `font-extrabold ${tAccent}` : "font-semibold text-slate-700 dark:text-slate-300"
+                      isCurrent ? `font-extrabold ${tAccent}` : "font-semibold text-sub"
                     }`}
                   >
                     {t.name}
@@ -238,8 +271,8 @@ export const SeasonRankCard: React.FC = () => {
                 <span
                   className={`font-mono text-xs tabular-nums shrink-0 ${
                     isCurrent
-                      ? "font-extrabold text-slate-900 dark:text-white"
-                      : "text-slate-400 dark:text-slate-500"
+                      ? "font-extrabold text-main"
+                      : "text-muted-theme"
                   }`}
                 >
                   {formatRankXp(t.minXp)}
@@ -252,19 +285,19 @@ export const SeasonRankCard: React.FC = () => {
 
       {/* Unboxed Previous Season Settlement */}
       {prev && prev.rewardCoins > 0 && (
-        <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800/70 space-y-2">
+        <div className="pt-3 border-t border-theme space-y-2">
           <div className="flex items-baseline justify-between gap-2 text-xs">
-            <span className="text-slate-600 dark:text-slate-300 font-medium">
+            <span className="text-sub font-medium">
               {prev.season.name} · Hạng{" "}
-              <strong className="font-bold text-slate-900 dark:text-white">{prev.tier.name}</strong>
+              <strong className="font-bold text-main">{prev.tier.name}</strong>
             </span>
-            <span className="font-mono font-bold text-amber-600 dark:text-amber-400 tabular-nums shrink-0">
+            <span className="font-mono font-bold text-amber-text tabular-nums shrink-0">
               +{prev.rewardCoins} Coins
             </span>
           </div>
 
           {prev.claimed ? (
-            <div className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <div className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-text">
               <Check className="w-3.5 h-3.5" />
               <span>Đã nhận thưởng mùa trước</span>
             </div>
@@ -274,14 +307,14 @@ export const SeasonRankCard: React.FC = () => {
               id="season-claim-reward"
               onClick={handleClaim}
               disabled={claiming}
-              className="w-full h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-amber-50 dark:hover:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800/60 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full min-h-[2.75rem] sm:min-h-0 sm:h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-amber-tint text-amber-text border border-amber-accent/45 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
             >
               {claiming ? "Đang nhận..." : `Nhận ${prev.rewardCoins} Coins thưởng`}
             </button>
           ) : null}
 
           {message && (
-            <p role="status" className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <p role="status" className="text-xs font-semibold text-sub">
               {message}
             </p>
           )}

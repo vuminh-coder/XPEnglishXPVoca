@@ -3,8 +3,13 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { calculateLevelAndTitle } from "@/shared/utils/xp";
-import { safeApiErrorMessage, sanitizeInput } from "@/infrastructure/security/validation";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { getAppStartOfToday } from "@/shared/utils/dateUtils";
+import {
+  buildCommunityErrorResponse,
+  COMMUNITY_NO_STORE_HEADERS,
+  sanitizeSocialText,
+} from "@/features/community/utils/communityServerReward";
 
 export async function GET(request: Request) {
   try {
@@ -122,18 +127,18 @@ export async function GET(request: Request) {
       };
     });
 
-    return NextResponse.json({
-      success: true,
-      data: formattedPosts,
-      page,
-      limit,
-      hasMore: posts.length === limit,
-    });
-  } catch (error: any) {
     return NextResponse.json(
-      { error: safeApiErrorMessage(error, "Không thể tải bảng tin cộng đồng.") },
-      { status: 500 }
+      {
+        success: true,
+        data: formattedPosts,
+        page,
+        limit,
+        hasMore: posts.length === limit,
+      },
+      { status: 200, headers: COMMUNITY_NO_STORE_HEADERS }
     );
+  } catch (error: unknown) {
+    return buildCommunityErrorResponse(error, "Không thể tải bảng tin cộng đồng.");
   }
 }
 
@@ -141,26 +146,35 @@ export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
     }
 
     if (isRateLimited(`create_post_${userId}`, 5, 10 * 60_000)) {
       return NextResponse.json(
         { error: "Bạn đang đăng bài quá nhanh. Vui lòng đợi ít phút trước khi đăng tiếp." },
-        { status: 429 }
+        { status: 429, headers: COMMUNITY_NO_STORE_HEADERS }
       );
     }
 
-    const body = await request.json();
-    const { content } = body;
+    const body = await request.json().catch(() => ({}));
+    const { content } = body as { content?: unknown };
 
     if (!content || typeof content !== "string" || !content.trim()) {
-      return NextResponse.json({ error: "Content is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Content is required" },
+        { status: 400, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
     }
 
-    const cleanContent = sanitizeInput(content.trim().slice(0, 2000));
+    const cleanContent = sanitizeSocialText(content, 2000, true);
     if (!cleanContent) {
-      return NextResponse.json({ error: "Nội dung bài viết không hợp lệ." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Nội dung bài viết không hợp lệ." },
+        { status: 400, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
     }
 
     // Auto extract #Hashtags from post text
@@ -168,9 +182,8 @@ export async function POST(request: Request) {
     const extractedTags = cleanContent.match(hashtagRegex) || [];
     const uniqueTags: string[] = Array.from(new Set(extractedTags)).slice(0, 10);
 
-    // Cap rewarded posts per day to 3 to prevent post-spam XP farming
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
+    // Cap rewarded posts per day to 3 anchored to Vietnam timezone (+07:00)
+    const startOfToday = getAppStartOfToday();
 
     const { post, updatedProfile, xpAwarded } = await prisma.$transaction(async (tx) => {
       const profile = await tx.profile.findUnique({
@@ -254,11 +267,11 @@ export async function POST(request: Request) {
       profile: updatedProfile,
     };
 
-    return NextResponse.json({ success: true, data: formattedPost });
-  } catch (error: any) {
     return NextResponse.json(
-      { error: safeApiErrorMessage(error, "Không thể đăng bài viết lúc này.") },
-      { status: 500 }
+      { success: true, data: formattedPost },
+      { status: 200, headers: COMMUNITY_NO_STORE_HEADERS }
     );
+  } catch (error: unknown) {
+    return buildCommunityErrorResponse(error, "Không thể đăng bài viết lúc này.");
   }
 }

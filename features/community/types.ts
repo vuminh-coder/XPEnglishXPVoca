@@ -79,6 +79,14 @@ export interface FriendSuggestion {
   title?: string;
 }
 
+export interface FriendSearchResult {
+  id: string;
+  fullName: string;
+  level?: number;
+  title?: string | null;
+  avatarEmoji?: string;
+}
+
 export interface StudyGroup {
   id: string;
   name: string;

@@ -5,7 +5,7 @@ import { CommunityHeaderSkeleton } from "@/features/community/components/Communi
 export default function CommunityFeedLoading() {
   return (
     <div
-      className="min-h-screen bg-canvas pb-24 md:pb-12 px-0 font-sans select-none"
+      className="min-h-screen bg-canvas pb-44 lg:pb-12 px-0 font-sans select-none"
       aria-busy="true"
       aria-label="Đang tải bảng tin cộng đồng"
     >
@@ -32,7 +32,7 @@ export default function CommunityFeedLoading() {
             </div>
 
             {/* 5-Tab Underline FeedCategoryFilter Skeleton */}
-            <div className="flex items-center gap-5 border-b border-slate-200/80 dark:border-slate-800/80 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-5 border-b border-theme overflow-x-auto no-scrollbar">
               {[24, 16, 32, 24, 28].map((w, idx) => (
                 <div
                   key={idx}
@@ -46,7 +46,7 @@ export default function CommunityFeedLoading() {
             </div>
 
             {/* Feed Posts List with #tag pill + Like/Comment actions */}
-            <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+            <div className="divide-y divide-[var(--xp-border)]">
               {[0, 1, 2].map((i) => (
                 <div key={i} className="py-5 space-y-3">
                   <div className="flex items-center justify-between gap-3">
@@ -71,7 +71,7 @@ export default function CommunityFeedLoading() {
           </div>
 
           {/* Right Sidebar: Top Learners + Suggested Groups with row CTAs */}
-          <div className="lg:col-span-4 lg:border-l border-slate-200/80 dark:border-slate-800/80 lg:pl-7 space-y-5 divide-y divide-slate-200/70 dark:divide-slate-800/70 [&>*:not(:first-child)]:pt-5">
+          <div className="lg:col-span-4 lg:border-l border-theme lg:pl-7 space-y-5 divide-y divide-[var(--xp-border)] [&>*:not(:first-child)]:pt-5">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <ShimmerBox className="h-4 w-36 rounded" />

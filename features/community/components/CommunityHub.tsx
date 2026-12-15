@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuthStore } from "@/stores/authStore";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
@@ -31,6 +31,7 @@ const TAB_PATH_MAP: Record<CommunityTab, string> = {
 };
 
 function CommunityHubContent({ initialTab }: CommunityHubProps) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const { user, awardXp } = useAuthStore();
 
@@ -44,6 +45,14 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
   };
 
   const [activeTab, setActiveTab] = useState<CommunityTab>(resolvedInitialTab);
+  const [prevInitialTab, setPrevInitialTab] = useState(initialTab);
+
+  if (initialTab !== prevInitialTab) {
+    setPrevInitialTab(initialTab);
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }
 
   const currentUserAvatar = (user as any)?.avatar || (user as any)?.avatarUrl || user?.imageUrl;
   const currentUserName = formatCleanName(user?.fullName || user?.username || user?.email);
@@ -51,6 +60,7 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
   const {
     posts,
     loading: feedLoading,
+    loadError: feedLoadError,
     postText,
     setPostText,
     commentText,
@@ -64,13 +74,11 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
     handleAddComment,
   } = useFeedData(user, currentUserName, currentUserAvatar, awardXp);
 
-  // Sync tab change cleanly to matching App Router URL without page reload
+  // Navigate between Community sub-routes via Next Router to preserve history, <title>, and Sidebar state (CM-06)
   const handleTabChange = (tab: CommunityTab) => {
     setActiveTab(tab);
-    if (typeof window !== "undefined") {
-      const nextUrl = TAB_PATH_MAP[tab] || "/community";
-      window.history.replaceState(null, "", nextUrl);
-    }
+    const nextUrl = TAB_PATH_MAP[tab] || "/community";
+    router.push(nextUrl, { scroll: false });
   };
 
   const handleFocusPostComposer = () => {
@@ -112,7 +120,7 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
 
   return (
     <PageEntranceWrapper
-      className="min-h-screen bg-canvas pb-24 md:pb-12 px-0 relative select-none font-sans"
+      className="min-h-screen bg-canvas pb-44 lg:pb-12 px-0 relative select-none font-sans"
       suppressHydrationWarning
     >
       {/* Mobile Top Header (lg:hidden matching Analytics & Dashboard) */}
@@ -122,7 +130,7 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
           <button
             type="button"
             onClick={handleFocusPostComposer}
-            className="sm:hidden w-9 h-9 rounded-full bg-transparent text-main flex items-center justify-center transition-colors cursor-pointer active:scale-90 shrink-0"
+            className="sm:hidden w-11 h-11 rounded-full bg-transparent text-main flex items-center justify-center transition-colors cursor-pointer active:scale-90 shrink-0"
             title="Viết bài mới"
             aria-label="Viết bài mới"
           >
@@ -154,6 +162,7 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
               <CommunityFeedView
                 posts={posts}
                 loading={feedLoading}
+                loadError={feedLoadError}
                 user={user}
                 currentUserName={currentUserName}
                 currentUserAvatar={currentUserAvatar}

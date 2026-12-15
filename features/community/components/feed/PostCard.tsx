@@ -37,7 +37,8 @@ export const PostCard: React.FC<PostCardProps> = ({
   const isCommentsOpen = activeCommentId === post.id;
   const authorName = formatCleanName(post.author || "Học viên XP");
   const visibleComments = (post.comments || []).slice(0, visibleCount);
-  const remainingComments = Math.max(0, (post.comments?.length || 0) - visibleCount);
+  const totalComments = Math.max(post.commentsCount || 0, post.comments?.length || 0);
+  const remainingComments = Math.max(0, totalComments - visibleComments.length);
   const canSendComment = commentText.trim().length > 0;
 
   return (
@@ -50,13 +51,13 @@ export const PostCard: React.FC<PostCardProps> = ({
           emoji={post.avatarEmoji}
           name={authorName}
           size="w-9 h-9"
-          className="shrink-0 ring-1 ring-slate-200/80 dark:ring-slate-700"
+          className="shrink-0 ring-1 ring-[var(--xp-border)]"
         />
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+          <h3 className="text-sm font-bold text-main truncate">
             {authorName}
           </h3>
-          <p className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 truncate">
+          <p className="text-[0.6875rem] font-medium text-muted-theme truncate">
             {post.meta}
           </p>
         </div>
@@ -86,9 +87,9 @@ export const PostCard: React.FC<PostCardProps> = ({
         <button
           type="button"
           onClick={onLikePost}
-          className={`inline-flex items-center gap-1.5 text-xs font-bold py-1 px-2 -ml-2 rounded-lg transition-colors cursor-pointer ${
+          className={`min-h-[2.75rem] sm:min-h-0 inline-flex items-center gap-1.5 text-xs font-bold py-1.5 px-2.5 -ml-2 rounded-lg transition-colors cursor-pointer ${
             post.liked
-              ? "text-rose-600 dark:text-rose-400 bg-rose-50/80 dark:bg-rose-950/30"
+              ? "text-crimson-text bg-crimson-tint"
               : "text-sub hover:bg-surface-hover hover:text-main"
           }`}
         >
@@ -100,7 +101,7 @@ export const PostCard: React.FC<PostCardProps> = ({
         <button
           type="button"
           onClick={() => setActiveCommentId(isCommentsOpen ? null : post.id)}
-          className={`inline-flex items-center gap-1.5 text-xs font-bold py-1 px-2 rounded-lg transition-colors cursor-pointer ${
+          className={`min-h-[2.75rem] sm:min-h-0 inline-flex items-center gap-1.5 text-xs font-bold py-1.5 px-2.5 rounded-lg transition-colors cursor-pointer ${
             isCommentsOpen
               ? "text-brand-text bg-brand-tint"
               : "text-sub hover:bg-surface-hover hover:text-main"
@@ -148,7 +149,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             <button
               type="button"
               onClick={onShowMoreComments}
-              className="text-xs font-bold text-brand-text hover:underline cursor-pointer"
+              className="min-h-[2.75rem] sm:min-h-0 inline-flex items-center text-xs font-bold text-brand-text hover:underline cursor-pointer"
             >
               Xem thêm {remainingComments} bình luận
             </button>
@@ -183,9 +184,9 @@ export const PostCard: React.FC<PostCardProps> = ({
                 onClick={onAddComment}
                 disabled={!canSendComment}
                 aria-label="Gửi bình luận"
-                className={`h-9 sm:h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed ${
+                className={`min-h-[2.75rem] sm:min-h-0 h-11 sm:h-8 px-3.5 sm:px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed ${
                   canSendComment
-                    ? "bg-brand hover:bg-brand-hover text-white"
+                    ? "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)]"
                     : "bg-canvas-subtle border border-theme text-muted-theme"
                 }`}
               >

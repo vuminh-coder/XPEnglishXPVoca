@@ -47,7 +47,7 @@ export const TierShieldIcon: React.FC<TierShieldIconProps> = ({
             strokeWidth="1.6"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="dark:stroke-amber-200"
+            className="opacity-90"
           />
           <defs>
             <linearGradient id="bronze-grad" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
@@ -87,7 +87,7 @@ export const TierShieldIcon: React.FC<TierShieldIconProps> = ({
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="dark:stroke-slate-100"
+            className="opacity-90"
           />
           <defs>
             <linearGradient id="silver-grad" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">

@@ -24,11 +24,15 @@ export const CommunityFriendsView: React.FC<CommunityFriendsViewProps> = ({ user
     friends,
     suggestions,
     pendingRequests,
+    searchResults,
+    searching,
+    hasSearched,
+    clearSearchResults,
     loading,
     activeSubTab,
     setActiveSubTab,
     handleAddFriend,
-    handleSearchAndAddFriend,
+    handleSearchFriends,
     handleProcessRequest,
     handleRemoveFriend,
   } = useFriendsData(user, awardXp);
@@ -40,7 +44,12 @@ export const CommunityFriendsView: React.FC<CommunityFriendsViewProps> = ({ user
         <FriendSearchBar
           friendName={friendName}
           setFriendName={setFriendName}
-          onSearchAndAdd={handleSearchAndAddFriend}
+          onSearch={handleSearchFriends}
+          onClear={clearSearchResults}
+          onSelectAddFriend={handleAddFriend}
+          searchResults={searchResults}
+          searching={searching}
+          hasSearched={hasSearched}
           isAuthenticatedUser={isAuthenticatedUser}
         />
 
@@ -61,7 +70,7 @@ export const CommunityFriendsView: React.FC<CommunityFriendsViewProps> = ({ user
             <div className="pt-1">
               <Link
                 href="/login"
-                className="h-8 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                className="min-h-[2.75rem] sm:min-h-0 sm:h-8 px-4 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Đăng nhập ngay</span>
@@ -106,7 +115,7 @@ export const CommunityFriendsView: React.FC<CommunityFriendsViewProps> = ({ user
       </div>
 
       {/* Right 4/12: Hairline-Split Buddy Guide Sidebar */}
-      <div className="lg:col-span-4 lg:border-l border-slate-200/80 dark:border-slate-800/80 lg:pl-7">
+      <div className="lg:col-span-4 lg:border-l border-theme lg:pl-7">
         <StudyBuddyCardWidget />
       </div>
     </div>

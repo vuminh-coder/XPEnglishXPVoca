@@ -17,9 +17,6 @@ export function processLeaderboardWithUser(
   const activeUser = isAuthenticatedUser ? user : null;
 
   const userAvatar = activeUser?.imageUrl || activeUser?.avatar || activeUser?.avatarUrl;
-  const currentUserName = activeUser
-    ? formatCleanName(activeUser.fullName || activeUser.username || activeUser.email)
-    : "";
   const currentUserXp = Number(activeUser?.totalXp || activeUser?.xp || 0);
   const currentUserMinutes = Number(activeUser?.minutesStudied || 0);
   const allowLifetimeFallback = period === "all";
@@ -28,20 +25,9 @@ export function processLeaderboardWithUser(
   let userFound = false;
 
   list = list.map((l) => {
-    const leaderCleanName = formatCleanName(l.fullName || l.username);
+    // CM-03: Match strictly by unique user ID (never collide on shared fullName / username strings)
     const isCurrentUser = Boolean(
-      activeUser &&
-        (l.id === activeUser.id ||
-          (activeUser.id && l.id && l.id.toString() === activeUser.id.toString()) ||
-          (l.fullName &&
-            activeUser.fullName &&
-            l.fullName.trim().toLowerCase() === activeUser.fullName.trim().toLowerCase()) ||
-          (l.username &&
-            activeUser.username &&
-            l.username.trim().toLowerCase() === activeUser.username.trim().toLowerCase()) ||
-          (leaderCleanName &&
-            currentUserName &&
-            leaderCleanName.toLowerCase() === currentUserName.toLowerCase()))
+      activeUser && activeUser.id && l.id != null && String(l.id) === String(activeUser.id)
     );
 
     if (isCurrentUser) {
@@ -66,7 +52,7 @@ export function processLeaderboardWithUser(
       avatarEmoji: isCurrentUser ? activeUser?.avatarEmoji || l.avatarEmoji : l.avatarEmoji,
       fullName: isCurrentUser
         ? formatCleanName(activeUser?.fullName || activeUser?.username || l.fullName)
-        : formatCleanName(l.fullName || l.username || "Học viên XP"),
+        : formatCleanName(l.fullName || l.displayName || "Học viên XP"),
       streak: isCurrentUser
         ? Number(activeUser?.currentStreak ?? activeUser?.streak ?? l.streak ?? 0)
         : Number(l.streak ?? 0),
@@ -82,7 +68,6 @@ export function processLeaderboardWithUser(
     list.push({
       id: activeUser.id || "current-user",
       fullName: formatCleanName(activeUser.fullName || activeUser.username || "Bạn"),
-      username: activeUser.username || "user",
       avatar: userAvatar,
       avatarUrl: userAvatar,
       avatarEmoji: activeUser.avatarEmoji || "",
@@ -115,42 +100,101 @@ export function processLeaderboardWithUser(
 }
 
 export function useLeaderboardData(user: any) {
+  const userId = typeof user?.id === "string" ? user.id : undefined;
   const [leaders, setLeaders] = useState<any[]>([]);
+  const [serverCurrentUser, setServerCurrentUser] = useState<any | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState<LeaderboardPeriod>("week");
   const [criterion, setCriterion] = useState<LeaderboardCriterion>("xp");
   const [searchQuery, setSearchQuery] = useState("");
+  const resetKey = `${userId ?? ""}:${period}:${criterion}`;
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+
+  // Isolate state synchronously on account switch or query change (CM-06)
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey);
+    setLeaders([]);
+    setServerCurrentUser(null);
+    setLoadError(null);
+    setLoading(true);
+  }
+
+  const requestLeaderboardPayload = useCallback(async () => {
+    const res = await fetch(`/api/leaderboard?period=${period}&criterion=${criterion}`);
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, data };
+  }, [period, criterion]);
 
   const fetchLeaderboardData = useCallback(async () => {
     try {
-      const res = await fetch(`/api/leaderboard?period=${period}&criterion=${criterion}`);
-      const data = await res.json();
+      const { ok, data } = await requestLeaderboardPayload();
+      if (!ok) {
+        setLoadError(
+          data?.error ||
+            "Không thể tải bảng xếp hạng lúc này do hệ thống dữ liệu đang gián đoạn."
+        );
+        return;
+      }
       if (data.success && Array.isArray(data.data)) {
+        setLoadError(null);
         setLeaders(data.data);
+        setServerCurrentUser(data.currentUser ?? null);
       }
     } catch (err) {
       console.error("Error fetching live leaderboard:", err);
+      setLoadError("Không thể kết nối máy chủ để tải bảng xếp hạng.");
     } finally {
       setLoading(false);
     }
-  }, [period, criterion]);
+  }, [requestLeaderboardPayload]);
 
   useEffect(() => {
-    setLoading(true);
-    fetchLeaderboardData();
+    let active = true;
+    const syncOnce = () => {
+      requestLeaderboardPayload()
+        .then(({ ok, data }) => {
+          if (!active) return;
+          if (!ok) {
+            setLoadError(
+              data?.error ||
+                "Không thể tải bảng xếp hạng lúc này do hệ thống dữ liệu đang gián đoạn."
+            );
+            return;
+          }
+          if (data.success && Array.isArray(data.data)) {
+            setLoadError(null);
+            setLeaders(data.data);
+            setServerCurrentUser(data.currentUser ?? null);
+          }
+        })
+        .catch((err) => {
+          console.error("Error fetching live leaderboard:", err);
+          if (active) setLoadError("Không thể kết nối máy chủ để tải bảng xếp hạng.");
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    };
+
+    syncOnce();
+
     const interval = setInterval(() => {
       if (typeof document === "undefined" || document.visibilityState === "visible") {
-        fetchLeaderboardData();
+        syncOnce();
       }
     }, 30000);
-    const onFocus = () => fetchLeaderboardData();
+    const onFocus = () => {
+      syncOnce();
+    };
     window.addEventListener("focus", onFocus);
 
     return () => {
+      active = false;
       clearInterval(interval);
       window.removeEventListener("focus", onFocus);
     };
-  }, [fetchLeaderboardData]);
+  }, [requestLeaderboardPayload, userId]);
 
   const processedLeaders = useMemo<LeaderboardUser[]>(() => {
     return processLeaderboardWithUser(leaders, user, criterion, period);
@@ -160,8 +204,35 @@ export function useLeaderboardData(user: any) {
   const top2 = processedLeaders[1];
   const top3 = processedLeaders[2];
 
-  const currentUserItem = processedLeaders.find((l) => l.isCurrentUser);
-  const userRankNum = currentUserItem?.rank || "-";
+  const currentUserItem = useMemo<LeaderboardUser | undefined>(() => {
+    const inList = processedLeaders.find((l) => l.isCurrentUser);
+    if (inList) return inList;
+    if (!serverCurrentUser) return undefined;
+
+    return {
+      id: serverCurrentUser.id ?? userId ?? "current-user",
+      fullName: formatCleanName(
+        serverCurrentUser.displayName ||
+          serverCurrentUser.fullName ||
+          user?.fullName ||
+          "Bạn"
+      ),
+      avatar: serverCurrentUser.avatarUrl || user?.imageUrl || user?.avatar,
+      avatarUrl: serverCurrentUser.avatarUrl || user?.imageUrl || user?.avatar,
+      avatarEmoji: serverCurrentUser.avatarEmoji || user?.avatarEmoji,
+      xp: Number(serverCurrentUser.xp || 0),
+      minutesStudied: Number(serverCurrentUser.minutesStudied || 0),
+      level: Number(serverCurrentUser.level || user?.level || 1),
+      streak: Number(serverCurrentUser.streak ?? user?.currentStreak ?? 0),
+      rank: typeof serverCurrentUser.rank === "number" ? serverCurrentUser.rank : undefined,
+      isCurrentUser: true,
+    };
+  }, [processedLeaders, serverCurrentUser, user, userId]);
+
+  const userRankNum =
+    currentUserItem?.rank && Number(currentUserItem.rank) > 0
+      ? currentUserItem.rank
+      : "-";
 
   const ranksFiltered = useMemo(() => {
     const trimmed = searchQuery.trim().toLowerCase();
@@ -179,6 +250,7 @@ export function useLeaderboardData(user: any) {
     leaders: processedLeaders,
     totalCount: processedLeaders.length,
     loading,
+    loadError,
     period,
     setPeriod,
     criterion,
