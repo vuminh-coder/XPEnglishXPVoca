@@ -670,6 +670,9 @@ export const useUserStore = create<UserState>((set, get) => ({
       useVocabularyCatalogStore.getState().resetUserSessions();
       useAnalyticsCatalogStore.getState().resetCatalog(mergedUser.id);
       useReadingCatalogStore.getState().resetForUser(mergedUser.id);
+      void import("./examCatalogStore")
+        .then((m) => m.useExamCatalogStore.getState().resetUserSession(mergedUser.id))
+        .catch(() => {});
     }
     useVocabularyStore.getState().loadLearnedWords(mergedUser.id);
     if (isRealAuthenticatedId(mergedUser.id)) {
@@ -1004,6 +1007,7 @@ export const useUserStore = create<UserState>((set, get) => ({
       }
       void import("./aiChatbotStore").then((m) => m.useAiChatbotStore.getState().initPositionFromStorage()).catch(() => {});
       void import("./aiSessionStore").then((m) => m.useAiSessionStore.setState({ tutorSession: null, conversationSession: null })).catch(() => {});
+      void import("./examCatalogStore").then((m) => m.useExamCatalogStore.getState().resetUserSession(null)).catch(() => {});
       void import("./grammarProgressStore").then((m) => m.useGrammarProgressStore.getState().resetProgress()).catch(() => {});
       void import("./dailyChallengeStore").then((m) => m.useDailyChallengeStore.getState().initChallenges()).catch(() => {});
       try {

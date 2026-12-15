@@ -9,6 +9,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useNotificationStore } from "@/stores/notificationStore";
+import { useUserStore } from "@/stores/userStore";
 import { useUiStore } from "@/stores/uiStore";
 import {
   AppTopHeader,
@@ -91,18 +92,25 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
         body: JSON.stringify({ messages: [{ role: "user", content: prompt }] }),
       });
 
-      if (!response.ok) throw new Error("Không thể kết nối AI Tutor");
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error("Vui lòng đăng nhập để sử dụng AI Coach phân tích chiến lược.");
+        }
+        throw new Error("Không thể kết nối AI Tutor");
+      }
       const data = await response.json();
       setOverallAiAdvice({
         loading: false,
         content: data.reply || data.content || "Đã phân tích xong lộ trình cá nhân hóa.",
-        potentialScore: `${Math.min(examResult.maxScore, examResult.scaledScore + 220)} - ${Math.min(examResult.maxScore, examResult.scaledScore + 270)}+`,
         topFocus: examResult.weaknesses[0]?.partTitle || "Nghe hiểu & Bẫy thì tiếp diễn",
       });
     } catch (err: any) {
       setOverallAiAdvice({
         loading: false,
-        content: "Hiện tại hệ thống AI Coach đang bận, vui lòng thử lại sau vài giây.",
+        content:
+          err instanceof Error && err.message
+            ? err.message
+            : "Hiện tại hệ thống AI Coach đang bận, vui lòng thử lại sau vài giây.",
       });
     }
   };
@@ -122,44 +130,61 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
       }
     });
 
-    // 1. Check in-memory store for last submitted exam attempt
-    const storeResult = useExamCatalogStore.getState().lastSubmittedResult;
-    const storePaper = useExamCatalogStore.getState().lastSubmittedPaper;
-    if (storeResult) {
+    const activeStoreUid = useUserStore.getState().user?.id?.trim() || "";
+    const resolvedUid =
+      activeStoreUid ||
+      (typeof window !== "undefined"
+        ? window.localStorage?.getItem("xp_voca_active_userId")?.trim() || "local_user"
+        : "local_user");
+
+    // 1. Check in-memory store ONLY when examId & ownerUserId match
+    const examStoreState = useExamCatalogStore.getState();
+    const storeResult = examStoreState.lastSubmittedResult;
+    const storePaper = examStoreState.lastSubmittedPaper;
+    const storeOwner = examStoreState.lastSubmittedUserId;
+    if (
+      storeResult &&
+      storeResult.examId === mockExam.id &&
+      (!storeOwner || storeOwner === resolvedUid)
+    ) {
       setExamResult(storeResult);
-      if (storePaper) setSelectedExam(storePaper);
+      if (storePaper && storePaper.id === mockExam.id) setSelectedExam(storePaper);
       setLoading(false);
       return;
     }
 
-    // 2. Check sessionStorage (user-scoped, guest fallback only for unauthenticated users)
+    // 2. Check sessionStorage (strictly scoped by active uid & requested examId)
     try {
-      const activeUid =
-        typeof window !== "undefined"
-          ? window.localStorage?.getItem("xp_voca_active_userId")?.trim() || "local_user"
-          : "local_user";
-      const scopedResultKey = `xp_latest_exam_result_${activeUid}`;
+      const scopedResultKey = `xp_latest_exam_result_${resolvedUid}`;
       const isGuestSession =
-        !activeUid ||
-        activeUid === "local_user" ||
-        activeUid === "guest" ||
-        activeUid.startsWith("local_user") ||
-        activeUid.startsWith("guest");
+        !resolvedUid ||
+        resolvedUid === "local_user" ||
+        resolvedUid === "guest" ||
+        resolvedUid.startsWith("local_user") ||
+        resolvedUid.startsWith("guest");
       const stored =
         sessionStorage.getItem(scopedResultKey) ??
         (isGuestSession ? sessionStorage.getItem("xp_latest_exam_result") : null);
       if (stored) {
         const parsed = JSON.parse(stored);
+        const parsedOwner = typeof parsed?.ownerUserId === "string" ? parsed.ownerUserId : null;
         const actualResult = parsed?.result || parsed;
         const actualPaper = parsed?.paper || null;
-        if (actualResult && (actualResult.examId || actualResult.scaledScore !== undefined)) {
+        const matchesOwner = !parsedOwner || parsedOwner === resolvedUid;
+        const matchesExam = actualResult?.examId === mockExam.id;
+        if (
+          matchesOwner &&
+          matchesExam &&
+          actualResult &&
+          (actualResult.examId || actualResult.scaledScore !== undefined)
+        ) {
           setExamResult(actualResult);
           if (actualPaper) setSelectedExam(actualPaper);
           setLoading(false);
           return;
         }
       }
-    } catch (_) {}
+    } catch {}
 
     // 3. Fetch latest verified attempt from PostgreSQL instead of fabricating fake answers
     let cancelled = false;
@@ -187,7 +212,9 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
             accuracyPercent: pct,
             correctCount: estCorrect,
             incorrectCount: Math.max(0, totalQ - estCorrect),
-            skippedCount: Math.max(0, totalQ - estCorrect),
+            skippedCount: 0,
+            xpAwarded: 0,
+            coinsAwarded: 0,
             timeSpentSeconds: typeof latest.timeSpent === "number" ? latest.timeSpent : 0,
           });
         } else {
@@ -383,9 +410,9 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
         mobileSubNav={
           <div className="flex items-center gap-1 w-full">
             {[
-              { id: "OVERVIEW" as const, label: "1. Điểm Số", Icon: BarChart3, color: "text-blue-500" },
-              { id: "REVIEW" as const, label: "2. Lời Giải", Icon: BookOpen, color: "text-emerald-500" },
-              { id: "DIAGNOSTIC" as const, label: "3. Lộ Trình AI", Icon: Brain, color: "text-purple-500" },
+              { id: "OVERVIEW" as const, label: "1. Điểm Số", Icon: BarChart3, color: "text-brand-text" },
+              { id: "REVIEW" as const, label: "2. Lời Giải", Icon: BookOpen, color: "text-emerald-text" },
+              { id: "DIAGNOSTIC" as const, label: "3. Lộ Trình AI", Icon: Brain, color: "text-ai-accent" },
             ].map(({ id, label, Icon, color }) => {
               const active = reportTab === id;
               return (
@@ -393,7 +420,7 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
                   key={id}
                   type="button"
                   onClick={() => setReportTab(id)}
-                  className={`flex-1 min-h-[2.25rem] px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`flex-1 min-h-[2.75rem] sm:min-h-[2.25rem] px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
                     active
                       ? "bg-surface text-main shadow-2xs border border-theme"
                       : "text-sub hover:text-main"
@@ -412,21 +439,21 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
             active={reportTab === "OVERVIEW"}
             onClick={() => setReportTab("OVERVIEW")}
             layoutId="examResultActiveTabMobile"
-            icon={<BarChart3 className="w-3.5 h-3.5 text-blue-500" />}
+            icon={<BarChart3 className="w-3.5 h-3.5 text-brand-text" />}
             label="1. Điểm Số"
           />
           <HeaderPillItem
             active={reportTab === "REVIEW"}
             onClick={() => setReportTab("REVIEW")}
             layoutId="examResultActiveTabMobile"
-            icon={<BookOpen className="w-3.5 h-3.5 text-emerald-500" />}
+            icon={<BookOpen className="w-3.5 h-3.5 text-emerald-text" />}
             label="2. Lời Giải"
           />
           <HeaderPillItem
             active={reportTab === "DIAGNOSTIC"}
             onClick={() => setReportTab("DIAGNOSTIC")}
             layoutId="examResultActiveTabMobile"
-            icon={<Brain className="w-3.5 h-3.5 text-purple-500" />}
+            icon={<Brain className="w-3.5 h-3.5 text-ai-accent" />}
             label="3. Lộ Trình AI"
           />
         </HeaderPillContainer>
@@ -498,7 +525,7 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
           <button
             type="button"
             onClick={handleReturnToHub}
-            className="w-[48%] sm:w-auto px-3.5 py-2 rounded-xl bg-surface-hover border border-theme text-main text-xs font-bold hover:bg-surface cursor-pointer shadow-2xs text-center truncate font-sans transition-colors"
+            className="w-[48%] sm:w-auto min-h-[2.75rem] sm:min-h-0 px-3.5 py-2 rounded-xl bg-surface-hover border border-theme text-main text-xs font-bold hover:bg-surface cursor-pointer shadow-2xs text-center truncate font-sans transition-colors"
           >
             <span className="sm:hidden">← Danh Sách Đề</span>
             <span className="hidden sm:inline">← Quay Lại Danh Sách Đề</span>
@@ -508,7 +535,7 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
             <button
               type="button"
               onClick={() => handleStartExam(selectedExam)}
-              className="w-[48%] sm:w-auto px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer font-display text-center truncate transition-colors"
+              className="w-[48%] sm:w-auto min-h-[2.75rem] sm:min-h-0 px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer font-display text-center truncate transition-colors"
             >
               <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={1.8} />
               <span className="sm:hidden">Thi Lại Đề Này</span>

@@ -129,6 +129,25 @@ export function convertIeltsRawToBandScore(rawCorrect: number): number {
 }
 
 /**
+ * Canonical client + server XP and Coins reward calculation per exam accuracy.
+ */
+export function computeExamRewards(
+  accuracyPercent: number,
+  isAiGeneratedExam = false
+): { xp: number; coins: number } {
+  const safeAcc = Math.max(0, Math.min(100, Number(accuracyPercent) || 0));
+  if (safeAcc <= 0) {
+    return { xp: 0, coins: 0 };
+  }
+  const xpCap = isAiGeneratedExam ? 60 : 120;
+  const coinCap = isAiGeneratedExam ? 20 : 40;
+  return {
+    xp: Math.min(xpCap, Math.round(safeAcc + 20)),
+    coins: Math.min(coinCap, Math.round(safeAcc * 0.25 + 10)),
+  };
+}
+
+/**
  * Calculates complete exam result based on selected active skills and flagged questions.
  */
 export function calculateExamResult(
@@ -143,7 +162,7 @@ export function calculateExamResult(
     ? exam.questions.filter((q) => selectedSkills.includes(q.section))
     : exam.questions;
 
-  let totalQuestions = activeQuestions.length;
+  const totalQuestions = activeQuestions.length;
   let answeredCount = 0;
   let correctCount = 0;
   let incorrectCount = 0;
@@ -236,8 +255,12 @@ export function calculateExamResult(
   } else if (exam.type.includes("IELTS")) {
     const listBand = convertIeltsRawToBandScore(listeningCorrect);
     const readBand = convertIeltsRawToBandScore(readingCorrect);
-    const speakBand = speakingAnswered > 0 ? 8.0 : 0;
-    const writeBand = writingAnswered > 0 ? 7.5 : 0;
+    const speakRatio = speakingAnswered / Math.max(1, totalSpeakingTasks);
+    const writeRatio = writingAnswered / Math.max(1, totalWritingTasks);
+    const speakBand =
+      speakingAnswered > 0 ? Math.min(8.5, Math.round((4.0 + speakRatio * 4.0) * 2) / 2) : 0;
+    const writeBand =
+      writingAnswered > 0 ? Math.min(8.5, Math.round((4.0 + writeRatio * 4.0) * 2) / 2) : 0;
 
     listeningScore = listBand;
     readingScore = readBand;
@@ -257,13 +280,13 @@ export function calculateExamResult(
         : convertIeltsRawToBandScore(correctCount);
       scaledScore = Math.round(avg * 2) / 2;
     } else if (exam.type === "IELTS_SPEAKING") {
-      speakingScore = speakingAnswered > 0 ? 8.5 : 0;
+      speakingScore = speakBand;
       scaledScore = speakingScore;
       listeningScore = undefined;
       readingScore = undefined;
       writingScore = undefined;
     } else if (exam.type === "IELTS_WRITING") {
-      writingScore = writingAnswered > 0 ? 8.0 : 0;
+      writingScore = writeBand;
       scaledScore = writingScore;
       listeningScore = undefined;
       readingScore = undefined;
@@ -455,9 +478,11 @@ export function calculateExamResult(
     recommendations.push("Ôn tập từ vựng Flashcard Spaced Repetition để mở rộng vốn từ thương mại và học thuật.");
   }
 
-  // Calculate XP & Coin rewards
-  const xpAwarded = Math.round(50 + (accuracyPercent / 100) * 50);
-  const coinsAwarded = Math.round(20 + (accuracyPercent / 100) * 20);
+  // Calculate XP & Coin rewards (aligned 1:1 with server /api/exams/attempts)
+  const { xp: xpAwarded, coins: coinsAwarded } =
+    correctCount > 0
+      ? computeExamRewards(accuracyPercent, exam.id.startsWith("ai_exam_"))
+      : { xp: 0, coins: 0 };
 
   return {
     examId: exam.id,

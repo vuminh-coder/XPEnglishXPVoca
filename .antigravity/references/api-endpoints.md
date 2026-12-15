@@ -48,8 +48,8 @@
 - `GET / POST /api/ai/chatbot/recommendations` — Truy vấn song song 6 bảng Neon DB đưa ra đề xuất bài học cho Messenger Chatbot.
 - `GET / POST /api/ai/grammar`, `/explain`, `/progress` — 60 chuyên đề ngữ pháp AI & lưu tiến độ học.
 - `GET /api/exams`, `GET /api/exams/[id]` — Danh mục 39 đề chuẩn hóa TOEIC/IELTS (Bounded Pagination `limit <= 50`, Selective Projection, MemoryCache `60s`).
-- `POST /api/exams/attempts`, `GET /api/exams/stats` — Chấm điểm Server-Authoritative trong transaction duy nhất + `invalidateDashboardCache(userId)`.
-- `POST /api/ai/exam-generate`, `/exam-explain`, `/exam-writing-grade` — Sinh đề thi Gemini AI, giải thích đáp án (đã nối vào `/study/exam-prep/result`) và chấm bài thi viết.
+- `POST /api/exams/attempts`, `GET /api/exams/stats` — Chấm điểm Server-Authoritative trong transaction duy nhất (`claimExamDailyRewardsTx`: tối thiểu `15s` & `>= 1` câu đúng, chống replay `ai_exam_*` qua `EphemeralState`, giới hạn `300 XP/ngày` `+07:00`, rate limit `10/min`); đề AI lưu dưới `AI_EXAM_POOL_ID` và xác thực bằng snapshot `EphemeralState` / HMAC `aiExamToken` (không chèn dòng `Exam` rác); `/stats` trả `0` thực tế khi chưa có lịch sử, fail-closed `503` + `private, no-store` & `invalidateDashboardCache(userId)`.
+- `POST /api/ai/exam-generate`, `/exam-explain`, `/exam-writing-grade` — Sinh đề AI kẹp `questionCount` (`5..40`), trả `aiExamToken` + timeout `15s`; `/exam-explain` & `/exam-writing-grade` làm sạch input (`essay <= 8000` ký tự), timeout `15s`, `Cache-Control: no-store` & fail-closed `503`.
 - `GET / POST /api/tts` — Tổng hợp giọng đọc Text-to-Speech đa giọng bản xứ.
 
 ## 6. Mini-Games, PvP, Study Rooms, Cộng Đồng, Shop & Quản Trị

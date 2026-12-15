@@ -24,7 +24,7 @@ function parseInlineFormatting(text: string): React.ReactNode[] {
       return (
         <strong
           key={index}
-          className="font-bold text-slate-950 dark:text-white font-sans"
+          className="font-bold text-main font-sans"
         >
           {parseInlineFormatting(inner)}
         </strong>
@@ -37,7 +37,7 @@ function parseInlineFormatting(text: string): React.ReactNode[] {
       return (
         <code
           key={index}
-          className="px-1.5 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/60 text-amber-950 dark:text-amber-200 font-mono text-[0.6875rem] sm:text-xs font-semibold border border-amber-300/80 dark:border-amber-700/50 select-text inline align-baseline"
+          className="px-1.5 py-0.5 rounded-md bg-amber-tint text-amber-text font-mono text-[0.6875rem] sm:text-xs font-semibold border border-amber-accent/40 select-text inline align-baseline"
         >
           {inner}
         </code>
@@ -49,7 +49,7 @@ function parseInlineFormatting(text: string): React.ReactNode[] {
       return (
         <span
           key={index}
-          className="whitespace-nowrap text-slate-800 dark:text-slate-200 font-semibold font-sans text-xs ml-1"
+          className="whitespace-nowrap text-main font-semibold font-sans text-xs ml-1"
         >
           {part}
         </span>
@@ -62,7 +62,7 @@ function parseInlineFormatting(text: string): React.ReactNode[] {
       return (
         <span
           key={index}
-          className="text-slate-800 dark:text-slate-200 font-medium px-1 bg-amber-100/50 dark:bg-amber-950/40 rounded-md border border-amber-200/60 dark:border-amber-900/30 inline"
+          className="text-main font-medium px-1 bg-amber-tint rounded-md border border-amber-accent/30 inline"
         >
           &ldquo;{inner}&rdquo;
         </span>
@@ -75,7 +75,7 @@ function parseInlineFormatting(text: string): React.ReactNode[] {
       return (
         <span
           key={index}
-          className="text-slate-800 dark:text-slate-200 font-medium"
+          className="text-main font-medium"
         >
           {inner}
         </span>
@@ -98,7 +98,7 @@ export function FormattedExplanation({
 
   return (
     <div
-      className={`space-y-2 text-xs sm:text-[0.84375rem] text-slate-800 dark:text-slate-200 leading-relaxed font-sans select-text ${className}`}
+      className={`space-y-2 text-xs sm:text-[0.84375rem] text-sub leading-relaxed font-sans select-text ${className}`}
     >
       {lines.map((rawLine, idx) => {
         const line = rawLine.trim();
@@ -118,7 +118,7 @@ export function FormattedExplanation({
           return (
             <div
               key={idx}
-              className="my-1.5 pl-3 py-1.5 border-l-2 border-amber-400 bg-white/70 dark:bg-slate-900/70 rounded-r-md text-xs sm:text-[0.8125rem] text-slate-900 dark:text-slate-100 font-medium shadow-2xs leading-relaxed"
+              className="my-1.5 pl-3 py-1.5 border-l-2 border-amber-accent bg-surface rounded-r-md text-xs sm:text-[0.8125rem] text-main font-medium shadow-2xs leading-relaxed"
             >
               &ldquo;{cleanQuote}&rdquo;
             </div>
@@ -135,7 +135,7 @@ export function FormattedExplanation({
           return (
             <div
               key={idx}
-              className="mt-3 first:mt-0 pt-2 first:pt-0 border-t border-amber-200/60 dark:border-white/10 first:border-0 text-xs sm:text-[0.8125rem] font-bold text-slate-950 dark:text-white leading-snug"
+              className="mt-3 first:mt-0 pt-2 first:pt-0 border-t border-theme first:border-0 text-xs sm:text-[0.8125rem] font-bold text-main leading-snug"
             >
               {parseInlineFormatting(line)}
             </div>
@@ -150,7 +150,7 @@ export function FormattedExplanation({
               key={idx}
               className="flex items-start gap-2 pl-2 sm:pl-2.5 py-0.5 leading-relaxed"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400 shrink-0 mt-2" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-warning)] shrink-0 mt-2" />
               <div className="flex-1 min-w-0">
                 {parseInlineFormatting(textWithoutBullet)}
               </div>
@@ -167,7 +167,7 @@ export function FormattedExplanation({
                 key={idx}
                 className="flex items-start gap-2 pl-2 sm:pl-2.5 py-0.5 leading-relaxed"
               >
-                <span className="font-bold text-amber-700 dark:text-amber-300 shrink-0 text-xs mt-0.5">
+                <span className="font-bold text-amber-text shrink-0 text-xs mt-0.5">
                   {numMatch[1]}
                 </span>
                 <div className="flex-1 min-w-0">

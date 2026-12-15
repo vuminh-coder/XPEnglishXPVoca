@@ -32,12 +32,12 @@ export function ResultMicroHeroBar({
     {
       id: "REVIEW",
       label: "2. Lời Giải",
-      icon: <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
+      icon: <BookOpen className="w-3.5 h-3.5 text-emerald-text" />,
     },
     {
       id: "DIAGNOSTIC",
       label: "3. Lộ Trình AI",
-      icon: <Brain className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />,
+      icon: <Brain className="w-3.5 h-3.5 text-ai-accent" />,
     },
   ];
 
@@ -92,7 +92,7 @@ export function ResultMicroHeroBar({
           <button
             type="button"
             onClick={() => onRetakeExam(selectedExam)}
-            className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover active:scale-95 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer font-display transition-all shrink-0"
+            className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover active:scale-95 text-[var(--color-primary-contrast)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer font-display transition-all shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
             <span>Thi Lại</span>
@@ -105,7 +105,7 @@ export function ResultMicroHeroBar({
         <button
           type="button"
           onClick={onReturnToHub}
-          className="px-2.5 py-1.5 rounded-xl bg-surface-hover text-[0.6875rem] font-semibold text-main border border-theme"
+          className="min-h-[2.75rem] px-3 py-1.5 rounded-xl bg-surface-hover text-xs font-semibold text-main border border-theme flex items-center"
         >
           ← Đề
         </button>
@@ -113,7 +113,7 @@ export function ResultMicroHeroBar({
           <button
             type="button"
             onClick={() => onRetakeExam(selectedExam)}
-            className="px-3 py-1.5 rounded-xl bg-brand text-white text-[0.6875rem] font-semibold flex items-center gap-1"
+            className="min-h-[2.75rem] px-3.5 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-semibold flex items-center gap-1"
           >
             <RotateCcw className="w-3 h-3" />
             <span>Thi Lại</span>

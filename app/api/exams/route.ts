@@ -89,9 +89,6 @@ export async function GET(request: Request) {
     });
 
     const dbExams = dbResult ? dbResult[0] : null;
-    const totalCount = dbResult ? dbResult[1] : 0;
-
-    let resultPayload: any;
 
     // Merge DB records and MOCK_EXAM_PAPERS so all 39 papers are always available
     const combinedMap = new Map<string, any>();
@@ -158,7 +155,7 @@ export async function GET(request: Request) {
     const total = filtered.length;
     const paginated = filtered.slice(skip, skip + limit);
 
-    resultPayload = {
+    const resultPayload = {
       success: true,
       source: "combined_bank",
       page,

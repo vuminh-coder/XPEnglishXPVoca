@@ -22,12 +22,20 @@ export function ListeningWorkspace({
   userChoice,
   onSelectAnswer
 }: ListeningWorkspaceProps) {
+  const [prevQuestionId, setPrevQuestionId] = useState<string>(question.id);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1.0);
   const [progressPercent, setProgressPercent] = useState<number>(0);
   const [showTranscript, setShowTranscript] = useState<boolean>(false);
 
   const speechTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  if (question.id !== prevQuestionId) {
+    setPrevQuestionId(question.id);
+    setIsPlaying(false);
+    setProgressPercent(0);
+    setShowTranscript(false);
+  }
 
   // Construct full spoken script for Text-to-Speech Engine
   const constructSpokenScript = (): string => {
@@ -105,15 +113,16 @@ export function ListeningWorkspace({
     }
   };
 
-  // Reset audio state when question changes
-  /* eslint-disable react-hooks/set-state-in-effect -- Reset audio state on question transition */
+  // Stop audio & timer cleanly on question switch or unmount
   useEffect(() => {
-    setIsPlaying(false);
-    setProgressPercent(0);
-    stopTTS();
-    if (speechTimerRef.current) clearInterval(speechTimerRef.current);
+    return () => {
+      stopTTS();
+      if (speechTimerRef.current) {
+        clearInterval(speechTimerRef.current);
+        speechTimerRef.current = null;
+      }
+    };
   }, [question.id]);
-  /* eslint-enable react-hooks/set-state-in-effect */
 
   const togglePlayRef = useRef(togglePlay);
   useEffect(() => {
@@ -160,7 +169,7 @@ export function ListeningWorkspace({
               onClick={togglePlay}
               title="Phát / Tạm dừng • Phím Space"
               aria-label={isPlaying ? "Tạm dừng âm thanh" : "Phát âm thanh"}
-              className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-all duration-200 shrink-0 active:scale-95 bg-brand hover:bg-brand-hover text-white ${
+              className={`w-11 h-11 sm:w-10 sm:h-10 rounded-full flex items-center justify-center cursor-pointer transition-all duration-200 shrink-0 active:scale-95 bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] ${
                 isPlaying ? "ring-2 ring-[var(--color-primary-ring)]" : ""
               }`}
             >
@@ -186,9 +195,9 @@ export function ListeningWorkspace({
                   key={speed}
                   type="button"
                   onClick={() => handleSpeedChange(speed)}
-                  className={`px-2 py-1 rounded-lg font-semibold cursor-pointer transition-colors tabular-nums ${
+                  className={`min-h-[2.75rem] sm:min-h-0 px-2.5 sm:px-2 py-1 rounded-lg font-semibold cursor-pointer transition-colors tabular-nums ${
                     playbackSpeed === speed
-                      ? "bg-brand text-white"
+                      ? "bg-brand text-[var(--color-primary-contrast)]"
                       : "text-sub hover:bg-surface-hover hover:text-main"
                   }`}
                 >
@@ -202,7 +211,7 @@ export function ListeningWorkspace({
             <button
               type="button"
               onClick={() => setShowTranscript(!showTranscript)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 ${
+              className={`min-h-[2.75rem] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 ${
                 showTranscript
                   ? "bg-brand-tint text-brand-text"
                   : "text-sub hover:bg-surface-hover hover:text-main"
@@ -225,8 +234,8 @@ export function ListeningWorkspace({
 
       {/* UNBOXED TRANSCRIPT CALLOUT */}
       {showTranscript && (
-        <div className="border-l-2 border-amber-400 pl-3.5 py-1 space-y-1.5">
-          <div className="flex items-center justify-between text-[0.6875rem] font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider">
+        <div className="border-l-2 border-amber-accent pl-3.5 py-1 space-y-1.5">
+          <div className="flex items-center justify-between text-[0.6875rem] font-bold text-amber-text uppercase tracking-wider">
             <span>Lời Thoại Audio (Spoken Script)</span>
             <span className="font-medium opacity-80">Audio Tiêu Chuẩn</span>
           </div>
@@ -285,7 +294,7 @@ export function ListeningWorkspace({
                     <div className="flex items-center gap-3 min-w-0 pr-1">
                       <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 border transition-colors ${
                         isSelected
-                          ? "bg-brand text-white border-brand"
+                          ? "bg-brand text-[var(--color-primary-contrast)] border-brand"
                           : "bg-canvas-subtle text-sub border-theme group-hover:border-brand/60 group-hover:text-brand-text"
                       }`}>
                         {opt.key}
@@ -354,7 +363,7 @@ export function ListeningWorkspace({
                   <div className="flex items-center gap-3 min-w-0">
                     <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold border shrink-0 transition-colors ${
                       isSelected
-                        ? "bg-brand text-white border-brand"
+                        ? "bg-brand text-[var(--color-primary-contrast)] border-brand"
                         : "bg-canvas-subtle border-theme text-sub group-hover:border-brand/60 group-hover:text-brand-text"
                     }`}>
                       {opt.key}

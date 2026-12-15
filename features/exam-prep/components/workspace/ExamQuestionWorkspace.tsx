@@ -7,6 +7,7 @@ import { SpeakingStudioWorkspace } from "../SpeakingStudioWorkspace";
 import { WritingStudioWorkspace } from "../WritingStudioWorkspace";
 
 export interface ExamQuestionWorkspaceProps {
+  examType?: "IELTS" | "TOEIC";
   question: ExamQuestion;
   currentQuestionIndex: number;
   totalQuestions: number;
@@ -21,6 +22,7 @@ export interface ExamQuestionWorkspaceProps {
 }
 
 export function ExamQuestionWorkspace({
+  examType = "TOEIC",
   question,
   currentQuestionIndex,
   totalQuestions,
@@ -72,6 +74,7 @@ export function ExamQuestionWorkspace({
         {question.section === "WRITING" && (
           <WritingStudioWorkspace
             question={question}
+            examType={examType}
             currentQuestionIndex={currentQuestionIndex}
             totalQuestions={totalQuestions}
             onSelectAnswer={onSelectAnswer}
@@ -79,12 +82,12 @@ export function ExamQuestionWorkspace({
         )}
 
         {/* Desktop-Only Unboxed Action Strip + Submit CTA Directly Beneath Flag & Next */}
-        <div className="hidden lg:flex pt-4 mt-1 border-t border-slate-200/80 dark:border-slate-800 items-start justify-between gap-4">
+        <div className="hidden lg:flex pt-4 mt-1 border-t border-theme items-start justify-between gap-4">
           <button
             type="button"
             disabled={currentQuestionIndex === 0}
             onClick={onPrevQuestion}
-            className="px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 text-xs font-semibold disabled:opacity-40 cursor-pointer flex items-center gap-1.5 transition-colors font-sans"
+            className="px-3.5 py-2 rounded-xl text-sub hover:bg-surface-hover text-xs font-semibold disabled:opacity-40 cursor-pointer flex items-center gap-1.5 transition-colors font-sans"
           >
             <ChevronLeft className="w-4 h-4" /> Câu trước
           </button>
@@ -96,11 +99,11 @@ export function ExamQuestionWorkspace({
                 onClick={onToggleFlag}
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 border font-sans ${
                   isFlagged
-                    ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700"
+                    ? "bg-amber-tint text-amber-text border-amber-accent/40"
                     : "bg-surface text-sub border-theme hover:bg-surface-hover hover:text-main"
                 }`}
               >
-                <Star className={`w-3.5 h-3.5 ${isFlagged ? "fill-amber-400 text-amber-500" : ""}`} />
+                <Star className={`w-3.5 h-3.5 ${isFlagged ? "fill-[var(--color-warning)] text-amber-text" : ""}`} />
                 <span>{isFlagged ? "Đã đánh dấu" : "Đánh dấu câu"}</span>
               </button>
 
@@ -118,7 +121,7 @@ export function ExamQuestionWorkspace({
               type="button"
               onClick={onRequestSubmit}
               data-testid="workspace-submit-btn"
-              className="w-full h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all tabular-nums font-display"
+              className="w-full h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all tabular-nums font-display"
             >
               <Check className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Nộp bài ({answeredCount}/{totalQuestions})</span>

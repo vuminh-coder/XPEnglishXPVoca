@@ -13,6 +13,7 @@ const PUBLIC_PREFETCH_ROUTES = new Set<string>([
   "/study/listening-speaking",
   "/study/dictation",
   "/study/shadowing",
+  "/study/exam-prep",
   "/community",
   "/community/leaderboard",
   "/community/groups",
@@ -31,6 +32,7 @@ const ROUTE_API_MAP: Record<string, string[]> = {
   "/study/dictation": ["/api/listening/lessons"],
   "/study/shadowing": ["/api/listening/lessons"],
   "/study/reading": ["/api/user/profile", "/api/reading/progress"],
+  "/study/exam-prep": ["/api/exams?limit=50", "/api/exams/stats"],
   "/analytics": ["/api/user/analytics"],
   "/roadmap": ["/api/roadmap/progress"],
   "/community": [

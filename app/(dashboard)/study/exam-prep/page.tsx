@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { Wand2, X, Sparkles, BookOpen } from "lucide-react";
+import { Wand2, X, BookOpen } from "lucide-react";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   MOCK_EXAM_PAPERS,
@@ -54,8 +54,6 @@ function ExamPrepContent() {
     filters,
     fetchExamPapers,
     fetchExamDetail,
-    setSelectedExam,
-    setActiveMode,
     startExam,
     quitExamToHub,
     setLastSubmittedResult,
@@ -86,15 +84,17 @@ function ExamPrepContent() {
   >({});
   const [secondsRemaining, setSecondsRemaining] = useState<number>(0);
   const [timeSpentSeconds, setTimeSpentSeconds] = useState<number>(0);
-  const [examResult, setExamResult] = useState<ExamResultSummary | null>(null);
   const [showSubmitConfirmModal, setShowSubmitConfirmModal] =
     useState<boolean>(false);
   const [showAnswerSheet, setShowAnswerSheet] = useState<boolean>(true);
   const [showMobileWorkspaceSheet, setShowMobileWorkspaceSheet] =
     useState<boolean>(false);
 
-  // AI Generation Loading Flag
+  // AI Generation & Submit Locks
   const [isAiGenerating, setIsAiGenerating] = useState<boolean>(false);
+  const [isSubmittingExam, setIsSubmittingExam] = useState<boolean>(false);
+  const autoSubmitRef = useRef<() => void>(() => {});
+  const autoSubmittedForExamRef = useRef<string | null>(null);
 
   // Background SWR revalidation & URL Parameter sync for Frame-0 Probe
   useEffect(() => {
@@ -102,28 +102,39 @@ function ExamPrepContent() {
   }, [fetchExamPapers]);
 
   // Submit Exam and Persist Results
-  const handleSubmitExam = () => {
-    if (!selectedExam) return;
+  const handleSubmitExam = async () => {
+    if (!selectedExam || isSubmittingExam) return;
+    setIsSubmittingExam(true);
 
     const result = calculateExamResult(
       selectedExam,
       userAnswers,
       timeSpentSeconds,
     );
-    setExamResult(result);
-    setLastSubmittedResult(result, selectedExam);
+
+    const isRealUser = Boolean(
+      user?.id &&
+        user.id !== "local_user" &&
+        !user.id.startsWith("local_user") &&
+        !user.id.startsWith("guest")
+    );
+    const uid =
+      (isRealUser ? user?.id?.trim() : "") ||
+      (typeof window !== "undefined"
+        ? window.localStorage?.getItem("xp_voca_active_userId")?.trim()
+        : "") ||
+      "local_user";
+
+    setLastSubmittedResult(result, selectedExam, uid);
     setShowSubmitConfirmModal(false);
 
     // Save to user-scoped SessionStorage for Result Page
     try {
       if (typeof window !== "undefined") {
-        const uid =
-          user?.id?.trim() ||
-          window.localStorage?.getItem("xp_voca_active_userId")?.trim() ||
-          "local_user";
         sessionStorage.setItem(
           `xp_latest_exam_result_${uid}`,
           JSON.stringify({
+            ownerUserId: uid,
             result,
             paper: selectedExam,
           }),
@@ -133,14 +144,7 @@ function ExamPrepContent() {
       console.warn("Session storage save error:", e);
     }
 
-    const isRealUser = Boolean(
-      user?.id &&
-        user.id !== "local_user" &&
-        !user.id.startsWith("local_user") &&
-        !user.id.startsWith("guest")
-    );
-
-    // Award XP & Coins locally immediately only for Guest sessions; authenticated sessions sync authoritatively from /api/exams/attempts to prevent Double-XP
+    // Award XP & Coins locally only for Guest sessions; authenticated sessions sync authoritatively from /api/exams/attempts
     if (!isRealUser) {
       if (awardXp && result.xpAwarded) {
         awardXp(result.xpAwarded);
@@ -149,43 +153,77 @@ function ExamPrepContent() {
         awardCoins(result.coinsAwarded);
       }
       if (addPracticeTime && timeSpentSeconds > 0) {
-        const isIeltsSpeaking = selectedExam.type.includes("IELTS") && selectedExam.title.toLowerCase().includes("speaking");
-        const isIeltsWriting = selectedExam.type.includes("IELTS") && selectedExam.title.toLowerCase().includes("writing");
+        const isIeltsSpeaking =
+          selectedExam.type.includes("IELTS") &&
+          selectedExam.title.toLowerCase().includes("speaking");
+        const isIeltsWriting =
+          selectedExam.type.includes("IELTS") &&
+          selectedExam.title.toLowerCase().includes("writing");
         const examSkill = isIeltsSpeaking ? "speaking" : isIeltsWriting ? "writing" : "dictation";
         addPracticeTime(Math.max(1, Math.round(timeSpentSeconds / 60)), examSkill);
       }
     }
 
-    // Persist attempt to Backend PostgreSQL Database (Single Source of Truth for XP/Coins/Minutes)
-    try {
-      fetch("/api/exams/attempts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          examId: selectedExam.id,
-          examTitle: selectedExam.title,
-          examType: selectedExam.type,
-          totalScore: result.scaledScore,
-          maxScore: result.maxScore,
-          accuracyPercent: result.accuracyPercent,
-          timeSpentSeconds,
-          scaledScore: result.scaledScore,
-          listeningScore: result.listeningScore,
-          readingScore: result.readingScore,
-          speakingScore: result.speakingScore,
-          writingScore: result.writingScore,
-          answers: result.questionResults.map((qr) => ({
-            questionId: qr.questionId,
-            userChoice: qr.userChoice,
-            correctAnswer: qr.correctAnswer,
-            isCorrect: qr.isCorrect,
-            section: qr.section,
-          })),
-        }),
-      })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((json) => {
-          if (isRealUser && json?.success && json?.profile) {
+    let persistedOk = !isRealUser;
+    let finalXpToast = result.xpAwarded;
+    let finalCoinsToast = result.coinsAwarded;
+    let errorToastMsg: string | null = null;
+
+    if (isRealUser) {
+      try {
+        const res = await fetch("/api/exams/attempts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            examId: selectedExam.id,
+            aiExamToken: selectedExam.aiExamToken,
+            examTitle: selectedExam.title,
+            examType: selectedExam.type,
+            totalScore: result.scaledScore,
+            maxScore: result.maxScore,
+            accuracyPercent: result.accuracyPercent,
+            timeSpentSeconds,
+            scaledScore: result.scaledScore,
+            listeningScore: result.listeningScore,
+            readingScore: result.readingScore,
+            speakingScore: result.speakingScore,
+            writingScore: result.writingScore,
+            answers: result.questionResults.map((qr) => ({
+              questionId: qr.questionId,
+              userChoice: qr.userChoice,
+              isCorrect: qr.isCorrect,
+              section: qr.section,
+            })),
+          }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json?.success) {
+          persistedOk = true;
+          finalXpToast = typeof json.xpAwarded === "number" ? json.xpAwarded : result.xpAwarded;
+          finalCoinsToast =
+            typeof json.coinsAwarded === "number" ? json.coinsAwarded : result.coinsAwarded;
+          const syncedResult: ExamResultSummary = {
+            ...result,
+            scaledScore: typeof json.verifiedScore === "number" ? json.verifiedScore : result.scaledScore,
+            accuracyPercent:
+              typeof json.accuracyPercent === "number" ? json.accuracyPercent : result.accuracyPercent,
+            xpAwarded: finalXpToast,
+            coinsAwarded: finalCoinsToast,
+          };
+          setLastSubmittedResult(syncedResult, selectedExam, uid);
+          try {
+            if (typeof window !== "undefined") {
+              sessionStorage.setItem(
+                `xp_latest_exam_result_${uid}`,
+                JSON.stringify({
+                  ownerUserId: uid,
+                  result: syncedResult,
+                  paper: selectedExam,
+                })
+              );
+            }
+          } catch {}
+          if (json?.profile) {
             useUserStore.getState().updateUserStats({
               totalXp: json.profile.totalXp,
               level: json.profile.level,
@@ -195,22 +233,38 @@ function ExamPrepContent() {
             });
             useUserStore.getState().syncStreak(true);
           }
-        })
-        .catch((err) => console.warn("Backend exam persistence notice:", err));
-    } catch (e) {
-      console.warn("Async save error:", e);
+        } else {
+          errorToastMsg =
+            json?.error || "Không thể lưu điểm thi lên máy chủ lúc này.";
+        }
+      } catch {
+        errorToastMsg = "Lỗi kết nối máy chủ khi nộp bài thi.";
+      }
     }
 
-    addToast({
-      type: "success",
-      title: `Nộp bài thành công! +${result.xpAwarded} XP (+${result.coinsAwarded} Vàng)`,
-      message: `Điểm số: ${result.scaledScore}/${result.maxScore}. Đang chuyển đến bảng phân tích...`,
-    });
+    if (errorToastMsg) {
+      addToast({
+        type: "warning",
+        title: "Chưa lưu được lên máy chủ",
+        message: `${errorToastMsg} Điểm xem trước: ${result.scaledScore}/${result.maxScore}.`,
+      });
+    } else if (persistedOk) {
+      addToast({
+        type: "success",
+        title:
+          finalXpToast > 0
+            ? `Nộp bài thành công! +${finalXpToast} XP (+${finalCoinsToast} Vàng)`
+            : "Nộp bài thành công!",
+        message: `Điểm số: ${result.scaledScore}/${result.maxScore}. Đang chuyển đến bảng phân tích...`,
+      });
+    }
+
+    setIsSubmittingExam(false);
 
     // Navigate to dedicated result dashboard
     const examIndex = MOCK_EXAM_PAPERS.findIndex((p) => p.id === selectedExam.id);
     const idParam = examIndex >= 0 ? (examIndex + 1).toString() : selectedExam.id;
-    router.push(`/study/exam-prep/result?id=${idParam}`);
+    router.push(`/study/exam-prep/result?id=${encodeURIComponent(idParam)}`);
   };
 
   // Auto Submit when Time Expires
@@ -220,35 +274,50 @@ function ExamPrepContent() {
       title: "Hết giờ làm bài!",
       message: "Hệ thống đang tự động nộp bài và tính điểm chính thức...",
     });
-    handleSubmitExam();
+    void handleSubmitExam();
   };
+
+  useEffect(() => {
+    autoSubmitRef.current = handleAutoSubmitExam;
+  });
 
   // Select Option
-  const handleSelectAnswer = (questionId: string, choice: string) => {
-    setUserAnswers((prev) => ({
-      ...prev,
-      [questionId]: choice as "A" | "B" | "C" | "D",
-    }));
+  const handleSelectAnswer = (questionId: string, choice?: string) => {
+    setUserAnswers((prev) => {
+      if (!choice) {
+        const next = { ...prev };
+        delete next[questionId];
+        return next;
+      }
+      return {
+        ...prev,
+        [questionId]: choice as "A" | "B" | "C" | "D",
+      };
+    });
   };
 
-  // Countdown Timer Ref
+  // Countdown Timer (interval keyed strictly to activeMode without per-second teardown)
   useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (activeMode === "WORKSPACE" && secondsRemaining > 0) {
-      timer = setInterval(() => {
-        setSecondsRemaining((prev) => {
-          if (prev <= 1) {
-            clearInterval(timer);
-            handleAutoSubmitExam();
-            return 0;
-          }
-          return prev - 1;
-        });
-        setTimeSpentSeconds((prev) => prev + 1);
-      }, 1000);
-    }
+    if (activeMode !== "WORKSPACE") return;
+    const timer = setInterval(() => {
+      setSecondsRemaining((prev) => (prev <= 1 ? 0 : prev - 1));
+      setTimeSpentSeconds((prev) => prev + 1);
+    }, 1000);
     return () => clearInterval(timer);
-  }, [activeMode, secondsRemaining]);
+  }, [activeMode]);
+
+  useEffect(() => {
+    if (
+      activeMode === "WORKSPACE" &&
+      selectedExam &&
+      secondsRemaining === 0 &&
+      timeSpentSeconds > 0 &&
+      autoSubmittedForExamRef.current !== selectedExam.id
+    ) {
+      autoSubmittedForExamRef.current = selectedExam.id;
+      autoSubmitRef.current();
+    }
+  }, [activeMode, selectedExam, secondsRemaining, timeSpentSeconds]);
 
   // Automatically manage sidebar collapse and hide mobile bottom nav in Focus Exam Workspace
   useEffect(() => {
@@ -262,11 +331,15 @@ function ExamPrepContent() {
   }, [activeMode, setSidebarCollapsed, setHideBottomNav]);
 
   // Active Questions filtered by selected skills (Fallback to all questions if matching)
-  const filteredQuestions = selectedExam
-    ? selectedExam.questions.filter(
-        (q) => activeSkills.length === 0 || activeSkills.includes(q.section),
-      )
-    : [];
+  const filteredQuestions = useMemo(
+    () =>
+      selectedExam
+        ? selectedExam.questions.filter(
+            (q) => activeSkills.length === 0 || activeSkills.includes(q.section),
+          )
+        : [],
+    [selectedExam, activeSkills],
+  );
 
   // Keyboard Shortcuts for Options in Workspace
   useEffect(() => {
@@ -307,18 +380,27 @@ function ExamPrepContent() {
 
   // Start Exam
   const handleStartExam = (paper: ExamPaper) => {
+    autoSubmittedForExamRef.current = null;
     startExam(paper);
     setCurrentQuestionIndex(0);
     setUserAnswers({});
     setFlaggedQuestions({});
     setSecondsRemaining(paper.timeLimitMinutes * 60);
     setTimeSpentSeconds(0);
-    setExamResult(null);
   };
 
   useEffect(() => {
     const idParam = searchParams?.get("id") || searchParams?.get("examId");
-    if (idParam && !selectedExam) {
+    if (!idParam) return;
+    const numericIdx = Number.parseInt(idParam, 10);
+    const expectedId =
+      !Number.isNaN(numericIdx) &&
+      numericIdx >= 1 &&
+      numericIdx <= MOCK_EXAM_PAPERS.length
+        ? MOCK_EXAM_PAPERS[numericIdx - 1].id
+        : idParam;
+
+    if (!selectedExam || selectedExam.id !== expectedId) {
       fetchExamDetail(idParam).then((paper) => {
         if (paper) {
           handleStartExam(paper);
@@ -358,10 +440,18 @@ function ExamPrepContent() {
           examType: "TOEIC",
         }),
       });
-      const data = await res.json();
-      if (data.success && data.data?.questions) {
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        throw new Error("Vui lòng đăng nhập để sử dụng Gemini AI tạo đề thi.");
+      }
+      if (res.ok && data.success && data.data?.questions) {
+        const signedExamId =
+          typeof data.data.examId === "string" && data.data.examId.startsWith("ai_exam_")
+            ? data.data.examId
+            : `ai_exam_${Date.now()}`;
         const newPaper: ExamPaper = {
-          id: `ai_exam_${Date.now()}`,
+          id: signedExamId,
+          aiExamToken: typeof data.data.aiExamToken === "string" ? data.data.aiExamToken : undefined,
           title: data.data.title || `AI Generated Test - ${aiTopic}`,
           type: "TOEIC_MINI",
           level: "Intermediate",
@@ -431,7 +521,7 @@ function ExamPrepContent() {
     {
       id: "ielts-academic",
       badge: "IELTS",
-      badgeClass: "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/40",
+      badgeClass: "bg-brand-tint text-brand-text border-brand-subtle",
       title: "IELTS Academic & General Full Test",
       papers: examPapers.filter(
         (e) => e.type.startsWith("IELTS") && e.type !== "IELTS_SPEAKING" && e.type !== "IELTS_WRITING"
@@ -440,7 +530,7 @@ function ExamPrepContent() {
     {
       id: "speaking-writing",
       badge: "SPEAKING & WRITING",
-      badgeClass: "bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200/70 dark:border-purple-800/40",
+      badgeClass: "bg-ai-tint/15 text-ai-accent border-ai-accent/35",
       title: "Luyện Nói & Viết AI Chuẩn Quốc Tế",
       papers: examPapers.filter(
         (e) =>
@@ -484,10 +574,10 @@ function ExamPrepContent() {
               <button
                 type="button"
                 onClick={() => setConfigMode(configMode === "AI_GEN" ? "PRESET" : "AI_GEN")}
-                className={`h-8 px-2.5 rounded-xl text-xs flex items-center gap-1 cursor-pointer transition-all shrink-0 ${
+                className={`min-h-[2.75rem] px-3 rounded-xl text-xs flex items-center gap-1 cursor-pointer transition-all shrink-0 ${
                   configMode === "AI_GEN"
                     ? "bg-surface-hover text-main border border-theme font-semibold"
-                    : "bg-brand hover:bg-brand-hover font-semibold text-white"
+                    : "bg-brand hover:bg-brand-hover font-semibold text-[var(--color-primary-contrast)]"
                 }`}
                 title={configMode === "AI_GEN" ? "Đóng studio tạo đề AI" : "Mở studio biên soạn đề AI"}
               >
@@ -527,7 +617,7 @@ function ExamPrepContent() {
                 className={`hidden lg:flex h-9 px-4 rounded-xl text-xs sm:text-[0.8125rem] items-center gap-1.5 cursor-pointer transition-all shrink-0 font-semibold active:scale-95 ${
                   configMode === "AI_GEN"
                     ? "bg-surface-hover hover:bg-canvas-subtle text-main border border-theme"
-                    : "bg-brand hover:bg-brand-hover text-white"
+                    : "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)]"
                 }`}
                 title={configMode === "AI_GEN" ? "Đóng studio tạo đề AI" : "Mở studio biên soạn đề AI"}
               >
@@ -573,7 +663,7 @@ function ExamPrepContent() {
 
             {/* 3. TOPIC CAROUSELS (Default 5-per-row swipeable) vs FILTERED GRID */}
             {filteredExams.length === 0 ? (
-              <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-xs rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-8">
+              <div className="py-16 text-center text-sub text-xs rounded-2xl bg-surface border border-theme p-8">
                 <BookOpen className="w-10 h-10 mx-auto text-muted-theme/50 mb-3" />
                 <p className="font-bold text-sm sm:text-base text-main">
                   Không tìm thấy bộ đề thi nào phù hợp
@@ -587,7 +677,7 @@ function ExamPrepContent() {
                     setFilterType("ALL");
                     setSearchQuery("");
                   }}
-                  className="mt-4 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover active:scale-95 text-white text-xs font-semibold cursor-pointer transition-all"
+                  className="mt-4 min-h-[2.75rem] sm:min-h-0 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover active:scale-95 text-[var(--color-primary-contrast)] text-xs font-semibold cursor-pointer transition-all"
                 >
                   Xem tất cả đề thi
                 </button>
@@ -652,6 +742,7 @@ function ExamPrepContent() {
               <div className="flex-1 min-h-0 lg:overflow-y-auto px-3 sm:px-6 lg:px-10 py-4 sm:py-6 pb-24 lg:pb-8">
                 {currentQ && (
                   <ExamQuestionWorkspace
+                    examType={selectedExam.type.includes("IELTS") ? "IELTS" : "TOEIC"}
                     question={currentQ}
                     currentQuestionIndex={currentQuestionIndex}
                     totalQuestions={filteredQuestions.length}
@@ -722,6 +813,7 @@ function ExamPrepContent() {
         onClose={() => setShowSubmitConfirmModal(false)}
         onQuit={handleReturnToHub}
         onSubmit={handleSubmitExam}
+        isSubmitting={isSubmittingExam}
         answeredCount={Object.keys(userAnswers).length}
         totalCount={filteredQuestions.length}
         flaggedCount={Object.values(flaggedQuestions).filter(Boolean).length}

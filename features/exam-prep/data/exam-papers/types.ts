@@ -48,4 +48,5 @@ export interface ExamPaper {
   tags: string[];
   supportedSkills: SkillType[];
   questions: ExamQuestion[];
+  aiExamToken?: string;
 }

@@ -1,24 +1,30 @@
-import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
+import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/prisma";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import {
+  buildExamErrorResponse,
+  EXAM_NO_STORE_HEADERS,
+} from "@/features/exam-prep/utils/examServerSecurity";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 
 export async function GET(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({
-        success: true,
-        stats: {
-          totalCompleted: 0,
-          bestToeicScore: 0,
-          bestIeltsBand: 0,
-          avgAccuracy: 0,
-          totalMinutesSpent: 0,
-          recentProgression: []
-        }
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          stats: {
+            totalCompleted: 0,
+            bestToeicScore: 0,
+            bestIeltsBand: 0,
+            avgAccuracy: 0,
+            totalMinutesSpent: 0,
+            recentProgression: [],
+          },
+        },
+        { status: 200, headers: EXAM_NO_STORE_HEADERS }
+      );
     }
 
     const attempts = await prisma.examAttempt.findMany({
@@ -63,27 +69,32 @@ export async function GET(request: Request) {
     const avgAccuracy = totalCompleted > 0 ? Math.round(totalAcc / totalCompleted) : 0;
     const totalMinutesSpent = Math.round(totalSeconds / 60);
 
-    const recentProgression = attempts.slice(0, 7).reverse().map((att) => ({
-      date: getLocalDateString(new Date(att.completedAt || att.startedAt)),
-      score: att.estimatedScore || (att.estimatedBand ? att.estimatedBand * 100 : att.totalScore || 0),
-      accuracy: att.percentage || 0
-    }));
+    const recentProgression = attempts
+      .slice(0, 7)
+      .reverse()
+      .map((att) => ({
+        date: getLocalDateString(new Date(att.completedAt || att.startedAt)),
+        score:
+          att.estimatedScore ||
+          (att.estimatedBand ? att.estimatedBand * 100 : att.totalScore || 0),
+        accuracy: att.percentage || 0,
+      }));
 
-    return NextResponse.json({
-      success: true,
-      stats: {
-        totalCompleted,
-        bestToeicScore: bestToeic || 850,
-        bestIeltsBand: bestIelts || 7.5,
-        avgAccuracy: avgAccuracy || 78,
-        totalMinutesSpent,
-        recentProgression
-      }
-    });
-  } catch (error: unknown) {
     return NextResponse.json(
-      { error: safeApiErrorMessage(error, "Lỗi khi tải thống kê bài thi.") },
-      { status: 500 }
+      {
+        success: true,
+        stats: {
+          totalCompleted,
+          bestToeicScore: bestToeic,
+          bestIeltsBand: bestIelts,
+          avgAccuracy,
+          totalMinutesSpent,
+          recentProgression,
+        },
+      },
+      { status: 200, headers: EXAM_NO_STORE_HEADERS }
     );
+  } catch (error: unknown) {
+    return buildExamErrorResponse(error, "Lỗi khi tải thống kê bài thi.");
   }
 }

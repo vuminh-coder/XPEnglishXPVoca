@@ -100,8 +100,8 @@ describe("Exam Prep Performance Standards & Database Suite", () => {
         examId: "toeic_lr_2026_01",
         timeSpentSeconds: 3600, // 60 minutes
         userAnswers: {
-          q_toeic_lr_2026_01_001: "A",
-          q_toeic_lr_2026_01_002: "B",
+          tlr1_q1: "A",
+          tlr1_q2: "B",
         },
       };
 

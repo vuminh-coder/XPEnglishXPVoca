@@ -19,14 +19,31 @@ export function ReadingWorkspace({
   userChoice,
   onSelectAnswer
 }: ReadingWorkspaceProps) {
-  const [activePassageTab, setActivePassageTab] = useState<number>(1);
+  const [activePassageTab, setActivePassageTab] = useState<number>(0);
+  const [prevQuestionId, setPrevQuestionId] = useState<string>(question.id);
   const [isPassageExpandedMobile, setIsPassageExpandedMobile] = useState<boolean>(true);
 
-  const samplePassageText = question.passageText || `[A] Climate change and global warming have emerged as the most pressingly formidable environmental challenges of the twenty-first century. Academic researchers across international institutes continuously monitor atmospheric carbon dioxide concentrations to project long-term weather anomaly patterns.
+  if (question.id !== prevQuestionId) {
+    setPrevQuestionId(question.id);
+    setActivePassageTab(0);
+  }
+
+  const rawPassageText = question.passageText || `[A] Climate change and global warming have emerged as the most pressingly formidable environmental challenges of the twenty-first century. Academic researchers across international institutes continuously monitor atmospheric carbon dioxide concentrations to project long-term weather anomaly patterns.
 
 [B] Renewable energy infrastructure, particularly solar photovoltaics and offshore wind turbine arrays, has experienced exponential technological refinement over the preceding decade. Cost reductions have rendered clean power generation competitive with traditional fossil fuel extraction.
 
 [C] Furthermore, governmental regulatory frameworks play a pivotal role in accelerating clean energy transitions through carbon taxation, subsidies for electric vehicle adoption, and strict industrial emissions caps.`;
+
+  const multiDocSegments = React.useMemo(() => {
+    const parts = rawPassageText
+      .split(/\n{2,}(?=---\s*\n|\[?(?:Document|Email|Invoice|Notice|Letter|Article|Advertisement|Passage)\s*[23]\b)/i)
+      .map((seg) => seg.trim())
+      .filter(Boolean);
+    return parts.length >= 2 ? parts : [rawPassageText];
+  }, [rawPassageText]);
+
+  const activePassageContent =
+    multiDocSegments[Math.min(activePassageTab, multiDocSegments.length - 1)] || rawPassageText;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -41,37 +58,31 @@ export function ReadingWorkspace({
           <button
             type="button"
             onClick={() => setIsPassageExpandedMobile(!isPassageExpandedMobile)}
-            className="lg:hidden px-2.5 py-1 rounded-lg bg-surface-hover text-xs font-semibold text-sub border border-theme cursor-pointer"
+            className="lg:hidden min-h-[2.75rem] px-3 py-1 rounded-lg bg-surface-hover text-xs font-semibold text-sub border border-theme cursor-pointer"
           >
             {isPassageExpandedMobile ? "Thu gọn ▲" : "Xem bài đọc ▼"}
           </button>
         </div>
 
-        {/* TOEIC Part 7 Multi-Passage Underline Tabs */}
-        {question.partNumber === 7 && (
-          <div className="flex items-center gap-2 border-b border-theme pb-2">
-            <button
-              type="button"
-              onClick={() => setActivePassageTab(1)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                activePassageTab === 1
-                  ? "bg-brand text-white"
-                  : "text-sub hover:bg-surface-hover hover:text-main"
-              }`}
-            >
-              Email 1
-            </button>
-            <button
-              type="button"
-              onClick={() => setActivePassageTab(2)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                activePassageTab === 2
-                  ? "bg-brand text-white"
-                  : "text-sub hover:bg-surface-hover hover:text-main"
-              }`}
-            >
-              Invoice 2
-            </button>
+        {/* Multi-Passage Tabs (rendered strictly when the passage actually contains 2+ documents) */}
+        {multiDocSegments.length >= 2 && (
+          <div role="tablist" aria-label="Chuyển đoạn văn" className="flex items-center gap-2 border-b border-theme pb-2">
+            {multiDocSegments.map((_, docIdx) => (
+              <button
+                key={docIdx}
+                type="button"
+                role="tab"
+                aria-selected={activePassageTab === docIdx}
+                onClick={() => setActivePassageTab(docIdx)}
+                className={`min-h-[2.75rem] lg:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  activePassageTab === docIdx
+                    ? "bg-brand text-[var(--color-primary-contrast)]"
+                    : "text-sub hover:bg-surface-hover hover:text-main"
+                }`}
+              >
+                Tài liệu {docIdx + 1}
+              </button>
+            ))}
           </div>
         )}
 
@@ -79,7 +90,7 @@ export function ReadingWorkspace({
         <div className={`p-4 rounded-xl bg-canvas-subtle text-main text-sm sm:text-[0.9375rem] font-normal leading-relaxed whitespace-pre-line max-h-[35vh] sm:max-h-[45vh] lg:max-h-[60vh] overflow-y-auto border border-theme tracking-normal antialiased select-text font-sans ${
           !isPassageExpandedMobile ? "hidden lg:block" : "block"
         }`}>
-          {samplePassageText}
+          {activePassageContent}
         </div>
       </div>
 
@@ -112,7 +123,7 @@ export function ReadingWorkspace({
                 <div className="flex items-center gap-3">
                   <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold border shrink-0 transition-colors ${
                     isSelected
-                      ? "bg-brand text-white border-brand"
+                      ? "bg-brand text-[var(--color-primary-contrast)] border-brand"
                       : "bg-canvas-subtle border-theme text-sub group-hover:border-brand/60 group-hover:text-brand-text"
                   }`}>
                     {opt.key}

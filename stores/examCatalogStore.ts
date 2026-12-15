@@ -68,11 +68,13 @@ interface ExamCatalogStoreState {
   isLoadingDetail: boolean;
 
   // Active Live Exam State
+  ownerUserId: string | null;
   selectedExam: ExamPaper | null;
   activeMode: "HUB" | "WORKSPACE" | "REPORT";
   workspaceSession: ExamWorkspaceSession | null;
   lastSubmittedResult: ExamResultSummary | null;
   lastSubmittedPaper: ExamPaper | null;
+  lastSubmittedUserId: string | null;
 
   // Preserved Filter States
   filters: ExamCatalogFilters;
@@ -96,8 +98,10 @@ interface ExamCatalogStoreState {
   quitExamToHub: () => void;
   setLastSubmittedResult: (
     result: ExamResultSummary | null,
-    paper?: ExamPaper | null
+    paper?: ExamPaper | null,
+    ownerUserId?: string | null
   ) => void;
+  resetUserSession: (nextUserId?: string | null) => void;
   updateWorkspaceSession: (session: Partial<ExamWorkspaceSession>) => void;
   clearWorkspaceSession: () => void;
 
@@ -139,11 +143,13 @@ export const useExamCatalogStore = create<ExamCatalogStoreState>((set, get) => (
   examDetailCache: buildInitialDetailCache(),
   isLoadingDetail: false,
 
+  ownerUserId: null,
   selectedExam: null,
   activeMode: "HUB",
   workspaceSession: null,
   lastSubmittedResult: null,
   lastSubmittedPaper: null,
+  lastSubmittedUserId: null,
 
   filters: { ...DEFAULT_EXAM_FILTERS },
 
@@ -354,16 +360,40 @@ export const useExamCatalogStore = create<ExamCatalogStoreState>((set, get) => (
 
   quitExamToHub: () =>
     set({
+      selectedExam: null,
       activeMode: "HUB",
       workspaceSession: null,
     }),
 
-  setLastSubmittedResult: (result, paper) =>
+  setLastSubmittedResult: (result, paper, ownerUserId) =>
     set({
       lastSubmittedResult: result,
       lastSubmittedPaper: paper || null,
+      lastSubmittedUserId: ownerUserId ?? null,
       activeMode: "REPORT",
     }),
+
+  resetUserSession: (nextUserId = null) => {
+    if (typeof window !== "undefined" && typeof window.sessionStorage !== "undefined") {
+      try {
+        for (let i = window.sessionStorage.length - 1; i >= 0; i--) {
+          const key = window.sessionStorage.key(i);
+          if (key && key.startsWith("xp_latest_exam_result")) {
+            window.sessionStorage.removeItem(key);
+          }
+        }
+      } catch {}
+    }
+    set({
+      ownerUserId: nextUserId ?? null,
+      selectedExam: null,
+      activeMode: "HUB",
+      workspaceSession: null,
+      lastSubmittedResult: null,
+      lastSubmittedPaper: null,
+      lastSubmittedUserId: null,
+    });
+  },
 
   updateWorkspaceSession: (patch) =>
     set((state) => ({
@@ -426,7 +456,7 @@ export const useExamCatalogStore = create<ExamCatalogStoreState>((set, get) => (
 
   // Cache Invalidation
   invalidateCache: (scope = "all") =>
-    set((state) => {
+    set(() => {
       if (scope === "papers") {
         return { examPapersTimestamp: 0 };
       }
