@@ -77,12 +77,15 @@ function shouldApplyHsts(request?: NextRequest): boolean {
   );
 }
 
+const PERMISSIONS_POLICY = "camera=(), microphone=(self), geolocation=(), payment=(), usb=()";
+
 function applySecurityHeaders(response: NextResponse, request?: NextRequest): NextResponse {
   response.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY);
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-XSS-Protection", "1; mode=block");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("Permissions-Policy", PERMISSIONS_POLICY);
   if (shouldApplyHsts(request)) {
     response.headers.set("Strict-Transport-Security", "max-age=31536000");
   }

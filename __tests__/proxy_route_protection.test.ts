@@ -157,4 +157,15 @@ describe("Next.js 16 Edge Route Protection Proxy (proxy.ts)", () => {
     const localHttpRes = await proxy(localHttpReq);
     expect(localHttpRes.headers.get("Strict-Transport-Security")).toBeNull();
   });
+
+  it("should set restrictive Permissions-Policy header allowing self microphone only", async () => {
+    const res = await proxy(createRequest("https://xpenglish.com/dashboard"));
+    const policy = res.headers.get("Permissions-Policy");
+    expect(policy).toBeTruthy();
+    expect(policy).toContain("camera=()");
+    expect(policy).toContain("geolocation=()");
+    expect(policy).toContain("payment=()");
+    expect(policy).toContain("usb=()");
+    expect(policy).toContain("microphone=(self)");
+  });
 });
