@@ -14,7 +14,7 @@ describe("Anti-Cheat & Server-Authoritative Gamification Tests (Task 2)", () => 
       expect(result.correctCount).toBe(0);
       expect(result.accuracyPercent).toBe(0);
       expect(result.scaledScore).toBeLessThanOrEqual(50);
-      expect(result.xpAwarded).toBe(50); // Base minimum XP
+      expect(result.xpAwarded).toBe(0); // Anti-farm rule: 0% / blank submission earns 0 XP
     });
 
     it("should compute 100% accuracy and maximum score on full 200-question paper", () => {
@@ -28,7 +28,7 @@ describe("Anti-Cheat & Server-Authoritative Gamification Tests (Task 2)", () => 
       expect(result.correctCount).toBe(toeicLr202601Paper.questions.length);
       expect(result.accuracyPercent).toBe(100);
       expect(result.scaledScore).toBe(990);
-      expect(result.xpAwarded).toBe(100);
+      expect(result.xpAwarded).toBe(120);
     });
 
     it("should compute 100% accuracy on mini-test with proportional scaled score", () => {
@@ -42,7 +42,7 @@ describe("Anti-Cheat & Server-Authoritative Gamification Tests (Task 2)", () => 
       expect(result.correctCount).toBe(toeicMiniSpeed01Paper.questions.length);
       expect(result.accuracyPercent).toBe(100);
       expect(result.scaledScore).toBeGreaterThanOrEqual(250);
-      expect(result.xpAwarded).toBe(100);
+      expect(result.xpAwarded).toBe(120);
     });
 
     it("should accurately grade mixed answers regardless of client spoofed scores", () => {
