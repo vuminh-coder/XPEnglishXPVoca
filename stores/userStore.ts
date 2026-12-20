@@ -991,6 +991,9 @@ export const useUserStore = create<UserState>((set, get) => ({
     if (typeof window !== "undefined") {
       localStorage.removeItem("xp_voca_active_userId");
       if (prevUserId) {
+        localStorage.removeItem(`xp_voca_user_${prevUserId}`);
+        localStorage.removeItem(`xp_voca_avatar_${prevUserId}`);
+        localStorage.removeItem(`xp_voca_subscription_${prevUserId}`);
         clearUserAnalyticsLocalStorage(prevUserId);
         clearUserGameRecordsLocalStorage(prevUserId);
         clearUserStudyRoomLocalStorage(prevUserId);

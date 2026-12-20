@@ -234,9 +234,11 @@ describe("Analytics Remediation Suite (PRIV-LB-01, DS-01..DS-07)", () => {
       expect(cache.stats).toBeNull();
     });
 
-    it("clears xp_voca_daily_*, xp_voca_skill_minutes_*, and xp_voca_user_* keys on logout", async () => {
+    it("clears xp_voca_daily_*, xp_voca_skill_minutes_*, xp_voca_user_*, xp_voca_avatar_*, and xp_voca_subscription_* keys on logout", async () => {
       const uid = "user_logout_clean";
       localStorage.setItem(`xp_voca_user_${uid}`, JSON.stringify({ id: uid }));
+      localStorage.setItem(`xp_voca_avatar_${uid}`, "data:image/png;base64,AAA");
+      localStorage.setItem(`xp_voca_subscription_${uid}`, JSON.stringify({ isPremium: true }));
       localStorage.setItem(`xp_voca_daily_minutes_${uid}`, JSON.stringify({ "2026-12-09": 25 }));
       localStorage.setItem(`xp_voca_daily_xp_${uid}_Viết`, JSON.stringify({ "2026-12-09": 40 }));
       localStorage.setItem(`xp_voca_daily_xp_${uid}_Nói`, JSON.stringify({ "2026-12-09": 30 }));
@@ -276,6 +278,8 @@ describe("Analytics Remediation Suite (PRIV-LB-01, DS-01..DS-07)", () => {
       }
 
       expect(localStorage.getItem(`xp_voca_user_${uid}`)).toBeNull();
+      expect(localStorage.getItem(`xp_voca_avatar_${uid}`)).toBeNull();
+      expect(localStorage.getItem(`xp_voca_subscription_${uid}`)).toBeNull();
       expect(localStorage.getItem(`xp_voca_daily_minutes_${uid}`)).toBeNull();
       expect(localStorage.getItem(`xp_voca_daily_xp_${uid}_Viết`)).toBeNull();
       expect(localStorage.getItem(`xp_voca_daily_xp_${uid}_Nói`)).toBeNull();
