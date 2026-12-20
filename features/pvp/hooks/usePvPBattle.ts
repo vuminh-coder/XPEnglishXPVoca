@@ -307,8 +307,13 @@ export function usePvPBattle() {
 
       const currentPkg = activeQs[nextIdx];
       if (currentPkg?.question) {
-        setScrambledLetters(scrambleWord(currentPkg.question.word));
-        if (gameMode === "listening") {
+        setScrambledLetters(
+          Array.isArray(currentPkg.question.scrambledLetters) &&
+            currentPkg.question.scrambledLetters.length > 0
+            ? currentPkg.question.scrambledLetters
+            : scrambleWord(currentPkg.question.word)
+        );
+        if (gameMode === "listening" && currentPkg.question.word) {
           playWordAudio(currentPkg.question.word);
         }
       }
@@ -366,9 +371,7 @@ export function usePvPBattle() {
                 body: JSON.stringify({
                   action: "submit-progress",
                   code: roomCode,
-                  score: userScoreRef.current,
                   questionIndex: currentQuestionIndex,
-                  isCorrect: false,
                 }),
               }).catch(() => {});
             }
@@ -395,22 +398,45 @@ export function usePvPBattle() {
     (optId: string, isCorrect: boolean, spelledAnswer?: string) => {
       if (answeredRef.current) return;
       answeredRef.current = true;
-      setAnswered(true);
       setSelectedOptionId(optId);
 
-      if (isCorrect) {
-        playPvPSound("correct");
-        userScoreRef.current += 1;
-        setUserScore(userScoreRef.current);
-      } else {
-        playPvPSound("incorrect");
-      }
+      const finalizeOutcome = (resolvedCorrect: boolean, correctOptionId?: string | null) => {
+        if (correctOptionId) {
+          setQuestions((prev) =>
+            prev.map((pkg, idx) =>
+              idx === currentQuestionIndex
+                ? {
+                    ...pkg,
+                    options: pkg.options.map((o) => ({
+                      ...o,
+                      isCorrect: o.id === correctOptionId,
+                    })),
+                  }
+                : pkg
+            )
+          );
+        }
+        setAnswered(true);
 
-      setUserResults((prev) => {
-        const next = [...prev];
-        next[currentQuestionIndex] = isCorrect;
-        return next;
-      });
+        if (resolvedCorrect) {
+          playPvPSound("correct");
+          userScoreRef.current += 1;
+          setUserScore(userScoreRef.current);
+        } else {
+          playPvPSound("incorrect");
+        }
+
+        setUserResults((prev) => {
+          const next = [...prev];
+          next[currentQuestionIndex] = resolvedCorrect;
+          return next;
+        });
+
+        if (advanceTimeoutRef.current) clearTimeout(advanceTimeoutRef.current);
+        advanceTimeoutRef.current = setTimeout(() => {
+          handleNextQuestion(currentQuestionIndex + 1);
+        }, 1100);
+      };
 
       if (roomCode && isRealPeerRoomRef.current) {
         void fetch("/api/pvp/room", {
@@ -419,19 +445,27 @@ export function usePvPBattle() {
           body: JSON.stringify({
             action: "submit-progress",
             code: roomCode,
-            score: userScoreRef.current,
             questionIndex: currentQuestionIndex,
-            isCorrect,
             ...(optId && optId !== "spelling_opt" ? { selectedOptionId: optId } : {}),
             ...(typeof spelledAnswer === "string" ? { spelledAnswer } : {}),
           }),
-        }).catch(() => {});
+        })
+          .then(async (res) => {
+            const data = await res.json().catch(() => null);
+            const serverCorrect = res.ok && Boolean(data?.lastTurnResult?.isCorrect);
+            const correctOptId =
+              typeof data?.lastTurnResult?.correctOptionId === "string"
+                ? data.lastTurnResult.correctOptionId
+                : null;
+            finalizeOutcome(serverCorrect, correctOptId);
+          })
+          .catch(() => {
+            finalizeOutcome(false, null);
+          });
+        return;
       }
 
-      if (advanceTimeoutRef.current) clearTimeout(advanceTimeoutRef.current);
-      advanceTimeoutRef.current = setTimeout(() => {
-        handleNextQuestion(currentQuestionIndex + 1);
-      }, 1100);
+      finalizeOutcome(isCorrect, null);
     },
     [currentQuestionIndex, roomCode, handleNextQuestion]
   );
@@ -452,12 +486,14 @@ export function usePvPBattle() {
       setUsedTileIndices(nextUsed);
       setSpellingInput(nextVal);
 
-      const targetWord = normalizeWordForCheck(
-        questionsRef.current[currentQuestionIndex]?.question.word || ""
-      );
-      if (targetWord && nextVal.length === targetWord.length) {
-        const isCorrect = normalizeWordForCheck(nextVal) === targetWord;
-        handleSelectOption("spelling_opt", isCorrect, nextVal);
+      const currentQ = questionsRef.current[currentQuestionIndex]?.question;
+      const targetWord = normalizeWordForCheck(currentQ?.word || "");
+      const targetLength = currentQ?.wordLength ?? targetWord.length;
+      if (targetLength > 0 && nextVal.length === targetLength) {
+        const localCorrect = isRealPeerRoomRef.current
+          ? false
+          : normalizeWordForCheck(nextVal) === targetWord;
+        handleSelectOption("spelling_opt", localCorrect, nextVal);
       }
     },
     [usedTileIndices, scrambledLetters, spellingInput, currentQuestionIndex, handleSelectOption]
@@ -606,7 +642,7 @@ export function usePvPBattle() {
     setRoomError(null);
     setIsRoomLoading(true);
     try {
-      const gameQs = prepareMatchQuestions(difficulty);
+      const fallbackQs = prepareMatchQuestions(difficulty);
       const res = await fetch("/api/pvp/room", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -614,7 +650,6 @@ export function usePvPBattle() {
           action: "create",
           gameMode,
           difficulty,
-          questions: gameQs,
           userName: user?.fullName || "Chủ phòng",
           userAvatar: user?.avatarEmoji || "",
         }),
@@ -625,11 +660,16 @@ export function usePvPBattle() {
         return;
       }
 
+      const resolvedQs =
+        Array.isArray(data.room.questions) && data.room.questions.length > 0
+          ? (data.room.questions as QuestionPackage[])
+          : fallbackQs;
+
       setRoomCode(data.room.code);
       setRoomGuestName(null);
       setIsHost(true);
-      questionsRef.current = gameQs;
-      setQuestions(gameQs);
+      questionsRef.current = resolvedQs;
+      setQuestions(resolvedQs);
       setGameState("room_created");
       startRoomPolling(data.room.code, true);
     } catch {

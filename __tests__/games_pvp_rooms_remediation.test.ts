@@ -329,6 +329,186 @@ describe("Games, PvP & Study Rooms P0 Security, Anti-Cheat & Fail-Closed 503", (
     expect(createOutageRes.headers.get("Cache-Control")).toContain("no-store");
   });
 
+  it("GPR-01b (PvP Room Security): rejects unauthenticated actions (401), hides isCorrect/spelling word, and never trusts client isCorrect", async () => {
+    // 1. Unauthenticated caller must get 401 on create / join / get / submit-progress
+    mockAuth.userId = null;
+    for (const payload of [
+      { action: "create", gameMode: "quiz" },
+      { action: "join", code: "12345" },
+      { action: "get", code: "12345" },
+      { action: "submit-progress", code: "12345", questionIndex: 0, isCorrect: true },
+    ]) {
+      const res = await postPvpRoom(
+        new NextRequest("http://localhost/api/pvp/room", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+      );
+      expect(res.status).toBe(401);
+    }
+
+    // 2. Host creates quiz room: response must NOT expose options[].isCorrect
+    mockAuth.userId = "sec_host_1";
+    mockPrisma.profile.findUnique.mockResolvedValue({
+      fullName: "Host Sec",
+      avatarEmoji: "🦊",
+      level: 3,
+    });
+    const createRes = await postPvpRoom(
+      new NextRequest("http://localhost/api/pvp/room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create",
+          gameMode: "quiz",
+          difficulty: "easy",
+          questions: [
+            {
+              question: { id: "q1", word: "apple", meaning: "táo" },
+              options: [
+                { id: "opt_wrong", text: "chuối", isCorrect: false },
+                { id: "opt_right", text: "táo", isCorrect: true },
+              ],
+            },
+          ],
+        }),
+      })
+    );
+    const createdJson = await createRes.json();
+    expect(createRes.status).toBe(200);
+    for (const opt of createdJson.room.questions[0].options) {
+      expect(opt.isCorrect).toBeUndefined();
+    }
+
+    // 3. Guest joins and polls get: options[].isCorrect still hidden
+    mockAuth.userId = "sec_guest_1";
+    const joinRes = await postPvpRoom(
+      new NextRequest("http://localhost/api/pvp/room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "join", code: createdJson.room.code }),
+      })
+    );
+    const joinJson = await joinRes.json();
+    expect(joinRes.status).toBe(200);
+    for (const opt of joinJson.room.questions[0].options) {
+      expect(opt.isCorrect).toBeUndefined();
+    }
+
+    // 4. Start room, then Guest tries spoofing isCorrect: true without selectedOptionId/spelledAnswer
+    mockAuth.userId = "sec_host_1";
+    const startRes = await postPvpRoom(
+      new NextRequest("http://localhost/api/pvp/room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "start", code: createdJson.room.code }),
+      })
+    );
+    const startJson = await startRes.json();
+    for (const opt of startJson.room.questions[0].options) {
+      expect(opt.isCorrect).toBeUndefined();
+    }
+
+    mockAuth.userId = "sec_guest_1";
+    const spoofBareRes = await postPvpRoom(
+      new NextRequest("http://localhost/api/pvp/room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "submit-progress",
+          code: createdJson.room.code,
+          questionIndex: 0,
+          isCorrect: true,
+        }),
+      })
+    );
+    const spoofBareJson = await spoofBareRes.json();
+    expect(spoofBareRes.status).toBe(200);
+    expect(spoofBareJson.room.guestScore).toBe(0);
+    expect(spoofBareJson.lastTurnResult?.isCorrect).toBe(false);
+
+    // 5. Host picks real correct option without sending isCorrect -> server awards 1 point + reveals correctOptionId
+    mockAuth.userId = "sec_host_1";
+    const legitimateRes = await postPvpRoom(
+      new NextRequest("http://localhost/api/pvp/room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "submit-progress",
+          code: createdJson.room.code,
+          questionIndex: 0,
+          selectedOptionId: "opt_right",
+        }),
+      })
+    );
+    const legitJson = await legitimateRes.json();
+    expect(legitJson.room.hostScore).toBe(1);
+    expect(legitJson.lastTurnResult?.isCorrect).toBe(true);
+    expect(legitJson.lastTurnResult?.correctOptionId).toBe("opt_right");
+    for (const opt of legitJson.room.questions[0].options) {
+      expect(opt.isCorrect).toBeUndefined();
+    }
+
+    // 6. Spelling mode: hides question.word in create/join/get and verifies spelledAnswer server-side
+    mockAuth.userId = "sec_host_2";
+    const spellCreateRes = await postPvpRoom(
+      new NextRequest("http://localhost/api/pvp/room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create",
+          gameMode: "spelling",
+          difficulty: "easy",
+          questions: [
+            {
+              question: { id: "s1", word: "apple", meaning: "táo" },
+              options: [{ id: "opt1", text: "táo", isCorrect: true }],
+            },
+          ],
+        }),
+      })
+    );
+    const spellJson = await spellCreateRes.json();
+    expect(spellCreateRes.status).toBe(200);
+    expect(spellJson.room.questions[0].question.word).toBe("");
+    expect(spellJson.room.questions[0].question.wordLength).toBe(5);
+    expect(Array.isArray(spellJson.room.questions[0].question.scrambledLetters)).toBe(true);
+
+    mockAuth.userId = "sec_guest_2";
+    await postPvpRoom(
+      new NextRequest("http://localhost/api/pvp/room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "join", code: spellJson.room.code }),
+      })
+    );
+    mockAuth.userId = "sec_host_2";
+    await postPvpRoom(
+      new NextRequest("http://localhost/api/pvp/room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "start", code: spellJson.room.code }),
+      })
+    );
+
+    const spellRightRes = await postPvpRoom(
+      new NextRequest("http://localhost/api/pvp/room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "submit-progress",
+          code: spellJson.room.code,
+          questionIndex: 0,
+          spelledAnswer: "Apple",
+        }),
+      })
+    );
+    const spellRightJson = await spellRightRes.json();
+    expect(spellRightJson.room.hostScore).toBe(1);
+    expect(spellRightJson.lastTurnResult?.isCorrect).toBe(true);
+  });
+
   it("GPR-02 (Games Record): rejects invalid gameType 400, enforces daily cap & returns 503 on DB error", async () => {
     mockAuth.userId = "user_game_1";
 

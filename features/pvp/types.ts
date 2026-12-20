@@ -14,6 +14,8 @@ export interface QuestionPackage {
   question: {
     id: string;
     word: string;
+    wordLength?: number;
+    scrambledLetters?: string[];
     meaning: string;
     ipa?: string;
     pos?: string;
@@ -23,7 +25,7 @@ export interface QuestionPackage {
   options: Array<{
     id: string;
     text: string;
-    isCorrect: boolean;
+    isCorrect?: boolean;
   }>;
 }
 

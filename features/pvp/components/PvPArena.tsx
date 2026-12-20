@@ -95,7 +95,7 @@ export function PvPArena({
       if (index >= 0 && index < currentPackage.options.length) {
         e.preventDefault();
         const opt = currentPackage.options[index];
-        if (opt) onSelectOption(opt.id, opt.isCorrect);
+        if (opt) onSelectOption(opt.id, Boolean(opt.isCorrect));
       }
     };
 
@@ -243,7 +243,10 @@ export function PvPArena({
             </span>
             <h2 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 dark:text-white tracking-tight">
               {gameMode === "spelling"
-                ? "*".repeat(currentPackage.question.word.length)
+                ? "*".repeat(
+                    currentPackage.question.wordLength ??
+                      currentPackage.question.word.length
+                  )
                 : currentPackage.question.word}
             </h2>
             {currentPackage.question.ipa && (
@@ -317,7 +320,7 @@ export function PvPArena({
                   key={opt.id}
                   type="button"
                   disabled={answered}
-                  onClick={() => onSelectOption(opt.id, opt.isCorrect)}
+                  onClick={() => onSelectOption(opt.id, Boolean(opt.isCorrect))}
                   className={`p-4 rounded-xl border font-semibold text-sm transition-colors cursor-pointer flex items-center justify-between gap-3 ${btnStyle}`}
                 >
                   <div className="flex items-center gap-3 min-w-0">

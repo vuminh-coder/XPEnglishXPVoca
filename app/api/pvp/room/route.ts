@@ -9,7 +9,11 @@ import {
 import { sharedStore } from "@/infrastructure/cache/sharedStore";
 import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import {
-  getTrustedClientIp,
+  DEFAULT_FALLBACK_QUESTIONS,
+  getDifficultySettings,
+  scrambleWord,
+} from "@/features/pvp/data/pvpData";
+import {
   safeApiErrorMessage,
   sanitizeDisplayName,
 } from "@/infrastructure/security/validation";
@@ -72,6 +76,8 @@ function sanitizeRoomQuestions(raw: unknown): any[] {
   if (!Array.isArray(raw)) return [];
   return raw.slice(0, MAX_ROOM_QUESTIONS).map((pkg: any) => {
     const q = pkg?.question && typeof pkg.question === "object" ? pkg.question : {};
+    const word = typeof q.word === "string" ? q.word.slice(0, 80) : "";
+    const cleanTargetLen = word.toLowerCase().replace(/[^a-z0-9]/g, "").length;
     const options = Array.isArray(pkg?.options)
       ? pkg.options.slice(0, 6).map((opt: any, idx: number) => ({
           id: typeof opt?.id === "string" ? opt.id.slice(0, 40) : `opt_${idx}`,
@@ -82,13 +88,85 @@ function sanitizeRoomQuestions(raw: unknown): any[] {
     return {
       question: {
         id: typeof q.id === "string" ? q.id.slice(0, 64) : undefined,
-        word: typeof q.word === "string" ? q.word.slice(0, 80) : "",
+        word,
+        wordLength: cleanTargetLen,
+        scrambledLetters: cleanTargetLen > 0 ? scrambleWord(word) : [],
         meaning: typeof q.meaning === "string" ? q.meaning.slice(0, 200) : "",
         ipa: typeof q.ipa === "string" ? q.ipa.slice(0, 80) : "",
       },
       options,
     };
   });
+}
+
+function buildDefaultRoomQuestions(difficulty: "easy" | "medium" | "hard"): any[] {
+  const settings = getDifficultySettings(difficulty);
+  const shuffled = [...DEFAULT_FALLBACK_QUESTIONS]
+    .sort(() => 0.5 - Math.random())
+    .slice(0, settings.totalQuestions)
+    .map((pkg) => ({
+      ...pkg,
+      options: [...pkg.options].sort(() => 0.5 - Math.random()),
+    }));
+  return sanitizeRoomQuestions(shuffled);
+}
+
+function sanitizeQuestionsForClient(questions: any[], gameMode: string): any[] {
+  if (!Array.isArray(questions)) return [];
+  return questions.map((pkg: any) => {
+    const rawQuestion = pkg?.question && typeof pkg.question === "object" ? pkg.question : {};
+    const word = typeof rawQuestion.word === "string" ? rawQuestion.word : "";
+    const cleanLen =
+      typeof rawQuestion.wordLength === "number"
+        ? rawQuestion.wordLength
+        : word.toLowerCase().replace(/[^a-z0-9]/g, "").length;
+    const scrambled =
+      Array.isArray(rawQuestion.scrambledLetters) && rawQuestion.scrambledLetters.length > 0
+        ? rawQuestion.scrambledLetters
+        : cleanLen > 0
+        ? scrambleWord(word)
+        : [];
+    const safeQuestion = {
+      ...rawQuestion,
+      // In spelling mode, withhold target word until server validates spelledAnswer
+      word: gameMode === "spelling" ? "" : word,
+      wordLength: cleanLen,
+      scrambledLetters: scrambled,
+    };
+    const safeOptions = Array.isArray(pkg?.options)
+      ? pkg.options.map(({ isCorrect: _hiddenIsCorrect, ...publicOption }: any) => publicOption)
+      : [];
+    return {
+      question: safeQuestion,
+      options: safeOptions,
+    };
+  });
+}
+
+function sanitizeRoomForClient(
+  room: PvpRoomStore,
+  role: "host" | "guest" | "spectator"
+): Record<string, any> {
+  if (role === "spectator") {
+    return {
+      code: room.code,
+      hostName: room.hostName,
+      hostAvatar: room.hostAvatar,
+      hostLevel: room.hostLevel,
+      guestName: room.guestName,
+      guestAvatar: room.guestAvatar,
+      guestLevel: room.guestLevel,
+      gameMode: room.gameMode,
+      difficulty: room.difficulty,
+      status: room.status,
+      hostScore: room.hostScore,
+      guestScore: room.guestScore,
+    };
+  }
+  return {
+    ...room,
+    questions: sanitizeQuestionsForClient(room.questions, room.gameMode),
+  };
 }
 
 function normalizeCode(raw: unknown): string | null {
@@ -100,9 +178,15 @@ function normalizeCode(raw: unknown): string | null {
 export async function POST(request: Request) {
   try {
     const authUserId = await getAuthenticatedUserId(request);
-    const clientIp = getTrustedClientIp(request);
-    const rlKey = authUserId ? `pvp_room_u_${authUserId}` : `pvp_room_ip_${clientIp}`;
-    if (await isDistributedRateLimited(rlKey, 45, 60_000)) {
+    if (!authUserId || !authUserId.trim() || authUserId.startsWith("guest_pvp_")) {
+      return NextResponse.json(
+        { error: "Vui lòng đăng nhập để sử dụng phòng đấu 1v1." },
+        { status: 401, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const userId = authUserId;
+    if (await isDistributedRateLimited(`pvp_room_u_${userId}`, 45, 60_000)) {
       return NextResponse.json(
         { error: "Bạn đang thao tác phòng đấu quá nhanh. Vui lòng chờ giây lát." },
         { status: 429, headers: NO_STORE_HEADERS }
@@ -118,27 +202,21 @@ export async function POST(request: Request) {
     }
     const { action } = body;
 
-    // SECURITY: Only trust authenticated session — never accept client-provided userId
-    const userId =
-      authUserId ||
-      `guest_pvp_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-
     // 1. CREATE ROOM
     if (action === "create") {
       const safeMode = VALID_GAME_MODES.has(body.gameMode) ? body.gameMode : "quiz";
       const safeDiff = VALID_DIFFICULTIES.has(body.difficulty) ? body.difficulty : "medium";
-      const safeQuestions = sanitizeRoomQuestions(body.questions);
+      const parsedQuestions = sanitizeRoomQuestions(body.questions);
+      const safeQuestions =
+        parsedQuestions.length > 0 ? parsedQuestions : buildDefaultRoomQuestions(safeDiff);
       const safeHostName = sanitizeDisplayName(body?.userName, 60) || "Chủ phòng";
       const safeAvatar =
         typeof body?.userAvatar === "string" ? body.userAvatar.trim().slice(0, 16) : "🦊";
 
-      let profile: { fullName: string | null; avatarEmoji: string | null; level: number } | null = null;
-      if (authUserId) {
-        profile = await prisma.profile.findUnique({
-          where: { id: authUserId },
-          select: { fullName: true, avatarEmoji: true, level: true },
-        });
-      }
+      const profile = await prisma.profile.findUnique({
+        where: { id: userId },
+        select: { fullName: true, avatarEmoji: true, level: true },
+      });
 
       const roomCode = await generate5DigitCode();
       const newRoom: PvpRoomStore = {
@@ -165,7 +243,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: true,
-          room: newRoom,
+          room: sanitizeRoomForClient(newRoom, "host"),
           role: "host",
         },
         { headers: NO_STORE_HEADERS }
@@ -192,7 +270,7 @@ export async function POST(request: Request) {
 
       if (room.hostId === userId) {
         return NextResponse.json(
-          { success: true, room, role: "host" },
+          { success: true, room: sanitizeRoomForClient(room, "host"), role: "host" },
           { headers: NO_STORE_HEADERS }
         );
       }
@@ -211,13 +289,10 @@ export async function POST(request: Request) {
         );
       }
 
-      let profile: { fullName: string | null; avatarEmoji: string | null; level: number } | null = null;
-      if (authUserId) {
-        profile = await prisma.profile.findUnique({
-          where: { id: authUserId },
-          select: { fullName: true, avatarEmoji: true, level: true },
-        });
-      }
+      const profile = await prisma.profile.findUnique({
+        where: { id: userId },
+        select: { fullName: true, avatarEmoji: true, level: true },
+      });
 
       const safeGuestName = sanitizeDisplayName(body?.userName, 60) || "Khách gia nhập";
       const safeAvatar =
@@ -233,7 +308,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: true,
-          room,
+          room: sanitizeRoomForClient(room, "guest"),
           role: "guest",
         },
         { headers: NO_STORE_HEADERS }
@@ -259,23 +334,7 @@ export async function POST(request: Request) {
       }
 
       const role = room.hostId === userId ? "host" : room.guestId === userId ? "guest" : "spectator";
-      const safePayload =
-        role === "spectator"
-          ? {
-              code: room.code,
-              hostName: room.hostName,
-              hostAvatar: room.hostAvatar,
-              hostLevel: room.hostLevel,
-              guestName: room.guestName,
-              guestAvatar: room.guestAvatar,
-              guestLevel: room.guestLevel,
-              gameMode: room.gameMode,
-              difficulty: room.difficulty,
-              status: room.status,
-              hostScore: room.hostScore,
-              guestScore: room.guestScore,
-            }
-          : room;
+      const safePayload = sanitizeRoomForClient(room, role);
 
       return NextResponse.json(
         {
@@ -319,13 +378,13 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: true,
-          room,
+          room: sanitizeRoomForClient(room, "host"),
         },
         { headers: NO_STORE_HEADERS }
       );
     }
 
-    // 5. SUBMIT SCORE & PER-QUESTION PROGRESS (SERVER-VERIFIED MONOTONIC)
+    // 5. SUBMIT SCORE & PER-QUESTION PROGRESS (STRICTLY SERVER-GRADED, MONOTONIC)
     if (action === "submit-progress") {
       const formattedCode = normalizeCode(body.code);
       if (!formattedCode) {
@@ -358,30 +417,42 @@ export async function POST(request: Request) {
         );
       }
 
-      // Compute answer correctness server-side if question payload carries options/word
+      // Compute correctness strictly server-side; NEVER trust client body.isCorrect
       const questionPkg = room.questions[qIdx];
-      let verifiedCorrect = Boolean(body.isCorrect);
-      if (typeof body.selectedOptionId === "string" && Array.isArray(questionPkg?.options)) {
+      let verifiedCorrect = false;
+      if (
+        typeof body.selectedOptionId === "string" &&
+        body.selectedOptionId !== "spelling_opt" &&
+        Array.isArray(questionPkg?.options)
+      ) {
         const matchedOpt = questionPkg.options.find((o: any) => o.id === body.selectedOptionId);
         verifiedCorrect = Boolean(matchedOpt?.isCorrect);
       } else if (typeof body.spelledAnswer === "string" && questionPkg?.question?.word) {
         const cleanInput = body.spelledAnswer.toLowerCase().replace(/[^a-z0-9]/g, "");
-        const cleanTarget = String(questionPkg.question.word).toLowerCase().replace(/[^a-z0-9]/g, "");
+        const cleanTarget = String(questionPkg.question.word)
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
         verifiedCorrect = Boolean(cleanTarget) && cleanInput === cleanTarget;
       }
 
+      let playerRole: "host" | "guest";
+      let persistedOutcome: boolean;
       if (room.hostId === userId) {
+        playerRole = "host";
         if (room.hostResults[qIdx] === null) {
           room.hostResults[qIdx] = verifiedCorrect;
           room.hostCurrentIndex = Math.max(room.hostCurrentIndex, qIdx);
           room.hostScore = room.hostResults.filter((r) => r === true).length;
         }
+        persistedOutcome = Boolean(room.hostResults[qIdx]);
       } else if (room.guestId === userId) {
+        playerRole = "guest";
         if (room.guestResults[qIdx] === null) {
           room.guestResults[qIdx] = verifiedCorrect;
           room.guestCurrentIndex = Math.max(room.guestCurrentIndex, qIdx);
           room.guestScore = room.guestResults.filter((r) => r === true).length;
         }
+        persistedOutcome = Boolean(room.guestResults[qIdx]);
       } else {
         return NextResponse.json(
           { error: "Bạn không phải thành viên của phòng đấu này." },
@@ -401,10 +472,20 @@ export async function POST(request: Request) {
 
       await saveRoom(formattedCode, room);
 
+      const correctOptionId =
+        Array.isArray(questionPkg?.options)
+          ? questionPkg.options.find((o: any) => Boolean(o?.isCorrect))?.id ?? null
+          : null;
+
       return NextResponse.json(
         {
           success: true,
-          room,
+          room: sanitizeRoomForClient(room, playerRole),
+          lastTurnResult: {
+            questionIndex: qIdx,
+            isCorrect: persistedOutcome,
+            correctOptionId,
+          },
         },
         { headers: NO_STORE_HEADERS }
       );

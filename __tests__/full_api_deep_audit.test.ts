@@ -233,20 +233,43 @@ describe("Comprehensive Backend & API Deep Audit Suite", () => {
     });
   });
 
-  // ─── 3. PVP ROOM ANTI-SPOOFING AUDIT ───────────────────────────────────────
-  describe("3. PvP Room Anti-Spoofing Audit (/api/pvp/room)", () => {
-    it("POST: Does not allow attacker to impersonate room host via x-user-id or body.userId", async () => {
-      // Unauthenticated caller attempting to spoof victim host
+  // ─── 3. PVP ROOM ANTI-SPOOFING & AUTH AUDIT ───────────────────────────────
+  describe("3. PvP Room Anti-Spoofing & Auth Audit (/api/pvp/room)", () => {
+    it("POST: Rejects unauthenticated caller attempting x-user-id or body.userId spoofing with 401", async () => {
       vi.mocked(getAuthenticatedUserId).mockResolvedValue(null);
 
       const req = new NextRequest("http://localhost:3000/api/pvp/room", {
         method: "POST",
         headers: {
-          "x-user-id": "victim_host_id", // Header spoofing attempt
+          "x-user-id": "victim_host_id",
         },
         body: JSON.stringify({
           action: "create",
-          userId: "victim_host_id", // Body spoofing attempt
+          userId: "victim_host_id",
+          gameMode: "quiz",
+        }),
+      });
+
+      const res = await pvpRoomAction(req);
+      expect(res.status).toBe(401);
+    });
+
+    it("POST: Binds authenticated hostId strictly to session JWT and strips question answer keys", async () => {
+      vi.mocked(getAuthenticatedUserId).mockResolvedValue("attacker_user_1");
+      vi.mocked(prisma.profile.findUnique).mockResolvedValue({
+        fullName: "Attacker",
+        avatarEmoji: "🦊",
+        level: 2,
+      } as any);
+
+      const req = new NextRequest("http://localhost:3000/api/pvp/room", {
+        method: "POST",
+        headers: {
+          "x-user-id": "victim_host_id",
+        },
+        body: JSON.stringify({
+          action: "create",
+          userId: "victim_host_id",
           gameMode: "quiz",
         }),
       });
@@ -256,9 +279,13 @@ describe("Comprehensive Backend & API Deep Audit Suite", () => {
 
       expect(res.status).toBe(200);
       expect(json.success).toBe(true);
-      // The hostId must NOT be victim_host_id; it must be an ephemeral guest ID
+      expect(json.room.hostId).toBe("attacker_user_1");
       expect(json.room.hostId).not.toBe("victim_host_id");
-      expect(json.room.hostId).toMatch(/^guest_pvp_/);
+      if (Array.isArray(json.room.questions) && json.room.questions.length > 0) {
+        for (const opt of json.room.questions[0].options) {
+          expect(opt.isCorrect).toBeUndefined();
+        }
+      }
     });
   });
 
