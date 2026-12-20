@@ -53,12 +53,39 @@ const CONTENT_SECURITY_POLICY = [
   "form-action 'self'",
 ].join("; ");
 
-function applySecurityHeaders(response: NextResponse): NextResponse {
+function isLoopbackHostname(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  return lower === "localhost" || lower === "127.0.0.1" || lower === "::1" || lower === "[::1]";
+}
+
+function shouldApplyHsts(request?: NextRequest): boolean {
+  if (!request) return false;
+  const hostHeader = request.headers.get("host") || "";
+  const host = (hostHeader.startsWith("[") ? hostHeader.slice(0, hostHeader.indexOf("]") + 1) : hostHeader.split(":")[0]) || request.nextUrl.hostname || "";
+  if (!host || isLoopbackHostname(host.trim())) {
+    return false;
+  }
+  const forwardedProto = request.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim()
+    .toLowerCase();
+  return (
+    process.env.NODE_ENV === "production" ||
+    request.nextUrl.protocol === "https:" ||
+    forwardedProto === "https"
+  );
+}
+
+function applySecurityHeaders(response: NextResponse, request?: NextRequest): NextResponse {
   response.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY);
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-XSS-Protection", "1; mode=block");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  if (shouldApplyHsts(request)) {
+    response.headers.set("Strict-Transport-Security", "max-age=31536000");
+  }
   return response;
 }
 
@@ -91,7 +118,7 @@ export async function proxy(request: NextRequest) {
         },
         { status: 413 }
       );
-      return applySecurityHeaders(errorResponse);
+      return applySecurityHeaders(errorResponse, request);
     }
 
     // ─── 2. AUTH EDGE FLOOD PROTECTION ───
@@ -113,7 +140,7 @@ export async function proxy(request: NextRequest) {
         errorResponse.headers.set("X-RateLimit-Limit", String(rateCheck.limit));
         errorResponse.headers.set("X-RateLimit-Remaining", "0");
         errorResponse.headers.set("X-RateLimit-Reset", String(rateCheck.resetSeconds));
-        return applySecurityHeaders(errorResponse);
+        return applySecurityHeaders(errorResponse, request);
       }
     } else {
       // General API rate limiting (100 requests per minute)
@@ -129,7 +156,7 @@ export async function proxy(request: NextRequest) {
           { status: 429 }
         );
         errorResponse.headers.set("Retry-After", String(generalCheck.resetSeconds));
-        return applySecurityHeaders(errorResponse);
+        return applySecurityHeaders(errorResponse, request);
       }
     }
   }
@@ -150,7 +177,7 @@ export async function proxy(request: NextRequest) {
     if (rawSessionToken) {
       redirectResponse.cookies.delete("xp_voca_session");
     }
-    return applySecurityHeaders(redirectResponse);
+    return applySecurityHeaders(redirectResponse, request);
   }
 
   const isAdminRoute = ADMIN_ROUTES.some(
@@ -161,21 +188,23 @@ export async function proxy(request: NextRequest) {
     if (!sessionPayload) {
       if (pathname.startsWith("/api/")) {
         return applySecurityHeaders(
-          NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })
+          NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 }),
+          request
         );
       }
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect", pathname + search);
-      return applySecurityHeaders(NextResponse.redirect(loginUrl));
+      return applySecurityHeaders(NextResponse.redirect(loginUrl), request);
     }
 
     if (sessionPayload.role !== "ADMIN") {
       if (pathname.startsWith("/api/")) {
         return applySecurityHeaders(
-          NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })
+          NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 }),
+          request
         );
       }
-      return applySecurityHeaders(NextResponse.redirect(new URL("/dashboard?error=forbidden", request.url)));
+      return applySecurityHeaders(NextResponse.redirect(new URL("/dashboard?error=forbidden", request.url)), request);
     }
   }
 
@@ -189,10 +218,10 @@ export async function proxy(request: NextRequest) {
       request.nextUrl.searchParams.get("redirect"),
       "/dashboard"
     );
-    return applySecurityHeaders(NextResponse.redirect(new URL(safeTarget, request.url)));
+    return applySecurityHeaders(NextResponse.redirect(new URL(safeTarget, request.url)), request);
   }
 
-  return applySecurityHeaders(NextResponse.next());
+  return applySecurityHeaders(NextResponse.next(), request);
 }
 
 export const config = {

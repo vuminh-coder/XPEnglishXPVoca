@@ -148,4 +148,13 @@ describe("Next.js 16 Edge Route Protection Proxy (proxy.ts)", () => {
       expect(res.headers.get("location")).toBeNull();
     }
   });
+
+  it("should set HSTS (max-age=31536000 without preload/includeSubDomains) on HTTPS/non-local requests and skip localhost HTTP", async () => {
+    const httpsRes = await proxy(createRequest("https://xpenglish.com/"));
+    expect(httpsRes.headers.get("Strict-Transport-Security")).toBe("max-age=31536000");
+
+    const localHttpReq = new NextRequest(new URL("http://127.0.0.1:3000/dashboard"));
+    const localHttpRes = await proxy(localHttpReq);
+    expect(localHttpRes.headers.get("Strict-Transport-Security")).toBeNull();
+  });
 });
