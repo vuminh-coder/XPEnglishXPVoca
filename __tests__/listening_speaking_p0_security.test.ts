@@ -168,9 +168,36 @@ vi.mock("@/infrastructure/database/prisma", async (importOriginal) => {
   };
 });
 
-vi.mock("@/infrastructure/auth/auth", () => ({
-  getAuthenticatedUserId: vi.fn(async () => mockAuthState.userId),
-}));
+vi.mock("@/infrastructure/auth/auth", async () => {
+  const { NextResponse } = await import("next/server");
+  return {
+    getAuthenticatedUserId: vi.fn(async () => mockAuthState.userId),
+    requireAdminUser: vi.fn(async () => {
+      if (!mockAuthState.userId) {
+        return {
+          authorized: false as const,
+          response: NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 }),
+        };
+      }
+      if (mockMemStore.dbDown) {
+        return {
+          authorized: false as const,
+          response: NextResponse.json({ success: false, error: "DB down" }, { status: 503 }),
+        };
+      }
+      if (mockMemStore.profile.role !== "ADMIN") {
+        return {
+          authorized: false as const,
+          response: NextResponse.json(
+            { success: false, error: "Forbidden: Admin privileges required" },
+            { status: 403 }
+          ),
+        };
+      }
+      return { authorized: true as const, userId: mockAuthState.userId };
+    }),
+  };
+});
 
 vi.mock("@/features/listening/services/aiSubtitleRefiner", () => ({
   refineUnpunctuatedAsrSubtitles: mockRefineFn,
@@ -511,7 +538,20 @@ describe("PR-P0 Security Hardening Regression Suite (LS-10, LS-12, LS-15, LS-16,
     expect(unauthMalformed.status).toBe(401);
   });
 
-  it("LS-19: rejects javascript:/data: URLs in POST /listening/lessons, dedups GET viewCount, and propagates 503", async () => {
+  it("LS-19: rejects non-admin POST (403) and javascript:/data: URLs for ADMIN in POST /listening/lessons, dedups GET viewCount, and propagates 503", async () => {
+    const nonAdminRes = await postLessons(
+      new NextRequest("http://localhost:3000/api/listening/lessons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: "Learner Global Injection",
+          transcript: [{ text: "Hello", startTime: 0, endTime: 2 }],
+        }),
+      })
+    );
+    expect(nonAdminRes.status).toBe(403);
+
+    mockMemStore.profile.role = "ADMIN";
     const unsafeRes = await postLessons(
       new NextRequest("http://localhost:3000/api/listening/lessons", {
         method: "POST",

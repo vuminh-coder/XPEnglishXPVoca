@@ -61,7 +61,7 @@ const { mockPrisma, mockAuth, mockExtractCaptions } = vi.hoisted(() => {
 
   return {
     mockPrisma: mPrisma,
-    mockAuth: { userId: "auth_user_1" as string | null },
+    mockAuth: { userId: "auth_user_1" as string | null, role: "USER" as "USER" | "ADMIN" },
     mockExtractCaptions: vi.fn(),
   };
 });
@@ -73,9 +73,30 @@ vi.mock("@/infrastructure/database/prisma", () => ({
   handlePrismaError: (e: any) => ({ error: e?.message || "DB Error", status: 500 }),
 }));
 
-vi.mock("@/infrastructure/auth/auth", () => ({
-  getAuthenticatedUserId: vi.fn(async () => mockAuth.userId),
-}));
+vi.mock("@/infrastructure/auth/auth", async () => {
+  const { NextResponse } = await import("next/server");
+  return {
+    getAuthenticatedUserId: vi.fn(async () => mockAuth.userId),
+    requireAdminUser: vi.fn(async () => {
+      if (!mockAuth.userId || mockAuth.userId.startsWith("guest") || mockAuth.userId === "local_user") {
+        return {
+          authorized: false as const,
+          response: NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 }),
+        };
+      }
+      if (mockAuth.role !== "ADMIN") {
+        return {
+          authorized: false as const,
+          response: NextResponse.json(
+            { success: false, error: "Forbidden: Admin privileges required" },
+            { status: 403 }
+          ),
+        };
+      }
+      return { authorized: true as const, userId: mockAuth.userId };
+    }),
+  };
+});
 
 vi.mock("@/infrastructure/cache/dashboardCache", () => ({
   invalidateDashboardCache: vi.fn(),
@@ -199,6 +220,7 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
     }
     memoryCache.invalidatePattern("");
     mockAuth.userId = "auth_user_1";
+    mockAuth.role = "USER";
     delete process.env.GEMINI_API_KEY;
 
     mockPrisma.$transaction.mockImplementation(async (arg: any) => {
@@ -746,8 +768,29 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
       expect(mockPrisma.listeningLesson.create).not.toHaveBeenCalled();
     });
 
-    it("returns 400 when title or transcript is missing for authenticated user", async () => {
+    it("rejects non-admin authenticated USER with 403 and never writes to DB", async () => {
       mockAuth.userId = "auth_user_1";
+      mockAuth.role = "USER";
+
+      const req = new NextRequest("http://localhost:3000/api/listening/lessons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: "Unauthorized Learner Injection",
+          category: "Daily",
+          level: "B1",
+          transcript: [{ id: 1, text: "Should be blocked for USER." }],
+        }),
+      });
+
+      const res = await postListeningLesson(req);
+      expect(res.status).toBe(403);
+      expect(mockPrisma.listeningLesson.create).not.toHaveBeenCalled();
+    });
+
+    it("returns 400 when title or transcript is missing or malformed for ADMIN", async () => {
+      mockAuth.userId = "admin_user_1";
+      mockAuth.role = "ADMIN";
 
       const noTitleReq = new NextRequest("http://localhost:3000/api/listening/lessons", {
         method: "POST",
@@ -767,11 +810,22 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
         }),
       });
       expect((await postListeningLesson(noTranscriptReq)).status).toBe(400);
+
+      const badTranscriptItemReq = new NextRequest("http://localhost:3000/api/listening/lessons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: "Malformed Transcript",
+          transcript: [{ foo: "missing_text_field" }],
+        }),
+      });
+      expect((await postListeningLesson(badTranscriptItemReq)).status).toBe(400);
       expect(mockPrisma.listeningLesson.create).not.toHaveBeenCalled();
     });
 
-    it("allows authenticated user to create a lesson", async () => {
-      mockAuth.userId = "auth_user_1";
+    it("allows ADMIN to create a lesson", async () => {
+      mockAuth.userId = "admin_user_1";
+      mockAuth.role = "ADMIN";
       mockPrisma.listeningLesson.findFirst.mockResolvedValueOnce({ orderIndex: 10 });
 
       const req = new NextRequest("http://localhost:3000/api/listening/lessons", {

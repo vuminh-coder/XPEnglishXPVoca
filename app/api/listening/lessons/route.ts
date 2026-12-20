@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma, safeDbExecute, handlePrismaError } from "@/infrastructure/database/prisma";
-import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import { getAuthenticatedUserId, requireAdminUser } from "@/infrastructure/auth/auth";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
+import { sanitizeInput } from "@/infrastructure/security/validation";
 
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
@@ -284,10 +285,47 @@ function isSafeMediaUrl(url: unknown): boolean {
   }
 }
 
+function sanitizeTranscriptItems(raw: unknown) {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 200) return null;
+  const sanitized: Array<Record<string, unknown>> = [];
+  for (let idx = 0; idx < raw.length; idx++) {
+    const item = raw[idx];
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    const rec = item as Record<string, unknown>;
+    const rawText = typeof rec.text === "string" ? sanitizeInput(rec.text).trim().slice(0, 1000) : "";
+    if (!rawText) return null;
+    const entry: Record<string, unknown> = {
+      id: typeof rec.id === "number" && Number.isFinite(rec.id) ? rec.id : idx + 1,
+      text: rawText,
+    };
+    if (typeof rec.startTime === "number" && Number.isFinite(rec.startTime) && rec.startTime >= 0) {
+      entry.startTime = rec.startTime;
+    }
+    if (typeof rec.endTime === "number" && Number.isFinite(rec.endTime) && rec.endTime >= 0) {
+      entry.endTime = rec.endTime;
+    }
+    if (typeof rec.translation === "string") {
+      entry.translation = sanitizeInput(rec.translation).trim().slice(0, 1000);
+    }
+    if (typeof rec.vietnamese === "string") {
+      entry.vietnamese = sanitizeInput(rec.vietnamese).trim().slice(0, 1000);
+    }
+    if (typeof rec.explanation === "string") {
+      entry.explanation = sanitizeInput(rec.explanation).trim().slice(0, 1000);
+    }
+    sanitized.push(entry);
+  }
+  return sanitized;
+}
+
 export async function POST(request: Request) {
   try {
-    const userId = await getAuthenticatedUserId(request);
-    if (!userId || !isAuthenticatedUserId(userId)) {
+    const auth = await requireAdminUser(request);
+    if (!auth.authorized) {
+      return auth.response;
+    }
+    const userId = auth.userId;
+    if (!isAuthenticatedUserId(userId)) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
 
@@ -326,14 +364,12 @@ export async function POST(request: Request) {
       grammarNotes = [],
     } = body;
 
+    const sanitizedTranscript = sanitizeTranscriptItems(transcript);
     if (
       typeof title !== "string" ||
       title.trim().length === 0 ||
       title.trim().length > 200 ||
-      !transcript ||
-      !Array.isArray(transcript) ||
-      transcript.length === 0 ||
-      transcript.length > 200
+      !sanitizedTranscript
     ) {
       return NextResponse.json(
         { success: false, error: "Vui lòng cung cấp tiêu đề và nội dung đoạn văn bài học hợp lệ (tối đa 200 câu)." },
@@ -373,7 +409,7 @@ export async function POST(request: Request) {
           accent: safeAccent,
           audioUrl: String(audioUrl).trim(),
           imageUrl: safeImageUrl,
-          transcript,
+          transcript: sanitizedTranscript as any,
           vocabList: Array.isArray(vocabList) ? vocabList.slice(0, 100) : [],
           grammarNotes: Array.isArray(grammarNotes) ? grammarNotes.slice(0, 50) : [],
           orderIndex: nextOrder,
