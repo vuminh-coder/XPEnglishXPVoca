@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import { NextRequest } from "next/server";
 
 const { mockAuth, mockCache } = vi.hoisted(() => ({
@@ -30,13 +32,13 @@ describe("Database Connection Resilience & Dual-Stack Neon Routing", () => {
 
   it("preserves original Neon hostname and caps connect_timeout without IPv4 rewriting", () => {
     const raw =
-      "postgresql://user:secret@ep-gentle-mountain-ah795z8f-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require&connect_timeout=30&connection_limit=2";
+      "postgresql://user:secret@ep-example-test-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require&connect_timeout=30&connection_limit=2";
     const optimized = getOptimizedDatabaseUrl(raw);
 
     expect(optimized).toBeDefined();
     const parsed = new URL(optimized!);
     expect(parsed.hostname).toBe(
-      "ep-gentle-mountain-ah795z8f-pooler.c-3.us-east-1.aws.neon.tech"
+      "ep-example-test-pooler.c-3.us-east-1.aws.neon.tech"
     );
     expect(parsed.password).toBe("secret");
     expect(parsed.searchParams.get("pgbouncer")).toBe("true");
@@ -88,5 +90,25 @@ describe("Database Connection Resilience & Dual-Stack Neon Routing", () => {
     expect(upsertSpy).not.toHaveBeenCalled();
     expect(profileSpy).not.toHaveBeenCalled();
     expect(mockCache.invalidateDashboardCache).not.toHaveBeenCalled();
+  });
+
+  it("excludes public/test-artifacts from .dockerignore, removes debug PNGs from public/, and avoids real Neon hostnames", () => {
+    const repoRoot = process.cwd();
+    const dockerignore = fs.readFileSync(path.join(repoRoot, ".dockerignore"), "utf8");
+    expect(dockerignore).toMatch(/^\s*public\/test-artifacts\s*$/m);
+
+    const publicFiles = fs.readdirSync(path.join(repoRoot, "public"));
+    const staleDebugPngs = publicFiles.filter((file) =>
+      /^(comprehension_.*|dictation_.*(?:100_verbatim|_debug|_deep_audit)|r35_.*|test_dictation_debug)\.png$/.test(
+        file
+      )
+    );
+    expect(staleDebugPngs).toEqual([]);
+
+    const thisTestSource = fs.readFileSync(
+      path.join(repoRoot, "__tests__", "db_connection_resilience.test.ts"),
+      "utf8"
+    );
+    expect(thisTestSource).not.toContain(["ep-gentle", "mountain", "ah795z8f"].join("-"));
   });
 });
