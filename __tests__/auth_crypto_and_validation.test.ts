@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { signAuthToken, verifyAuthToken, getJwtSecret } from "@/infrastructure/auth/jwt";
 import { verifyEdgeAuthToken } from "@/infrastructure/auth/edgeJwt";
 import { getDevFallbackJwtSecret } from "@/infrastructure/auth/devSecret";
+import { isSecureCookieRequest } from "@/infrastructure/auth/sessionHelpers";
+import { POST as postLogout } from "@/app/api/auth/logout/route";
 import {
   hashPassword,
   comparePassword,
@@ -153,6 +155,36 @@ describe("Tier 1: Auth Crypto, Dev Fallback Parity, Validation & Open-Redirect H
       memoryRateLimiter.reset(key);
       expect(memoryRateLimiter.peek(key, 2).allowed).toBe(true);
       expect(isValidEmail("learner@xpenglish.vn")).toBe(true);
+    });
+
+    it("prevents x-forwarded-proto: http from downgrading Secure cookies in production and sets full flags on logout local-user-id", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      const downgradeReq = new Request("https://xpenglishvoca.vercel.app/api/auth/login", {
+        headers: {
+          host: "xpenglishvoca.vercel.app",
+          "x-forwarded-proto": "http",
+        },
+      });
+      expect(isSecureCookieRequest(downgradeReq)).toBe(true);
+
+      const localhostReq = new Request("http://localhost:3000/api/auth/login", {
+        headers: { host: "localhost:3000" },
+      });
+      expect(isSecureCookieRequest(localhostReq)).toBe(false);
+
+      const logoutRes = await postLogout(
+        new Request("https://xpenglishvoca.vercel.app/api/auth/logout", {
+          method: "POST",
+          headers: {
+            host: "xpenglishvoca.vercel.app",
+            "x-forwarded-proto": "http",
+          },
+        }) as any
+      );
+      const localCookie = logoutRes.cookies.get("local-user-id");
+      expect(localCookie?.httpOnly).toBe(true);
+      expect(localCookie?.sameSite).toBe("lax");
+      expect(localCookie?.secure).toBe(true);
     });
   });
 });

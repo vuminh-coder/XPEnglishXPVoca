@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { clearAuthSessionCookies } from "@/infrastructure/auth/sessionHelpers";
+import {
+  clearAuthSessionCookies,
+  isSecureCookieRequest,
+} from "@/infrastructure/auth/sessionHelpers";
 
 export async function POST(req: NextRequest) {
   const response = NextResponse.json({
@@ -10,8 +13,14 @@ export async function POST(req: NextRequest) {
   // Clear HTTP-only session cookie (respecting HTTP vs HTTPS request protocol)
   clearAuthSessionCookies(response, req);
 
-  // Clear legacy local user marker if any exists
-  response.cookies.set("local-user-id", "", { path: "/", maxAge: 0 });
+  // Clear legacy local user marker with full security cookie flags
+  response.cookies.set("local-user-id", "", {
+    httpOnly: true,
+    secure: isSecureCookieRequest(req),
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
 
   return response;
 }

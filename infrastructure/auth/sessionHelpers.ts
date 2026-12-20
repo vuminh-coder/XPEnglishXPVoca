@@ -116,10 +116,43 @@ export function resolveRequestOrigin(req?: Request): string {
   return `http://localhost:${process.env.PORT?.trim() || "3000"}`;
 }
 
+function isLoopbackHost(hostname: string): boolean {
+  const normalized = hostname.replace(/^\[|\]$/g, "").replace(/:\d+$/, "").trim().toLowerCase();
+  return normalized === "localhost" || normalized === "127.0.0.1" || normalized === "::1";
+}
+
 export function isSecureCookieRequest(req?: Request): boolean {
   if (!req) {
     return process.env.NODE_ENV === "production";
   }
+
+  let reqUrlProtocol = "";
+  let reqUrlHostname = "";
+  try {
+    const parsedReqUrl = new URL(req.url);
+    reqUrlProtocol = parsedReqUrl.protocol;
+    reqUrlHostname = parsedReqUrl.hostname;
+  } catch {
+    // Ignore malformed req.url
+  }
+
+  const forwardedHost = parseSafeHostHeader(req.headers?.get("x-forwarded-host"));
+  const directHost = parseSafeHostHeader(req.headers?.get("host"));
+  const effectiveHost =
+    forwardedHost ||
+    directHost ||
+    (!isWildcardHostname(reqUrlHostname) ? reqUrlHostname : "");
+
+  if (process.env.NODE_ENV === "production") {
+    if (!effectiveHost || !isLoopbackHost(effectiveHost)) {
+      return true;
+    }
+  }
+
+  if (reqUrlProtocol === "https:") {
+    return true;
+  }
+
   const forwardedProto = req.headers
     ?.get("x-forwarded-proto")
     ?.split(",")[0]
