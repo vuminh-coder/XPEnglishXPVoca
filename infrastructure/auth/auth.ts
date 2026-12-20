@@ -7,6 +7,8 @@ import {
   AuthServiceUnavailableError,
   DB_UNAVAILABLE_MESSAGE,
 } from "@/infrastructure/database/dbErrors";
+import { recordSecurityAuditEvent } from "@/infrastructure/security/auditLog";
+import { getTrustedClientIp } from "@/infrastructure/security/validation";
 
 export { AuthServiceUnavailableError };
 
@@ -141,6 +143,19 @@ export async function requireAdminUser(req?: Request): Promise<
   }
 
   if (!profile || profile.role !== "ADMIN") {
+    if (profile) {
+      await recordSecurityAuditEvent({
+        actorId: profile.id,
+        actorRole: profile.role || "USER",
+        action: "AUTH_ADMIN_FORBIDDEN",
+        targetType: "AdminRoute",
+        targetId: req ? new URL(req.url).pathname : "admin",
+        reason: "Non-admin user attempted admin access",
+        ip: req ? getTrustedClientIp(req) : null,
+        throttleKey: `admin_forbidden:${profile.id}`,
+        throttleWindowMs: 60_000,
+      });
+    }
     return {
       authorized: false,
       response: NextResponse.json(

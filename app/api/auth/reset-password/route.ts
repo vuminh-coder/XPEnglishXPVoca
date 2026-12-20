@@ -5,6 +5,10 @@ import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastruc
 import { hashPassword } from "@/infrastructure/auth/password";
 import { clearAuthSessionCookies } from "@/infrastructure/auth/sessionHelpers";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import {
+  hashValueForAudit,
+  recordSecurityAuditEvent,
+} from "@/infrastructure/security/auditLog";
 import { getTrustedClientIp, validatePasswordPolicy } from "@/infrastructure/security/validation";
 
 export async function POST(req: NextRequest) {
@@ -49,6 +53,17 @@ export async function POST(req: NextRequest) {
     });
 
     if (!profile) {
+      await recordSecurityAuditEvent({
+        actorId: "anonymous",
+        actorRole: "USER",
+        action: "AUTH_PASSWORD_RESET_FAILED",
+        targetType: "Profile",
+        targetId: "unknown",
+        reason: "Invalid or expired password reset token",
+        ip: clientIp,
+        throttleKey: `reset_fail:${hashValueForAudit(clientIp)}`,
+        throttleWindowMs: 60_000,
+      });
       return NextResponse.json(
         { success: false, error: "Mã khôi phục mật khẩu không hợp lệ hoặc đã hết hạn." },
         { status: 400 }
@@ -66,6 +81,16 @@ export async function POST(req: NextRequest) {
         passwordResetExpires: null,
       },
       select: { id: true },
+    });
+
+    await recordSecurityAuditEvent({
+      actorId: profile.id,
+      actorRole: "USER",
+      action: "AUTH_PASSWORD_RESET_SUCCESS",
+      targetType: "Profile",
+      targetId: profile.id,
+      reason: "Password updated via recovery flow",
+      ip: clientIp,
     });
 
     const response = NextResponse.json({

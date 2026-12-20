@@ -3,6 +3,8 @@ import { requireAdminUser } from "@/infrastructure/auth/auth";
 import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { MOCK_THEMES } from "@/features/vocabulary/data/mockThemes";
+import { recordSecurityAuditEvent } from "@/infrastructure/security/auditLog";
+import { getTrustedClientIp } from "@/infrastructure/security/validation";
 
 const DAY_LABELS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
@@ -116,6 +118,18 @@ export async function GET(request: NextRequest) {
       dbCount: dbCountMap.get(theme.id) || 0,
       bankCount: theme.totalVocabs || 0,
     }));
+
+    await recordSecurityAuditEvent({
+      actorId: auth.userId,
+      actorRole: "ADMIN",
+      action: "ADMIN_OVERVIEW_VIEW",
+      targetType: "AdminOverview",
+      targetId: "dashboard",
+      reason: "Admin viewed platform telemetry overview",
+      ip: getTrustedClientIp(request),
+      throttleKey: `admin_overview:${auth.userId}`,
+      throttleWindowMs: 60_000,
+    });
 
     return NextResponse.json({
       success: true,

@@ -3,7 +3,8 @@ import { prisma, safeDbExecute, handlePrismaError } from "@/infrastructure/datab
 import { getAuthenticatedUserId, requireAdminUser } from "@/infrastructure/auth/auth";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
-import { sanitizeInput } from "@/infrastructure/security/validation";
+import { sanitizeInput, getTrustedClientIp } from "@/infrastructure/security/validation";
+import { recordSecurityAuditEvent } from "@/infrastructure/security/auditLog";
 
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
@@ -419,6 +420,17 @@ export async function POST(request: Request) {
 
     // Invalidate listening lessons cache so the newly created lesson appears immediately
     memoryCache.invalidatePattern("listening_lessons:");
+
+    await recordSecurityAuditEvent({
+      actorId: userId,
+      actorRole: "ADMIN",
+      action: "ADMIN_LISTENING_LESSON_CREATE",
+      targetType: "ListeningLesson",
+      targetId: newLesson.id,
+      reason: "Admin created listening lesson",
+      ip: getTrustedClientIp(request),
+      metadata: { level: safeLevel, category: safeCategory },
+    });
 
     return NextResponse.json({
       success: true,

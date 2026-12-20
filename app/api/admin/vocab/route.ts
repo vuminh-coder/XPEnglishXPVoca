@@ -2,7 +2,8 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminUser } from "@/infrastructure/auth/auth";
 import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
-import { sanitizeInput } from "@/infrastructure/security/validation";
+import { sanitizeInput, getTrustedClientIp } from "@/infrastructure/security/validation";
+import { recordSecurityAuditEvent } from "@/infrastructure/security/auditLog";
 import { MOCK_THEMES } from "@/features/vocabulary/data/mockThemes";
 
 const ALLOWED_POS = new Set(["noun", "verb", "adjective", "adverb", "phrase", "preposition"]);
@@ -136,6 +137,17 @@ export async function POST(request: NextRequest) {
         themeId: true,
         examples: true,
       },
+    });
+
+    await recordSecurityAuditEvent({
+      actorId: auth.userId,
+      actorRole: "ADMIN",
+      action: "ADMIN_VOCAB_CREATE",
+      targetType: "Vocabulary",
+      targetId: created.id,
+      reason: "Admin created vocabulary entry",
+      ip: getTrustedClientIp(request),
+      metadata: { themeId: created.themeId },
     });
 
     return NextResponse.json(

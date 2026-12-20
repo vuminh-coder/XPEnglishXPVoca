@@ -8,10 +8,40 @@ import {
   setAuthSessionCookie,
 } from "@/infrastructure/auth/sessionHelpers";
 import { memoryRateLimiter } from "@/infrastructure/security/rateLimiter";
+import {
+  hashValueForAudit,
+  maskEmailForAudit,
+  recordSecurityAuditEvent,
+} from "@/infrastructure/security/auditLog";
 import { getTrustedClientIp, MAX_PASSWORD_LENGTH } from "@/infrastructure/security/validation";
 
 const LOGIN_FAIL_LIMIT = 5;
 const LOGIN_FAIL_WINDOW_MS = 15 * 60 * 1000;
+
+async function logLoginFailureAudit(params: {
+  clientIp: string;
+  identifier: string;
+  action: "AUTH_LOGIN_FAILED" | "AUTH_LOGIN_RATE_LIMITED";
+  reason: string;
+  actorId?: string;
+}): Promise<void> {
+  const identHash = hashValueForAudit(params.identifier);
+  const ipHash = hashValueForAudit(params.clientIp);
+  await recordSecurityAuditEvent({
+    actorId: params.actorId || `anon:${identHash}`,
+    actorRole: "USER",
+    action: params.action,
+    targetType: "AuthLogin",
+    targetId: identHash,
+    reason: params.reason,
+    ip: params.clientIp,
+    metadata: {
+      maskedIdentifier: maskEmailForAudit(params.identifier),
+    },
+    throttleKey: `login_fail:${ipHash}:${identHash}`,
+    throttleWindowMs: 60_000,
+  });
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -27,6 +57,12 @@ export async function POST(req: NextRequest) {
     }
 
     if (password.length > MAX_PASSWORD_LENGTH) {
+      await logLoginFailureAudit({
+        clientIp,
+        identifier: String(emailOrUsername),
+        action: "AUTH_LOGIN_FAILED",
+        reason: "Password exceeded maximum policy length",
+      });
       return NextResponse.json(
         { success: false, error: "Tài khoản hoặc mật khẩu không chính xác." },
         { status: 401 }
@@ -40,6 +76,12 @@ export async function POST(req: NextRequest) {
     // Peek failure lockout BEFORE running expensive password hashing
     const preCheck = memoryRateLimiter.peek(failKey, LOGIN_FAIL_LIMIT);
     if (!preCheck.allowed) {
+      await logLoginFailureAudit({
+        clientIp,
+        identifier: trimmedInput,
+        action: "AUTH_LOGIN_RATE_LIMITED",
+        reason: "Login pre-check rate limit exceeded",
+      });
       return NextResponse.json(
         {
           success: false,
@@ -91,6 +133,12 @@ export async function POST(req: NextRequest) {
 
     if (!profile) {
       memoryRateLimiter.check(failKey, LOGIN_FAIL_LIMIT, LOGIN_FAIL_WINDOW_MS);
+      await logLoginFailureAudit({
+        clientIp,
+        identifier: trimmedInput,
+        action: "AUTH_LOGIN_FAILED",
+        reason: "Profile not found",
+      });
       return NextResponse.json(
         { success: false, error: "Tài khoản hoặc mật khẩu không chính xác." },
         { status: 401 }
@@ -100,6 +148,13 @@ export async function POST(req: NextRequest) {
     // Strictly enforce password verification - NEVER bypass if passwordHash is missing
     if (!profile.passwordHash || !profile.passwordHash.trim()) {
       memoryRateLimiter.check(failKey, LOGIN_FAIL_LIMIT, LOGIN_FAIL_WINDOW_MS);
+      await logLoginFailureAudit({
+        clientIp,
+        identifier: trimmedInput,
+        action: "AUTH_LOGIN_FAILED",
+        reason: "Password authentication not configured for account",
+        actorId: profile.id,
+      });
       return NextResponse.json(
         {
           success: false,
@@ -114,6 +169,13 @@ export async function POST(req: NextRequest) {
     if (!isPasswordValid) {
       const failStatus = memoryRateLimiter.check(failKey, LOGIN_FAIL_LIMIT, LOGIN_FAIL_WINDOW_MS);
       if (!failStatus.allowed) {
+        await logLoginFailureAudit({
+          clientIp,
+          identifier: trimmedInput,
+          action: "AUTH_LOGIN_RATE_LIMITED",
+          reason: "Login failure lockout triggered",
+          actorId: profile.id,
+        });
         return NextResponse.json(
           {
             success: false,
@@ -122,6 +184,13 @@ export async function POST(req: NextRequest) {
           { status: 429 }
         );
       }
+      await logLoginFailureAudit({
+        clientIp,
+        identifier: trimmedInput,
+        action: "AUTH_LOGIN_FAILED",
+        reason: "Invalid password",
+        actorId: profile.id,
+      });
       return NextResponse.json(
         { success: false, error: "Tài khoản hoặc mật khẩu không chính xác." },
         { status: 401 }
