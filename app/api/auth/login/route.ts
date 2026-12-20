@@ -200,17 +200,27 @@ export async function POST(req: NextRequest) {
     // Reset failure counter cleanly after verified authentication
     memoryRateLimiter.reset(failKey);
 
-    // Lazy password hash upgrade to PBKDF2 v2 (100k iterations) + keep JWT pwdSig synced
+    // Lazy password hash upgrade to PBKDF2 v2 (100k iterations): await DB persistence before signing JWT
     let activePasswordHash = profile.passwordHash;
     if (needsPasswordRehash(profile.passwordHash)) {
-      activePasswordHash = hashPassword(String(password));
-      prisma.profile
-        .update({
+      const upgradedHash = hashPassword(String(password));
+      try {
+        await prisma.profile.update({
           where: { id: profile.id },
-          data: { passwordHash: activePasswordHash },
+          data: { passwordHash: upgradedHash },
           select: { id: true },
-        })
-        .catch(() => {});
+        });
+        activePasswordHash = upgradedHash;
+      } catch (rehashError) {
+        console.warn(
+          "[Login Rehash Warning] Không thể lưu passwordHash nâng cấp, giữ nguyên hash cũ để đồng bộ pwdSig:",
+          {
+            userId: profile.id,
+            error: rehashError instanceof Error ? rehashError.message : String(rehashError),
+          }
+        );
+        activePasswordHash = profile.passwordHash;
+      }
     }
 
     const shouldRemember = rememberMe !== false;

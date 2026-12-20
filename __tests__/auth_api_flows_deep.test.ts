@@ -249,6 +249,81 @@ describe("Tier 2: Deep Auth API Flows (Register, Login, Reset, Session Revocatio
       );
       expect(otherLogin.status).toBe(200);
     });
+
+    it("awaits password rehash before signing JWT and falls back to legacy pwdSig with console.warn on rehash DB failure", async () => {
+      const legacySalt = "legacysalt123456";
+      const legacyDigest = crypto
+        .pbkdf2Sync("LegacyPass123!", legacySalt, 10_000, 64, "sha512")
+        .toString("hex");
+      const legacyHash = `pbkdf2:${legacySalt}:${legacyDigest}`;
+      const legacySig = computePasswordSignature(legacyHash);
+
+      const baseProfile = {
+        id: "usr_rehash_1",
+        username: "rehash_user",
+        fullName: "Rehash Learner",
+        email: "rehash@xpenglish.vn",
+        passwordHash: legacyHash,
+        role: "USER",
+        level: 1,
+        totalXp: 0,
+        currentStreak: 0,
+        longestStreak: 0,
+        minutesStudied: 0,
+        avatarEmoji: "🦊",
+        avatarUrl: null,
+        title: "Newbie",
+        coins: 0,
+        streakFreezes: 0,
+        isPremium: false,
+        premiumTier: null,
+        premiumStartedAt: null,
+        premiumExpiresAt: null,
+        doubleXpUntil: null,
+        activeAvatarFrame: null,
+        activeChatBubble: null,
+      };
+
+      // Case 1: Rehash DB write fails -> warn logged + JWT signed with OLD DB hash pwdSig
+      mockPrisma.profile.findFirst.mockResolvedValueOnce(baseProfile);
+      mockPrisma.profile.update.mockRejectedValueOnce(new Error("Transient write failure"));
+      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+      const failRehashRes = await loginHandler(
+        new NextRequest("http://localhost:3000/api/auth/login", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-forwarded-for": "10.10.9.1" },
+          body: JSON.stringify({ emailOrUsername: "rehash@xpenglish.vn", password: "LegacyPass123!" }),
+        })
+      );
+      expect(failRehashRes.status).toBe(200);
+      const failCookie = failRehashRes.cookies.get("xp_voca_session")?.value!;
+      expect(verifyAuthToken(failCookie)?.pwdSig).toBe(legacySig);
+      expect(warnSpy).toHaveBeenCalled();
+
+      // Case 2: Rehash succeeds -> awaits DB update before returning cookie with upgraded pwdSig
+      mockPrisma.profile.findFirst.mockResolvedValueOnce(baseProfile);
+      let persistedHash = "";
+      let updateCompleted = false;
+      mockPrisma.profile.update.mockImplementationOnce(async ({ data }: any) => {
+        await new Promise((r) => setTimeout(r, 25));
+        persistedHash = data.passwordHash;
+        updateCompleted = true;
+        return { id: "usr_rehash_1" };
+      });
+
+      const okRehashRes = await loginHandler(
+        new NextRequest("http://localhost:3000/api/auth/login", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-forwarded-for": "10.10.9.2" },
+          body: JSON.stringify({ emailOrUsername: "rehash@xpenglish.vn", password: "LegacyPass123!" }),
+        })
+      );
+      expect(okRehashRes.status).toBe(200);
+      expect(updateCompleted).toBe(true);
+      const okCookie = okRehashRes.cookies.get("xp_voca_session")?.value!;
+      expect(verifyAuthToken(okCookie)?.pwdSig).toBe(computePasswordSignature(persistedHash));
+    });
   });
 
   describe("Forgot Password Anti-Enumeration, Reset Hash Enforcement & Session Revocation", () => {
