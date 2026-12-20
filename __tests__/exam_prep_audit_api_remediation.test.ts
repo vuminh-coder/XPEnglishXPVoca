@@ -1,4 +1,5 @@
 // @vitest-environment node
+import crypto from "crypto";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 const {
@@ -96,7 +97,11 @@ import { POST as submitExamAttempt, GET as getExamAttempts } from "@/app/api/exa
 import { GET as getExamStats } from "@/app/api/exams/stats/route";
 import { POST as gradeWriting } from "@/app/api/ai/exam-writing-grade/route";
 import { POST as explainQuestion } from "@/app/api/ai/exam-explain/route";
-import { AI_EXAM_POOL_ID, signAiExamSnapshot } from "@/features/exam-prep/utils/examServerSecurity";
+import {
+  AI_EXAM_POOL_ID,
+  signAiExamSnapshot,
+  verifyAiExamSnapshotToken,
+} from "@/features/exam-prep/utils/examServerSecurity";
 import { MOCK_EXAM_PAPERS } from "@/features/exam-prep/data/exam-papers";
 
 describe("Exam Prep Audit API Remediation (EX-01, EX-02, EX-03)", () => {
@@ -503,6 +508,61 @@ describe("Exam Prep Audit API Remediation (EX-01, EX-02, EX-03)", () => {
       );
       expect(emptyExplainRes.status).toBe(400);
       expect(emptyExplainRes.headers.get("Cache-Control")).toBe("private, no-store");
+    });
+  });
+
+  describe("4. Exam HMAC Secret Fail-Closed (No Hardcoded Production Fallback)", () => {
+    it("fails closed in production when JWT_SECRET is missing instead of signing or accepting xp_local_exam_fallback_secret", () => {
+      const env = process.env as Record<string, string | undefined>;
+      const prevNodeEnv = env.NODE_ENV;
+      const prevJwtSecret = env.JWT_SECRET;
+
+      env.NODE_ENV = "production";
+      delete env.JWT_SECRET;
+
+      try {
+        expect(() =>
+          signAiExamSnapshot({
+            examId: "ai_exam_repro",
+            userId: "user_1",
+            title: "Repro Exam",
+            examType: "TOEIC_MINI",
+            answerKey: { q1: "A" },
+          })
+        ).toThrow();
+
+        const forgedBody = Buffer.from(
+          JSON.stringify({
+            examId: "ai_exam_repro",
+            userId: "user_1",
+            title: "Forged",
+            examType: "TOEIC_MINI",
+            answerKey: { q1: "A" },
+            exp: Date.now() + 60_000,
+          }),
+          "utf8"
+        )
+          .toString("base64")
+          .replace(/=/g, "")
+          .replace(/\+/g, "-")
+          .replace(/\//g, "_");
+        const forgedSig = crypto
+          .createHmac("sha256", "xp_local_exam_fallback_secret")
+          .update(forgedBody)
+          .digest("base64")
+          .replace(/=/g, "")
+          .replace(/\+/g, "-")
+          .replace(/\//g, "_");
+
+        expect(() =>
+          verifyAiExamSnapshotToken(`${forgedBody}.${forgedSig}`, "ai_exam_repro", "user_1")
+        ).toThrow();
+      } finally {
+        if (prevNodeEnv === undefined) delete env.NODE_ENV;
+        else env.NODE_ENV = prevNodeEnv;
+        if (prevJwtSecret === undefined) delete env.JWT_SECRET;
+        else env.JWT_SECRET = prevJwtSecret;
+      }
     });
   });
 });

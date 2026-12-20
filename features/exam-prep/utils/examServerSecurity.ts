@@ -51,11 +51,7 @@ export function sanitizePromptField(input: unknown, fallback: string, maxLength 
 }
 
 function getExamHmacSecret(): string {
-  try {
-    return `${getJwtSecret()}::exam-ai-v1`;
-  } catch {
-    return process.env.JWT_SECRET?.trim() || "xp_local_exam_fallback_secret";
-  }
+  return `${getJwtSecret()}::exam-ai-v1`;
 }
 
 function b64UrlEncode(raw: string): string {
