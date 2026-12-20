@@ -21,6 +21,54 @@ import {
 import { AiSparkleAvatar } from "@/shared/components/ui/AiSparkleIcon";
 import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
 
+const INTERNAL_URL_BASE = "https://internal.xpenglish.invalid";
+const CONTROL_CHAR_PATTERN = /[\u0000-\u001F\u007F]/;
+
+export function sanitizeMarkdownHref(rawHref: unknown): string | null {
+  if (typeof rawHref !== "string") return null;
+  const trimmed = rawHref.trim();
+  if (!trimmed || CONTROL_CHAR_PATTERN.test(trimmed)) return null;
+
+  // Block protocol-relative URLs (//evil.com), backslash variants (/\evil.com), and whitespace-obfuscated schemes
+  if (
+    trimmed.startsWith("//") ||
+    trimmed.startsWith("/\\") ||
+    trimmed.startsWith("\\")
+  ) {
+    return null;
+  }
+
+  const compactScheme = trimmed.replace(/\s+/g, "").toLowerCase();
+  if (/^(javascript|data|vbscript|file|blob):/.test(compactScheme)) {
+    return null;
+  }
+
+  if (trimmed.startsWith("/")) {
+    try {
+      const parsedRelative = new URL(trimmed, INTERNAL_URL_BASE);
+      if (parsedRelative.origin !== INTERNAL_URL_BASE) {
+        return null;
+      }
+      return `${parsedRelative.pathname}${parsedRelative.search}${parsedRelative.hash}`;
+    } catch {
+      return null;
+    }
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    if (!parsed.hostname || parsed.username || parsed.password) {
+      return null;
+    }
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
 // ─── High-End Markdown Renderer with List, Blockquote, Link Support ───
 function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   const tokenRegex = /(\*\*(.+?)\*\*)|(\*(.+?)\*)|(`(.+?)`)|(\[([^\]]+)\]\(([^)]+)\))/g;
@@ -60,17 +108,26 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
       );
     } else if (match[7]) {
       // [link](url)
-      nodes.push(
-        <a
-          key={`${keyPrefix}-a-${tokenIdx}`}
-          href={match[9]}
-          target="_blank"
-          rel="noreferrer"
-          className="text-brand-text hover:underline font-semibold"
-        >
-          {match[8]}
-        </a>
-      );
+      const safeHref = sanitizeMarkdownHref(match[9]);
+      if (safeHref) {
+        nodes.push(
+          <a
+            key={`${keyPrefix}-a-${tokenIdx}`}
+            href={safeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-brand-text hover:underline font-semibold"
+          >
+            {match[8]}
+          </a>
+        );
+      } else {
+        nodes.push(
+          <span key={`${keyPrefix}-a-${tokenIdx}`} className="font-semibold text-main">
+            {match[8]}
+          </span>
+        );
+      }
     }
 
     lastIndex = match.index + match[0].length;
