@@ -78,6 +78,15 @@ const { mockAuthState, mockMemStore, mockPrismaState } = vi.hoisted(() => {
         if (store.dbDown) throw makeInitErr();
         return store.ephemeral.get(where.key) ?? null;
       }),
+      create: vi.fn(async ({ data }: any) => {
+        if (store.dbDown) throw makeInitErr();
+        if (store.ephemeral.has(data.key)) {
+          throw Object.assign(new Error("Unique constraint failed"), { code: "P2002" });
+        }
+        const val = { valueJson: data.valueJson, expiresAt: data.expiresAt };
+        store.ephemeral.set(data.key, val);
+        return val;
+      }),
       upsert: vi.fn(async ({ where, create, update }: any) => {
         if (store.dbDown) throw makeInitErr();
         const val = {
@@ -122,6 +131,7 @@ import {
 } from "@/app/api/video-catalog/lessons/[id]/quiz/route";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { memoryRateLimiter } from "@/infrastructure/security/rateLimiter";
+import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 import { useListeningStore } from "@/stores/listeningStore";
 import {
   getListeningLessonDetailCacheKey,
@@ -224,17 +234,28 @@ describe("LS Stage 8 PR-P1 Logic, Scoring, Cache & Sync Regression", () => {
     expect(res.status).toBe(400);
   });
 
-  it("LS-08: quiz awards 0 XP below 60%, blocks replay XP on repeat pass, and returns 503 when DB is unavailable", async () => {
+  it("LS-08: quiz requires auth (401), hides correctAnswer on GET, awards 0 XP below 60%, blocks replay XP on repeat pass, and returns 503 when DB is unavailable", async () => {
+    mockAuthState.userId = null;
+    const unauthGetRes = await getVideoQuiz(
+      new NextRequest("http://localhost:3000/api/video-catalog/lessons/mov_rom_08/quiz"),
+      { params: Promise.resolve({ id: "mov_rom_08" }) }
+    );
+    expect(unauthGetRes.status).toBe(401);
+
+    mockAuthState.userId = "user_ls_p1_1";
     const getRes = await getVideoQuiz(
       new NextRequest("http://localhost:3000/api/video-catalog/lessons/mov_rom_08/quiz"),
       { params: Promise.resolve({ id: "mov_rom_08" }) }
     );
+    expect(getRes.status).toBe(200);
     const getJson = await getRes.json();
-    const questions = getJson.quiz.questions as Array<{ correctAnswer: number }>;
+    expect(getJson.quiz.questions[0].correctAnswer).toBeUndefined();
+
+    const questions = MOCK_VIDEO_LESSONS.find((l) => l.id === "mov_rom_08")!.quiz!.questions;
 
     const halfCount = Math.floor(questions.length / 2);
     const failAnswers = questions.map((q, idx) =>
-      idx < halfCount ? q.correctAnswer : (q.correctAnswer + 1) % 4
+      idx < halfCount ? q.correctAnswer : ((q.correctAnswer ?? 0) + 1) % 4
     );
     const failRes = await postVideoQuiz(
       new NextRequest("http://localhost:3000/api/video-catalog/lessons/mov_rom_08/quiz", {

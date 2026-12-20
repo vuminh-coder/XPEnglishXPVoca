@@ -5,7 +5,7 @@ import {
   getCuratedCategoriesForMode,
   getCuratedLessonsForMode,
 } from "@/features/listening/data/curatedVideoCatalog";
-import type { VideoQuizData } from "@/features/listening/data/types";
+import type { ClientVideoQuizData } from "@/features/listening/data/types";
 
 export interface VideoCatalogCategory {
   id: string;
@@ -88,7 +88,7 @@ interface VideoCatalogStoreState {
 
   // Lesson Detail & Quiz Cache by LessonId
   lessonDetailCache: Record<string, CachedEntry<any>>;
-  quizCache: Record<string, CachedEntry<VideoQuizData>>;
+  quizCache: Record<string, CachedEntry<ClientVideoQuizData>>;
 
   // Preserved Filter States (Survives page navigation & unmount)
   filters: VideoCatalogFilters;
@@ -104,7 +104,7 @@ interface VideoCatalogStoreState {
     options?: { forceRefresh?: boolean }
   ) => Promise<VideoCatalogLessonItem[]>;
   fetchLessonDetail: (lessonId: string, options?: { forceRefresh?: boolean }) => Promise<any>;
-  fetchQuiz: (lessonId: string, options?: { forceRefresh?: boolean }) => Promise<VideoQuizData | null>;
+  fetchQuiz: (lessonId: string, options?: { forceRefresh?: boolean }) => Promise<ClientVideoQuizData | null>;
 
   // Filter setters
   setFilter: <K extends keyof VideoCatalogFilters>(key: K, value: VideoCatalogFilters[K]) => void;
@@ -476,8 +476,9 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
       return cachedEntry!.data;
     }
 
+    let authError: Error | null = null;
     try {
-      const res = await fetch(`/api/video-catalog/lessons/${lessonId}/quiz`);
+      const res = await fetch(`/api/video-catalog/lessons/${encodeURIComponent(lessonId)}/quiz`);
       if (res.ok) {
         const json = await res.json();
         if (json.success && json.quiz) {
@@ -492,24 +493,45 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
           }));
           return json.quiz;
         }
+      } else if (res.status === 401 || res.status === 403) {
+        const errJson = await res.json().catch(() => null);
+        authError = new Error(
+          errJson?.error || "Vui lòng đăng nhập để làm bài đọc hiểu video."
+        );
       }
     } catch (err) {
       console.warn("[VideoCatalogStore] Failed to fetch quiz from API:", err);
     }
 
-    // Fallback to curated/legacy mock quiz if available
+    if (authError) {
+      throw authError;
+    }
+
+    // Fallback to curated/legacy mock quiz if available (sanitized without answer keys)
     const mock = findVideoLessonByKey(lessonId);
     if (mock?.quiz) {
+      const sanitizedMock = {
+        ...mock.quiz,
+        questions: mock.quiz.questions.map(
+          ({
+            correctAnswer: _correctAnswer,
+            explanation: _explanation,
+            explanationEn: _explanationEn,
+            explanationVi: _explanationVi,
+            ...publicQuestion
+          }) => publicQuestion
+        ),
+      };
       set((state) => ({
         quizCache: {
           ...state.quizCache,
           [lessonId]: {
-            data: mock.quiz!,
+            data: sanitizedMock,
             timestamp: Date.now(),
           },
         },
       }));
-      return mock.quiz;
+      return sanitizedMock;
     }
 
     return hasCache ? cachedEntry!.data : null;

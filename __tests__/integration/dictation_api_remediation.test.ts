@@ -43,6 +43,7 @@ const { mockPrisma, mockAuth, mockExtractCaptions } = vi.hoisted(() => {
     },
     ephemeralState: {
       findUnique: vi.fn(),
+      create: vi.fn(),
       upsert: vi.fn(),
       delete: vi.fn(),
     },
@@ -276,6 +277,9 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
     }));
 
     mockPrisma.ephemeralState.findUnique.mockResolvedValue(null);
+    mockPrisma.ephemeralState.create.mockImplementation(async ({ data }: any) => ({
+      ...data,
+    }));
     mockPrisma.ephemeralState.upsert.mockImplementation(async ({ create }: any) => ({
       ...create,
     }));
@@ -1173,7 +1177,7 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
   // 6. GET/POST /api/video-catalog/lessons/[id]/quiz (P1-03.4 Canonical 25 XP)
   // =========================================================================
   describe("GET/POST /api/video-catalog/lessons/[id]/quiz", () => {
-    it("returns canonical xpReward === 25 for mov_rom_08 and fallback DB lesson without mutating raw mock", async () => {
+    it("returns canonical xpReward === 25 while hiding correctAnswer and explanations on GET", async () => {
       const rawMov = MOCK_VIDEO_LESSONS.find((l) => l.id === "mov_rom_08");
       const originalRawXp = rawMov?.quiz?.xpReward;
 
@@ -1183,8 +1187,15 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
       );
       const jsonMov = await resMov.json();
       expect(resMov.status).toBe(200);
+      expect(resMov.headers.get("cache-control")).toContain("no-store");
       expect(jsonMov.quiz.xpReward).toBe(25);
       expect(rawMov?.quiz?.xpReward).toBe(originalRawXp);
+      for (const q of jsonMov.quiz.questions) {
+        expect(q.correctAnswer).toBeUndefined();
+        expect(q.explanation).toBeUndefined();
+        expect(q.explanationEn).toBeUndefined();
+        expect(q.explanationVi).toBeUndefined();
+      }
 
       // Animation movie lesson with non-25 raw mock xpReward (200)
       const resAni = await getVideoQuiz(
@@ -1194,6 +1205,10 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
       const jsonAni = await resAni.json();
       expect(resAni.status).toBe(200);
       expect(jsonAni.quiz.xpReward).toBe(25);
+      for (const q of jsonAni.quiz.questions) {
+        expect(q.correctAnswer).toBeUndefined();
+        expect(q.explanation).toBeUndefined();
+      }
 
       // DB-only fallback lesson
       mockPrisma.videoLesson.findFirst.mockResolvedValueOnce({
@@ -1224,15 +1239,15 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
       const jsonDb = await resDb.json();
       expect(resDb.status).toBe(200);
       expect(jsonDb.quiz.xpReward).toBe(25);
+      for (const q of jsonDb.quiz.questions) {
+        expect(q.correctAnswer).toBeUndefined();
+        expect(q.explanation).toBeUndefined();
+      }
     });
 
-    it("POST awards canonical 25 XP on 100% score for mov_rom_08", async () => {
-      const getRes = await getVideoQuiz(
-        new NextRequest("http://localhost:3000/api/video-catalog/lessons/mov_rom_08/quiz"),
-        { params: Promise.resolve({ id: "mov_rom_08" }) }
-      );
-      const getJson = await getRes.json();
-      const perfectAnswers = getJson.quiz.questions.map((q: any) => q.correctAnswer);
+    it("POST awards canonical 25 XP on 100% score for mov_rom_08 and returns explanations after submit", async () => {
+      const rawMov = MOCK_VIDEO_LESSONS.find((l) => l.id === "mov_rom_08");
+      const perfectAnswers = (rawMov?.quiz?.questions ?? []).map((q) => q.correctAnswer);
 
       const postReq = new NextRequest(
         "http://localhost:3000/api/video-catalog/lessons/mov_rom_08/quiz",
@@ -1252,6 +1267,8 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
       expect(postJson.success).toBe(true);
       expect(postJson.summary.scorePercentage).toBe(100);
       expect(postJson.summary.xpEarned).toBe(25);
+      expect(postJson.results[0].correctAnswer).toBe(perfectAnswers[0]);
+      expect(postJson.results[0].explanation).toBeTruthy();
       expect(mockPrisma.profile.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: "auth_user_1" },
@@ -1262,13 +1279,9 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
       );
     });
 
-    it("POST handles 0%, 50% proportional XP scaling, unauthenticated skips DB write, and 400 invalid answers", async () => {
-      const getRes = await getVideoQuiz(
-        new NextRequest("http://localhost:3000/api/video-catalog/lessons/mov_rom_08/quiz"),
-        { params: Promise.resolve({ id: "mov_rom_08" }) }
-      );
-      const getJson = await getRes.json();
-      const questions = getJson.quiz.questions as any[];
+    it("POST handles 0%, 50% proportional XP scaling, 401 unauthenticated, and 400 invalid answers", async () => {
+      const rawMov = MOCK_VIDEO_LESSONS.find((l) => l.id === "mov_rom_08");
+      const questions = rawMov?.quiz?.questions ?? [];
 
       // 0% score
       const zeroAnswers = questions.map((q) => (q.correctAnswer + 1) % 4);
@@ -1304,7 +1317,7 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
       expect(halfJson.summary.isPassed).toBe(false);
       expect(halfJson.summary.xpEarned).toBe(0);
 
-      // Unauthenticated POST returns 200 summary without DB profile write
+      // Unauthenticated POST returns 401 without DB profile write
       vi.clearAllMocks();
       mockAuth.userId = null;
       const unauthRes = await postVideoQuiz(
@@ -1315,10 +1328,11 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
         }),
         { params: Promise.resolve({ id: "mov_rom_08" }) }
       );
-      expect(unauthRes.status).toBe(200);
+      expect(unauthRes.status).toBe(401);
       expect(mockPrisma.profile.update).not.toHaveBeenCalled();
 
-      // Invalid non-array answers returns 400
+      // Invalid non-array answers for authenticated user returns 400
+      mockAuth.userId = "auth_user_1";
       const badRes = await postVideoQuiz(
         new NextRequest("http://localhost:3000/api/video-catalog/lessons/mov_rom_08/quiz", {
           method: "POST",
@@ -1328,6 +1342,103 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
         { params: Promise.resolve({ id: "mov_rom_08" }) }
       );
       expect(badRes.status).toBe(400);
+    });
+
+    it("returns 401 when unauthenticated on GET and POST check action", async () => {
+      mockAuth.userId = null;
+
+      const unauthGetRes = await getVideoQuiz(
+        new NextRequest("http://localhost:3000/api/video-catalog/lessons/mov_rom_08/quiz"),
+        { params: Promise.resolve({ id: "mov_rom_08" }) }
+      );
+      expect(unauthGetRes.status).toBe(401);
+
+      const unauthCheckRes = await postVideoQuiz(
+        new NextRequest("http://localhost:3000/api/video-catalog/lessons/mov_rom_08/quiz", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "check", questionIndex: 0, selectedOption: 0 }),
+        }),
+        { params: Promise.resolve({ id: "mov_rom_08" }) }
+      );
+      expect(unauthCheckRes.status).toBe(401);
+    });
+
+    it("POST action=check grades a single question server-side without awarding XP", async () => {
+      const rawMov = MOCK_VIDEO_LESSONS.find((l) => l.id === "mov_rom_08");
+      const firstQ = rawMov!.quiz!.questions[0];
+
+      const checkRightRes = await postVideoQuiz(
+        new NextRequest("http://localhost:3000/api/video-catalog/lessons/mov_rom_08/quiz", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "check",
+            questionIndex: 0,
+            selectedOption: firstQ.correctAnswer,
+          }),
+        }),
+        { params: Promise.resolve({ id: "mov_rom_08" }) }
+      );
+      const checkRightJson = await checkRightRes.json();
+      expect(checkRightRes.status).toBe(200);
+      expect(checkRightJson.success).toBe(true);
+      expect(checkRightJson.result.isCorrect).toBe(true);
+      expect(checkRightJson.result.correctAnswer).toBe(firstQ.correctAnswer);
+      expect(checkRightJson.result.explanation).toBeTruthy();
+      expect(mockPrisma.profile.update).not.toHaveBeenCalled();
+
+      const badIdxRes = await postVideoQuiz(
+        new NextRequest("http://localhost:3000/api/video-catalog/lessons/mov_rom_08/quiz", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "check", questionIndex: 99, selectedOption: 0 }),
+        }),
+        { params: Promise.resolve({ id: "mov_rom_08" }) }
+      );
+      expect(badIdxRes.status).toBe(400);
+    });
+
+    it("prevents concurrent TOCTOU duplicate 25 XP reward via atomic ephemeralState.create", async () => {
+      const rawMov = MOCK_VIDEO_LESSONS.find((l) => l.id === "mov_rom_08");
+      const perfectAnswers = (rawMov?.quiz?.questions ?? []).map((q) => q.correctAnswer);
+      const claimedKeys = new Set<string>();
+
+      mockPrisma.ephemeralState.findUnique.mockResolvedValue(null);
+      mockPrisma.ephemeralState.create.mockImplementation(async ({ data }: any) => {
+        if (claimedKeys.has(data.key)) {
+          const err: any = new Error("Unique constraint failed on key");
+          err.code = "P2002";
+          throw err;
+        }
+        claimedKeys.add(data.key);
+        return { ...data };
+      });
+
+      const [res1, res2] = await Promise.all([
+        postVideoQuiz(
+          new NextRequest("http://localhost:3000/api/video-catalog/lessons/mov_rom_08/quiz", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ answers: perfectAnswers }),
+          }),
+          { params: Promise.resolve({ id: "mov_rom_08" }) }
+        ),
+        postVideoQuiz(
+          new NextRequest("http://localhost:3000/api/video-catalog/lessons/mov_rom_08/quiz", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ answers: perfectAnswers }),
+          }),
+          { params: Promise.resolve({ id: "mov_rom_08" }) }
+        ),
+      ]);
+
+      const json1 = await res1.json();
+      const json2 = await res2.json();
+      expect(res1.status).toBe(200);
+      expect(res2.status).toBe(200);
+      expect(json1.summary.xpEarned + json2.summary.xpEarned).toBe(25);
     });
   });
 

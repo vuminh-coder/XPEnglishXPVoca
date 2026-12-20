@@ -42,6 +42,26 @@ export interface VideoQuizQuestion {
   targetedConceptVi?: string;
 }
 
+export type ClientVideoQuizQuestion = Omit<
+  VideoQuizQuestion,
+  "correctAnswer" | "explanation" | "explanationEn" | "explanationVi"
+> &
+  Partial<
+    Pick<
+      VideoQuizQuestion,
+      "correctAnswer" | "explanation" | "explanationEn" | "explanationVi"
+    >
+  >;
+
+export interface ClientVideoQuizData {
+  lessonId: string;
+  lessonTitle: string;
+  totalQuestions: number;
+  xpReward: number;
+  questions: ClientVideoQuizQuestion[];
+  generatedBy?: string;
+}
+
 export interface VideoQuizData {
   lessonId: string;
   lessonTitle: string;

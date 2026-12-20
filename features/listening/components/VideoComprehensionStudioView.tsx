@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -23,9 +23,13 @@ import { useNotificationStore } from "@/stores/notificationStore";
 import { useUiStore } from "@/stores/uiStore";
 import { useVideoCatalogStore } from "@/stores/videoCatalogStore";
 import {
-  VideoQuizData,
-  VideoQuizQuestion,
+  ClientVideoQuizData,
+  ClientVideoQuizQuestion,
 } from "@/features/listening/services/videoComprehensionService";
+import {
+  applyQuizQuestionCheckResult,
+  checkVideoQuizQuestion,
+} from "@/features/listening/utils/videoQuizClient";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 import { StudioTopHeader } from "./StudioTopHeader";
 import { DictationVideoBlock } from "./DictationVideoBlock";
@@ -107,7 +111,7 @@ export function VideoComprehensionStudioView({
     return formatLessonDetailData(raw);
   }, [lessonId, formatLessonDetailData]);
 
-  const [quizData, setQuizData] = useState<VideoQuizData | null>(initialCachedQuiz);
+  const [quizData, setQuizData] = useState<ClientVideoQuizData | null>(initialCachedQuiz);
   const [lessonDetail, setLessonDetail] = useState<{
     id: string;
     slug?: string;
@@ -146,6 +150,7 @@ export function VideoComprehensionStudioView({
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [isAnswerSubmitted, setIsAnswerSubmitted] = useState<boolean>(false);
   const [isQuizCompleted, setIsQuizCompleted] = useState<boolean>(false);
+  const isCheckingAnswerRef = useRef(false);
   const [summaryResult, setSummaryResult] = useState<{
     correctCount: number;
     scorePercentage: number;
@@ -325,8 +330,43 @@ export function VideoComprehensionStudioView({
     setSelectedAnswers((prev) => ({ ...prev, [currentQuestionIndex]: optIdx }));
   };
 
-  const handleCheckAnswer = () => {
-    setIsAnswerSubmitted(true);
+  const handleCheckAnswer = async () => {
+    const picked = selectedAnswers[currentQuestionIndex];
+    const currentQuestion = quizData?.questions?.[currentQuestionIndex];
+    if (picked === undefined || !currentQuestion || isAnswerSubmitted) return;
+
+    if (typeof currentQuestion.correctAnswer === "number") {
+      setIsAnswerSubmitted(true);
+      return;
+    }
+
+    if (isCheckingAnswerRef.current) return;
+    isCheckingAnswerRef.current = true;
+    try {
+      const checkRes = await checkVideoQuizQuestion({
+        lessonId,
+        questionIndex: currentQuestionIndex,
+        selectedOption: picked,
+      });
+      if (checkRes.ok) {
+        setQuizData((prev) =>
+          applyQuizQuestionCheckResult(prev, currentQuestionIndex, checkRes.result)
+        );
+        setIsAnswerSubmitted(true);
+      } else {
+        addToast({
+          type: "error",
+          title: checkRes.error,
+        });
+      }
+    } catch {
+      addToast({
+        type: "error",
+        title: "Lỗi kết nối khi kiểm tra đáp án.",
+      });
+    } finally {
+      isCheckingAnswerRef.current = false;
+    }
   };
 
   const handleNextQuestion = async () => {
@@ -385,7 +425,7 @@ export function VideoComprehensionStudioView({
 
   const effectiveTitle =
     lessonDetail?.title || quizData?.lessonTitle || initialTitle || "Bài học video";
-  const currentQ: VideoQuizQuestion | undefined = quizData?.questions?.[currentQuestionIndex];
+  const currentQ: ClientVideoQuizQuestion | undefined = quizData?.questions?.[currentQuestionIndex];
   const userSelected = selectedAnswers[currentQuestionIndex];
   const isSelected = typeof userSelected === "number";
 
@@ -791,7 +831,7 @@ export function VideoComprehensionStudioView({
                           {userSelected === currentQ.correctAnswer
                             ? "Chính xác!"
                             : `Chưa đúng! Đáp án đúng là ${String.fromCharCode(
-                                65 + currentQ.correctAnswer
+                                65 + (currentQ.correctAnswer ?? 0)
                               )}`}
                         </h4>
                         <p className="text-xs leading-relaxed text-main">

@@ -13,19 +13,31 @@ import { isDistributedRateLimited } from "@/infrastructure/security/distributedR
 import { getTrustedClientIp } from "@/infrastructure/security/validation";
 import { calculateLevelProgression } from "@/shared/utils/xp";
 
+const PRIVATE_NO_STORE_HEADERS = {
+  "Content-Type": "application/json",
+  "Cache-Control": "private, no-store",
+};
+
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const clientIp = getTrustedClientIp(req);
+    const userId = await getAuthenticatedUserId(req);
+    if (!userId || !isAuthenticatedUserId(userId)) {
+      return NextResponse.json(
+        { success: false, error: "Vui lòng đăng nhập để làm bài đọc hiểu video." },
+        { status: 401, headers: PRIVATE_NO_STORE_HEADERS }
+      );
+    }
+
     if (
-      isRateLimited(`video_quiz_get_${clientIp}`, 25, 60_000) ||
-      (await isDistributedRateLimited(`video_quiz_get_${clientIp}`, 25, 60_000))
+      isRateLimited(`video_quiz_get_${userId}`, 25, 60_000) ||
+      (await isDistributedRateLimited(`video_quiz_get_${userId}`, 25, 60_000))
     ) {
       return NextResponse.json(
         { success: false, error: "Bạn tải câu hỏi quá nhanh. Vui lòng thử lại sau." },
-        { status: 429 }
+        { status: 429, headers: PRIVATE_NO_STORE_HEADERS }
       );
     }
 
@@ -33,22 +45,28 @@ export async function GET(
     if (!id) {
       return NextResponse.json(
         { success: false, error: "Thiếu mã định danh bài học" },
-        { status: 400 }
+        { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
       );
     }
 
     const quizData = await getVideoLessonQuiz(id);
+    // Strip correct answers and explanations until user checks or submits a response
+    const sanitizedQuiz = {
+      ...quizData,
+      questions: quizData.questions.map(
+        ({
+          correctAnswer: _correctAnswer,
+          explanation: _explanation,
+          explanationEn: _explanationEn,
+          explanationVi: _explanationVi,
+          ...publicQuestion
+        }) => publicQuestion
+      ),
+    };
 
-    // Return with safe public cache headers (questions are static for given lesson)
     return NextResponse.json(
-      { success: true, quiz: quizData },
-      {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
-        },
-      }
+      { success: true, quiz: sanitizedQuiz },
+      { status: 200, headers: PRIVATE_NO_STORE_HEADERS }
     );
   } catch (error: unknown) {
     return NextResponse.json(
@@ -56,7 +74,7 @@ export async function GET(
         success: false,
         error: safeApiErrorMessage(error, "Không thể tải bộ câu hỏi đọc hiểu cho bài học này."),
       },
-      { status: resolveApiErrorStatus(error, 500) }
+      { status: resolveApiErrorStatus(error, 500), headers: PRIVATE_NO_STORE_HEADERS }
     );
   }
 }
@@ -67,31 +85,85 @@ export async function POST(
 ) {
   try {
     const { id } = await context.params;
-    const userId = await getAuthenticatedUserId(req);
-    const clientIp = getTrustedClientIp(req);
-
-    // Rate-limit BEFORE loading/generating quiz so Guest or Auth abuse cannot invoke getVideoLessonQuiz
-    if (userId && isAuthenticatedUserId(userId)) {
-      if (
-        isRateLimited(`video_quiz_submit_${userId}`, 10, 60_000) ||
-        (await isDistributedRateLimited(`video_quiz_submit_${userId}`, 10, 60_000))
-      ) {
-        return NextResponse.json(
-          { success: false, error: "Bạn đang nộp bài quá nhanh. Vui lòng thử lại sau giây lát." },
-          { status: 429 }
-        );
-      }
-    } else if (
-      isRateLimited(`video_quiz_guest_${clientIp}`, 8, 60_000) ||
-      (await isDistributedRateLimited(`video_quiz_guest_${clientIp}`, 8, 60_000))
-    ) {
+    if (!id) {
       return NextResponse.json(
-        { success: false, error: "Bạn đã đạt giới hạn làm bài cho khách. Vui lòng đăng nhập." },
-        { status: 429 }
+        { success: false, error: "Thiếu mã định danh bài học" },
+        { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
       );
     }
 
-    const body = await req.json();
+    const userId = await getAuthenticatedUserId(req);
+    if (!userId || !isAuthenticatedUserId(userId)) {
+      return NextResponse.json(
+        { success: false, error: "Vui lòng đăng nhập để kiểm tra và nộp bài đọc hiểu." },
+        { status: 401, headers: PRIVATE_NO_STORE_HEADERS }
+      );
+    }
+
+    // Rate-limit BEFORE loading/generating quiz so abuse cannot invoke getVideoLessonQuiz repeatedly
+    if (
+      isRateLimited(`video_quiz_submit_${userId}`, 30, 60_000) ||
+      (await isDistributedRateLimited(`video_quiz_submit_${userId}`, 30, 60_000))
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Bạn đang thao tác quá nhanh. Vui lòng thử lại sau giây lát." },
+        { status: 429, headers: PRIVATE_NO_STORE_HEADERS }
+      );
+    }
+
+    let body: any;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { success: false, error: "Dữ liệu yêu cầu không hợp lệ." },
+        { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
+      );
+    }
+
+    if (body?.action === "check") {
+      const questionIndex = Number(body.questionIndex);
+      const selectedOption = Number(body.selectedOption);
+      const quizData = await getVideoLessonQuiz(id);
+      if (
+        !Number.isInteger(questionIndex) ||
+        questionIndex < 0 ||
+        questionIndex >= quizData.questions.length ||
+        !Number.isInteger(selectedOption) ||
+        selectedOption < 0
+      ) {
+        return NextResponse.json(
+          { success: false, error: "Thông tin câu hỏi kiểm tra không hợp lệ." },
+          { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
+        );
+      }
+
+      const question = quizData.questions[questionIndex];
+      if (!Array.isArray(question.options) || selectedOption >= question.options.length) {
+        return NextResponse.json(
+          { success: false, error: "Lựa chọn đáp án không hợp lệ." },
+          { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
+        );
+      }
+
+      const serverCorrect = typeof question.correctAnswer === "number" ? question.correctAnswer : 0;
+      return NextResponse.json(
+        {
+          success: true,
+          result: {
+            questionIndex,
+            questionId: question.id,
+            isCorrect: selectedOption === serverCorrect,
+            correctAnswer: serverCorrect,
+            explanation: question.explanation,
+            explanationEn: question.explanationEn,
+            explanationVi: question.explanationVi,
+          },
+        },
+        { status: 200, headers: PRIVATE_NO_STORE_HEADERS }
+      );
+    }
+
     const { answers, timeSpentSeconds = 60 } = body as {
       answers: number[];
       timeSpentSeconds?: number;
@@ -100,7 +172,7 @@ export async function POST(
     if (!Array.isArray(answers)) {
       return NextResponse.json(
         { success: false, error: "Định dạng câu trả lời không hợp lệ" },
-        { status: 400 }
+        { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
       );
     }
 
@@ -109,14 +181,17 @@ export async function POST(
 
     const results = quizData.questions.map((q, idx) => {
       const userAnswer = answers[idx];
-      const isCorrect = userAnswer === q.correctAnswer;
+      const serverCorrect = q.correctAnswer;
+      const isCorrect = typeof serverCorrect === "number" && userAnswer === serverCorrect;
       if (isCorrect) correctCount++;
       return {
         questionId: q.id,
         userAnswer,
-        correctAnswer: q.correctAnswer,
+        correctAnswer: serverCorrect,
         isCorrect,
         explanation: q.explanation,
+        explanationEn: q.explanationEn,
+        explanationVi: q.explanationVi,
       };
     });
 
@@ -124,7 +199,7 @@ export async function POST(
     if (totalQuestions === 0) {
       return NextResponse.json(
         { success: false, error: "Bài học chưa có câu hỏi đọc hiểu hợp lệ." },
-        { status: 400 }
+        { status: 400, headers: PRIVATE_NO_STORE_HEADERS }
       );
     }
 
@@ -133,93 +208,97 @@ export async function POST(
     let xpReward = isPassed ? Math.round((scorePercentage / 100) * VIDEO_COMPREHENSION_XP_REWARD) : 0;
     let updatedProfile: any = null;
 
-    if (userId && isAuthenticatedUserId(userId)) {
-      if (xpReward > 0) {
-        const todayStr = getLocalDateString(new Date());
-        const safeSeconds = Math.min(1800, Math.max(10, Number(timeSpentSeconds) || 60));
-        const minutes = Math.min(30, Math.max(1, Math.round(safeSeconds / 60)));
-        const rewardLockKey = `video_quiz_claimed:${userId}:${id}`;
+    if (xpReward > 0) {
+      const todayStr = getLocalDateString(new Date());
+      const safeSeconds = Math.min(1800, Math.max(10, Number(timeSpentSeconds) || 60));
+      const minutes = Math.min(30, Math.max(1, Math.round(safeSeconds / 60)));
+      const rewardLockKey = `video_quiz_claimed:${userId}:${id}`;
+      let lockAcquired = false;
 
-        updatedProfile = await prisma.$transaction(async (tx) => {
-          if ((tx as any).ephemeralState?.findUnique) {
-            const priorClaim = await tx.ephemeralState.findUnique({
-              where: { key: rewardLockKey },
-              select: { key: true },
-            });
-            if (priorClaim) {
-              xpReward = 0;
-            } else {
-              await tx.ephemeralState.upsert({
-                where: { key: rewardLockKey },
-                update: { valueJson: "1", expiresAt: new Date(Date.now() + 365 * 86_400_000) },
-                create: {
-                  key: rewardLockKey,
-                  valueJson: "1",
-                  expiresAt: new Date(Date.now() + 365 * 86_400_000),
-                },
-              });
-            }
-          }
-
-          if (xpReward <= 0) {
-            return null;
-          }
-
-          const currentProfile = await tx.profile.findUnique({
-            where: { id: userId },
-            select: { totalXp: true, level: true, title: true, coins: true },
-          });
-          const nextXp = (currentProfile?.totalXp || 0) + xpReward;
-          const { level: newLevel, title: newTitle, levelUpCoins } = calculateLevelProgression(
-            nextXp,
-            currentProfile?.level || 1,
-            currentProfile?.title
-          );
-
-          // 1. Update Profile XP & Level
-          const prof = await tx.profile.update({
-            where: { id: userId },
+      // Atomic DB unique lock outside $transaction avoids aborting Postgres transaction on P2002
+      if ((prisma as any).ephemeralState?.create) {
+        try {
+          await prisma.ephemeralState.create({
             data: {
-              totalXp: { increment: xpReward },
-              minutesStudied: { increment: minutes },
-              level: newLevel,
-              title: newTitle,
-              ...(levelUpCoins > 0 ? { coins: { increment: levelUpCoins } } : {}),
-            },
-            select: {
-              id: true,
-              totalXp: true,
-              level: true,
-              title: true,
-              coins: true,
-              minutesStudied: true,
+              key: rewardLockKey,
+              valueJson: "1",
+              expiresAt: new Date(Date.now() + 365 * 86_400_000),
             },
           });
+          lockAcquired = true;
+        } catch (lockErr: any) {
+          if (lockErr?.code === "P2002") {
+            xpReward = 0;
+          } else {
+            throw lockErr;
+          }
+        }
+      }
 
-          // 2. Upsert DailySkillPractice for reading skill
-          await tx.dailySkillPractice.upsert({
-            where: {
-              userId_skill_date: {
-                userId,
-                skill: "reading",
-                date: todayStr,
+      if (xpReward > 0) {
+        try {
+          updatedProfile = await prisma.$transaction(async (tx) => {
+            const currentProfile = await tx.profile.findUnique({
+              where: { id: userId },
+              select: { totalXp: true, level: true, title: true, coins: true },
+            });
+            const nextXp = (currentProfile?.totalXp || 0) + xpReward;
+            const { level: newLevel, title: newTitle, levelUpCoins } = calculateLevelProgression(
+              nextXp,
+              currentProfile?.level || 1,
+              currentProfile?.title
+            );
+
+            // 1. Update Profile XP & Level
+            const prof = await tx.profile.update({
+              where: { id: userId },
+              data: {
+                totalXp: { increment: xpReward },
+                minutesStudied: { increment: minutes },
+                level: newLevel,
+                title: newTitle,
+                ...(levelUpCoins > 0 ? { coins: { increment: levelUpCoins } } : {}),
               },
-            },
-            create: {
-              userId,
-              date: todayStr,
-              skill: "reading",
-              xpEarned: xpReward,
-              minutes: minutes,
-            },
-            update: {
-              xpEarned: { increment: xpReward },
-              minutes: { increment: minutes },
-            },
-          });
+              select: {
+                id: true,
+                totalXp: true,
+                level: true,
+                title: true,
+                coins: true,
+                minutesStudied: true,
+              },
+            });
 
-          return prof;
-        });
+            // 2. Upsert DailySkillPractice for reading skill
+            await tx.dailySkillPractice.upsert({
+              where: {
+                userId_skill_date: {
+                  userId,
+                  skill: "reading",
+                  date: todayStr,
+                },
+              },
+              create: {
+                userId,
+                date: todayStr,
+                skill: "reading",
+                xpEarned: xpReward,
+                minutes: minutes,
+              },
+              update: {
+                xpEarned: { increment: xpReward },
+                minutes: { increment: minutes },
+              },
+            });
+
+            return prof;
+          });
+        } catch (txErr) {
+          if (lockAcquired && (prisma as any).ephemeralState?.delete) {
+            await prisma.ephemeralState.delete({ where: { key: rewardLockKey } }).catch(() => {});
+          }
+          throw txErr;
+        }
 
         if (updatedProfile) {
           invalidateDashboardCache(userId);
@@ -240,7 +319,7 @@ export async function POST(
         profile: updatedProfile,
         results,
       },
-      { status: 200 }
+      { status: 200, headers: PRIVATE_NO_STORE_HEADERS }
     );
   } catch (error: any) {
     return NextResponse.json(
@@ -248,7 +327,7 @@ export async function POST(
         success: false,
         error: safeApiErrorMessage(error, "Không thể chấm điểm bài trắc nghiệm lúc này."),
       },
-      { status: resolveApiErrorStatus(error, 500) }
+      { status: resolveApiErrorStatus(error, 500), headers: PRIVATE_NO_STORE_HEADERS }
     );
   }
 }

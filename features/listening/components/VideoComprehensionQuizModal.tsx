@@ -13,7 +13,11 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useDialogA11y } from "@/shared/hooks/useDialogA11y";
-import { VideoQuizData, VideoQuizQuestion } from "@/features/listening/services/videoComprehensionService";
+import { ClientVideoQuizData, ClientVideoQuizQuestion } from "@/features/listening/services/videoComprehensionService";
+import {
+  applyQuizQuestionCheckResult,
+  checkVideoQuizQuestion,
+} from "@/features/listening/utils/videoQuizClient";
 import { ShimmerBox } from "./LoadingSkeletons";
 
 interface VideoComprehensionQuizModalProps {
@@ -31,10 +35,11 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
   onClose,
   onXpAwarded,
 }) => {
-  const [quizData, setQuizData] = useState<VideoQuizData | null>(null);
+  const [quizData, setQuizData] = useState<ClientVideoQuizData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
+  const isCheckingAnswerRef = useRef(false);
   useDialogA11y({ isOpen, onClose, containerRef: modalRef });
 
   // Quiz state
@@ -82,8 +87,37 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
     setSelectedAnswers((prev) => ({ ...prev, [currentQuestionIndex]: optIdx }));
   };
 
-  const handleCheckAnswer = () => {
-    setIsAnswerSubmitted(true);
+  const handleCheckAnswer = async () => {
+    const picked = selectedAnswers[currentQuestionIndex];
+    const currentQuestion = quizData?.questions?.[currentQuestionIndex];
+    if (picked === undefined || !currentQuestion || isAnswerSubmitted) return;
+
+    if (typeof currentQuestion.correctAnswer === "number") {
+      setIsAnswerSubmitted(true);
+      return;
+    }
+
+    if (isCheckingAnswerRef.current) return;
+    isCheckingAnswerRef.current = true;
+    try {
+      const checkRes = await checkVideoQuizQuestion({
+        lessonId,
+        questionIndex: currentQuestionIndex,
+        selectedOption: picked,
+      });
+      if (checkRes.ok) {
+        setQuizData((prev) =>
+          applyQuizQuestionCheckResult(prev, currentQuestionIndex, checkRes.result)
+        );
+        setIsAnswerSubmitted(true);
+      } else {
+        setError(checkRes.error);
+      }
+    } catch {
+      setError("Lỗi mạng khi kiểm tra đáp án.");
+    } finally {
+      isCheckingAnswerRef.current = false;
+    }
   };
 
   const handleNextQuestion = async () => {
@@ -117,7 +151,7 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
 
   if (!isOpen) return null;
 
-  const currentQ: VideoQuizQuestion | undefined = quizData?.questions?.[currentQuestionIndex];
+  const currentQ: ClientVideoQuizQuestion | undefined = quizData?.questions?.[currentQuestionIndex];
   const userSelected = selectedAnswers[currentQuestionIndex];
   const isSelected = typeof userSelected === "number";
 

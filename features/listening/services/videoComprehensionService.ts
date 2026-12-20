@@ -1,10 +1,20 @@
 import { prisma } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
-import type { VideoQuizQuestion, VideoQuizData } from "@/features/listening/data/types";
+import type {
+  VideoQuizQuestion,
+  VideoQuizData,
+  ClientVideoQuizQuestion,
+  ClientVideoQuizData,
+} from "@/features/listening/data/types";
 import { GEMINI_MODELS } from "@/shared/constants/aiEngine";
 
-export type { VideoQuizQuestion, VideoQuizData };
+export type {
+  VideoQuizQuestion,
+  VideoQuizData,
+  ClientVideoQuizQuestion,
+  ClientVideoQuizData,
+};
 
 export const VIDEO_COMPREHENSION_XP_REWARD = 25;
 
