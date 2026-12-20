@@ -1,59 +1,120 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import { resolveApiErrorStatus } from "@/infrastructure/database/dbErrors";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { NextResponse } from "next/server";
 
-// Helper to calculate Levenshtein distance similarity
-function getLevenshteinDistance(s1: string, s2: string): number {
-  const len1 = s1.length;
-  const len2 = s2.length;
-  const matrix: number[][] = [];
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
+const MAX_TARGET_TEXT_CHARS = 600;
+const MAX_SPOKEN_TEXT_CHARS = 1000;
+const MAX_WORD_COUNT = 120;
+const MAX_WORD_CHARS = 64;
 
-  for (let i = 0; i <= len1; i++) {
-    matrix[i] = [i];
+/** Space-optimized O(min(len1, len2)) Levenshtein distance calculation. */
+function getLevenshteinDistance(s1: string, s2: string): number {
+  if (s1 === s2) return 0;
+  let a = s1;
+  let b = s2;
+  if (a.length < b.length) {
+    a = s2;
+    b = s1;
   }
+  const len1 = a.length;
+  const len2 = b.length;
+  if (len2 === 0) return len1;
+
+  let prev = new Array<number>(len2 + 1);
+  let curr = new Array<number>(len2 + 1);
   for (let j = 0; j <= len2; j++) {
-    matrix[0][j] = j;
+    prev[j] = j;
   }
 
   for (let i = 1; i <= len1; i++) {
+    curr[0] = i;
+    const ch1 = a[i - 1];
     for (let j = 1; j <= len2; j++) {
-      const cost = s1[i - 1] === s2[j - 1] ? 0 : 1;
-      matrix[i][j] = Math.min(
-        matrix[i - 1][j] + 1, // deletion
-        matrix[i][j - 1] + 1, // insertion
-        matrix[i - 1][j - 1] + cost // substitution
-      );
+      const cost = ch1 === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
     }
+    const tmp = prev;
+    prev = curr;
+    curr = tmp;
   }
 
-  return matrix[len1][len2];
+  return prev[len2];
 }
 
 export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
     }
 
-    if (isRateLimited(`ai_pronunciation_${userId}`, 30, 60 * 1000)) {
-      return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
+    if (
+      isRateLimited(`ai_pronunciation_${userId}`, 30, 60 * 1000) ||
+      (await isDistributedRateLimited(`ai_pronunciation_${userId}`, 30, 60 * 1000))
+    ) {
+      return NextResponse.json(
+        { error: "Too many requests. Please slow down." },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
     }
 
-    const body = await request.json();
-    const { spokenText, targetText } = body;
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json(
+        { error: "Invalid request payload" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
 
-    if (!spokenText || !targetText) {
-      return NextResponse.json({ error: "Missing spokenText or targetText" }, { status: 400 });
+    const { spokenText, targetText } = body as Record<string, unknown>;
+    if (typeof spokenText !== "string" || typeof targetText !== "string") {
+      return NextResponse.json(
+        { error: "spokenText and targetText must be strings" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const trimmedSpoken = spokenText.trim();
+    const trimmedTarget = targetText.trim();
+    if (!trimmedSpoken || !trimmedTarget) {
+      return NextResponse.json(
+        { error: "Missing spokenText or targetText" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    if (
+      trimmedTarget.length > MAX_TARGET_TEXT_CHARS ||
+      trimmedSpoken.length > MAX_SPOKEN_TEXT_CHARS
+    ) {
+      return NextResponse.json(
+        { error: "Văn bản vượt quá độ dài tối đa cho phép." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
     }
 
     // Clean and split words
-    const cleanWord = (w: string) => w.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g, "").trim();
-    
-    const spokenWords = spokenText.split(/\s+/).map(cleanWord).filter(Boolean);
-    const targetWordsOriginal = targetText.split(/\s+/);
+    const cleanWord = (w: string) =>
+      w
+        .toLowerCase()
+        .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g, "")
+        .trim()
+        .slice(0, MAX_WORD_CHARS);
+
+    const spokenWords = trimmedSpoken.split(/\s+/).map(cleanWord).filter(Boolean);
+    const targetWordsOriginal = trimmedTarget.split(/\s+/);
     const targetWordsClean = targetWordsOriginal.map(cleanWord).filter(Boolean);
+
+    if (spokenWords.length > MAX_WORD_COUNT || targetWordsOriginal.length > MAX_WORD_COUNT) {
+      return NextResponse.json(
+        { error: `Số lượng từ vượt quá giới hạn tối đa (${MAX_WORD_COUNT} từ).` },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
 
     // Map each target word to see if it exists in spoken words or is close enough
     let correctCount = 0;
@@ -65,9 +126,13 @@ export async function POST(request: Request) {
       let isWordCorrect = false;
       let bestDiff = 999;
       let matchedIndex = -1;
+      const maxAllowedDist = Math.max(1, Math.floor(cleanTargetWord.length * 0.3));
 
       for (let i = 0; i < spokenWords.length; i++) {
         const spoken = spokenWords[i];
+        if (Math.abs(cleanTargetWord.length - spoken.length) > maxAllowedDist) {
+          continue;
+        }
         const dist = getLevenshteinDistance(cleanTargetWord, spoken);
         if (dist < bestDiff) {
           bestDiff = dist;
@@ -76,7 +141,6 @@ export async function POST(request: Request) {
       }
 
       // If word distance is small enough (relative to word length), it's correct
-      const maxAllowedDist = Math.max(1, Math.floor(cleanTargetWord.length * 0.3));
       if (bestDiff <= maxAllowedDist && matchedIndex !== -1) {
         isWordCorrect = true;
         correctCount++;
@@ -90,20 +154,24 @@ export async function POST(request: Request) {
       };
     });
 
-    const overallScore = targetWordsClean.length > 0 
-      ? Math.round((correctCount / targetWordsClean.length) * 100) 
-      : 100;
+    const overallScore =
+      targetWordsClean.length > 0
+        ? Math.round((correctCount / targetWordsClean.length) * 100)
+        : 100;
 
-    return NextResponse.json({
-      success: true,
-      score: overallScore,
-      isCorrect: overallScore >= 80,
-      words: wordsFeedback,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        score: overallScore,
+        isCorrect: overallScore >= 80,
+        words: wordsFeedback,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeApiErrorMessage(error, "Không thể chấm điểm phát âm lúc này.") },
-      { status: 500 }
+      { status: resolveApiErrorStatus(error, 500), headers: NO_STORE_HEADERS }
     );
   }
 }
