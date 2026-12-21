@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
-import { requireVerifiedEmailForSensitiveAction } from "@/infrastructure/auth/emailVerification";
 import { prisma } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { PLANS } from "@/features/premium/constants";
@@ -124,11 +123,6 @@ export async function POST(req: NextRequest) {
     const receiverConfig = readReceiverBankConfig();
     if (!receiverConfig) {
       return buildPaymentsMisconfiguredResponse();
-    }
-
-    const emailGate = await requireVerifiedEmailForSensitiveAction(userId, "tạo đơn thanh toán");
-    if (!emailGate.verified) {
-      return emailGate.response;
     }
 
     const planConfig = PLANS[planKey];

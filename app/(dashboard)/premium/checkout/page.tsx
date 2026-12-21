@@ -4,7 +4,6 @@ import React, { Suspense } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
-  MailWarning,
   PauseCircle,
   ShieldCheck,
   AlertCircle,
@@ -54,11 +53,6 @@ function CheckoutContent() {
     paymentAvailability,
     checkoutGate,
     receiptData,
-    resendingVerify,
-    resendCooldown,
-    resendStatus,
-    resendError,
-    handleResendVerification,
     handleConfirmTransfer,
     handleCancelOrder,
     handleCreateOrder,
@@ -141,58 +135,6 @@ function CheckoutContent() {
         ) : isSuccess ? (
           <MotionItem>
             <CheckoutSuccessReceipt plan={plan} receiptData={receiptData} />
-          </MotionItem>
-        ) : checkoutGate?.type === "EMAIL_NOT_VERIFIED" ? (
-          <MotionItem>
-            <section
-              role="region"
-              aria-label="Xác minh email trước khi thanh toán"
-              className="max-w-xl mx-auto p-6 sm:p-8 rounded-2xl bg-surface border border-theme shadow-2xs text-center space-y-4"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-amber-tint text-amber-text flex items-center justify-center mx-auto border border-amber-accent/30">
-                <MailWarning className="w-6 h-6" strokeWidth={2} />
-              </div>
-              <div className="space-y-1.5">
-                <h1 className="text-lg sm:text-xl font-bold text-main font-display">
-                  Cần xác minh email trước khi thanh toán
-                </h1>
-                <p className="text-sm text-sub leading-relaxed">
-                  {checkoutGate.message}
-                </p>
-              </div>
-              {resendStatus && (
-                <p role="status" className="text-xs font-semibold text-emerald-text">
-                  {resendStatus}
-                </p>
-              )}
-              {resendError && (
-                <p role="alert" className="text-xs font-medium text-crimson-text">
-                  {resendError}
-                </p>
-              )}
-              <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="md"
-                  isLoading={resendingVerify}
-                  disabled={resendCooldown > 0}
-                  onClick={handleResendVerification}
-                >
-                  {resendingVerify
-                    ? "Đang gửi..."
-                    : resendCooldown > 0
-                    ? `Gửi lại (${resendCooldown}s)`
-                    : "Gửi lại email xác minh"}
-                </Button>
-                <Link
-                  href="/settings"
-                  className="py-2.5 px-5 rounded-xl bg-canvas-subtle hover:bg-surface-hover border border-theme text-main text-sm font-semibold transition-colors inline-flex items-center justify-center"
-                >
-                  Kiểm tra trong Cài đặt
-                </Link>
-              </div>
-            </section>
           </MotionItem>
         ) : checkoutGate?.type === "PLAN_RETIRED" ? (
           <MotionItem>

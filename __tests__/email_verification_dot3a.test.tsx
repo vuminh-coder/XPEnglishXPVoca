@@ -25,12 +25,22 @@ const { mockPush, mockSearchParamsState, mockPrisma, mockSendVerifyEmail } = vi.
     auditLog: {
       create: vi.fn(),
     },
+    planCatalog: {
+      findUnique: vi.fn(),
+    },
+    subscriptionEntitlement: {
+      findMany: vi.fn(),
+    },
     paymentOrder: {
       create: vi.fn(),
       findFirst: vi.fn(),
+      findUnique: vi.fn(),
+      count: vi.fn(),
+      update: vi.fn(),
     },
     subscriptionOrder: {
       findFirst: vi.fn(),
+      findUnique: vi.fn(),
       create: vi.fn(),
     },
     $transaction: vi.fn(async (fn: any) => fn(mockPrisma)),
@@ -101,6 +111,7 @@ import { POST as resendVerificationHandler } from "@/app/api/auth/resend-verific
 import { POST as createPaymentOrderHandler } from "@/app/api/payments/orders/route";
 import { POST as checkoutHandler } from "@/app/api/subscription/checkout/route";
 import { POST as confirmHandler } from "@/app/api/subscription/confirm/route";
+import { requireVerifiedEmailForSensitiveAction } from "@/infrastructure/auth/emailVerification";
 import { resolveOrCreateOAuthProfile } from "@/infrastructure/auth/oauthProfileHelper";
 import { signAuthToken } from "@/infrastructure/auth/jwt";
 import { computePasswordSignature, hashPassword } from "@/infrastructure/auth/password";
@@ -116,6 +127,7 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
     vi.clearAllMocks();
     process.env = { ...originalEnv };
     process.env.PAYMENTS_ENABLED = "true";
+    process.env.PAYMENT_PROVIDER_MODE = "mock";
     process.env.VIETQR_BANK_ID = "TESTBANK";
     process.env.VIETQR_BANK_NAME = "Test Bank";
     process.env.VIETQR_ACCOUNT_NO = "9999000011";
@@ -407,7 +419,7 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
     expect(cooldownRes.status).toBe(429);
   });
 
-  it("blocks unverified users (403 EMAIL_NOT_VERIFIED) from creating payment orders or subscription checkout/confirm", async () => {
+  it("allows unverified users to create V2/V1 payment orders while keeping requireVerifiedEmailForSensitiveAction for email changes", async () => {
     const pwdHash = hashPassword("Secret123!");
     const token = signAuthToken(
       {
@@ -420,14 +432,70 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
       3600
     );
 
+    mockPrisma.ephemeralState.findUnique.mockResolvedValue(null);
     mockPrisma.profile.findUnique.mockResolvedValue({
       id: "usr_unverified_payer",
       role: "USER",
       passwordHash: pwdHash,
       emailVerifiedAt: null,
+      isPremium: false,
+      premiumTier: null,
+      premiumExpiresAt: null,
     });
+    mockPrisma.planCatalog.findUnique.mockResolvedValue({
+      id: "yearly",
+      name: "Gói 1 năm",
+      badge: "Đề xuất",
+      durationDays: 456,
+      isLifetime: false,
+      amountVnd: 828_000,
+      streakFreezesGift: 3,
+      unlockItemsJson: [],
+      active: true,
+      sortOrder: 2,
+    });
+    mockPrisma.subscriptionEntitlement.findMany.mockResolvedValue([]);
+    mockPrisma.paymentOrder.findUnique.mockResolvedValue(null);
+    mockPrisma.paymentOrder.findFirst.mockResolvedValue(null);
+    mockPrisma.paymentOrder.count.mockResolvedValue(0);
+    const createdOrderId = "77777777-7777-4777-8777-777777777777";
+    mockPrisma.paymentOrder.create.mockImplementationOnce(async ({ data }: any) => ({
+      ...data,
+      id: createdOrderId,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }));
+    mockPrisma.paymentOrder.update.mockImplementationOnce(async ({ data }: any) => ({
+      id: createdOrderId,
+      userId: "usr_unverified_payer",
+      planId: "yearly",
+      amountVnd: 828_000,
+      currency: "VND",
+      durationDaysSnapshot: 456,
+      isLifetimeSnapshot: false,
+      streakFreezesSnapshot: 3,
+      unlockItemsSnapshot: [],
+      status: "PENDING",
+      provider: "PAYOS",
+      providerOrderCode: BigInt("1234567899"),
+      providerPaymentLinkId: data.providerPaymentLinkId ?? "mock_link",
+      transferSyntax: data.transferSyntax ?? "XP1234567899",
+      checkoutUrl: data.checkoutUrl ?? "https://pay.mock/123",
+      qrCodeData: data.qrCodeData ?? "MOCK_QR",
+      idempotencyKey: "11111111-1111-4111-8111-111111111111",
+      expiresAt: new Date(Date.now() + 900_000),
+      paidAt: null,
+      cancelledAt: null,
+      refundedAt: null,
+      lastProviderSyncAt: null,
+      receivedAmountVnd: null,
+      failureReason: null,
+      notes: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }));
 
-    // 1. Payments V2 POST /api/payments/orders
+    // 1. Payments V2 POST /api/payments/orders succeeds for unverified users (201, NOT 403 EMAIL_NOT_VERIFIED)
     const v2OrderRes = await createPaymentOrderHandler(
       new NextRequest("http://localhost:3000/api/payments/orders", {
         method: "POST",
@@ -437,16 +505,28 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
         },
         body: JSON.stringify({
           planId: "yearly",
-          idempotencyKey: crypto.randomUUID(),
+          idempotencyKey: "11111111-1111-4111-8111-111111111111",
+          adultOrGuardianConfirmed: true,
         }),
       })
     );
     const v2Json = await v2OrderRes.json();
-    expect(v2OrderRes.status).toBe(403);
-    expect(v2Json.code).toBe("EMAIL_NOT_VERIFIED");
-    expect(mockPrisma.paymentOrder.create).not.toHaveBeenCalled();
+    expect(v2OrderRes.status).toBe(201);
+    expect(v2Json.code).not.toBe("EMAIL_NOT_VERIFIED");
+    expect(mockPrisma.paymentOrder.create).toHaveBeenCalledTimes(1);
 
-    // 2. Payments V1 POST /api/subscription/checkout
+    // 2. Payments V1 POST /api/subscription/checkout succeeds without 403 EMAIL_NOT_VERIFIED
+    mockPrisma.subscriptionOrder.findFirst.mockResolvedValue(null);
+    mockPrisma.subscriptionOrder.findUnique.mockResolvedValue(null);
+    mockPrisma.subscriptionOrder.create.mockResolvedValueOnce({
+      id: "sub_unv_1",
+      planKey: "yearly",
+      transferSyntax: "XP PRO UNVERIF",
+      status: "pending",
+      amount: 828_000,
+      expiresAt: new Date(Date.now() + 900_000),
+    });
+
     const v1CheckoutRes = await checkoutHandler(
       new NextRequest("http://localhost:3000/api/subscription/checkout", {
         method: "POST",
@@ -458,11 +538,17 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
       })
     );
     const v1Json = await v1CheckoutRes.json();
-    expect(v1CheckoutRes.status).toBe(403);
-    expect(v1Json.code).toBe("EMAIL_NOT_VERIFIED");
-    expect(mockPrisma.subscriptionOrder.create).not.toHaveBeenCalled();
+    expect(v1CheckoutRes.status).toBe(200);
+    expect(v1Json.code).not.toBe("EMAIL_NOT_VERIFIED");
+    expect(v1Json.success).toBe(true);
 
-    // 3. Payments V1 POST /api/subscription/confirm (unprivileged learner path)
+    // 3. Payments V1 POST /api/subscription/confirm does not reject for EMAIL_NOT_VERIFIED
+    mockPrisma.subscriptionOrder.findFirst.mockResolvedValueOnce({
+      id: "sub_unv_1",
+      transferSyntax: "XP PRO UNVERIF",
+      status: "pending",
+      amount: 828_000,
+    });
     const v1ConfirmRes = await confirmHandler(
       new NextRequest("http://localhost:3000/api/subscription/confirm", {
         method: "POST",
@@ -474,9 +560,19 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
       })
     );
     const v1ConfirmJson = await v1ConfirmRes.json();
-    expect(v1ConfirmRes.status).toBe(403);
-    expect(v1ConfirmJson.code).toBe("EMAIL_NOT_VERIFIED");
-    expect(mockPrisma.subscriptionOrder.create).not.toHaveBeenCalled();
+    expect(v1ConfirmJson.code).not.toBe("EMAIL_NOT_VERIFIED");
+    expect(v1ConfirmJson.pendingVerification).toBe(true);
+
+    // 4. Sensitive email change action STILL requires email verification via helper
+    const emailChangeGate = await requireVerifiedEmailForSensitiveAction(
+      "usr_unverified_payer",
+      "đổi email"
+    );
+    expect(emailChangeGate.verified).toBe(false);
+    if (!emailChangeGate.verified) {
+      expect(emailChangeGate.response.status).toBe(403);
+      expect((await emailChangeGate.response.json()).code).toBe("EMAIL_NOT_VERIFIED");
+    }
   });
 
   it("auto-verifies token on /verify-email page and renders resend banner for unverified authenticated learners", async () => {

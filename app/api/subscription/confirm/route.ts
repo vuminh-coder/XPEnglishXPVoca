@@ -1,7 +1,6 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId, requireAdminUser } from "@/infrastructure/auth/auth";
-import { requireVerifiedEmailForSensitiveAction } from "@/infrastructure/auth/emailVerification";
 import { prisma } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { PLANS } from "@/features/premium/constants";
@@ -143,12 +142,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 4. Unprivileged learner request -> verify email before creating pending order (still never grants VIP)
-    const emailGate = await requireVerifiedEmailForSensitiveAction(callerId, "tạo đơn thanh toán");
-    if (!emailGate.verified) {
-      return emailGate.response;
-    }
-
+    // 4. Unprivileged learner request -> create/reuse pending order without blocking unverified email (still never grants VIP)
     const existingPendingOrder = await prisma.subscriptionOrder.findFirst({
       where: { userId: callerId, status: "pending" },
       orderBy: { createdAt: "desc" },

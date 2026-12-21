@@ -89,7 +89,7 @@ export function AccountComplianceBanners() {
                 Email tài khoản chưa được xác minh
               </p>
               <p className="text-xs text-sub leading-relaxed">
-                Bạn vẫn có thể học bình thường. Vui lòng kiểm tra hộp thư để xác minh email trước khi tạo đơn thanh toán, đổi email hoặc xóa tài khoản.
+                Bạn vẫn có thể học và nâng cấp tài khoản bình thường. Vui lòng kiểm tra hộp thư để xác minh email nhằm bảo vệ tài khoản và thực hiện các thay đổi quan trọng như đổi email.
               </p>
               {verifyStatus && (
                 <p role="status" className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">

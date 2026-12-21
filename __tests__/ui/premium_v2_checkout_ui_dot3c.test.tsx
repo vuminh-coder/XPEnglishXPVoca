@@ -303,8 +303,24 @@ describe("Đợt 3C-2 — Premium & Checkout UI Migrated to Payments V2", () => 
     expect(useUserStore.getState().user?.premiumTier).toBe("yearly");
   });
 
-  it("3. Handles 403 EMAIL_NOT_VERIFIED gate on checkout with resend verification button and hides payment terminal", async () => {
-    const fetchMock = vi.spyOn(global, "fetch").mockImplementation(async (input, init) => {
+  it("3. Allows unverified-email learners on /premium/checkout to create a PayOS order without EMAIL_NOT_VERIFIED blocking gate", async () => {
+    useUserStore.setState({
+      user: {
+        ...DEFAULT_LEARNER_USER,
+        id: "usr_unverified_checkout",
+        username: "unverified_learner",
+        email: "unverified@xpenglish.com",
+        isPremium: false,
+        emailVerifiedAt: null,
+      },
+      isAuthenticated: true,
+      hasCheckedSession: true,
+    });
+
+    const orderId = "33333333-3333-4333-8333-333333333399";
+    const expiresAt = new Date(Date.now() + 14 * 60 * 1000).toISOString();
+
+    vi.spyOn(global, "fetch").mockImplementation(async (input, init) => {
       const url = typeof input === "string" ? input : input.toString();
       const method = (init?.method || "GET").toUpperCase();
 
@@ -317,20 +333,25 @@ describe("Đợt 3C-2 — Premium & Checkout UI Migrated to Payments V2", () => 
       if (url === "/api/payments/orders" && method === "POST") {
         return new Response(
           JSON.stringify({
-            success: false,
-            code: "EMAIL_NOT_VERIFIED",
-            error: "Vui lòng xác minh email trước khi tạo đơn thanh toán.",
-          }),
-          { status: 403, headers: { "Content-Type": "application/json" } }
-        );
-      }
-      if (url === "/api/auth/resend-verification" && method === "POST") {
-        return new Response(
-          JSON.stringify({
             success: true,
-            message: "Đã gửi email xác minh mới.",
+            created: true,
+            order: {
+              id: orderId,
+              planId: "yearly",
+              amountVnd: 828_000,
+              currency: "VND",
+              durationDays: 456,
+              isLifetime: false,
+              status: "PENDING",
+              provider: "PAYOS",
+              providerOrderCode: "1234567800",
+              transferSyntax: "XP1234567800",
+              checkoutUrl: "https://pay.payos.vn/web/link_unverified",
+              expiresAt,
+              createdAt: new Date().toISOString(),
+            },
           }),
-          { status: 200, headers: { "Content-Type": "application/json" } }
+          { status: 201, headers: { "Content-Type": "application/json" } }
         );
       }
       throw new Error(`Unexpected fetch: ${method} ${url}`);
@@ -345,20 +366,9 @@ describe("Đợt 3C-2 — Premium & Checkout UI Migrated to Payments V2", () => 
     fireEvent.click(screen.getByRole("button", { name: /Tạo mã thanh toán PayOS/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/Cần xác minh email trước khi thanh toán/i)).toBeInTheDocument();
+      expect(screen.getByText("XP1234567800")).toBeInTheDocument();
     });
-
-    expect(screen.queryByRole("button", { name: /Tôi đã chuyển khoản xong/i })).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /Gửi lại email xác minh/i }));
-
-    await waitFor(() => {
-      expect(screen.getByText(/Đã gửi email xác minh mới/i)).toBeInTheDocument();
-    });
-
-    expect(
-      fetchMock.mock.calls.some(([u]) => String(u) === "/api/auth/resend-verification")
-    ).toBe(true);
+    expect(screen.queryByText(/Cần xác minh email trước khi thanh toán/i)).toBeNull();
   });
 
   it("4. Supports explicit order cancellation via POST /api/payments/orders/[id]/cancel and generates fresh idempotencyKey for next order", async () => {

@@ -31,7 +31,6 @@ export type CheckoutGateState =
   | {
       type:
         | "UNAUTHENTICATED"
-        | "EMAIL_NOT_VERIFIED"
         | "ALREADY_LIFETIME"
         | "PLAN_RETIRED"
         | "ORDER_ERROR";
@@ -140,7 +139,7 @@ function mapRawOrder(raw: Record<string, unknown>, fallbackPlan: PlanKey): V2Ser
 
 export function useCheckoutPayment() {
   const searchParams = useSearchParams();
-  const { user, activateSubscription, checkSession } = useAuthStore();
+  const { user, activateSubscription } = useAuthStore();
   const { addToast } = useNotificationStore();
 
   const initialPlanParam = searchParams.get("plan") as PlanKey;
@@ -168,24 +167,12 @@ export function useCheckoutPayment() {
   );
   const [retryCounter, setRetryCounter] = useState(0);
 
-  // Email verification resend states inside checkout
-  const [resendingVerify, setResendingVerify] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(0);
-  const [resendStatus, setResendStatus] = useState<string | null>(null);
-  const [resendError, setResendError] = useState<string | null>(null);
-
   const idempotencyKeysRef = useRef<Record<string, string>>({});
   const [timeLeft, setTimeLeft] = useState(15 * 60);
 
   const isAuthenticatedUser = Boolean(
     user?.id && user.id !== "local_user" && user.id !== "guest_user"
   );
-
-  useEffect(() => {
-    if (resendCooldown <= 0) return;
-    const timer = setTimeout(() => setResendCooldown((prev) => prev - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [resendCooldown]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -308,17 +295,6 @@ export function useCheckoutPayment() {
 
         const orderJson = await orderRes.json().catch(() => null);
 
-        if (orderRes.status === 403 && orderJson?.code === "EMAIL_NOT_VERIFIED") {
-          setServerOrder(null);
-          setCheckoutGate({
-            type: "EMAIL_NOT_VERIFIED",
-            message:
-              orderJson.error ||
-              "Vui lòng xác minh email tài khoản trước khi tạo đơn thanh toán.",
-          });
-          return;
-        }
-
         if (orderRes.status === 409 && orderJson?.code === "ALREADY_LIFETIME") {
           setServerOrder(null);
           setCheckoutGate({
@@ -415,16 +391,6 @@ export function useCheckoutPayment() {
           if (v1Json?.code === "PAYMENTS_DISABLED" || v1Json?.paymentsEnabled === false) {
             setPaymentAvailability("disabled");
             setServerOrder(null);
-            return;
-          }
-          if (v1Res.status === 403 && v1Json?.code === "EMAIL_NOT_VERIFIED") {
-            setServerOrder(null);
-            setCheckoutGate({
-              type: "EMAIL_NOT_VERIFIED",
-              message:
-                v1Json.error ||
-                "Vui lòng xác minh email tài khoản trước khi tạo đơn thanh toán.",
-            });
             return;
           }
 
@@ -541,36 +507,6 @@ export function useCheckoutPayment() {
     });
     setTimeout(() => setCopiedField(null), 2000);
   };
-
-  const handleResendVerification = useCallback(async () => {
-    if (resendingVerify || resendCooldown > 0) return;
-    setResendError(null);
-    setResendStatus(null);
-    setResendingVerify(true);
-    try {
-      const res = await fetch("/api/auth/resend-verification", { method: "POST" });
-      const json = await res.json().catch(() => null);
-      setResendingVerify(false);
-      if (!res.ok || !json?.success) {
-        setResendError(
-          json?.error || "Không thể gửi lại email xác minh lúc này. Vui lòng thử lại sau."
-        );
-        return;
-      }
-      if (json.alreadyVerified) {
-        await checkSession();
-        setRetryCounter((c) => c + 1);
-        return;
-      }
-      setResendCooldown(60);
-      setResendStatus(
-        json.message || "Đã gửi email xác minh mới. Vui lòng kiểm tra hộp thư đến."
-      );
-    } catch {
-      setResendingVerify(false);
-      setResendError("Không thể kết nối máy chủ. Vui lòng thử lại sau.");
-    }
-  }, [checkSession, resendCooldown, resendingVerify]);
 
   const handleConfirmTransfer = useCallback(async () => {
     if (uiVersion === "v1") {
@@ -869,11 +805,6 @@ export function useCheckoutPayment() {
     paymentAvailability,
     checkoutGate,
     receiptData,
-    resendingVerify,
-    resendCooldown,
-    resendStatus,
-    resendError,
-    handleResendVerification,
     handleConfirmTransfer,
     handleCancelOrder,
     handleCreateOrder,

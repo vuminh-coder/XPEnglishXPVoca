@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
-import { requireVerifiedEmailForSensitiveAction } from "@/infrastructure/auth/emailVerification";
 import { prisma, withPrismaRetry } from "@/infrastructure/database/prisma";
 import { createOrder } from "@/features/payments/services/orderService";
 import { getPaymentProvider } from "@/features/payments/providers/registry";
@@ -112,11 +111,6 @@ export async function POST(req: Request) {
         },
         { status: 503 }
       );
-    }
-
-    const emailGate = await requireVerifiedEmailForSensitiveAction(userId, "tạo đơn thanh toán");
-    if (!emailGate.verified) {
-      return emailGate.response;
     }
 
     const rlMinute = await checkDistributedRateLimit(`orders_create_m:${userId}`, 6, 60_000);
