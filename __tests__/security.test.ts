@@ -272,6 +272,7 @@ describe("Security Modules Deep Audit & Unit Tests", () => {
 
     it("should successfully authenticate valid JWT session token in cookies when pwdSig matches profile", async () => {
       const pwdHash = hashPassword("ValidPass123!");
+      vi.spyOn(prisma.ephemeralState, "findUnique").mockResolvedValueOnce(null);
       vi.spyOn(prisma.profile, "findUnique").mockResolvedValueOnce({
         id: "auth_user_456",
         passwordHash: pwdHash,
@@ -288,6 +289,7 @@ describe("Security Modules Deep Audit & Unit Tests", () => {
     });
 
     it("should authenticate valid Bearer Authorization header in request", async () => {
+      vi.spyOn(prisma.ephemeralState, "findUnique").mockResolvedValueOnce(null);
       vi.spyOn(prisma.profile, "findUnique").mockResolvedValueOnce({
         id: "bearer_user_789",
         passwordHash: null,
@@ -307,6 +309,7 @@ describe("Security Modules Deep Audit & Unit Tests", () => {
     it("R8 & SEC-03: rejects stale pwdSig after password reset AND rejects token missing pwdSig for password accounts", async () => {
       const oldHash = hashPassword("OldPass123!");
       const newHash = hashPassword("NewPass456!");
+      vi.spyOn(prisma.ephemeralState, "findUnique").mockResolvedValue(null);
       const findSpy = vi.spyOn(prisma.profile, "findUnique").mockResolvedValue({
         id: "revoked_user_1",
         passwordHash: newHash,

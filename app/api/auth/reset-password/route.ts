@@ -1,7 +1,12 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
-import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
+import {
+  AuthServiceUnavailableError,
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+} from "@/infrastructure/database/dbErrors";
+import { recordUserJwtRevocation } from "@/infrastructure/auth/jwtRevocation";
 import { hashPassword } from "@/infrastructure/auth/password";
 import { clearAuthSessionCookies } from "@/infrastructure/auth/sessionHelpers";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
@@ -83,6 +88,8 @@ export async function POST(req: NextRequest) {
       select: { id: true },
     });
 
+    await recordUserJwtRevocation(profile.id);
+
     await recordSecurityAuditEvent({
       actorId: profile.id,
       actorRole: "USER",
@@ -102,7 +109,7 @@ export async function POST(req: NextRequest) {
     return response;
   } catch (error: any) {
     console.error("Reset Password API Error:", error);
-    if (isDatabaseUnavailableError(error)) {
+    if (error instanceof AuthServiceUnavailableError || isDatabaseUnavailableError(error)) {
       return NextResponse.json({ success: false, error: DB_UNAVAILABLE_MESSAGE }, { status: 503 });
     }
     return NextResponse.json(

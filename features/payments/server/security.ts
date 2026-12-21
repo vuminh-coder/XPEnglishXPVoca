@@ -1,6 +1,11 @@
 import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import {
+  AuthServiceUnavailableError,
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+} from "@/infrastructure/database/dbErrors";
 import { isPaymentsEnabled } from "@/infrastructure/security/paymentKillSwitch";
 import { redactSensitivePayload } from "../services/redaction";
 import {
@@ -302,12 +307,17 @@ export function handlePaymentRouteError(err: unknown, contextTag: string): NextR
       { status: err.statusHint }
     );
   }
-  if (err instanceof Prisma.PrismaClientInitializationError) {
-    console.error(`[${contextTag}] database unavailable:`, redactSensitivePayload(err.message));
+  if (
+    err instanceof AuthServiceUnavailableError ||
+    isDatabaseUnavailableError(err) ||
+    err instanceof Prisma.PrismaClientInitializationError
+  ) {
+    const safeErrMsg = err instanceof Error ? err.message : String(err);
+    console.error(`[${contextTag}] database/auth unavailable:`, redactSensitivePayload(safeErrMsg));
     return NextResponse.json(
       {
         success: false,
-        error: "Cơ sở dữ liệu tạm thời không khả dụng. Vui lòng thử lại sau.",
+        error: DB_UNAVAILABLE_MESSAGE,
       },
       { status: 503 }
     );

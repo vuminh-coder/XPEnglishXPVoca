@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { verifyAuthToken, SessionPayload } from "@/infrastructure/auth/jwt";
+import { isJwtRevokedForUser } from "@/infrastructure/auth/jwtRevocation";
 import { isSessionTokenValidForProfile } from "@/infrastructure/auth/sessionHelpers";
 import { prisma } from "@/infrastructure/database/prisma";
 import {
@@ -26,7 +27,7 @@ function parseCookieFromHeader(cookieHeader: string | null, name: string): strin
   return null;
 }
 
-async function resolveSessionPayload(req?: Request): Promise<SessionPayload | null> {
+export async function resolveSessionPayload(req?: Request): Promise<SessionPayload | null> {
   try {
     // 1. Check Bearer Authorization header first when request is provided
     if (req) {
@@ -83,6 +84,10 @@ export async function getAuthenticatedUserId(req?: Request): Promise<string | nu
   if (!payload?.userId) return null;
 
   try {
+    if (await isJwtRevokedForUser(payload)) {
+      return null;
+    }
+
     const profile = await prisma.profile.findUnique({
       where: { id: payload.userId },
       select: { id: true, passwordHash: true },
@@ -96,6 +101,9 @@ export async function getAuthenticatedUserId(req?: Request): Promise<string | nu
   } catch (error) {
     console.error("[Auth Session Verification Error]:", error);
     // Database unavailability or timeout after JWT verification must surface 503 (never false 401)
+    if (error instanceof AuthServiceUnavailableError) {
+      throw error;
+    }
     throw new AuthServiceUnavailableError(DB_UNAVAILABLE_MESSAGE, error);
   }
 }
@@ -115,12 +123,16 @@ export async function requireAdminUser(req?: Request): Promise<
     };
   }
 
+  let revoked = false;
   let profile: { id: string; role: string; passwordHash: string | null } | null = null;
   try {
-    profile = await prisma.profile.findUnique({
-      where: { id: payload.userId },
-      select: { id: true, role: true, passwordHash: true },
-    });
+    revoked = await isJwtRevokedForUser(payload);
+    if (!revoked) {
+      profile = await prisma.profile.findUnique({
+        where: { id: payload.userId },
+        select: { id: true, role: true, passwordHash: true },
+      });
+    }
   } catch (error) {
     console.error("[Admin Auth Verification Error]:", error);
     return {
@@ -132,7 +144,7 @@ export async function requireAdminUser(req?: Request): Promise<
     };
   }
 
-  if (profile && !isSessionTokenValidForProfile(payload, profile)) {
+  if (revoked || (profile && !isSessionTokenValidForProfile(payload, profile))) {
     return {
       authorized: false,
       response: NextResponse.json(

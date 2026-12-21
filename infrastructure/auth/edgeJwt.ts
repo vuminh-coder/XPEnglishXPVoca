@@ -11,6 +11,7 @@ export interface EdgeSessionPayload {
   role?: "USER" | "ADMIN" | string;
   pwdSig?: string | null;
   iat?: number;
+  iatMs?: number;
   exp?: number;
 }
 
@@ -89,7 +90,15 @@ export async function verifyEdgeAuthToken(token: string): Promise<EdgeSessionPay
 
     const payload = decodeBase64UrlJson<EdgeSessionPayload>(encodedPayload);
     const now = Math.floor(Date.now() / 1000);
-    if (payload.exp && payload.exp < now) {
+    if (
+      typeof payload.iat !== "number" ||
+      !Number.isFinite(payload.iat) ||
+      payload.iat <= 0 ||
+      typeof payload.exp !== "number" ||
+      !Number.isFinite(payload.exp) ||
+      payload.exp <= payload.iat ||
+      payload.exp < now
+    ) {
       return null;
     }
 

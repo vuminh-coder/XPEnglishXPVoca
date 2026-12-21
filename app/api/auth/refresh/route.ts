@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
-import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
+import {
+  AuthServiceUnavailableError,
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+} from "@/infrastructure/database/dbErrors";
 import { verifyAuthToken } from "@/infrastructure/auth/jwt";
+import { isJwtRevokedForUser } from "@/infrastructure/auth/jwtRevocation";
 import {
   clearAuthSessionCookies,
   issueAuthSessionToken,
@@ -24,6 +29,15 @@ export async function POST(req: NextRequest) {
     if (!payload?.userId) {
       const res = NextResponse.json(
         { success: false, error: "Phiên đăng nhập không hợp lệ hoặc đã hết hạn." },
+        { status: 401 }
+      );
+      clearAuthSessionCookies(res, req);
+      return res;
+    }
+
+    if (await isJwtRevokedForUser(payload)) {
+      const res = NextResponse.json(
+        { success: false, error: "Phiên đăng nhập đã bị thu hồi." },
         { status: 401 }
       );
       clearAuthSessionCookies(res, req);
@@ -60,7 +74,7 @@ export async function POST(req: NextRequest) {
     return response;
   } catch (error) {
     console.error("Auth Refresh Error:", error);
-    if (isDatabaseUnavailableError(error)) {
+    if (error instanceof AuthServiceUnavailableError || isDatabaseUnavailableError(error)) {
       return NextResponse.json(
         { success: false, error: DB_UNAVAILABLE_MESSAGE },
         { status: 503 }

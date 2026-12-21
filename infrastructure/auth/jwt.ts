@@ -21,6 +21,7 @@ export interface SessionPayload {
   role?: "USER" | "ADMIN" | string;
   pwdSig?: string | null;
   iat?: number;
+  iatMs?: number;
   exp?: number;
 }
 
@@ -49,14 +50,19 @@ function base64UrlDecode(str: string): string {
 /**
  * Sign JWT token
  */
-export function signAuthToken(payload: Omit<SessionPayload, "iat" | "exp">, expiresInDays = 30): string {
+export function signAuthToken(
+  payload: Omit<SessionPayload, "iat" | "iatMs" | "exp">,
+  expiresInDays = 30
+): string {
   const header = { alg: "HS256", typ: "JWT" };
-  const now = Math.floor(Date.now() / 1000);
+  const nowMs = Date.now();
+  const now = Math.floor(nowMs / 1000);
   const exp = now + expiresInDays * 24 * 60 * 60;
 
   const fullPayload: SessionPayload = {
     ...payload,
     iat: now,
+    iatMs: nowMs,
     exp,
   };
 
@@ -86,6 +92,11 @@ export function verifyAuthToken(token: string): SessionPayload | null {
 
     const [encodedHeader, encodedPayload, signature] = parts;
 
+    const header = JSON.parse(base64UrlDecode(encodedHeader)) as { alg?: unknown };
+    if (header?.alg !== "HS256") {
+      return null;
+    }
+
     const expectedSignature = crypto
       .createHmac("sha256", getJwtSecret())
       .update(`${encodedHeader}.${encodedPayload}`)
@@ -104,8 +115,16 @@ export function verifyAuthToken(token: string): SessionPayload | null {
     const payload: SessionPayload = JSON.parse(base64UrlDecode(encodedPayload));
     const now = Math.floor(Date.now() / 1000);
 
-    if (payload.exp && payload.exp < now) {
-      return null; // Expired
+    if (
+      typeof payload.iat !== "number" ||
+      !Number.isFinite(payload.iat) ||
+      payload.iat <= 0 ||
+      typeof payload.exp !== "number" ||
+      !Number.isFinite(payload.exp) ||
+      payload.exp <= payload.iat ||
+      payload.exp < now
+    ) {
+      return null;
     }
 
     return payload;
