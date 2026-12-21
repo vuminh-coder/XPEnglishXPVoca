@@ -64,13 +64,64 @@ export async function GET(req: NextRequest) {
         where: parsedQuery.data.status ? { status: parsedQuery.data.status } : undefined,
         orderBy: { createdAt: "desc" },
         take: parsedQuery.data.limit,
+        include: {
+          user: {
+            select: {
+              username: true,
+              fullName: true,
+              email: true,
+            },
+          },
+          entitlement: {
+            select: {
+              id: true,
+              status: true,
+              endsAt: true,
+              isLifetime: true,
+              revokedAt: true,
+              revokeReason: true,
+            },
+          },
+        },
       })
     );
+
+    const serializedOrders = orders.map((order) => {
+      const rec = order as unknown as PaymentOrderRecord & {
+        user?: {
+          username: string | null;
+          fullName: string | null;
+          email: string | null;
+        } | null;
+        entitlement?: {
+          id: string;
+          status: string;
+          endsAt: Date | null;
+          isLifetime: boolean;
+          revokedAt: Date | null;
+          revokeReason: string | null;
+        } | null;
+      };
+      return {
+        ...serializeOrderForClient(rec),
+        user: rec.user ?? null,
+        entitlement: rec.entitlement
+          ? {
+              id: rec.entitlement.id,
+              status: rec.entitlement.status,
+              endsAt: rec.entitlement.endsAt ? rec.entitlement.endsAt.toISOString() : null,
+              isLifetime: rec.entitlement.isLifetime,
+              revokedAt: rec.entitlement.revokedAt ? rec.entitlement.revokedAt.toISOString() : null,
+              revokeReason: rec.entitlement.revokeReason,
+            }
+          : null,
+      };
+    });
 
     return NextResponse.json(
       {
         success: true,
-        orders: (orders as unknown as PaymentOrderRecord[]).map(serializeOrderForClient),
+        orders: serializedOrders,
       },
       { status: 200, headers: NO_STORE_HEADERS }
     );

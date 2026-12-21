@@ -8,6 +8,10 @@ import { useNotificationStore } from "@/stores/notificationStore";
 import { Card, Button, Badge } from "@/shared/components/ui";
 import { AdminDashboardSectionsSkeleton } from "@/features/admin/AdminSkeleton";
 import {
+  AdminPaymentsV2Section,
+  type AdminPaymentV2OrderItem,
+} from "@/features/admin/AdminPaymentsV2Section";
+import {
   Users,
   BookOpen,
   FileText,
@@ -82,6 +86,9 @@ export default function AdminPage() {
   });
   const [dailyActive, setDailyActive] = useState<DailyActivePoint[]>([]);
   const [pendingOrders, setPendingOrders] = useState<PendingOrderItem[]>([]);
+  const [v2Orders, setV2Orders] = useState<AdminPaymentV2OrderItem[]>([]);
+  const [v2StatusFilter, setV2StatusFilter] = useState<string>("");
+  const [loadingV2Orders, setLoadingV2Orders] = useState<boolean>(false);
   const [themeStats, setThemeStats] = useState<ThemeStatItem[]>([]);
   const [vocabs, setVocabs] = useState<AdminVocabItem[]>([]);
   const [approvingOrderId, setApprovingOrderId] = useState<string | null>(null);
@@ -98,16 +105,43 @@ export default function AdminPage() {
 
   const isAdmin = user?.role === "ADMIN";
 
+  const loadV2Orders = useCallback(
+    async (statusVal: string) => {
+      setLoadingV2Orders(true);
+      try {
+        const qs = new URLSearchParams({ limit: "25" });
+        if (statusVal) {
+          qs.set("status", statusVal);
+        }
+        const res = await fetch(`/api/admin/payments/orders?${qs.toString()}`, {
+          credentials: "include",
+        });
+        const json = await res.json().catch(() => null);
+        if (res.ok && json?.success && Array.isArray(json.orders)) {
+          setV2Orders(json.orders);
+        }
+      } catch {
+        // Non-fatal: keep main overview responsive
+      } finally {
+        setLoadingV2Orders(false);
+      }
+    },
+    []
+  );
+
   const loadOverview = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await fetch("/api/admin/overview", { credentials: "include" });
-      if (res.status === 401 || res.status === 403) {
+      const [overviewRes] = await Promise.all([
+        fetch("/api/admin/overview", { credentials: "include" }),
+        loadV2Orders(v2StatusFilter),
+      ]);
+      if (overviewRes.status === 401 || overviewRes.status === 403) {
         setForbidden(true);
         return;
       }
-      const json = await res.json();
-      if (res.ok && json.success && json.data) {
+      const json = await overviewRes.json();
+      if (overviewRes.ok && json.success && json.data) {
         setForbidden(false);
         setStats(json.data.stats);
         setDailyActive(json.data.dailyActive || []);
@@ -124,7 +158,7 @@ export default function AdminPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [addToast]);
+  }, [addToast, loadV2Orders, v2StatusFilter]);
 
   useEffect(() => {
     if (!user) return;
@@ -207,6 +241,7 @@ export default function AdminPage() {
           orderId: order.id,
           userId: order.userId,
           planKey: order.planKey,
+          paidAmount: order.amount,
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -235,6 +270,50 @@ export default function AdminPage() {
       setApprovingOrderId(null);
     }
   };
+
+  const handleRefundV2Order = useCallback(
+    async (orderId: string, reason: string): Promise<{ ok: boolean; error?: string }> => {
+      try {
+        const res = await fetch(`/api/admin/payments/orders/${orderId}/refund`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ reason }),
+        });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json?.success) {
+          return {
+            ok: false,
+            error: json?.error || "Hoàn tiền đơn hàng thất bại.",
+          };
+        }
+
+        setV2Orders((prev) =>
+          prev.map((item) =>
+            item.id === orderId
+              ? {
+                  ...item,
+                  status: json.order?.status || "REFUNDED",
+                  refundedAt: json.order?.refundedAt || new Date().toISOString(),
+                  entitlement: item.entitlement
+                    ? { ...item.entitlement, status: "REVOKED" }
+                    : item.entitlement,
+                }
+              : item
+          )
+        );
+        addToast({
+          type: "success",
+          title: "Đã hoàn tiền & thu hồi quyền lợi",
+          message: "Đơn hàng V2 đã chuyển trạng thái REFUNDED và thu hồi Entitlement.",
+        });
+        return { ok: true };
+      } catch {
+        return { ok: false, error: "Không thể kết nối máy chủ hoàn tiền." };
+      }
+    },
+    [addToast]
+  );
 
   if (!isLoading && (forbidden || !isAdmin)) {
     return (
@@ -453,6 +532,20 @@ export default function AdminPage() {
                 </div>
               )}
             </Card>
+
+            <AdminPaymentsV2Section
+              orders={v2Orders}
+              statusFilter={v2StatusFilter}
+              isLoading={loadingV2Orders}
+              onChangeFilter={(nextStatus) => {
+                setV2StatusFilter(nextStatus);
+                void loadV2Orders(nextStatus);
+              }}
+              onRefresh={() => {
+                void loadV2Orders(v2StatusFilter);
+              }}
+              onConfirmRefund={handleRefundV2Order}
+            />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Real 7-day DAU Chart */}
