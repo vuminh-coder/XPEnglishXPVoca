@@ -32,6 +32,11 @@ export interface CheckoutQrTerminalProps {
   isVerifying: boolean;
   isCancelling?: boolean;
   isCreatingOrder?: boolean;
+  needsPurchaseConsent?: boolean;
+  adultOrGuardianConfirmed?: boolean;
+  onToggleAdultOrGuardian?: (checked: boolean) => void;
+  consentError?: string | null;
+  onCreateOrder?: () => void;
   onConfirmTransfer: () => void;
   onCancelOrder?: () => void;
   onCreateFreshOrder?: () => void;
@@ -55,6 +60,11 @@ export function CheckoutQrTerminal({
   isVerifying,
   isCancelling = false,
   isCreatingOrder = false,
+  needsPurchaseConsent = false,
+  adultOrGuardianConfirmed = false,
+  onToggleAdultOrGuardian,
+  consentError = null,
+  onCreateOrder,
   onConfirmTransfer,
   onCancelOrder,
   onCreateFreshOrder,
@@ -137,7 +147,46 @@ export function CheckoutQrTerminal({
         </div>
       </div>
 
-      {isTerminalInactive ? (
+      {needsPurchaseConsent ? (
+        <div className="space-y-4">
+          <div className="rounded-xl border border-theme bg-canvas-subtle p-4 space-y-3">
+            <p className="text-xs font-semibold text-main">
+              Xác nhận trước khi tạo đơn thanh toán
+            </p>
+            <div className="flex items-start gap-2.5 select-none">
+              <input
+                id="checkout-adult-or-guardian"
+                type="checkbox"
+                checked={adultOrGuardianConfirmed}
+                onChange={(e) => onToggleAdultOrGuardian?.(e.target.checked)}
+                className="w-4 h-4 mt-0.5 rounded border-theme-strong text-brand focus:ring-brand/20 focus:ring-2 accent-[var(--color-primary)] cursor-pointer shrink-0"
+              />
+              <label
+                htmlFor="checkout-adult-or-guardian"
+                className="text-xs font-medium text-main leading-relaxed cursor-pointer"
+              >
+                Tôi từ 18 tuổi trở lên, hoặc đã được cha mẹ/người giám hộ đồng ý mua gói này
+              </label>
+            </div>
+            {consentError && (
+              <p role="alert" className="text-xs font-medium text-crimson-text">
+                {consentError}
+              </p>
+            )}
+          </div>
+
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            isLoading={isCreatingOrder}
+            onClick={onCreateOrder}
+            className="w-full"
+          >
+            {isCreatingOrder ? "Đang tạo đơn thanh toán PayOS..." : "Tạo mã thanh toán PayOS"}
+          </Button>
+        </div>
+      ) : isTerminalInactive ? (
         <div
           role="status"
           className="rounded-xl border border-amber-accent/35 bg-amber-tint/45 p-4 text-center space-y-3"

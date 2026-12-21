@@ -199,6 +199,7 @@ describe("Đợt 3C-2 — Premium & Checkout UI Migrated to Payments V2", () => 
       if (url === "/api/payments/orders" && method === "POST") {
         const parsed = JSON.parse(String(init?.body || "{}"));
         expect(parsed.planId).toBe("yearly");
+        expect(parsed.adultOrGuardianConfirmed).toBe(true);
         expect(parsed.idempotencyKey).toMatch(
           /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
         );
@@ -259,6 +260,26 @@ describe("Đợt 3C-2 — Premium & Checkout UI Migrated to Payments V2", () => 
 
     render(<PremiumCheckoutPage />);
 
+    const consentCheckbox = await screen.findByLabelText(
+      /Tôi từ 18 tuổi trở lên, hoặc đã được cha mẹ\/người giám hộ đồng ý mua gói này/i
+    );
+    expect((consentCheckbox as HTMLInputElement).checked).toBe(false);
+    // Do NOT auto-create PayOS order before user checks confirmation & submits
+    expect(
+      fetchMock.mock.calls.some(([u, req]) => String(u) === "/api/payments/orders" && (req?.method || "GET") === "POST")
+    ).toBe(false);
+
+    // Click create without checking box -> inline alert and still zero POST
+    fireEvent.click(screen.getByRole("button", { name: /Tạo mã thanh toán PayOS/i }));
+    expect(screen.getByRole("alert").textContent).toMatch(/18 tuổi|giám hộ/i);
+    expect(
+      fetchMock.mock.calls.some(([u, req]) => String(u) === "/api/payments/orders" && (req?.method || "GET") === "POST")
+    ).toBe(false);
+
+    // Tick checkbox & create order
+    fireEvent.click(consentCheckbox);
+    fireEvent.click(screen.getByRole("button", { name: /Tạo mã thanh toán PayOS/i }));
+
     await waitFor(() => {
       expect(screen.getByText("XP1234567890")).toBeInTheDocument();
     });
@@ -316,6 +337,12 @@ describe("Đợt 3C-2 — Premium & Checkout UI Migrated to Payments V2", () => 
     });
 
     render(<PremiumCheckoutPage />);
+
+    const consentCheckbox = await screen.findByLabelText(
+      /Tôi từ 18 tuổi trở lên, hoặc đã được cha mẹ\/người giám hộ đồng ý mua gói này/i
+    );
+    fireEvent.click(consentCheckbox);
+    fireEvent.click(screen.getByRole("button", { name: /Tạo mã thanh toán PayOS/i }));
 
     await waitFor(() => {
       expect(screen.getByText(/Cần xác minh email trước khi thanh toán/i)).toBeInTheDocument();
@@ -394,6 +421,12 @@ describe("Đợt 3C-2 — Premium & Checkout UI Migrated to Payments V2", () => 
     });
 
     render(<PremiumCheckoutPage />);
+
+    const consentCheckbox = await screen.findByLabelText(
+      /Tôi từ 18 tuổi trở lên, hoặc đã được cha mẹ\/người giám hộ đồng ý mua gói này/i
+    );
+    fireEvent.click(consentCheckbox);
+    fireEvent.click(screen.getByRole("button", { name: /Tạo mã thanh toán PayOS/i }));
 
     await waitFor(() => {
       expect(screen.getByText("XP1234567891")).toBeInTheDocument();

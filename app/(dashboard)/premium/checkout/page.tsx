@@ -61,8 +61,13 @@ function CheckoutContent() {
     handleResendVerification,
     handleConfirmTransfer,
     handleCancelOrder,
+    handleCreateOrder,
     handleCreateFreshOrder,
     retryCheckoutInit,
+    hasActiveOrder,
+    adultOrGuardianConfirmed,
+    setAdultOrGuardianConfirmed,
+    consentError,
   } = useCheckoutPayment();
 
   return (
@@ -354,6 +359,11 @@ function CheckoutContent() {
                   isVerifying={isVerifying}
                   isCancelling={isCancelling}
                   isCreatingOrder={isCreatingOrder}
+                  needsPurchaseConsent={uiVersion === "v2" && !hasActiveOrder}
+                  adultOrGuardianConfirmed={adultOrGuardianConfirmed}
+                  onToggleAdultOrGuardian={setAdultOrGuardianConfirmed}
+                  consentError={consentError}
+                  onCreateOrder={handleCreateOrder}
                   onConfirmTransfer={handleConfirmTransfer}
                   onCancelOrder={uiVersion === "v2" ? handleCancelOrder : undefined}
                   onCreateFreshOrder={uiVersion === "v2" ? handleCreateFreshOrder : undefined}

@@ -167,6 +167,7 @@ describe("Đợt 3C Bổ sung 7 — Ngừng bán mới gói Lifetime nhưng gi�
         body: JSON.stringify({
           planId: "yearly",
           idempotencyKey: "11111111-1111-4111-8111-111111111111",
+          adultOrGuardianConfirmed: true,
         }),
       })
     );

@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { requireVerifiedEmailForSensitiveAction } from "@/infrastructure/auth/emailVerification";
 import { prisma, withPrismaRetry } from "@/infrastructure/database/prisma";
 import { createOrder } from "@/features/payments/services/orderService";
 import { getPaymentProvider } from "@/features/payments/providers/registry";
+import { hashValueForAudit } from "@/infrastructure/security/auditLog";
 import { isPaymentsEnabled } from "@/infrastructure/security/paymentKillSwitch";
 import { resolvePaymentsUiVersion } from "@/infrastructure/security/paymentsUiVersion";
+import { getTrustedClientIp } from "@/infrastructure/security/validation";
 import {
   checkDistributedRateLimit,
   handlePaymentRouteError,
@@ -18,10 +21,14 @@ import type { PaymentOrderRecord } from "@/features/payments/types";
 
 export const dynamic = "force-dynamic";
 
+const ADULT_OR_GUARDIAN_PURCHASE_STATEMENT =
+  "Tôi từ 18 tuổi trở lên, hoặc đã được cha mẹ/người giám hộ đồng ý mua gói này";
+
 const createOrderBodySchema = z
   .object({
     planId: z.enum(["monthly", "yearly"]),
     idempotencyKey: z.string().uuid(),
+    adultOrGuardianConfirmed: z.literal(true),
   })
   .strict();
 
@@ -140,11 +147,32 @@ export async function POST(req: Request) {
 
     const parsed = createOrderBodySchema.safeParse(rawBody);
     if (!parsed.success) {
+      const onlyConsentFailed =
+        parsed.error.issues.length === 1 &&
+        parsed.error.issues[0]?.path?.[0] === "adultOrGuardianConfirmed";
+      if (onlyConsentFailed) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: "PURCHASE_AGE_CONSENT_REQUIRED",
+            error:
+              "Vui lòng xác nhận bạn từ 18 tuổi trở lên, hoặc đã được cha mẹ/người giám hộ đồng ý mua gói này.",
+          },
+          { status: 400 }
+        );
+      }
       return NextResponse.json(
         { success: false, error: "Thông tin gói thanh toán hoặc mã định danh không hợp lệ." },
         { status: 400 }
       );
     }
+
+    const consentConfirmedAt = new Date();
+    const consentMetadata = {
+      adultOrGuardianConfirmed: true,
+      confirmedAt: consentConfirmedAt.toISOString(),
+      statement: ADULT_OR_GUARDIAN_PURCHASE_STATEMENT,
+    };
 
     const appBaseUrl = resolveServerAppBaseUrl();
     const provider = getPaymentProvider();
@@ -156,6 +184,7 @@ export async function POST(req: Request) {
           planId: parsed.data.planId,
           idempotencyKey: parsed.data.idempotencyKey,
           provider: provider.providerType,
+          purchaseConsentNotes: JSON.stringify(consentMetadata),
         },
         {
           initializeProviderLink: async (payload) =>
@@ -171,6 +200,31 @@ export async function POST(req: Request) {
         }
       )
     );
+
+    if (typeof (prisma as { auditLog?: { create?: unknown } }).auditLog?.create === "function") {
+      const clientIp = getTrustedClientIp(req);
+      await prisma.auditLog
+        .create({
+          data: {
+            actorId: userId,
+            actorRole: "USER",
+            action: "PAYMENT_PURCHASE_CONSENT_CONFIRMED",
+            targetType: "PaymentOrder",
+            targetId: result.order.id,
+            reason: ADULT_OR_GUARDIAN_PURCHASE_STATEMENT,
+            ipHash: clientIp ? hashValueForAudit(clientIp) : null,
+            metadata: {
+              ...consentMetadata,
+              orderId: result.order.id,
+              planId: parsed.data.planId,
+              providerOrderCode: result.order.providerOrderCode.toString(),
+              created: result.created,
+              reusedBy: result.reusedBy,
+            } as Prisma.InputJsonValue,
+          },
+        })
+        .catch(() => {});
+    }
 
     return NextResponse.json(
       {

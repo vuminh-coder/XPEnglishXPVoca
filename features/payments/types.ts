@@ -140,6 +140,7 @@ export interface CreateOrderInput {
   planId: string;
   idempotencyKey: string;
   provider?: PaymentProviderType;
+  purchaseConsentNotes?: string | null;
   now?: Date;
 }
 

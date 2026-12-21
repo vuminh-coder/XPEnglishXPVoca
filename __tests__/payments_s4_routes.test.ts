@@ -74,6 +74,7 @@ const mockStore = vi.hoisted(() => {
   const events: any[] = [];
   const entitlements: any[] = [];
   const purchaseLogs: any[] = [];
+  const auditLogs: any[] = [];
   const ephemeral = new Map<string, { valueJson: string; expiresAt: Date }>();
 
   const p2002 = (msg: string) => {
@@ -88,6 +89,7 @@ const mockStore = vi.hoisted(() => {
     events.length = 0;
     entitlements.length = 0;
     purchaseLogs.length = 0;
+    auditLogs.length = 0;
     ephemeral.clear();
     profiles.clear();
     profiles.set("usr_alice", {
@@ -307,10 +309,17 @@ const mockStore = vi.hoisted(() => {
         ephemeral.delete(where.key);
       },
     },
+    auditLog: {
+      create: async ({ data }: any) => {
+        const row = { id: nextId("aud"), createdAt: new Date(), ...data };
+        auditLogs.push(row);
+        return row;
+      },
+    },
     $transaction: async (fn: (tx: any) => Promise<any>) => fn(prismaMock),
   };
 
-  return { prismaMock, orders, events, entitlements, profiles, ephemeral, reset };
+  return { prismaMock, orders, events, entitlements, profiles, auditLogs, ephemeral, reset };
 });
 
 let currentMockProvider = new MockPaymentProvider({
@@ -388,6 +397,7 @@ describe("Payments V2 S4 — Zod-Validated API Route Handlers & Security Gates",
         body: JSON.stringify({
           planId: "yearly",
           idempotencyKey: "11111111-1111-4111-8111-111111111111",
+          adultOrGuardianConfirmed: true,
         }),
       })
     );
@@ -403,6 +413,7 @@ describe("Payments V2 S4 — Zod-Validated API Route Handlers & Security Gates",
         body: JSON.stringify({
           planId: "yearly",
           idempotencyKey: "11111111-1111-4111-8111-111111111111",
+          adultOrGuardianConfirmed: true,
         }),
       })
     );
@@ -417,12 +428,32 @@ describe("Payments V2 S4 — Zod-Validated API Route Handlers & Security Gates",
         body: JSON.stringify({
           planId: "yearly",
           idempotencyKey: "11111111-1111-4111-8111-111111111111",
+          adultOrGuardianConfirmed: true,
         }),
       })
     );
     expect(disabledRes.status).toBe(503);
 
     process.env.PAYMENTS_ENABLED = "true";
+
+    // 3b. Missing or false 18+/guardian purchase confirmation -> 400 PURCHASE_AGE_CONSENT_REQUIRED
+    for (const badBody of [
+      { planId: "yearly", idempotencyKey: "11111111-1111-4111-8111-111111111111" },
+      { planId: "yearly", idempotencyKey: "11111111-1111-4111-8111-111111111111", adultOrGuardianConfirmed: false },
+    ]) {
+      const missingConsentRes = await createOrderRoute(
+        new NextRequest("http://localhost:3000/api/payments/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", origin: "http://localhost:3000" },
+          body: JSON.stringify(badBody),
+        })
+      );
+      expect(missingConsentRes.status).toBe(400);
+      const missingJson = await missingConsentRes.json();
+      expect(missingJson.code).toBe("PURCHASE_AGE_CONSENT_REQUIRED");
+    }
+    expect(mockStore.orders).toHaveLength(0);
+    expect(mockStore.auditLogs).toHaveLength(0);
 
     // 4. Amount tampering (.strict() rejects extra fields) & retired lifetime plan -> 400
     const tamperRes = await createOrderRoute(
@@ -432,6 +463,7 @@ describe("Payments V2 S4 — Zod-Validated API Route Handlers & Security Gates",
         body: JSON.stringify({
           planId: "yearly",
           idempotencyKey: "11111111-1111-4111-8111-111111111111",
+          adultOrGuardianConfirmed: true,
           amountVnd: 1000,
         }),
       })
@@ -445,12 +477,13 @@ describe("Payments V2 S4 — Zod-Validated API Route Handlers & Security Gates",
         body: JSON.stringify({
           planId: "lifetime",
           idempotencyKey: "11111111-1111-4111-8111-111111111111",
+          adultOrGuardianConfirmed: true,
         }),
       })
     );
     expect(lifetimeRes.status).toBe(400);
 
-    // 5. Valid creation -> 201 with serialized string orderCode
+    // 5. Valid creation -> 201 with serialized string orderCode + AuditLog & PaymentOrder notes proof
     const validRes = await createOrderRoute(
       new NextRequest("http://localhost:3000/api/payments/orders", {
         method: "POST",
@@ -458,6 +491,7 @@ describe("Payments V2 S4 — Zod-Validated API Route Handlers & Security Gates",
         body: JSON.stringify({
           planId: "yearly",
           idempotencyKey: "22222222-2222-4222-8222-222222222222",
+          adultOrGuardianConfirmed: true,
         }),
       })
     );
@@ -466,6 +500,24 @@ describe("Payments V2 S4 — Zod-Validated API Route Handlers & Security Gates",
     expect(createdJson.order.amountVnd).toBe(828_000);
     expect(typeof createdJson.order.providerOrderCode).toBe("string");
     expect(createdJson.order.qrCodeData).toContain("MOCK-VIETQR");
+
+    const storedOrder = mockStore.orders.find((o) => o.id === createdJson.order.id);
+    expect(storedOrder?.notes).toContain("adultOrGuardianConfirmed");
+    expect(storedOrder?.notes).toContain("confirmedAt");
+    expect(mockStore.auditLogs).toHaveLength(1);
+    expect(mockStore.auditLogs[0]).toMatchObject({
+      actorId: "usr_alice",
+      actorRole: "USER",
+      action: "PAYMENT_PURCHASE_CONSENT_CONFIRMED",
+      targetType: "PaymentOrder",
+      targetId: createdJson.order.id,
+      metadata: expect.objectContaining({
+        orderId: createdJson.order.id,
+        planId: "yearly",
+        adultOrGuardianConfirmed: true,
+      }),
+    });
+    expect(Number.isNaN(Date.parse(mockStore.auditLogs[0].metadata.confirmedAt))).toBe(false);
   });
 
   it("blocks IDOR reading/cancelling other user's order (404) and blocks cancelling an already gateway-PAID order (409)", async () => {
@@ -490,6 +542,7 @@ describe("Payments V2 S4 — Zod-Validated API Route Handlers & Security Gates",
         body: JSON.stringify({
           planId: "monthly",
           idempotencyKey: "33333333-3333-4333-8333-333333333333",
+          adultOrGuardianConfirmed: true,
         }),
       })
     );
@@ -556,6 +609,7 @@ describe("Payments V2 S4 — Zod-Validated API Route Handlers & Security Gates",
         body: JSON.stringify({
           planId: "yearly",
           idempotencyKey: "44444444-4444-4444-8444-444444444444",
+          adultOrGuardianConfirmed: true,
         }),
       })
     );
@@ -720,6 +774,7 @@ describe("Payments V2 S4 — Zod-Validated API Route Handlers & Security Gates",
         body: JSON.stringify({
           planId: "monthly",
           idempotencyKey: "55555555-5555-4555-8555-555555555555",
+          adultOrGuardianConfirmed: true,
         }),
       })
     );

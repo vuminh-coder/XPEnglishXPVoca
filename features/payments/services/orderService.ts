@@ -221,7 +221,7 @@ export async function createOrder(
           lastProviderSyncAt: null,
           receivedAmountVnd: null,
           failureReason: null,
-          notes: null,
+          notes: input.purchaseConsentNotes ?? null,
         },
       });
       break;

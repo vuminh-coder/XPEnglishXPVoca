@@ -151,6 +151,8 @@ export function useCheckoutPayment() {
     initialPlanParam && PLANS[initialPlanParam] ? initialPlanParam : "yearly"
   );
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [adultOrGuardianConfirmed, setAdultOrGuardianConfirmedState] = useState(false);
+  const [consentError, setConsentError] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [isCreatingOrder, setIsCreatingOrder] = useState(false);
@@ -246,7 +248,114 @@ export function useCheckoutPayment() {
     [activateSubscription, addToast, plan]
   );
 
-  // Check server Payments V2 availability & initialize / restore PayOS order
+  const setAdultOrGuardianConfirmed = useCallback((checked: boolean) => {
+    setAdultOrGuardianConfirmedState(checked);
+    if (checked) {
+      setConsentError(null);
+    }
+  }, []);
+
+  const createV2Order = useCallback(
+    async (options?: { freshKey?: boolean; skipConsentCheck?: boolean }) => {
+      if (!isAuthenticatedUser || !user?.id) {
+        setCheckoutGate({
+          type: "UNAUTHENTICATED",
+          message: "Vui lòng đăng nhập tài khoản để tạo đơn thanh toán PayOS.",
+        });
+        return;
+      }
+
+      if (!options?.skipConsentCheck && !adultOrGuardianConfirmed) {
+        setConsentError(
+          "Vui lòng xác nhận bạn từ 18 tuổi trở lên, hoặc đã được cha mẹ/người giám hộ đồng ý mua gói này."
+        );
+        return;
+      }
+
+      setConsentError(null);
+      setIsCreatingOrder(true);
+      try {
+        const keySlot = `${user.id}:${selectedKey}`;
+        if (options?.freshKey || !idempotencyKeysRef.current[keySlot]) {
+          idempotencyKeysRef.current[keySlot] = generateUuidV4();
+        }
+        const idempotencyKey = idempotencyKeysRef.current[keySlot];
+
+        const orderRes = await fetch("/api/payments/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            planId: selectedKey,
+            idempotencyKey,
+            adultOrGuardianConfirmed: true,
+          }),
+        });
+
+        if (orderRes.status === 503) {
+          const j = await orderRes.json().catch(() => null);
+          if (j?.code === "PAYMENTS_DISABLED" || j?.paymentsEnabled === false) {
+            setPaymentAvailability("disabled");
+            setServerOrder(null);
+            setCheckoutGate(null);
+            return;
+          }
+          setCheckoutGate({
+            type: "ORDER_ERROR",
+            message: j?.error || "Cổng thanh toán tạm thời bận. Vui lòng thử lại sau.",
+          });
+          return;
+        }
+
+        const orderJson = await orderRes.json().catch(() => null);
+
+        if (orderRes.status === 403 && orderJson?.code === "EMAIL_NOT_VERIFIED") {
+          setServerOrder(null);
+          setCheckoutGate({
+            type: "EMAIL_NOT_VERIFIED",
+            message:
+              orderJson.error ||
+              "Vui lòng xác minh email tài khoản trước khi tạo đơn thanh toán.",
+          });
+          return;
+        }
+
+        if (orderRes.status === 409 && orderJson?.code === "ALREADY_LIFETIME") {
+          setServerOrder(null);
+          setCheckoutGate({
+            type: "ALREADY_LIFETIME",
+            message: orderJson.error || "Tài khoản đã sở hữu gói Trọn đời.",
+          });
+          return;
+        }
+
+        if (!orderRes.ok || !orderJson?.success || !orderJson?.order) {
+          setServerOrder(null);
+          setCheckoutGate({
+            type: "ORDER_ERROR",
+            message:
+              orderJson?.error || "Không thể tạo đơn thanh toán lúc này. Vui lòng thử lại.",
+          });
+          return;
+        }
+
+        const mapped = mapRawOrder(orderJson.order, selectedKey);
+        setServerOrder(mapped);
+        setTimeLeft(computeSecondsRemaining(mapped.expiresAt));
+        setCheckoutGate(null);
+      } catch (err) {
+        console.log("[Checkout V2 order creation notice]:", err);
+        setCheckoutGate({
+          type: "ORDER_ERROR",
+          message: "Không thể kết nối máy chủ thanh toán. Vui lòng thử lại.",
+        });
+      } finally {
+        setIsCreatingOrder(false);
+      }
+    },
+    [adultOrGuardianConfirmed, isAuthenticatedUser, selectedKey, user]
+  );
+
+  // Check server Payments V2 availability & initialize / restore PayOS order (waits for consent before POST)
   useEffect(() => {
     let active = true;
 
@@ -401,84 +510,7 @@ export function useCheckoutPayment() {
           }
         }
 
-        // Keep existing matching active PENDING order without re-creating
-        if (
-          serverOrder &&
-          serverOrder.planKey === selectedKey &&
-          serverOrder.status === "PENDING"
-        ) {
-          setCheckoutGate(null);
-          return;
-        }
-
-        const keySlot = `${user.id}:${selectedKey}`;
-        if (!idempotencyKeysRef.current[keySlot]) {
-          idempotencyKeysRef.current[keySlot] = generateUuidV4();
-        }
-        const idempotencyKey = idempotencyKeysRef.current[keySlot];
-
-        const orderRes = await fetch("/api/payments/orders", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            planId: selectedKey,
-            idempotencyKey,
-          }),
-        });
-        if (!active) return;
-
-        if (orderRes.status === 503) {
-          const j = await orderRes.json().catch(() => null);
-          if (!active) return;
-          if (j?.code === "PAYMENTS_DISABLED" || j?.paymentsEnabled === false) {
-            setPaymentAvailability("disabled");
-            setServerOrder(null);
-            setCheckoutGate(null);
-            return;
-          }
-          setCheckoutGate({
-            type: "ORDER_ERROR",
-            message: j?.error || "Cổng thanh toán tạm thời bận. Vui lòng thử lại sau.",
-          });
-          return;
-        }
-
-        const orderJson = await orderRes.json().catch(() => null);
-        if (!active) return;
-
-        if (orderRes.status === 403 && orderJson?.code === "EMAIL_NOT_VERIFIED") {
-          setServerOrder(null);
-          setCheckoutGate({
-            type: "EMAIL_NOT_VERIFIED",
-            message:
-              orderJson.error ||
-              "Vui lòng xác minh email tài khoản trước khi tạo đơn thanh toán.",
-          });
-          return;
-        }
-
-        if (orderRes.status === 409 && orderJson?.code === "ALREADY_LIFETIME") {
-          setServerOrder(null);
-          setCheckoutGate({
-            type: "ALREADY_LIFETIME",
-            message: orderJson.error || "Tài khoản đã sở hữu gói Trọn đời.",
-          });
-          return;
-        }
-
-        if (!orderRes.ok || !orderJson?.success || !orderJson?.order) {
-          setServerOrder(null);
-          setCheckoutGate({
-            type: "ORDER_ERROR",
-            message:
-              orderJson?.error || "Không thể tạo đơn thanh toán lúc này. Vui lòng thử lại.",
-          });
-          return;
-        }
-
-        const mapped = mapRawOrder(orderJson.order, selectedKey);
-        setServerOrder(mapped);
-        setTimeLeft(computeSecondsRemaining(mapped.expiresAt));
+        // Wait for explicit 18+/guardian purchase confirmation before invoking POST /api/payments/orders
         setCheckoutGate(null);
       } catch (err) {
         if (!active) return;
@@ -772,14 +804,31 @@ export function useCheckoutPayment() {
     }
   }, [activeServerOrder, addToast, handleConfirmTransfer, isCancelling, selectedKey, user]);
 
+  const handleCreateOrder = useCallback(() => {
+    void createV2Order();
+  }, [createV2Order]);
+
   const handleCreateFreshOrder = useCallback(() => {
     if (user?.id) {
       idempotencyKeysRef.current[`${user.id}:${selectedKey}`] = generateUuidV4();
     }
     setServerOrder(null);
     setCheckoutGate(null);
+    if (uiVersion === "v2") {
+      void createV2Order({ freshKey: true });
+      return;
+    }
     setRetryCounter((c) => c + 1);
-  }, [selectedKey, user]);
+  }, [createV2Order, selectedKey, uiVersion, user]);
+
+  const retryCheckoutInit = useCallback(() => {
+    setCheckoutGate(null);
+    if (uiVersion === "v2" && adultOrGuardianConfirmed) {
+      void createV2Order({ freshKey: true });
+      return;
+    }
+    setRetryCounter((c) => c + 1);
+  }, [adultOrGuardianConfirmed, createV2Order, uiVersion]);
 
   const transferContent = useMemo(() => {
     if (activeServerOrder?.transferSyntax) return activeServerOrder.transferSyntax;
@@ -827,7 +876,12 @@ export function useCheckoutPayment() {
     handleResendVerification,
     handleConfirmTransfer,
     handleCancelOrder,
+    handleCreateOrder,
     handleCreateFreshOrder,
-    retryCheckoutInit: handleCreateFreshOrder,
+    retryCheckoutInit,
+    hasActiveOrder: Boolean(activeServerOrder),
+    adultOrGuardianConfirmed,
+    setAdultOrGuardianConfirmed,
+    consentError,
   };
 }
