@@ -10,7 +10,8 @@
     "build": "prisma generate && next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:check": "tsx scripts/db-check.ts"
   },
   "dependencies": {
     "@payos/node": "2.0.6",
