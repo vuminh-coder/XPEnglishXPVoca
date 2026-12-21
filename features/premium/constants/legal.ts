@@ -76,14 +76,15 @@ export const PREMIUM_PRIVACY_DOC: LegalDocumentConfig = {
   key: "privacy",
   title: "Chính sách bảo mật",
   summary:
-    "Cách XP English thu thập, bảo vệ và xử lý dữ liệu tài khoản học tập của bạn.",
+    "Cách XP English thu thập, xác minh độ tuổi 16+, bảo vệ, xuất và xóa dữ liệu tài khoản học tập của bạn.",
   updatedLabel: LEGAL_UPDATED_LABEL,
   sections: [
     {
       id: "data-collected",
-      heading: "1. Dữ liệu thu thập khi đăng nhập",
+      heading: "1. Giới hạn độ tuổi và dữ liệu thu thập",
       paragraphs: [
-        "Khi đăng nhập bằng tài khoản thường, Google hoặc Facebook, hệ thống chỉ thu thập họ tên, email và ảnh đại diện công khai bạn cấp quyền để tạo hồ sơ học tập.",
+        "Dịch vụ dành cho người dùng từ 16 tuổi trở lên, hoặc người học dưới 16 tuổi có sự đồng ý của phụ huynh hay người giám hộ hợp pháp.",
+        "Khi đăng nhập bằng tài khoản thường, Google hoặc Facebook, hệ thống chỉ thu thập họ tên, email, ảnh đại diện bạn cấp quyền cùng dữ liệu tiến độ học tập và lịch sử thanh toán để vận hành tài khoản.",
       ],
     },
     {
@@ -95,21 +96,22 @@ export const PREMIUM_PRIVACY_DOC: LegalDocumentConfig = {
       bullets: [
         "Lưu tiến độ từ vựng SM-2, kết quả luyện thi và điểm XP",
         "Hiển thị hồ sơ trên Bảng xếp hạng tuần và Phòng học nhóm",
-        "Đối soát giao dịch VietQR và bảo vệ phiên đăng nhập",
+        "Xác minh email, đối soát giao dịch thanh toán và bảo vệ phiên đăng nhập",
       ],
     },
     {
       id: "security",
       heading: "3. Bảo mật và không chia sẻ dữ liệu",
       paragraphs: [
-        "XP English không bán, cho thuê hay chia sẻ dữ liệu cá nhân cho bên thứ ba phục vụ quảng cáo. Mật khẩu được băm PBKDF2 và phiên đăng nhập lưu qua HTTP-Only Cookie.",
+        "XP English không bán, cho thuê hay chia sẻ dữ liệu cá nhân cho bên thứ ba phục vụ quảng cáo. Mật khẩu được băm PBKDF2 và phiên đăng nhập lưu qua HTTP-Only Cookie kèm cơ chế thu hồi tức thì.",
       ],
     },
     {
       id: "deletion",
-      heading: "4. Kiểm soát và xóa dữ liệu",
+      heading: "4. Xuất dữ liệu, xóa tài khoản và lưu trữ kế toán",
       paragraphs: [
-        "Bạn có quyền kiểm tra, chỉnh sửa thông tin cá nhân tại mục Cài đặt hoặc gửi yêu cầu xóa vĩnh viễn toàn bộ dữ liệu tài khoản qua email dưới đây:",
+        "Bạn có thể tự tải xuống toàn bộ dữ liệu cá nhân dưới định dạng JSON (Xuất dữ liệu) hoặc xóa vĩnh viễn tài khoản ngay tại mục Cài đặt mà không phụ thuộc trạng thái xác minh email. Khi xóa, toàn bộ hồ sơ, tiến độ, từ vựng, lịch sử chat AI bị xóa cứng và token phiên cũ bị vô hiệu hóa ngay.",
+        "Riêng bản ghi đơn thanh toán được giữ lại ở dạng ẩn danh (gỡ liên kết userId, chỉ giữ số tiền, mã đơn và trạng thái) vì lý do kế toán và đối soát. Nếu xóa tài khoản khi gói Premium còn hạn, quyền lợi còn lại sẽ chấm dứt vĩnh viễn và hệ thống không hoàn tiền tự động. Mọi thắc mắc xin gửi về:",
       ],
       contactEmail: "privacy@xpenglish.com",
     },
