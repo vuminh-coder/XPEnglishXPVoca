@@ -39,9 +39,12 @@ export interface SubscriptionOrderSummary {
   amount: number;
   transferSyntax: string;
   status: string;
+  providerOrderCode?: string;
+  checkoutUrl?: string | null;
   paymentMethod?: string;
   durationMonths?: number;
   activatedAt?: string | null;
+  refundedAt?: string | null;
   expiresAt?: string | null;
   createdAt?: string;
 }

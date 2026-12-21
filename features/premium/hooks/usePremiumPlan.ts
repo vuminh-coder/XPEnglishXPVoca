@@ -71,24 +71,60 @@ export function usePremiumPlan() {
     async (
       signal?: AbortSignal,
     ): Promise<
-      { ok: true; orders: SubscriptionOrderSummary[] } | { ok: false; aborted: boolean }
+      | { ok: true; orders: SubscriptionOrderSummary[] }
+      | { ok: false; aborted: boolean; unauthorized?: boolean }
     > => {
       try {
-        const res = await fetch("/api/subscription/checkout", {
+        const res = await fetch("/api/payments/orders?limit=20", {
           cache: "no-store",
           signal,
         });
+        if (res.status === 401) {
+          return { ok: false, aborted: false, unauthorized: true };
+        }
         if (!res.ok) {
           return { ok: false, aborted: false };
         }
         const json = await res.json();
-        if (json?.success && Array.isArray(json.orders)) {
-          return { ok: true, orders: json.orders as SubscriptionOrderSummary[] };
-        }
-        if (json?.success && json.order) {
-          return { ok: true, orders: [json.order as SubscriptionOrderSummary] };
-        }
-        return { ok: true, orders: [] };
+        const rawList: Array<Record<string, unknown>> =
+          json?.success && Array.isArray(json.orders)
+            ? json.orders
+            : json?.success && json.order
+            ? [json.order]
+            : [];
+
+        const normalized: SubscriptionOrderSummary[] = rawList.map((raw) => {
+          const providerOrderCode =
+            raw.providerOrderCode !== undefined && raw.providerOrderCode !== null
+              ? String(raw.providerOrderCode)
+              : undefined;
+          const transferSyntax =
+            typeof raw.transferSyntax === "string" && raw.transferSyntax.trim()
+              ? raw.transferSyntax
+              : providerOrderCode
+              ? `XP${providerOrderCode}`
+              : "";
+          return {
+            id: String(raw.id ?? ""),
+            planKey: String(raw.planId ?? raw.planKey ?? "yearly"),
+            amount: Number(raw.amountVnd ?? raw.amount ?? 0),
+            transferSyntax,
+            status: String(raw.status ?? "PENDING"),
+            providerOrderCode,
+            checkoutUrl: typeof raw.checkoutUrl === "string" ? raw.checkoutUrl : null,
+            activatedAt:
+              typeof raw.paidAt === "string"
+                ? raw.paidAt
+                : typeof raw.activatedAt === "string"
+                ? raw.activatedAt
+                : null,
+            refundedAt: typeof raw.refundedAt === "string" ? raw.refundedAt : null,
+            expiresAt: typeof raw.expiresAt === "string" ? raw.expiresAt : null,
+            createdAt: typeof raw.createdAt === "string" ? raw.createdAt : undefined,
+          };
+        });
+
+        return { ok: true, orders: normalized };
       } catch (err) {
         const aborted = err instanceof DOMException && err.name === "AbortError";
         return { ok: false, aborted };
@@ -106,7 +142,11 @@ export function usePremiumPlan() {
       if (result.ok) {
         setFetchedOrders(result.orders);
       } else if (!result.aborted) {
-        setOrdersError("Không tải được lịch sử giao dịch. Vui lòng thử lại.");
+        setOrdersError(
+          result.unauthorized
+            ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+            : "Không tải được lịch sử giao dịch. Vui lòng thử lại."
+        );
       }
     } finally {
       setIsLoadingOrders(false);
@@ -127,7 +167,11 @@ export function usePremiumPlan() {
       if (result.ok) {
         setFetchedOrders(result.orders);
       } else if (!result.aborted) {
-        setOrdersError("Không tải được lịch sử giao dịch. Vui lòng thử lại.");
+        setOrdersError(
+          result.unauthorized
+            ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+            : "Không tải được lịch sử giao dịch. Vui lòng thử lại."
+        );
       }
       setIsLoadingOrders(false);
     });

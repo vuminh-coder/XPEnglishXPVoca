@@ -1117,17 +1117,27 @@ export const useUserStore = create<UserState>((set, get) => {
     };
 
     set({ user: updatedUser });
-    if (typeof window !== "undefined") {
-      localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
-      localStorage.setItem(
-        `xp_voca_subscription_${user.id}`,
-        JSON.stringify({
-          isPremium: true,
-          premiumTier: planKey,
-          expiresAt: updatedUser.premiumExpiresAt,
-          startedAt: updatedUser.premiumStartedAt,
-        })
-      );
+    if (
+      typeof window !== "undefined" &&
+      typeof window.localStorage?.setItem === "function"
+    ) {
+      try {
+        window.localStorage.setItem(
+          `xp_voca_user_${user.id}`,
+          JSON.stringify(updatedUser)
+        );
+        window.localStorage.setItem(
+          `xp_voca_subscription_${user.id}`,
+          JSON.stringify({
+            isPremium: true,
+            premiumTier: planKey,
+            expiresAt: updatedUser.premiumExpiresAt,
+            startedAt: updatedUser.premiumStartedAt,
+          })
+        );
+      } catch {
+        // Ignore storage quota or restricted storage errors cleanly
+      }
     }
     return true;
   },

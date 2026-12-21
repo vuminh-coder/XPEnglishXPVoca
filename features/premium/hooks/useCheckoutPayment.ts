@@ -1,11 +1,14 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { PlanKey } from "../types";
 import { PLANS } from "../constants";
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export interface ReceiptData {
   orderId?: string;
@@ -19,36 +22,156 @@ export interface ReceiptData {
   giftsAwarded: string[];
 }
 
+export type CheckoutGateState =
+  | null
+  | {
+      type:
+        | "UNAUTHENTICATED"
+        | "EMAIL_NOT_VERIFIED"
+        | "ALREADY_LIFETIME"
+        | "PLAN_RETIRED"
+        | "ORDER_ERROR";
+      message: string;
+    };
+
+export interface V2ServerOrderState {
+  id: string;
+  planKey: PlanKey;
+  status: string;
+  providerOrderCode: string;
+  transferSyntax: string;
+  checkoutUrl: string | null;
+  qrCodeData: string | null;
+  amountVnd: number;
+  expiresAt: string | null;
+  paidAt: string | null;
+  cancelledAt: string | null;
+}
+
+function generateUuidV4(): string {
+  if (typeof globalThis.crypto?.randomUUID === "function") {
+    return globalThis.crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  if (typeof globalThis.crypto?.getRandomValues === "function") {
+    globalThis.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+export function sanitizeSafeCheckoutUrl(raw: string | null | undefined): string | null {
+  if (!raw || typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:") return parsed.toString();
+    if (
+      parsed.protocol === "http:" &&
+      (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")
+    ) {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function isImageUrlOrDataUri(raw: string | null | undefined): boolean {
+  if (!raw) return false;
+  const trimmed = raw.trim().toLowerCase();
+  return (
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("http://localhost") ||
+    trimmed.startsWith("data:image/")
+  );
+}
+
+function computeSecondsRemaining(expiresAtIso?: string | null): number {
+  if (!expiresAtIso) return 15 * 60;
+  const targetMs = Date.parse(expiresAtIso);
+  if (Number.isNaN(targetMs)) return 15 * 60;
+  return Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+}
+
+function mapRawOrder(raw: Record<string, unknown>, fallbackPlan: PlanKey): V2ServerOrderState {
+  const planId = String(raw.planId ?? fallbackPlan) as PlanKey;
+  const resolvedPlanKey: PlanKey = PLANS[planId] ? planId : fallbackPlan;
+  const providerOrderCode = raw.providerOrderCode ? String(raw.providerOrderCode) : "";
+  const transferSyntax =
+    typeof raw.transferSyntax === "string" && raw.transferSyntax.trim()
+      ? raw.transferSyntax.trim()
+      : providerOrderCode
+      ? `XP${providerOrderCode}`
+      : "";
+  return {
+    id: String(raw.id ?? ""),
+    planKey: resolvedPlanKey,
+    status: String(raw.status ?? "PENDING"),
+    providerOrderCode,
+    transferSyntax,
+    checkoutUrl: sanitizeSafeCheckoutUrl(
+      typeof raw.checkoutUrl === "string" ? raw.checkoutUrl : null
+    ),
+    qrCodeData: typeof raw.qrCodeData === "string" ? raw.qrCodeData : null,
+    amountVnd: Number(raw.amountVnd ?? PLANS[resolvedPlanKey]?.totalPriceNum ?? 0),
+    expiresAt: typeof raw.expiresAt === "string" ? raw.expiresAt : null,
+    paidAt: typeof raw.paidAt === "string" ? raw.paidAt : null,
+    cancelledAt: typeof raw.cancelledAt === "string" ? raw.cancelledAt : null,
+  };
+}
+
 export function useCheckoutPayment() {
   const searchParams = useSearchParams();
-  const { user, activateSubscription } = useAuthStore();
+  const { user, activateSubscription, checkSession } = useAuthStore();
   const { addToast } = useNotificationStore();
 
   const initialPlanParam = searchParams.get("plan") as PlanKey;
+  const queryOrderId = searchParams.get("orderId");
+  const queryResult = searchParams.get("result");
+
   const [selectedKey, setSelectedKey] = useState<PlanKey>(
     initialPlanParam && PLANS[initialPlanParam] ? initialPlanParam : "yearly"
   );
-
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [isCreatingOrder, setIsCreatingOrder] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [paymentAvailability, setPaymentAvailability] = useState<
     "checking" | "enabled" | "disabled"
   >("checking");
+  const [checkoutGate, setCheckoutGate] = useState<CheckoutGateState>(null);
   const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
-  const [serverOrder, setServerOrder] = useState<{
-    id: string;
-    planKey: PlanKey;
-    transferSyntax: string;
-    vietQrUrl: string;
-    bankName?: string;
-    bankCopyValue?: string;
-    accountNo?: string;
-    accountName?: string;
-  } | null>(null);
+  const [serverOrder, setServerOrder] = useState<V2ServerOrderState | null>(null);
+  const [retryCounter, setRetryCounter] = useState(0);
 
-  // 15:00 countdown timer
+  // Email verification resend states inside checkout
+  const [resendingVerify, setResendingVerify] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendStatus, setResendStatus] = useState<string | null>(null);
+  const [resendError, setResendError] = useState<string | null>(null);
+
+  const idempotencyKeysRef = useRef<Record<string, string>>({});
   const [timeLeft, setTimeLeft] = useState(15 * 60);
+
+  const isAuthenticatedUser = Boolean(
+    user?.id && user.id !== "local_user" && user.id !== "guest_user"
+  );
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((prev) => prev - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -65,92 +188,234 @@ export function useCheckoutPayment() {
 
   const plan = PLANS[selectedKey];
 
-  const fallbackTransferContent = useMemo(() => {
-    if (!user?.id) return "XP PRO PROVIP";
-    const userIdShort = user.id.startsWith("usr_")
-      ? user.id.replace(/[^a-zA-Z0-9]/g, "").slice(-8).toUpperCase()
-      : user.id.slice(0, 8).toUpperCase();
-    return `XP PRO ${userIdShort}`;
-  }, [user]);
-
   const activeServerOrder =
     serverOrder && serverOrder.planKey === selectedKey ? serverOrder : null;
 
-  const transferContent =
-    activeServerOrder?.transferSyntax || fallbackTransferContent;
+  const unlockPaidReceipt = useCallback(
+    async (
+      order: V2ServerOrderState,
+      entitlement?: { planId?: string | null; endsAt?: string | null; isLifetime?: boolean } | null
+    ) => {
+      const targetPlan = PLANS[order.planKey] || plan;
+      const expiryIso = entitlement?.endsAt ?? null;
+      await activateSubscription(order.planKey, {
+        isPremium: true,
+        premiumTier: entitlement?.planId || order.planKey,
+        premiumExpiresAt: expiryIso,
+      });
 
-  const vietQrUrl = activeServerOrder?.vietQrUrl || "";
-  const bankName = activeServerOrder?.bankName || "";
-  const bankCopyValue = activeServerOrder?.bankCopyValue || "";
-  const accountNo = activeServerOrder?.accountNo || "";
-  const accountName = activeServerOrder?.accountName || "";
+      const giftsAwarded = [
+        ...(targetPlan.gifts?.map((g) => g.text) ?? []),
+        "Đặc quyền VIP 2X XP",
+      ];
 
-  // Pre-register order with backend & enforce server PAYMENTS_ENABLED kill switch
+      setReceiptData({
+        orderId: order.id,
+        planName: targetPlan.name,
+        planKey: order.planKey,
+        amount: order.amountVnd || targetPlan.totalPriceNum,
+        amountFormatted: targetPlan.totalPriceFormatted,
+        transferSyntax: order.transferSyntax || `XP${order.providerOrderCode}`,
+        activatedAt: new Date(order.paidAt || Date.now()).toLocaleDateString("vi-VN"),
+        expiresAt: entitlement?.isLifetime
+          ? "Vĩnh viễn"
+          : expiryIso
+          ? new Date(expiryIso).toLocaleDateString("vi-VN")
+          : "Đã kích hoạt",
+        giftsAwarded,
+      });
+      setIsSuccess(true);
+      addToast({
+        type: "success",
+        title: "Kích hoạt Premium thành công!",
+        message: `Chào mừng bạn đến với hội viên VIP ${targetPlan.name}.`,
+      });
+    },
+    [activateSubscription, addToast, plan]
+  );
+
+  // Check server Payments V2 availability & initialize / restore PayOS order
   useEffect(() => {
     let active = true;
-    const isAuthenticated = Boolean(user?.id && user.id !== "local_user");
 
-    const checkAndInit = async () => {
+    const initCheckout = async () => {
       try {
-        if (isAuthenticated) {
-          const res = await fetch("/api/subscription/checkout", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ planKey: selectedKey }),
-          });
-          if (!active) return;
-
-          if (res.status === 503) {
-            setPaymentAvailability("disabled");
-            setServerOrder(null);
-            return;
-          }
-          const json = await res.json().catch(() => null);
-          if (!active) return;
-
-          if (json?.code === "PAYMENTS_DISABLED" || json?.paymentsEnabled === false) {
-            setPaymentAvailability("disabled");
-            setServerOrder(null);
-            return;
-          }
-          setPaymentAvailability("enabled");
-          if (res.ok && json?.success && json?.order?.transferSyntax) {
-            setServerOrder({
-              id: json.order.id,
-              planKey: selectedKey,
-              transferSyntax: json.order.transferSyntax,
-              vietQrUrl: json.order.vietQrUrl || json.order.qrImageUrl || "",
-              bankName: json.order.bankName || "",
-              bankCopyValue: json.order.bankCopyValue || json.order.bankName || "",
-              accountNo: json.order.accountNo || "",
-              accountName: json.order.accountName || "",
-            });
-          }
-          return;
-        }
-
+        setIsCreatingOrder(true);
         const planRes = await fetch("/api/payments/plans", { cache: "no-store" });
         if (!active) return;
+
         const planJson = await planRes.json().catch(() => null);
         if (!active) return;
 
-        if (!planRes.ok || planJson?.paymentsEnabled === false) {
+        if (
+          planRes.status === 503 ||
+          !planRes.ok ||
+          planJson?.paymentsEnabled === false ||
+          planJson?.code === "PAYMENTS_DISABLED"
+        ) {
           setPaymentAvailability("disabled");
+          setServerOrder(null);
+          setCheckoutGate(null);
           return;
         }
+
         setPaymentAvailability("enabled");
+
+        const activeIds: string[] = Array.isArray(planJson?.plans)
+          ? planJson.plans.map((p: { id?: string }) => String(p.id || ""))
+          : ["monthly", "yearly"];
+
+        if (!isAuthenticatedUser || !user?.id) {
+          setServerOrder(null);
+          setCheckoutGate({
+            type: "UNAUTHENTICATED",
+            message: "Vui lòng đăng nhập tài khoản để tạo đơn thanh toán PayOS.",
+          });
+          return;
+        }
+
+        if (!activeIds.includes(selectedKey)) {
+          setServerOrder(null);
+          setCheckoutGate({
+            type: "PLAN_RETIRED",
+            message:
+              "Gói trọn đời đã ngừng mở bán mới. Vui lòng chọn Gói 1 năm hoặc Gói 1 tháng để tiếp tục.",
+          });
+          return;
+        }
+
+        // Handle PayOS return/cancel redirect (?orderId=<uuid>&result=return|cancel)
+        if (queryOrderId && UUID_REGEX.test(queryOrderId)) {
+          const checkRes = await fetch(`/api/payments/orders/${queryOrderId}`, {
+            cache: "no-store",
+          });
+          if (!active) return;
+          if (checkRes.ok) {
+            const checkJson = await checkRes.json().catch(() => null);
+            if (!active) return;
+            if (checkJson?.success && checkJson?.order) {
+              const restored = mapRawOrder(checkJson.order, selectedKey);
+              if (restored.status === "PAID") {
+                setServerOrder(restored);
+                setCheckoutGate(null);
+                await unlockPaidReceipt(restored, checkJson.entitlement);
+                return;
+              }
+              if (restored.planKey === selectedKey && restored.status === "PENDING") {
+                setServerOrder(restored);
+                setTimeLeft(computeSecondsRemaining(restored.expiresAt));
+                setCheckoutGate(null);
+                if (queryResult === "return") {
+                  addToast({
+                    type: "info",
+                    title: "Đang chờ xác nhận thanh toán",
+                    message:
+                      "Hệ thống đã kiểm tra đơn hàng nhưng chưa nhận được xác nhận chuyển khoản.",
+                  });
+                }
+                return;
+              }
+            }
+          }
+        }
+
+        // Keep existing matching active PENDING order without re-creating
+        if (
+          serverOrder &&
+          serverOrder.planKey === selectedKey &&
+          serverOrder.status === "PENDING"
+        ) {
+          setCheckoutGate(null);
+          return;
+        }
+
+        const keySlot = `${user.id}:${selectedKey}`;
+        if (!idempotencyKeysRef.current[keySlot]) {
+          idempotencyKeysRef.current[keySlot] = generateUuidV4();
+        }
+        const idempotencyKey = idempotencyKeysRef.current[keySlot];
+
+        const orderRes = await fetch("/api/payments/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            planId: selectedKey,
+            idempotencyKey,
+          }),
+        });
+        if (!active) return;
+
+        if (orderRes.status === 503) {
+          const j = await orderRes.json().catch(() => null);
+          if (!active) return;
+          if (j?.code === "PAYMENTS_DISABLED" || j?.paymentsEnabled === false) {
+            setPaymentAvailability("disabled");
+            setServerOrder(null);
+            setCheckoutGate(null);
+            return;
+          }
+          setCheckoutGate({
+            type: "ORDER_ERROR",
+            message: j?.error || "Cổng thanh toán tạm thời bận. Vui lòng thử lại sau.",
+          });
+          return;
+        }
+
+        const orderJson = await orderRes.json().catch(() => null);
+        if (!active) return;
+
+        if (orderRes.status === 403 && orderJson?.code === "EMAIL_NOT_VERIFIED") {
+          setServerOrder(null);
+          setCheckoutGate({
+            type: "EMAIL_NOT_VERIFIED",
+            message:
+              orderJson.error ||
+              "Vui lòng xác minh email tài khoản trước khi tạo đơn thanh toán.",
+          });
+          return;
+        }
+
+        if (orderRes.status === 409 && orderJson?.code === "ALREADY_LIFETIME") {
+          setServerOrder(null);
+          setCheckoutGate({
+            type: "ALREADY_LIFETIME",
+            message: orderJson.error || "Tài khoản đã sở hữu gói Trọn đời.",
+          });
+          return;
+        }
+
+        if (!orderRes.ok || !orderJson?.success || !orderJson?.order) {
+          setServerOrder(null);
+          setCheckoutGate({
+            type: "ORDER_ERROR",
+            message:
+              orderJson?.error || "Không thể tạo đơn thanh toán lúc này. Vui lòng thử lại.",
+          });
+          return;
+        }
+
+        const mapped = mapRawOrder(orderJson.order, selectedKey);
+        setServerOrder(mapped);
+        setTimeLeft(computeSecondsRemaining(mapped.expiresAt));
+        setCheckoutGate(null);
       } catch (err) {
         if (!active) return;
-        console.log("[Pre-order notice]:", err);
+        console.log("[Checkout V2 init notice]:", err);
         setPaymentAvailability("disabled");
+      } finally {
+        if (active) {
+          setIsCreatingOrder(false);
+        }
       }
     };
 
-    void checkAndInit();
+    void initCheckout();
     return () => {
       active = false;
     };
-  }, [selectedKey, user?.id]);
+    // Intentionally exclude serverOrder/unlockPaidReceipt to avoid re-running on state update
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedKey, user?.id, isAuthenticatedUser, retryCounter, queryOrderId, queryResult]);
 
   const handleCopy = (text: string, fieldName: string) => {
     navigator.clipboard.writeText(text);
@@ -163,112 +428,185 @@ export function useCheckoutPayment() {
     setTimeout(() => setCopiedField(null), 2000);
   };
 
-  const handleConfirmTransfer = useCallback(async () => {
-    setIsVerifying(true);
-
+  const handleResendVerification = useCallback(async () => {
+    if (resendingVerify || resendCooldown > 0) return;
+    setResendError(null);
+    setResendStatus(null);
+    setResendingVerify(true);
     try {
-      // 1. Poll server order verification status (activated only via bank webhook or Admin approval)
-      const statusRes = await fetch("/api/subscription/checkout", { cache: "no-store" });
-      if (statusRes.status === 503) {
-        setPaymentAvailability("disabled");
-        setIsVerifying(false);
+      const res = await fetch("/api/auth/resend-verification", { method: "POST" });
+      const json = await res.json().catch(() => null);
+      setResendingVerify(false);
+      if (!res.ok || !json?.success) {
+        setResendError(
+          json?.error || "Không thể gửi lại email xác minh lúc này. Vui lòng thử lại sau."
+        );
         return;
       }
-      if (statusRes.ok) {
-        const statusJson = await statusRes.json();
-        if (statusJson.success && statusJson.isPremium && statusJson.order?.status === "completed") {
-          await activateSubscription(selectedKey, {
-            isPremium: true,
-            premiumTier: statusJson.profile?.premiumTier || selectedKey,
-            premiumExpiresAt: statusJson.profile?.premiumExpiresAt,
-            streakFreezes: statusJson.profile?.streakFreezes,
-          });
-
-          setReceiptData({
-            orderId: statusJson.order.id,
-            planName: plan.name,
-            planKey: selectedKey,
-            amount: plan.totalPriceNum,
-            amountFormatted: plan.totalPriceFormatted,
-            transferSyntax: statusJson.order.transferSyntax || transferContent,
-            activatedAt: new Date().toLocaleDateString("vi-VN"),
-            expiresAt: statusJson.profile?.premiumExpiresAt
-              ? new Date(statusJson.profile.premiumExpiresAt).toLocaleDateString("vi-VN")
-              : "Vĩnh viễn",
-            giftsAwarded: ["Khiên Kim Cương Streak", "Đặc quyền VIP 2X XP"],
-          });
-
-          setIsVerifying(false);
-          setIsSuccess(true);
-          addToast({
-            type: "success",
-            title: "Kích hoạt Premium thành công!",
-            message: `Chào mừng bạn đến với hội viên VIP ${plan.name}.`,
-          });
-          return;
-        }
+      if (json.alreadyVerified) {
+        await checkSession();
+        setRetryCounter((c) => c + 1);
+        return;
       }
+      setResendCooldown(60);
+      setResendStatus(
+        json.message || "Đã gửi email xác minh mới. Vui lòng kiểm tra hộp thư đến."
+      );
+    } catch {
+      setResendingVerify(false);
+      setResendError("Không thể kết nối máy chủ. Vui lòng thử lại sau.");
+    }
+  }, [checkSession, resendCooldown, resendingVerify]);
 
-      // 2. Notify server to record/keep pending order awaiting real payment reconciliation
-      const res = await fetch("/api/subscription/confirm", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planKey: selectedKey }),
+  const handleConfirmTransfer = useCallback(async () => {
+    if (!activeServerOrder?.id) {
+      setRetryCounter((c) => c + 1);
+      return;
+    }
+
+    setIsVerifying(true);
+    try {
+      const res = await fetch(`/api/payments/orders/${activeServerOrder.id}`, {
+        cache: "no-store",
       });
 
       if (res.status === 503) {
-        setPaymentAvailability("disabled");
+        const j = await res.json().catch(() => null);
+        if (j?.code === "PAYMENTS_DISABLED" || j?.paymentsEnabled === false) {
+          setPaymentAvailability("disabled");
+          setIsVerifying(false);
+          return;
+        }
         setIsVerifying(false);
+        addToast({
+          type: "warning",
+          title: "Máy chủ tạm bận",
+          message: j?.error || "Chưa thể đối soát giao dịch lúc này. Vui lòng thử lại.",
+        });
         return;
       }
 
-      const json = await res.json();
-
-      if (res.ok && json.success && json.data?.isPremium) {
-        await activateSubscription(selectedKey, json.data);
-
-        setReceiptData({
-          orderId: json.data.orderId || `ORD-${Date.now().toString().slice(-6)}`,
-          planName: plan.name,
-          planKey: selectedKey,
-          amount: plan.totalPriceNum,
-          amountFormatted: plan.totalPriceFormatted,
-          transferSyntax: transferContent,
-          activatedAt: new Date().toLocaleDateString("vi-VN"),
-          expiresAt: json.data.premiumExpiresAt
-            ? new Date(json.data.premiumExpiresAt).toLocaleDateString("vi-VN")
-            : "Vĩnh viễn",
-          giftsAwarded: json.data.giftsAwarded || [],
-        });
-
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success || !json?.order) {
         setIsVerifying(false);
-        setIsSuccess(true);
         addToast({
-          type: "success",
-          title: "Kích hoạt Premium thành công!",
-          message: `Chào mừng bạn đến với hội viên VIP ${plan.name}.`,
+          type: "warning",
+          title: "Chưa thể kiểm tra giao dịch",
+          message: json?.error || "Vui lòng đăng nhập và thử lại sau.",
         });
+        return;
+      }
+
+      const latest = mapRawOrder(json.order, selectedKey);
+      setServerOrder(latest);
+      setTimeLeft(computeSecondsRemaining(latest.expiresAt));
+
+      if (latest.status === "PAID") {
+        setIsVerifying(false);
+        await unlockPaidReceipt(latest, json.entitlement);
         return;
       }
 
       setIsVerifying(false);
+      if (latest.status === "EXPIRED") {
+        addToast({
+          type: "warning",
+          title: "Đơn hàng đã hết hạn",
+          message: "Vui lòng tạo đơn thanh toán mới để tiếp tục.",
+        });
+        return;
+      }
+      if (latest.status === "CANCELLED") {
+        addToast({
+          type: "info",
+          title: "Đơn hàng đã bị hủy",
+          message: "Bạn có thể tạo đơn thanh toán mới bất kỳ lúc nào.",
+        });
+        return;
+      }
+
       addToast({
         type: "info",
         title: "Đang chờ xác nhận thanh toán",
         message:
-          json?.error ||
-          "Hệ thống đã ghi nhận yêu cầu. Gói VIP sẽ được kích hoạt ngay khi giao dịch được đối soát thành công.",
+          "Hệ thống đã kiểm tra đối soát PayOS. Gói Premium sẽ tự kích hoạt ngay khi giao dịch hoàn tất.",
       });
     } catch (err) {
-      console.error("[Subscription verification error]:", err);
+      console.error("[Checkout V2 confirm error]:", err);
       setIsVerifying(false);
       addToast({
         type: "warning",
         title: "Chưa thể kiểm tra giao dịch",
-        message: "Vui lòng đăng nhập và thử lại sau khi hoàn tất chuyển khoản.",
+        message: "Không thể kết nối máy chủ đối soát. Vui lòng thử lại sau.",
       });
     }
-  }, [selectedKey, plan, transferContent, activateSubscription, addToast]);
+  }, [activeServerOrder, addToast, selectedKey, unlockPaidReceipt]);
+
+  const handleCancelOrder = useCallback(async () => {
+    if (!activeServerOrder?.id || isCancelling) return;
+    setIsCancelling(true);
+    try {
+      const res = await fetch(`/api/payments/orders/${activeServerOrder.id}/cancel`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: "Người dùng hủy đơn trên trang thanh toán" }),
+      });
+      const json = await res.json().catch(() => null);
+      setIsCancelling(false);
+
+      if (res.status === 409 && json?.code === "ALREADY_PAID_AT_GATEWAY") {
+        await handleConfirmTransfer();
+        return;
+      }
+
+      if (!res.ok || !json?.success) {
+        addToast({
+          type: "warning",
+          title: "Không thể hủy đơn",
+          message: json?.error || "Vui lòng thử tải lại trang.",
+        });
+        return;
+      }
+
+      const cancelled = mapRawOrder(json.order, selectedKey);
+      setServerOrder(cancelled);
+      if (user?.id) {
+        delete idempotencyKeysRef.current[`${user.id}:${selectedKey}`];
+      }
+      addToast({
+        type: "info",
+        title: "Đã hủy đơn thanh toán",
+        message: "Bạn có thể tạo đơn thanh toán mới khi sẵn sàng.",
+      });
+    } catch {
+      setIsCancelling(false);
+      addToast({
+        type: "warning",
+        title: "Lỗi kết nối",
+        message: "Không thể hủy đơn lúc này. Vui lòng thử lại.",
+      });
+    }
+  }, [activeServerOrder, addToast, handleConfirmTransfer, isCancelling, selectedKey, user]);
+
+  const handleCreateFreshOrder = useCallback(() => {
+    if (user?.id) {
+      idempotencyKeysRef.current[`${user.id}:${selectedKey}`] = generateUuidV4();
+    }
+    setServerOrder(null);
+    setCheckoutGate(null);
+    setRetryCounter((c) => c + 1);
+  }, [selectedKey, user]);
+
+  const transferContent = useMemo(() => {
+    if (activeServerOrder?.transferSyntax) return activeServerOrder.transferSyntax;
+    const rawUserId = user?.id;
+    if (!rawUserId) return "XP PRO PROVIP";
+    const cleaned = rawUserId.replace(/[^a-zA-Z0-9]/g, "").slice(-8).toUpperCase();
+    return `XP PRO ${cleaned || "USER"}`;
+  }, [activeServerOrder, user]);
+
+  const qrRawData = activeServerOrder?.qrCodeData ?? null;
+  const vietQrUrl = isImageUrlOrDataUri(qrRawData) ? (qrRawData ?? "") : "";
 
   return {
     selectedKey,
@@ -278,16 +616,31 @@ export function useCheckoutPayment() {
     formatTimer,
     transferContent,
     vietQrUrl,
-    bankName,
-    bankCopyValue,
-    accountNo,
-    accountName,
+    qrRawData,
+    checkoutUrl: activeServerOrder?.checkoutUrl ?? null,
+    providerOrderCode: activeServerOrder?.providerOrderCode ?? "",
+    orderStatus: activeServerOrder?.status ?? null,
+    bankName: "",
+    bankCopyValue: "",
+    accountNo: "",
+    accountName: "",
     copiedField,
     handleCopy,
     isVerifying,
+    isCancelling,
+    isCreatingOrder,
     isSuccess,
     paymentAvailability,
+    checkoutGate,
     receiptData,
+    resendingVerify,
+    resendCooldown,
+    resendStatus,
+    resendError,
+    handleResendVerification,
     handleConfirmTransfer,
+    handleCancelOrder,
+    handleCreateFreshOrder,
+    retryCheckoutInit: handleCreateFreshOrder,
   };
 }

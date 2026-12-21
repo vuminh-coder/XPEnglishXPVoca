@@ -10,6 +10,7 @@ import {
   ChevronDown,
   Clock,
   RefreshCw,
+  RotateCcw,
   XCircle,
 } from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
@@ -35,30 +36,50 @@ function safeFormatOrderDate(value?: string | null): string | null {
 }
 
 function getOrderStatusConfig(status: string) {
-  switch (status) {
-    case "completed":
+  const normalized = status.trim().toUpperCase();
+  switch (normalized) {
+    case "PAID":
+    case "COMPLETED":
       return {
         label: "Đã thanh toán",
         Icon: CheckCircle2,
         className: "bg-emerald-tint/60 text-emerald-text",
       };
-    case "pending":
+    case "PENDING":
       return {
         label: "Đang chờ",
         Icon: Clock,
         className: "bg-amber-tint/60 text-amber-text",
       };
-    case "cancelled":
+    case "CANCELLED":
       return {
         label: "Đã hủy",
         Icon: XCircle,
         className: "bg-crimson-tint/60 text-crimson-text",
       };
-    case "expired":
+    case "EXPIRED":
       return {
         label: "Hết hạn",
         Icon: Ban,
         className: "bg-canvas-subtle text-sub",
+      };
+    case "REFUNDED":
+      return {
+        label: "Đã hoàn tiền",
+        Icon: RotateCcw,
+        className: "bg-crimson-tint/60 text-crimson-text",
+      };
+    case "NEEDS_REVIEW":
+      return {
+        label: "Đang đối soát",
+        Icon: AlertCircle,
+        className: "bg-amber-tint/60 text-amber-text",
+      };
+    case "FAILED":
+      return {
+        label: "Thất bại",
+        Icon: XCircle,
+        className: "bg-crimson-tint/60 text-crimson-text",
       };
     default:
       return {
@@ -159,6 +180,7 @@ export function PremiumOrdersPanel({
                 const planName =
                   PLANS[ord.planKey as PlanKey]?.name || ord.planKey;
                 const dateLabel =
+                  safeFormatOrderDate(ord.refundedAt) ||
                   safeFormatOrderDate(ord.activatedAt) ||
                   safeFormatOrderDate(ord.createdAt);
 

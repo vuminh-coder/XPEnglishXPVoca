@@ -72,7 +72,7 @@
 | `/profile/achievements` | Bộ sưu tập huy chương thành tích | Đồng bộ dữ liệu thật với `/profile`, lọc trạng thái & danh mục, liên kết trực tiếp tới bài luyện tập. |
 | `/settings` | Cài đặt tài khoản, mục tiêu ngày, thông báo & 8 giao diện sáng/tối | Unboxed Editorial 2 cột đồng bộ Profile Suite, gạt Sáng/Tối (`getOppositeModeTheme`) + lưới 8 thẻ xem trước `ThemeVisualCardsGrid` qua `useUiStore` (`xp_theme_preference`), xác thực `/api/user/profile`. |
 | `/shop` | Cửa hàng vật phẩm XP Shop (Streak Freeze, Double XP, Avatar Frames...) | Mua & trang bị vật phẩm atomic transaction via Coins. |
-| `/premium`, `/premium/checkout` | Trang nâng cấp PRO VIP Pass & Cổng thanh toán | Unboxed Editorial 3 tab gạch chân (`Gói & Bảng giá`, `So sánh & Đặc quyền`, `Giao dịch & Hỏi đáp`), KPI strip 4 cột, bảng so sánh Free vs Pro, mô phỏng điểm TOEIC/IELTS, lịch sử đơn VietQR thực & FAQ. |
+| `/premium`, `/premium/checkout` | Trang nâng cấp PRO VIP Pass & Cổng thanh toán PayOS V2 | Unboxed Editorial tối giản: chọn gói 1 tháng / 1 năm, bảng so sánh & FAQ thu gọn, lịch sử giao dịch từ `/api/payments/orders` (hỗ trợ `PAID`, `PENDING`, `CANCELLED`, `EXPIRED`, `REFUNDED`, `NEEDS_REVIEW`), checkout V2 qua `/api/payments/plans`, `/api/payments/orders`, `/cancel`, cổng `EMAIL_NOT_VERIFIED` (`403`), công tắc bảo trì `PAYMENTS_DISABLED` (`503`) và biên nhận kích hoạt tự động. |
 | `/admin` | Trung tâm Quản trị hệ thống | Bảo vệ bắt buộc `role === "ADMIN"` tại `proxy.ts`. |
 
 ---
