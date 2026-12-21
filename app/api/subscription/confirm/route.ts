@@ -49,13 +49,26 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid plan key" }, { status: 400 });
     }
 
-    // 1. Authorized internal webhook bypass check
+    // 1. Authorized internal webhook bypass check — requires valid numeric paidAmount >= plan price
     if (hasValidWebhookSecret(req) && requestedUserId) {
+      const rawPaidAmount = body?.paidAmount ?? body?.amount;
+      if (
+        typeof rawPaidAmount !== "number" ||
+        !Number.isFinite(rawPaidAmount) ||
+        rawPaidAmount <= 0 ||
+        rawPaidAmount < PLANS[planKey].totalPriceNum
+      ) {
+        return NextResponse.json(
+          { error: "Thiếu hoặc số tiền thanh toán không đủ mức quy định của gói." },
+          { status: 400 }
+        );
+      }
+
       const activation = await activateVerifiedSubscription({
         orderId,
         userId: requestedUserId,
         planKey,
-        paidAmount: typeof body?.paidAmount === "number" ? body.paidAmount : undefined,
+        paidAmount: rawPaidAmount,
       });
       return NextResponse.json({
         success: true,
@@ -91,11 +104,29 @@ export async function POST(req: NextRequest) {
         });
       }
 
+      let adminPaidAmount: number | undefined;
+      if (body?.paidAmount !== undefined || body?.amount !== undefined) {
+        const candidate = body?.paidAmount ?? body?.amount;
+        if (
+          typeof candidate !== "number" ||
+          !Number.isFinite(candidate) ||
+          candidate <= 0 ||
+          candidate < PLANS[planKey].totalPriceNum
+        ) {
+          return NextResponse.json(
+            { error: "Số tiền thanh toán gửi kèm không hợp lệ hoặc không đủ." },
+            { status: 400 }
+          );
+        }
+        adminPaidAmount = candidate;
+      }
+
       const targetUserId = requestedUserId || callerId;
       const activation = await activateVerifiedSubscription({
         orderId,
         userId: targetUserId,
         planKey,
+        ...(adminPaidAmount !== undefined ? { paidAmount: adminPaidAmount } : {}),
       });
 
       return NextResponse.json({
@@ -155,6 +186,28 @@ export async function POST(req: NextRequest) {
       { status: 403 }
     );
   } catch (error: any) {
+    const msg = error instanceof Error ? error.message : "";
+    if (
+      msg.includes("Insufficient payment amount") ||
+      msg.includes("planKey mismatch")
+    ) {
+      return NextResponse.json(
+        { error: "Số tiền hoặc thông tin gói thanh toán không hợp lệ." },
+        { status: 400 }
+      );
+    }
+    if (msg.includes("does not belong to user")) {
+      return NextResponse.json(
+        { error: "Đơn thanh toán không thuộc tài khoản được chỉ định." },
+        { status: 403 }
+      );
+    }
+    if (msg.includes("order not found")) {
+      return NextResponse.json(
+        { error: "Không tìm thấy đơn thanh toán cần kích hoạt." },
+        { status: 404 }
+      );
+    }
     return NextResponse.json(
       { error: safeApiErrorMessage(error, "Xác nhận thanh toán thất bại.") },
       { status: 500 }

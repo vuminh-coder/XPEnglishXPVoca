@@ -84,6 +84,18 @@ export async function activateVerifiedSubscription(params: {
           orderBy: { createdAt: "desc" },
         });
 
+    if (orderId && !pendingOrder) {
+      throw new Error("Subscription order not found");
+    }
+
+    if (pendingOrder && pendingOrder.userId !== userId) {
+      throw new Error("Subscription order does not belong to user");
+    }
+
+    if (pendingOrder && explicitPlanKey && pendingOrder.planKey !== explicitPlanKey) {
+      throw new Error("Subscription order planKey mismatch");
+    }
+
     if (pendingOrder && pendingOrder.status === "completed") {
       return {
         alreadyCompleted: true,
@@ -99,13 +111,24 @@ export async function activateVerifiedSubscription(params: {
       throw new Error("Invalid plan key");
     }
 
-    if (paidAmount !== undefined && paidAmount < (pendingOrder?.amount ?? planConfig.totalPriceNum)) {
+    const expectedAmount = pendingOrder?.amount ?? planConfig.totalPriceNum;
+    if (pendingOrder && pendingOrder.amount < planConfig.totalPriceNum) {
       throw new Error("Insufficient payment amount");
+    }
+    if (paidAmount !== undefined) {
+      if (
+        typeof paidAmount !== "number" ||
+        !Number.isFinite(paidAmount) ||
+        paidAmount <= 0 ||
+        paidAmount < expectedAmount
+      ) {
+        throw new Error("Insufficient payment amount");
+      }
     }
 
     if (pendingOrder) {
       const claimResult = await tx.subscriptionOrder.updateMany({
-        where: { id: pendingOrder.id, status: "pending" },
+        where: { id: pendingOrder.id, userId, status: "pending" },
         data: { status: "completed", activatedAt: now },
       });
       if (claimResult.count === 0) {
