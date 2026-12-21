@@ -42,26 +42,65 @@ export async function checkDistributedRateLimit(
 
 export { isPaymentsEnabled };
 
-function collectAllowedOrigins(env: Record<string, string | undefined> = process.env): Set<string> {
-  const allowed = new Set<string>();
-  const addCandidate = (raw: string | undefined, forceHttps = false) => {
-    const val = raw?.trim();
-    if (!val) return;
-    try {
-      const normalized = val.startsWith("http://") || val.startsWith("https://")
+function parseOriginCandidate(raw: string | undefined, forceHttps = false): string | null {
+  const val = raw?.trim();
+  if (!val) return null;
+  try {
+    const normalized =
+      val.startsWith("http://") || val.startsWith("https://")
         ? val
         : `${forceHttps ? "https" : "http"}://${val}`;
-      allowed.add(new URL(normalized).origin);
-    } catch {
-      // Ignore malformed env origin candidates
-    }
-  };
+    return new URL(normalized).origin;
+  } catch {
+    return null;
+  }
+}
 
-  addCandidate(env.APP_BASE_URL);
-  addCandidate(env.NEXT_PUBLIC_APP_URL);
-  addCandidate(env.VERCEL_PROJECT_PRODUCTION_URL, true);
-  addCandidate(env.VERCEL_URL, true);
-  addCandidate(env.VERCEL_BRANCH_URL, true);
+function isLoopbackHostname(hostname: string | null | undefined): boolean {
+  if (!hostname) return false;
+  const normalized = hostname.replace(/^\[|\]$/g, "").trim().toLowerCase();
+  return normalized === "localhost" || normalized === "127.0.0.1" || normalized === "::1";
+}
+
+function extractHostAndHostname(
+  rawHeader: string | null | undefined
+): { host: string; hostname: string } | null {
+  const candidate = rawHeader?.split(",")[0]?.trim();
+  if (!candidate) return null;
+  try {
+    const parsed = new URL(`http://${candidate}`);
+    if (!parsed.hostname || parsed.hostname === "0.0.0.0" || parsed.hostname === "::") {
+      return null;
+    }
+    return {
+      host: parsed.host.toLowerCase(),
+      hostname: parsed.hostname.toLowerCase(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function collectAllowedOrigins(env: Record<string, string | undefined> = process.env): Set<string> {
+  const allowed = new Set<string>();
+  const configuredPublicAppUrl = env.NEXT_PUBLIC_APP_URL?.trim();
+  if (configuredPublicAppUrl) {
+    const exactOrigin = parseOriginCandidate(configuredPublicAppUrl);
+    if (exactOrigin) {
+      allowed.add(exactOrigin);
+    }
+    return allowed;
+  }
+
+  for (const [raw, forceHttps] of [
+    [env.APP_BASE_URL, false],
+    [env.VERCEL_PROJECT_PRODUCTION_URL, true],
+    [env.VERCEL_URL, true],
+    [env.VERCEL_BRANCH_URL, true],
+  ] as const) {
+    const origin = parseOriginCandidate(raw, forceHttps);
+    if (origin) allowed.add(origin);
+  }
 
   if ((env.NODE_ENV || "").toLowerCase() !== "production") {
     allowed.add("http://localhost:3000");
@@ -82,32 +121,43 @@ export function verifySameOriginCsrf(
     return false;
   }
 
+  const hasExplicitPublicAppUrl = Boolean(env.NEXT_PUBLIC_APP_URL?.trim());
   const allowedOrigins = collectAllowedOrigins(env);
-  try {
-    const parsedReq = new URL(req.url);
-    const reqUrlOrigin = parsedReq.origin;
-    const isProduction = (env.NODE_ENV || "").toLowerCase() === "production";
-    const isLoopbackReq =
-      parsedReq.hostname === "localhost" ||
-      parsedReq.hostname === "127.0.0.1" ||
-      parsedReq.hostname === "::1" ||
-      parsedReq.hostname === "[::1]";
 
-    if (!isProduction || isLoopbackReq) {
-      allowedOrigins.add(reqUrlOrigin);
-    } else if (allowedOrigins.size === 0) {
-      const hostHeader = req.headers.get("host")?.split(",")[0]?.trim().toLowerCase();
-      if (
-        hostHeader &&
-        parsedReq.hostname !== "0.0.0.0" &&
-        parsedReq.hostname !== "::" &&
-        parsedReq.host.toLowerCase() === hostHeader
-      ) {
+  if (!hasExplicitPublicAppUrl) {
+    try {
+      const parsedReq = new URL(req.url);
+      const reqUrlOrigin = parsedReq.origin;
+      const isProduction = (env.NODE_ENV || "").toLowerCase() === "production";
+
+      if (!isProduction) {
         allowedOrigins.add(reqUrlOrigin);
+      } else {
+        const directHost = extractHostAndHostname(req.headers.get("host"));
+        const forwardedHost = extractHostAndHostname(req.headers.get("x-forwarded-host"));
+        const effectiveHost = forwardedHost ?? directHost;
+
+        if (isLoopbackHostname(parsedReq.hostname)) {
+          if (
+            directHost &&
+            effectiveHost &&
+            isLoopbackHostname(directHost.hostname) &&
+            isLoopbackHostname(effectiveHost.hostname) &&
+            effectiveHost.host === parsedReq.host.toLowerCase()
+          ) {
+            allowedOrigins.add(reqUrlOrigin);
+          }
+        } else if (
+          allowedOrigins.size === 0 &&
+          effectiveHost &&
+          parsedReq.host.toLowerCase() === effectiveHost.host
+        ) {
+          allowedOrigins.add(reqUrlOrigin);
+        }
       }
+    } catch {
+      // Ignore non-URL request strings
     }
-  } catch {
-    // Ignore non-URL request strings
   }
 
   const originHeader = req.headers.get("origin")?.trim();

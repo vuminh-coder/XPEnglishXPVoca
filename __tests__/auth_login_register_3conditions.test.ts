@@ -415,6 +415,7 @@ describe("Tái hiện POST /api/auth/register và POST /api/auth/login theo 3 đ
         method: "POST",
         headers: {
           cookie: `${SESSION_COOKIE_NAME}=${regC2Cookie}`,
+          host: "localhost:3000",
           origin: "http://localhost:3000",
           "x-forwarded-for": "10.88.3.2",
         },
