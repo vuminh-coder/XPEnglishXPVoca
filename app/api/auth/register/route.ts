@@ -10,6 +10,13 @@ import {
   setAuthSessionCookie,
 } from "@/infrastructure/auth/sessionHelpers";
 import {
+  EMAIL_VERIFICATION_TTL_HOURS,
+  buildEmailVerificationUrl,
+  createEmailVerificationTokenPair,
+} from "@/infrastructure/auth/emailVerification";
+import { sendEmailVerificationEmail } from "@/infrastructure/email/authMailer";
+import { maskEmailForAudit } from "@/infrastructure/security/auditLog";
+import {
   getTrustedClientIp,
   isValidEmail,
   sanitizeDisplayName,
@@ -94,6 +101,7 @@ export async function POST(req: NextRequest) {
 
     const userId = `usr_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
     const hashedPassword = hashPassword(String(password));
+    const verificationPair = createEmailVerificationTokenPair();
 
     // Create new Profile in Database with selective projection (no passwordHash leak)
     const newProfile = await prisma.profile.create({
@@ -114,6 +122,9 @@ export async function POST(req: NextRequest) {
         coins: 100,
         streakFreezes: 0,
         ageConfirmedAt: new Date(),
+        emailVerifiedAt: null,
+        emailVerificationToken: verificationPair.tokenHash,
+        emailVerificationExpires: verificationPair.expiresAt,
       },
       select: {
         id: true,
@@ -142,6 +153,27 @@ export async function POST(req: NextRequest) {
         emailVerifiedAt: true,
       },
     });
+
+    const verifyUrl = buildEmailVerificationUrl(req, verificationPair.rawToken);
+    try {
+      const delivery = await sendEmailVerificationEmail({
+        to: trimmedEmail,
+        displayName: cleanFullName,
+        verifyUrl,
+        expiresHours: EMAIL_VERIFICATION_TTL_HOURS,
+      });
+      if (!delivery.delivered) {
+        console.warn("[Register Verify Mail Warning]", {
+          email: maskEmailForAudit(trimmedEmail),
+          reason: delivery.reason || delivery.provider,
+        });
+      }
+    } catch (mailError) {
+      console.warn("[Register Verify Mail Warning]", {
+        email: maskEmailForAudit(trimmedEmail),
+        error: mailError instanceof Error ? mailError.message : String(mailError),
+      });
+    }
 
     const token = issueAuthSessionToken(
       {

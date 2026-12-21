@@ -20,6 +20,7 @@ vi.mock("@/infrastructure/database/prisma", () => ({
 
 vi.mock("@/infrastructure/email/authMailer", () => ({
   sendPasswordResetEmail: mockSendResetEmail,
+  sendEmailVerificationEmail: vi.fn(async () => ({ delivered: true, provider: "dev-log" })),
 }));
 
 import { POST as registerHandler } from "@/app/api/auth/register/route";

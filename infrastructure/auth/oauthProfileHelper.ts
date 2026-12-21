@@ -98,6 +98,7 @@ export async function resolveOrCreateOAuthProfile(
         title: input.defaultTitle || "Newbie",
         coins: 100,
         streakFreezes: 0,
+        emailVerifiedAt: input.hasVerifiedEmail ? new Date() : null,
       },
     });
   } else {
@@ -120,6 +121,12 @@ export async function resolveOrCreateOAuthProfile(
       updateData.passwordHash = null;
       updateData.passwordResetToken = null;
       updateData.passwordResetExpires = null;
+    }
+
+    if (input.hasVerifiedEmail && !(profile as { emailVerifiedAt?: Date | null }).emailVerifiedAt) {
+      updateData.emailVerifiedAt = new Date();
+      updateData.emailVerificationToken = null;
+      updateData.emailVerificationExpires = null;
     }
 
     if (Object.keys(updateData).length > 0) {

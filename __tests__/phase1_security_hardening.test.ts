@@ -86,6 +86,10 @@ describe("Phase 1 Security Hardening Regression Suite (BUG-01..BUG-05)", () => {
     it("blocks unprivileged learners from self-activating VIP on POST /api/subscription/confirm (403)", async () => {
       mockAuth.userId = "learner_self_vip";
       mockAuth.adminAuthorized = false;
+      mockPrisma.profile.findUnique.mockResolvedValueOnce({
+        id: "learner_self_vip",
+        emailVerifiedAt: new Date("2026-01-01T00:00:00.000Z"),
+      });
       mockPrisma.subscriptionOrder.findFirst.mockResolvedValueOnce({
         id: "ord_pending_1",
         transferSyntax: "XP PRO LEARNER",

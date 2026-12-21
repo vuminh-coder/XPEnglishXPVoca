@@ -92,6 +92,7 @@ const mockStore = vi.hoisted(() => {
     profiles.clear();
     profiles.set("usr_alice", {
       id: "usr_alice",
+      emailVerifiedAt: new Date("2026-01-01T00:00:00.000Z"),
       isPremium: false,
       premiumTier: null,
       premiumStartedAt: null,
@@ -100,6 +101,7 @@ const mockStore = vi.hoisted(() => {
     });
     profiles.set("usr_bob", {
       id: "usr_bob",
+      emailVerifiedAt: new Date("2026-01-01T00:00:00.000Z"),
       isPremium: false,
       premiumTier: null,
       premiumStartedAt: null,

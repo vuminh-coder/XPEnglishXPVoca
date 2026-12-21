@@ -173,6 +173,10 @@ describe("Remediation Standards Verification Suite (T02, T03, T04, T09)", () => 
     });
 
     it("creates pending order with transferSyntax and VietQR URL on checkout POST", async () => {
+      mockPrisma.profile.findUnique.mockResolvedValueOnce({
+        id: "usr_test_12345678",
+        emailVerifiedAt: new Date("2026-01-01T00:00:00.000Z"),
+      });
       mockPrisma.subscriptionOrder.findFirst.mockResolvedValue(null);
       mockPrisma.subscriptionOrder.findUnique.mockResolvedValue(null);
       mockPrisma.subscriptionOrder.create.mockImplementation(async ({ data }: any) => ({
@@ -203,6 +207,10 @@ describe("Remediation Standards Verification Suite (T02, T03, T04, T09)", () => 
     });
 
     it("propagates pending order transferSyntax & blocks non-admin self-activation with 403", async () => {
+      mockPrisma.profile.findUnique.mockResolvedValueOnce({
+        id: "usr_test_12345678",
+        emailVerifiedAt: new Date("2026-01-01T00:00:00.000Z"),
+      });
       mockPrisma.subscriptionOrder.findFirst.mockResolvedValue({
         id: "ord_pending_01",
         transferSyntax: "XP PRO 12345678",

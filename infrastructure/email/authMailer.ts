@@ -14,6 +14,13 @@ export interface SendPasswordResetEmailParams {
   expiresMinutes: number;
 }
 
+export interface SendEmailVerificationParams {
+  to: string;
+  displayName?: string | null;
+  verifyUrl: string;
+  expiresHours: number;
+}
+
 export interface MailDeliveryResult {
   delivered: boolean;
   provider: "resend" | "dev-log" | "unconfigured";
@@ -30,20 +37,102 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
-export async function sendPasswordResetEmail(
-  params: SendPasswordResetEmailParams
-): Promise<MailDeliveryResult> {
+function extractQueryToken(rawUrl: string): string {
+  try {
+    return new URL(rawUrl).searchParams.get("token") || "";
+  } catch {
+    return "";
+  }
+}
+
+async function dispatchAuthTransactionalEmail(params: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  devPreviewLog: string;
+  missingKeyWarningLabel: string;
+}): Promise<MailDeliveryResult> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const fromEmail = getResendFromEmail();
 
+  if (apiKey) {
+    if (!fromEmail) {
+      console.warn(
+        `[AuthMailer] RESEND_FROM_EMAIL is missing while RESEND_API_KEY is set; skipped dispatch for ${maskEmailForLog(params.to)}.`
+      );
+      return {
+        delivered: false,
+        provider: "unconfigured",
+        reason: "missing_resend_from_email",
+      };
+    }
+
+    try {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [params.to],
+          subject: params.subject,
+          html: params.html,
+          text: params.text,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text().catch(() => "");
+        console.error(
+          `[AuthMailer] Resend API rejected delivery (${response.status}) for ${maskEmailForLog(params.to)}:`,
+          errorText.slice(0, 300)
+        );
+        return {
+          delivered: false,
+          provider: "resend",
+          statusCode: response.status,
+          reason: "resend_http_error",
+        };
+      }
+
+      return { delivered: true, provider: "resend" };
+    } catch (error) {
+      console.error(
+        `[AuthMailer] Failed to reach Resend API for ${maskEmailForLog(params.to)}:`,
+        error
+      );
+      return {
+        delivered: false,
+        provider: "resend",
+        reason: "resend_network_error",
+      };
+    }
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    console.info(params.devPreviewLog);
+    return { delivered: true, provider: "dev-log" };
+  }
+
+  console.warn(
+    `[AuthMailer] RESEND_API_KEY is missing in production; ${params.missingKeyWarningLabel} could not be dispatched for ${maskEmailForLog(params.to)}.`
+  );
+  return {
+    delivered: false,
+    provider: "unconfigured",
+    reason: "missing_resend_api_key",
+  };
+}
+
+export async function sendPasswordResetEmail(
+  params: SendPasswordResetEmailParams
+): Promise<MailDeliveryResult> {
   const safeName = escapeHtml(params.displayName?.trim() || "bạn");
   const safeUrl = escapeHtml(params.resetUrl);
-  let extractedToken = "";
-  try {
-    extractedToken = new URL(params.resetUrl).searchParams.get("token") || "";
-  } catch {
-    extractedToken = "";
-  }
+  const extractedToken = extractQueryToken(params.resetUrl);
   const safeToken = escapeHtml(extractedToken);
   const subject = "[XP English] Khôi phục mật khẩu tài khoản của bạn";
 
@@ -88,75 +177,72 @@ export async function sendPasswordResetEmail(
     </div>
   `.trim();
 
-  if (apiKey) {
-    if (!fromEmail) {
-      console.warn(
-        `[AuthMailer] RESEND_FROM_EMAIL is missing while RESEND_API_KEY is set; skipped dispatch for ${maskEmailForLog(params.to)}.`
-      );
-      return {
-        delivered: false,
-        provider: "unconfigured",
-        reason: "missing_resend_from_email",
-      };
-    }
+  return dispatchAuthTransactionalEmail({
+    to: params.to,
+    subject,
+    text,
+    html,
+    devPreviewLog: `[AuthMailer Dev Preview] To=${maskEmailForLog(params.to)} | Expires=${params.expiresMinutes}m | ResetURL=${params.resetUrl}`,
+    missingKeyWarningLabel: "password reset email",
+  });
+}
 
-    try {
-      const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: fromEmail,
-          to: [params.to],
-          subject,
-          html,
-          text,
-        }),
-      });
+export async function sendEmailVerificationEmail(
+  params: SendEmailVerificationParams
+): Promise<MailDeliveryResult> {
+  const safeName = escapeHtml(params.displayName?.trim() || "bạn");
+  const safeUrl = escapeHtml(params.verifyUrl);
+  const extractedToken = extractQueryToken(params.verifyUrl);
+  const safeToken = escapeHtml(extractedToken);
+  const subject = "[XP English] Xác minh địa chỉ email của bạn";
 
-      if (!response.ok) {
-        const errorText = await response.text().catch(() => "");
-        console.error(
-          `[AuthMailer] Resend API rejected delivery (${response.status}) for ${maskEmailForLog(params.to)}:`,
-          errorText.slice(0, 300)
-        );
-        return {
-          delivered: false,
-          provider: "resend",
-          statusCode: response.status,
-          reason: "resend_http_error",
-        };
+  const text = [
+    `Xin chào ${params.displayName?.trim() || "bạn"},`,
+    "",
+    "Cảm ơn bạn đã đăng ký tài khoản tại XP English. Bạn có thể bắt đầu học ngay lập tức!",
+    `Để mở khóa thanh toán Premium, đổi email hoặc quản lý bảo mật tài khoản, vui lòng xác minh email trong vòng ${params.expiresHours} giờ tại liên kết:`,
+    params.verifyUrl,
+    ...(extractedToken ? ["", `Hoặc nhập mã xác minh trên trang xác thực: ${extractedToken}`] : []),
+    "",
+    "Nếu bạn không tạo tài khoản này, vui lòng bỏ qua email này.",
+  ].join("\n");
+
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; color: #0f172a;">
+      <h2 style="margin: 0 0 12px; color: #0059bb;">Xác minh email tài khoản XP English</h2>
+      <p style="margin: 0 0 16px; line-height: 1.6;">Xin chào <strong>${safeName}</strong>,</p>
+      <p style="margin: 0 0 20px; line-height: 1.6;">
+        Chào mừng bạn đến với XP English! Bạn đã có thể học tập ngay bây giờ. Hãy nhấn nút bên dưới trong vòng
+        <strong>${params.expiresHours} giờ</strong> để hoàn tất xác minh email cho các thao tác thanh toán và bảo mật tài khoản:
+      </p>
+      <p style="margin: 0 0 24px;">
+        <a href="${safeUrl}" style="display: inline-block; background: #0059bb; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 10px; font-weight: 600;">
+          Xác minh email ngay
+        </a>
+      </p>
+      ${
+        safeToken
+          ? `<div style="margin: 0 0 18px; padding: 12px 14px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;">
+        <div style="font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 6px;">Hoặc sao chép mã xác minh (Token):</div>
+        <code style="display: block; font-size: 13px; font-family: ui-monospace, SFMono-Regular, monospace; color: #0f172a; word-break: break-all;">${safeToken}</code>
+      </div>`
+          : ""
       }
+      <p style="margin: 0 0 12px; font-size: 13px; color: #475569; word-break: break-all;">
+        Hoặc sao chép liên kết: ${safeUrl}
+      </p>
+      <p style="margin: 20px 0 0; font-size: 12px; color: #64748b;">
+        Nếu bạn không tạo tài khoản này, vui lòng bỏ qua email này.
+      </p>
+    </div>
+  `.trim();
 
-      return { delivered: true, provider: "resend" };
-    } catch (error) {
-      console.error(
-        `[AuthMailer] Failed to reach Resend API for ${maskEmailForLog(params.to)}:`,
-        error
-      );
-      return {
-        delivered: false,
-        provider: "resend",
-        reason: "resend_network_error",
-      };
-    }
-  }
-
-  if (process.env.NODE_ENV !== "production") {
-    console.info(
-      `[AuthMailer Dev Preview] To=${maskEmailForLog(params.to)} | Expires=${params.expiresMinutes}m | ResetURL=${params.resetUrl}`
-    );
-    return { delivered: true, provider: "dev-log" };
-  }
-
-  console.warn(
-    `[AuthMailer] RESEND_API_KEY is missing in production; password reset email could not be dispatched for ${maskEmailForLog(params.to)}.`
-  );
-  return {
-    delivered: false,
-    provider: "unconfigured",
-    reason: "missing_resend_api_key",
-  };
+  return dispatchAuthTransactionalEmail({
+    to: params.to,
+    subject,
+    text,
+    html,
+    devPreviewLog: `[AuthMailer Dev Preview] Verification To=${maskEmailForLog(params.to)} | Expires=${params.expiresHours}h | VerifyURL=${params.verifyUrl}`,
+    missingKeyWarningLabel: "verification email",
+  });
 }
