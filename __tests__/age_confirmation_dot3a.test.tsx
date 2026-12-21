@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import fs from "node:fs";
+import path from "node:path";
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
@@ -77,16 +79,12 @@ vi.mock("@/infrastructure/database/prisma", async () => {
 });
 
 import { POST as registerHandler } from "@/app/api/auth/register/route";
-import { POST as confirmAgeHandler } from "@/app/api/user/confirm-age/route";
 import { serializeProfileToAuthUser } from "@/infrastructure/auth/sessionHelpers";
-import { signAuthToken } from "@/infrastructure/auth/jwt";
-import { computePasswordSignature, hashPassword } from "@/infrastructure/auth/password";
-import { AuthServiceUnavailableError } from "@/infrastructure/database/dbErrors";
 import { DEFAULT_LEARNER_USER, useUserStore } from "@/stores/userStore";
 import RegisterPage from "@/app/(auth)/register/page";
 import { AccountComplianceBanners } from "@/features/auth/components/AccountComplianceBanners";
 
-describe("Đợt 3A-2: Age >= 16 Confirmation & Legacy Account Prompt", () => {
+describe("Đợt 3C Policy Update: Open Registration Consent & Removal of Legacy >=16 Age Gate", () => {
   const originalFetch = global.fetch;
 
   beforeEach(() => {
@@ -199,109 +197,17 @@ describe("Đợt 3A-2: Age >= 16 Confirmation & Legacy Account Prompt", () => {
     expect(serializedLegacy.emailVerifiedAt).toBeNull();
   });
 
-  it("handles POST /api/user/confirm-age auth (401/503), validation (400), idempotent persistence (200) and AuditLog", async () => {
-    const unauthReq = new NextRequest("http://localhost:3000/api/user/confirm-age", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ confirmOver16: true }),
-    });
-    const unauthRes = await confirmAgeHandler(unauthReq);
-    expect(unauthRes.status).toBe(401);
-
-    const pwdHash = hashPassword("Secret123!");
-    const token = signAuthToken(
-      {
-        userId: "usr_legacy_1",
-        email: "legacy@xpenglish.vn",
-        username: "legacy1",
-        role: "USER",
-        pwdSig: computePasswordSignature(pwdHash),
-      },
-      3600
+  it("removes legacy POST /api/user/confirm-age route and unused confirmAge store action", () => {
+    const legacyConfirmAgePath = path.join(
+      process.cwd(),
+      "app",
+      "api",
+      "user",
+      "confirm-age",
+      "route.ts"
     );
-
-    // 503 fail-closed if auth lookup throws AuthServiceUnavailableError
-    mockPrisma.ephemeralState.findUnique.mockRejectedValueOnce(
-      new AuthServiceUnavailableError("DB offline")
-    );
-    const outageReq = new NextRequest("http://localhost:3000/api/user/confirm-age", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        cookie: `xp_voca_session=${token}`,
-      },
-      body: JSON.stringify({ confirmOver16: true }),
-    });
-    const outageRes = await confirmAgeHandler(outageReq);
-    expect(outageRes.status).toBe(503);
-
-    // 400 if confirmOver16 !== true
-    mockPrisma.profile.findUnique.mockResolvedValue({
-      id: "usr_legacy_1",
-      passwordHash: pwdHash,
-      role: "USER",
-      ageConfirmedAt: null,
-    });
-    const badReq = new NextRequest("http://localhost:3000/api/user/confirm-age", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        cookie: `xp_voca_session=${token}`,
-      },
-      body: JSON.stringify({ confirmOver16: false }),
-    });
-    const badRes = await confirmAgeHandler(badReq);
-    expect(badRes.status).toBe(400);
-
-    // 200 updates null ageConfirmedAt & logs AuditLog
-    const confirmedDate = new Date("2026-12-21T10:00:00.000Z");
-    mockPrisma.profile.update.mockResolvedValueOnce({
-      id: "usr_legacy_1",
-      ageConfirmedAt: confirmedDate,
-    });
-    const okReq = new NextRequest("http://localhost:3000/api/user/confirm-age", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        cookie: `xp_voca_session=${token}`,
-      },
-      body: JSON.stringify({ confirmOver16: true }),
-    });
-    const okRes = await confirmAgeHandler(okReq);
-    const okJson = await okRes.json();
-    expect(okRes.status).toBe(200);
-    expect(okJson.success).toBe(true);
-    expect(okJson.ageConfirmedAt).toBe(confirmedDate.toISOString());
-    expect(mockPrisma.auditLog.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          actorId: "usr_legacy_1",
-          action: "AUTH_AGE_CONFIRMED",
-        }),
-      })
-    );
-
-    // Idempotent when already confirmed
-    const existingDate = new Date("2026-01-01T00:00:00.000Z");
-    mockPrisma.profile.findUnique.mockResolvedValue({
-      id: "usr_legacy_1",
-      passwordHash: pwdHash,
-      role: "USER",
-      ageConfirmedAt: existingDate,
-    });
-    const idemReq = new NextRequest("http://localhost:3000/api/user/confirm-age", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        cookie: `xp_voca_session=${token}`,
-      },
-      body: JSON.stringify({ confirmOver16: true }),
-    });
-    const idemRes = await confirmAgeHandler(idemReq);
-    const idemJson = await idemRes.json();
-    expect(idemRes.status).toBe(200);
-    expect(idemJson.ageConfirmedAt).toBe(existingDate.toISOString());
-    expect(mockPrisma.profile.update).toHaveBeenCalledTimes(1);
+    expect(fs.existsSync(legacyConfirmAgePath)).toBe(false);
+    expect("confirmAge" in useUserStore.getState()).toBe(false);
   });
 
   it("replaces 16+ gate on /register UI with a single Terms + Privacy + under-16 guardian note checkbox and submits termsAccepted: true", async () => {
@@ -360,17 +266,7 @@ describe("Đợt 3A-2: Age >= 16 Confirmation & Legacy Account Prompt", () => {
     expect(submitted).not.toHaveProperty("confirmOver16");
   });
 
-  it("renders non-blocking legacy age prompt for authenticated users without ageConfirmedAt and updates store on confirm", async () => {
-    // 1. Guest user sees no prompt
-    useUserStore.setState({
-      user: DEFAULT_LEARNER_USER,
-      isAuthenticated: false,
-      hasCheckedSession: true,
-    });
-    const { rerender } = render(<AccountComplianceBanners />);
-    expect(screen.queryByRole("button", { name: /Xác nhận đủ 16 tuổi/i })).toBeNull();
-
-    // 2. Authenticated legacy user without ageConfirmedAt sees non-blocking prompt
+  it("hides legacy >= 16 age banner even when ageConfirmedAt is null while keeping email verification reminder", () => {
     useUserStore.setState({
       user: {
         ...DEFAULT_LEARNER_USER,
@@ -381,27 +277,25 @@ describe("Đợt 3A-2: Age >= 16 Confirmation & Legacy Account Prompt", () => {
       isAuthenticated: true,
       hasCheckedSession: true,
     });
+    const { container, rerender } = render(<AccountComplianceBanners />);
+    expect(screen.queryByRole("button", { name: /Xác nhận đủ 16 tuổi/i })).toBeNull();
+    expect(screen.queryByText(/16 tuổi/i)).toBeNull();
+    expect(container.firstChild).toBeNull();
+
+    // Unverified email user with null ageConfirmedAt sees ONLY email verification reminder
+    useUserStore.setState({
+      user: {
+        ...DEFAULT_LEARNER_USER,
+        id: "usr_legacy_unverified",
+        email: "legacy@xpenglish.vn",
+        ageConfirmedAt: null,
+        emailVerifiedAt: null,
+      },
+      isAuthenticated: true,
+      hasCheckedSession: true,
+    });
     rerender(<AccountComplianceBanners />);
-    const confirmBtn = screen.getByRole("button", { name: /Xác nhận đủ 16 tuổi/i });
-    expect(confirmBtn).toBeInTheDocument();
-
-    const confirmedAtIso = "2026-12-21T11:00:00.000Z";
-    global.fetch = vi.fn(async (url: RequestInfo | URL) => {
-      if (String(url).includes("/api/user/confirm-age")) {
-        return new Response(
-          JSON.stringify({ success: true, ageConfirmedAt: confirmedAtIso }),
-          { status: 200 }
-        );
-      }
-      return new Response(JSON.stringify({ success: true }), { status: 200 });
-    }) as typeof fetch;
-
-    fireEvent.click(confirmBtn);
-    await waitFor(() =>
-      expect(useUserStore.getState().user?.ageConfirmedAt).toBe(confirmedAtIso)
-    );
-    await waitFor(() =>
-      expect(screen.queryByRole("button", { name: /Xác nhận đủ 16 tuổi/i })).toBeNull()
-    );
+    expect(screen.queryByRole("button", { name: /Xác nhận đủ 16 tuổi/i })).toBeNull();
+    expect(screen.getByRole("button", { name: /Gửi lại email xác minh/i })).toBeInTheDocument();
   });
 });
