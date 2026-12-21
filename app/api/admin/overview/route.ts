@@ -30,12 +30,19 @@ export async function GET(request: NextRequest) {
       });
     }
 
+    const dateStrings = last7Dates.map((d) => d.dateStr);
+    const rawQueryFn = (
+      prisma as unknown as {
+        $queryRawUnsafe?: <T>(query: string, ...values: unknown[]) => Promise<T>;
+      }
+    ).$queryRawUnsafe;
+
     const [
       totalUsers,
       totalVocabDb,
       totalExamAttempts,
       xpAggregate,
-      practiceLogs,
+      dauAggregateResult,
       pendingOrders,
       dbVocabGroups,
       recentVocabs,
@@ -44,10 +51,21 @@ export async function GET(request: NextRequest) {
       prisma.vocabulary.count(),
       prisma.examAttempt.count(),
       prisma.profile.aggregate({ _sum: { totalXp: true } }),
-      prisma.dailySkillPractice.findMany({
-        where: { date: { in: last7Dates.map((d) => d.dateStr) } },
-        select: { date: true, userId: true },
-      }),
+      typeof rawQueryFn === "function"
+        ? rawQueryFn<Array<{ date: string; users: number | bigint }>>(
+            `SELECT "date", COUNT(DISTINCT "user_id")::int AS "users"
+             FROM "daily_skill_practice"
+             WHERE "date" = ANY($1::text[])
+             GROUP BY "date"`,
+            dateStrings
+          ).then((rows) => ({ mode: "sql" as const, rows }))
+        : prisma.dailySkillPractice
+            .findMany({
+              where: { date: { in: dateStrings } },
+              select: { date: true, userId: true },
+              take: 5000,
+            })
+            .then((rows) => ({ mode: "rows" as const, rows })),
       prisma.subscriptionOrder.findMany({
         where: { status: "pending" },
         orderBy: { createdAt: "desc" },
@@ -73,6 +91,8 @@ export async function GET(request: NextRequest) {
       prisma.vocabulary.groupBy({
         by: ["themeId"],
         _count: { _all: true },
+        orderBy: { themeId: "asc" },
+        take: 200,
       }),
       prisma.vocabulary.findMany({
         orderBy: { frequency: "desc" },
@@ -92,18 +112,30 @@ export async function GET(request: NextRequest) {
       }),
     ]);
 
-    const dauByDate = new Map<string, Set<string>>();
-    for (const log of practiceLogs) {
-      if (!dauByDate.has(log.date)) {
-        dauByDate.set(log.date, new Set<string>());
+    const dauCountMap = new Map<string, number>();
+    if (dauAggregateResult.mode === "sql") {
+      for (const row of dauAggregateResult.rows) {
+        if (row?.date) {
+          dauCountMap.set(row.date, Number(row.users) || 0);
+        }
       }
-      dauByDate.get(log.date)!.add(log.userId);
+    } else {
+      const dauByDate = new Map<string, Set<string>>();
+      for (const log of dauAggregateResult.rows) {
+        if (!dauByDate.has(log.date)) {
+          dauByDate.set(log.date, new Set<string>());
+        }
+        dauByDate.get(log.date)!.add(log.userId);
+      }
+      for (const [dt, usersSet] of dauByDate.entries()) {
+        dauCountMap.set(dt, usersSet.size);
+      }
     }
 
     const dailyActive = last7Dates.map(({ dateStr, dayLabel }) => ({
       date: dateStr,
       day: dayLabel,
-      users: dauByDate.get(dateStr)?.size || 0,
+      users: dauCountMap.get(dateStr) || 0,
     }));
 
     const dbCountMap = new Map<string, number>();

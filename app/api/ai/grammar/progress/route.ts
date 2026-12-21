@@ -302,6 +302,7 @@ export async function GET(req: Request) {
     const records = await prisma.grammarProgress.findMany({
       where: { userId },
       orderBy: { createdAt: "desc" },
+      take: 500,
       select: {
         id: true,
         topicId: true,

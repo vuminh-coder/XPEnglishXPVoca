@@ -88,10 +88,13 @@ export async function GET(request: Request) {
             itemId: true,
             isEquipped: true,
           },
+          orderBy: { purchasedAt: "desc" },
+          take: 200,
         },
         matchHistories: {
           where: { result: "WIN" },
           select: { id: true },
+          take: 500,
         },
         _count: {
           select: {

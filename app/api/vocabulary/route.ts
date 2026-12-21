@@ -105,7 +105,11 @@ export async function GET(request: Request) {
     const random = searchParams.get("random") === "true";
     const ids = searchParams.get("ids")?.split(",").filter(Boolean);
 
-    const limit = limitStr ? parseInt(limitStr) : undefined;
+    const parsedLimit = limitStr ? parseInt(limitStr, 10) : undefined;
+    const limit =
+      parsedLimit !== undefined && Number.isFinite(parsedLimit) && parsedLimit > 0
+        ? Math.min(500, parsedLimit)
+        : undefined;
     const difficulty = difficultyStr ? parseInt(difficultyStr) : undefined;
 
     // 1. Resolve in-memory static bank matches

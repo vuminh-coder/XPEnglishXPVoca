@@ -84,6 +84,8 @@ export async function GET(
         maxMembers: true,
         createdAt: true,
         members: {
+          take: 200,
+          orderBy: { joinedAt: "asc" },
           select: {
             userId: true,
             role: true,
@@ -123,6 +125,7 @@ export async function GET(
               userId: { in: memberUserIds },
               date: { gte: queryStartDate, lte: rollingDates[rollingDates.length - 1] },
             },
+            take: 5000,
             select: {
               userId: true,
               date: true,

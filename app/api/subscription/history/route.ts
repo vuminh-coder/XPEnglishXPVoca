@@ -13,6 +13,7 @@ export async function GET(req: NextRequest) {
     const orders = await prisma.subscriptionOrder.findMany({
       where: { userId },
       orderBy: { createdAt: "desc" },
+      take: 100,
       select: {
         id: true,
         planKey: true,

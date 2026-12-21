@@ -130,6 +130,7 @@ export async function GET(request: Request) {
       orderBy: {
         createdAt: "desc",
       },
+      take: 100,
     });
 
     if (groups.length === 0) {
@@ -139,6 +140,7 @@ export async function GET(request: Request) {
         orderBy: {
           createdAt: "desc",
         },
+        take: 100,
       });
     }
 
@@ -150,6 +152,7 @@ export async function GET(request: Request) {
             userId,
             groupId: { in: groups.map((g) => g.id) },
           },
+          take: 100,
           select: {
             groupId: true,
             role: true,

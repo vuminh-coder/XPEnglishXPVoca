@@ -264,6 +264,8 @@ export async function GET(req: NextRequest) {
         by: ["youtubeUrl"],
         ...(where.status ? { where } : {}),
         _count: { _all: true },
+        orderBy: { _count: { youtubeUrl: "desc" } },
+        take: 200,
       });
       for (const row of groupedCounts) {
         const key = getCanonicalVideoKey(row.youtubeUrl);

@@ -361,12 +361,15 @@ export async function getUserReadingStats(userId?: string | null): Promise<{
         userId,
         skill: "reading",
       },
+      orderBy: { date: "desc" },
+      take: 1000,
     }),
     (prisma as any).readingProgress?.findMany
       ? (prisma as any).readingProgress.findMany({
           where: { userId },
           select: { passageId: true, bestScore: true, xpClaimed: true },
           orderBy: { completedAt: "desc" },
+          take: 500,
         })
       : Promise.resolve([]),
   ]);
