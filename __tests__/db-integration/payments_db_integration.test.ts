@@ -8,6 +8,7 @@ import {
   applyVerifiedPayment,
   createOrder,
   expireOrders,
+  refundPaymentOrder,
 } from "../../features/payments/services/orderService";
 import type { PaymentDbClient } from "../../features/payments/services/dbClient";
 
@@ -28,6 +29,7 @@ describe.runIf(runDbIntegration)(
     const rawPrisma = new PrismaClient();
     const db = rawPrisma as unknown as PaymentDbClient;
     const createdUserIds: string[] = [];
+    const createdOrderIds: string[] = [];
 
     const createTestUser = async (suffix: string) => {
       const id = `usr_dbint_${suffix}_${randomUUID().slice(0, 8)}`;
@@ -50,6 +52,20 @@ describe.runIf(runDbIntegration)(
     });
 
     afterAll(async () => {
+      if (createdOrderIds.length > 0) {
+        await rawPrisma.auditLog.deleteMany({
+          where: { targetId: { in: createdOrderIds } },
+        });
+        await rawPrisma.paymentEvent.deleteMany({
+          where: { orderId: { in: createdOrderIds } },
+        });
+        await rawPrisma.subscriptionEntitlement.deleteMany({
+          where: { orderId: { in: createdOrderIds } },
+        });
+        await rawPrisma.paymentOrder.deleteMany({
+          where: { id: { in: createdOrderIds } },
+        });
+      }
       if (createdUserIds.length > 0) {
         await rawPrisma.paymentEvent.deleteMany({
           where: { order: { userId: { in: createdUserIds } } },
@@ -396,6 +412,129 @@ describe.runIf(runDbIntegration)(
       expect(summary.isPremium).toBe(true);
       const prof = await rawPrisma.profile.findUniqueOrThrow({ where: { id: userId } });
       expect(prof.streakFreezes).toBe(3);
+    });
+
+    it("9. Real Postgres: refundPaymentOrder atomically revokes entitlement + AuditLog, and userId=null PAID webhook lands in NEEDS_REVIEW", async () => {
+      const userId = await createTestUser("refund_3c");
+      const t0 = new Date();
+      const { order } = await createOrder(
+        {
+          userId,
+          planId: "monthly",
+          idempotencyKey: randomUUID(),
+          now: t0,
+        },
+        { db }
+      );
+      createdOrderIds.push(order.id);
+
+      const paidRes = await applyVerifiedPayment(
+        {
+          provider: "PAYOS",
+          providerEventId: `dbint_rf_pay_${randomUUID()}`,
+          providerOrderCode: order.providerOrderCode,
+          amountVnd: 99_000,
+          isIncomingCredit: true,
+          receiverAccountMatches: true,
+          rawPayload: { step: "paid" },
+          now: t0,
+        },
+        { db }
+      );
+      expect(paidRes.outcome).toBe("PAID");
+
+      const refundRes = await refundPaymentOrder(
+        {
+          orderId: order.id,
+          actorId: "admin_dbint",
+          actorRole: "ADMIN",
+          reason: "Hoàn tiền kiểm thử PostgreSQL thật",
+          now: new Date(t0.getTime() + 10_000),
+        },
+        { db }
+      );
+      expect(refundRes.outcome).toBe("REFUNDED");
+
+      const persistedOrd = await rawPrisma.paymentOrder.findUniqueOrThrow({
+        where: { id: order.id },
+      });
+      expect(persistedOrd.status).toBe("REFUNDED");
+      expect(persistedOrd.refundedAt).not.toBeNull();
+
+      const persistedEnt = await rawPrisma.subscriptionEntitlement.findUniqueOrThrow({
+        where: { orderId: order.id },
+      });
+      expect(persistedEnt.status).toBe("REVOKED");
+      expect(persistedEnt.revokedAt).not.toBeNull();
+
+      const persistedProfile = await rawPrisma.profile.findUniqueOrThrow({
+        where: { id: userId },
+      });
+      expect(persistedProfile.isPremium).toBe(false);
+      expect(persistedProfile.premiumTier).toBeNull();
+      expect(persistedProfile.premiumExpiresAt).toBeNull();
+
+      const logs = await rawPrisma.auditLog.findMany({
+        where: { targetId: order.id, action: "PAYMENT_ORDER_REFUNDED_REVOKED" },
+      });
+      expect(logs).toHaveLength(1);
+
+      // Anonymized order (userId = null) receiving PAID webhook -> NEEDS_REVIEW, zero entitlement, AuditLog
+      const anonOrderCode = BigInt(7_000_000_000 + Math.floor(Math.random() * 900_000));
+      const anonOrder = await rawPrisma.paymentOrder.create({
+        data: {
+          userId: null,
+          planId: "monthly",
+          amountVnd: 99_000,
+          currency: "VND",
+          durationDaysSnapshot: 30,
+          isLifetimeSnapshot: false,
+          streakFreezesSnapshot: 1,
+          unlockItemsSnapshot: [],
+          status: "PENDING",
+          provider: "PAYOS",
+          providerOrderCode: anonOrderCode,
+          transferSyntax: `XP${anonOrderCode.toString()}`,
+          idempotencyKey: randomUUID(),
+          expiresAt: new Date(t0.getTime() + 900_000),
+        },
+      });
+      createdOrderIds.push(anonOrder.id);
+
+      const anonPayRes = await applyVerifiedPayment(
+        {
+          provider: "PAYOS",
+          providerEventId: `dbint_anon_pay_${randomUUID()}`,
+          providerOrderCode: anonOrderCode,
+          amountVnd: 99_000,
+          isIncomingCredit: true,
+          receiverAccountMatches: true,
+          rawPayload: { step: "anon_paid" },
+          now: new Date(t0.getTime() + 20_000),
+        },
+        { db }
+      );
+      expect(anonPayRes.outcome).toBe("NEEDS_REVIEW");
+      expect(anonPayRes.reason).toBe("ANONYMIZED_ACCOUNT_DELETED");
+
+      const persistedAnonOrder = await rawPrisma.paymentOrder.findUniqueOrThrow({
+        where: { id: anonOrder.id },
+      });
+      expect(persistedAnonOrder.status).toBe("NEEDS_REVIEW");
+      expect(persistedAnonOrder.paidAt).toBeNull();
+
+      const anonEnt = await rawPrisma.subscriptionEntitlement.findUnique({
+        where: { orderId: anonOrder.id },
+      });
+      expect(anonEnt).toBeNull();
+
+      const anonLogs = await rawPrisma.auditLog.findMany({
+        where: {
+          targetId: anonOrder.id,
+          action: "PAYMENT_ANONYMIZED_ORDER_PAID_NEEDS_REVIEW",
+        },
+      });
+      expect(anonLogs).toHaveLength(1);
     });
   }
 );
