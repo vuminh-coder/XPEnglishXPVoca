@@ -130,6 +130,9 @@ const mockSim = vi.hoisted(() => {
         const found = db[tableKey].find((r) => matchWhere(r, args?.where)) ?? null;
         return found ? { ...found } : null;
       }),
+      count: vi.fn(async (args?: any) =>
+        db[tableKey].filter((r) => matchWhere(r, args?.where)).length
+      ),
       create: vi.fn(async ({ data }: any) => {
         const row = { id: data.id || `id_${Math.random().toString(36).slice(2, 8)}`, ...data };
         db[tableKey].push(row);
@@ -664,5 +667,85 @@ describe("Đợt 3B-2: DELETE /api/user/account", () => {
       })
     );
     expect(resolvedAfterDelete).toBeNull();
+  });
+
+  it("blocks deleting the last ADMIN account (409 LAST_ADMIN_CANNOT_DELETE) while allowing ADMIN deletion when another ADMIN exists", async () => {
+    const admin1Hash = hashPassword("AdminPass123!");
+    const admin2Hash = hashPassword("AdminPass456!");
+    mockSim.db.profiles.push(
+      {
+        id: "usr_admin_1",
+        email: "admin1@xpenglish.vn",
+        username: "admin1",
+        role: "ADMIN",
+        passwordHash: admin1Hash,
+        isPremium: false,
+      },
+      {
+        id: "usr_admin_2",
+        email: "admin2@xpenglish.vn",
+        username: "admin2",
+        role: "ADMIN",
+        passwordHash: admin2Hash,
+        isPremium: false,
+      }
+    );
+
+    const token1 = signAuthToken(
+      {
+        userId: "usr_admin_1",
+        email: "admin1@xpenglish.vn",
+        username: "admin1",
+        role: "ADMIN",
+        pwdSig: computePasswordSignature(admin1Hash),
+      },
+      3600
+    );
+    const token2 = signAuthToken(
+      {
+        userId: "usr_admin_2",
+        email: "admin2@xpenglish.vn",
+        username: "admin2",
+        role: "ADMIN",
+        pwdSig: computePasswordSignature(admin2Hash),
+      },
+      3600
+    );
+
+    // 1. Two admins exist -> admin_1 CAN delete its account cleanly
+    const del1Res = await deleteAccountDELETE(
+      new NextRequest("http://localhost:3000/api/user/account", {
+        method: "DELETE",
+        headers: {
+          "content-type": "application/json",
+          cookie: `xp_voca_session=${token1}`,
+          "x-forwarded-for": "10.34.1.1",
+        },
+        body: JSON.stringify({ currentPassword: "AdminPass123!" }),
+      })
+    );
+    expect(del1Res.status).toBe(200);
+    expect(mockSim.db.profiles).toHaveLength(1);
+    expect(mockSim.db.profiles[0].id).toBe("usr_admin_2");
+
+    // 2. admin_2 is now the LAST ADMIN -> must be blocked cleanly with 409
+    const del2Res = await deleteAccountDELETE(
+      new NextRequest("http://localhost:3000/api/user/account", {
+        method: "DELETE",
+        headers: {
+          "content-type": "application/json",
+          cookie: `xp_voca_session=${token2}`,
+          "x-forwarded-for": "10.34.1.2",
+        },
+        body: JSON.stringify({ currentPassword: "AdminPass456!" }),
+      })
+    );
+    const del2Json = await del2Res.json();
+    expect(del2Res.status).toBe(409);
+    expect(del2Json.code).toBe("LAST_ADMIN_CANNOT_DELETE");
+    expect(del2Json.error).toMatch(/ADMIN.*cuối cùng/i);
+    expect(mockSim.db.profiles).toHaveLength(1);
+    expect(mockSim.db.profiles[0].id).toBe("usr_admin_2");
+    expect(mockSim.db.ephemeralState.some((e) => e.key.includes("usr_admin_2"))).toBe(false);
   });
 });

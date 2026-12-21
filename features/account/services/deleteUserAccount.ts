@@ -19,6 +19,15 @@ export const ACCOUNT_DELETE_TRANSACTION_OPTIONS = {
   timeout: 30_000,
 } as const;
 
+export class LastAdminCannotDeleteError extends Error {
+  constructor() {
+    super(
+      "Không thể xóa tài khoản quản trị viên (ADMIN) cuối cùng của hệ thống. Vui lòng chuyển quyền ADMIN cho tài khoản khác trước khi xóa."
+    );
+    this.name = "LastAdminCannotDeleteError";
+  }
+}
+
 const ALLOWED_OAUTH_CONFIRM_PHRASES = new Set([
   "XOA TAI KHOAN",
   "XÓA TÀI KHOẢN",
@@ -251,6 +260,19 @@ export async function executeAccountDeletion(
 
   await clearDeleteReauthFailures(userId);
 
+  if (profile.role === "ADMIN" && typeof prisma.profile.count === "function") {
+    const otherAdminsCount = await prisma.profile.count({
+      where: { role: "ADMIN", id: { not: userId } },
+    });
+    if (otherAdminsCount === 0) {
+      return {
+        status: 409,
+        code: "LAST_ADMIN_CANNOT_DELETE",
+        error: new LastAdminCannotDeleteError().message,
+      };
+    }
+  }
+
   // 2. Check active Premium membership & require explicit second confirmation
   const now = new Date();
   const profilePremium = resolvePremiumStatus(profile);
@@ -298,9 +320,33 @@ export async function executeAccountDeletion(
   const deletedActorRef = `deleted:${userHash}`;
   const revocationKey = getJwtRevocationKey(userId);
 
-  const txSummary = await prisma.$transaction(
-    async (tx: any) => {
-    let transferredGroups = 0;
+  let txSummary: {
+    anonymizedPaymentOrders: number;
+    anonymizedSubscriptionOrders: number;
+    transferredGroups: number;
+    deletedGroups: number;
+    transferredRooms: number;
+    deletedRooms: number;
+  };
+  try {
+    txSummary = await prisma.$transaction(
+      async (tx: any) => {
+        if (profile.role === "ADMIN") {
+          if (typeof tx.$queryRawUnsafe === "function") {
+            await tx.$queryRawUnsafe(
+              `SELECT id FROM "profiles" WHERE role = 'ADMIN' FOR UPDATE`
+            );
+          }
+          if (typeof tx.profile?.count === "function") {
+            const remainingOtherAdmins = await tx.profile.count({
+              where: { role: "ADMIN", id: { not: userId } },
+            });
+            if (remainingOtherAdmins === 0) {
+              throw new LastAdminCannotDeleteError();
+            }
+          }
+        }
+        let transferredGroups = 0;
     let deletedGroups = 0;
     let transferredRooms = 0;
     let deletedRooms = 0;
@@ -499,6 +545,16 @@ export async function executeAccountDeletion(
       deletedRooms,
     };
   }, ACCOUNT_DELETE_TRANSACTION_OPTIONS);
+  } catch (txError) {
+    if (txError instanceof LastAdminCannotDeleteError) {
+      return {
+        status: 409,
+        code: "LAST_ADMIN_CANNOT_DELETE",
+        error: txError.message,
+      };
+    }
+    throw txError;
+  }
 
   return {
     status: 200,
