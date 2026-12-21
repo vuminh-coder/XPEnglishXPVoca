@@ -3,8 +3,18 @@ import { getGrammarLesson } from "@/features/grammar/data/grammarContent";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
-import { GEMINI_MODELS, getServerGeminiApiKey } from "@/infrastructure/security/aiGuard";
-import { getTrustedClientIp, safeApiErrorMessage, sanitizeDisplayName } from "@/infrastructure/security/validation";
+import {
+  buildGeminiEndpointUrl,
+  buildGeminiRequestInit,
+  GEMINI_MODELS,
+  getServerGeminiApiKey,
+} from "@/infrastructure/security/aiGuard";
+import {
+  getTrustedClientIp,
+  safeApiErrorMessage,
+  sanitizeDisplayName,
+  sanitizeSecretError,
+} from "@/infrastructure/security/validation";
 
 const ALLOWED_LEVELS = new Set(["basic", "intermediate", "advanced", "beginner"]);
 const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
@@ -126,19 +136,19 @@ Rules:
         const timeoutId = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
         try {
           const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              signal: controller.signal,
-              body: JSON.stringify({
+            buildGeminiEndpointUrl(modelName),
+            buildGeminiRequestInit(
+              GEMINI_API_KEY,
+              {
                 contents: [{ parts: [{ text: prompt }] }],
                 generationConfig: {
                   temperature: 0.7,
                   maxOutputTokens: 4096,
                 },
-              }),
-            }
+              },
+              GEMINI_TIMEOUT_MS,
+              controller.signal
+            )
           );
 
           if (res.status === 429) break;
@@ -154,7 +164,7 @@ Rules:
             }
           }
         } catch (mErr) {
-          console.warn(`Model ${modelName} call failed, trying next fallback:`, mErr);
+          console.warn(`Model ${modelName} call failed, trying next fallback:`, sanitizeSecretError(mErr));
         } finally {
           clearTimeout(timeoutId);
         }

@@ -82,6 +82,7 @@ async function dispatchAuthTransactionalEmail(params: {
           html: params.html,
           text: params.text,
         }),
+        signal: AbortSignal.timeout(10_000),
       });
 
       if (!response.ok) {
@@ -102,7 +103,7 @@ async function dispatchAuthTransactionalEmail(params: {
     } catch (error) {
       console.error(
         `[AuthMailer] Failed to reach Resend API for ${maskEmailForLog(params.to)}:`,
-        error
+        error instanceof Error ? error.message : String(error)
       );
       return {
         delivered: false,

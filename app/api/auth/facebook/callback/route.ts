@@ -9,6 +9,7 @@ import {
   hasValidOAuthState,
 } from "@/infrastructure/auth/oauthState";
 import { resolveRequestOrigin } from "@/infrastructure/auth/sessionHelpers";
+import { sanitizeSecretError } from "@/infrastructure/security/validation";
 
 function redirectToLogin(req: NextRequest, error: string) {
   const response = NextResponse.redirect(
@@ -45,23 +46,26 @@ export async function GET(req: NextRequest) {
       redirect_uri: `${baseUrl}/api/auth/facebook/callback`,
       code,
     });
-    const tokenRes = await fetch(
-      `https://graph.facebook.com/v19.0/oauth/access_token?${tokenParams.toString()}`,
-      { cache: "no-store" }
-    );
+    const tokenRes = await fetch("https://graph.facebook.com/v19.0/oauth/access_token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: tokenParams.toString(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
     const tokenData = await tokenRes.json();
     if (!tokenRes.ok || !tokenData.access_token) {
       console.error("Facebook token exchange failed", { status: tokenRes.status });
       return redirectToLogin(req, "facebook_token_failed");
     }
 
-    const profileParams = new URLSearchParams({
-      fields: "id,name,email,picture.type(large)",
-      access_token: tokenData.access_token,
-    });
     const profileRes = await fetch(
-      `https://graph.facebook.com/v19.0/me?${profileParams.toString()}`,
-      { cache: "no-store" }
+      "https://graph.facebook.com/v19.0/me?fields=id,name,email,picture.type(large)",
+      {
+        headers: { Authorization: `Bearer ${tokenData.access_token}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(10_000),
+      }
     );
     const fbUser = await profileRes.json();
     if (!profileRes.ok || !fbUser.id) {
@@ -94,7 +98,7 @@ export async function GET(req: NextRequest) {
       useCookieRedirect: true,
     });
   } catch (error) {
-    console.error("Facebook OAuth callback error:", error);
+    console.error("Facebook OAuth callback error:", sanitizeSecretError(error));
     return redirectToLogin(req, "facebook_server_error");
   }
 }

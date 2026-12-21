@@ -8,6 +8,7 @@ import type {
   ClientVideoQuizData,
 } from "@/features/listening/data/types";
 import { GEMINI_MODELS } from "@/shared/constants/aiEngine";
+import { buildGeminiEndpointUrl, buildGeminiRequestInit } from "@/infrastructure/security/aiGuard";
 
 export type {
   VideoQuizQuestion,
@@ -278,19 +279,15 @@ Strict JSON format:
     for (const modelName of modelsToTry) {
       try {
         const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ role: "user", parts: [{ text: `Lesson title: ${lesson.title}\n\nTranscript:\n${transcriptText}` }] }],
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              generationConfig: {
-                temperature: 0.3,
-                responseMimeType: "application/json",
-              },
-            }),
-          }
+          buildGeminiEndpointUrl(modelName),
+          buildGeminiRequestInit(apiKey, {
+            contents: [{ role: "user", parts: [{ text: `Lesson title: ${lesson.title}\n\nTranscript:\n${transcriptText}` }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            generationConfig: {
+              temperature: 0.3,
+              responseMimeType: "application/json",
+            },
+          })
         );
 
         if (response.ok) {

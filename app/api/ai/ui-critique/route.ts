@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  buildGeminiEndpointUrl,
+  buildGeminiRequestInit,
   GEMINI_MODELS,
   getServerGeminiApiKey,
   requireAuthenticatedAiCaller,
@@ -14,15 +16,20 @@ export async function POST(req: NextRequest) {
       return authGuard.errorResponse;
     }
 
-    const { route, rating, category, comments } = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const safeRoute = typeof body?.route === "string" ? body.route.trim().slice(0, 200) : "General App";
+    const parsedRating = Number(body?.rating);
+    const safeRating = Number.isFinite(parsedRating) ? Math.min(5, Math.max(1, Math.round(parsedRating))) : 5;
+    const safeCategory = typeof body?.category === "string" ? body.category.trim().slice(0, 100) : "General";
+    const safeComments = typeof body?.comments === "string" ? body.comments.trim().slice(0, 2_000) : "No comments provided.";
 
     const prompt = `You are a Senior Product Designer & UI/UX Specialist. You need to provide an honest, constructive, and structured design critique of a web page on our English learning app.
 
 User Feedback details:
-- Page Route/URL: "${route || "General App"}"
-- User Rating: ${rating || 5}/5 stars
-- Category of Feedback: "${category || "General"}"
-- User's Written Comments: "${comments || "No comments provided."}"
+- Page Route/URL: "${safeRoute || "General App"}"
+- User Rating: ${safeRating}/5 stars
+- Category of Feedback: "${safeCategory || "General"}"
+- User's Written Comments: "${safeComments || "No comments provided."}"
 
 Apply the following UI/UX guidelines to your critique:
 1. Spacing: Related elements should be grouped closely, unrelated elements further away.
@@ -56,18 +63,14 @@ Ensure the response is ONLY the JSON string. Do not include markdown code blocks
     let parsed: Record<string, unknown> | null = null;
     for (const modelName of GEMINI_MODELS) {
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.7,
-              maxOutputTokens: 2048,
-            },
-          }),
-        }
+        buildGeminiEndpointUrl(modelName),
+        buildGeminiRequestInit(GEMINI_API_KEY, {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 2048,
+          },
+        })
       );
 
       if (!res.ok) {

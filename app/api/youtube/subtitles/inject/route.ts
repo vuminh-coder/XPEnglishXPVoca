@@ -46,8 +46,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const { isGuestYouTubeAiRefineAllowed } = await import("@/infrastructure/security/aiGuard");
     const allowAiRefinement = Boolean(
-      guard.authenticatedId || process.env.ALLOW_GUEST_YOUTUBE_AI_REFINE === "true"
+      guard.authenticatedId || isGuestYouTubeAiRefineAllowed()
     );
     const sentences = await extractSubtitlesFromTrackUrl(
       trackBaseUrl,

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import {
+  buildGeminiEndpointUrl,
+  buildGeminiRequestInit,
   GEMINI_MODELS,
   getServerGeminiApiKey,
   requireAuthenticatedAiCaller,
@@ -87,20 +89,22 @@ Hãy trả về DUY NHẤT một chuỗi JSON hợp lệ (KHÔNG CÓ DẤU BACKT
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-        const response = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.2,
-              maxOutputTokens: 1000,
-              responseMimeType: "application/json",
+        const response = await fetch(
+          buildGeminiEndpointUrl(modelName),
+          buildGeminiRequestInit(
+            apiKey,
+            {
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: 0.2,
+                maxOutputTokens: 1000,
+                responseMimeType: "application/json",
+              },
             },
-          }),
-          signal: controller.signal,
-        });
+            GEMINI_TIMEOUT_MS,
+            controller.signal
+          )
+        );
 
         if (response.status === 429) break;
         if (response.ok) {

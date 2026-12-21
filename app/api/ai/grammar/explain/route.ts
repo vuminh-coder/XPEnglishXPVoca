@@ -4,8 +4,13 @@ import { getGrammarLesson } from "@/features/grammar/data/grammarContent";
 import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { sharedStore } from "@/infrastructure/cache/sharedStore";
-import { GEMINI_MODELS, getServerGeminiApiKey } from "@/infrastructure/security/aiGuard";
-import { safeApiErrorMessage, sanitizeDisplayName } from "@/infrastructure/security/validation";
+import {
+  buildGeminiEndpointUrl,
+  buildGeminiRequestInit,
+  GEMINI_MODELS,
+  getServerGeminiApiKey,
+} from "@/infrastructure/security/aiGuard";
+import { safeApiErrorMessage, sanitizeDisplayName, sanitizeSecretError } from "@/infrastructure/security/validation";
 import fs from "fs";
 import path from "path";
 
@@ -127,19 +132,19 @@ Return ONLY the raw markdown text. No JSON wrapper, no metadata.`;
           const timeoutId = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
           try {
             const response = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                signal: controller.signal,
-                body: JSON.stringify({
+              buildGeminiEndpointUrl(modelName),
+              buildGeminiRequestInit(
+                GEMINI_API_KEY,
+                {
                   contents: [{ parts: [{ text: prompt }] }],
                   generationConfig: {
                     temperature: 0.7,
                     maxOutputTokens: 3000,
                   },
-                }),
-              }
+                },
+                GEMINI_TIMEOUT_MS,
+                controller.signal
+              )
             );
 
             if (response.status === 429) break;
@@ -165,7 +170,7 @@ Return ONLY the raw markdown text. No JSON wrapper, no metadata.`;
           console.warn("Failed to persist grammar guide in sharedStore:", writeErr);
         });
       } catch (err) {
-        console.warn("Failed to generate AI guide, using static details fallback:", err);
+        console.warn("Failed to generate AI guide, using static details fallback:", sanitizeSecretError(err));
         guideText = `## Hướng dẫn Chuyên sâu: ${lesson.title}\n\nĐây là bài học phân tích chi tiết về cấu trúc **${lesson.titleEn}**.\n\n### 1. Công thức cốt lõi\n${lesson.formulas.map(f => `- ${f}`).join("\n")}\n\n### 2. Mẹo học tập & Ghi nhớ\n> [LƯU Ý]\n> ${lesson.memoryTip}\n\n### 3. Ví dụ tiêu biểu\n${lesson.examples.map(ex => `- **${ex.en}**\n  *Ý nghĩa:* ${ex.vi}`).join("\n\n")}\n\n### 4. Lỗi sai cần tránh\n${lesson.commonMistakes.map(m => `- **Sai:** *${m.wrong}* → **Đúng:** *${m.correct}*\n  *Giải thích:* ${m.explanation}`).join("\n\n")}`;
       }
 
@@ -240,12 +245,10 @@ Instructions:
           const timeoutId = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
           try {
             const response = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                signal: controller.signal,
-                body: JSON.stringify({
+              buildGeminiEndpointUrl(modelName),
+              buildGeminiRequestInit(
+                GEMINI_API_KEY,
+                {
                   contents: contents,
                   systemInstruction: {
                     parts: [{ text: systemPrompt }],
@@ -254,8 +257,10 @@ Instructions:
                     temperature: 0.7,
                     maxOutputTokens: 1024,
                   },
-                }),
-              }
+                },
+                GEMINI_TIMEOUT_MS,
+                controller.signal
+              )
             );
 
             if (response.status === 429) break;

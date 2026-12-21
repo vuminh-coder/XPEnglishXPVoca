@@ -1,7 +1,16 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
-import { isRateLimited } from "@/infrastructure/security/rateLimit";
-import { GEMINI_MODELS, getServerGeminiApiKey } from "@/infrastructure/security/aiGuard";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
+import {
+  buildGeminiEndpointUrl,
+  buildGeminiRequestInit,
+  GEMINI_MODELS,
+  getServerGeminiApiKey,
+} from "@/infrastructure/security/aiGuard";
+import { sanitizeSecretError } from "@/infrastructure/security/validation";
 import { NextResponse } from "next/server";
+
+const MAX_WRITING_TOPIC_CHARS = 300;
+const MAX_WRITING_ESSAY_CHARS = 6_000;
 
 export async function POST(request: Request) {
   try {
@@ -10,16 +19,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    if (isRateLimited(`ai_writing_${userId}`, 15, 60 * 1000)) {
+    if (await isDistributedRateLimited(`ai_writing_${userId}`, 15, 60 * 1000)) {
       return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
     }
 
-    const body = await request.json();
-    const { topic, essay } = body;
+    const body = await request.json().catch(() => null);
+    const rawTopic = typeof body?.topic === "string" ? body.topic.trim() : "";
+    const rawEssay = typeof body?.essay === "string" ? body.essay.trim() : "";
 
-    if (!topic || !essay) {
+    if (!rawTopic || !rawEssay) {
       return NextResponse.json({ error: "Missing topic or essay content" }, { status: 400 });
     }
+
+    const topic = rawTopic.slice(0, MAX_WRITING_TOPIC_CHARS);
+    const essay = rawEssay.slice(0, MAX_WRITING_ESSAY_CHARS);
 
     const apiKey = getServerGeminiApiKey();
 
@@ -73,27 +86,23 @@ export async function POST(request: Request) {
     for (const modelName of GEMINI_MODELS) {
       try {
         const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [
-                {
-                  role: "user",
-                  parts: [{ text: userPrompt }]
-                }
-              ],
-              systemInstruction: {
-                parts: [{ text: systemPrompt }]
+          buildGeminiEndpointUrl(modelName),
+          buildGeminiRequestInit(apiKey, {
+            contents: [
+              {
+                role: "user",
+                parts: [{ text: userPrompt }],
               },
-              generationConfig: {
-                temperature: 0.2,
-                maxOutputTokens: 2048,
-                responseMimeType: "application/json"
-              }
-            })
-          }
+            ],
+            systemInstruction: {
+              parts: [{ text: systemPrompt }],
+            },
+            generationConfig: {
+              temperature: 0.2,
+              maxOutputTokens: 2048,
+              responseMimeType: "application/json",
+            },
+          })
         );
 
         if (response.status === 429) break;
@@ -112,7 +121,7 @@ export async function POST(request: Request) {
           }
         }
       } catch (mErr) {
-        console.warn(`AI Writing model ${modelName} call failed, trying next fallback:`, mErr);
+        console.warn(`AI Writing model ${modelName} call failed, trying next fallback:`, sanitizeSecretError(mErr));
       }
     }
 

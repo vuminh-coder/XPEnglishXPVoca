@@ -9,6 +9,7 @@ import {
   hasValidOAuthState,
 } from "@/infrastructure/auth/oauthState";
 import { resolveRequestOrigin } from "@/infrastructure/auth/sessionHelpers";
+import { sanitizeSecretError } from "@/infrastructure/security/validation";
 
 function redirectToLogin(req: NextRequest, error: string) {
   const response = NextResponse.redirect(
@@ -51,6 +52,7 @@ export async function GET(req: NextRequest) {
         grant_type: "authorization_code",
       }),
       cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
     });
     const tokenData = await tokenRes.json();
     if (!tokenRes.ok || !tokenData.access_token) {
@@ -61,6 +63,7 @@ export async function GET(req: NextRequest) {
     const profileRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
       headers: { Authorization: `Bearer ${tokenData.access_token}` },
       cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
     });
     const googleUser = await profileRes.json();
     if (!profileRes.ok || !googleUser.email) {
@@ -90,7 +93,7 @@ export async function GET(req: NextRequest) {
       useCookieRedirect: true,
     });
   } catch (error) {
-    console.error("Google OAuth callback error:", error);
+    console.error("Google OAuth callback error:", sanitizeSecretError(error));
     return redirectToLogin(req, "google_server_error");
   }
 }

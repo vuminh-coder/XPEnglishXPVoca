@@ -1,6 +1,8 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import {
+  buildGeminiEndpointUrl,
+  buildGeminiRequestInit,
   GEMINI_MODELS,
   getServerGeminiApiKey,
   requireAuthenticatedAiCaller,
@@ -86,15 +88,15 @@ Return ONLY valid JSON matching this exact structure (NO MARKDOWN BACKTICKS):
         const timeoutId = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
         try {
           const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
+            buildGeminiEndpointUrl(modelName),
+            buildGeminiRequestInit(
+              apiKey,
+              {
                 contents: [{ role: "user", parts: [{ text: prompt }] }],
-              }),
-              signal: controller.signal,
-            }
+              },
+              GEMINI_TIMEOUT_MS,
+              controller.signal
+            )
           );
 
           if (response.status === 429) break;

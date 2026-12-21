@@ -5,7 +5,8 @@ import type {
   VideoStudySetResponse,
 } from "@/shared/types";
 import { GEMINI_MODELS } from "@/shared/constants/aiEngine";
-import { sanitizeInput } from "@/infrastructure/security/validation";
+import { buildGeminiEndpointUrl, buildGeminiRequestInit } from "@/infrastructure/security/aiGuard";
+import { escapeRegExp, sanitizeInput } from "@/infrastructure/security/validation";
 import { consumeDailyCounterQuota } from "@/infrastructure/security/telemetryGuard";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 
@@ -112,7 +113,7 @@ function generateHeuristicStudySet(
 
     quizzes.push({
       id: `qz_${videoId}_2`,
-      question: `Điền từ thích hợp vào chỗ trống dựa theo nội dung video: "${flashcards[1]?.contextSentence.replace(new RegExp(flashcards[1]?.word, "i"), "_____")}"`,
+      question: `Điền từ thích hợp vào chỗ trống dựa theo nội dung video: "${flashcards[1]?.contextSentence.replace(new RegExp(escapeRegExp(flashcards[1]?.word || ""), "i"), "_____")}"`,
       options: [
         flashcards[1]?.word || "Word B",
         "yesterday",
@@ -293,11 +294,10 @@ Generate the comprehensive study set with 8-12 flashcards and 3-5 quizzes now.`;
       for (const modelName of modelsToTry) {
         try {
           const geminiRes = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
+            buildGeminiEndpointUrl(modelName),
+            buildGeminiRequestInit(
+              apiKey,
+              {
                 contents: [{ role: "user", parts: [{ text: userPrompt }] }],
                 systemInstruction: { parts: [{ text: systemPrompt }] },
                 generationConfig: {
@@ -305,9 +305,9 @@ Generate the comprehensive study set with 8-12 flashcards and 3-5 quizzes now.`;
                   maxOutputTokens: 3000,
                   responseMimeType: "application/json",
                 },
-              }),
-              signal: AbortSignal.timeout(8000),
-            }
+              },
+              8000
+            )
           );
 
           if (geminiRes.status === 429) break;

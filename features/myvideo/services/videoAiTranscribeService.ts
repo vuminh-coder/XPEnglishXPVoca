@@ -16,6 +16,7 @@ import {
 } from "@/features/listening/services/subtitleNormalizer";
 import { translateMissingVietnameseBatch } from "@/features/listening/services/subtitleTranslateHelper";
 import { GEMINI_MODELS } from "@/shared/constants/aiEngine";
+import { buildGeminiEndpointUrl, buildGeminiRequestInit } from "@/infrastructure/security/aiGuard";
 
 export interface AiGeneratedSubtitleItem {
   id: number;
@@ -183,20 +184,21 @@ Requirements:
       let chunkAligned = false;
       for (const modelName of modelsToTry) {
         try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-          const res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: {
-                temperature: 0.1,
-                maxOutputTokens: 4000,
-                responseMimeType: "application/json",
+          const res = await fetch(
+            buildGeminiEndpointUrl(modelName),
+            buildGeminiRequestInit(
+              apiKey,
+              {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  temperature: 0.1,
+                  maxOutputTokens: 4000,
+                  responseMimeType: "application/json",
+                },
               },
-            }),
-            signal: AbortSignal.timeout(12000),
-          });
+              12000
+            )
+          );
 
           if (res.ok) {
             const data = await res.json();

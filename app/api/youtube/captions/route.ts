@@ -246,7 +246,9 @@ export async function GET(request: NextRequest) {
     const preferredLang = sanitizePreferredLang(searchParams.get("lang"));
     const forceRefresh = searchParams.get("force") === "1";
 
-    const { checkConversationalAiRateLimit } = await import("@/infrastructure/security/aiGuard");
+    const { checkConversationalAiRateLimit, isGuestYouTubeAiRefineAllowed } = await import(
+      "@/infrastructure/security/aiGuard"
+    );
     const guard = await checkConversationalAiRateLimit(
       request,
       forceRefresh ? "youtube_captions_force" : "youtube_captions",
@@ -257,7 +259,7 @@ export async function GET(request: NextRequest) {
     if (guard.rateLimitedResponse) return guard.rateLimitedResponse;
 
     const allowAiPunctuation = Boolean(
-      guard.authenticatedId || process.env.ALLOW_GUEST_YOUTUBE_AI_REFINE === "true"
+      guard.authenticatedId || isGuestYouTubeAiRefineAllowed()
     );
     return await handleCaptionsRequest(rawVideoId, preferredLang, forceRefresh, allowAiPunctuation);
   } catch (error: unknown) {
@@ -279,7 +281,9 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    const { checkConversationalAiRateLimit } = await import("@/infrastructure/security/aiGuard");
+    const { checkConversationalAiRateLimit, isGuestYouTubeAiRefineAllowed } = await import(
+      "@/infrastructure/security/aiGuard"
+    );
     const prelimGuard = await checkConversationalAiRateLimit(
       request,
       "youtube_captions",
@@ -306,7 +310,7 @@ export async function POST(request: NextRequest) {
     }
 
     const allowAiPunctuation = Boolean(
-      prelimGuard.authenticatedId || process.env.ALLOW_GUEST_YOUTUBE_AI_REFINE === "true"
+      prelimGuard.authenticatedId || isGuestYouTubeAiRefineAllowed()
     );
     return await handleCaptionsRequest(rawVideoId, preferredLang, forceRefresh, allowAiPunctuation);
   } catch (error: unknown) {

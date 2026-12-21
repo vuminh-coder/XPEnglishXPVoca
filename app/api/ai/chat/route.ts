@@ -1,4 +1,11 @@
-import { checkConversationalAiRateLimit, GEMINI_MODELS, getServerGeminiApiKey } from "@/infrastructure/security/aiGuard";
+import {
+  buildGeminiEndpointUrl,
+  buildGeminiRequestInit,
+  checkConversationalAiRateLimit,
+  GEMINI_MODELS,
+  getServerGeminiApiKey,
+} from "@/infrastructure/security/aiGuard";
+import { sanitizeSecretError } from "@/infrastructure/security/validation";
 import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { prisma } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
@@ -789,12 +796,10 @@ CRITICAL RULES:
         const modelName = modelsToTry[mIdx];
         try {
           const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              signal: AbortSignal.timeout(GEMINI_FETCH_TIMEOUT_MS),
-              body: JSON.stringify({
+            buildGeminiEndpointUrl(modelName),
+            buildGeminiRequestInit(
+              apiKey,
+              {
                 contents: effectiveContents,
                 systemInstruction: { parts: [{ text: systemPrompt }] },
                 generationConfig: {
@@ -802,8 +807,9 @@ CRITICAL RULES:
                   maxOutputTokens: 2048,
                   responseMimeType: "application/json",
                 },
-              }),
-            }
+              },
+              GEMINI_FETCH_TIMEOUT_MS
+            )
           );
 
           if (response.status === 429) {
@@ -825,7 +831,7 @@ CRITICAL RULES:
             }
           }
         } catch (mErr) {
-          console.warn(`Gemini model ${modelName} call failed, trying fallback:`, mErr);
+          console.warn(`Gemini model ${modelName} call failed, trying fallback:`, sanitizeSecretError(mErr));
         }
       }
     }

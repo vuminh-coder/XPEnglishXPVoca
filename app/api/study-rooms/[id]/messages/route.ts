@@ -261,7 +261,11 @@ export async function POST(
             .slice(0, MAX_AI_QUERY_LENGTH);
           const prompt = `Bạn là Trợ lý AI Mentor trong Phòng Học Nhóm Tiếng Anh. Hãy trả lời ngắn gọn, truyền cảm hứng và hữu ích cho câu hỏi sau của học viên:\n"${query || "Chào AI, tư vấn mẹo học từ vựng hiệu quả giúp nhóm nhé!"}"`;
 
-          const { GEMINI_MODELS } = await import("@/infrastructure/security/aiGuard");
+          const {
+            buildGeminiEndpointUrl,
+            buildGeminiRequestInit,
+            GEMINI_MODELS,
+          } = await import("@/infrastructure/security/aiGuard");
           let replyText = "Chúc nhóm học tập thật tốt và bứt phá điểm số nhé! 🚀";
 
           for (const modelName of GEMINI_MODELS) {
@@ -269,15 +273,15 @@ export async function POST(
             const timeoutId = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
             try {
               const res = await fetch(
-                `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
-                {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  signal: controller.signal,
-                  body: JSON.stringify({
+                buildGeminiEndpointUrl(modelName),
+                buildGeminiRequestInit(
+                  apiKey,
+                  {
                     contents: [{ parts: [{ text: prompt }] }],
-                  }),
-                }
+                  },
+                  GEMINI_TIMEOUT_MS,
+                  controller.signal
+                )
               );
               if (!res.ok) {
                 if (res.status === 429) break;

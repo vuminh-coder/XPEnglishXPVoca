@@ -26,6 +26,45 @@ export function getServerGeminiApiKey(): string {
   return process.env.GEMINI_API_KEY?.trim() || "";
 }
 
+export const GEMINI_DEFAULT_TIMEOUT_MS = 15_000;
+
+/**
+ * Restricts ALLOW_GUEST_YOUTUBE_AI_REFINE strictly to non-production environments.
+ */
+export function isGuestYouTubeAiRefineAllowed(): boolean {
+  return (
+    process.env.NODE_ENV !== "production" &&
+    process.env.ALLOW_GUEST_YOUTUBE_AI_REFINE === "true"
+  );
+}
+
+/**
+ * Builds Gemini REST endpoint without placing API keys in URL query strings.
+ */
+export function buildGeminiEndpointUrl(modelName: string): string {
+  return `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+}
+
+/**
+ * Builds standardized RequestInit with `x-goog-api-key` header and AbortSignal timeout.
+ */
+export function buildGeminiRequestInit(
+  apiKey: string,
+  payload: unknown,
+  timeoutMs = GEMINI_DEFAULT_TIMEOUT_MS,
+  signal?: AbortSignal
+): RequestInit {
+  return {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey,
+    },
+    body: JSON.stringify(payload),
+    signal: signal ?? AbortSignal.timeout(timeoutMs),
+  };
+}
+
 /**
  * Enforces strict JWT authentication + per-user rate limiting for protected AI endpoints.
  */

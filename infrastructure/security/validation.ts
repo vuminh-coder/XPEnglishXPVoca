@@ -209,14 +209,40 @@ export async function isStreamPayloadTooLarge(request: Request, maxSizeBytes: nu
 }
 
 /**
- * Logs full error details server-side and returns a safe client-facing message
- * without leaking SQL queries, Prisma internals, or connection strings.
+ * Escapes regex metacharacters so user/data strings can be safely compiled into RegExp.
+ */
+export function escapeRegExp(value: string): string {
+  return String(value || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Redacts API keys, OAuth secrets, and access tokens from URL query parameters and Bearer headers.
+ */
+export function redactSensitiveUrls(input: string): string {
+  return String(input || "")
+    .replace(/([?&](?:key|access_token|client_secret|refresh_token|token)=)[^&\s"'`]+/gi, "$1[REDACTED]")
+    .replace(/(Bearer\s+)[A-Za-z0-9._~+/-]+=*/gi, "$1[REDACTED]");
+}
+
+/**
+ * Formats an unknown error safely for server logging without exposing URL query secrets or tokens.
+ */
+export function sanitizeSecretError(error: unknown): string {
+  if (error instanceof Error) {
+    return redactSensitiveUrls(`${error.name}: ${error.message}`);
+  }
+  return redactSensitiveUrls(String(error));
+}
+
+/**
+ * Logs full error details server-side (redacting any URL query tokens/keys) and returns
+ * a safe client-facing message without leaking SQL queries, Prisma internals, or connection strings.
  */
 export function safeApiErrorMessage(
   error: unknown,
   fallback = "Đã xảy ra lỗi máy chủ nội bộ. Vui lòng thử lại sau."
 ): string {
-  console.error("[API Internal Error]:", error);
+  console.error("[API Internal Error]:", sanitizeSecretError(error));
   const errObj = error as { name?: string; code?: string } | null | undefined;
   if (errObj?.name === "PrismaClientInitializationError") {
     return "Hệ thống cơ sở dữ liệu hiện không khả dụng. Vui lòng quay lại sau.";
