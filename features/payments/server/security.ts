@@ -81,14 +81,64 @@ function extractHostAndHostname(
   }
 }
 
+function parseAllowedOriginsCsv(
+  rawCsv: string | undefined,
+  isProduction: boolean
+): string[] {
+  if (!rawCsv?.trim()) return [];
+  const valid: string[] = [];
+
+  for (const rawItem of rawCsv.split(",")) {
+    const trimmed = rawItem.trim();
+    if (!trimmed) continue;
+    try {
+      const parsed = new URL(trimmed);
+      const isHttps = parsed.protocol === "https:";
+      const isDevLoopbackHttp =
+        !isProduction &&
+        parsed.protocol === "http:" &&
+        isLoopbackHostname(parsed.hostname);
+
+      if (isHttps || isDevLoopbackHttp) {
+        valid.push(parsed.origin);
+      }
+    } catch {
+      // Bỏ qua origin sai định dạng
+    }
+  }
+
+  return valid;
+}
+
 function collectAllowedOrigins(env: Record<string, string | undefined> = process.env): Set<string> {
+  const isProduction = (env.NODE_ENV || "").toLowerCase() === "production";
   const allowed = new Set<string>();
+
   const configuredPublicAppUrl = env.NEXT_PUBLIC_APP_URL?.trim();
+  const configuredAllowedOrigins = env.ALLOWED_ORIGINS?.trim();
+  const isVercelPreview = (env.VERCEL_ENV || "").trim().toLowerCase() === "preview";
+
   if (configuredPublicAppUrl) {
     const exactOrigin = parseOriginCandidate(configuredPublicAppUrl);
     if (exactOrigin) {
       allowed.add(exactOrigin);
     }
+  }
+
+  if (configuredAllowedOrigins) {
+    for (const origin of parseAllowedOriginsCsv(configuredAllowedOrigins, isProduction)) {
+      allowed.add(origin);
+    }
+  }
+
+  if (isVercelPreview && env.VERCEL_URL?.trim()) {
+    const previewOrigin = parseOriginCandidate(env.VERCEL_URL, true);
+    if (previewOrigin) {
+      allowed.add(previewOrigin);
+    }
+  }
+
+  if (configuredPublicAppUrl || configuredAllowedOrigins) {
     return allowed;
   }
 
@@ -102,7 +152,7 @@ function collectAllowedOrigins(env: Record<string, string | undefined> = process
     if (origin) allowed.add(origin);
   }
 
-  if ((env.NODE_ENV || "").toLowerCase() !== "production") {
+  if (!isProduction) {
     allowed.add("http://localhost:3000");
     allowed.add("http://127.0.0.1:3000");
   }
@@ -121,10 +171,12 @@ export function verifySameOriginCsrf(
     return false;
   }
 
-  const hasExplicitPublicAppUrl = Boolean(env.NEXT_PUBLIC_APP_URL?.trim());
+  const hasExplicitOriginConfig = Boolean(
+    env.NEXT_PUBLIC_APP_URL?.trim() || env.ALLOWED_ORIGINS?.trim()
+  );
   const allowedOrigins = collectAllowedOrigins(env);
 
-  if (!hasExplicitPublicAppUrl) {
+  if (!hasExplicitOriginConfig) {
     try {
       const parsedReq = new URL(req.url);
       const reqUrlOrigin = parsedReq.origin;
