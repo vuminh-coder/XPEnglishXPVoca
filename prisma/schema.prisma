@@ -72,7 +72,9 @@ model Profile {
   savedVideos         UserSavedVideo[]
 
   @@index([totalXp(sort: Desc)])
+  @@index([minutesStudied(sort: Desc), totalXp(sort: Desc)])
   @@index([username])
+  @@index([passwordResetToken])
   @@index([emailVerificationToken])
   @@map("profiles")
 }
@@ -205,6 +207,7 @@ model Group {
   creator     Profile       @relation("CreatedGroups", fields: [createdById], references: [id], onDelete: Cascade)
   members     GroupMember[]
 
+  @@index([createdAt(sort: Desc)])
   @@map("groups")
 }
 
@@ -415,6 +418,7 @@ model GrammarProgress {
 
   @@index([userId])
   @@index([topicId])
+  @@index([userId, createdAt(sort: Desc)])
   @@map("grammar_progress")
 }
 
@@ -449,6 +453,7 @@ model StudyRoom {
   messages    RoomMessage[]
   members     StudyRoomMember[]
 
+  @@index([createdAt(sort: Desc)])
   @@map("study_rooms")
 }
 
@@ -461,6 +466,7 @@ model StudyRoomMember {
   user     Profile   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([roomId, userId])
+  @@index([roomId, joinedAt])
   @@map("study_room_members")
 }
 
@@ -511,6 +517,7 @@ model ListeningLesson {
   @@index([orderIndex])
   @@index([level, orderIndex])
   @@index([category, orderIndex])
+  @@index([createdAt(sort: Desc)])
   @@map("listening_lessons")
 }
 
@@ -619,6 +626,8 @@ model SubscriptionOrder {
 
   @@index([userId])
   @@index([status])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
   @@index([transferSyntax])
   @@map("subscription_orders")
 }
@@ -869,6 +878,8 @@ model VideoLesson {
   @@index([categoryId])
   @@index([playlistId])
   @@index([externalId])
+  @@index([createdAt(sort: Desc)])
+  @@index([viewCount(sort: Desc)])
   @@map("video_lessons")
 }
 
