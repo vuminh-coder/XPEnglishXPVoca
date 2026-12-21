@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isPayloadTooLarge } from "@/infrastructure/security/validation";
 import {
   buildPaymentsDisabledResponsePayload,
+  isAutoRefundWebhookEnabled,
   isPaymentsEnabled,
 } from "@/infrastructure/security/paymentKillSwitch";
 import { getPaymentProvider } from "@/features/payments/providers/registry";
@@ -140,6 +141,7 @@ export async function POST(
         providerOrderCode: event.providerOrderCode,
         amountVnd: event.amountVnd,
         currency: event.currency,
+        allowAutoRefund: isAutoRefundWebhookEnabled(),
         reason: "Hoàn tiền tự động từ webhook cổng thanh toán.",
         occurredAt: event.occurredAt,
         rawPayload: event.maskedPayload,

@@ -244,6 +244,7 @@ export interface VerifiedRefundWebhookInput {
   amountVnd: number;
   currency?: string;
   reason?: string;
+  allowAutoRefund?: boolean;
   occurredAt?: Date;
   rawPayload: unknown;
   now?: Date;

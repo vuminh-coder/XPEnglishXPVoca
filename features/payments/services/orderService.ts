@@ -20,6 +20,7 @@ import {
   VerifiedRefundWebhookInput,
 } from "../types";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { isAutoRefundWebhookEnabled } from "@/infrastructure/security/paymentKillSwitch";
 import {
   PaymentDbClient,
   PaymentTxClient,
@@ -1289,6 +1290,47 @@ export async function applyVerifiedRefundWebhook(
   }
 
   if (!initialOrder) {
+    const allowAutoRefund = input.allowAutoRefund ?? isAutoRefundWebhookEnabled();
+    if (!allowAutoRefund) {
+      await db.$transaction(async (tx) => {
+        await tx.paymentEvent.update({
+          where: { id: eventId },
+          data: {
+            processingStatus: "NEEDS_REVIEW",
+            errorReason: "AUTO_REFUND_WEBHOOK_DISABLED_ORDER_NOT_FOUND",
+            processedAt: now,
+          },
+        });
+        if (tx.auditLog?.create) {
+          await tx.auditLog.create({
+            data: {
+              actorId: `WEBHOOK:${input.provider}`,
+              actorRole: "WEBHOOK",
+              action: "PAYMENT_SUSPECTED_REFUND_WEBHOOK_REVIEW",
+              targetType: "PaymentEvent",
+              targetId: eventId,
+              reason:
+                "Nhận webhook nghi hoàn tiền chưa rõ đơn hàng khi PAYMENTS_AUTO_REFUND_WEBHOOK đang TẮT.",
+              metadata: {
+                provider: input.provider,
+                providerOrderCode: input.providerOrderCode?.toString() ?? null,
+                providerEventId: input.providerEventId,
+                amountVnd: input.amountVnd,
+                autoRefundEnabled: false,
+              } as Prisma.InputJsonValue,
+            },
+          });
+        }
+      });
+      return {
+        outcome: "NEEDS_REVIEW",
+        eventId,
+        orderId: null,
+        entitlementId: null,
+        reason: "AUTO_REFUND_WEBHOOK_DISABLED",
+      };
+    }
+
     await markEventAndMaybeOrderReview(db, {
       eventId,
       order: null,
@@ -1301,6 +1343,64 @@ export async function applyVerifiedRefundWebhook(
       orderId: null,
       entitlementId: null,
       reason: "REFUND_ORDER_NOT_FOUND",
+    };
+  }
+
+  const allowAutoRefund = input.allowAutoRefund ?? isAutoRefundWebhookEnabled();
+  if (!allowAutoRefund) {
+    const reviewNote = `[${now.toISOString()}] Webhook nghi hoàn tiền (event=${input.providerEventId}) bị chặn tự động theo PAYMENTS_AUTO_REFUND_WEBHOOK=false — giữ nguyên quyền lợi, chuyển đối soát Admin.`;
+    await db.$transaction(async (tx) => {
+      if (initialOrder.status !== "REFUNDED") {
+        await tx.paymentOrder.update({
+          where: { id: initialOrder.id },
+          data: {
+            status: "NEEDS_REVIEW",
+            notes: appendOrderNote(initialOrder.notes, reviewNote),
+          },
+        });
+      }
+
+      await tx.paymentEvent.update({
+        where: { id: eventId },
+        data: {
+          orderId: initialOrder.id,
+          processingStatus: "NEEDS_REVIEW",
+          errorReason: "AUTO_REFUND_WEBHOOK_DISABLED",
+          processedAt: now,
+        },
+      });
+
+      if (tx.auditLog?.create) {
+        await tx.auditLog.create({
+          data: {
+            actorId: `WEBHOOK:${input.provider}`,
+            actorRole: "WEBHOOK",
+            action: "PAYMENT_SUSPECTED_REFUND_WEBHOOK_REVIEW",
+            targetType: "PaymentOrder",
+            targetId: initialOrder.id,
+            reason:
+              "Nhận webhook nghi hoàn tiền nhưng PAYMENTS_AUTO_REFUND_WEBHOOK đang TẮT — giữ nguyên quyền lợi, chuyển Admin đối soát.",
+            metadata: {
+              planId: initialOrder.planId,
+              amountVnd: input.amountVnd,
+              previousStatus: initialOrder.status,
+              provider: input.provider,
+              providerOrderCode: input.providerOrderCode?.toString() ?? null,
+              providerEventId: input.providerEventId,
+              autoRefundEnabled: false,
+              entitlementUntouched: true,
+            } as Prisma.InputJsonValue,
+          },
+        });
+      }
+    });
+
+    return {
+      outcome: "NEEDS_REVIEW",
+      eventId,
+      orderId: initialOrder.id,
+      entitlementId: null,
+      reason: "AUTO_REFUND_WEBHOOK_DISABLED",
     };
   }
 

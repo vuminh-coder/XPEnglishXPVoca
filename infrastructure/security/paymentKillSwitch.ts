@@ -16,3 +16,13 @@ export function buildPaymentsDisabledResponsePayload() {
     error: "Hệ thống chưa mở thanh toán.",
   };
 }
+
+/**
+ * Cờ cho phép webhook tự động hoàn tiền & thu hồi quyền lợi (PAYMENTS_AUTO_REFUND_WEBHOOK).
+ * Mặc định TẮT (false) vì PayOS Payin webhook không định nghĩa sự kiện refund reversal chuẩn.
+ */
+export function isAutoRefundWebhookEnabled(
+  env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env
+): boolean {
+  return (env.PAYMENTS_AUTO_REFUND_WEBHOOK ?? "").trim().toLowerCase() === "true";
+}

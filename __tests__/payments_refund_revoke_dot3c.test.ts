@@ -734,6 +734,7 @@ describe("Đợt 3C-1 — Payments V2 REFUNDED & REVOKED Flow", () => {
       { code: "REFUNDED", desc: "Refunded", success: false }
     );
 
+    process.env.PAYMENTS_AUTO_REFUND_WEBHOOK = "true";
     const whRes = await webhookRoute(
       new NextRequest("http://localhost:3000/api/payments/webhooks/payos", {
         method: "POST",
