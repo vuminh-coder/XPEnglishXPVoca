@@ -14,6 +14,11 @@ const DELETE_REAUTH_FAIL_LIMIT = 5;
 const DELETE_REAUTH_FAIL_WINDOW_MS = 15 * 60 * 1000;
 const JWT_REVOCATION_TTL_MS = 31 * 24 * 60 * 60 * 1000;
 
+export const ACCOUNT_DELETE_TRANSACTION_OPTIONS = {
+  maxWait: 10_000,
+  timeout: 30_000,
+} as const;
+
 const ALLOWED_OAUTH_CONFIRM_PHRASES = new Set([
   "XOA TAI KHOAN",
   "XÓA TÀI KHOẢN",
@@ -493,9 +498,7 @@ export async function executeAccountDeletion(
       transferredRooms,
       deletedRooms,
     };
-  },
-    { maxWait: 5000, timeout: 20000 }
-  );
+  }, ACCOUNT_DELETE_TRANSACTION_OPTIONS);
 
   return {
     status: 200,
