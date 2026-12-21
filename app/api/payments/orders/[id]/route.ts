@@ -144,7 +144,7 @@ export async function GET(
       }
     }
 
-    const entitlement = await getEntitlement(currentOrder.userId, { now });
+    const entitlement = await getEntitlement(currentOrder.userId ?? "guest_user", { now });
 
     return NextResponse.json(
       {

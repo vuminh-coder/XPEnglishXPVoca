@@ -102,6 +102,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (!order.userId) {
+      return NextResponse.json(
+        { success: false, error: "Order user account was deleted/anonymized" },
+        { status: 409 }
+      );
+    }
+
     if (amount < order.amount) {
       return NextResponse.json(
         { success: false, error: "Paid amount is less than order amount" },

@@ -744,6 +744,24 @@ export async function applyVerifiedPayment(
       };
     }
 
+    if (!initialOrder.userId) {
+      await markEventAndMaybeOrderReview(tx, {
+        eventId,
+        order: initialOrder,
+        moveOrderToReview: true,
+        reason: "ANONYMIZED_ACCOUNT_DELETED",
+        receivedAmountVnd: input.amountVnd,
+        now,
+      });
+      return {
+        outcome: "NEEDS_REVIEW",
+        eventId,
+        orderId: initialOrder.id,
+        entitlementId: null,
+        reason: "ANONYMIZED_ACCOUNT_DELETED",
+      };
+    }
+
     const grantResult = await grantEntitlementInTx(tx, {
       userId: initialOrder.userId,
       orderId: initialOrder.id,

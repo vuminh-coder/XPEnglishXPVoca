@@ -61,7 +61,7 @@ export interface PlanCatalogRecord {
 
 export interface PaymentOrderRecord {
   id: string;
-  userId: string;
+  userId: string | null;
   planId: string;
   amountVnd: number;
   currency: string;

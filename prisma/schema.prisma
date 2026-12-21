@@ -32,6 +32,10 @@ model Profile {
   streakFreezes       Int              @default(0) @map("streak_freezes")
   passwordResetToken  String?          @map("password_reset_token") @db.VarChar(255)
   passwordResetExpires DateTime?       @map("password_reset_expires")
+  ageConfirmedAt      DateTime?        @map("age_confirmed_at")
+  emailVerifiedAt     DateTime?        @map("email_verified_at")
+  emailVerificationToken String?       @map("email_verification_token") @db.VarChar(255)
+  emailVerificationExpires DateTime?   @map("email_verification_expires")
   activeAvatarFrame   String?          @map("active_avatar_frame") @db.VarChar(100)
   activeChatBubble    String?          @map("active_chat_bubble") @db.VarChar(100)
   role                String           @default("USER") @db.VarChar(20)
@@ -69,6 +73,7 @@ model Profile {
 
   @@index([totalXp(sort: Desc)])
   @@index([username])
+  @@index([emailVerificationToken])
   @@map("profiles")
 }
 
@@ -598,7 +603,7 @@ model AiPracticeSession {
 
 model SubscriptionOrder {
   id              String    @id @default(uuid()) @db.VarChar(255)
-  userId          String    @map("user_id") @db.VarChar(255)
+  userId          String?   @map("user_id") @db.VarChar(255)
   planKey         String    @map("plan_key") @db.VarChar(50) // "monthly", "yearly", "lifetime"
   amount          Int
   currency        String    @default("VND") @db.VarChar(10)
@@ -610,7 +615,7 @@ model SubscriptionOrder {
   activatedAt     DateTime? @map("activated_at")
   expiresAt       DateTime? @map("expires_at")
 
-  user            Profile   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            Profile?  @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([userId])
   @@index([status])
@@ -673,7 +678,7 @@ model PlanCatalog {
 
 model PaymentOrder {
   id                    String             @id @default(uuid()) @db.VarChar(255)
-  userId                String             @map("user_id") @db.VarChar(255)
+  userId                String?            @map("user_id") @db.VarChar(255)
   planId                String             @map("plan_id") @db.VarChar(50)
   amountVnd             Int                @map("amount_vnd")
   currency              String             @default("VND") @db.VarChar(10)
@@ -700,7 +705,7 @@ model PaymentOrder {
   createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz
   updatedAt             DateTime           @updatedAt @map("updated_at") @db.Timestamptz
 
-  user        Profile                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        Profile?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
   plan        PlanCatalog              @relation(fields: [planId], references: [id], onDelete: Restrict)
   events      PaymentEvent[]
   entitlement SubscriptionEntitlement?
