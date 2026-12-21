@@ -8,9 +8,9 @@
 | Route | Mục Đích | Ghi Chú Kỹ Thuật & Skeleton |
 |:---|:---|:---|
 | `/` | Trang chủ Landing Page | Hero ảnh chụp các trang phổ biến xếp chồng lướt xoay vòng (`LandingShowcaseDeck`), lộ trình SRS/Bento & 1:1 `app/loading.tsx`. |
-| `/privacy`, `/terms` | Chính sách quyền riêng tư & Điều khoản | Trang tĩnh nội dung pháp lý cập nhật (giới hạn 16+, xuất dữ liệu JSON, xóa tài khoản & lưu trữ giao dịch ẩn danh kế toán). |
+| `/privacy`, `/terms` | Chính sách quyền riêng tư & Điều khoản | Trang nội dung pháp lý cập nhật (mở cho mọi độ tuổi, bảo vệ người dưới 16 tuổi, xác nhận đủ 18 tuổi/giám hộ khi thanh toán, xuất dữ liệu JSON, xóa tài khoản & lưu trữ giao dịch ẩn danh kế toán). |
 | `/login` | Đăng nhập (Email, Google, Facebook OAuth 2.0) | CSRF 32-byte cookie `state`, Strength/Caps Lock UX, `app/(auth)/login/loading.tsx`. |
-| `/register` | Đăng ký tài khoản mới | Thước đo độ mạnh mật khẩu 4 mức, khớp mật khẩu tức thì, ô xác nhận `>= 16` tuổi, `loading.tsx`. |
+| `/register` | Đăng ký tài khoản mới | Thước đo độ mạnh mật khẩu 4 mức, khớp mật khẩu tức thì, ô đồng ý Điều khoản & Chính sách kèm lưu ý cha mẹ/người giám hộ cho người dưới 16 tuổi, `loading.tsx`. |
 | `/verify-email` | Xác minh địa chỉ email tài khoản | Hỗ trợ `?token=...` tự động xác minh hoặc nhập token thủ công (public route không redirect người đang đăng nhập). |
 | `/forgot-password` | Khôi phục & đặt lại mật khẩu 3 bước | Email -> Cooldown 60s -> `?token=...` reset, `loading.tsx`. |
 

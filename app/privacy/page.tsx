@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Chính Sách Quyền Riêng Tư (Privacy Policy) - XP English | XP Voca",
   description:
-    "Chính sách quyền riêng tư, giới hạn độ tuổi 16+, quyền xuất dữ liệu JSON, xóa tài khoản và lưu trữ giao dịch ẩn danh tại XP English | XP Voca.",
+    "Chính sách quyền riêng tư cho người học mọi độ tuổi, xử lý dữ liệu người dưới 16 tuổi, xác nhận đủ 18 tuổi khi thanh toán, xuất dữ liệu JSON, xóa tài khoản và lưu trữ giao dịch ẩn danh tại XP English | XP Voca.",
 };
 
 export default function PrivacyPolicyPage() {
@@ -44,12 +44,15 @@ export default function PrivacyPolicyPage() {
 
         {/* Content sections in Agency Stage Card */}
         <div className="p-4 sm:p-8 bg-surface border border-theme rounded-2xl shadow-md space-y-6 text-xs sm:text-sm leading-relaxed text-sub">
-          <section className="space-y-2">
+          <section className="space-y-2.5">
             <h2 className="text-base font-bold text-main flex items-center gap-2 font-display">
-              <span className="w-2.5 h-2.5 rounded-full bg-brand" /> 1. Giới Hạn Độ Tuổi (Từ 16 Tuổi Trở Lên)
+              <span className="w-2.5 h-2.5 rounded-full bg-brand" /> 1. Phạm Vi Người Dùng &amp; Bảo Vệ Học Viên Dưới 16 Tuổi
             </h2>
             <p>
-              Nền tảng XP English | XP Voca dành cho người dùng từ <strong className="text-main">16 tuổi trở lên</strong> (hoặc người học dưới 16 tuổi đã có sự đồng ý và giám sát của phụ huynh hoặc người giám hộ hợp pháp). Khi đăng ký tài khoản mới hoặc khi tài khoản cũ chưa xác nhận độ tuổi đăng nhập lại, hệ thống yêu cầu xác nhận điều kiện độ tuổi này trước khi ghi nhận hồ sơ tuân thủ.
+              Nền tảng XP English | XP Voca mở cho <strong className="text-main">mọi người ở mọi độ tuổi</strong> học tiếng Anh miễn phí và không chặn đăng ký theo độ tuổi. Khi tạo tài khoản, nếu bạn <strong className="text-main">dưới 16 tuổi</strong>, hãy chắc rằng cha mẹ hoặc người giám hộ hợp pháp đã đồng ý cho bạn tham gia học tập trên nền tảng.
+            </p>
+            <p>
+              <strong className="text-main">Cách xử lý đối với người học dưới 16 tuổi:</strong> Hệ thống chỉ lưu các thông tin tối thiểu để đồng bộ bài học, không công khai địa chỉ email cho người dùng khác và không sử dụng dữ liệu vào mục đích quảng cáo. Cha mẹ hoặc người giám hộ có quyền kiểm tra, tải xuống bản sao JSON (<strong className="text-main">Xuất dữ liệu</strong>) hoặc yêu cầu xóa vĩnh viễn tài khoản của người dưới 16 tuổi bất kỳ lúc nào ngay tại trang Cài đặt hoặc qua kênh liên hệ quyền riêng tư.
             </p>
           </section>
 
@@ -84,10 +87,10 @@ export default function PrivacyPolicyPage() {
 
           <section className="space-y-2">
             <h2 className="text-base font-bold text-main flex items-center gap-2 font-display">
-              <span className="w-2.5 h-2.5 rounded-full bg-brand" /> 3. Mục Đích Sử Dụng &amp; Cam Kết Bảo Mật
+              <span className="w-2.5 h-2.5 rounded-full bg-brand" /> 3. Mục Đích Sử Dụng, Xác Nhận Thanh Toán &amp; Cam Kết Bảo Mật
             </h2>
             <p>
-              Chúng tôi không bán, cho thuê hoặc chia sẻ dữ liệu cá nhân của học viên cho bên thứ ba phục vụ quảng cáo. Mật khẩu được băm một chiều bằng PBKDF2 (HMAC-SHA512), phiên đăng nhập lưu bằng HTTP-Only Cookie JWT kèm cơ chế thu hồi tức thì phía máy chủ, và mọi thao tác tạo đơn thanh toán đều yêu cầu email đã xác minh.
+              Chúng tôi không bán, cho thuê hoặc chia sẻ dữ liệu cá nhân của học viên cho bên thứ ba phục vụ quảng cáo. Mật khẩu được băm một chiều bằng PBKDF2 (HMAC-SHA512), phiên đăng nhập lưu bằng HTTP-Only Cookie JWT kèm cơ chế thu hồi tức thì phía máy chủ. Khi tạo đơn thanh toán gói Premium, người dùng bắt buộc xác nhận đã từ <strong className="text-main">18 tuổi trở lên</strong> hoặc đã được cha mẹ, người giám hộ đồng ý mua gói; bằng chứng đồng ý (thời điểm, mã đơn) được lưu lại để đối soát giao dịch. Việc xác minh email vẫn được giữ qua thông báo nhắc nhở để bảo vệ tài khoản và xác thực các thay đổi nhạy cảm như đổi email.
             </p>
           </section>
 

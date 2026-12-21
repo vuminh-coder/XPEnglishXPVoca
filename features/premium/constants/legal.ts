@@ -76,27 +76,27 @@ export const PREMIUM_PRIVACY_DOC: LegalDocumentConfig = {
   key: "privacy",
   title: "Chính sách bảo mật",
   summary:
-    "Cách XP English thu thập, xác minh độ tuổi 16+, bảo vệ, xuất và xóa dữ liệu tài khoản học tập của bạn.",
+    "Cách XP English thu thập, bảo vệ người học mọi độ tuổi kể cả dưới 16 tuổi, xuất và xóa dữ liệu tài khoản học tập của bạn.",
   updatedLabel: LEGAL_UPDATED_LABEL,
   sections: [
     {
       id: "data-collected",
-      heading: "1. Giới hạn độ tuổi và dữ liệu thu thập",
+      heading: "1. Đối tượng học viên và dữ liệu thu thập",
       paragraphs: [
-        "Dịch vụ dành cho người dùng từ 16 tuổi trở lên, hoặc người học dưới 16 tuổi có sự đồng ý của phụ huynh hay người giám hộ hợp pháp.",
-        "Khi đăng nhập bằng tài khoản thường, Google hoặc Facebook, hệ thống chỉ thu thập họ tên, email, ảnh đại diện bạn cấp quyền cùng dữ liệu tiến độ học tập và lịch sử thanh toán để vận hành tài khoản.",
+        "XP English mở cho mọi người ở mọi độ tuổi học tập và không giới hạn độ tuổi lúc đăng ký. Nếu bạn dưới 16 tuổi, hãy chắc rằng cha mẹ hoặc người giám hộ hợp pháp đã đồng ý trước khi tạo tài khoản và sử dụng dịch vụ.",
+        "Đối với người học dưới 16 tuổi, hệ thống chỉ thu thập dữ liệu học tập tối thiểu, không công khai email và không dùng cho quảng cáo; cha mẹ hoặc người giám hộ có thể yêu cầu xuất dữ liệu JSON hoặc xóa tài khoản bất kỳ lúc nào. Khi đăng nhập bằng tài khoản thường, Google hoặc Facebook, hệ thống thu thập họ tên, email, ảnh đại diện bạn cấp quyền cùng dữ liệu tiến độ học và lịch sử đơn thanh toán.",
       ],
     },
     {
       id: "usage",
-      heading: "2. Mục đích sử dụng dữ liệu",
+      heading: "2. Mục đích sử dụng dữ liệu và xác nhận thanh toán",
       paragraphs: [
         "Dữ liệu tài khoản được dùng trực tiếp để đồng bộ quá trình học tập và kích hoạt gói Premium:",
       ],
       bullets: [
         "Lưu tiến độ từ vựng SM-2, kết quả luyện thi và điểm XP",
         "Hiển thị hồ sơ trên Bảng xếp hạng tuần và Phòng học nhóm",
-        "Xác minh email, đối soát giao dịch thanh toán và bảo vệ phiên đăng nhập",
+        "Ghi nhận xác nhận từ 18 tuổi trở lên hoặc được cha mẹ, người giám hộ đồng ý khi tạo đơn thanh toán, đối soát giao dịch và bảo vệ phiên đăng nhập",
       ],
     },
     {
