@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
-import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
+import {
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+  withDot3ProfileSchemaFallback,
+} from "@/infrastructure/database/dbErrors";
 import { comparePassword, hashPassword, needsPasswordRehash } from "@/infrastructure/auth/password";
 import {
   issueAuthSessionToken,
@@ -17,6 +21,38 @@ import { getTrustedClientIp, MAX_PASSWORD_LENGTH } from "@/infrastructure/securi
 
 const LOGIN_FAIL_LIMIT = 5;
 const LOGIN_FAIL_WINDOW_MS = 15 * 60 * 1000;
+
+const LOGIN_BASE_PROFILE_SELECT = {
+  id: true,
+  username: true,
+  fullName: true,
+  email: true,
+  passwordHash: true,
+  role: true,
+  level: true,
+  totalXp: true,
+  currentStreak: true,
+  longestStreak: true,
+  minutesStudied: true,
+  avatarEmoji: true,
+  avatarUrl: true,
+  title: true,
+  coins: true,
+  streakFreezes: true,
+  isPremium: true,
+  premiumTier: true,
+  premiumStartedAt: true,
+  premiumExpiresAt: true,
+  doubleXpUntil: true,
+  activeAvatarFrame: true,
+  activeChatBubble: true,
+} as const;
+
+const LOGIN_FULL_PROFILE_SELECT = {
+  ...LOGIN_BASE_PROFILE_SELECT,
+  ageConfirmedAt: true,
+  emailVerifiedAt: true,
+} as const;
 
 async function logLoginFailureAudit(params: {
   clientIp: string;
@@ -46,8 +82,14 @@ async function logLoginFailureAudit(params: {
 export async function POST(req: NextRequest) {
   try {
     const clientIp = getTrustedClientIp(req);
-    const body = await req.json();
-    const { emailOrUsername, password, rememberMe } = body;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { success: false, error: "Dữ liệu đăng nhập không hợp lệ." },
+        { status: 400 }
+      );
+    }
+    const { emailOrUsername, password, rememberMe } = body as Record<string, unknown>;
 
     if (!emailOrUsername || typeof password !== "string" || password.length === 0) {
       return NextResponse.json(
@@ -102,36 +144,19 @@ export async function POST(req: NextRequest) {
           ],
         };
 
-    const profile = await prisma.profile.findFirst({
-      where: whereClause,
-      select: {
-        id: true,
-        username: true,
-        fullName: true,
-        email: true,
-        passwordHash: true,
-        role: true,
-        level: true,
-        totalXp: true,
-        currentStreak: true,
-        longestStreak: true,
-        minutesStudied: true,
-        avatarEmoji: true,
-        avatarUrl: true,
-        title: true,
-        coins: true,
-        streakFreezes: true,
-        isPremium: true,
-        premiumTier: true,
-        premiumStartedAt: true,
-        premiumExpiresAt: true,
-        doubleXpUntil: true,
-        activeAvatarFrame: true,
-        activeChatBubble: true,
-        ageConfirmedAt: true,
-        emailVerifiedAt: true,
-      },
-    });
+    const { result: profile } = await withDot3ProfileSchemaFallback(
+      "POST /api/auth/login",
+      () =>
+        prisma.profile.findFirst({
+          where: whereClause,
+          select: LOGIN_FULL_PROFILE_SELECT,
+        }),
+      () =>
+        prisma.profile.findFirst({
+          where: whereClause,
+          select: LOGIN_BASE_PROFILE_SELECT,
+        })
+    );
 
     if (!profile) {
       memoryRateLimiter.check(failKey, LOGIN_FAIL_LIMIT, LOGIN_FAIL_WINDOW_MS);

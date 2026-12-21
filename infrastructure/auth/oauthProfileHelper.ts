@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import { withDot3ProfileSchemaFallback } from "@/infrastructure/database/dbErrors";
 import {
   clearOAuthStateCookie,
   consumeOAuthRedirectCookie,
@@ -24,6 +25,36 @@ export interface ResolveOAuthProfileInput {
   avatarUrl?: string | null;
   avatarEmoji?: string;
   defaultTitle?: string;
+}
+
+const OAUTH_BASE_PROFILE_SELECT = {
+  id: true,
+  email: true,
+  username: true,
+  fullName: true,
+  role: true,
+  passwordHash: true,
+  totalXp: true,
+  minutesStudied: true,
+  avatarUrl: true,
+} as const;
+
+const OAUTH_FULL_PROFILE_SELECT = {
+  ...OAUTH_BASE_PROFILE_SELECT,
+  emailVerifiedAt: true,
+} as const;
+
+export interface OAuthResolvedProfile {
+  id: string;
+  email: string | null;
+  username: string | null;
+  fullName: string | null;
+  role: string;
+  passwordHash: string | null;
+  totalXp: number;
+  minutesStudied: number;
+  avatarUrl: string | null;
+  emailVerifiedAt?: Date | null;
 }
 
 /**
@@ -61,9 +92,22 @@ export async function resolveOrCreateOAuthProfile(
     }
   }
 
-  let profile = await prisma.profile.findFirst({
-    where: lookupConditions.length === 1 ? lookupConditions[0] : { OR: lookupConditions },
-  });
+  const lookupWhere = lookupConditions.length === 1 ? lookupConditions[0] : { OR: lookupConditions };
+  const { result: foundProfile, usedLegacySchemaFallback: schemaLacksDot3Cols } =
+    await withDot3ProfileSchemaFallback<OAuthResolvedProfile | null>(
+      `OAuth lookup (${input.provider})`,
+      () =>
+        prisma.profile.findFirst({
+          where: lookupWhere,
+          select: OAUTH_FULL_PROFILE_SELECT,
+        }),
+      () =>
+        prisma.profile.findFirst({
+          where: lookupWhere,
+          select: OAUTH_BASE_PROFILE_SELECT,
+        })
+    );
+  let profile = foundProfile;
 
   let isNewUser = false;
 
@@ -82,31 +126,47 @@ export async function resolveOrCreateOAuthProfile(
       deterministicOAuthId ||
       `${idPrefix}_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
 
-    profile = await prisma.profile.create({
-      data: {
-        id: profileId,
-        email: cleanEmail,
-        fullName: cleanName,
-        username,
-        ...(input.avatarEmoji ? { avatarEmoji: input.avatarEmoji } : {}),
-        avatarUrl: input.avatarUrl || undefined,
-        level: 1,
-        totalXp: 0,
-        currentStreak: 1,
-        longestStreak: 1,
-        minutesStudied: 0,
-        title: input.defaultTitle || "Newbie",
-        coins: 100,
-        streakFreezes: 0,
-        emailVerifiedAt: input.hasVerifiedEmail ? new Date() : null,
-      },
-    });
+    const baseCreateData = {
+      id: profileId,
+      email: cleanEmail,
+      fullName: cleanName,
+      username,
+      ...(input.avatarEmoji ? { avatarEmoji: input.avatarEmoji } : {}),
+      avatarUrl: input.avatarUrl || undefined,
+      level: 1,
+      totalXp: 0,
+      currentStreak: 1,
+      longestStreak: 1,
+      minutesStudied: 0,
+      title: input.defaultTitle || "Newbie",
+      coins: 100,
+      streakFreezes: 0,
+    };
+
+    const { result: createdProfile } = await withDot3ProfileSchemaFallback<OAuthResolvedProfile>(
+      `OAuth create (${input.provider})`,
+      () =>
+        prisma.profile.create({
+          data: {
+            ...baseCreateData,
+            ...(schemaLacksDot3Cols
+              ? {}
+              : { emailVerifiedAt: input.hasVerifiedEmail ? new Date() : null }),
+          },
+        }),
+      () =>
+        prisma.profile.create({
+          data: baseCreateData,
+          select: OAUTH_BASE_PROFILE_SELECT,
+        })
+    );
+    profile = createdProfile;
   } else {
-    const updateData: Record<string, unknown> = {};
+    const baseUpdateData: Record<string, unknown> = {};
 
     // Preserve user custom/uploaded avatarUrl; only populate if currently empty
     if (!profile.avatarUrl && input.avatarUrl) {
-      updateData.avatarUrl = input.avatarUrl;
+      baseUpdateData.avatarUrl = input.avatarUrl;
     }
 
     // Neutralize dormant pre-registered unverified password squats on verified OAuth login (P0-01)
@@ -118,22 +178,45 @@ export async function resolveOrCreateOAuthProfile(
       profile.minutesStudied === 0;
 
     if (input.hasVerifiedEmail && isDormantManualSquat) {
-      updateData.passwordHash = null;
-      updateData.passwordResetToken = null;
-      updateData.passwordResetExpires = null;
+      baseUpdateData.passwordHash = null;
+      baseUpdateData.passwordResetToken = null;
+      baseUpdateData.passwordResetExpires = null;
     }
 
-    if (input.hasVerifiedEmail && !(profile as { emailVerifiedAt?: Date | null }).emailVerifiedAt) {
-      updateData.emailVerifiedAt = new Date();
-      updateData.emailVerificationToken = null;
-      updateData.emailVerificationExpires = null;
+    const verifyUpdateData: Record<string, unknown> = {};
+    if (
+      !schemaLacksDot3Cols &&
+      input.hasVerifiedEmail &&
+      !(profile as { emailVerifiedAt?: Date | null }).emailVerifiedAt
+    ) {
+      verifyUpdateData.emailVerifiedAt = new Date();
+      verifyUpdateData.emailVerificationToken = null;
+      verifyUpdateData.emailVerificationExpires = null;
     }
 
-    if (Object.keys(updateData).length > 0) {
-      profile = await prisma.profile.update({
-        where: { id: profile.id },
-        data: updateData,
-      });
+    const fullUpdateData = { ...baseUpdateData, ...verifyUpdateData };
+    if (Object.keys(fullUpdateData).length > 0) {
+      const targetId = profile.id;
+      const fallbackProfileSnapshot = profile;
+      const { result: updatedProfile } = await withDot3ProfileSchemaFallback<OAuthResolvedProfile>(
+        `OAuth update (${input.provider})`,
+        () =>
+          prisma.profile.update({
+            where: { id: targetId },
+            data: fullUpdateData,
+          }),
+        async () => {
+          if (Object.keys(baseUpdateData).length === 0) {
+            return fallbackProfileSnapshot;
+          }
+          return prisma.profile.update({
+            where: { id: targetId },
+            data: baseUpdateData,
+            select: OAUTH_BASE_PROFILE_SELECT,
+          });
+        }
+      );
+      profile = updatedProfile;
     }
   }
 

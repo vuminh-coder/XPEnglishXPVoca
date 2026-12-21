@@ -95,3 +95,63 @@ export function isDatabaseUnavailableError(error: unknown): boolean {
 export function resolveApiErrorStatus(error: unknown, fallbackStatus = 500): number {
   return isDatabaseUnavailableError(error) ? 503 : fallbackStatus;
 }
+
+const DOT3_PROFILE_COLUMN_FRAGMENTS = [
+  "age_confirmed_at",
+  "email_verified_at",
+  "email_verification_token",
+  "email_verification_expires",
+  "ageConfirmedAt",
+  "emailVerifiedAt",
+  "emailVerificationToken",
+  "emailVerificationExpires",
+];
+
+let warnedMissingDot3Columns = false;
+
+/**
+ * Detects Prisma P2022 column-missing errors specifically caused when additive Dot 3A
+ * compliance/verification columns on `profiles` have not been migrated yet.
+ */
+export function isMissingDot3ProfileColumnError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const errObj = error as {
+    code?: unknown;
+    message?: unknown;
+    meta?: { column?: unknown };
+    cause?: unknown;
+  };
+  if (errObj.code === "P2022") {
+    const haystack = `${String(errObj.meta?.column ?? "")} ${String(errObj.message ?? "")}`;
+    return DOT3_PROFILE_COLUMN_FRAGMENTS.some((frag) => haystack.includes(frag));
+  }
+  if (errObj.cause && errObj.cause !== error) {
+    return isMissingDot3ProfileColumnError(errObj.cause);
+  }
+  return false;
+}
+
+/**
+ * Runs a `profiles` query with Dot 3A columns, falling back to legacy columns if the target
+ * database has not applied `20261221000000_dot3_privacy_age_email_verify/migration.sql` yet.
+ */
+export async function withDot3ProfileSchemaFallback<T>(
+  contextLabel: string,
+  primaryFn: () => Promise<T>,
+  fallbackFn: () => Promise<T>
+): Promise<{ result: T; usedLegacySchemaFallback: boolean }> {
+  try {
+    return { result: await primaryFn(), usedLegacySchemaFallback: false };
+  } catch (error) {
+    if (!isMissingDot3ProfileColumnError(error)) {
+      throw error;
+    }
+    if (!warnedMissingDot3Columns) {
+      warnedMissingDot3Columns = true;
+      console.warn(
+        `[DB Schema Drift] ${contextLabel}: thiếu cột Đợt 3A (age_confirmed_at / email_verified_*) trên bảng profiles — đang chạy tương thích ngược. Hãy chạy prisma/migrations/20261221000000_dot3_privacy_age_email_verify/migration.sql trên DB.`
+      );
+    }
+    return { result: await fallbackFn(), usedLegacySchemaFallback: true };
+  }
+}

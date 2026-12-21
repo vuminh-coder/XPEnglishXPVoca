@@ -160,6 +160,9 @@ export function isSecureCookieRequest(req?: Request): boolean {
     .toLowerCase();
   if (forwardedProto === "https") return true;
   if (forwardedProto === "http") return false;
+  if (reqUrlProtocol === "http:" && effectiveHost && isLoopbackHost(effectiveHost)) {
+    return false;
+  }
   return resolveRequestOrigin(req).startsWith("https://");
 }
 

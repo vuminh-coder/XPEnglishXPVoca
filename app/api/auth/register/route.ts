@@ -1,7 +1,11 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
-import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
+import {
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+  withDot3ProfileSchemaFallback,
+} from "@/infrastructure/database/dbErrors";
 import { hashPassword } from "@/infrastructure/auth/password";
 import {
   generateUniqueUsername,
@@ -24,6 +28,37 @@ import {
 } from "@/infrastructure/security/validation";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 
+const REGISTER_BASE_PROFILE_SELECT = {
+  id: true,
+  username: true,
+  fullName: true,
+  email: true,
+  role: true,
+  level: true,
+  totalXp: true,
+  currentStreak: true,
+  longestStreak: true,
+  minutesStudied: true,
+  avatarEmoji: true,
+  avatarUrl: true,
+  title: true,
+  coins: true,
+  streakFreezes: true,
+  isPremium: true,
+  premiumTier: true,
+  premiumStartedAt: true,
+  premiumExpiresAt: true,
+  doubleXpUntil: true,
+  activeAvatarFrame: true,
+  activeChatBubble: true,
+} as const;
+
+const REGISTER_FULL_PROFILE_SELECT = {
+  ...REGISTER_BASE_PROFILE_SELECT,
+  ageConfirmedAt: true,
+  emailVerifiedAt: true,
+} as const;
+
 export async function POST(req: NextRequest) {
   try {
     // Anti-spam: 5 registrations per hour per IP
@@ -35,8 +70,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
-    const { fullName, email, password, termsAccepted } = body;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { success: false, error: "Dữ liệu đăng ký không hợp lệ." },
+        { status: 400 }
+      );
+    }
+    const { fullName, email, password, termsAccepted } = body as Record<string, unknown>;
 
     if (!fullName || !email || !password) {
       return NextResponse.json(
@@ -103,76 +144,66 @@ export async function POST(req: NextRequest) {
     const hashedPassword = hashPassword(String(password));
     const verificationPair = createEmailVerificationTokenPair();
 
-    // Create new Profile in Database with selective projection (no passwordHash leak)
-    const newProfile = await prisma.profile.create({
-      data: {
-        id: userId,
-        email: trimmedEmail,
-        passwordHash: hashedPassword,
-        fullName: cleanFullName,
-        username: candidateUsername,
-        role: "USER",
-        avatarEmoji: null,
-        level: 1,
-        totalXp: 0,
-        currentStreak: 1,
-        longestStreak: 1,
-        minutesStudied: 0,
-        title: "Newbie",
-        coins: 100,
-        streakFreezes: 0,
-        ageConfirmedAt: new Date(),
-        emailVerifiedAt: null,
-        emailVerificationToken: verificationPair.tokenHash,
-        emailVerificationExpires: verificationPair.expiresAt,
-      },
-      select: {
-        id: true,
-        username: true,
-        fullName: true,
-        email: true,
-        role: true,
-        level: true,
-        totalXp: true,
-        currentStreak: true,
-        longestStreak: true,
-        minutesStudied: true,
-        avatarEmoji: true,
-        avatarUrl: true,
-        title: true,
-        coins: true,
-        streakFreezes: true,
-        isPremium: true,
-        premiumTier: true,
-        premiumStartedAt: true,
-        premiumExpiresAt: true,
-        doubleXpUntil: true,
-        activeAvatarFrame: true,
-        activeChatBubble: true,
-        ageConfirmedAt: true,
-        emailVerifiedAt: true,
-      },
-    });
+    const baseCreateData = {
+      id: userId,
+      email: trimmedEmail,
+      passwordHash: hashedPassword,
+      fullName: cleanFullName,
+      username: candidateUsername,
+      role: "USER",
+      avatarEmoji: null,
+      level: 1,
+      totalXp: 0,
+      currentStreak: 1,
+      longestStreak: 1,
+      minutesStudied: 0,
+      title: "Newbie",
+      coins: 100,
+      streakFreezes: 0,
+    };
 
-    const verifyUrl = buildEmailVerificationUrl(req, verificationPair.rawToken);
-    try {
-      const delivery = await sendEmailVerificationEmail({
-        to: trimmedEmail,
-        displayName: cleanFullName,
-        verifyUrl,
-        expiresHours: EMAIL_VERIFICATION_TTL_HOURS,
-      });
-      if (!delivery.delivered) {
+    // Create new Profile in Database with selective projection (no passwordHash leak)
+    const { result: newProfile, usedLegacySchemaFallback } = await withDot3ProfileSchemaFallback(
+      "POST /api/auth/register",
+      () =>
+        prisma.profile.create({
+          data: {
+            ...baseCreateData,
+            ageConfirmedAt: new Date(),
+            emailVerifiedAt: null,
+            emailVerificationToken: verificationPair.tokenHash,
+            emailVerificationExpires: verificationPair.expiresAt,
+          },
+          select: REGISTER_FULL_PROFILE_SELECT,
+        }),
+      () =>
+        prisma.profile.create({
+          data: baseCreateData,
+          select: REGISTER_BASE_PROFILE_SELECT,
+        })
+    );
+
+    if (!usedLegacySchemaFallback) {
+      const verifyUrl = buildEmailVerificationUrl(req, verificationPair.rawToken);
+      try {
+        const delivery = await sendEmailVerificationEmail({
+          to: trimmedEmail,
+          displayName: cleanFullName,
+          verifyUrl,
+          expiresHours: EMAIL_VERIFICATION_TTL_HOURS,
+        });
+        if (!delivery.delivered) {
+          console.warn("[Register Verify Mail Warning]", {
+            email: maskEmailForAudit(trimmedEmail),
+            reason: delivery.reason || delivery.provider,
+          });
+        }
+      } catch (mailError) {
         console.warn("[Register Verify Mail Warning]", {
           email: maskEmailForAudit(trimmedEmail),
-          reason: delivery.reason || delivery.provider,
+          error: mailError instanceof Error ? mailError.message : String(mailError),
         });
       }
-    } catch (mailError) {
-      console.warn("[Register Verify Mail Warning]", {
-        email: maskEmailForAudit(trimmedEmail),
-        error: mailError instanceof Error ? mailError.message : String(mailError),
-      });
     }
 
     const token = issueAuthSessionToken(

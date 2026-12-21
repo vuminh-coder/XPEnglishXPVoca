@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import { withDot3ProfileSchemaFallback } from "@/infrastructure/database/dbErrors";
 import { verifyAuthToken } from "@/infrastructure/auth/jwt";
 import { isJwtRevokedForUser } from "@/infrastructure/auth/jwtRevocation";
 import {
@@ -9,6 +10,45 @@ import {
   serializeProfileToAuthUser,
   SESSION_COOKIE_NAME,
 } from "@/infrastructure/auth/sessionHelpers";
+
+const ME_BASE_PROFILE_SELECT = {
+  id: true,
+  username: true,
+  fullName: true,
+  email: true,
+  passwordHash: true,
+  level: true,
+  totalXp: true,
+  currentStreak: true,
+  longestStreak: true,
+  minutesStudied: true,
+  avatarEmoji: true,
+  avatarUrl: true,
+  bio: true,
+  preferences: true,
+  title: true,
+  coins: true,
+  streakFreezes: true,
+  role: true,
+  isPremium: true,
+  premiumTier: true,
+  premiumStartedAt: true,
+  premiumExpiresAt: true,
+  doubleXpUntil: true,
+  activeAvatarFrame: true,
+  activeChatBubble: true,
+  _count: {
+    select: {
+      vocabularies: { where: { proficiency: { gt: 0 } } },
+    },
+  },
+} as const;
+
+const ME_FULL_PROFILE_SELECT = {
+  ...ME_BASE_PROFILE_SELECT,
+  ageConfirmedAt: true,
+  emailVerifiedAt: true,
+} as const;
 
 export async function GET(req: NextRequest) {
   try {
@@ -31,43 +71,19 @@ export async function GET(req: NextRequest) {
       return revokedRes;
     }
 
-    const profile = await prisma.profile.findUnique({
-      where: { id: payload.userId },
-      select: {
-        id: true,
-        username: true,
-        fullName: true,
-        email: true,
-        passwordHash: true,
-        level: true,
-        totalXp: true,
-        currentStreak: true,
-        longestStreak: true,
-        minutesStudied: true,
-        avatarEmoji: true,
-        avatarUrl: true,
-        bio: true,
-        preferences: true,
-        title: true,
-        coins: true,
-        streakFreezes: true,
-        role: true,
-        isPremium: true,
-        premiumTier: true,
-        premiumStartedAt: true,
-        premiumExpiresAt: true,
-        doubleXpUntil: true,
-        activeAvatarFrame: true,
-        activeChatBubble: true,
-        ageConfirmedAt: true,
-        emailVerifiedAt: true,
-        _count: {
-          select: {
-            vocabularies: { where: { proficiency: { gt: 0 } } },
-          },
-        },
-      },
-    });
+    const { result: profile } = await withDot3ProfileSchemaFallback(
+      "GET /api/auth/me",
+      () =>
+        prisma.profile.findUnique({
+          where: { id: payload.userId },
+          select: ME_FULL_PROFILE_SELECT,
+        }),
+      () =>
+        prisma.profile.findUnique({
+          where: { id: payload.userId },
+          select: ME_BASE_PROFILE_SELECT,
+        })
+    );
 
     if (!profile) {
       const res = NextResponse.json({ success: false, data: null });
