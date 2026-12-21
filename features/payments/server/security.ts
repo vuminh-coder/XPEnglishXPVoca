@@ -84,9 +84,27 @@ export function verifySameOriginCsrf(
 
   const allowedOrigins = collectAllowedOrigins(env);
   try {
-    const reqUrlOrigin = new URL(req.url).origin;
-    if ((env.NODE_ENV || "").toLowerCase() !== "production") {
+    const parsedReq = new URL(req.url);
+    const reqUrlOrigin = parsedReq.origin;
+    const isProduction = (env.NODE_ENV || "").toLowerCase() === "production";
+    const isLoopbackReq =
+      parsedReq.hostname === "localhost" ||
+      parsedReq.hostname === "127.0.0.1" ||
+      parsedReq.hostname === "::1" ||
+      parsedReq.hostname === "[::1]";
+
+    if (!isProduction || isLoopbackReq) {
       allowedOrigins.add(reqUrlOrigin);
+    } else if (allowedOrigins.size === 0) {
+      const hostHeader = req.headers.get("host")?.split(",")[0]?.trim().toLowerCase();
+      if (
+        hostHeader &&
+        parsedReq.hostname !== "0.0.0.0" &&
+        parsedReq.hostname !== "::" &&
+        parsedReq.host.toLowerCase() === hostHeader
+      ) {
+        allowedOrigins.add(reqUrlOrigin);
+      }
     }
   } catch {
     // Ignore non-URL request strings

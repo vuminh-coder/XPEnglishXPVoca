@@ -118,11 +118,35 @@ export function isMissingDot3ProfileColumnError(error: unknown): boolean {
   const errObj = error as {
     code?: unknown;
     message?: unknown;
-    meta?: { column?: unknown };
+    meta?: {
+      column?: unknown;
+      driverAdapterError?: {
+        cause?: {
+          originalCode?: unknown;
+          originalMessage?: unknown;
+          kind?: unknown;
+          column?: unknown;
+        };
+      };
+    };
     cause?: unknown;
   };
-  if (errObj.code === "P2022") {
-    const haystack = `${String(errObj.meta?.column ?? "")} ${String(errObj.message ?? "")}`;
+  const driverCause = errObj.meta?.driverAdapterError?.cause;
+  const isColumnNotFound =
+    errObj.code === "P2022" ||
+    driverCause?.originalCode === "42703" ||
+    driverCause?.kind === "ColumnNotFound";
+
+  if (isColumnNotFound) {
+    const haystack = [
+      errObj.meta?.column,
+      driverCause?.column,
+      driverCause?.originalMessage,
+      errObj.message,
+    ]
+      .filter((part) => part !== undefined && part !== null)
+      .map(String)
+      .join(" ");
     return DOT3_PROFILE_COLUMN_FRAGMENTS.some((frag) => haystack.includes(frag));
   }
   if (errObj.cause && errObj.cause !== error) {

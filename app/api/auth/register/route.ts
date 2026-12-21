@@ -183,22 +183,33 @@ export async function POST(req: NextRequest) {
         })
     );
 
+    let verificationEmailSent = false;
+    let verificationEmailPendingReason:
+      | "legacy_schema"
+      | "mail_unconfigured"
+      | "delivery_failed"
+      | null = usedLegacySchemaFallback ? "legacy_schema" : null;
+
     if (!usedLegacySchemaFallback) {
-      const verifyUrl = buildEmailVerificationUrl(req, verificationPair.rawToken);
       try {
+        const verifyUrl = buildEmailVerificationUrl(req, verificationPair.rawToken);
         const delivery = await sendEmailVerificationEmail({
           to: trimmedEmail,
           displayName: cleanFullName,
           verifyUrl,
           expiresHours: EMAIL_VERIFICATION_TTL_HOURS,
         });
+        verificationEmailSent = delivery.delivered;
         if (!delivery.delivered) {
+          verificationEmailPendingReason =
+            delivery.provider === "unconfigured" ? "mail_unconfigured" : "delivery_failed";
           console.warn("[Register Verify Mail Warning]", {
             email: maskEmailForAudit(trimmedEmail),
             reason: delivery.reason || delivery.provider,
           });
         }
       } catch (mailError) {
+        verificationEmailPendingReason = "delivery_failed";
         console.warn("[Register Verify Mail Warning]", {
           email: maskEmailForAudit(trimmedEmail),
           error: mailError instanceof Error ? mailError.message : String(mailError),
@@ -227,6 +238,9 @@ export async function POST(req: NextRequest) {
     const response = NextResponse.json({
       success: true,
       user: userPayload,
+      verificationEmailSent,
+      canResendVerification: !usedLegacySchemaFallback,
+      ...(verificationEmailPendingReason ? { verificationEmailPendingReason } : {}),
       message: "Tạo tài khoản thành công!",
     });
 
