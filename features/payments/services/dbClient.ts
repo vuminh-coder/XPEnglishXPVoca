@@ -141,6 +141,7 @@ export interface PaymentTxClient {
         status: PaymentOrderStatus;
         paidAt: Date | null;
         cancelledAt: Date | null;
+        refundedAt: Date | null;
         receivedAmountVnd: number | null;
         failureReason: string | null;
         notes: string | null;
@@ -223,8 +224,10 @@ export interface PaymentTxClient {
     }): Promise<EntitlementRecord>;
     updateMany(args: {
       where: {
-        userId: string;
-        status?: EntitlementStatus;
+        id?: string;
+        orderId?: string;
+        userId?: string;
+        status?: EntitlementStatus | { not: EntitlementStatus };
         isLifetime?: boolean;
       };
       data: Partial<{
@@ -233,6 +236,20 @@ export interface PaymentTxClient {
         revokeReason: string | null;
       }>;
     }): Promise<{ count: number }>;
+  };
+  auditLog?: {
+    create(args: {
+      data: {
+        actorId: string;
+        actorRole: string;
+        action: string;
+        targetType: string;
+        targetId: string;
+        reason: string;
+        metadata?: Prisma.InputJsonValue;
+        ipHash?: string | null;
+      };
+    }): Promise<unknown>;
   };
 }
 

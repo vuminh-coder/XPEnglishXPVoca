@@ -9,7 +9,8 @@ export type ProviderNormalizedStatus =
   | "CANCELLED"
   | "EXPIRED"
   | "PROCESSING"
-  | "FAILED";
+  | "FAILED"
+  | "REFUNDED";
 
 export type PaymentProviderErrorCode =
   | "PROVIDER_CONFIG_MISSING"
@@ -79,6 +80,10 @@ export interface NormalizedWebhookPaymentEvent {
 export type ProviderWebhookVerifyOutput =
   | {
       status: "VALID_PAYMENT";
+      event: NormalizedWebhookPaymentEvent;
+    }
+  | {
+      status: "VALID_REFUND";
       event: NormalizedWebhookPaymentEvent;
     }
   | {

@@ -105,8 +105,78 @@ export async function syncProfilePremiumProjectionInTx(
     data: {
       isPremium: false,
       premiumTier: null,
+      premiumExpiresAt: null,
     },
   });
+}
+
+/**
+ * Revokes an order-linked entitlement inside an existing transaction and refreshes
+ * Profile premium projection (retaining access only if another non-revoked entitlement remains active).
+ */
+export async function revokeEntitlementByOrderInTx(
+  tx: PaymentTxClient,
+  input: {
+    orderId: string;
+    reason: string;
+    now?: Date;
+  }
+): Promise<{
+  revoked: boolean;
+  entitlement: EntitlementRecord | null;
+  remainingEntitlementActive: boolean;
+  profileIsPremium: boolean;
+}> {
+  const now = input.now ?? new Date();
+  const safeReason =
+    input.reason.trim().slice(0, 500) || "Thu hồi quyền lợi do hoàn tiền giao dịch.";
+
+  const existing = await tx.subscriptionEntitlement.findUnique({
+    where: { orderId: input.orderId },
+  });
+
+  if (!existing) {
+    return {
+      revoked: false,
+      entitlement: null,
+      remainingEntitlementActive: false,
+      profileIsPremium: false,
+    };
+  }
+
+  let revoked = false;
+  if (existing.status !== "REVOKED") {
+    const upd = await tx.subscriptionEntitlement.updateMany({
+      where: {
+        id: existing.id,
+        status: { not: "REVOKED" },
+      },
+      data: {
+        status: "REVOKED",
+        revokedAt: now,
+        revokeReason: safeReason,
+      },
+    });
+    revoked = upd.count === 1;
+  }
+
+  await syncProfilePremiumProjectionInTx(tx, existing.userId, now);
+
+  const allUserEntitlements = await tx.subscriptionEntitlement.findMany({
+    where: { userId: existing.userId },
+  });
+  const remainingEntitlementActive = isPremium(allUserEntitlements, now);
+  const latestEntitlement =
+    (await tx.subscriptionEntitlement.findUnique({
+      where: { orderId: input.orderId },
+    })) ?? existing;
+
+  return {
+    revoked,
+    entitlement: latestEntitlement,
+    remainingEntitlementActive,
+    profileIsPremium: remainingEntitlementActive,
+  };
 }
 
 /**

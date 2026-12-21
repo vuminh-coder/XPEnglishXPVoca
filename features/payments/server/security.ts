@@ -277,6 +277,7 @@ export function serializeOrderForClient(order: PaymentOrderRecord) {
     expiresAt: order.expiresAt.toISOString(),
     paidAt: order.paidAt ? order.paidAt.toISOString() : null,
     cancelledAt: order.cancelledAt ? order.cancelledAt.toISOString() : null,
+    refundedAt: order.refundedAt ? order.refundedAt.toISOString() : null,
     createdAt: order.createdAt.toISOString(),
   };
 }

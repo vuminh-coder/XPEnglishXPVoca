@@ -14,8 +14,12 @@ import {
   PaymentOrderRecord,
   ProviderLinkInitPayload,
   ProviderLinkInitResult,
+  RefundPaymentOrderInput,
+  RefundPaymentOrderResult,
   VerifiedPaymentInput,
+  VerifiedRefundWebhookInput,
 } from "../types";
+import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import {
   PaymentDbClient,
   PaymentTxClient,
@@ -24,7 +28,9 @@ import {
 import {
   getEntitlement,
   grantEntitlementInTx,
+  isPremium,
   parseUnlockItems,
+  revokeEntitlementByOrderInTx,
 } from "./entitlementService";
 import {
   isPrismaUniqueConstraintError,
@@ -911,5 +917,453 @@ export async function expireOrders(
     expiredOrderIds,
     reconciledPaidOrderIds,
     needsReviewOrderIds,
+  };
+}
+
+function appendOrderNote(existingNotes: string | null, addition: string): string {
+  const safeAddition = String(redactSensitivePayload(addition)).slice(0, 600);
+  if (!existingNotes) return safeAddition.slice(0, 2000);
+  return `${existingNotes}\n${safeAddition}`.slice(0, 2000);
+}
+
+async function computeUserEntitlementStateInTx(
+  tx: PaymentTxClient,
+  userId: string | null,
+  now: Date
+): Promise<{ remainingEntitlementActive: boolean; profileIsPremium: boolean }> {
+  if (!userId) {
+    return { remainingEntitlementActive: false, profileIsPremium: false };
+  }
+  const entitlements = await tx.subscriptionEntitlement.findMany({
+    where: { userId },
+  });
+  const active = isPremium(entitlements, now);
+  return { remainingEntitlementActive: active, profileIsPremium: active };
+}
+
+async function applyRefundInTx(
+  tx: PaymentTxClient,
+  params: {
+    order: PaymentOrderRecord;
+    actorId: string;
+    actorRole: "ADMIN" | "WEBHOOK" | "SYSTEM";
+    reason: string;
+    ipHash?: string | null;
+    now: Date;
+  }
+): Promise<RefundPaymentOrderResult> {
+  const { order, actorId, actorRole, reason, ipHash, now } = params;
+  const refundNote = `[${now.toISOString()}] REFUNDED (${actorRole}): ${reason}`;
+  const updatedNotes = appendOrderNote(order.notes, refundNote);
+
+  const claim = await tx.paymentOrder.updateMany({
+    where: {
+      id: order.id,
+      status: "PAID",
+    },
+    data: {
+      status: "REFUNDED",
+      refundedAt: now,
+      notes: updatedNotes,
+    },
+  });
+
+  if (claim.count !== 1) {
+    const latestOrder = await tx.paymentOrder.findUnique({ where: { id: order.id } });
+    if (latestOrder?.status === "REFUNDED") {
+      const revokeSelfHeal = await revokeEntitlementByOrderInTx(tx, {
+        orderId: latestOrder.id,
+        reason,
+        now,
+      });
+      const state = await computeUserEntitlementStateInTx(tx, latestOrder.userId, now);
+      return {
+        outcome: "ALREADY_REFUNDED",
+        order: latestOrder,
+        revokedEntitlementId: revokeSelfHeal.entitlement?.id ?? null,
+        remainingEntitlementActive: state.remainingEntitlementActive,
+        profileIsPremium: state.profileIsPremium,
+      };
+    }
+    throw new PaymentDomainError(
+      "ORDER_NOT_PAID",
+      "Chỉ có thể hoàn tiền đơn hàng đang ở trạng thái đã thanh toán (PAID).",
+      409
+    );
+  }
+
+  const revokeResult = await revokeEntitlementByOrderInTx(tx, {
+    orderId: order.id,
+    reason,
+    now,
+  });
+
+  const state = await computeUserEntitlementStateInTx(tx, order.userId, now);
+
+  if (tx.auditLog?.create) {
+    await tx.auditLog.create({
+      data: {
+        actorId,
+        actorRole,
+        action: "PAYMENT_ORDER_REFUNDED_REVOKED",
+        targetType: "PaymentOrder",
+        targetId: order.id,
+        reason: reason.slice(0, 400),
+        metadata: {
+          planId: order.planId,
+          amountVnd: order.amountVnd,
+          provider: order.provider,
+          providerOrderCode: order.providerOrderCode.toString(),
+          revokedEntitlementId: revokeResult.entitlement?.id ?? null,
+          remainingEntitlementActive: state.remainingEntitlementActive,
+          profileIsPremium: state.profileIsPremium,
+          anonymizedOrder: order.userId === null,
+        } as Prisma.InputJsonValue,
+        ipHash: ipHash ?? null,
+      },
+    });
+  }
+
+  const updatedOrder =
+    (await tx.paymentOrder.findUnique({ where: { id: order.id } })) ?? {
+      ...order,
+      status: "REFUNDED",
+      refundedAt: now,
+      notes: updatedNotes,
+    };
+
+  return {
+    outcome: "REFUNDED",
+    order: updatedOrder,
+    revokedEntitlementId: revokeResult.entitlement?.id ?? null,
+    remainingEntitlementActive: state.remainingEntitlementActive,
+    profileIsPremium: state.profileIsPremium,
+  };
+}
+
+export interface RefundPaymentOrderDeps {
+  db?: PaymentDbClient;
+}
+
+/**
+ * Atomically transitions a PAID order to REFUNDED, revokes its SubscriptionEntitlement,
+ * recalculates Profile premium projection, and records an immutable AuditLog entry.
+ */
+export async function refundPaymentOrder(
+  input: RefundPaymentOrderInput,
+  deps: RefundPaymentOrderDeps = {}
+): Promise<RefundPaymentOrderResult> {
+  const now = input.now ?? new Date();
+  const reason = input.reason?.trim() ?? "";
+  if (reason.length < 3 || reason.length > 400) {
+    throw new PaymentDomainError(
+      "INVALID_INPUT",
+      "Lý do hoàn tiền phải từ 3 đến 400 ký tự.",
+      400
+    );
+  }
+
+  if (!input.orderId && input.providerOrderCode === undefined) {
+    throw new PaymentDomainError(
+      "INVALID_INPUT",
+      "Thiếu mã đơn hàng cần hoàn tiền.",
+      400
+    );
+  }
+
+  const db = deps.db ?? (await getDefaultPaymentDb());
+
+  const initialOrder = input.orderId
+    ? await db.paymentOrder.findUnique({ where: { id: input.orderId } })
+    : input.providerOrderCode !== undefined
+      ? await db.paymentOrder.findUnique({
+          where: { providerOrderCode: input.providerOrderCode },
+        })
+      : null;
+
+  if (!initialOrder) {
+    throw new PaymentDomainError("ORDER_NOT_FOUND", "Không tìm thấy đơn hàng.", 404);
+  }
+
+  if (initialOrder.status === "REFUNDED") {
+    const existingEntitlement = await db.subscriptionEntitlement.findUnique({
+      where: { orderId: initialOrder.id },
+    });
+    const result = await db.$transaction(async (tx) => {
+      if (existingEntitlement && existingEntitlement.status !== "REVOKED") {
+        await revokeEntitlementByOrderInTx(tx, {
+          orderId: initialOrder.id,
+          reason,
+          now,
+        });
+      }
+      const state = await computeUserEntitlementStateInTx(tx, initialOrder.userId, now);
+      return {
+        outcome: "ALREADY_REFUNDED" as const,
+        order: initialOrder,
+        revokedEntitlementId: existingEntitlement?.id ?? null,
+        remainingEntitlementActive: state.remainingEntitlementActive,
+        profileIsPremium: state.profileIsPremium,
+      };
+    });
+    return result;
+  }
+
+  if (initialOrder.status !== "PAID") {
+    throw new PaymentDomainError(
+      "ORDER_NOT_PAID",
+      "Chỉ có thể hoàn tiền đơn hàng đang ở trạng thái đã thanh toán (PAID).",
+      409
+    );
+  }
+
+  const result = await db.$transaction((tx) =>
+    applyRefundInTx(tx, {
+      order: initialOrder,
+      actorId: input.actorId,
+      actorRole: input.actorRole,
+      reason,
+      ipHash: input.ipHash,
+      now,
+    })
+  );
+
+  if (result.order.userId) {
+    try {
+      invalidateDashboardCache(result.order.userId);
+    } catch {
+      // Cache invalidation is non-fatal
+    }
+  }
+
+  return result;
+}
+
+export interface ApplyVerifiedRefundWebhookDeps {
+  db?: PaymentDbClient;
+}
+
+/**
+ * Processes a verified refund/reversal webhook event idempotently via PaymentEvent dedup.
+ */
+export async function applyVerifiedRefundWebhook(
+  input: VerifiedRefundWebhookInput,
+  deps: ApplyVerifiedRefundWebhookDeps = {}
+): Promise<ApplyVerifiedPaymentResult> {
+  const now = input.now ?? new Date();
+  const db = deps.db ?? (await getDefaultPaymentDb());
+  const maskedPayload = redactSensitivePayload(input.rawPayload) as Prisma.InputJsonValue;
+
+  const initialOrder = input.orderId
+    ? await db.paymentOrder.findUnique({ where: { id: input.orderId } })
+    : input.providerOrderCode !== null
+      ? await db.paymentOrder.findUnique({
+          where: { providerOrderCode: input.providerOrderCode },
+        })
+      : null;
+
+  let eventId: string;
+  try {
+    const createdEvent = await db.paymentEvent.create({
+      data: {
+        provider: input.provider,
+        providerEventId: input.providerEventId,
+        orderId: initialOrder?.id ?? null,
+        providerOrderCode: input.providerOrderCode,
+        eventType: "REFUND_WEBHOOK",
+        signatureValid: true,
+        processingStatus: "RECEIVED",
+        amountVnd: Number.isInteger(input.amountVnd) ? input.amountVnd : null,
+        errorReason: null,
+        maskedPayload,
+        processedAt: null,
+      },
+    });
+    eventId = createdEvent.id;
+  } catch (err) {
+    if (!isPrismaUniqueConstraintError(err)) {
+      throw err;
+    }
+    const existing = db.paymentEvent.findUnique
+      ? await db.paymentEvent.findUnique({
+          where: {
+            provider_providerEventId: {
+              provider: input.provider,
+              providerEventId: input.providerEventId,
+            },
+          },
+        })
+      : null;
+
+    if (
+      existing &&
+      existing.processingStatus === "ERROR" &&
+      db.paymentEvent.updateMany
+    ) {
+      const reclaimed = await db.paymentEvent.updateMany({
+        where: { id: existing.id, processingStatus: "ERROR" },
+        data: {
+          processingStatus: "RECEIVED",
+          errorReason: null,
+          processedAt: null,
+        },
+      });
+      if (reclaimed.count === 1) {
+        eventId = existing.id;
+      } else {
+        return {
+          outcome: "DUPLICATE_IGNORED",
+          eventId: existing.id,
+          orderId: existing.orderId,
+          entitlementId: null,
+          reason: "CONCURRENT_RETRY_CLAIMED",
+        };
+      }
+    } else {
+      return {
+        outcome: "DUPLICATE_IGNORED",
+        eventId: existing?.id ?? "duplicate",
+        orderId: existing?.orderId ?? initialOrder?.id ?? null,
+        entitlementId: null,
+        reason: "DUPLICATE_EVENT_ID",
+      };
+    }
+  }
+
+  if (!initialOrder) {
+    await markEventAndMaybeOrderReview(db, {
+      eventId,
+      order: null,
+      reason: "REFUND_ORDER_NOT_FOUND",
+      now,
+    });
+    return {
+      outcome: "NEEDS_REVIEW",
+      eventId,
+      orderId: null,
+      entitlementId: null,
+      reason: "REFUND_ORDER_NOT_FOUND",
+    };
+  }
+
+  if (initialOrder.status === "REFUNDED") {
+    const result = await db.$transaction(async (tx) => {
+      const revokeRes = await revokeEntitlementByOrderInTx(tx, {
+        orderId: initialOrder.id,
+        reason: input.reason || "Cổng thanh toán gửi thông báo hoàn tiền.",
+        now,
+      });
+      await tx.paymentEvent.update({
+        where: { id: eventId },
+        data: {
+          orderId: initialOrder.id,
+          processingStatus: "PROCESSED",
+          errorReason: null,
+          processedAt: now,
+        },
+      });
+      return revokeRes;
+    });
+    return {
+      outcome: "ALREADY_REFUNDED",
+      eventId,
+      orderId: initialOrder.id,
+      entitlementId: result.entitlement?.id ?? null,
+    };
+  }
+
+  if (initialOrder.status !== "PAID") {
+    const reason = `REFUND_ON_NON_PAID_ORDER_${initialOrder.status}`;
+    await markEventAndMaybeOrderReview(db, {
+      eventId,
+      order: initialOrder,
+      moveOrderToReview: false,
+      reason,
+      note: `[${now.toISOString()}] Nhận webhook hoàn tiền trên đơn trạng thái ${initialOrder.status}.`,
+      now,
+    });
+    return {
+      outcome: "NEEDS_REVIEW",
+      eventId,
+      orderId: initialOrder.id,
+      entitlementId: null,
+      reason,
+    };
+  }
+
+  if (input.currency && input.currency.toUpperCase() !== initialOrder.currency.toUpperCase()) {
+    await markEventAndMaybeOrderReview(db, {
+      eventId,
+      order: initialOrder,
+      moveOrderToReview: false,
+      reason: "REFUND_CURRENCY_MISMATCH",
+      note: `[${now.toISOString()}] Webhook hoàn tiền sai loại tiền tệ (${input.currency}).`,
+      now,
+    });
+    return {
+      outcome: "NEEDS_REVIEW",
+      eventId,
+      orderId: initialOrder.id,
+      entitlementId: null,
+      reason: "REFUND_CURRENCY_MISMATCH",
+    };
+  }
+
+  if (!Number.isInteger(input.amountVnd) || input.amountVnd <= 0 || input.amountVnd !== initialOrder.amountVnd) {
+    await markEventAndMaybeOrderReview(db, {
+      eventId,
+      order: initialOrder,
+      moveOrderToReview: false,
+      reason: "REFUND_AMOUNT_MISMATCH",
+      note: `[${now.toISOString()}] Webhook hoàn tiền lệch số tiền (${input.amountVnd} vs ${initialOrder.amountVnd} VND).`,
+      now,
+    });
+    return {
+      outcome: "NEEDS_REVIEW",
+      eventId,
+      orderId: initialOrder.id,
+      entitlementId: null,
+      reason: "REFUND_AMOUNT_MISMATCH",
+    };
+  }
+
+  const safeReason =
+    input.reason?.trim().slice(0, 400) || "Cổng thanh toán ghi nhận hoàn tiền giao dịch.";
+
+  const settled = await db.$transaction(async (tx) => {
+    const refundRes = await applyRefundInTx(tx, {
+      order: initialOrder,
+      actorId: `WEBHOOK:${input.provider}`,
+      actorRole: "WEBHOOK",
+      reason: safeReason,
+      now,
+    });
+
+    await tx.paymentEvent.update({
+      where: { id: eventId },
+      data: {
+        orderId: initialOrder.id,
+        processingStatus: "PROCESSED",
+        errorReason: null,
+        processedAt: now,
+      },
+    });
+
+    return refundRes;
+  });
+
+  if (settled.order.userId) {
+    try {
+      invalidateDashboardCache(settled.order.userId);
+    } catch {
+      // Cache invalidation is non-fatal
+    }
+  }
+
+  return {
+    outcome: settled.outcome,
+    eventId,
+    orderId: settled.order.id,
+    entitlementId: settled.revokedEntitlementId,
   };
 }

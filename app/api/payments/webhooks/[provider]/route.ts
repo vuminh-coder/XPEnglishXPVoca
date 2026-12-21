@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import { isPayloadTooLarge } from "@/infrastructure/security/validation";
 import { getPaymentProvider } from "@/features/payments/providers/registry";
 import { PaymentProviderError } from "@/features/payments/providers/types";
-import { applyVerifiedPayment } from "@/features/payments/services/orderService";
+import {
+  applyVerifiedPayment,
+  applyVerifiedRefundWebhook,
+} from "@/features/payments/services/orderService";
 import {
   MAX_WEBHOOK_BODY_BYTES,
   checkDistributedRateLimit,
@@ -115,6 +118,28 @@ export async function POST(
     if (verified.status === "VERIFICATION_PROBE") {
       return NextResponse.json(
         { success: true, probe: true },
+        { status: 200 }
+      );
+    }
+
+    if (verified.status === "VALID_REFUND") {
+      const event = verified.event;
+      const refundSettlement = await applyVerifiedRefundWebhook({
+        provider: event.provider,
+        providerEventId: event.providerEventId,
+        providerOrderCode: event.providerOrderCode,
+        amountVnd: event.amountVnd,
+        currency: event.currency,
+        reason: "Hoàn tiền tự động từ webhook cổng thanh toán.",
+        occurredAt: event.occurredAt,
+        rawPayload: event.maskedPayload,
+      });
+
+      return NextResponse.json(
+        {
+          success: true,
+          outcome: refundSettlement.outcome,
+        },
         { status: 200 }
       );
     }

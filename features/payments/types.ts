@@ -29,6 +29,8 @@ export type PaymentErrorCode =
   | "TOO_MANY_PENDING_ORDERS"
   | "ORDER_NOT_FOUND"
   | "ORDER_NOT_PENDING"
+  | "ORDER_NOT_PAID"
+  | "ALREADY_REFUNDED"
   | "PROVIDER_INIT_FAILED"
   | "PROVIDER_UNAVAILABLE"
   | "PROFILE_NOT_FOUND"
@@ -200,6 +202,8 @@ export interface VerifiedPaymentInput {
 
 export type ApplyVerifiedPaymentOutcome =
   | "PAID"
+  | "REFUNDED"
+  | "ALREADY_REFUNDED"
   | "DUPLICATE_IGNORED"
   | "IGNORED"
   | "NEEDS_REVIEW"
@@ -212,6 +216,37 @@ export interface ApplyVerifiedPaymentResult {
   entitlementId: string | null;
   reason?: string;
   giftsAwarded?: string[];
+}
+
+export interface RefundPaymentOrderInput {
+  orderId?: string;
+  providerOrderCode?: bigint;
+  actorId: string;
+  actorRole: "ADMIN" | "WEBHOOK" | "SYSTEM";
+  reason: string;
+  ipHash?: string | null;
+  now?: Date;
+}
+
+export interface RefundPaymentOrderResult {
+  outcome: "REFUNDED" | "ALREADY_REFUNDED";
+  order: PaymentOrderRecord;
+  revokedEntitlementId: string | null;
+  remainingEntitlementActive: boolean;
+  profileIsPremium: boolean;
+}
+
+export interface VerifiedRefundWebhookInput {
+  provider: PaymentProviderType;
+  providerEventId: string;
+  providerOrderCode: bigint | null;
+  orderId?: string | null;
+  amountVnd: number;
+  currency?: string;
+  reason?: string;
+  occurredAt?: Date;
+  rawPayload: unknown;
+  now?: Date;
 }
 
 export interface ExpireOrdersResult {

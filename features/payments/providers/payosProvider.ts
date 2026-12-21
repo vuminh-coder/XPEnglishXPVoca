@@ -442,6 +442,29 @@ export class PayOSProvider implements PaymentProvider {
       verifiedData.reference?.trim() || verifiedData.paymentLinkId?.trim();
     const providerEventId = `${verifiedData.orderCode}:${eventSuffix}`;
 
+    const refundCodes = new Set(["REFUND", "REFUNDED", "REVERSED", "CHARGEBACK"]);
+    const isRefundEvent =
+      refundCodes.has(envelope.code.trim().toUpperCase()) ||
+      refundCodes.has(verifiedData.code.trim().toUpperCase()) ||
+      verifiedData.amount < 0;
+
+    if (isRefundEvent) {
+      return {
+        status: "VALID_REFUND",
+        event: {
+          provider: "PAYOS",
+          providerEventId,
+          providerOrderCode: BigInt(verifiedData.orderCode),
+          amountVnd: Math.abs(verifiedData.amount),
+          currency: verifiedData.currency || "VND",
+          isIncomingCredit: false,
+          receiverAccountMatches,
+          occurredAt,
+          maskedPayload,
+        },
+      };
+    }
+
     return {
       status: "VALID_PAYMENT",
       event: {
