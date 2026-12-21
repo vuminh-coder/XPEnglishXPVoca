@@ -127,8 +127,14 @@ export function getTrustedClientIp(req: Request): string {
   const vercelIp = req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
   if (vercelIp) return vercelIp;
 
-  const cfIp = req.headers.get("cf-connecting-ip")?.trim();
-  if (cfIp) return cfIp;
+  const allowCloudflareHeader =
+    process.env.TRUST_PROXY === "true" ||
+    process.env.CF_PAGES === "1" ||
+    process.env.TRUST_CLOUDFLARE === "true";
+  if (allowCloudflareHeader) {
+    const cfIp = req.headers.get("cf-connecting-ip")?.trim();
+    if (cfIp) return cfIp;
+  }
 
   const allowProxyHeaders =
     process.env.TRUST_PROXY === "true" || process.env.NODE_ENV !== "production";
@@ -145,17 +151,26 @@ export function getTrustedClientIp(req: Request): string {
 }
 
 /**
+ * Returns true only when Content-Length is a non-negative ASCII integer string.
+ */
+export function hasStrictContentLength(contentLengthHeader: string | null): boolean {
+  if (typeof contentLengthHeader !== "string") return false;
+  return /^\d+$/.test(contentLengthHeader.trim());
+}
+
+/**
  * Check if request payload size exceeds specified limit in bytes based on Content-Length header
  */
 export function isPayloadTooLarge(contentLengthHeader: string | null, maxSizeBytes: number): boolean {
-  if (!contentLengthHeader) return false;
-  const size = parseInt(contentLengthHeader, 10);
-  if (isNaN(size) || size < 0) return false;
+  if (!hasStrictContentLength(contentLengthHeader)) return false;
+  const size = Number(contentLengthHeader!.trim());
+  if (!Number.isSafeInteger(size) || size < 0) return false;
   return size > maxSizeBytes;
 }
 
 /**
  * Reads streaming request body with a strict byte cap (defends against chunked requests missing Content-Length).
+ * Fails closed (`true`) if cloning or streaming errors occur unexpectedly.
  */
 export async function isStreamPayloadTooLarge(request: Request, maxSizeBytes: number): Promise<boolean> {
   if (isPayloadTooLarge(request.headers.get("content-length"), maxSizeBytes)) {
@@ -166,21 +181,30 @@ export async function isStreamPayloadTooLarge(request: Request, maxSizeBytes: nu
 
   try {
     const reader = request.clone().body?.getReader();
-    if (!reader) return false;
+    if (!reader) return true;
 
     let totalBytes = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      totalBytes += value?.byteLength ?? 0;
-      if (totalBytes > maxSizeBytes) {
-        await reader.cancel().catch(() => {});
-        return true;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value?.byteLength ?? 0;
+        if (totalBytes > maxSizeBytes) {
+          // Do not await tee-branch cancel() on Node/undici streams: awaiting hangs until sibling branch drains.
+          void reader.cancel().catch(() => {});
+          return true;
+        }
+      }
+      return false;
+    } finally {
+      try {
+        reader.releaseLock();
+      } catch {
+        // Ignore if already released/cancelled
       }
     }
-    return false;
   } catch {
-    return false;
+    return true;
   }
 }
 

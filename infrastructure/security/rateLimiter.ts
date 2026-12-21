@@ -10,14 +10,17 @@ interface RateLimitRecord {
   resetTime: number;
 }
 
+const MAX_MEMORY_RATE_LIMIT_ENTRIES = 10_000;
+
 class MemoryRateLimiter {
   private store = new Map<string, RateLimitRecord>();
   private lastCleanup = Date.now();
   private cleanupIntervalMs = 60 * 1000; // Cleanup every 1 minute
+  private readonly maxEntries = MAX_MEMORY_RATE_LIMIT_ENTRIES;
 
-  private cleanupExpired() {
+  private cleanupExpired(force = false) {
     const now = Date.now();
-    if (now - this.lastCleanup < this.cleanupIntervalMs) return;
+    if (!force && now - this.lastCleanup < this.cleanupIntervalMs) return;
 
     this.lastCleanup = now;
     for (const [key, record] of this.store.entries()) {
@@ -26,6 +29,22 @@ class MemoryRateLimiter {
       }
     }
   }
+
+  private ensureCapacityForKey(key: string) {
+    if (this.store.has(key) || this.store.size < this.maxEntries) {
+      return;
+    }
+    this.cleanupExpired(true);
+    while (this.store.size >= this.maxEntries) {
+      const oldestKey = this.store.keys().next().value;
+      if (oldestKey === undefined) break;
+      this.store.delete(oldestKey);
+    }
+  }
+
+  public size = (): number => {
+    return this.store.size;
+  };
 
   /**
    * Check and increment rate limit for a key
@@ -41,6 +60,7 @@ class MemoryRateLimiter {
 
     if (!record || record.resetTime <= now) {
       // New window or expired
+      this.ensureCapacityForKey(key);
       const newRecord: RateLimitRecord = {
         count: 1,
         resetTime: now + windowMs,

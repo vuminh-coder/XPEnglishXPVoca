@@ -1,14 +1,169 @@
+import { prisma } from "@/infrastructure/database/prisma";
+import { getUpstashConfig, upstashPipeline } from "@/infrastructure/cache/sharedStore";
 import { memoryRateLimiter } from "@/infrastructure/security/rateLimiter";
-import { sharedStore } from "@/infrastructure/cache/sharedStore";
 
-interface DistributedRateRecord {
-  count: number;
-  resetAt: number;
+export interface DistributedRateLimitResult {
+  allowed: boolean;
+  limit: number;
+  remaining: number;
+  resetSeconds: number;
+}
+
+export interface DistributedRateLimitOptions {
+  keyPrefix?: string;
+  useDatabaseFallback?: boolean;
+  respectOfflineVitestBypass?: boolean;
+}
+
+function shouldBypassDbInOfflineTest(respectOfflineVitestBypass: boolean): boolean {
+  return (
+    respectOfflineVitestBypass &&
+    Boolean(process.env.VITEST) &&
+    !getUpstashConfig() &&
+    process.env.ALLOW_DISTRIBUTED_RL_IN_TEST !== "true"
+  );
 }
 
 /**
- * Checks per-user / per-IP rate limits using in-memory fast rejection backed by
- * distributed `sharedStore` (Upstash Redis -> Postgres EphemeralState -> RAM fallback),
+ * Serverless-safe atomic fixed-window distributed rate limiter.
+ * Execution order:
+ *   1. Upstash Redis atomic pipeline (`INCR` + `PEXPIRE NX`) with timeout
+ *   2. Atomic PostgreSQL `ephemeral_states` UPSERT (`ON CONFLICT DO UPDATE`)
+ *   3. Bounded in-memory rate limiter fallback
+ */
+export async function checkDistributedRateLimitResult(
+  key: string,
+  limit: number,
+  windowMs: number,
+  options: DistributedRateLimitOptions = {}
+): Promise<DistributedRateLimitResult> {
+  const safeLimit = Math.max(1, Math.trunc(limit));
+  const safeWindowMs = Math.max(1000, Math.trunc(windowMs));
+  const keyPrefix = options.keyPrefix || "rl_dist";
+  const useDatabaseFallback = options.useDatabaseFallback ?? true;
+  const respectOfflineVitestBypass = options.respectOfflineVitestBypass ?? true;
+
+  if (shouldBypassDbInOfflineTest(respectOfflineVitestBypass)) {
+    return memoryRateLimiter.check(`rl:${key}`, safeLimit, safeWindowMs);
+  }
+
+  const nowMs = Date.now();
+  const windowId = Math.floor(nowMs / safeWindowMs);
+  const scopedKey = `${keyPrefix}:${key}:${windowId}`;
+  const resetSeconds = Math.max(
+    1,
+    Math.ceil(((windowId + 1) * safeWindowMs - nowMs) / 1000)
+  );
+  const expiresAt = new Date((windowId + 1) * safeWindowMs);
+
+  // 1. Atomic Upstash Redis fixed-window counter
+  if (getUpstashConfig()) {
+    try {
+      const results = await upstashPipeline<number>([
+        ["INCR", scopedKey],
+        ["PEXPIRE", scopedKey, safeWindowMs, "NX"],
+      ]);
+      const count = Number(results?.[0]?.result ?? 0);
+      if (Number.isFinite(count) && count > 0) {
+        return {
+          allowed: count <= safeLimit,
+          limit: safeLimit,
+          remaining: Math.max(0, safeLimit - count),
+          resetSeconds,
+        };
+      }
+    } catch {
+      // Fall through cleanly to Postgres-backed atomic limiter or bounded RAM limiter
+    }
+  }
+
+  // 2. Atomic PostgreSQL `ephemeral_states` fixed-window counter
+  if (useDatabaseFallback) {
+    const rawExecutor = (
+      prisma as unknown as {
+        $queryRawUnsafe?: <T>(query: string, ...values: unknown[]) => Promise<T>;
+      }
+    )?.$queryRawUnsafe;
+
+    if (typeof rawExecutor === "function") {
+      try {
+        const rows = await rawExecutor<Array<{ value_json?: string }>>(
+          `INSERT INTO "ephemeral_states" ("key", "value_json", "expires_at", "updated_at")
+           VALUES ($1, '1', $2, NOW())
+           ON CONFLICT ("key") DO UPDATE
+           SET "value_json" = CASE
+               WHEN "ephemeral_states"."expires_at" <= NOW() THEN '1'
+               ELSE ((COALESCE(NULLIF("ephemeral_states"."value_json", ''), '0')::int) + 1)::text
+             END,
+             "expires_at" = CASE
+               WHEN "ephemeral_states"."expires_at" <= NOW() THEN $2
+               ELSE "ephemeral_states"."expires_at"
+             END,
+             "updated_at" = NOW()
+           RETURNING "value_json"`,
+          scopedKey,
+          expiresAt
+        );
+        if (Array.isArray(rows) && rows.length > 0 && rows[0]?.value_json !== undefined) {
+          const count = Number(rows[0].value_json);
+          if (Number.isFinite(count) && count > 0) {
+            return {
+              allowed: count <= safeLimit,
+              limit: safeLimit,
+              remaining: Math.max(0, safeLimit - count),
+              resetSeconds,
+            };
+          }
+        }
+      } catch {
+        // Fall through cleanly to Prisma model upsert or bounded RAM limiter
+      }
+    }
+
+    const model = (
+      prisma as unknown as {
+        ephemeralState?: {
+          findUnique: (args: { where: { key: string } }) => Promise<{ valueJson: string; expiresAt: Date } | null>;
+          upsert: (args: {
+            where: { key: string };
+            update: { valueJson: string; expiresAt: Date };
+            create: { key: string; valueJson: string; expiresAt: Date };
+          }) => Promise<unknown>;
+        };
+      }
+    )?.ephemeralState;
+
+    if (model && typeof model.findUnique === "function" && typeof model.upsert === "function") {
+      try {
+        const existing = await model.findUnique({ where: { key: scopedKey } });
+        const currentCount =
+          existing && existing.expiresAt.getTime() > nowMs
+            ? Math.max(0, parseInt(existing.valueJson, 10) || 0)
+            : 0;
+        const nextCount = currentCount + 1;
+        await model.upsert({
+          where: { key: scopedKey },
+          update: { valueJson: String(nextCount), expiresAt },
+          create: { key: scopedKey, valueJson: String(nextCount), expiresAt },
+        });
+        return {
+          allowed: nextCount <= safeLimit,
+          limit: safeLimit,
+          remaining: Math.max(0, safeLimit - nextCount),
+          resetSeconds,
+        };
+      } catch {
+        // Degrade gracefully to bounded memory limiter
+      }
+    }
+  }
+
+  // 3. Local bounded memory fallback (still limits single-instance floods cleanly)
+  return memoryRateLimiter.check(`rl:${key}`, safeLimit, safeWindowMs);
+}
+
+/**
+ * Checks per-user / per-IP rate limits using atomic Upstash Redis -> Postgres EphemeralState -> RAM fallback,
  * closing multi-isolate serverless counter bypasses.
  */
 export async function isDistributedRateLimited(
@@ -16,48 +171,6 @@ export async function isDistributedRateLimited(
   limit: number,
   windowMs: number
 ): Promise<boolean> {
-  const localCheck = memoryRateLimiter.check(`rl:${key}`, limit, windowMs);
-  if (!localCheck.allowed) {
-    return true;
-  }
-
-  const shouldBypassDbStoreInOfflineUnitTest =
-    Boolean(process.env.VITEST) &&
-    !process.env.UPSTASH_REDIS_REST_URL &&
-    process.env.ALLOW_DISTRIBUTED_RL_IN_TEST !== "true";
-  if (shouldBypassDbStoreInOfflineUnitTest) {
-    return false;
-  }
-
-  // Skip remote DB hop in fast unit/mocked runs where EphemeralState table is absent or unconfigured
-  const distKey = `rl_dist:${key}`;
-  try {
-    const now = Date.now();
-    const ttlSeconds = Math.max(1, Math.ceil(windowMs / 1000));
-    const current = await sharedStore.get<DistributedRateRecord>(distKey);
-
-    if (!current || typeof current.resetAt !== "number" || current.resetAt <= now) {
-      await sharedStore.set<DistributedRateRecord>(
-        distKey,
-        { count: 1, resetAt: now + windowMs },
-        ttlSeconds
-      );
-      return false;
-    }
-
-    if (current.count >= limit) {
-      return true;
-    }
-
-    const remainingTtl = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
-    await sharedStore.set<DistributedRateRecord>(
-      distKey,
-      { count: current.count + 1, resetAt: current.resetAt },
-      remainingTtl
-    );
-    return false;
-  } catch {
-    // Graceful degradation: rely on in-memory limiter when backing store is transiently offline
-    return false;
-  }
+  const result = await checkDistributedRateLimitResult(key, limit, windowMs);
+  return !result.allowed;
 }

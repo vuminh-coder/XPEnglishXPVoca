@@ -1,12 +1,12 @@
 import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
-import { prisma } from "@/infrastructure/database/prisma";
 import {
   AuthServiceUnavailableError,
   DB_UNAVAILABLE_MESSAGE,
   isDatabaseUnavailableError,
 } from "@/infrastructure/database/dbErrors";
 import { isPaymentsEnabled } from "@/infrastructure/security/paymentKillSwitch";
+import { checkDistributedRateLimitResult } from "@/infrastructure/security/distributedRateLimit";
 import { redactSensitivePayload } from "../services/redaction";
 import {
   EntitlementSummary,
@@ -24,129 +24,20 @@ export interface RateLimitCheckResult {
   resetSeconds: number;
 }
 
-function getUpstashRestConfig(): { url: string; token: string } | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
-  return url && token ? { url, token } : null;
-}
-
 /**
  * Serverless-safe distributed fixed-window rate limiter.
- * Priority: Upstash Redis -> atomic PostgreSQL `ephemeral_states` UPSERT -> transactional fallback.
+ * Delegates to the shared atomic Upstash Redis -> Postgres `ephemeral_states` -> RAM limiter.
  */
 export async function checkDistributedRateLimit(
   key: string,
   limit: number,
   windowMs: number
 ): Promise<RateLimitCheckResult> {
-  const safeLimit = Math.max(1, Math.trunc(limit));
-  const safeWindowMs = Math.max(1000, Math.trunc(windowMs));
-  const nowMs = Date.now();
-  const windowId = Math.floor(nowMs / safeWindowMs);
-  const scopedKey = `pay_rl:${key}:${windowId}`;
-  const resetSeconds = Math.max(
-    1,
-    Math.ceil(((windowId + 1) * safeWindowMs - nowMs) / 1000)
-  );
-  const expiresAt = new Date((windowId + 1) * safeWindowMs);
-
-  const upstash = getUpstashRestConfig();
-  if (upstash) {
-    try {
-      const pipelineRes = await fetch(`${upstash.url}/pipeline`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${upstash.token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify([
-          ["INCR", scopedKey],
-          ["PEXPIRE", scopedKey, safeWindowMs, "NX"],
-        ]),
-        cache: "no-store",
-      });
-      if (pipelineRes.ok) {
-        const results = (await pipelineRes.json()) as Array<{ result?: number }>;
-        const count = Number(results?.[0]?.result ?? 1);
-        return {
-          allowed: count <= safeLimit,
-          limit: safeLimit,
-          remaining: Math.max(0, safeLimit - count),
-          resetSeconds,
-        };
-      }
-    } catch {
-      // Fall through cleanly to Postgres-backed distributed state
-    }
-  }
-
-  const rawExecutor = (prisma as unknown as {
-    $queryRawUnsafe?: <T>(query: string, ...values: unknown[]) => Promise<T>;
-  }).$queryRawUnsafe;
-
-  if (typeof rawExecutor === "function") {
-    try {
-      const rows = await rawExecutor<Array<{ value_json: string }>>(
-        `INSERT INTO "ephemeral_states" ("key", "value_json", "expires_at", "updated_at")
-         VALUES ($1, '1', $2, NOW())
-         ON CONFLICT ("key") DO UPDATE
-         SET "value_json" = CASE
-             WHEN "ephemeral_states"."expires_at" <= NOW() THEN '1'
-             ELSE ((COALESCE(NULLIF("ephemeral_states"."value_json", ''), '0')::int) + 1)::text
-           END,
-           "expires_at" = CASE
-             WHEN "ephemeral_states"."expires_at" <= NOW() THEN $2
-             ELSE "ephemeral_states"."expires_at"
-           END,
-           "updated_at" = NOW()
-         RETURNING "value_json"`,
-        scopedKey,
-        expiresAt
-      );
-      const count = Number(rows?.[0]?.value_json ?? 1);
-      return {
-        allowed: count <= safeLimit,
-        limit: safeLimit,
-        remaining: Math.max(0, safeLimit - count),
-        resetSeconds,
-      };
-    } catch {
-      // Fall through to Prisma model upsert (e.g. during unit tests or unmigrated shadow DB)
-    }
-  }
-
-  const model = (prisma as unknown as {
-    ephemeralState?: {
-      findUnique: (args: { where: { key: string } }) => Promise<{ valueJson: string; expiresAt: Date } | null>;
-      upsert: (args: {
-        where: { key: string };
-        update: { valueJson: string; expiresAt: Date };
-        create: { key: string; valueJson: string; expiresAt: Date };
-      }) => Promise<unknown>;
-    };
-  }).ephemeralState;
-
-  if (model && typeof model.findUnique === "function" && typeof model.upsert === "function") {
-    const existing = await model.findUnique({ where: { key: scopedKey } });
-    const currentCount =
-      existing && existing.expiresAt.getTime() > nowMs
-        ? Math.max(0, parseInt(existing.valueJson, 10) || 0)
-        : 0;
-    const nextCount = currentCount + 1;
-    await model.upsert({
-      where: { key: scopedKey },
-      update: { valueJson: String(nextCount), expiresAt },
-      create: { key: scopedKey, valueJson: String(nextCount), expiresAt },
-    });
-    return {
-      allowed: nextCount <= safeLimit,
-      limit: safeLimit,
-      remaining: Math.max(0, safeLimit - nextCount),
-      resetSeconds,
-    };
-  }
-
-  return { allowed: true, limit: safeLimit, remaining: safeLimit - 1, resetSeconds };
+  return checkDistributedRateLimitResult(key, limit, windowMs, {
+    keyPrefix: "pay_rl",
+    useDatabaseFallback: true,
+    respectOfflineVitestBypass: false,
+  });
 }
 
 export { isPaymentsEnabled };

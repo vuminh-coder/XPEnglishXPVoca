@@ -175,34 +175,65 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: true, message: "No minutes or XP to record" });
     }
 
+    const hasRedis = Boolean(
+      process.env.UPSTASH_REDIS_REST_URL?.trim() &&
+        process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
+    );
     let validMinutes = boundedMinutes;
     let validXp = boundedXp;
-    if (userId !== "local_user") {
-      const quota = await consumeDailyTelemetryQuota(userId, targetDate, boundedXp, boundedMinutes);
-      validXp = quota.grantedXp;
-      validMinutes = quota.grantedMinutes;
-      if (validMinutes <= 0 && validXp <= 0) {
-        return NextResponse.json({
-          success: true,
-          quotaReached: true,
-          message: "Daily self-reported practice quota reached",
-          data: {
-            skill: normalizedSkill,
-            date: targetDate,
-            addedMinutes: 0,
-            addedXp: 0,
-          },
-        });
+    let quotaCheckedBeforeTx = false;
+
+    if (userId !== "local_user" && hasRedis) {
+      try {
+        const quota = await consumeDailyTelemetryQuota(userId, targetDate, boundedXp, boundedMinutes);
+        validXp = quota.grantedXp;
+        validMinutes = quota.grantedMinutes;
+        quotaCheckedBeforeTx = true;
+        if (validMinutes <= 0 && validXp <= 0) {
+          return NextResponse.json({
+            success: true,
+            quotaReached: true,
+            message: "Daily self-reported practice quota reached",
+            data: {
+              skill: normalizedSkill,
+              date: targetDate,
+              addedMinutes: 0,
+              addedXp: 0,
+            },
+          });
+        }
+      } catch (redisErr) {
+        if (isDatabaseUnavailableError(redisErr)) {
+          throw redisErr;
+        }
       }
     }
 
     let updatedRecord: any = null;
     let newMinutesStudied = 0;
+    let quotaReachedInTx = false;
 
     if (userId !== "local_user") {
       try {
         await prisma.$transaction(
           async (tx) => {
+            if (!quotaCheckedBeforeTx) {
+              const txQuota = await consumeDailyTelemetryQuota(
+                userId,
+                targetDate,
+                boundedXp,
+                boundedMinutes,
+                tx
+              );
+              validXp = txQuota.grantedXp;
+              validMinutes = txQuota.grantedMinutes;
+              quotaCheckedBeforeTx = true;
+              if (validMinutes <= 0 && validXp <= 0) {
+                quotaReachedInTx = true;
+                return;
+              }
+            }
+
             // 1. Upsert DailySkillPractice
             updatedRecord = await tx.dailySkillPractice.upsert({
               where: {
@@ -270,7 +301,22 @@ export async function POST(request: Request) {
           throw txError;
         }
         console.warn("[skill-practice] Transaction timed out or pool busy, executing resilient fallback:", txError?.message || txError);
-        // Fallback: sequential execution ensures user practice minutes and XP are always recorded
+        if (!quotaCheckedBeforeTx) {
+          const fallbackQuota = await consumeDailyTelemetryQuota(
+            userId,
+            targetDate,
+            boundedXp,
+            boundedMinutes
+          );
+          validXp = fallbackQuota.grantedXp;
+          validMinutes = fallbackQuota.grantedMinutes;
+          quotaCheckedBeforeTx = true;
+          if (validMinutes <= 0 && validXp <= 0) {
+            quotaReachedInTx = true;
+          }
+        }
+        if (!quotaReachedInTx) {
+          // Fallback: sequential execution ensures user practice minutes and XP are always recorded
         updatedRecord = await prisma.dailySkillPractice.upsert({
           where: {
             userId_skill_date: {
@@ -307,6 +353,24 @@ export async function POST(request: Request) {
         });
 
         newMinutesStudied = profile.minutesStudied;
+        }
+      }
+
+      if (quotaReachedInTx) {
+        return NextResponse.json(
+          {
+            success: true,
+            quotaReached: true,
+            message: "Daily self-reported practice quota reached",
+            data: {
+              skill: normalizedSkill,
+              date: targetDate,
+              addedMinutes: 0,
+              addedXp: 0,
+            },
+          },
+          { headers: { "Cache-Control": "private, no-store" } }
+        );
       }
 
       invalidateDashboardCache(userId);

@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { memoryRateLimiter } from "@/infrastructure/security/rateLimiter";
+import { checkDistributedRateLimitResult } from "@/infrastructure/security/distributedRateLimit";
 import {
   getTrustedClientIp,
+  hasStrictContentLength,
   isPayloadTooLarge,
   isStreamPayloadTooLarge,
   sanitizeRedirectPath,
@@ -105,11 +106,12 @@ export async function proxy(request: NextRequest) {
     const isMediaUploadRoute = pathname.startsWith("/api/user/profile");
     const maxAllowedSize = isMediaUploadRoute ? MAX_MEDIA_PAYLOAD_SIZE : MAX_GENERAL_PAYLOAD_SIZE;
     const contentLength = request.headers.get("content-length");
+    const hasValidLengthHeader = hasStrictContentLength(contentLength);
 
     const headerTooLarge = isPayloadTooLarge(contentLength, maxAllowedSize);
     const streamTooLarge =
       !headerTooLarge &&
-      !contentLength &&
+      !hasValidLengthHeader &&
       ["POST", "PUT", "PATCH"].includes(request.method) &&
       (await isStreamPayloadTooLarge(request, maxAllowedSize));
 
@@ -128,7 +130,10 @@ export async function proxy(request: NextRequest) {
     const edgeRule = AUTH_EDGE_SHIELD_CONFIG.find((r) => pathname.startsWith(r.prefix));
     if (edgeRule) {
       const rateKey = `auth_edge_${ip}_${edgeRule.prefix}`;
-      const rateCheck = memoryRateLimiter.check(rateKey, edgeRule.limit, edgeRule.windowMs);
+      const rateCheck = await checkDistributedRateLimitResult(rateKey, edgeRule.limit, edgeRule.windowMs, {
+        keyPrefix: "edge_rl",
+        useDatabaseFallback: true,
+      });
 
       if (!rateCheck.allowed) {
         const errorResponse = NextResponse.json(
@@ -146,9 +151,12 @@ export async function proxy(request: NextRequest) {
         return applySecurityHeaders(errorResponse, request);
       }
     } else {
-      // General API rate limiting (100 requests per minute)
+      // General API rate limiting (100 requests per minute, distributed when Redis is configured)
       const generalRateKey = `api_limit_${ip}`;
-      const generalCheck = memoryRateLimiter.check(generalRateKey, 100, 60 * 1000);
+      const generalCheck = await checkDistributedRateLimitResult(generalRateKey, 100, 60 * 1000, {
+        keyPrefix: "edge_rl",
+        useDatabaseFallback: false,
+      });
 
       if (!generalCheck.allowed) {
         const errorResponse = NextResponse.json(

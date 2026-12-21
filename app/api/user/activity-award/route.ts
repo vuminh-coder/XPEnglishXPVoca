@@ -54,27 +54,59 @@ export async function POST(request: Request) {
     }
 
     const todayStr = getLocalDateString(new Date());
-    const quota = await consumeDailyTelemetryQuota(userId, todayStr, boundedXp, boundedMinutes);
-    const safeXp = quota.grantedXp;
-    const safeMinutes = quota.grantedMinutes;
+    const hasRedis = Boolean(
+      process.env.UPSTASH_REDIS_REST_URL?.trim() &&
+        process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
+    );
+    let preSafeXp = 0;
+    let preSafeMinutes = 0;
+    let quotaCheckedViaRedis = false;
 
-    if (safeXp <= 0 && safeMinutes <= 0) {
-      return NextResponse.json(
-        {
-          success: true,
-          quotaReached: true,
-          message: "Đã đạt giới hạn ghi nhận tự động trong ngày.",
-          data: {
-            awardedXp: 0,
-            awardedCoins: 0,
-            awardedMinutes: 0,
-          },
-        },
-        { headers: NO_STORE_HEADERS }
-      );
+    if (hasRedis) {
+      try {
+        const quota = await consumeDailyTelemetryQuota(userId, todayStr, boundedXp, boundedMinutes);
+        preSafeXp = quota.grantedXp;
+        preSafeMinutes = quota.grantedMinutes;
+        quotaCheckedViaRedis = true;
+        if (preSafeXp <= 0 && preSafeMinutes <= 0) {
+          return NextResponse.json(
+            {
+              success: true,
+              quotaReached: true,
+              message: "Đã đạt giới hạn ghi nhận tự động trong ngày.",
+              data: {
+                awardedXp: 0,
+                awardedCoins: 0,
+                awardedMinutes: 0,
+              },
+            },
+            { headers: NO_STORE_HEADERS }
+          );
+        }
+      } catch (redisErr) {
+        if (isDatabaseUnavailableError(redisErr)) throw redisErr;
+        // Fall through to transactional Postgres quota inside $transaction below
+      }
     }
 
     const result = await prisma.$transaction(async (tx) => {
+        let safeXp = preSafeXp;
+        let safeMinutes = preSafeMinutes;
+        if (!quotaCheckedViaRedis) {
+          const txQuota = await consumeDailyTelemetryQuota(
+            userId,
+            todayStr,
+            boundedXp,
+            boundedMinutes,
+            tx
+          );
+          safeXp = txQuota.grantedXp;
+          safeMinutes = txQuota.grantedMinutes;
+          if (safeXp <= 0 && safeMinutes <= 0) {
+            return { quotaReached: true as const };
+          }
+        }
+
         // 0. Check server-authoritative 2X XP multipliers (VIP Premium or active Double XP Boost)
         const bonusState =
           typeof (tx.profile as any)?.findUnique === "function"
@@ -229,6 +261,22 @@ export async function POST(request: Request) {
         levelUp,
       };
     });
+
+    if ("quotaReached" in result && result.quotaReached) {
+      return NextResponse.json(
+        {
+          success: true,
+          quotaReached: true,
+          message: "Đã đạt giới hạn ghi nhận tự động trong ngày.",
+          data: {
+            awardedXp: 0,
+            awardedCoins: 0,
+            awardedMinutes: 0,
+          },
+        },
+        { headers: NO_STORE_HEADERS }
+      );
+    }
 
     // Invalidate RAM cache for dashboard and analytics to immediately reflect new XP/Level/Coins
     invalidateDashboardCache(userId);
