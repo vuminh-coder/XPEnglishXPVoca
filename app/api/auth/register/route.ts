@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { fullName, email, password, confirmOver16 } = body;
+    const { fullName, email, password, termsAccepted } = body;
 
     if (!fullName || !email || !password) {
       return NextResponse.json(
@@ -45,12 +45,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (confirmOver16 !== true) {
+    if (termsAccepted !== true) {
       return NextResponse.json(
         {
           success: false,
           error:
-            "Vui lòng xác nhận bạn từ 16 tuổi trở lên (hoặc có sự đồng ý của phụ huynh) để tạo tài khoản.",
+            "Vui lòng đồng ý với Điều khoản dịch vụ và Chính sách bảo mật để tạo tài khoản.",
         },
         { status: 400 }
       );

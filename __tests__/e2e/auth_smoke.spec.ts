@@ -44,7 +44,7 @@ test.describe("Auth Smoke E2E (R8 + SEC-03 + OAuth Callback)", () => {
         fullName: "Auth Smoke User",
         email,
         password: initialPassword,
-        confirmOver16: true,
+        termsAccepted: true,
       },
     });
     expect(regRes.status()).toBe(200);

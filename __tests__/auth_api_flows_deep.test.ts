@@ -62,7 +62,7 @@ describe("Tier 2: Deep Auth API Flows (Register, Login, Reset, Session Revocatio
           fullName: "Test Learner",
           email: "ws@xpenglish.vn",
           password: "      ",
-          confirmOver16: true,
+          termsAccepted: true,
         }),
       });
       const resWs = await registerHandler(reqWhitespace);
@@ -75,7 +75,7 @@ describe("Tier 2: Deep Auth API Flows (Register, Login, Reset, Session Revocatio
           fullName: "Test Learner",
           email: "huge@xpenglish.vn",
           password: "x".repeat(129),
-          confirmOver16: true,
+          termsAccepted: true,
         }),
       });
       const resHuge = await registerHandler(reqHuge);
@@ -108,7 +108,7 @@ describe("Tier 2: Deep Auth API Flows (Register, Login, Reset, Session Revocatio
           fullName: "D'Arcy O'Connor",
           email: "alex@xpenglish.vn",
           password: "Password123!",
-          confirmOver16: true,
+          termsAccepted: true,
         }),
       });
 

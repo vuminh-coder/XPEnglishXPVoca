@@ -6,7 +6,7 @@
 
 ## 1. Xác Thực & OAuth 2.0 (`/api/auth/*`)
 *Chống brute-force theo `IP + account` (**5 lần sai / 15 phút** tại `/api/auth/login`), edge shield & rate limiter tại `proxy.ts` và `infrastructure/security/rateLimiter.ts`.*
-- `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/auth/logout` — Phiên HTTP-Only Cookie JWT (`xp_voca_session`, hỗ trợ `rememberMe`), PBKDF2 v2 SHA-512 (`100.000` vòng), sinh username không trùng, thống nhất `serializeProfileToAuthUser`, xác nhận độ tuổi `>= 16` khi đăng ký (`ageConfirmedAt`), loại bỏ tuyệt đối `passwordHash`.
+- `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/auth/logout` — Phiên HTTP-Only Cookie JWT (`xp_voca_session`, hỗ trợ `rememberMe`), PBKDF2 v2 SHA-512 (`100.000` vòng), sinh username không trùng, thống nhất `serializeProfileToAuthUser`, đồng ý Điều khoản/Chính sách khi đăng ký kèm lưu ý cha mẹ/người giám hộ cho người dưới 16 tuổi (lưu thời điểm đồng ý vào `ageConfirmedAt`), loại bỏ tuyệt đối `passwordHash`.
 - `POST /api/auth/verify-email`, `POST /api/auth/resend-verification`, `POST /api/user/confirm-age` — Xác minh email bằng token băm SHA-256 dùng 1 lần (24h, cooldown 60s khi gửi lại), tự xác minh với OAuth verified, khóa `403 EMAIL_NOT_VERIFIED` khi tạo đơn thanh toán trước khi xác minh, và cho phép tài khoản cũ xác nhận bổ sung độ tuổi `>= 16` (`AUTH_AGE_CONFIRMED`).
 - `GET /api/auth/me`, `POST /api/auth/refresh` — Truy vấn, làm mới phiên & kiểm tra `pwdSig` tự động thu hồi JWT cũ khi đổi mật khẩu.
 - `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` — Phản hồi đồng nhất chống email enumeration, gửi mail qua `authMailer` (Resend API / dev fallback), đối chiếu token băm SHA-256 (`passwordResetExpires > now`) không dùng plaintext fallback.

@@ -177,7 +177,7 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
         fullName: "Verify Learner",
         email: "verifyme@xpenglish.vn",
         password: "Password123!",
-        confirmOver16: true,
+        termsAccepted: true,
       }),
     });
 

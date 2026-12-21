@@ -122,9 +122,13 @@ describe("Đợt 3A-2: Age >= 16 Confirmation & Legacy Account Prompt", () => {
     global.fetch = originalFetch;
   });
 
-  it("rejects POST /api/auth/register when confirmOver16 is missing or false", async () => {
+  it("rejects POST /api/auth/register when termsAccepted is missing or false and does not require confirmOver16", async () => {
     const ip = "10.30.1.11";
-    for (const confirmOver16 of [undefined, false]) {
+    for (const payload of [
+      {},
+      { termsAccepted: false },
+      { confirmOver16: true },
+    ]) {
       const req = new NextRequest("http://localhost:3000/api/auth/register", {
         method: "POST",
         headers: { "content-type": "application/json", "x-forwarded-for": ip },
@@ -132,19 +136,19 @@ describe("Đợt 3A-2: Age >= 16 Confirmation & Legacy Account Prompt", () => {
           fullName: "Young Learner",
           email: "young@xpenglish.vn",
           password: "Password123!",
-          ...(confirmOver16 !== undefined ? { confirmOver16 } : {}),
+          ...payload,
         }),
       });
       const res = await registerHandler(req);
       const json = await res.json();
       expect(res.status).toBe(400);
       expect(json.success).toBe(false);
-      expect(json.error).toMatch(/16/);
+      expect(json.error).toMatch(/Điều khoản|Chính sách/i);
     }
     expect(mockPrisma.profile.create).not.toHaveBeenCalled();
   });
 
-  it("persists ageConfirmedAt on register and exposes ageConfirmedAt + emailVerifiedAt", async () => {
+  it("persists consent timestamp in ageConfirmedAt on register when termsAccepted is true without confirmOver16", async () => {
     mockPrisma.profile.findUnique.mockResolvedValueOnce(null);
     mockPrisma.profile.findFirst.mockResolvedValueOnce(null);
     mockPrisma.profile.create.mockImplementationOnce(async ({ data }: any) => ({
@@ -164,10 +168,10 @@ describe("Đợt 3A-2: Age >= 16 Confirmation & Legacy Account Prompt", () => {
       method: "POST",
       headers: { "content-type": "application/json", "x-forwarded-for": ip },
       body: JSON.stringify({
-        fullName: "Valid Learner",
-        email: "valid16@xpenglish.vn",
+        fullName: "All Age Learner",
+        email: "allage@xpenglish.vn",
         password: "Password123!",
-        confirmOver16: true,
+        termsAccepted: true,
       }),
     });
 
@@ -300,12 +304,19 @@ describe("Đợt 3A-2: Age >= 16 Confirmation & Legacy Account Prompt", () => {
     expect(mockPrisma.profile.update).toHaveBeenCalledTimes(1);
   });
 
-  it("requires checking >= 16 checkbox on /register UI and submits confirmOver16: true", async () => {
+  it("replaces 16+ gate on /register UI with a single Terms + Privacy + under-16 guardian note checkbox and submits termsAccepted: true", async () => {
     window.history.replaceState({}, "", "/register");
     render(<RegisterPage />);
 
-    const ageCheckbox = screen.getByLabelText(/16 tuổi/i) as HTMLInputElement;
-    expect(ageCheckbox.checked).toBe(false);
+    expect(document.getElementById("register-confirm-over-16")).toBeNull();
+    expect(screen.queryByText(/từ 16 tuổi trở lên/i)).toBeNull();
+
+    const termsCheckbox = document.getElementById("register-agree-terms") as HTMLInputElement | null;
+    expect(termsCheckbox).not.toBeNull();
+    expect(termsCheckbox!.checked).toBe(false);
+    expect(
+      screen.getByText(/Nếu bạn dưới 16 tuổi, hãy chắc rằng cha mẹ\/người giám hộ đã đồng ý\./i)
+    ).toBeInTheDocument();
 
     const fetchSpy = vi.fn(async () =>
       new Response(
@@ -329,22 +340,24 @@ describe("Đợt 3A-2: Age >= 16 Confirmation & Legacy Account Prompt", () => {
     fireEvent.change(screen.getByLabelText(/^Mật khẩu$/i), { target: { value: "Strong123!" } });
     fireEvent.change(screen.getByLabelText(/^Xác nhận mật khẩu$/i), { target: { value: "Strong123!" } });
 
-    // Submit without checking >= 16 -> blocked client-side
+    // Submit without checking terms+guardian checkbox -> blocked client-side
     fireEvent.click(screen.getByRole("button", { name: /^Đăng ký$/i }));
-    expect(screen.getByRole("alert").textContent).toMatch(/16/);
+    expect(screen.getByRole("alert").textContent).toMatch(/Điều khoản|Chính sách/i);
     expect(fetchSpy).not.toHaveBeenCalled();
 
-    // Check >= 16 checkbox & submit
-    fireEvent.click(ageCheckbox);
-    expect(ageCheckbox.checked).toBe(true);
+    // Check single Terms + Guardian checkbox & submit
+    fireEvent.click(termsCheckbox!);
+    expect(termsCheckbox!.checked).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: /^Đăng ký$/i }));
 
     await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
     const [, init] = fetchSpy.mock.calls[0] as unknown as [string, RequestInit];
-    expect(JSON.parse(String(init.body))).toMatchObject({
+    const submitted = JSON.parse(String(init.body));
+    expect(submitted).toMatchObject({
       email: "reg@xp.vn",
-      confirmOver16: true,
+      termsAccepted: true,
     });
+    expect(submitted).not.toHaveProperty("confirmOver16");
   });
 
   it("renders non-blocking legacy age prompt for authenticated users without ageConfirmedAt and updates store on confirm", async () => {
