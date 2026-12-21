@@ -30,6 +30,7 @@ import {
 
 function CheckoutContent() {
   const {
+    uiVersion,
     selectedKey,
     setSelectedKey,
     plan,
@@ -354,8 +355,8 @@ function CheckoutContent() {
                   isCancelling={isCancelling}
                   isCreatingOrder={isCreatingOrder}
                   onConfirmTransfer={handleConfirmTransfer}
-                  onCancelOrder={handleCancelOrder}
-                  onCreateFreshOrder={handleCreateFreshOrder}
+                  onCancelOrder={uiVersion === "v2" ? handleCancelOrder : undefined}
+                  onCreateFreshOrder={uiVersion === "v2" ? handleCreateFreshOrder : undefined}
                 />
               </MotionItem>
             </div>

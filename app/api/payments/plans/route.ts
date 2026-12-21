@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma, withPrismaRetry } from "@/infrastructure/database/prisma";
 import { isPaymentsEnabled } from "@/infrastructure/security/paymentKillSwitch";
+import { resolvePaymentsUiVersion } from "@/infrastructure/security/paymentsUiVersion";
 import { handlePaymentRouteError } from "@/features/payments/server/security";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ export async function GET() {
       {
         success: true,
         paymentsEnabled: isPaymentsEnabled(),
+        paymentsUiVersion: resolvePaymentsUiVersion(),
         plans: plans.map((plan) => ({
           id: plan.id,
           name: plan.name,

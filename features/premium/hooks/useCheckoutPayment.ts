@@ -4,6 +4,10 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
+import {
+  resolveClientPaymentsUiVersion,
+  type PaymentsUiVersion,
+} from "@/infrastructure/security/paymentsUiVersion";
 import { PlanKey } from "../types";
 import { PLANS } from "../constants";
 
@@ -42,6 +46,11 @@ export interface V2ServerOrderState {
   transferSyntax: string;
   checkoutUrl: string | null;
   qrCodeData: string | null;
+  vietQrUrl?: string;
+  bankName?: string;
+  bankCopyValue?: string;
+  accountNo?: string;
+  accountName?: string;
   amountVnd: number;
   expiresAt: string | null;
   paidAt: string | null;
@@ -152,6 +161,9 @@ export function useCheckoutPayment() {
   const [checkoutGate, setCheckoutGate] = useState<CheckoutGateState>(null);
   const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
   const [serverOrder, setServerOrder] = useState<V2ServerOrderState | null>(null);
+  const [uiVersion, setUiVersion] = useState<PaymentsUiVersion>(
+    () => resolveClientPaymentsUiVersion()
+  );
   const [retryCounter, setRetryCounter] = useState(0);
 
   // Email verification resend states inside checkout
@@ -260,6 +272,76 @@ export function useCheckoutPayment() {
         }
 
         setPaymentAvailability("enabled");
+
+        const effectiveVersion: PaymentsUiVersion =
+          planJson?.paymentsUiVersion === "v1" ||
+          resolveClientPaymentsUiVersion() === "v1"
+            ? "v1"
+            : "v2";
+        setUiVersion(effectiveVersion);
+
+        if (effectiveVersion === "v1") {
+          if (!isAuthenticatedUser || !user?.id) {
+            setServerOrder(null);
+            setCheckoutGate(null);
+            return;
+          }
+
+          const v1Res = await fetch("/api/subscription/checkout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ planKey: selectedKey }),
+          });
+          if (!active) return;
+
+          if (v1Res.status === 503) {
+            setPaymentAvailability("disabled");
+            setServerOrder(null);
+            return;
+          }
+
+          const v1Json = await v1Res.json().catch(() => null);
+          if (!active) return;
+
+          if (v1Json?.code === "PAYMENTS_DISABLED" || v1Json?.paymentsEnabled === false) {
+            setPaymentAvailability("disabled");
+            setServerOrder(null);
+            return;
+          }
+          if (v1Res.status === 403 && v1Json?.code === "EMAIL_NOT_VERIFIED") {
+            setServerOrder(null);
+            setCheckoutGate({
+              type: "EMAIL_NOT_VERIFIED",
+              message:
+                v1Json.error ||
+                "Vui lòng xác minh email tài khoản trước khi tạo đơn thanh toán.",
+            });
+            return;
+          }
+
+          if (v1Res.ok && v1Json?.success && v1Json?.order?.transferSyntax) {
+            setServerOrder({
+              id: v1Json.order.id,
+              planKey: selectedKey,
+              status: v1Json.order.status || "pending",
+              providerOrderCode: "",
+              transferSyntax: v1Json.order.transferSyntax,
+              checkoutUrl: null,
+              qrCodeData: null,
+              vietQrUrl: v1Json.order.vietQrUrl || v1Json.order.qrImageUrl || "",
+              bankName: v1Json.order.bankName || "",
+              bankCopyValue: v1Json.order.bankCopyValue || v1Json.order.bankName || "",
+              accountNo: v1Json.order.accountNo || "",
+              accountName: v1Json.order.accountName || "",
+              amountVnd: plan.totalPriceNum,
+              expiresAt: v1Json.order.expiresAt || null,
+              paidAt: null,
+              cancelledAt: null,
+            });
+            setCheckoutGate(null);
+          }
+          return;
+        }
 
         const activeIds: string[] = Array.isArray(planJson?.plans)
           ? planJson.plans.map((p: { id?: string }) => String(p.id || ""))
@@ -459,6 +541,108 @@ export function useCheckoutPayment() {
   }, [checkSession, resendCooldown, resendingVerify]);
 
   const handleConfirmTransfer = useCallback(async () => {
+    if (uiVersion === "v1") {
+      setIsVerifying(true);
+      try {
+        const statusRes = await fetch("/api/subscription/checkout", { cache: "no-store" });
+        if (statusRes.status === 503) {
+          setPaymentAvailability("disabled");
+          setIsVerifying(false);
+          return;
+        }
+        if (statusRes.ok) {
+          const statusJson = await statusRes.json().catch(() => null);
+          if (
+            statusJson?.success &&
+            statusJson?.isPremium &&
+            statusJson?.order?.status === "completed"
+          ) {
+            await activateSubscription(selectedKey, {
+              isPremium: true,
+              premiumTier: statusJson.profile?.premiumTier || selectedKey,
+              premiumExpiresAt: statusJson.profile?.premiumExpiresAt,
+              streakFreezes: statusJson.profile?.streakFreezes,
+            });
+            setReceiptData({
+              orderId: statusJson.order.id,
+              planName: plan.name,
+              planKey: selectedKey,
+              amount: plan.totalPriceNum,
+              amountFormatted: plan.totalPriceFormatted,
+              transferSyntax: statusJson.order.transferSyntax || "",
+              activatedAt: new Date().toLocaleDateString("vi-VN"),
+              expiresAt: statusJson.profile?.premiumExpiresAt
+                ? new Date(statusJson.profile.premiumExpiresAt).toLocaleDateString("vi-VN")
+                : "Vĩnh viễn",
+              giftsAwarded: ["Khiên Kim Cương Streak", "Đặc quyền VIP 2X XP"],
+            });
+            setIsVerifying(false);
+            setIsSuccess(true);
+            addToast({
+              type: "success",
+              title: "Kích hoạt Premium thành công!",
+              message: `Chào mừng bạn đến với hội viên VIP ${plan.name}.`,
+            });
+            return;
+          }
+        }
+
+        const confirmRes = await fetch("/api/subscription/confirm", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ planKey: selectedKey }),
+        });
+        if (confirmRes.status === 503) {
+          setPaymentAvailability("disabled");
+          setIsVerifying(false);
+          return;
+        }
+        const confirmJson = await confirmRes.json().catch(() => null);
+        if (confirmRes.ok && confirmJson?.success && confirmJson?.data?.isPremium) {
+          await activateSubscription(selectedKey, confirmJson.data);
+          setReceiptData({
+            orderId: confirmJson.data.orderId || `ORD-${Date.now().toString().slice(-6)}`,
+            planName: plan.name,
+            planKey: selectedKey,
+            amount: plan.totalPriceNum,
+            amountFormatted: plan.totalPriceFormatted,
+            transferSyntax: activeServerOrder?.transferSyntax || "",
+            activatedAt: new Date().toLocaleDateString("vi-VN"),
+            expiresAt: confirmJson.data.premiumExpiresAt
+              ? new Date(confirmJson.data.premiumExpiresAt).toLocaleDateString("vi-VN")
+              : "Vĩnh viễn",
+            giftsAwarded: confirmJson.data.giftsAwarded || [],
+          });
+          setIsVerifying(false);
+          setIsSuccess(true);
+          addToast({
+            type: "success",
+            title: "Kích hoạt Premium thành công!",
+            message: `Chào mừng bạn đến với hội viên VIP ${plan.name}.`,
+          });
+          return;
+        }
+
+        setIsVerifying(false);
+        addToast({
+          type: "info",
+          title: "Đang chờ xác nhận thanh toán",
+          message:
+            confirmJson?.error ||
+            "Hệ thống đã ghi nhận yêu cầu. Gói VIP sẽ được kích hoạt ngay khi giao dịch được đối soát thành công.",
+        });
+      } catch (err) {
+        console.error("[Checkout V1 confirm error]:", err);
+        setIsVerifying(false);
+        addToast({
+          type: "warning",
+          title: "Chưa thể kiểm tra giao dịch",
+          message: "Vui lòng đăng nhập và thử lại sau khi hoàn tất chuyển khoản.",
+        });
+      }
+      return;
+    }
+
     if (!activeServerOrder?.id) {
       setRetryCounter((c) => c + 1);
       return;
@@ -540,7 +724,7 @@ export function useCheckoutPayment() {
         message: "Không thể kết nối máy chủ đối soát. Vui lòng thử lại sau.",
       });
     }
-  }, [activeServerOrder, addToast, selectedKey, unlockPaidReceipt]);
+  }, [activateSubscription, activeServerOrder, addToast, plan, selectedKey, uiVersion, unlockPaidReceipt]);
 
   const handleCancelOrder = useCallback(async () => {
     if (!activeServerOrder?.id || isCancelling) return;
@@ -606,9 +790,12 @@ export function useCheckoutPayment() {
   }, [activeServerOrder, user]);
 
   const qrRawData = activeServerOrder?.qrCodeData ?? null;
-  const vietQrUrl = isImageUrlOrDataUri(qrRawData) ? (qrRawData ?? "") : "";
+  const vietQrUrl =
+    activeServerOrder?.vietQrUrl ||
+    (isImageUrlOrDataUri(qrRawData) ? (qrRawData ?? "") : "");
 
   return {
+    uiVersion,
     selectedKey,
     setSelectedKey,
     plan,
@@ -620,10 +807,10 @@ export function useCheckoutPayment() {
     checkoutUrl: activeServerOrder?.checkoutUrl ?? null,
     providerOrderCode: activeServerOrder?.providerOrderCode ?? "",
     orderStatus: activeServerOrder?.status ?? null,
-    bankName: "",
-    bankCopyValue: "",
-    accountNo: "",
-    accountName: "",
+    bankName: activeServerOrder?.bankName || "",
+    bankCopyValue: activeServerOrder?.bankCopyValue || "",
+    accountNo: activeServerOrder?.accountNo || "",
+    accountName: activeServerOrder?.accountName || "",
     copiedField,
     handleCopy,
     isVerifying,

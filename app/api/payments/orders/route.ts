@@ -6,6 +6,7 @@ import { prisma, withPrismaRetry } from "@/infrastructure/database/prisma";
 import { createOrder } from "@/features/payments/services/orderService";
 import { getPaymentProvider } from "@/features/payments/providers/registry";
 import { isPaymentsEnabled } from "@/infrastructure/security/paymentKillSwitch";
+import { resolvePaymentsUiVersion } from "@/infrastructure/security/paymentsUiVersion";
 import {
   checkDistributedRateLimit,
   handlePaymentRouteError,
@@ -68,6 +69,7 @@ export async function GET(req: Request) {
     return NextResponse.json(
       {
         success: true,
+        paymentsUiVersion: resolvePaymentsUiVersion(),
         orders: (orders as unknown as PaymentOrderRecord[]).map(serializeOrderForClient),
       },
       { status: 200 }

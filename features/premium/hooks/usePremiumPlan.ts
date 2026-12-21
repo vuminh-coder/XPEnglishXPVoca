@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useUserStore } from "@/stores/userStore";
 import { resolvePlanParam } from "@/shared/utils/formatCurrency";
+import { resolveClientPaymentsUiVersion } from "@/infrastructure/security/paymentsUiVersion";
 import { PlanKey, SubscriptionOrderSummary } from "../types";
 import { PLANS } from "../constants";
 
@@ -74,26 +75,15 @@ export function usePremiumPlan() {
       | { ok: true; orders: SubscriptionOrderSummary[] }
       | { ok: false; aborted: boolean; unauthorized?: boolean }
     > => {
-      try {
-        const res = await fetch("/api/payments/orders?limit=20", {
-          cache: "no-store",
-          signal,
-        });
-        if (res.status === 401) {
-          return { ok: false, aborted: false, unauthorized: true };
-        }
-        if (!res.ok) {
-          return { ok: false, aborted: false };
-        }
-        const json = await res.json();
+      const parseOrdersList = (json: Record<string, unknown> | null): SubscriptionOrderSummary[] => {
         const rawList: Array<Record<string, unknown>> =
           json?.success && Array.isArray(json.orders)
-            ? json.orders
+            ? (json.orders as Array<Record<string, unknown>>)
             : json?.success && json.order
-            ? [json.order]
+            ? [json.order as Record<string, unknown>]
             : [];
 
-        const normalized: SubscriptionOrderSummary[] = rawList.map((raw) => {
+        return rawList.map((raw) => {
           const providerOrderCode =
             raw.providerOrderCode !== undefined && raw.providerOrderCode !== null
               ? String(raw.providerOrderCode)
@@ -123,8 +113,44 @@ export function usePremiumPlan() {
             createdAt: typeof raw.createdAt === "string" ? raw.createdAt : undefined,
           };
         });
+      };
 
-        return { ok: true, orders: normalized };
+      try {
+        const clientVersion = resolveClientPaymentsUiVersion();
+        const primaryEndpoint =
+          clientVersion === "v1"
+            ? "/api/subscription/checkout"
+            : "/api/payments/orders?limit=20";
+
+        const res = await fetch(primaryEndpoint, {
+          cache: "no-store",
+          signal,
+        });
+        if (res.status === 401) {
+          return { ok: false, aborted: false, unauthorized: true };
+        }
+        if (!res.ok) {
+          return { ok: false, aborted: false };
+        }
+        const json = (await res.json()) as Record<string, unknown> | null;
+
+        // Runtime rollback without client redeploy: if server reports paymentsUiVersion === "v1", fetch V1 orders
+        if (clientVersion !== "v1" && json?.paymentsUiVersion === "v1") {
+          const v1Res = await fetch("/api/subscription/checkout", {
+            cache: "no-store",
+            signal,
+          });
+          if (v1Res.status === 401) {
+            return { ok: false, aborted: false, unauthorized: true };
+          }
+          if (!v1Res.ok) {
+            return { ok: false, aborted: false };
+          }
+          const v1Json = (await v1Res.json()) as Record<string, unknown> | null;
+          return { ok: true, orders: parseOrdersList(v1Json) };
+        }
+
+        return { ok: true, orders: parseOrdersList(json) };
       } catch (err) {
         const aborted = err instanceof DOMException && err.name === "AbortError";
         return { ok: false, aborted };
