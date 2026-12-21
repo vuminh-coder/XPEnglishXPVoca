@@ -167,8 +167,14 @@ describe("Social, Study Rooms & AI Recommendations Standard Suite", () => {
   });
 
   describe("3. Study Rooms Route Standards (/api/study-rooms)", () => {
-    it("ensures GET /api/study-rooms uses selective projection with bounded members and does not leak passcodes", async () => {
+    it("ensures GET /api/study-rooms requires login, filters private rooms, omits createdById, and uses bounded selective projection", async () => {
       const { GET } = await import("@/app/api/study-rooms/route");
+
+      (getAuthenticatedUserId as any).mockResolvedValueOnce(null);
+      const unauthRes = await GET(new Request("http://localhost:3000/api/study-rooms"));
+      expect(unauthRes.status).toBe(401);
+
+      (getAuthenticatedUserId as any).mockResolvedValue("usr_room_viewer");
       (prisma.studyRoom.findMany as any).mockResolvedValue([
         {
           id: "100200",
@@ -189,8 +195,16 @@ describe("Social, Study Rooms & AI Recommendations Standard Suite", () => {
       const res = await GET(req);
       const json = await res.json();
 
+      expect(res.status).toBe(200);
       expect(prisma.studyRoom.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
+          where: {
+            OR: [
+              { isPrivate: false },
+              { createdById: "usr_room_viewer" },
+              { members: { some: { userId: "usr_room_viewer" } } },
+            ],
+          },
           take: 20,
           select: expect.objectContaining({
             creator: expect.any(Object),
@@ -203,9 +217,11 @@ describe("Social, Study Rooms & AI Recommendations Standard Suite", () => {
       );
       const selectArgs = (prisma.studyRoom.findMany as any).mock.calls[0][0].select;
       expect(selectArgs.passcode).toBeUndefined();
+      expect(selectArgs.createdById).toBeUndefined();
       expect(selectArgs.creator.select.passwordHash).toBeUndefined();
       expect(json.success).toBe(true);
       expect(json.rooms.length).toBe(1);
+      expect("createdById" in json.rooms[0]).toBe(false);
     });
   });
 

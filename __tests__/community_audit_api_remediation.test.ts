@@ -503,6 +503,7 @@ describe("/community Audit Remediation — Server Security, Anti-Farm & Fail-Clo
       const json = await res.json();
 
       expect(res.status).toBe(200);
+      expect("createdById" in json.data.group).toBe(false);
       expect(json.data.chart.dates).toHaveLength(7);
       expect(json.data.leaderboard[0].weeklyXp).toBe(0);
       expect(json.data.leaderboard[0].weeklyMinutes).toBe(0);

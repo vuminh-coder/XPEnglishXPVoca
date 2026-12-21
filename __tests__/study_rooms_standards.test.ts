@@ -14,7 +14,21 @@ describe("Study Rooms Performance & Query Standards", () => {
   });
 
   describe("1. GET & POST /api/study-rooms", () => {
-    it("GET /api/study-rooms applies bounded pagination and selective projection", async () => {
+    it("GET /api/study-rooms rejects unauthenticated guests with 401 and fails closed 503 on auth DB error", async () => {
+      vi.spyOn(authModule, "getAuthenticatedUserId").mockResolvedValueOnce(null);
+      const unauthRes = await getRooms(new Request("http://localhost/api/study-rooms"));
+      expect(unauthRes.status).toBe(401);
+
+      vi.spyOn(authModule, "getAuthenticatedUserId").mockRejectedValueOnce(
+        Object.assign(new Error("Can't reach database server"), { code: "P1001" })
+      );
+      const outageRes = await getRooms(new Request("http://localhost/api/study-rooms"));
+      expect(outageRes.status).toBe(503);
+    });
+
+    it("GET /api/study-rooms applies bounded pagination, selective projection, hides outsider private rooms, and omits createdById", async () => {
+      const viewerId = "user_viewer_1";
+      vi.spyOn(authModule, "getAuthenticatedUserId").mockResolvedValue(viewerId);
       let findManyArgs: any = null;
       const mockRooms = [
         {
@@ -24,6 +38,7 @@ describe("Study Rooms Performance & Query Standards", () => {
           accentColor: "indigo",
           maxMembers: 20,
           isPrivate: false,
+          createdById: "other_creator",
           creator: {
             fullName: "Minh Vu",
             username: "minhvu",
@@ -44,6 +59,42 @@ describe("Study Rooms Performance & Query Standards", () => {
           ],
           _count: { members: 1 },
         },
+        {
+          id: "777888",
+          name: "Secret Outsider Room",
+          category: "IELTS",
+          accentColor: "indigo",
+          maxMembers: 10,
+          isPrivate: true,
+          createdById: "stranger_user",
+          creator: { fullName: "Stranger", username: "stranger", avatarEmoji: "🕵️" },
+          members: [],
+          _count: { members: 0 },
+        },
+        {
+          id: "999000",
+          name: "My Joined Private Room",
+          category: "SPEAKING",
+          accentColor: "amber",
+          maxMembers: 10,
+          isPrivate: true,
+          createdById: "other_creator",
+          creator: { fullName: "Host", username: "host", avatarEmoji: "🦉" },
+          members: [
+            {
+              status: "FOCUSING",
+              user: {
+                id: viewerId,
+                fullName: "Viewer",
+                username: "viewer",
+                avatarEmoji: "🦉",
+                title: "Learner",
+                totalXp: 200,
+              },
+            },
+          ],
+          _count: { members: 1 },
+        },
       ];
 
       (vi.spyOn(prisma.studyRoom, "findMany") as any).mockImplementation(async (args: any) => {
@@ -57,12 +108,25 @@ describe("Study Rooms Performance & Query Standards", () => {
 
       expect(res.status).toBe(200);
       expect(json.success).toBe(true);
-      expect(json.rooms).toHaveLength(1);
+      // Hides outsider private room "777888", keeps public "123456" & joined private "999000"
+      expect(json.rooms.map((r: any) => r.id)).toEqual(["123456", "999000"]);
+      for (const room of json.rooms) {
+        expect("createdById" in room).toBe(false);
+        expect(room.createdById).toBeUndefined();
+      }
 
-      // Verify Rule 3 & Bounded Query Standards (never leak passcode)
+      // Verify Rule 3 & Bounded Query + Private Filter + No createdById leak
+      expect(findManyArgs.where).toEqual({
+        OR: [
+          { isPrivate: false },
+          { createdById: viewerId },
+          { members: { some: { userId: viewerId } } },
+        ],
+      });
       expect(findManyArgs.take).toBe(20);
       expect(findManyArgs.select).toBeDefined();
       expect(findManyArgs.select.passcode).toBeUndefined();
+      expect(findManyArgs.select.createdById).toBeUndefined();
       expect(findManyArgs.select.members.take).toBe(25);
       expect(findManyArgs.select.creator.select).toBeDefined();
       expect(findManyArgs.select.creator.select.passwordHash).toBeUndefined();

@@ -20,6 +20,7 @@ const { mockPrisma, mockAuth } = vi.hoisted(() => ({
   },
   mockAuth: {
     userId: null as string | null,
+    throwOnAuth: null as Error | null,
   },
 }));
 
@@ -31,7 +32,12 @@ vi.mock("@/infrastructure/database/prisma", () => ({
 }));
 
 vi.mock("@/infrastructure/auth/auth", () => ({
-  getAuthenticatedUserId: async () => mockAuth.userId,
+  getAuthenticatedUserId: async () => {
+    if (mockAuth.throwOnAuth) {
+      throw mockAuth.throwOnAuth;
+    }
+    return mockAuth.userId;
+  },
 }));
 
 // Route Handlers
@@ -40,8 +46,10 @@ import { GET as getGroupStats } from "@/app/api/groups/[id]/stats/route";
 import { getWeekDateRange, getMonthDateRange } from "@/shared/utils/dateUtils";
 
 describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () => {
-  beforeEach(() => {
+    beforeEach(() => {
     vi.clearAllMocks();
+    mockAuth.userId = null;
+    mockAuth.throwOnAuth = null;
     memoryCache.invalidatePattern("");
     mockAuth.userId = null;
   });
@@ -340,6 +348,9 @@ describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () =>
         const json = await res.json();
 
         expect(json.success).toBe(true);
+        expect(json.data.group).toBeDefined();
+        expect("createdById" in json.data.group).toBe(false);
+        expect(json.data.group.createdById).toBeUndefined();
         expect(mockPrisma.group.findUnique).toHaveBeenCalledTimes(1);
         expect(mockPrisma.dailySkillPractice.findMany).toHaveBeenCalledTimes(1);
 
@@ -363,12 +374,13 @@ describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () =>
     });
 
     it("should serve group stats from memory cache on repeated requests", async () => {
+      mockAuth.userId = "user_cached_viewer";
       const groupId = "group_cached_1";
       const cacheKey = `group_stats:${groupId}:week:time`;
       memoryCache.set(cacheKey, {
         success: true,
         data: {
-          group: { id: groupId, name: "Cached Group" },
+          group: { id: groupId, name: "Cached Group", createdById: "leaked_creator_cache" },
           chart: { minutesSeries: [10, 20, 30, 40, 50, 60, 70], totalMinutes: 280 },
           leaderboard: [],
         },
@@ -378,8 +390,10 @@ describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () =>
       const res = await getGroupStats(req, { params: Promise.resolve({ id: groupId }) });
       const json = await res.json();
 
+      expect(res.status).toBe(200);
       expect(res.headers.get("X-Cache")).toBe("HIT");
       expect(json.data.group.name).toBe("Cached Group");
+      expect("createdById" in json.data.group).toBe(false);
       expect(mockPrisma.group.findUnique).not.toHaveBeenCalled();
     });
 
@@ -454,56 +468,33 @@ describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () =>
       expect(json.data.leaderboard[1].weeklyXp).toBe(100);
     });
 
-    it("CM-04: fails closed with HTTP 503 on DB P1001 outage and strips Guest PII from group stats", async () => {
+    it("CM-04: rejects unauthenticated callers 401, fails closed 503 on auth/DB P1001 outage, and omits createdById", async () => {
+      mockAuth.userId = null;
+      const guestReq = new NextRequest("http://localhost:3000/api/groups/grp_guest/stats?criterion=xp");
+      const guestRes = await getGroupStats(guestReq, { params: Promise.resolve({ id: "grp_guest" }) });
+      expect(guestRes.status).toBe(401);
+      expect(guestRes.headers.get("Cache-Control")).toContain("no-store");
+      expect(mockPrisma.group.findUnique).not.toHaveBeenCalled();
+
+      // Auth DB outage must NOT fall back to anonymous — must fail closed 503
+      mockAuth.throwOnAuth = Object.assign(new Error("Can't reach database server"), {
+        name: "AuthServiceUnavailableError",
+        code: "P1001",
+      });
+      const authOutageRes = await getGroupStats(
+        new NextRequest("http://localhost:3000/api/groups/grp_auth_down/stats?criterion=xp"),
+        { params: Promise.resolve({ id: "grp_auth_down" }) }
+      );
+      expect(authOutageRes.status).toBe(503);
+      mockAuth.throwOnAuth = null;
+
+      mockAuth.userId = "mem_auth_1";
       const p1001 = Object.assign(new Error("Can't reach database server"), { code: "P1001" });
       mockPrisma.group.findUnique.mockRejectedValueOnce(p1001);
 
       const outageReq = new NextRequest("http://localhost:3000/api/groups/grp_down/stats?criterion=xp");
       const outageRes = await getGroupStats(outageReq, { params: Promise.resolve({ id: "grp_down" }) });
       expect(outageRes.status).toBe(503);
-
-      mockAuth.userId = null;
-      mockPrisma.group.findUnique.mockResolvedValueOnce({
-        id: "grp_guest",
-        name: "Guest Safe Group",
-        description: "desc",
-        themeName: "IELTS",
-        accent: "brand",
-        maxMembers: 50,
-        createdById: "c1",
-        createdAt: new Date(),
-        members: [
-          {
-            userId: "mem_secret",
-            role: "ADMIN",
-            joinedAt: new Date(),
-            user: {
-              id: "mem_secret",
-              fullName: "Nguyễn Văn Minh",
-              username: "minh_email_prefix",
-              avatarUrl: "https://example.com/private.jpg",
-              avatarEmoji: "🦁",
-              level: 10,
-              title: "Scholar",
-              totalXp: 9999,
-              minutesStudied: 888,
-            },
-          },
-        ],
-      });
-      mockPrisma.dailySkillPractice.findMany.mockResolvedValueOnce([]);
-
-      const guestReq = new NextRequest("http://localhost:3000/api/groups/grp_guest/stats?criterion=xp");
-      const guestRes = await getGroupStats(guestReq, { params: Promise.resolve({ id: "grp_guest" }) });
-      const guestJson = await guestRes.json();
-
-      expect(guestRes.status).toBe(200);
-      expect(guestJson.data.leaderboard[0].id).toBeUndefined();
-      expect(guestJson.data.leaderboard[0].username).toBeUndefined();
-      expect(guestJson.data.leaderboard[0].avatarUrl).toBeUndefined();
-      expect(guestJson.data.leaderboard[0].weeklyXp).toBe(0);
-      expect(guestJson.data.leaderboard[0].weeklyMinutes).toBe(0);
-      expect(guestJson.data.leaderboard[0].fullName).toBe("Nguyễn V. M.");
     });
   });
 

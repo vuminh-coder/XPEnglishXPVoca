@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
-import { formatGuestLeaderboardDisplayName } from "@/shared/utils/canonicalSkill";
 import {
   getMonthDateRange,
   getShiftedAppDateString,
@@ -15,26 +14,17 @@ import {
 
 export const dynamic = "force-dynamic";
 
-function serializeGroupStatsForViewer(payload: any, isAuthenticatedViewer: boolean) {
-  if (isAuthenticatedViewer || !payload?.data?.leaderboard) {
+function serializeGroupStatsForViewer(payload: any) {
+  if (!payload?.data?.group || !("createdById" in payload.data.group)) {
     return payload;
   }
 
+  const { createdById: _omittedCreatedById, ...safeGroup } = payload.data.group;
   return {
     ...payload,
     data: {
       ...payload.data,
-      leaderboard: payload.data.leaderboard.map((m: any) => ({
-        rank: m.rank,
-        role: m.role,
-        fullName: formatGuestLeaderboardDisplayName(m.fullName || "Thành viên"),
-        level: m.level,
-        title: m.title,
-        weeklyMinutes: m.weeklyMinutes,
-        weeklyXp: m.weeklyXp,
-        score: m.score,
-        avatarEmoji: m.avatarEmoji,
-      })),
+      group: safeGroup,
     },
   };
 }
@@ -44,8 +34,13 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const viewerUserId = await getAuthenticatedUserId(req).catch(() => null);
-    const isAuthenticatedViewer = Boolean(viewerUserId);
+    const viewerUserId = await getAuthenticatedUserId(req);
+    if (!viewerUserId) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401, headers: COMMUNITY_NO_STORE_HEADERS }
+      );
+    }
 
     const { id: groupId } = await params;
     const { searchParams } = new URL(req.url);
@@ -55,13 +50,10 @@ export async function GET(
     const cacheKey = `group_stats:${groupId}:${period}:${criterion}`;
     const cachedResponse = memoryCache.get<any>(cacheKey);
     if (cachedResponse) {
-      const serializedHit = serializeGroupStatsForViewer(cachedResponse, isAuthenticatedViewer);
-      return NextResponse.json(serializedHit, {
+      return NextResponse.json(serializeGroupStatsForViewer(cachedResponse), {
         status: 200,
         headers: {
-          "Cache-Control": isAuthenticatedViewer
-            ? "private, no-store"
-            : "public, s-maxage=30, stale-while-revalidate=60",
+          ...COMMUNITY_NO_STORE_HEADERS,
           "X-Cache": "HIT",
         },
       });
@@ -90,7 +82,6 @@ export async function GET(
         themeName: true,
         accent: true,
         maxMembers: true,
-        createdById: true,
         createdAt: true,
         members: {
           select: {
@@ -225,7 +216,6 @@ export async function GET(
           accent: group.accent,
           memberCount: group.members.length,
           maxMembers: group.maxMembers,
-          createdById: group.createdById,
           createdAt: group.createdAt,
         },
         chart: {
@@ -246,14 +236,10 @@ export async function GET(
 
     memoryCache.set(cacheKey, basePayload, 30);
 
-    const responsePayload = serializeGroupStatsForViewer(basePayload, isAuthenticatedViewer);
-
-    return NextResponse.json(responsePayload, {
+    return NextResponse.json(serializeGroupStatsForViewer(basePayload), {
       status: 200,
       headers: {
-        "Cache-Control": isAuthenticatedViewer
-          ? "private, no-store"
-          : "public, s-maxage=30, stale-while-revalidate=60",
+        ...COMMUNITY_NO_STORE_HEADERS,
         "X-Cache": "MISS",
       },
     });

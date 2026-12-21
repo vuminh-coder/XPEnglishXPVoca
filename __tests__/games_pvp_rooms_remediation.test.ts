@@ -588,9 +588,17 @@ describe("Games, PvP & Study Rooms P0 Security, Anti-Cheat & Fail-Closed 503", (
     expect(outageRes.headers.get("Cache-Control")).toContain("no-store");
   });
 
-  it("GPR-03 (Study Rooms): masks guest username PII, enforces capacity tx, @AI cap, WebRTC member checks & 503", async () => {
-    // Guest GET hides creator.username
+  it("GPR-03 (Study Rooms): requires auth 401, omits private outsider rooms & createdById, enforces capacity tx, @AI cap, WebRTC member checks & 503", async () => {
+    // Unauthenticated GET -> 401
     mockAuth.userId = null;
+    const unauthRes = await getStudyRooms(
+      new NextRequest("http://localhost/api/study-rooms")
+    );
+    expect(unauthRes.status).toBe(401);
+    expect(unauthRes.headers.get("Cache-Control")).toContain("no-store");
+
+    // Authenticated GET excludes outsider private rooms & never exposes createdById
+    mockAuth.userId = "viewer_1";
     mockPrisma.studyRoom.findMany.mockResolvedValueOnce([
       {
         id: "room_public",
@@ -599,16 +607,38 @@ describe("Games, PvP & Study Rooms P0 Security, Anti-Cheat & Fail-Closed 503", (
         category: "TOEIC",
         maxMembers: 10,
         isPrivate: false,
+        createdById: "creator_1",
         passcode: null,
         accentColor: "blue",
         createdAt: new Date(),
         creator: {
           fullName: "Creator A",
-          username: "secret_email_prefix",
+          username: "creator_a",
           avatarUrl: null,
           level: 5,
         },
+        members: [],
         _count: { members: 2 },
+      },
+      {
+        id: "room_secret_outsider",
+        name: "Private VIP",
+        description: "Secret",
+        category: "IELTS",
+        maxMembers: 10,
+        isPrivate: true,
+        createdById: "creator_1",
+        passcode: null,
+        accentColor: "indigo",
+        createdAt: new Date(),
+        creator: {
+          fullName: "Creator A",
+          username: "creator_a",
+          avatarUrl: null,
+          level: 5,
+        },
+        members: [],
+        _count: { members: 1 },
       },
     ]);
     const listRes = await getStudyRooms(
@@ -616,8 +646,8 @@ describe("Games, PvP & Study Rooms P0 Security, Anti-Cheat & Fail-Closed 503", (
     );
     const listJson = await listRes.json();
     expect(listRes.status).toBe(200);
-    expect(listJson.rooms[0].creator.username).toBeUndefined();
-    expect("username" in listJson.rooms[0].creator).toBe(false);
+    expect(listJson.rooms.map((r: any) => r.id)).toEqual(["room_public"]);
+    expect("createdById" in listJson.rooms[0]).toBe(false);
     expect(listRes.headers.get("Cache-Control")).toContain("no-store");
 
     // Private room short passcode rejected 400
