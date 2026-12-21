@@ -29,7 +29,7 @@ const VERIFY_SHOWCASE: Record<AuthLang, AuthShowcaseContent> = {
     heroTitleLead: "Bảo vệ tài khoản",
     heroTitleAccent: "an toàn & minh bạch",
     heroDesc:
-      "Hoàn tất xác minh email để mở khóa tạo đơn thanh toán Premium, thay đổi email đăng nhập và bảo vệ quyền sở hữu tài khoản XP English của bạn.",
+      "Hoàn tất xác minh email để bảo vệ tài khoản, thay đổi email đăng nhập an toàn và khôi phục quyền truy cập XP English của bạn.",
     features: [
       {
         title: "Học tập tức thì",
@@ -53,8 +53,8 @@ const VERIFY_SHOWCASE: Record<AuthLang, AuthShowcaseContent> = {
         iconColor: "text-amber-600 dark:text-amber-400",
       },
       {
-        title: "Sẵn sàng nâng cấp",
-        desc: "Mở khóa thanh toán & quản trị bảo mật tài khoản",
+        title: "Bảo vệ tài khoản",
+        desc: "Bắt buộc trước khi thay đổi email đăng nhập của bạn",
         icon: MailCheck,
         iconBg: "bg-violet-500/10 dark:bg-violet-500/15",
         iconColor: "text-violet-600 dark:text-violet-400",
@@ -66,7 +66,7 @@ const VERIFY_SHOWCASE: Record<AuthLang, AuthShowcaseContent> = {
     heroTitleLead: "Verify your email",
     heroTitleAccent: "fast & securely",
     heroDesc:
-      "Confirm your email address to unlock Premium checkout, email updates, and account deletion protection on XP English.",
+      "Confirm your email address to protect your account, verify login email updates, and keep recovery options secure on XP English.",
     features: [
       {
         title: "Instant Learning",
@@ -90,8 +90,8 @@ const VERIFY_SHOWCASE: Record<AuthLang, AuthShowcaseContent> = {
         iconColor: "text-amber-600 dark:text-amber-400",
       },
       {
-        title: "Unlock Checkout",
-        desc: "Required before payment orders and email changes",
+        title: "Account Protection",
+        desc: "Required before updating your login email address",
         icon: MailCheck,
         iconBg: "bg-violet-500/10 dark:bg-violet-500/15",
         iconColor: "text-violet-600 dark:text-violet-400",

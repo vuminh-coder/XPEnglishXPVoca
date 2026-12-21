@@ -1,8 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
-import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
-import { hashEmailVerificationToken } from "@/infrastructure/auth/emailVerification";
-import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import {
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+  isMissingDot3ProfileColumnError,
+} from "@/infrastructure/database/dbErrors";
+import {
+  createEmailVerificationSchemaPendingResponse,
+  hashEmailVerificationToken,
+} from "@/infrastructure/auth/emailVerification";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { hashValueForAudit, recordSecurityAuditEvent } from "@/infrastructure/security/auditLog";
 import { getTrustedClientIp } from "@/infrastructure/security/validation";
 
@@ -11,7 +18,7 @@ const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
 export async function POST(req: NextRequest) {
   try {
     const clientIp = getTrustedClientIp(req);
-    if (isRateLimited(`auth_verify_email_${clientIp}`, 15, 15 * 60 * 1000)) {
+    if (await isDistributedRateLimited(`auth_verify_email:${clientIp}`, 15, 15 * 60 * 1000)) {
       return NextResponse.json(
         { success: false, error: "Quá nhiều lần thử xác minh email. Vui lòng thử lại sau." },
         { status: 429, headers: NO_STORE_HEADERS }
@@ -116,6 +123,9 @@ export async function POST(req: NextRequest) {
     );
   } catch (error) {
     console.error("Verify Email API Error:", error);
+    if (isMissingDot3ProfileColumnError(error)) {
+      return createEmailVerificationSchemaPendingResponse();
+    }
     if (isDatabaseUnavailableError(error)) {
       return NextResponse.json(
         { success: false, error: DB_UNAVAILABLE_MESSAGE },

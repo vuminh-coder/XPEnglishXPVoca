@@ -1,13 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/prisma";
-import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
-import { getResendFromEmail } from "@/infrastructure/config/contactConfig";
+import {
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+  isMissingDot3ProfileColumnError,
+} from "@/infrastructure/database/dbErrors";
+import { isAuthMailerReadyForRuntime } from "@/infrastructure/config/contactConfig";
 import { sendEmailVerificationEmail } from "@/infrastructure/email/authMailer";
 import { recordAuthMailFailure } from "@/infrastructure/email/authMailMetrics";
 import {
   EMAIL_VERIFICATION_TTL_HOURS,
   buildEmailVerificationUrl,
+  createEmailVerificationSchemaPendingResponse,
   createEmailVerificationTokenPair,
   isSyntheticOAuthEmail,
 } from "@/infrastructure/auth/emailVerification";
@@ -35,10 +40,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (
-      process.env.NODE_ENV === "production" &&
-      (!process.env.RESEND_API_KEY?.trim() || !getResendFromEmail())
-    ) {
+    if (!isAuthMailerReadyForRuntime()) {
       return NextResponse.json(
         {
           success: false,
@@ -169,6 +171,9 @@ export async function POST(req: NextRequest) {
     );
   } catch (error) {
     console.error("Resend Verification Email API Error:", error);
+    if (isMissingDot3ProfileColumnError(error)) {
+      return createEmailVerificationSchemaPendingResponse();
+    }
     if (isDatabaseUnavailableError(error)) {
       return NextResponse.json(
         { success: false, error: DB_UNAVAILABLE_MESSAGE },

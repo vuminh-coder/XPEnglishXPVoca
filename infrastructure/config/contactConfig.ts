@@ -32,3 +32,14 @@ export function getPublicPrivacyEmail(): string | null {
 export function getResendFromEmail(): string | null {
   return normalizeEmail(process.env.RESEND_FROM_EMAIL);
 }
+
+/**
+ * Checks whether transactional auth mailer can dispatch in current runtime.
+ * Development allows preview logs; production requires both RESEND_API_KEY and RESEND_FROM_EMAIL.
+ */
+export function isAuthMailerReadyForRuntime(): boolean {
+  if (process.env.NODE_ENV !== "production") {
+    return true;
+  }
+  return Boolean(process.env.RESEND_API_KEY?.trim() && getResendFromEmail());
+}

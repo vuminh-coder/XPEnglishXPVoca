@@ -1,5 +1,10 @@
-import { getResendFromEmail } from "@/infrastructure/config/contactConfig";
+import {
+  getResendFromEmail,
+  isAuthMailerReadyForRuntime,
+} from "@/infrastructure/config/contactConfig";
 import { maskEmailForLog } from "./authMailMetrics";
+
+export { isAuthMailerReadyForRuntime };
 
 /**
  * Lightweight transactional auth mailer adapter.
@@ -201,7 +206,7 @@ export async function sendEmailVerificationEmail(
     `Xin chào ${params.displayName?.trim() || "bạn"},`,
     "",
     "Cảm ơn bạn đã đăng ký tài khoản tại XP English. Bạn có thể bắt đầu học ngay lập tức!",
-    `Để mở khóa thanh toán Premium, đổi email hoặc quản lý bảo mật tài khoản, vui lòng xác minh email trong vòng ${params.expiresHours} giờ tại liên kết:`,
+    `Để bảo vệ tài khoản, thay đổi email đăng nhập và khôi phục quyền truy cập an toàn, vui lòng xác minh email trong vòng ${params.expiresHours} giờ tại liên kết:`,
     params.verifyUrl,
     ...(extractedToken ? ["", `Hoặc nhập mã xác minh trên trang xác thực: ${extractedToken}`] : []),
     "",
@@ -214,7 +219,7 @@ export async function sendEmailVerificationEmail(
       <p style="margin: 0 0 16px; line-height: 1.6;">Xin chào <strong>${safeName}</strong>,</p>
       <p style="margin: 0 0 20px; line-height: 1.6;">
         Chào mừng bạn đến với XP English! Bạn đã có thể học tập ngay bây giờ. Hãy nhấn nút bên dưới trong vòng
-        <strong>${params.expiresHours} giờ</strong> để hoàn tất xác minh email cho các thao tác thanh toán và bảo mật tài khoản:
+        <strong>${params.expiresHours} giờ</strong> để hoàn tất xác minh email nhằm bảo vệ tài khoản và xác thực thay đổi email khi cần:
       </p>
       <p style="margin: 0 0 24px;">
         <a href="${safeUrl}" style="display: inline-block; background: #0059bb; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 10px; font-weight: 600;">
