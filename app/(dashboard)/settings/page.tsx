@@ -2,12 +2,15 @@
 
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
+  Download,
   GraduationCap,
   LogOut,
   Trash2,
   User,
+  UserX,
   Volume2,
 } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
@@ -20,6 +23,7 @@ import { TTSSettingsInlinePanel } from "@/shared/components/ui/TTSSettingsModal"
 import { getTTSSettings, type TTSMode, type TTSSettings } from "@/shared/utils/ttsEngine";
 import { ProfileWorkspaceHeader } from "@/features/profile/components/shared/ProfileWorkspaceHeader";
 import { SettingsPageSkeleton } from "@/features/profile/components/ProfileSkeletons";
+import { DeleteAccountDialog } from "@/features/account/components/DeleteAccountDialog";
 
 export interface UserSettings {
   dailyGoal: number;
@@ -157,8 +161,12 @@ function subscribeTtsSettings(onStoreChange: () => void): () => void {
 const EMPTY_OVERRIDE: Partial<UserSettings> = {};
 
 export default function SettingsPage() {
-  const { user, isAuthenticated, updateUserStats, logout, checkSession } = useUserStore();
+  const router = useRouter();
+  const { user, isAuthenticated, updateUserStats, logout, deleteAccount, checkSession } =
+    useUserStore();
   const { addToast } = useNotificationStore();
+  const [isExportingData, setIsExportingData] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [localOverrideState, setLocalOverrideState] = useState<{
     userId: string;
     values: Partial<UserSettings>;
@@ -314,6 +322,47 @@ export default function SettingsPage() {
   const handleLogout = () => {
     logout();
     addToast({ type: "info", title: "Đã đăng xuất!" });
+  };
+
+  const handleExportPersonalData = async () => {
+    if (isExportingData || !isAuthenticated) return;
+    setIsExportingData(true);
+    try {
+      const res = await fetch("/api/user/export", { method: "GET" });
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => null);
+        addToast({
+          type: "error",
+          title: "Chưa thể xuất dữ liệu",
+          message: errJson?.error || "Vui lòng thử lại sau ít phút.",
+        });
+        return;
+      }
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "xp-english-data-export.json";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      addToast({
+        type: "success",
+        title: "Đã tải dữ liệu cá nhân",
+        message: "Tệp JSON dữ liệu của bạn đã được tải xuống.",
+      });
+    } catch {
+      addToast({
+        type: "error",
+        title: "Lỗi kết nối",
+        message: "Không thể tải dữ liệu cá nhân lúc này.",
+      });
+    } finally {
+      setIsExportingData(false);
+    }
   };
 
   const displayName = formatCleanName(user.fullName || user.username || "Học viên XP Voca");
@@ -608,6 +657,18 @@ export default function SettingsPage() {
                   {isAuthenticated && (
                     <button
                       type="button"
+                      onClick={handleExportPersonalData}
+                      disabled={isExportingData}
+                      className="h-9 px-3.5 rounded-lg border border-theme bg-transparent hover:border-theme-strong hover:bg-surface-hover text-main text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      <Download className="w-3.5 h-3.5 text-brand-text" aria-hidden="true" />
+                      {isExportingData ? "Đang xuất..." : "Xuất dữ liệu"}
+                    </button>
+                  )}
+
+                  {isAuthenticated && (
+                    <button
+                      type="button"
                       onClick={handleLogout}
                       className="h-9 px-3.5 rounded-lg border border-crimson-accent/35 bg-transparent hover:bg-crimson-tint text-crimson-text text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
@@ -616,11 +677,57 @@ export default function SettingsPage() {
                     </button>
                   )}
                 </div>
+
+                {isAuthenticated && (
+                  <div className="pt-3 border-t border-theme flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-main">
+                        Quyền xóa dữ liệu vĩnh viễn
+                      </p>
+                      <p className="text-xs text-sub">
+                        Xóa tài khoản và toàn bộ dữ liệu học tập cá nhân theo{" "}
+                        <Link href="/privacy" className="text-brand-text font-semibold hover:underline">
+                          Chính sách quyền riêng tư
+                        </Link>
+                        .
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsDeleteDialogOpen(true)}
+                      className="h-9 px-3.5 rounded-lg border border-crimson-accent/45 bg-crimson-tint/60 hover:bg-crimson-tint text-crimson-text text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                    >
+                      <UserX className="w-3.5 h-3.5" aria-hidden="true" />
+                      Xóa tài khoản
+                    </button>
+                  </div>
+                )}
               </section>
             </div>
           </div>
         </main>
       </PageEntranceWrapper>
+
+      {isAuthenticated && (
+        <DeleteAccountDialog
+          isOpen={isDeleteDialogOpen}
+          onClose={() => setIsDeleteDialogOpen(false)}
+          hasPassword={user.hasPassword !== false}
+          isPremium={Boolean(user.isPremium)}
+          premiumTier={user.premiumTier}
+          premiumExpiresAt={user.premiumExpiresAt}
+          onConfirmDelete={deleteAccount}
+          onDeletedSuccess={() => {
+            setIsDeleteDialogOpen(false);
+            addToast({
+              type: "info",
+              title: "Đã xóa tài khoản",
+              message: "Tài khoản và dữ liệu cá nhân của bạn đã được xóa vĩnh viễn.",
+            });
+            router.push("/login?deleted=1");
+          }}
+        />
+      )}
     </div>
   );
 }

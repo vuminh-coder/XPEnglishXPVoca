@@ -99,6 +99,17 @@ interface UserState {
   checkSession: () => Promise<void>;
   refreshSession: () => Promise<boolean>;
   confirmAge: () => Promise<{ success: boolean; ageConfirmedAt?: string; error?: string }>;
+  deleteAccount: (payload: {
+    currentPassword?: string;
+    confirmPhrase?: string;
+    confirmPremiumLoss?: boolean;
+  }) => Promise<{
+    success: boolean;
+    requiresPremiumConfirmation?: boolean;
+    premiumTier?: string | null;
+    premiumExpiresAt?: string | null;
+    error?: string;
+  }>;
   buyStreakFreeze: () => Promise<boolean>;
   buyDoubleXp: () => Promise<boolean>;
   syncStreak: (hasCompletedActivity: boolean) => void;
@@ -180,11 +191,20 @@ function purgeClientUserSession(prevUserId: string | null | undefined): void {
       localStorage.removeItem(`xp_daily_challenges_${prevUserId}`);
       localStorage.removeItem(`xp_voca_study_plan_${prevUserId}`);
       try {
-        const quickPrefix = `xp_quick_vocab_reward_${prevUserId}_`;
         for (let i = localStorage.length - 1; i >= 0; i--) {
           const key = localStorage.key(i);
-          if (key && key.startsWith(quickPrefix)) {
+          if (key && key.includes(prevUserId)) {
             localStorage.removeItem(key);
+          }
+        }
+      } catch {}
+      try {
+        if (typeof window.sessionStorage !== "undefined") {
+          for (let i = sessionStorage.length - 1; i >= 0; i--) {
+            const key = sessionStorage.key(i);
+            if (key && key.includes(prevUserId)) {
+              sessionStorage.removeItem(key);
+            }
           }
         }
       } catch {}
@@ -1144,6 +1164,54 @@ export const useUserStore = create<UserState>((set, get) => {
         } catch {}
       }
       return { success: true, ageConfirmedAt: nextUser.ageConfirmedAt ?? undefined };
+    } catch {
+      return {
+        success: false,
+        error: "Không thể kết nối máy chủ. Vui lòng thử lại sau.",
+      };
+    }
+  },
+  deleteAccount: async (payload) => {
+    const current = get().user;
+    if (!current || !get().isAuthenticated) {
+      return { success: false, error: "Bạn cần đăng nhập để thực hiện thao tác này." };
+    }
+    try {
+      const res = await fetch("/api/user/account", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.status === 409 && json?.code === "PREMIUM_ACTIVE_CONFIRMATION_REQUIRED") {
+        return {
+          success: false,
+          requiresPremiumConfirmation: true,
+          premiumTier: json.premiumTier ?? null,
+          premiumExpiresAt: json.premiumExpiresAt ?? null,
+          error: json.error,
+        };
+      }
+      if (res.status === 401 && json?.code !== "INVALID_PASSWORD") {
+        handleExpiredOrRevokedSession(401);
+        return { success: false, error: json?.error || "Phiên đăng nhập đã hết hạn." };
+      }
+      if (!res.ok || !json?.success) {
+        return {
+          success: false,
+          error: json?.error || "Không thể xóa tài khoản lúc này. Vui lòng thử lại sau.",
+        };
+      }
+
+      const deletedUserId = current.id;
+      set({ user: null, isAuthenticated: false, hasCheckedSession: true, sessionError: null });
+      purgeClientUserSession(deletedUserId);
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.removeItem("xp_voca_active_userId");
+        } catch {}
+      }
+      return { success: true };
     } catch {
       return {
         success: false,

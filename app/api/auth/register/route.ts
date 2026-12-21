@@ -186,9 +186,12 @@ export async function POST(req: NextRequest) {
       true
     );
 
-    const userPayload = serializeProfileToAuthUser(newProfile, {
-      defaultBio: "Học viên mới của XP English | XP Voca! 🚀",
-    });
+    const userPayload = serializeProfileToAuthUser(
+      { ...newProfile, passwordHash: hashedPassword },
+      {
+        defaultBio: "Học viên mới của XP English | XP Voca! 🚀",
+      }
+    );
 
     const response = NextResponse.json({
       success: true,

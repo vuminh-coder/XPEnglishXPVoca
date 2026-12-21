@@ -38,6 +38,7 @@ export interface User {
   doubleXpUntil?: string | null;
   activeAvatarFrame?: string | null;
   activeChatBubble?: string | null;
+  hasPassword?: boolean;
   ageConfirmedAt?: string | null;
   emailVerifiedAt?: string | null;
 }

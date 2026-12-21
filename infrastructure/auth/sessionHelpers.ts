@@ -229,6 +229,7 @@ export interface AuthProfileRow {
   username?: string | null;
   fullName?: string | null;
   email?: string | null;
+  passwordHash?: string | null;
   role?: string | null;
   level?: number | string | null;
   totalXp?: number | null;
@@ -321,6 +322,7 @@ export function serializeProfileToAuthUser(
     doubleXpUntil: toIsoOrNull(profile.doubleXpUntil),
     activeAvatarFrame: profile.activeAvatarFrame ?? null,
     activeChatBubble: profile.activeChatBubble ?? null,
+    hasPassword: Boolean(profile.passwordHash && String(profile.passwordHash).trim()),
     ageConfirmedAt: toIsoOrNull(profile.ageConfirmedAt),
     emailVerifiedAt: toIsoOrNull(profile.emailVerifiedAt),
     wordsLearned: profile._count?.vocabularies ?? 0,

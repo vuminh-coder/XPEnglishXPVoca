@@ -12,6 +12,15 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    prefetch: vi.fn(),
+  }),
+  usePathname: () => "/settings",
+}));
+
 vi.mock("@/shared/components/layout/AppTopHeader", () => ({
   AppTopHeader: () => <div data-testid="app-top-header" />,
 }));
