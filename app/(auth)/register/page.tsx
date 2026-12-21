@@ -136,6 +136,8 @@ const REGISTER_FORM_COPY = {
     termsPrefix: "Tôi đồng ý với",
     termsLink: "Điều khoản dịch vụ",
     privacyLink: "Chính sách bảo mật",
+    confirmOver16Label:
+      "Tôi xác nhận mình từ 16 tuổi trở lên (hoặc đã có sự đồng ý của phụ huynh/người giám hộ).",
     submitIdle: "Đăng ký",
     submitLoading: "Đang tạo tài khoản...",
     hasAccount: "Đã có tài khoản?",
@@ -149,6 +151,7 @@ const REGISTER_FORM_COPY = {
       whitespacePassword: "Mật khẩu không được chỉ gồm khoảng trắng.",
       mismatchPassword: "Mật khẩu xác nhận không trùng khớp.",
       acceptTerms: "Vui lòng đồng ý với Điều khoản dịch vụ và Chính sách bảo mật.",
+      confirmOver16: "Vui lòng xác nhận bạn từ 16 tuổi trở lên (hoặc có sự đồng ý của phụ huynh).",
       registerFailed: "Đăng ký thất bại. Email có thể đã được sử dụng.",
     },
   },
@@ -175,6 +178,8 @@ const REGISTER_FORM_COPY = {
     termsPrefix: "I agree to the",
     termsLink: "Terms of Service",
     privacyLink: "Privacy Policy",
+    confirmOver16Label:
+      "I confirm that I am 16 years of age or older (or have parental/guardian consent).",
     submitIdle: "Sign up",
     submitLoading: "Creating account...",
     hasAccount: "Already have an account?",
@@ -188,6 +193,7 @@ const REGISTER_FORM_COPY = {
       whitespacePassword: "Password cannot consist solely of whitespace.",
       mismatchPassword: "Confirmation password does not match.",
       acceptTerms: "Please accept the Terms of Service and Privacy Policy.",
+      confirmOver16: "Please confirm that you are at least 16 years old (or have guardian consent).",
       registerFailed: "Registration failed. This email may already be in use.",
     },
   },
@@ -204,6 +210,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(true);
+  const [confirmOver16, setConfirmOver16] = useState(false);
   const [isCapsLockOn, setIsCapsLockOn] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [dismissedOAuthError, setDismissedOAuthError] = useState(false);
@@ -292,6 +299,10 @@ export default function RegisterPage() {
       setErrorMsg(t.errors.acceptTerms);
       return;
     }
+    if (!confirmOver16) {
+      setErrorMsg(t.errors.confirmOver16);
+      return;
+    }
 
     setIsLoading(true);
 
@@ -299,7 +310,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fullName, email, password }),
+        body: JSON.stringify({ fullName, email, password, confirmOver16: true }),
       });
 
       const data = await res.json();
@@ -611,6 +622,23 @@ export default function RegisterPage() {
             >
               {t.privacyLink}
             </Link>
+          </label>
+        </div>
+
+        {/* Age >= 16 Confirmation Row */}
+        <div className="flex items-start gap-2.5 select-none">
+          <input
+            id="register-confirm-over-16"
+            type="checkbox"
+            checked={confirmOver16}
+            onChange={(e) => setConfirmOver16(e.target.checked)}
+            className="w-4 h-4 mt-0.5 rounded border-theme-strong text-brand focus:ring-brand/20 focus:ring-2 accent-[var(--color-primary)] cursor-pointer shrink-0"
+          />
+          <label
+            htmlFor="register-confirm-over-16"
+            className="text-xs font-medium text-sub leading-relaxed cursor-pointer"
+          >
+            {t.confirmOver16Label}
           </label>
         </div>
 

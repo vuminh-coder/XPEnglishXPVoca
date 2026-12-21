@@ -59,6 +59,8 @@ export async function GET(req: NextRequest) {
         doubleXpUntil: true,
         activeAvatarFrame: true,
         activeChatBubble: true,
+        ageConfirmedAt: true,
+        emailVerifiedAt: true,
         _count: {
           select: {
             vocabularies: { where: { proficiency: { gt: 0 } } },

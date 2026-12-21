@@ -128,6 +128,8 @@ export async function POST(req: NextRequest) {
         doubleXpUntil: true,
         activeAvatarFrame: true,
         activeChatBubble: true,
+        ageConfirmedAt: true,
+        emailVerifiedAt: true,
       },
     });
 

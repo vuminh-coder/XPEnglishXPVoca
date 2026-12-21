@@ -249,6 +249,8 @@ export interface AuthProfileRow {
   doubleXpUntil?: Date | string | null;
   activeAvatarFrame?: string | null;
   activeChatBubble?: string | null;
+  ageConfirmedAt?: Date | string | null;
+  emailVerifiedAt?: Date | string | null;
   _count?: {
     vocabularies?: number;
   } | null;
@@ -319,6 +321,8 @@ export function serializeProfileToAuthUser(
     doubleXpUntil: toIsoOrNull(profile.doubleXpUntil),
     activeAvatarFrame: profile.activeAvatarFrame ?? null,
     activeChatBubble: profile.activeChatBubble ?? null,
+    ageConfirmedAt: toIsoOrNull(profile.ageConfirmedAt),
+    emailVerifiedAt: toIsoOrNull(profile.emailVerifiedAt),
     wordsLearned: profile._count?.vocabularies ?? 0,
   };
 }

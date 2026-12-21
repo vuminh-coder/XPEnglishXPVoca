@@ -53,6 +53,7 @@ describe("Auth & Exam Query Standards (/api/auth/*, /api/exams/stats)", () => {
           fullName: "Nguyễn Văn A",
           email: "existing@example.com",
           password: "password123",
+          confirmOver16: true,
         }),
       });
 
@@ -93,6 +94,7 @@ describe("Auth & Exam Query Standards (/api/auth/*, /api/exams/stats)", () => {
           fullName: "Learner One",
           email: "learner@example.com",
           password: "mypassword123",
+          confirmOver16: true,
         }),
       });
 

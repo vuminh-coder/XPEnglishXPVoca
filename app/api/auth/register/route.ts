@@ -29,11 +29,22 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { fullName, email, password } = body;
+    const { fullName, email, password, confirmOver16 } = body;
 
     if (!fullName || !email || !password) {
       return NextResponse.json(
         { success: false, error: "Vui lòng nhập đầy đủ Họ tên, Email và Mật khẩu." },
+        { status: 400 }
+      );
+    }
+
+    if (confirmOver16 !== true) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Vui lòng xác nhận bạn từ 16 tuổi trở lên (hoặc có sự đồng ý của phụ huynh) để tạo tài khoản.",
+        },
         { status: 400 }
       );
     }
@@ -102,6 +113,7 @@ export async function POST(req: NextRequest) {
         title: "Newbie",
         coins: 100,
         streakFreezes: 0,
+        ageConfirmedAt: new Date(),
       },
       select: {
         id: true,
@@ -126,6 +138,8 @@ export async function POST(req: NextRequest) {
         doubleXpUntil: true,
         activeAvatarFrame: true,
         activeChatBubble: true,
+        ageConfirmedAt: true,
+        emailVerifiedAt: true,
       },
     });
 

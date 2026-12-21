@@ -3,6 +3,7 @@ import React, { Suspense, useEffect } from "react";
 import Sidebar from "@/shared/components/layout/Sidebar";
 import BottomNav from "@/shared/components/layout/BottomNav";
 import { ToastContainer } from "@/shared/components/ui/Toast";
+import { AccountComplianceBanners } from "@/features/auth/components/AccountComplianceBanners";
 import { useUiStore } from "@/stores/uiStore";
 import { useUserStore } from "@/stores/userStore";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -74,6 +75,7 @@ export default function DashboardLayout({
         }`}
       >
         <div id="app-view-container" className="animate-fade-in">
+          <AccountComplianceBanners />
           {children}
         </div>
       </main>

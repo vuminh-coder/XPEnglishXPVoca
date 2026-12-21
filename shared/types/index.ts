@@ -38,6 +38,8 @@ export interface User {
   doubleXpUntil?: string | null;
   activeAvatarFrame?: string | null;
   activeChatBubble?: string | null;
+  ageConfirmedAt?: string | null;
+  emailVerifiedAt?: string | null;
 }
 
 export interface Vocabulary {

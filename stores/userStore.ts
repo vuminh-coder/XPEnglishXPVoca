@@ -98,6 +98,7 @@ interface UserState {
   setUserPayload: (user: User) => void;
   checkSession: () => Promise<void>;
   refreshSession: () => Promise<boolean>;
+  confirmAge: () => Promise<{ success: boolean; ageConfirmedAt?: string; error?: string }>;
   buyStreakFreeze: () => Promise<boolean>;
   buyDoubleXp: () => Promise<boolean>;
   syncStreak: (hasCompletedActivity: boolean) => void;
@@ -1109,6 +1110,46 @@ export const useUserStore = create<UserState>((set, get) => {
       );
     }
     return true;
+  },
+  confirmAge: async () => {
+    const current = get().user;
+    if (!current || !get().isAuthenticated) {
+      return { success: false, error: "Bạn cần đăng nhập để xác nhận độ tuổi." };
+    }
+    try {
+      const res = await fetch("/api/user/confirm-age", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmOver16: true }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.status === 401) {
+        handleExpiredOrRevokedSession(401);
+        return { success: false, error: json?.error || "Phiên đăng nhập đã hết hạn." };
+      }
+      if (!res.ok || !json?.success) {
+        return {
+          success: false,
+          error: json?.error || "Không thể xác nhận độ tuổi lúc này. Vui lòng thử lại.",
+        };
+      }
+      const nextUser: User = {
+        ...current,
+        ageConfirmedAt: json.ageConfirmedAt || new Date().toISOString(),
+      };
+      set({ user: nextUser });
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(`xp_voca_user_${current.id}`, JSON.stringify(nextUser));
+        } catch {}
+      }
+      return { success: true, ageConfirmedAt: nextUser.ageConfirmedAt ?? undefined };
+    } catch {
+      return {
+        success: false,
+        error: "Không thể kết nối máy chủ. Vui lòng thử lại sau.",
+      };
+    }
   },
   logout: async () => {
     const prevUserId = get().user?.id;
