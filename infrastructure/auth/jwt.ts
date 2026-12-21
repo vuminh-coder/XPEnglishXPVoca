@@ -20,7 +20,9 @@ export interface SessionPayload {
   username?: string | null;
   role?: "USER" | "ADMIN" | string;
   pwdSig?: string | null;
+  // Always populated in integer UNIX seconds since initial JWT signer commit 029b322a
   iat?: number;
+  // Millisecond companion claim added in Mục 8 (ed4de6fe); optional for pre-Mục-8 tokens
   iatMs?: number;
   exp?: number;
 }

@@ -417,4 +417,53 @@ describe("Mục 8 — JWT Revocation via EphemeralState, iat/alg/exp enforcement
     expect(res.status).toBe(503);
     expect(res.cookies.get("xp_voca_session")?.value).toBe("");
   });
+
+  it("6. Historical pre-Mục-8 JWT format (has integer-second iat and exp, omits iatMs) stays valid until expiry or logout revocation", async () => {
+    const issuedAtSec = Math.floor(Date.now() / 1000) - 60;
+    const legacyPreEd4Token = signCustomRawJwt(
+      { alg: "HS256", typ: "JWT" },
+      {
+        userId: "usr_rev_1",
+        email: mockProfile.email,
+        username: mockProfile.username,
+        role: "ADMIN",
+        pwdSig: computePasswordSignature(pwdHash),
+        iat: issuedAtSec,
+        exp: issuedAtSec + 30 * 24 * 60 * 60,
+      }
+    );
+
+    // Accepted by Node & Edge JWT verifiers
+    const nodeDecoded = verifyAuthToken(legacyPreEd4Token);
+    const edgeDecoded = await verifyEdgeAuthToken(legacyPreEd4Token);
+    expect(nodeDecoded?.iat).toBe(issuedAtSec);
+    expect(nodeDecoded?.iatMs).toBeUndefined();
+    expect(edgeDecoded?.userId).toBe("usr_rev_1");
+
+    // Accepted by auth resolver, /api/auth/me, and /api/auth/refresh when not revoked
+    const reqInit = { headers: { cookie: `xp_voca_session=${legacyPreEd4Token}` } };
+    await expect(
+      getAuthenticatedUserId(new Request("https://xpenglishvoca.vercel.app/api/user/profile", reqInit))
+    ).resolves.toBe("usr_rev_1");
+
+    const meOk = await getMe(new NextRequest("https://xpenglishvoca.vercel.app/api/auth/me", reqInit));
+    expect(meOk.status).toBe(200);
+
+    const refreshOk = await postRefresh(
+      new NextRequest("https://xpenglishvoca.vercel.app/api/auth/refresh", { method: "POST", ...reqInit })
+    );
+    expect(refreshOk.status).toBe(200);
+
+    // Logout writes millisecond cutoff -> revokes the historical iat-only token via (iat * 1000 <= revokedBeforeMs)
+    const logoutRes = await postLogout(
+      new NextRequest("https://xpenglishvoca.vercel.app/api/auth/logout", { method: "POST", ...reqInit })
+    );
+    expect(logoutRes.status).toBe(200);
+
+    await expect(
+      getAuthenticatedUserId(new Request("https://xpenglishvoca.vercel.app/api/user/profile", reqInit))
+    ).resolves.toBeNull();
+    const meRevoked = await getMe(new NextRequest("https://xpenglishvoca.vercel.app/api/auth/me", reqInit));
+    expect(meRevoked.status).toBe(401);
+  });
 });
