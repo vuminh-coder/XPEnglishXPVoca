@@ -703,8 +703,84 @@ export async function applyVerifiedPayment(
     }
   }
 
-  // Step 8: Single atomic DB transaction — conditional updateMany(PENDING -> PAID) + @unique entitlement grant
+  // Step 8: Single atomic DB transaction — guard anonymized orders before granting entitlement
   return db.$transaction(async (tx) => {
+    if (!initialOrder.userId) {
+      const anonClaim = await tx.paymentOrder.updateMany({
+        where: {
+          id: initialOrder.id,
+          status: "PENDING",
+        },
+        data: {
+          status: "NEEDS_REVIEW",
+          receivedAmountVnd: input.amountVnd,
+          notes: appendOrderNote(
+            initialOrder.notes,
+            `[${now.toISOString()}] Đơn hàng thuộc tài khoản đã bị xóa nhận thanh toán (${input.amountVnd} VND) — chuyển NEEDS_REVIEW.`
+          ),
+        },
+      });
+
+      if (anonClaim.count !== 1) {
+        const latestOrder = await tx.paymentOrder.findUnique({
+          where: { id: initialOrder.id },
+        });
+        const reason = `CONCURRENT_STATUS_${latestOrder?.status ?? "UNKNOWN"}`;
+        await markEventAndMaybeOrderReview(tx, {
+          eventId,
+          order: latestOrder,
+          moveOrderToReview: false,
+          reason,
+          now,
+        });
+        return {
+          outcome: "CONCURRENT_ALREADY_PROCESSED",
+          eventId,
+          orderId: initialOrder.id,
+          entitlementId: null,
+          reason,
+        };
+      }
+
+      await tx.paymentEvent.update({
+        where: { id: eventId },
+        data: {
+          orderId: initialOrder.id,
+          processingStatus: "NEEDS_REVIEW",
+          errorReason: "ANONYMIZED_ACCOUNT_DELETED",
+          processedAt: now,
+        },
+      });
+
+      if (tx.auditLog?.create) {
+        await tx.auditLog.create({
+          data: {
+            actorId: `WEBHOOK:${input.provider}`,
+            actorRole: "WEBHOOK",
+            action: "PAYMENT_ANONYMIZED_ORDER_PAID_NEEDS_REVIEW",
+            targetType: "PaymentOrder",
+            targetId: initialOrder.id,
+            reason: "Đơn hàng của tài khoản đã xóa nhận thanh toán — không cấp quyền lợi, chuyển đối soát thủ công.",
+            metadata: {
+              planId: initialOrder.planId,
+              amountVnd: input.amountVnd,
+              provider: input.provider,
+              providerOrderCode: initialOrder.providerOrderCode.toString(),
+              providerEventId: input.providerEventId,
+            } as Prisma.InputJsonValue,
+          },
+        });
+      }
+
+      return {
+        outcome: "NEEDS_REVIEW",
+        eventId,
+        orderId: initialOrder.id,
+        entitlementId: null,
+        reason: "ANONYMIZED_ACCOUNT_DELETED",
+      };
+    }
+
     const claim = await tx.paymentOrder.updateMany({
       where: {
         id: initialOrder.id,
@@ -747,24 +823,6 @@ export async function applyVerifiedPayment(
         orderId: initialOrder.id,
         entitlementId: null,
         reason,
-      };
-    }
-
-    if (!initialOrder.userId) {
-      await markEventAndMaybeOrderReview(tx, {
-        eventId,
-        order: initialOrder,
-        moveOrderToReview: true,
-        reason: "ANONYMIZED_ACCOUNT_DELETED",
-        receivedAmountVnd: input.amountVnd,
-        now,
-      });
-      return {
-        outcome: "NEEDS_REVIEW",
-        eventId,
-        orderId: initialOrder.id,
-        entitlementId: null,
-        reason: "ANONYMIZED_ACCOUNT_DELETED",
       };
     }
 

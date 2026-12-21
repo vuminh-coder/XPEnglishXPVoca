@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   MockPaymentProvider,
   signMockPayosWebhook,
@@ -430,12 +430,20 @@ import { POST as adminRefundOrderRoute } from "../app/api/admin/payments/orders/
 import { POST as webhookRoute } from "../app/api/payments/webhooks/[provider]/route";
 
 describe("Đợt 3C-1 — Payments V2 REFUNDED & REVOKED Flow", () => {
+  const origEnv = { ...process.env };
+
   beforeEach(() => {
     mockStore.reset();
+    process.env = { ...origEnv };
+    process.env.PAYMENTS_ENABLED = "true";
     mockAuthState.userId = "admin_1";
     mockAuthState.role = "ADMIN";
     mockAuthState.failClosed503 = false;
     currentMockProvider = new MockPaymentProvider({ checksumKey: TEST_CHECKSUM });
+  });
+
+  afterEach(() => {
+    process.env = { ...origEnv };
   });
 
   async function seedPaidOrder(

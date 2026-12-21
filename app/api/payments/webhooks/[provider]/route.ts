@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { isPayloadTooLarge } from "@/infrastructure/security/validation";
+import {
+  buildPaymentsDisabledResponsePayload,
+  isPaymentsEnabled,
+} from "@/infrastructure/security/paymentKillSwitch";
 import { getPaymentProvider } from "@/features/payments/providers/registry";
 import { PaymentProviderError } from "@/features/payments/providers/types";
 import {
@@ -67,6 +71,12 @@ export async function POST(
   context: { params: Promise<{ provider: string }> }
 ) {
   try {
+    if (!isPaymentsEnabled()) {
+      return NextResponse.json(buildPaymentsDisabledResponsePayload(), {
+        status: 503,
+      });
+    }
+
     const { provider: providerParam } = await context.params;
     const providerType = resolveProviderTypeFromParam(providerParam);
     if (!providerType) {

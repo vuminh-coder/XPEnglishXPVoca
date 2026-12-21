@@ -649,7 +649,7 @@ describe("Payments V2 S4 — Zod-Validated API Route Handlers & Security Gates",
     expect(transientRes.status).toBe(503);
     expect(mockStore.entitlements).toHaveLength(0);
 
-    // 5. Retry after gateway recovers -> 200 & activates entitlement even if kill switch is now OFF!
+    // 5a. Kill switch enforced (503) when PAYMENTS_ENABLED is OFF
     process.env.PAYMENTS_ENABLED = "false";
     currentMockProvider.setTransientFailureMode("NONE");
     currentMockProvider.setMockOrderState(BigInt(order.providerOrderCode), {
@@ -659,6 +659,18 @@ describe("Payments V2 S4 — Zod-Validated API Route Handlers & Security Gates",
       providerEventId: `${order.providerOrderCode}:FT_REAL_001`,
     });
 
+    const killSwitchRes = await webhookRoute(
+      new NextRequest("http://localhost:3000/api/payments/webhooks/payos", {
+        method: "POST",
+        body: signedWebhook,
+      }),
+      { params: Promise.resolve({ provider: "payos" }) }
+    );
+    expect(killSwitchRes.status).toBe(503);
+    expect(mockStore.entitlements).toHaveLength(0);
+
+    // 5b. Retry after kill switch re-enabled -> 200 & activates entitlement cleanly
+    process.env.PAYMENTS_ENABLED = "true";
     const okRes = await webhookRoute(
       new NextRequest("http://localhost:3000/api/payments/webhooks/payos", {
         method: "POST",
