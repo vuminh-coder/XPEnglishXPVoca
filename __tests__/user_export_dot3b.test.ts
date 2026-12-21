@@ -273,8 +273,75 @@ describe("Đợt 3B-1: GET /api/user/export", () => {
     if (res.status === 200) {
       expect(json.meta.truncated).toBe(true);
       expect(json.meta.truncatedSections).toContain("aiPracticeSessions");
+      expect(typeof json.meta.notice).toBe("string");
+      expect(json.meta.notice).toMatch(/\?section=/);
+      expect(res.headers.get("x-export-truncated")).toBe("true");
+      expect(res.headers.get("x-export-truncated-sections")).toContain("aiPracticeSessions");
     } else {
       expect(json.success).toBe(false);
     }
+  });
+
+  it("supports ?section= parameter for isolated group exports and rejects unknown sections with 400", async () => {
+    mockAuthState.userId = "usr_export_sections";
+
+    const badRes = await exportUserDataGET(
+      new NextRequest("http://localhost:3000/api/user/export?section=secret_dump")
+    );
+    const badJson = await badRes.json();
+    expect(badRes.status).toBe(400);
+    expect(badJson.code).toBe("INVALID_EXPORT_SECTION");
+    expect(mockPrisma.profile.findUnique).not.toHaveBeenCalled();
+
+    // Isolated AI section export must NOT query vocabularies or payments
+    mockPrisma.profile.findUnique.mockResolvedValueOnce({
+      id: "usr_export_sections",
+      role: "USER",
+    });
+    mockPrisma.aiPracticeSession.findMany.mockResolvedValueOnce([
+      { id: "ai_only_1", mode: "tutor", messages: [] },
+    ]);
+
+    const aiRes = await exportUserDataGET(
+      new NextRequest("http://localhost:3000/api/user/export?section=ai")
+    );
+    const aiJson = await aiRes.json();
+    expect(aiRes.status).toBe(200);
+    expect(aiRes.headers.get("x-export-section")).toBe("ai");
+    expect(aiRes.headers.get("content-disposition")).toContain("xp-english-data-export-ai.json");
+    expect(aiJson.meta.section).toBe("ai");
+    expect(aiJson.data.aiPracticeSessions).toHaveLength(1);
+    expect(aiJson.data.payments).toBeUndefined();
+    expect(mockPrisma.userVocabulary.findMany).not.toHaveBeenCalled();
+    expect(mockPrisma.paymentOrder.findMany).not.toHaveBeenCalled();
+  });
+
+  it("never truncates rows silently when a collection exceeds its row limit cap", async () => {
+    mockAuthState.userId = "usr_export_rowcap";
+    mockPrisma.profile.findUnique.mockResolvedValueOnce({
+      id: "usr_export_rowcap",
+      role: "USER",
+    });
+
+    // Return 1001 rows (> MAX_ROWS_LARGE = 1000 cap) -> must report truncated=true explicitly
+    const manyVocabs = Array.from({ length: 1001 }, (_, i) => ({
+      id: BigInt(i + 1),
+      vocabId: `w_${i}`,
+      proficiency: 2,
+    }));
+    mockPrisma.userVocabulary.findMany.mockResolvedValueOnce(manyVocabs);
+
+    const res = await exportUserDataGET(
+      new NextRequest("http://localhost:3000/api/user/export?section=study")
+    );
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.data.studyProgress.vocabularies).toHaveLength(1000);
+    expect(json.meta.truncated).toBe(true);
+    expect(json.meta.truncatedSections).toContain("studyProgress.vocabularies");
+    expect(res.headers.get("x-export-truncated")).toBe("true");
+    expect(res.headers.get("x-export-truncated-sections")).toContain("studyProgress.vocabularies");
+    expect(json.meta.notice).toMatch(/\?section=/);
   });
 });

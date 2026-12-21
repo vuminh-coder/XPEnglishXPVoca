@@ -339,6 +339,8 @@ export default function SettingsPage() {
         return;
       }
 
+      const wasTruncated = res.headers.get("x-export-truncated") === "true";
+      const truncatedList = res.headers.get("x-export-truncated-sections") || "";
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
@@ -349,11 +351,19 @@ export default function SettingsPage() {
       anchor.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-      addToast({
-        type: "success",
-        title: "Đã tải dữ liệu cá nhân",
-        message: "Tệp JSON dữ liệu của bạn đã được tải xuống.",
-      });
+      if (wasTruncated) {
+        addToast({
+          type: "warning",
+          title: "Đã tải dữ liệu (có rút gọn phần lớn)",
+          message: `Một số mục (${truncatedList}) vượt giới hạn tải 1 lần. Xem trường meta trong tệp hoặc tải riêng theo ?section=.`,
+        });
+      } else {
+        addToast({
+          type: "success",
+          title: "Đã tải dữ liệu cá nhân",
+          message: "Tệp JSON dữ liệu của bạn đã được tải xuống.",
+        });
+      }
     } catch {
       addToast({
         type: "error",

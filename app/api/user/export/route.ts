@@ -5,8 +5,10 @@ import { isDistributedRateLimited } from "@/infrastructure/security/distributedR
 import { recordSecurityAuditEvent } from "@/infrastructure/security/auditLog";
 import { getTrustedClientIp } from "@/infrastructure/security/validation";
 import {
+  EXPORT_SECTIONS,
   MAX_EXPORT_PAYLOAD_BYTES,
   buildPersonalDataExport,
+  parseExportSection,
 } from "@/features/account/services/exportUserData";
 
 const EXPORT_NO_STORE_HEADERS = {
@@ -17,6 +19,20 @@ const EXPORT_NO_STORE_HEADERS = {
 
 export async function GET(req: NextRequest) {
   try {
+    const rawSection = req.nextUrl?.searchParams?.get("section");
+    const section = parseExportSection(rawSection);
+    if (!section) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: "INVALID_EXPORT_SECTION",
+          allowedSections: EXPORT_SECTIONS,
+          error: `Tham số ?section không hợp lệ. Các giá trị hợp lệ: ${EXPORT_SECTIONS.join(", ")}.`,
+        },
+        { status: 400, headers: EXPORT_NO_STORE_HEADERS }
+      );
+    }
+
     const userId = await getAuthenticatedUserId(req);
     if (!userId) {
       return NextResponse.json(
@@ -25,11 +41,11 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    if (await isDistributedRateLimited(`user_export_hr:${userId}`, 3, 60 * 60 * 1000)) {
+    if (await isDistributedRateLimited(`user_export_hr:${userId}:${section}`, 3, 60 * 60 * 1000)) {
       return NextResponse.json(
         {
           success: false,
-          error: "Bạn đã xuất dữ liệu tối đa 3 lần trong giờ qua. Vui lòng thử lại sau.",
+          error: "Bạn đã xuất nhóm dữ liệu này tối đa 3 lần trong giờ qua. Vui lòng thử lại sau hoặc tải nhóm khác bằng tham số ?section=.",
         },
         {
           status: 429,
@@ -41,7 +57,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const result = await buildPersonalDataExport(userId);
+    const result = await buildPersonalDataExport(userId, section);
     if (!result.found) {
       return NextResponse.json(
         { success: false, error: "Không tìm thấy hồ sơ người dùng." },
@@ -54,7 +70,11 @@ export async function GET(req: NextRequest) {
         {
           success: false,
           code: "EXPORT_PAYLOAD_TOO_LARGE",
-          error: `Dung lượng dữ liệu vượt quá giới hạn ${Math.round(MAX_EXPORT_PAYLOAD_BYTES / (1024 * 1024))}MB mỗi lần tải.`,
+          section,
+          truncated: true,
+          truncatedSections: result.truncatedSections ?? [],
+          allowedSections: EXPORT_SECTIONS,
+          error: `Dung lượng nhóm "${section}" vượt quá giới hạn ${Math.round(MAX_EXPORT_PAYLOAD_BYTES / (1024 * 1024))}MB. Vui lòng tải riêng từng nhóm bằng tham số ?section=.`,
         },
         { status: 413, headers: EXPORT_NO_STORE_HEADERS }
       );
@@ -66,20 +86,30 @@ export async function GET(req: NextRequest) {
       action: "AUTH_DATA_EXPORTED",
       targetType: "Profile",
       targetId: userId,
-      reason: "User exported personal data JSON",
+      reason: `User exported personal data JSON (section=${section})`,
       ip: getTrustedClientIp(req),
       metadata: {
+        section,
         byteLength: result.byteLength ?? 0,
         truncated: Boolean(result.truncated),
+        truncatedSections: result.truncatedSections ?? [],
       },
     });
+
+    const filenameSuffix = section === "all" ? "" : `-${section}`;
+    const truncatedHeaderValue = (result.truncatedSections ?? []).join(",");
 
     return new NextResponse(result.json, {
       status: 200,
       headers: {
         ...EXPORT_NO_STORE_HEADERS,
         "Content-Type": "application/json; charset=utf-8",
-        "Content-Disposition": 'attachment; filename="xp-english-data-export.json"',
+        "Content-Disposition": `attachment; filename="xp-english-data-export${filenameSuffix}.json"`,
+        "X-Export-Section": section,
+        "X-Export-Truncated": result.truncated ? "true" : "false",
+        ...(truncatedHeaderValue
+          ? { "X-Export-Truncated-Sections": truncatedHeaderValue }
+          : {}),
       },
     });
   } catch (error) {
