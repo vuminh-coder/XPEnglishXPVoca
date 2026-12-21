@@ -76,6 +76,7 @@ interface UserState {
   user: User | null;
   isAuthenticated: boolean;
   hasCheckedSession: boolean;
+  sessionError: string | null;
   awardXp: (amount: number, skill?: SkillType | string) => { levelUp: boolean };
   addPracticeTime: (minutes: number, skill?: SkillType | string) => void;
   awardCoins: (amount: number) => void;
@@ -96,6 +97,7 @@ interface UserState {
   setLocalUser: () => void;
   setUserPayload: (user: User) => void;
   checkSession: () => Promise<void>;
+  refreshSession: () => Promise<boolean>;
   buyStreakFreeze: () => Promise<boolean>;
   buyDoubleXp: () => Promise<boolean>;
   syncStreak: (hasCompletedActivity: boolean) => void;
@@ -130,6 +132,71 @@ export const DEFAULT_LEARNER_USER: User = {
 };
 
 let inFlightSessionPromise: Promise<void> | null = null;
+let inFlightRefreshPromise: Promise<boolean> | null = null;
+
+function addDedupedSessionToast(title: string, message: string): void {
+  const store = useNotificationStore.getState();
+  if (store.toasts.some((t) => t.title === title && t.message === message)) {
+    return;
+  }
+  store.addToast({
+    type: "warning",
+    title,
+    message,
+    duration: 6000,
+  });
+}
+
+function purgeClientUserSession(prevUserId: string | null | undefined): void {
+  resetXpTelemetryQueue(prevUserId ?? undefined);
+  resetVocabXpRewardGuards();
+  clearUserRoadmapLocalStorage(prevUserId ?? undefined);
+  useVocabularyStore.getState().resetForUser(null);
+  useVocabularyCatalogStore.getState().resetUserSessions();
+  usePracticeCatalogStore.getState().resetForUser(null);
+  useGameCatalogStore.getState().resetForUser(null);
+  useStudyRoomStore.getState().resetForUser(null);
+  useAnalyticsCatalogStore.getState().resetCatalog(null);
+  useReadingCatalogStore.getState().resetForUser(null);
+  void import("./studyPlanStore")
+    .then((m) => m.useStudyPlanStore.getState().resetForUser(null))
+    .catch(() => {});
+  if (typeof window !== "undefined") {
+    if (prevUserId) {
+      localStorage.removeItem(`xp_voca_user_${prevUserId}`);
+      localStorage.removeItem(`xp_voca_avatar_${prevUserId}`);
+      localStorage.removeItem(`xp_voca_subscription_${prevUserId}`);
+      clearUserAnalyticsLocalStorage(prevUserId);
+      clearUserGameRecordsLocalStorage(prevUserId);
+      clearUserStudyRoomLocalStorage(prevUserId);
+      localStorage.removeItem(`xp_reading_completed_passages_${prevUserId}`);
+      localStorage.removeItem(`xp_voca_custom_notebook_${prevUserId}`);
+      localStorage.removeItem(`xp_voca_learned_${prevUserId}`);
+      localStorage.removeItem(`xp_voca_bookmarked_${prevUserId}`);
+      localStorage.removeItem(`xp_bookmarked_words_${prevUserId}`);
+      localStorage.removeItem(`xp_grammar_progress_${prevUserId}`);
+      localStorage.removeItem(`xp_user_settings_${prevUserId}`);
+      localStorage.removeItem(`xp_daily_challenges_${prevUserId}`);
+      localStorage.removeItem(`xp_voca_study_plan_${prevUserId}`);
+      try {
+        const quickPrefix = `xp_quick_vocab_reward_${prevUserId}_`;
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith(quickPrefix)) {
+            localStorage.removeItem(key);
+          }
+        }
+      } catch {}
+    }
+    void import("./aiChatbotStore").then((m) => m.useAiChatbotStore.getState().initPositionFromStorage()).catch(() => {});
+    void import("./aiSessionStore").then((m) => m.useAiSessionStore.setState({ tutorSession: null, conversationSession: null })).catch(() => {});
+    void import("./examCatalogStore").then((m) => m.useExamCatalogStore.getState().resetUserSession(null)).catch(() => {});
+    void import("./grammarProgressStore").then((m) => m.useGrammarProgressStore.getState().resetProgress()).catch(() => {});
+    void import("./dailyChallengeStore").then((m) => m.useDailyChallengeStore.getState().initChallenges()).catch(() => {});
+    clearUserMyVideoLocalStorage(prevUserId ?? undefined);
+    useVideoStore.getState().resetForUser(null);
+  }
+}
 
 function isRealAuthenticatedId(userId: string | undefined | null): boolean {
   if (!userId) return false;
@@ -140,10 +207,84 @@ function isRealAuthenticatedId(userId: string | undefined | null): boolean {
   );
 }
 
-export const useUserStore = create<UserState>((set, get) => ({
+export const useUserStore = create<UserState>((set, get) => {
+  const preserveSessionOnTransientFailure = (context: "verify" | "refresh") => {
+    const retryMessage =
+      context === "refresh"
+        ? "Không thể làm mới phiên đăng nhập lúc này do lỗi kết nối hoặc máy chủ (503). Đang giữ phiên làm việc, vui lòng thử lại sau."
+        : "Không thể xác minh phiên đăng nhập lúc này do lỗi kết nối hoặc máy chủ (503). Đang giữ phiên làm việc, vui lòng thử lại sau.";
+
+    const currentUser = get().user;
+    if (isRealAuthenticatedId(currentUser?.id)) {
+      set({ isAuthenticated: true, hasCheckedSession: true, sessionError: retryMessage });
+      addDedupedSessionToast("Tạm thời mất kết nối máy chủ", retryMessage);
+      return;
+    }
+
+    if (typeof window !== "undefined") {
+      const activeId = localStorage.getItem("xp_voca_active_userId");
+      if (activeId && isRealAuthenticatedId(activeId)) {
+        try {
+          const cachedRaw = localStorage.getItem(`xp_voca_user_${activeId}`);
+          if (cachedRaw) {
+            const cachedUser = JSON.parse(cachedRaw) as User;
+            if (cachedUser && isRealAuthenticatedId(cachedUser.id)) {
+              set({
+                user: cachedUser,
+                isAuthenticated: true,
+                hasCheckedSession: true,
+                sessionError: retryMessage,
+              });
+              useVocabularyStore.getState().loadLearnedWords(activeId);
+              addDedupedSessionToast("Tạm thời mất kết nối máy chủ", retryMessage);
+              return;
+            }
+          }
+        } catch {}
+        set({ isAuthenticated: true, hasCheckedSession: true, sessionError: retryMessage });
+        addDedupedSessionToast("Tạm thời mất kết nối máy chủ", retryMessage);
+        return;
+      }
+    }
+
+    if (context === "verify") {
+      set({ sessionError: null });
+      get().setLocalUser();
+    }
+  };
+
+  const handleExpiredOrRevokedSession = (status: number) => {
+    const storedActiveId =
+      typeof window !== "undefined" ? localStorage.getItem("xp_voca_active_userId") : null;
+    const prevRealUserId = isRealAuthenticatedId(get().user?.id)
+      ? get().user!.id
+      : isRealAuthenticatedId(storedActiveId)
+        ? storedActiveId
+        : null;
+    const hadRealSession = Boolean(prevRealUserId);
+
+    if (prevRealUserId) {
+      purgeClientUserSession(prevRealUserId);
+    }
+    if (typeof window !== "undefined" && (isRealAuthenticatedId(storedActiveId) || status === 401)) {
+      localStorage.setItem("xp_voca_active_userId", "local_user");
+    }
+    set({ sessionError: null });
+    get().setLocalUser();
+
+    if (status === 401 || hadRealSession) {
+      addDedupedSessionToast(
+        "Phiên đăng nhập đã hết hiệu lực",
+        "Phiên đăng nhập cũ đã hết hiệu lực để nâng cấp bảo mật, vui lòng đăng nhập lại."
+      );
+    }
+  };
+
+  return {
   user: null,
   isAuthenticated: false,
   hasCheckedSession: false,
+  sessionError: null,
   syncStreak: (hasCompletedActivity) => {
     const user = get().user;
     if (!user) return;
@@ -631,7 +772,12 @@ export const useUserStore = create<UserState>((set, get) => ({
       avatarUrl: finalAvatar,
     };
 
-    set({ user: mergedUser, isAuthenticated: isRealAuthenticatedId(mergedUser.id), hasCheckedSession: true });
+    set({
+      user: mergedUser,
+      isAuthenticated: isRealAuthenticatedId(mergedUser.id),
+      hasCheckedSession: true,
+      sessionError: null,
+    });
     if (typeof window !== "undefined") {
       localStorage.setItem("xp_voca_active_userId", mergedUser.id);
       localStorage.setItem(`xp_voca_user_${mergedUser.id}`, JSON.stringify(mergedUser));
@@ -696,73 +842,65 @@ export const useUserStore = create<UserState>((set, get) => ({
       return inFlightSessionPromise;
     }
 
-    const preserveSessionOnTransientFailure = () => {
-      const currentUser = get().user;
-      if (isRealAuthenticatedId(currentUser?.id)) {
-        set({ isAuthenticated: true, hasCheckedSession: true });
-        return;
-      }
-
-      if (typeof window !== "undefined") {
-        const activeId = localStorage.getItem("xp_voca_active_userId");
-        if (activeId && isRealAuthenticatedId(activeId)) {
-          try {
-            const cachedRaw = localStorage.getItem(`xp_voca_user_${activeId}`);
-            if (cachedRaw) {
-              const cachedUser = JSON.parse(cachedRaw) as User;
-              if (cachedUser && isRealAuthenticatedId(cachedUser.id)) {
-                set({ user: cachedUser, isAuthenticated: true, hasCheckedSession: true });
-                useVocabularyStore.getState().loadLearnedWords(activeId);
-                return;
-              }
-            }
-          } catch {}
-          set({ isAuthenticated: true, hasCheckedSession: true });
-          return;
-        }
-      }
-
-      get().setLocalUser();
-    };
-
     inFlightSessionPromise = (async () => {
       try {
         const res = await fetch("/api/auth/me");
-        if (res.status >= 500) {
-          // Transient backend / DB outage (e.g. 503): preserve authenticated session without wiping local identity
-          preserveSessionOnTransientFailure();
+        if (res.status >= 500 || res.status === 429) {
+          // Transient backend / DB outage (e.g. 503) or rate-limit: preserve authenticated session & notify user to retry
+          preserveSessionOnTransientFailure("verify");
+          return;
+        }
+        if (res.status === 401) {
+          handleExpiredOrRevokedSession(401);
           return;
         }
         const json = await res.json().catch(() => null);
         if (res.ok && json?.success && json?.data) {
           get().setUserPayload(json.data);
         } else {
-          const hadStoredRealId =
-            typeof window !== "undefined" &&
-            isRealAuthenticatedId(localStorage.getItem("xp_voca_active_userId"));
-          const hadRealSession = isRealAuthenticatedId(get().user?.id) || hadStoredRealId;
-          if (typeof window !== "undefined" && hadStoredRealId) {
-            localStorage.setItem("xp_voca_active_userId", "local_user");
-          }
-          get().setLocalUser();
-          if (res.status === 401 || hadRealSession) {
-            useNotificationStore.getState().addToast({
-              type: "warning",
-              title: "Phiên đăng nhập đã hết hiệu lực",
-              message:
-                "Phiên đăng nhập cũ đã hết hiệu lực để nâng cấp bảo mật, vui lòng đăng nhập lại.",
-              duration: 6000,
-            });
-          }
+          handleExpiredOrRevokedSession(res.status);
         }
       } catch {
-        // Network error / abort: preserve active authenticated session without wiping to guest
-        preserveSessionOnTransientFailure();
+        // Network error / abort: preserve active authenticated session & show retry notice
+        preserveSessionOnTransientFailure("verify");
       } finally {
         inFlightSessionPromise = null;
       }
     })();
     return inFlightSessionPromise;
+  },
+  refreshSession: async () => {
+    if (inFlightRefreshPromise) {
+      return inFlightRefreshPromise;
+    }
+
+    inFlightRefreshPromise = (async () => {
+      try {
+        const res = await fetch("/api/auth/refresh", { method: "POST" });
+        if (res.status >= 500 || res.status === 429) {
+          preserveSessionOnTransientFailure("refresh");
+          return false;
+        }
+        if (res.status === 401) {
+          handleExpiredOrRevokedSession(401);
+          return false;
+        }
+        const json = await res.json().catch(() => null);
+        if (res.ok && json?.success) {
+          set({ sessionError: null });
+          return true;
+        }
+        preserveSessionOnTransientFailure("refresh");
+        return false;
+      } catch {
+        preserveSessionOnTransientFailure("refresh");
+        return false;
+      } finally {
+        inFlightRefreshPromise = null;
+      }
+    })();
+
+    return inFlightRefreshPromise;
   },
   setLocalUser: () => {
     if (typeof window !== "undefined") {
@@ -974,55 +1112,10 @@ export const useUserStore = create<UserState>((set, get) => ({
   },
   logout: async () => {
     const prevUserId = get().user?.id;
-    resetXpTelemetryQueue(prevUserId);
-    resetVocabXpRewardGuards();
-    set({ user: null, isAuthenticated: false, hasCheckedSession: true });
-    clearUserRoadmapLocalStorage(prevUserId);
-    useVocabularyStore.getState().resetForUser(null);
-    useVocabularyCatalogStore.getState().resetUserSessions();
-    usePracticeCatalogStore.getState().resetForUser(null);
-    useGameCatalogStore.getState().resetForUser(null);
-    useStudyRoomStore.getState().resetForUser(null);
-    useAnalyticsCatalogStore.getState().resetCatalog(null);
-    useReadingCatalogStore.getState().resetForUser(null);
-    void import("./studyPlanStore")
-      .then((m) => m.useStudyPlanStore.getState().resetForUser(null))
-      .catch(() => {});
+    set({ user: null, isAuthenticated: false, hasCheckedSession: true, sessionError: null });
+    purgeClientUserSession(prevUserId);
     if (typeof window !== "undefined") {
       localStorage.removeItem("xp_voca_active_userId");
-      if (prevUserId) {
-        localStorage.removeItem(`xp_voca_user_${prevUserId}`);
-        localStorage.removeItem(`xp_voca_avatar_${prevUserId}`);
-        localStorage.removeItem(`xp_voca_subscription_${prevUserId}`);
-        clearUserAnalyticsLocalStorage(prevUserId);
-        clearUserGameRecordsLocalStorage(prevUserId);
-        clearUserStudyRoomLocalStorage(prevUserId);
-        localStorage.removeItem(`xp_reading_completed_passages_${prevUserId}`);
-        localStorage.removeItem(`xp_voca_custom_notebook_${prevUserId}`);
-        localStorage.removeItem(`xp_voca_learned_${prevUserId}`);
-        localStorage.removeItem(`xp_voca_bookmarked_${prevUserId}`);
-        localStorage.removeItem(`xp_bookmarked_words_${prevUserId}`);
-        localStorage.removeItem(`xp_grammar_progress_${prevUserId}`);
-        localStorage.removeItem(`xp_user_settings_${prevUserId}`);
-        localStorage.removeItem(`xp_daily_challenges_${prevUserId}`);
-        localStorage.removeItem(`xp_voca_study_plan_${prevUserId}`);
-        try {
-          const quickPrefix = `xp_quick_vocab_reward_${prevUserId}_`;
-          for (let i = localStorage.length - 1; i >= 0; i--) {
-            const key = localStorage.key(i);
-            if (key && key.startsWith(quickPrefix)) {
-              localStorage.removeItem(key);
-            }
-          }
-        } catch {}
-      }
-      void import("./aiChatbotStore").then((m) => m.useAiChatbotStore.getState().initPositionFromStorage()).catch(() => {});
-      void import("./aiSessionStore").then((m) => m.useAiSessionStore.setState({ tutorSession: null, conversationSession: null })).catch(() => {});
-      void import("./examCatalogStore").then((m) => m.useExamCatalogStore.getState().resetUserSession(null)).catch(() => {});
-      void import("./grammarProgressStore").then((m) => m.useGrammarProgressStore.getState().resetProgress()).catch(() => {});
-      void import("./dailyChallengeStore").then((m) => m.useDailyChallengeStore.getState().initChallenges()).catch(() => {});
-      clearUserMyVideoLocalStorage(prevUserId);
-      useVideoStore.getState().resetForUser(null);
       try {
         await fetch("/api/auth/logout", { method: "POST" });
       } catch (err) {
@@ -1032,7 +1125,8 @@ export const useUserStore = create<UserState>((set, get) => ({
       }
     }
   },
-}));
+  };
+});
 
 export function recordSkillPractice(
   userId: string | undefined,

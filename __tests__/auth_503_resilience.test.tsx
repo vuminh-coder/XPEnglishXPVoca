@@ -194,9 +194,14 @@ describe("PR1 Auth Item 3a — DB Outage 503 vs Revoked 401 & Client Session Pre
       title: "Học Giả",
     };
 
-    // 1. In-memory hydrated user encounters 503 -> must preserve user & isAuthenticated=true & active_userId
+    // 1. In-memory hydrated user encounters 503 -> must preserve user & isAuthenticated=true, set sessionError & retry toast
     localStorage.setItem("xp_voca_active_userId", "auth_user_503");
     localStorage.setItem("xp_voca_user_auth_user_503", JSON.stringify(hydratedUser));
+    localStorage.setItem("xp_voca_avatar_auth_user_503", "https://example.com/avatar.png");
+    localStorage.setItem(
+      "xp_voca_subscription_auth_user_503",
+      JSON.stringify({ isPremium: true, expiresAt: "2099-01-01T00:00:00.000Z" })
+    );
     useUserStore.setState({ user: hydratedUser, isAuthenticated: true, hasCheckedSession: false });
 
     vi.stubGlobal(
@@ -214,16 +219,70 @@ describe("PR1 Auth Item 3a — DB Outage 503 vs Revoked 401 & Client Session Pre
     expect(useUserStore.getState().hasCheckedSession).toBe(true);
     expect(useUserStore.getState().user?.id).toBe("auth_user_503");
     expect(localStorage.getItem("xp_voca_active_userId")).toBe("auth_user_503");
+    expect((useUserStore.getState() as any).sessionError).toMatch(/thử lại/i);
+    expect(
+      useNotificationStore
+        .getState()
+        .toasts.some((t) => /thử lại/i.test(t.message || ""))
+    ).toBe(true);
 
-    // 2. Fresh page reload (store user === null) during 503 outage -> must restore cached auth user WITHOUT dropping to guest
+    // 2. Fresh page reload (store user === null) during network error -> restores cached auth user + keeps retry notice
     useUserStore.setState({ user: null, isAuthenticated: false, hasCheckedSession: false });
+    useNotificationStore.setState({ toasts: [], notificationsEnabled: true });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("Failed to fetch");
+      })
+    );
     await useUserStore.getState().checkSession();
     expect(useUserStore.getState().isAuthenticated).toBe(true);
     expect(useUserStore.getState().hasCheckedSession).toBe(true);
     expect(useUserStore.getState().user?.id).toBe("auth_user_503");
     expect(localStorage.getItem("xp_voca_active_userId")).toBe("auth_user_503");
+    expect((useUserStore.getState() as any).sessionError).toMatch(/thử lại/i);
+    expect(
+      useNotificationStore
+        .getState()
+        .toasts.some((t) => /thử lại/i.test(t.message || ""))
+    ).toBe(true);
 
-    // 3. Genuine 401 session revocation -> must downgrade to local_user & clear active_userId
+    // 2b. POST /api/auth/refresh 503 preserves session and shows retry toast
+    useNotificationStore.setState({ toasts: [], notificationsEnabled: true });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify({ success: false, error: "DB down" }), {
+          status: 503,
+          headers: { "content-type": "application/json" },
+        })
+      )
+    );
+    const refresh503Ok = await (useUserStore.getState() as any).refreshSession();
+    expect(refresh503Ok).toBe(false);
+    expect(useUserStore.getState().isAuthenticated).toBe(true);
+    expect(useUserStore.getState().user?.id).toBe("auth_user_503");
+    expect(localStorage.getItem("xp_voca_user_auth_user_503")).not.toBeNull();
+    expect(
+      useNotificationStore
+        .getState()
+        .toasts.some((t) => /thử lại/i.test(t.message || ""))
+    ).toBe(true);
+
+    // 2c. Recovery: 200 clears sessionError
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(JSON.stringify({ success: true, data: hydratedUser }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      )
+    );
+    await useUserStore.getState().checkSession();
+    expect((useUserStore.getState() as any).sessionError).toBeNull();
+
+    // 3. Genuine 401 session revocation -> must downgrade to local_user, clear revoked user's cached localStorage & notify
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
@@ -238,10 +297,30 @@ describe("PR1 Auth Item 3a — DB Outage 503 vs Revoked 401 & Client Session Pre
     expect(useUserStore.getState().isAuthenticated).toBe(false);
     expect(localStorage.getItem("xp_voca_active_userId")).toBe("local_user");
     expect(useUserStore.getState().user?.id).toBe("local_user");
+    expect(localStorage.getItem("xp_voca_user_auth_user_503")).toBeNull();
+    expect(localStorage.getItem("xp_voca_avatar_auth_user_503")).toBeNull();
+    expect(localStorage.getItem("xp_voca_subscription_auth_user_503")).toBeNull();
+    expect((useUserStore.getState() as any).sessionError).toBeNull();
     expect(
       useNotificationStore
         .getState()
         .toasts.some((t) => /nâng cấp bảo mật, vui lòng đăng nhập lại/i.test(t.message || ""))
+    ).toBe(true);
+
+    // 4. POST /api/auth/refresh returning 401 also clears revoked user's localStorage and logs out to local_user
+    localStorage.setItem("xp_voca_active_userId", "auth_user_refresh_401");
+    localStorage.setItem("xp_voca_user_auth_user_refresh_401", JSON.stringify({ ...hydratedUser, id: "auth_user_refresh_401" }));
+    useUserStore.setState({ user: { ...hydratedUser, id: "auth_user_refresh_401" }, isAuthenticated: true });
+    useNotificationStore.setState({ toasts: [], notificationsEnabled: true });
+
+    const refresh401Ok = await (useUserStore.getState() as any).refreshSession();
+    expect(refresh401Ok).toBe(false);
+    expect(useUserStore.getState().isAuthenticated).toBe(false);
+    expect(localStorage.getItem("xp_voca_user_auth_user_refresh_401")).toBeNull();
+    expect(
+      useNotificationStore
+        .getState()
+        .toasts.some((t) => /hết hiệu lực|đăng nhập lại/i.test(t.message || ""))
     ).toBe(true);
   });
 
