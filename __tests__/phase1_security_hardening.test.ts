@@ -230,12 +230,28 @@ describe("Phase 1 Security Hardening Regression Suite (BUG-01..BUG-05)", () => {
   });
 
   describe("BUG-04 & BUG-05: Study Room Passcode Hashing, Password PBKDF2v2, and Admin RBAC", () => {
-    it("hashes study room passcodes <= 50 chars and verifies constant-time", () => {
-      const hashed = hashRoomPasscode("secret-room-123");
-      expect(hashed.length).toBeLessThanOrEqual(50);
-      expect(hashed).toMatch(/^h1:/);
-      expect(verifyRoomPasscode("secret-room-123", hashed)).toBe(true);
-      expect(verifyRoomPasscode("wrong-pass", hashed)).toBe(false);
+    it("hashes study room passcodes with random-salted scrypt (s2:<salt>:<hash>, 16B key, <= 50 chars) and supports legacy h1/plain verification", () => {
+      const hashedA = hashRoomPasscode("secret-room-123");
+      const hashedB = hashRoomPasscode("secret-room-123");
+      expect(hashedA.length).toBeLessThanOrEqual(50);
+      expect(hashedB.length).toBeLessThanOrEqual(50);
+      expect(hashedA).toMatch(/^s2:[A-Za-z0-9_-]{22}:[A-Za-z0-9_-]{22}$/);
+      expect(hashedA).not.toBe(hashedB);
+      expect(verifyRoomPasscode("secret-room-123", hashedA)).toBe(true);
+      expect(verifyRoomPasscode("secret-room-123", hashedB)).toBe(true);
+      expect(verifyRoomPasscode("wrong-pass", hashedA)).toBe(false);
+
+      // Legacy h1: (SHA-256 static salt) & plaintext remain verifiable
+      const legacyDigest = crypto
+        .createHash("sha256")
+        .update("xp_voca_room_pass:legacy-pass")
+        .digest("base64url")
+        .slice(0, 44);
+      const legacyH1 = `h1:${legacyDigest}`;
+      expect(verifyRoomPasscode("legacy-pass", legacyH1)).toBe(true);
+      expect(verifyRoomPasscode("wrong-pass", legacyH1)).toBe(false);
+      expect(verifyRoomPasscode("plain-pass", "plain-pass")).toBe(true);
+      expect(verifyRoomPasscode("wrong-pass", "plain-pass")).toBe(false);
     });
 
     it("flags legacy SHA256 or 10k PBKDF2 hashes for lazy rehash while preserving verification", () => {

@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
-import { verifyRoomPasscode } from "@/infrastructure/security/roomPasscode";
+import {
+  hashRoomPasscode,
+  needsRoomPasscodeUpgrade,
+  verifyRoomPasscode,
+} from "@/infrastructure/security/roomPasscode";
 import {
   DB_UNAVAILABLE_MESSAGE,
   isDatabaseUnavailableError,
@@ -73,11 +77,20 @@ export async function POST(
     }
 
     if (action === "join") {
-      if (room.isPrivate && room.passcode && !verifyRoomPasscode(String(passcode || ""), room.passcode)) {
-        return NextResponse.json(
-          { success: false, error: "Mật khẩu phòng không đúng!" },
-          { status: 403, headers: NO_STORE_HEADERS }
-        );
+      if (room.isPrivate && room.passcode) {
+        if (await isDistributedRateLimited(`study_room_passcode_attempt_${roomId}_${userId}`, 8, 10 * 60_000)) {
+          return NextResponse.json(
+            { success: false, error: "Bạn đã thử sai mật khẩu phòng quá nhiều lần. Vui lòng thử lại sau." },
+            { status: 429, headers: NO_STORE_HEADERS }
+          );
+        }
+
+        if (!verifyRoomPasscode(String(passcode || ""), room.passcode)) {
+          return NextResponse.json(
+            { success: false, error: "Mật khẩu phòng không đúng!" },
+            { status: 403, headers: NO_STORE_HEADERS }
+          );
+        }
       }
 
       const executeJoin = async (db: typeof prisma) => {
@@ -140,6 +153,23 @@ export async function POST(
           { success: false, error: "Phòng đã đầy, không thể tham gia!" },
           { status: 409, headers: NO_STORE_HEADERS }
         );
+      }
+
+      if (
+        room.isPrivate &&
+        room.passcode &&
+        needsRoomPasscodeUpgrade(room.passcode) &&
+        typeof prisma.studyRoom?.update === "function"
+      ) {
+        try {
+          await prisma.studyRoom.update({
+            where: { id: roomId },
+            data: { passcode: hashRoomPasscode(String(passcode || "")) },
+            select: { id: true },
+          });
+        } catch (upgradeError) {
+          console.warn("[study-rooms/members] Failed to upgrade room passcode to s2 scrypt:", upgradeError);
+        }
       }
 
       return NextResponse.json(

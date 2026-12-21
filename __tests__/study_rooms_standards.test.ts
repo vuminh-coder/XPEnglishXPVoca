@@ -1,9 +1,11 @@
+import crypto from "crypto";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { GET as getRooms, POST as createRoom } from "@/app/api/study-rooms/route";
 import { POST as manageMember, GET as getMembers } from "@/app/api/study-rooms/[id]/members/route";
 import { POST as postMessage } from "@/app/api/study-rooms/[id]/messages/route";
 import { prisma } from "@/infrastructure/database/prisma";
 import * as authModule from "@/infrastructure/auth/auth";
+import { verifyRoomPasscode } from "@/infrastructure/security/roomPasscode";
 
 describe("Study Rooms Performance & Query Standards", () => {
   beforeEach(() => {
@@ -152,6 +154,104 @@ describe("Study Rooms Performance & Query Standards", () => {
         maxMembers: true,
         _count: { select: { members: true } },
       });
+    });
+
+    it("Việc 9: upgrades legacy h1: & plaintext room passcodes to s2: scrypt after successful join, preserves 403/429 brute-force limit", async () => {
+      const legacyDigest = crypto
+        .createHash("sha256")
+        .update("xp_voca_room_pass:room999")
+        .digest("base64url")
+        .slice(0, 44);
+      const legacyH1 = `h1:${legacyDigest}`;
+
+      const userId = "user_legacy_joiner";
+      vi.spyOn(authModule, "getAuthenticatedUserId").mockResolvedValue(userId);
+      vi.spyOn(prisma.profile, "findUnique").mockResolvedValue({ id: userId } as any);
+      vi.spyOn(prisma.studyRoomMember, "count").mockResolvedValue(1);
+      vi.spyOn(prisma.studyRoomMember, "upsert").mockResolvedValue({ roomId: "555111", userId } as any);
+      vi.spyOn(prisma, "$transaction").mockImplementation(async (cb: any) => cb(prisma));
+
+      const updateSpy = vi.spyOn(prisma.studyRoom, "update").mockResolvedValue({ id: "555111" } as any);
+      vi.spyOn(prisma.studyRoom, "findUnique").mockResolvedValue({
+        id: "555111",
+        isPrivate: true,
+        passcode: legacyH1,
+        maxMembers: 20,
+        _count: { members: 1 },
+      } as any);
+
+      // 1. Wrong passcode -> 403 and NO upgrade
+      const wrongRes = await manageMember(
+        new Request("http://localhost/api/study-rooms/555111/members", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "join", passcode: "wrong" }),
+        }),
+        { params: Promise.resolve({ id: "555111" }) }
+      );
+      expect(wrongRes.status).toBe(403);
+      expect(updateSpy).not.toHaveBeenCalled();
+
+      // 2. Correct passcode against legacy h1: -> 200 AND upgrades stored hash to s2:... (<= 50 chars)
+      const okRes = await manageMember(
+        new Request("http://localhost/api/study-rooms/555111/members", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "join", passcode: "room999" }),
+        }),
+        { params: Promise.resolve({ id: "555111" }) }
+      );
+      expect(okRes.status).toBe(200);
+      expect(updateSpy).toHaveBeenCalledTimes(1);
+      const upgradedHash = (updateSpy.mock.calls[0][0] as any).data.passcode as string;
+      expect(upgradedHash).toMatch(/^s2:[A-Za-z0-9_-]{22}:[A-Za-z0-9_-]{22}$/);
+      expect(upgradedHash.length).toBeLessThanOrEqual(50);
+      expect(verifyRoomPasscode("room999", upgradedHash)).toBe(true);
+
+      // 3. Correct passcode against legacy plaintext room -> 200 AND upgrades stored passcode to s2:
+      vi.spyOn(prisma.studyRoom, "findUnique").mockResolvedValue({
+        id: "555333",
+        isPrivate: true,
+        passcode: "plainSecret8",
+        maxMembers: 20,
+        _count: { members: 1 },
+      } as any);
+      const plainOkRes = await manageMember(
+        new Request("http://localhost/api/study-rooms/555333/members", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "join", passcode: "plainSecret8" }),
+        }),
+        { params: Promise.resolve({ id: "555333" }) }
+      );
+      expect(plainOkRes.status).toBe(200);
+      expect(updateSpy).toHaveBeenCalledTimes(2);
+      const upgradedPlainHash = (updateSpy.mock.calls[1][0] as any).data.passcode as string;
+      expect(upgradedPlainHash).toMatch(/^s2:[A-Za-z0-9_-]{22}:[A-Za-z0-9_-]{22}$/);
+      expect(verifyRoomPasscode("plainSecret8", upgradedPlainHash)).toBe(true);
+
+      // 4. Repeated wrong passcode attempts on a private room hit 429 brute-force limiter
+      vi.spyOn(prisma.studyRoom, "findUnique").mockResolvedValue({
+        id: "555222",
+        isPrivate: true,
+        passcode: "plainSecret7",
+        maxMembers: 20,
+        _count: { members: 1 },
+      } as any);
+      const statuses: number[] = [];
+      for (let i = 0; i < 12; i++) {
+        const res = await manageMember(
+          new Request("http://localhost/api/study-rooms/555222/members", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "join", passcode: `guess-${i}` }),
+          }),
+          { params: Promise.resolve({ id: "555222" }) }
+        );
+        statuses.push(res.status);
+      }
+      expect(statuses.slice(0, 5).every((s) => s === 403)).toBe(true);
+      expect(statuses).toContain(429);
     });
 
     it("GET /api/study-rooms/[id]/members applies selective projection and bounded take: 50", async () => {
