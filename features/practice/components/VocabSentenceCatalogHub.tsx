@@ -367,7 +367,7 @@ export function VocabSentenceCatalogHub({
             <div>
               <Link
                 href={roadmapQuickHref}
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98]"
               >
                 <span>Tiếp tục Unit {activeRoadmapMeta.unitNumber}</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -383,7 +383,7 @@ export function VocabSentenceCatalogHub({
               className="group flex items-center justify-between gap-3 sm:gap-4 py-2.5 px-2.5 -mx-2.5 rounded-lg hover:bg-surface-hover/75 transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                   <AlertCircle className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
@@ -419,7 +419,7 @@ export function VocabSentenceCatalogHub({
               className="group flex items-center justify-between gap-3 sm:gap-4 py-2.5 px-2.5 -mx-2.5 rounded-lg hover:bg-surface-hover/75 transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   <BookMarked className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
@@ -455,7 +455,7 @@ export function VocabSentenceCatalogHub({
               className="group flex items-center justify-between gap-3 sm:gap-4 py-2.5 px-2.5 -mx-2.5 rounded-lg hover:bg-surface-hover/75 transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-brand-tint text-brand-text flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-full bg-brand-tint text-brand-text flex items-center justify-center shrink-0">
                   <Shuffle className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
@@ -556,13 +556,13 @@ export function VocabSentenceCatalogHub({
           </div>
 
           <div className="pb-2 shrink-0 w-full lg:w-80">
-            <div className="relative">
+            <div className="relative flex items-center">
               <label htmlFor="practice-hub-search" className="sr-only">
                 Tìm kiếm bài học theo chủ đề
               </label>
               <Search
                 aria-hidden="true"
-                className="w-3.5 h-3.5 text-muted-theme absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-muted-theme absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
               />
               <input
                 ref={searchInputRef}
@@ -571,7 +571,9 @@ export function VocabSentenceCatalogHub({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm chủ đề: Du lịch, Công nghệ, IELTS..."
-                className="w-full h-9 pl-8.5 pr-8 text-xs sm:text-sm rounded-lg bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
+                className={`w-full h-9 pl-10 ${
+                  search ? "pr-10" : "pr-4"
+                } text-base sm:text-[0.8125rem] rounded-full bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:bg-surface focus:border-brand transition-colors [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden`}
               />
               {search && (
                 <button
@@ -579,7 +581,7 @@ export function VocabSentenceCatalogHub({
                   onClick={() => setSearch("")}
                   aria-label="Xóa từ khóa tìm kiếm"
                   title="Xóa từ khóa tìm kiếm"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 inline-flex items-center justify-center rounded-full text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -610,7 +612,7 @@ export function VocabSentenceCatalogHub({
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + 20)}
-                    className="h-10 px-6 rounded-xl border border-theme bg-surface hover:bg-surface-hover text-xs sm:text-sm font-bold text-main cursor-pointer transition-colors active:scale-[0.98]"
+                    className="h-10 px-6 rounded-full border border-theme bg-surface-input hover:bg-surface hover:border-theme-strong text-xs sm:text-sm font-bold text-main cursor-pointer transition-colors active:scale-[0.98]"
                   >
                     Xem thêm chủ đề ({displayedThemes.length}/
                     {matchedThemes.length})
@@ -620,7 +622,7 @@ export function VocabSentenceCatalogHub({
           </div>
         ) : (
           <div className="py-16 text-center space-y-3">
-            <div className="w-11 h-11 rounded-xl bg-surface border border-theme mx-auto flex items-center justify-center text-muted-theme">
+            <div className="w-11 h-11 rounded-full bg-surface-input border border-theme mx-auto flex items-center justify-center text-muted-theme">
               <SearchX className="w-5 h-5" />
             </div>
             <div className="space-y-1">
@@ -641,7 +643,7 @@ export function VocabSentenceCatalogHub({
                 setSearch("");
                 setFilterTab("all");
               }}
-              className="h-9 px-4 rounded-lg border border-theme bg-surface hover:bg-surface-hover text-xs font-bold text-main cursor-pointer transition-colors"
+              className="h-9 px-5 rounded-full border border-theme bg-surface-input hover:bg-surface hover:border-theme-strong text-xs font-bold text-main cursor-pointer transition-colors"
             >
               Xem tất cả 215 chủ đề
             </button>

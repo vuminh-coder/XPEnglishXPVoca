@@ -148,14 +148,14 @@ export function PracticeScoreCard({
           <>
             <Link
               href={roadmapReturnUrl}
-              className="w-full sm:flex-1 h-11 rounded-xl border border-theme bg-transparent hover:bg-surface-hover text-main text-sm font-bold font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
+              className="w-full sm:flex-1 h-11 rounded-full border border-theme bg-surface-input hover:bg-surface text-main text-sm font-bold font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
             >
               <span>Quay về Lộ trình</span>
             </Link>
             <button
               type="button"
               onClick={onRestartSession}
-              className="w-full sm:flex-1 h-11 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
+              className="w-full sm:flex-1 h-11 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
             >
               <RotateCcw className="w-4 h-4 stroke-[2.4]" />
               <span>Thi lại Cột mốc</span>
@@ -166,7 +166,7 @@ export function PracticeScoreCard({
             <button
               type="button"
               onClick={onRestartSession}
-              className="w-full sm:flex-1 h-11 rounded-xl border border-theme bg-transparent hover:bg-surface-hover text-main text-sm font-bold font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
+              className="w-full sm:flex-1 h-11 rounded-full border border-theme bg-surface-input hover:bg-surface text-main text-sm font-bold font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
             >
               <RotateCcw className="w-4 h-4 stroke-[2.2]" />
               <span>{totalParts && totalParts > 1 ? "Luyện lại phần này" : "Luyện lại bài này"}</span>
@@ -176,7 +176,7 @@ export function PracticeScoreCard({
               <button
                 type="button"
                 onClick={onNextPart}
-                className="w-full sm:flex-1 h-11 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
+                className="w-full sm:flex-1 h-11 rounded-full bg-brand hover:bg-brand-hover text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
               >
                 <span>Sang Phần {nextPartNumber}</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -184,7 +184,7 @@ export function PracticeScoreCard({
             ) : (
               <Link
                 href={roadmapReturnUrl}
-                className="w-full sm:flex-1 h-11 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
+                className="w-full sm:flex-1 h-11 rounded-full bg-brand hover:bg-brand-hover text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
               >
                 <span>{returnLabel}</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />

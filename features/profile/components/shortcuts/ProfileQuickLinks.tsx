@@ -14,7 +14,7 @@ const SHORTCUTS = [
 export function ProfileQuickLinks() {
   return (
     <section aria-label="Lối tắt nhanh" className="space-y-2.5">
-      <h2 className="text-base font-bold tracking-tight text-main">
+      <h2 className="font-display text-base font-bold tracking-tight text-main">
         Lối tắt học tập
       </h2>
 
@@ -23,7 +23,7 @@ export function ProfileQuickLinks() {
           <Link
             key={href}
             href={href}
-            className="py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-sub hover:text-brand-text transition-colors group"
+            className="min-h-[44px] py-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-sub hover:text-brand-text transition-colors group"
           >
             <span className="flex items-center gap-2.5 min-w-0">
               <Icon className="w-4 h-4 text-muted-theme group-hover:text-brand-text transition-colors shrink-0" />

@@ -95,7 +95,7 @@ export function PracticeBottomBar({
               <button
                 type="button"
                 onClick={onFlipCard}
-                className="flex-1 sm:max-w-xs h-10 sm:h-11 px-6 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all ml-auto"
+                className="flex-1 sm:max-w-xs h-10 sm:h-11 px-6 rounded-full bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all ml-auto"
                 title="Lật thẻ để xem giải nghĩa (Phím Space)"
               >
                 <RotateCw className="w-4 h-4 stroke-[2.4]" />
@@ -107,7 +107,7 @@ export function PracticeBottomBar({
               <button
                 type="button"
                 onClick={() => onRateFlashcard?.("again")}
-                className="min-h-[2.75rem] h-auto sm:h-11 px-2 sm:px-3 py-1.5 rounded-xl border border-rose-200 hover:border-rose-300 bg-rose-50/90 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:hover:bg-rose-950/70 dark:text-rose-300 font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
+                className="min-h-[2.75rem] h-auto sm:h-11 px-2.5 sm:px-4 py-1.5 rounded-full border border-rose-200 hover:border-rose-300 bg-rose-50/90 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:hover:bg-rose-950/70 dark:text-rose-300 font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
                 title="Cần ôn lại (Phím 1)"
               >
                 <span className="text-[0.6875rem] sm:text-sm font-black font-display leading-tight">1. Cần ôn lại</span>
@@ -116,7 +116,7 @@ export function PracticeBottomBar({
               <button
                 type="button"
                 onClick={() => onRateFlashcard?.("good")}
-                className="min-h-[2.75rem] h-auto sm:h-11 px-2 sm:px-3 py-1.5 rounded-xl border border-brand-subtle hover:border-brand bg-brand-tint hover:bg-brand/15 text-brand-text font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
+                className="min-h-[2.75rem] h-auto sm:h-11 px-2.5 sm:px-4 py-1.5 rounded-full border border-brand-subtle hover:border-brand bg-brand-tint hover:bg-brand/15 text-brand-text font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
                 title="Đã nhớ (Phím 2)"
               >
                 <span className="text-[0.6875rem] sm:text-sm font-black font-display leading-tight">2. Đã nhớ</span>
@@ -125,7 +125,7 @@ export function PracticeBottomBar({
               <button
                 type="button"
                 onClick={() => onRateFlashcard?.("easy")}
-                className="min-h-[2.75rem] h-auto sm:h-11 px-2 sm:px-3 py-1.5 rounded-xl border border-emerald-200 hover:border-emerald-300 bg-emerald-50/90 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:hover:bg-emerald-950/70 dark:text-emerald-300 font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
+                className="min-h-[2.75rem] h-auto sm:h-11 px-2.5 sm:px-4 py-1.5 rounded-full border border-emerald-200 hover:border-emerald-300 bg-emerald-50/90 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:hover:bg-emerald-950/70 dark:text-emerald-300 font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
                 title="Thuộc lòng (Phím 3)"
               >
                 <span className="text-[0.6875rem] sm:text-sm font-black font-display leading-tight">3. Thuộc lòng</span>
@@ -138,7 +138,7 @@ export function PracticeBottomBar({
               <button
                 type="button"
                 onClick={onSkip}
-                className="h-9 sm:h-9.5 px-3 text-xs sm:text-[0.8125rem] font-bold uppercase tracking-wider text-muted-theme hover:text-main cursor-pointer active:scale-95 transition-all shrink-0"
+                className="h-9 sm:h-9.5 px-4 rounded-full text-xs sm:text-[0.8125rem] font-bold uppercase tracking-wider text-sub hover:text-main hover:bg-surface-hover cursor-pointer active:scale-95 transition-all shrink-0"
                 title="Bỏ qua câu hỏi này"
               >
                 <span>Bỏ qua</span>
@@ -151,10 +151,10 @@ export function PracticeBottomBar({
               type="button"
               onClick={onSubmit}
               disabled={!canSubmit}
-              className={`flex-1 sm:max-w-xs h-10 sm:h-11 px-6 rounded-xl text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 transition-all ml-auto ${
+              className={`flex-1 sm:max-w-xs h-10 sm:h-11 px-6 rounded-full text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 transition-all ml-auto ${
                 canSubmit
                   ? "bg-brand hover:bg-brand-hover text-white cursor-pointer active:scale-[0.98]"
-                  : "bg-surface-hover border border-theme text-muted-theme cursor-not-allowed"
+                  : "bg-surface-input border border-theme text-muted-theme cursor-not-allowed"
               }`}
             >
               <span>Kiểm tra</span>
@@ -202,7 +202,7 @@ export function PracticeBottomBar({
                       <button
                         type="button"
                         onClick={onPlayExampleAudio}
-                        className={`p-1.5 rounded-lg border transition-all cursor-pointer active:scale-90 shrink-0 ${
+                        className={`w-8 h-8 rounded-full border inline-flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0 ${
                           isCorrect
                             ? "bg-surface border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-200 hover:bg-surface-hover"
                             : "bg-surface border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-200 hover:bg-surface-hover"
@@ -285,7 +285,7 @@ export function PracticeBottomBar({
                   <button
                     type="button"
                     onClick={handleToggleExample}
-                    className={`flex items-center gap-1.5 h-10 sm:h-9 px-2.5 sm:px-3 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 shrink-0 ${
+                    className={`flex items-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-full text-xs font-bold transition-all cursor-pointer active:scale-95 shrink-0 ${
                       isExampleExpanded
                         ? isCorrect
                           ? "bg-[#15803d] text-white"
@@ -304,7 +304,7 @@ export function PracticeBottomBar({
                 <button
                   type="button"
                   onClick={onNext}
-                  className={`flex-1 sm:flex-none h-10 sm:h-11 min-w-[7.5rem] sm:min-w-[8.75rem] px-5 sm:px-7 rounded-xl text-xs sm:text-sm font-black font-display uppercase tracking-wider text-white flex items-center justify-center cursor-pointer active:scale-[0.98] transition-all ${
+                  className={`flex-1 sm:flex-none h-10 sm:h-11 min-w-[7.5rem] sm:min-w-[8.75rem] px-5 sm:px-7 rounded-full text-xs sm:text-sm font-black font-display uppercase tracking-wider text-white flex items-center justify-center cursor-pointer active:scale-[0.98] transition-all ${
                     isCorrect
                       ? "bg-[#00b533] hover:bg-[#009e2c]"
                       : "bg-rose-600 hover:bg-rose-700"

@@ -35,6 +35,7 @@ Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống t�
   - **Nền:** `bg-canvas`, `bg-canvas-subtle`, `bg-surface`, `bg-surface-hover`, `bg-surface-input`, `bg-sidebar`, `bg-navbar`.
   - **Viền & Chữ:** `border-theme`, `border-theme-strong`, `divide-[var(--xp-border)]`, `text-main`, `text-sub`, `text-muted-theme`.
   - **Thương hiệu & Điểm nhấn ngữ nghĩa:** `bg-brand`, `hover:bg-brand-hover`, `border-brand-lip`, `border-brand-subtle`, `bg-brand-tint`, `text-brand-text`, cộng cặp màu Study Emerald (`bg-emerald-accent`, `bg-emerald-tint`, `text-emerald-text`), Ledger Amber (`bg-amber-accent`, `bg-amber-tint`, `text-amber-text`) và Correction Crimson (`bg-crimson-accent`, `bg-crimson-tint`, `text-crimson-text`). Không dùng gradient trang trí nhiều dải.
+  - **Messenger Chat & Pill Surface Tokens (`tokens.css`):** Khai báo biến `--messenger-page-bg`, `--messenger-user-bg` (`#9E1A70`), `--messenger-user-text`, `--messenger-ai-bg` (`#F0F0F2` / `#303030`), `--messenger-ai-text`, `--messenger-fix-bg`, `--messenger-divider`, `--messenger-muted`, `--messenger-error-del`, `--messenger-error-add` cho luồng hội thoại AI; các ô nhập liệu và nút hành động sử dụng đồng bộ kiểu Messenger-pill (`rounded-full bg-surface-input border-theme focus:bg-surface focus:border-brand`).
 - **Bộ Chọn Giao Diện (`shared/components/feedback/ThemeSelector.tsx`):** Công tắc 2 lựa chọn trực tiếp `Sáng | Tối` trên `ThemePopoverButton`, `ThemeMenuSublist`, cùng 2 thẻ xem trước trong `/settings` (`ThemeVisualCardsGrid`).
 
 ---

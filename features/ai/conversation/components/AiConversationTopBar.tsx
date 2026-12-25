@@ -178,9 +178,6 @@ export function AiConversationTopBar({
     });
   };
 
-  const ghostBtn =
-    "h-8.5 px-2.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer";
-
   return (
     <div className="relative z-30 border-b border-theme px-3 xl:px-6 py-2.5 flex items-center justify-between gap-2 shrink-0 bg-surface">
       {/* Left: Inline Topic Search + Dropdown Suggestions + Persona + Difficulty */}
@@ -206,7 +203,7 @@ export function AiConversationTopBar({
               inputRef.current?.focus();
             }
           }}
-          className="relative flex items-center gap-1.5 flex-1 min-w-0 max-w-[21.25rem] h-9 px-2.5 rounded-lg hover:bg-surface-hover focus-within:bg-surface-hover focus-within:ring-1 focus-within:ring-[var(--color-primary-ring)] transition-colors"
+          className="relative flex items-center gap-1.5 flex-1 min-w-0 max-w-[22rem] h-9 px-3.5 rounded-full bg-surface-input border border-theme hover:bg-surface focus-within:bg-surface focus-within:border-brand transition-colors"
         >
           <label
             htmlFor="conv-topic-inline-input"
@@ -314,7 +311,7 @@ export function AiConversationTopBar({
                   onClick={handleSubmitTopicDraft}
                   aria-label="Áp dụng chủ đề"
                   title="Áp dụng chủ đề (Enter)"
-                  className="w-8 h-8 inline-flex items-center justify-center rounded-md text-brand-text hover:bg-brand-tint transition-colors cursor-pointer"
+                  className="w-7 h-7 inline-flex items-center justify-center rounded-full text-brand-text hover:bg-brand-tint transition-colors cursor-pointer"
                 >
                   <CornerDownLeft className="w-3.5 h-3.5" />
                 </button>
@@ -334,7 +331,7 @@ export function AiConversationTopBar({
                 }}
                 aria-label={topicDraft ? "Xóa chữ đã nhập" : "Đóng nhập chủ đề"}
                 title={topicDraft ? "Xóa chữ" : "Đóng"}
-                className="w-8 h-8 inline-flex items-center justify-center rounded-md text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+                className="w-7 h-7 inline-flex items-center justify-center rounded-full text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -383,7 +380,7 @@ export function AiConversationTopBar({
               resetTopicEditor();
               onCyclePersona?.();
             }}
-            className={`${ghostBtn} text-main hover:bg-surface-hover hover:text-brand-text active:scale-[0.98]`}
+            className="h-9 px-3 rounded-full hover:bg-surface-hover text-xs font-semibold text-main hover:text-brand-text inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer active:scale-[0.98]"
             title={`Nhấn để chuyển giọng AI (${currentPersona.name} · ${currentPersona.countryName} · ${currentPersona.accent})`}
           >
             <Bot className="w-3.5 h-3.5 text-brand-text shrink-0" />
@@ -397,7 +394,7 @@ export function AiConversationTopBar({
             resetTopicEditor();
             onCycleDifficulty?.();
           }}
-          className={`${ghostBtn} text-main hover:bg-surface-hover hover:text-brand-text active:scale-[0.98]`}
+          className="h-9 px-3 rounded-full hover:bg-surface-hover text-xs font-semibold text-main hover:text-brand-text inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer active:scale-[0.98]"
           title={`Nhấn để chuyển cấp độ (hiện tại: ${difficultyLabel})`}
         >
           <SlidersHorizontal className="w-3 h-3 text-muted-theme shrink-0" />
@@ -413,7 +410,7 @@ export function AiConversationTopBar({
             onClick={onToggleSound}
             aria-label={soundEnabled ? "Tắt tự động phát âm" : "Bật tự động phát âm"}
             title={soundEnabled ? "Tắt tự động phát âm" : "Bật tự động phát âm"}
-            className={`h-8.5 px-2.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+            className={`h-9 px-3 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               soundEnabled
                 ? "text-brand-text hover:bg-brand-tint"
                 : "text-sub hover:bg-surface-hover"
@@ -435,7 +432,7 @@ export function AiConversationTopBar({
               resetTopicEditor();
               onOpenHistoryDrawer();
             }}
-            className="h-8.5 px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="h-9 px-3 rounded-full text-sub hover:text-brand-text hover:bg-surface-hover font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
             title="Xem lịch sử hội thoại AI"
           >
             <History className="w-3.5 h-3.5 text-brand-text shrink-0" />
@@ -456,7 +453,7 @@ export function AiConversationTopBar({
               onFinishConversation();
             }}
             disabled={isFinishing}
-            className="h-9 px-3.5 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] disabled:opacity-70 text-[var(--color-primary-contrast)] font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-wait whitespace-nowrap"
+            className="h-9 px-4 rounded-full bg-emerald-accent hover:bg-[var(--color-success-hover)] disabled:opacity-70 text-[var(--color-primary-contrast)] font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-wait whitespace-nowrap"
             title="Hoàn thành và xem trang đánh giá chi tiết"
           >
             <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.2] shrink-0" />

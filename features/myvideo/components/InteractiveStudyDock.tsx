@@ -84,7 +84,7 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
       <div className="lg:absolute lg:inset-y-0 lg:left-6 lg:right-0 flex flex-col h-full min-h-0">
         {/* Clean Editorial Underline Tabs + Rescue/Export Hairline Actions */}
         <div className="h-[2.625rem] border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-3 sm:gap-5 h-full min-w-0 flex-1 overflow-x-auto scrollbar-none pr-1">
+          <div className="flex items-center gap-3 sm:gap-3.5 2xl:gap-5 h-full min-w-0 flex-1 overflow-x-auto scrollbar-none pr-1">
             <button
               type="button"
               aria-pressed={rightPanelTab === "subtitles"}
@@ -137,10 +137,11 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
                   type="button"
                   onClick={onOpenSrtImport}
                   title="Nhập file .SRT / .VTT hoặc dán Transcript thật"
-                  className="h-7 px-2 rounded-lg border border-theme text-[0.6875rem] font-bold text-sub hover:text-main hover:bg-surface-hover transition-colors flex items-center gap-1 cursor-pointer"
+                  aria-label="Nhập phụ đề SRT hoặc VTT"
+                  className="w-8 h-8 2xl:w-auto 2xl:px-3 rounded-full border border-theme bg-surface-input/70 text-[0.6875rem] font-bold text-sub hover:text-main hover:bg-surface-hover transition-colors inline-flex items-center justify-center gap-1 cursor-pointer shrink-0"
                 >
-                  <Upload className="w-3 h-3" />
-                  <span className="hidden xl:inline">SRT</span>
+                  <Upload className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden 2xl:inline">SRT</span>
                 </button>
               )}
               {onOpenExportModal && activeVideo.subtitles.length > 0 && (
@@ -148,10 +149,11 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
                   type="button"
                   onClick={onOpenExportModal}
                   title="Xuất phụ đề (.SRT / .VTT / .JSON)"
-                  className="h-7 px-2 rounded-lg border border-theme text-[0.6875rem] font-bold text-sub hover:text-main hover:bg-surface-hover transition-colors flex items-center gap-1 cursor-pointer"
+                  aria-label="Xuất phụ đề SRT, VTT, JSON"
+                  className="w-8 h-8 2xl:w-auto 2xl:px-3 rounded-full border border-theme bg-surface-input/70 text-[0.6875rem] font-bold text-sub hover:text-main hover:bg-surface-hover transition-colors inline-flex items-center justify-center gap-1 cursor-pointer shrink-0"
                 >
-                  <Download className="w-3 h-3" />
-                  <span className="hidden xl:inline">Xuất</span>
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden 2xl:inline">Xuất</span>
                 </button>
               )}
             </div>

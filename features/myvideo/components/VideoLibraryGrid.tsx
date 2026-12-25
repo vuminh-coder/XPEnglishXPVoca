@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { Search, Star, Play, Trash2, Video } from "lucide-react";
+import { Search, Star, Play, Trash2, Video, X, RotateCcw } from "lucide-react";
 import { YouTubeVideoItem } from "@/stores/videoStore";
 import { EDITORIAL_GRID_5_CLASS } from "@/features/listening/components/EditorialMediaCatalog";
 
@@ -85,7 +85,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                     type="button"
                     aria-pressed={active}
                     onClick={() => setSelectedFilter(f.id)}
-                    className={`relative px-2.5 py-2 text-xs sm:text-[0.8125rem] cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1 border-b-2 -mb-px ${
+                    className={`relative min-h-[2.5rem] sm:min-h-0 px-2.5 py-2 text-xs sm:text-[0.8125rem] cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1 border-b-2 -mb-px ${
                       active
                         ? "border-brand text-brand-text font-bold"
                         : "border-transparent text-sub hover:text-main font-medium"
@@ -110,30 +110,40 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
               Tìm kiếm video bài học
             </label>
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-theme" />
+              <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-theme pointer-events-none" />
               <input
                 id="video-search-input"
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm video hoặc tên kênh..."
-                className="w-full h-9 pl-9 pr-3.5 rounded-xl bg-surface-input border border-theme text-xs font-medium text-main focus:border-brand focus:ring-1 focus:ring-brand focus:outline-hidden transition-colors placeholder:text-muted-theme"
+                className="w-full h-10 pl-9.5 pr-9 rounded-full bg-surface-input border border-theme text-xs sm:text-[0.8125rem] font-medium text-main focus:bg-surface focus:border-brand focus:outline-hidden transition-colors placeholder:text-muted-theme"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Xóa từ khóa tìm kiếm"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full inline-flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Minimal Text Category Filter Strip */}
-        <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-0.5">
+        {/* Minimal Pill Category Filter Strip */}
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`py-1 text-xs transition-colors whitespace-nowrap cursor-pointer ${
+              className={`min-h-[2.25rem] sm:min-h-0 px-3 py-1.5 rounded-full text-xs transition-colors whitespace-nowrap cursor-pointer inline-flex items-center ${
                 selectedCategory === cat
-                  ? "font-bold text-brand-text"
-                  : "font-medium text-sub hover:text-main"
+                  ? "font-bold text-brand-text bg-brand-tint"
+                  : "font-medium text-sub hover:text-main hover:bg-surface-hover"
               }`}
             >
               {CATEGORY_LABELS[cat] || cat}
@@ -144,7 +154,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
 
       {/* Unboxed 5-Column Editorial Video Tiles */}
       {videos.length === 0 ? (
-        <div className="py-12 text-center space-y-2.5 max-w-md mx-auto">
+        <div className="py-12 text-center space-y-3 max-w-md mx-auto">
           <div className="w-11 h-11 rounded-full bg-canvas-subtle text-muted-theme flex items-center justify-center mx-auto">
             <Video className="w-5 h-5" />
           </div>
@@ -156,6 +166,20 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
               Hãy thử đổi bộ lọc hoặc dán link YouTube mới ở thanh trên.
             </p>
           </div>
+          {(searchQuery.trim() !== "" || selectedFilter !== "all" || selectedCategory !== "Tất cả") && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setSelectedFilter("all");
+                setSelectedCategory("Tất cả");
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-theme bg-surface-input/70 hover:bg-surface text-xs font-semibold text-main hover:text-brand-text transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Đặt lại bộ lọc</span>
+            </button>
+          )}
         </div>
       ) : (
         <div className={EDITORIAL_GRID_5_CLASS}>
@@ -260,13 +284,13 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                     )}
                   </span>
 
-                  <div className="flex items-center gap-0.5 shrink-0">
+                  <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
                       onClick={() => onToggleFavorite(video.id)}
                       aria-label={video.isFavorite ? "Bỏ yêu thích" : "Đánh dấu yêu thích"}
                       title={video.isFavorite ? "Bỏ yêu thích" : "Đánh dấu yêu thích"}
-                      className={`p-1 rounded-md transition-colors cursor-pointer ${
+                      className={`w-8 h-8 sm:w-7 sm:h-7 rounded-full inline-flex items-center justify-center hover:bg-surface-hover transition-colors cursor-pointer ${
                         video.isFavorite
                           ? "text-amber-500"
                           : "text-slate-400 hover:text-amber-500"
@@ -279,7 +303,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                       onClick={() => onRemoveVideo(video.id)}
                       aria-label="Xóa khỏi danh sách"
                       title="Xóa khỏi danh sách"
-                      className="p-1 rounded-md text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                      className="w-8 h-8 sm:w-7 sm:h-7 rounded-full inline-flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

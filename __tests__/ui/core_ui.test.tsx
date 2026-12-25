@@ -477,7 +477,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(onInsertPhrase).toHaveBeenCalledWith("One of my dream destinations is...");
   });
 
-  it("AiConversationChatStream collapses natural sentence analysis by default and expands on click, while auto-opening errors", () => {
+  it("AiConversationChatStream hides fix controls for natural sentences, collapses 'Xem sửa lỗi' by default and expands flat diff card on click", () => {
     const { container } = render(
       <AiConversationChatStream
         messages={[
@@ -526,28 +526,27 @@ describe("Core UI Components & Navigation (DOM)", () => {
       />
     );
 
-    // u1 ("natural") collapsed initially: summary status line visible, detail feedback hidden
-    const naturalToggle = screen.getByRole("button", { name: /Tự nhiên.*Hỏi sở thích âm nhạc/i });
-    expect(naturalToggle).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByText("Câu hỏi tự nhiên, đúng ngữ pháp.")).not.toBeInTheDocument();
+    // u1 ("natural") renders nothing under user bubble; only u2 renders collapsed "Xem sửa lỗi"
+    const fixToggles = screen.getAllByRole("button", { name: /Xem sửa lỗi/i });
+    expect(fixToggles).toHaveLength(1);
+    const fixToggle = fixToggles[0];
+    expect(fixToggle).toHaveAttribute("aria-expanded", "false");
+    expect(container.querySelector("[data-corrected-sentence]")).toBeNull();
 
-    // u2 ("has_error") auto-expanded immediately
-    const errToggle = screen.getByRole("button", {
-      name: /Cần sửa lỗi.*Kể chuyến đi Hà Nội hôm qua/i,
-    });
-    expect(errToggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("I went to Hanoi yesterday.")).toBeInTheDocument();
+    // Click toggle -> expands flat inline-diff fix block without removed labels/badges
+    fireEvent.click(fixToggle);
+    expect(fixToggle).toHaveAttribute("aria-expanded", "true");
+    expect(
+      container.querySelector('[data-corrected-sentence="I went to Hanoi yesterday."]')
+    ).not.toBeNull();
+    expect(screen.getByText("Dùng quá khứ đơn 'went' với 'yesterday'.")).toBeInTheDocument();
+    expect(screen.queryByText(/Câu gốc:|Cần sửa lỗi|Sửa chuẩn|Nhận xét:/)).not.toBeInTheDocument();
 
-    // Click u1 toggle -> expands analysis details
-    fireEvent.click(naturalToggle);
-    expect(naturalToggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("Câu hỏi tự nhiên, đúng ngữ pháp.")).toBeInTheDocument();
-
-    // AI avatar uses unboxed gradient sparkle SVG sized proportionally (w-9 h-9) instead of bordered Bot icon circle
+    // AI avatar uses unboxed 28px (w-7 h-7) gradient sparkle SVG with zero user avatar or bordered Bot circle
     const aiAvatar = screen.getByTestId("ai-sparkle-avatar");
     expect(aiAvatar.className).not.toContain("border");
     expect(aiAvatar.className).not.toContain("rounded-full");
-    expect(aiAvatar.querySelector("svg")?.getAttribute("class")).toContain("w-9 h-9");
+    expect(aiAvatar.querySelector("svg")?.getAttribute("class")).toContain("w-7 h-7");
     expect(container.querySelector(".lucide-bot")).toBeNull();
   });
 
@@ -709,7 +708,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(screen.getByRole("timer").className).not.toContain("rounded-full");
     unmountQuiz();
 
-    // Writing input uses complete box border (Rule 15), not dashed underline
+    // Writing input uses Messenger-pill complete box border (Rule 15), not dashed underline
     const inputRef = { current: null };
     const { unmount: unmountWriting } = render(
       <PracticeWritingArena
@@ -727,7 +726,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
     );
     const input = screen.getByLabelText("Nhập từ tiếng Anh");
     expect(input.className).toContain("border-2");
-    expect(input.className).toContain("rounded-2xl");
+    expect(input.className).toContain("rounded-full");
     expect(input.className).not.toContain("border-dashed");
     unmountWriting();
 
@@ -964,10 +963,21 @@ describe("Core UI Components & Navigation (DOM)", () => {
 
     const { container, unmount } = render(<MyVideoPage />);
 
-    // Desktop inline H1 heading + accessible external labels on URL & Search inputs (Rule 6)
+    // Desktop inline H1 heading + accessible external labels on URL & Search Messenger-pill inputs (Rule 6)
     expect(await screen.findByRole("heading", { name: /^Video của tôi$/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/Đường dẫn video YouTube cần học/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Tìm kiếm video bài học/i)).toBeInTheDocument();
+    const urlInput = screen.getByLabelText(/Đường dẫn video YouTube cần học/i) as HTMLInputElement;
+    expect(urlInput.className).toContain("rounded-full");
+    expect(urlInput.className).toContain("bg-surface-input");
+    fireEvent.change(urlInput, { target: { value: "https://youtube.com/watch?v=abc" } });
+    fireEvent.click(screen.getByRole("button", { name: "Xóa đường dẫn" }));
+    expect(urlInput.value).toBe("");
+
+    const searchInput = screen.getByLabelText(/Tìm kiếm video bài học/i) as HTMLInputElement;
+    expect(searchInput.className).toContain("rounded-full");
+    expect(searchInput.className).toContain("bg-surface-input");
+    fireEvent.change(searchInput, { target: { value: "khong_ton_tai_video" } });
+    fireEvent.click(await screen.findByRole("button", { name: /Đặt lại bộ lọc/i }));
+    expect(searchInput.value).toBe("");
 
     // Zero shadow-md card bloat, zero nested interactive buttons, unboxed YouTube import controls, unboxed aside dock, 5-column unboxed editorial grid
     expect(container.innerHTML).not.toContain("shadow-md");
@@ -981,10 +991,11 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(container.innerHTML).toContain("lg:grid-cols-5");
     expect(screen.getAllByTestId("editorial-card-thumb").length).toBeGreaterThan(0);
 
-    // Switch Study Dock to "Chép Chính Tả" -> opens unboxed Dictation prompt, sentence navigation & input
+    // Switch Study Dock to "Chép Chính Tả" -> opens unboxed Dictation prompt, sentence navigation & Messenger-pill input
     const dictationTabBtn = screen.getByRole("button", { name: /Chép Chính Tả/i });
     fireEvent.click(dictationTabBtn);
-    expect(await screen.findByLabelText(/Điền từ còn thiếu/i)).toBeInTheDocument();
+    const dictationField = await screen.findByLabelText(/Điền từ còn thiếu/i);
+    expect(dictationField.parentElement?.className || "").toContain("rounded-full");
     expect(screen.getByRole("button", { name: /Câu tiếp/i })).toBeInTheDocument();
 
     unmount();
@@ -1106,15 +1117,26 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(container.innerHTML).not.toContain("border-b-[3px]");
     expect(container.innerHTML).not.toContain("1,240+");
 
-    // Guest default user sees sign-in prompt instead of fake rank #2
+    // Guest default user sees sign-in prompt instead of fake rank #2 & pill header CTA
     expect(await screen.findByText(/Đăng nhập để lưu hạng/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Trần Bảo Anh/i).length).toBeGreaterThan(0);
+    const practiceHeaderLink = screen.getByRole("link", { name: /Vào luyện tập/i });
+    expect(practiceHeaderLink.className).toContain("rounded-full");
 
-    // Search matches Top #1 champion instead of slicing away Top 3
-    const searchInput = screen.getByLabelText(/Tìm học viên/i);
+    // Search matches Top #1 champion instead of slicing away Top 3 & uses Messenger-pill input
+    const searchInput = screen.getByLabelText(/Tìm học viên/i) as HTMLInputElement;
+    expect(searchInput.className).toContain("rounded-full");
+    expect(searchInput.className).toContain("bg-surface-input");
     fireEvent.change(searchInput, { target: { value: "Trần Bảo Anh" } });
     expect(await screen.findByText(/Kết quả tìm kiếm \(1\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Trần Bảo Anh/i)).toBeInTheDocument();
+
+    // Clearing unmatched search restores leaderboard rows via pill reset CTA
+    fireEvent.change(searchInput, { target: { value: "zzzz_not_found" } });
+    const resetLbBtn = await screen.findByRole("button", { name: "Xóa bộ lọc" });
+    expect(resetLbBtn.className).toContain("rounded-full");
+    fireEvent.click(resetLbBtn);
+    expect(searchInput.value).toBe("");
 
     unmount();
 
@@ -1262,9 +1284,14 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(tabAdv).toBeInTheDocument();
     expect(tabDone).toBeInTheDocument();
 
-    // Bordered accessible search input
-    const searchInput = screen.getByLabelText(/Tìm chủ điểm ngữ pháp/i);
+    // Messenger-pill accessible search input + pill continue CTA
+    const searchInput = screen.getByLabelText(/Tìm chủ điểm ngữ pháp/i) as HTMLInputElement;
     expect(searchInput).toHaveAttribute("id", "grammar-search-input");
+    expect(searchInput.type).toBe("text");
+    expect(searchInput.className).toContain("rounded-full");
+    expect(searchInput.className).toContain("bg-surface-input");
+    const continueCta = screen.getByRole("link", { name: /Tiếp tục:/i });
+    expect(continueCta.className).toContain("rounded-full");
 
     // Unboxed 5-column tiles & zero repeated [Học Ngay →] buttons / 3D ledges / floating +35 XP badges
     expect(container.innerHTML).toContain("lg:grid-cols-5");
@@ -1280,13 +1307,19 @@ describe("Core UI Components & Navigation (DOM)", () => {
       ).toBeInTheDocument();
     });
 
-    // Search filters directly without requiring modal/Cmd+K
+    // Search filters directly without requiring modal/Cmd+K & clears via inline pill button
     fireEvent.click(tabAll);
     fireEvent.change(searchInput, { target: { value: "Inversion" } });
     await waitFor(() => {
       expect(screen.getByText(/Kết quả cho “Inversion”/i)).toBeInTheDocument();
       expect(screen.getByText(/Đảo ngữ với Trạng từ phủ định/i)).toBeInTheDocument();
     });
+    const clearGrammarBtn = searchInput.parentElement?.querySelector(
+      'button[aria-label="Xóa tìm kiếm"]'
+    ) as HTMLButtonElement;
+    expect(clearGrammarBtn).toBeTruthy();
+    fireEvent.click(clearGrammarBtn);
+    expect(searchInput.value).toBe("");
 
     unmount();
     fetchSpy.mockRestore();
@@ -1493,12 +1526,17 @@ describe("Core UI Components & Navigation (DOM)", () => {
       expect(fabBtn.className).toContain("opacity-0");
     });
 
+    expect(screen.getByText("Chào bạn! Hôm nay mình học gì?")).toBeInTheDocument();
     expect(screen.getByText("Học 5 từ vựng mới")).toBeInTheDocument();
     expect(screen.getByText("Luyện nghe Dictation 1 bài")).toBeInTheDocument();
     expect(screen.getByText("Luyện ngữ pháp hoặc Reading")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Học 5 từ vựng mới/i })).toHaveAttribute(
+      "href",
+      "/study/practice"
+    );
     expect(container.innerHTML).toContain("divide-y");
-    // No duplicate "Lộ trình hôm nay" pill inside welcome bubble + bottom dock
-    expect(screen.getAllByRole("button", { name: /Lộ trình hôm nay/i })).toHaveLength(1);
+    // Hide "Lộ trình hôm nay" quick command while RoadmapActionCard is displayed
+    expect(screen.queryByRole("button", { name: /Lộ trình hôm nay/i })).not.toBeInTheDocument();
 
     unmount();
     fetchSpy.mockRestore();
@@ -1561,8 +1599,13 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(screen.getByRole("tab", { name: /Nâng cao \(B1–C2\)/i })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Đang học/i })).toBeInTheDocument();
 
-    const searchInput = screen.getByLabelText(/Tìm chủ đề từ vựng/i);
+    const searchInput = screen.getByLabelText(/Tìm chủ đề từ vựng/i) as HTMLInputElement;
     expect(searchInput).toHaveAttribute("id", "vocabulary-search-input");
+    expect(searchInput.type).toBe("text");
+    expect(searchInput.className).toContain("rounded-full");
+    expect(searchInput.className).toContain("bg-surface-input");
+    const practiceCta = screen.getByRole("link", { name: /Luyện Từ & Câu/i });
+    expect(practiceCta.className).toContain("rounded-full");
 
     // Accurate bv_family_01 progress on t_basic_family (even though ID doesn't include themeId)
     expect(screen.getByText("1/25 từ")).toBeInTheDocument();
@@ -1578,8 +1621,13 @@ describe("Core UI Components & Navigation (DOM)", () => {
       ).toBeInTheDocument();
     });
 
-    // Clear search and verify "Đang học" shows only practiced theme
-    fireEvent.change(searchInput, { target: { value: "" } });
+    // Clear search via Messenger-pill inline button inside #vocabulary-search-input and verify "Đang học" shows only practiced theme
+    const clearSearchBtn = searchInput.parentElement?.querySelector(
+      'button[aria-label="Xóa tìm kiếm"]'
+    ) as HTMLButtonElement;
+    expect(clearSearchBtn).toBeTruthy();
+    fireEvent.click(clearSearchBtn);
+    expect(searchInput.value).toBe("");
     fireEvent.click(screen.getByRole("tab", { name: /Đang học/i }));
     await waitFor(() => {
       expect(screen.getByText("Gia đình & Người thân")).toBeInTheDocument();

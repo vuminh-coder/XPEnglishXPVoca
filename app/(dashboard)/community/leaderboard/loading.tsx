@@ -30,8 +30,8 @@ export default function LeaderboardLoading() {
               <div className="space-y-1.5">
                 <ShimmerBox className="h-3 w-24 rounded" />
                 <div className="flex items-center justify-between gap-3">
-                  <ShimmerBox className="h-9 w-full max-w-md rounded-xl" />
-                  <ShimmerBox className="hidden md:block h-4 w-32 rounded" />
+                  <ShimmerBox className="h-10 w-full max-w-md rounded-full" />
+                  <ShimmerBox className="hidden xl:block h-4 w-32 rounded" />
                 </div>
               </div>
             </div>
@@ -43,7 +43,7 @@ export default function LeaderboardLoading() {
                 {[0, 1, 2].map((i) => (
                   <div
                     key={i}
-                    className="border-b sm:border border-slate-200/80 dark:border-slate-800/80 sm:rounded-xl py-4 px-3 flex items-center gap-3"
+                    className="border-b sm:border border-slate-200/80 dark:border-slate-800/80 sm:rounded-2xl py-4 px-3 flex items-center gap-3"
                   >
                     <ShimmerCircle size="w-10 h-10" />
                     <div className="space-y-1.5 flex-1">

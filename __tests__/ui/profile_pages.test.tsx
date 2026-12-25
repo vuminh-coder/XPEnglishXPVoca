@@ -433,6 +433,8 @@ describe("Profile & Achievements Unboxed Editorial UI", () => {
     await screen.findByRole("heading", { name: "Trần An" });
 
     fireEvent.click(screen.getAllByRole("button", { name: /Chỉnh sửa/i })[0]);
+    expect(screen.getByLabelText(/Tên hiển thị/i)).toHaveClass("rounded-full");
+    expect(screen.getByLabelText(/Username định danh/i)).toHaveClass("rounded-full");
     fireEvent.click(screen.getByRole("button", { name: "Chọn biểu tượng 🦊" }));
     fireEvent.click(screen.getByRole("button", { name: /Lưu thay đổi/i }));
 
@@ -491,6 +493,13 @@ describe("Profile & Achievements Unboxed Editorial UI", () => {
     expect(
       screen.queryByRole("region", { name: "Cài đặt giọng đọc" })
     ).not.toBeInTheDocument();
+
+    // Messenger-pill leaderboard alias input supports instant inline clear
+    const aliasInput = screen.getByLabelText(/Biệt danh hiển thị trên bảng xếp hạng/i);
+    expect(aliasInput).toHaveClass("rounded-full");
+    fireEvent.change(aliasInput, { target: { value: "Minh Pro" } });
+    fireEvent.click(screen.getByRole("button", { name: "Xóa biệt danh" }));
+    expect(aliasInput).toHaveValue("");
 
     // Safe cache clear removes daily challenges cache while preserving xp_user_settings_*
     fireEvent.click(screen.getByRole("button", { name: /Dọn bộ nhớ tạm/i }));

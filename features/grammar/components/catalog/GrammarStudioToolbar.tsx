@@ -45,7 +45,7 @@ export function GrammarStudioToolbar({
       <div
         role="tablist"
         aria-label="Phân loại trình độ ngữ pháp"
-        className="flex items-center gap-5 sm:gap-6 overflow-x-auto no-scrollbar min-w-0"
+        className="flex items-center gap-3.5 sm:gap-4 xl:gap-5 overflow-x-auto no-scrollbar min-w-0 pb-px -mb-px"
       >
         {FILTER_TABS.map((tab) => {
           const isActive = activeLevel === tab.id;
@@ -57,7 +57,7 @@ export function GrammarStudioToolbar({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelectLevel(tab.id)}
-              className={`relative pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none flex items-center gap-1.5 border-b-2 -mb-px shrink-0 ${
+              className={`relative min-h-[2.75rem] sm:min-h-0 pt-1 pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none flex items-center gap-1.5 border-b-2 shrink-0 ${
                 isActive
                   ? "border-brand text-main font-bold"
                   : "border-transparent text-sub hover:text-main font-semibold"
@@ -78,23 +78,24 @@ export function GrammarStudioToolbar({
         })}
       </div>
 
-      {/* Bordered Search Input + Optional Refresh */}
+      {/* Messenger-Pill Search Input + Optional Refresh */}
       <div className="flex items-center gap-2 pb-2 shrink-0 w-full lg:w-auto">
-        <div className="relative flex-1 lg:flex-initial lg:w-72">
+        <div className="relative flex-1 lg:flex-initial lg:w-64 xl:w-72">
           <label htmlFor="grammar-search-input" className="sr-only">
             Tìm chủ điểm ngữ pháp
           </label>
           <Search
             aria-hidden="true"
-            className="w-3.5 h-3.5 text-muted-theme absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-3.5 h-3.5 text-muted-theme absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
           />
           <input
             id="grammar-search-input"
-            type="search"
+            type="text"
+            inputMode="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Tìm thì, câu bị động, từ nối..."
-            className="w-full h-9 pl-8.5 pr-9 sm:pr-8 text-base sm:text-sm rounded-lg bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
+            className="w-full h-10 pl-9.5 pr-9 text-base sm:text-[0.8125rem] font-medium rounded-full bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:bg-surface focus:outline-none focus:border-brand transition-colors"
           />
           {searchQuery && (
             <button
@@ -102,7 +103,7 @@ export function GrammarStudioToolbar({
               onClick={() => onSearchChange("")}
               aria-label="Xóa tìm kiếm"
               title="Xóa bộ lọc tìm kiếm"
-              className="absolute right-0 sm:right-2 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center rounded-md text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 inline-flex items-center justify-center rounded-full text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -115,7 +116,7 @@ export function GrammarStudioToolbar({
             onClick={onRefresh}
             aria-label="Làm mới tiến độ"
             title="Làm mới tiến độ từ máy chủ"
-            className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-main hover:border-brand/40 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 select-none"
+            className="h-10 sm:h-9 px-3.5 rounded-full bg-surface-input border border-theme text-main hover:bg-surface hover:border-brand/40 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 select-none"
           >
             <RefreshCw className="w-3.5 h-3.5 text-brand-text" />
             <span className="hidden sm:inline">Làm mới</span>

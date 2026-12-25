@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Lightbulb, Timer, Star } from "lucide-react";
+import { Lightbulb, Timer, Star, X } from "lucide-react";
 import { PracticeWord } from "../types";
 
 interface PracticeWritingArenaProps {
@@ -83,7 +83,7 @@ export function PracticeWritingArena({
             <button
               type="button"
               onClick={() => setWShowHint(!wShowHint)}
-              className="text-xs font-semibold text-slate-500 hover:text-amber-600 dark:text-slate-400 dark:hover:text-amber-400 flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-8 px-3 rounded-full bg-surface-input border border-theme hover:bg-surface hover:border-theme-strong text-xs font-semibold text-sub hover:text-main flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
               <span>{wShowHint ? "Ẩn gợi ý" : "Xem gợi ý ký tự"}</span>
@@ -96,10 +96,10 @@ export function PracticeWritingArena({
               onClick={onToggleBookmark}
               title={isCurrentBookmarked ? "Đã lưu vào sổ tay" : "Lưu vào sổ tay"}
               aria-label="Lưu vào sổ tay"
-              className={`h-7 px-2 rounded-lg flex items-center gap-1 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`h-8 px-3 rounded-full border flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 isCurrentBookmarked
-                  ? "bg-amber-50/90 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
-                  : "text-slate-400 hover:text-amber-500 hover:bg-slate-100/70 dark:hover:bg-slate-800/60"
+                  ? "bg-amber-50/90 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-600 dark:text-amber-400"
+                  : "bg-surface-input border-theme hover:bg-surface hover:border-theme-strong text-sub hover:text-amber-500"
               }`}
             >
               <Star
@@ -113,28 +113,46 @@ export function PracticeWritingArena({
         </div>
       </div>
 
-      {/* Boxed Input Container (AGENTS.md Rule 15 - complete box border, flat without shadow) */}
-      <input
-        id="writing-vocab-input"
-        ref={writingInputRef}
-        type="text"
-        value={wInput}
-        onChange={(e) => setWInput(e.target.value)}
-        onKeyDown={handleKeyDown}
-        disabled={wIsAnswered}
-        placeholder="VD: hello..."
-        autoFocus
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-        className={`w-full px-4 py-3.5 sm:px-5 sm:py-4 rounded-2xl border-2 text-xl sm:text-2xl font-mono font-bold tracking-wider outline-none transition-colors placeholder:text-muted-theme/50 placeholder:font-sans placeholder:font-medium placeholder:text-sm sm:placeholder:text-base ${
-          wIsAnswered
-            ? wIsCorrect
-              ? "border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
-              : "border-rose-500 bg-rose-50/70 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300"
-            : "border-theme-strong bg-surface-input text-main focus:border-brand focus:ring-4 focus:ring-[var(--color-primary-ring)]"
-        }`}
-      />
+      {/* Messenger-Pill Input Container (Rule 15 complete box border, pill silhouette matching Audio Studio) */}
+      <div className="relative flex items-center">
+        <input
+          id="writing-vocab-input"
+          ref={writingInputRef}
+          type="text"
+          value={wInput}
+          onChange={(e) => setWInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          disabled={wIsAnswered}
+          placeholder="VD: hello..."
+          autoFocus
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          className={`w-full h-12 sm:h-14 pl-5 sm:pl-6 ${
+            wInput && !wIsAnswered ? "pr-12" : "pr-5 sm:pr-6"
+          } rounded-full border-2 text-lg sm:text-xl font-mono font-bold tracking-wider outline-none transition-colors placeholder:text-muted-theme/55 placeholder:font-sans placeholder:font-medium placeholder:text-sm sm:placeholder:text-base ${
+            wIsAnswered
+              ? wIsCorrect
+                ? "border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+                : "border-rose-500 bg-rose-50/70 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300"
+              : "border-theme bg-surface-input text-main focus:bg-surface focus:border-brand focus:ring-4 focus:ring-[var(--color-primary-ring)]"
+          }`}
+        />
+        {wInput && !wIsAnswered && (
+          <button
+            type="button"
+            onClick={() => {
+              setWInput("");
+              writingInputRef.current?.focus();
+            }}
+            aria-label="Xóa chữ đã nhập"
+            title="Xóa chữ"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center rounded-full text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
+        )}
+      </div>
 
       {/* Character Mask Hint (when toggled on) */}
       {wShowHint && !wIsAnswered && (

@@ -7,10 +7,15 @@ export interface ThemeCoverDef {
 
 // Specific semantic mappings ordered from most specific phrases to broader themes
 const SEMANTIC_THEME_COVERS: ThemeCoverDef[] = [
-  // Chào hỏi, Giao tiếp, Giới thiệu, Đại từ
+  // Chào hỏi, Giao tiếp, Thư tín
   {
-    keywords: ["chào hỏi", "giao tiếp", "greeting", "polite", "giới thiệu", "introduction", "self-intro", "pronoun", "thư tín", "gặp gỡ"],
+    keywords: ["chào hỏi", "giao tiếp", "greeting", "polite", "thư tín", "gặp gỡ"],
     imageUrl: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=700&q=80",
+  },
+  // Giới thiệu bản thân, Đại từ
+  {
+    keywords: ["giới thiệu", "introduction", "self-intro", "pronoun", "đại từ"],
+    imageUrl: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=700&q=80",
   },
   // Ẩm thực, Ăn uống, Nấu nướng, Đồ ngọt, Trà sữa, Bếp
   {

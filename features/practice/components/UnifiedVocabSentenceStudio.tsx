@@ -418,7 +418,7 @@ export function UnifiedVocabSentenceStudio({
             onClick={() => router.push(returnTarget.href)}
             title={returnTarget.label}
             aria-label={returnTarget.label}
-            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
+            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
           >
             <X className="w-6 h-6 stroke-[2.6]" />
           </button>
@@ -469,7 +469,7 @@ export function UnifiedVocabSentenceStudio({
               onClick={toggleAudio}
               title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
               aria-label={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
+              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
             >
               {isMuted ? (
                 <VolumeX className="w-5 h-5 text-muted-theme" />
@@ -509,7 +509,7 @@ export function UnifiedVocabSentenceStudio({
               onClick={session.handleRestartSession}
               title="Luyện lại từ đầu"
               aria-label="Luyện lại từ đầu"
-              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
+              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
             >
               <RotateCcw className="w-5 h-5 stroke-[2.2]" />
             </button>

@@ -69,7 +69,7 @@ export const CommunityLeaderboardView: React.FC<CommunityLeaderboardViewProps> =
       </div>
 
       {/* Right 4/12: Hairline-Split Podium Mist Context Sidebar */}
-      <aside className="lg:col-span-4 lg:border-l border-slate-200/80 dark:border-slate-800/80 lg:pl-7 space-y-5 divide-y divide-slate-200/70 dark:divide-slate-800/70 [&>*:not(:first-child)]:pt-5">
+      <aside className="lg:col-span-4 lg:border-l border-slate-200/80 dark:border-slate-800/80 lg:pl-7 pb-16 lg:pb-20 space-y-5 divide-y divide-slate-200/70 dark:divide-slate-800/70 [&>*:not(:first-child)]:pt-5">
         <LeaderboardUserStatusWidget
           currentUserItem={currentUserItem}
           userRankNum={userRankNum}

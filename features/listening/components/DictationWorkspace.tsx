@@ -14,6 +14,7 @@ import {
   PenLine,
   Speech,
   ListChecks,
+  ArrowRight,
 } from "lucide-react";
 import { StudioHelperPanels } from "./StudioHelperPanels";
 import { useUiStore } from "@/stores/uiStore";
@@ -1016,22 +1017,22 @@ export function DictationWorkspace({
                       }
                       className={`${tokenSizeClass} relative ${
                         isSolved ? "font-sans tracking-normal" : "font-mono tracking-[0.18em]"
-                      } rounded-xl transition-colors cursor-pointer select-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+                      } rounded-full transition-colors cursor-pointer select-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                         isMatched
-                          ? "bg-emerald-600 text-white font-bold border border-emerald-600 border-b-2 border-b-emerald-700/80 shadow-2xs"
+                          ? "bg-emerald-600 text-white font-bold border border-emerald-600"
                           : isRevealed
                           ? token.isProperNoun
                             ? "bg-brand-tint/85 text-brand-text font-bold border border-brand-subtle"
                             : "bg-surface-hover text-main font-semibold border border-theme"
                           : isFirstLetter
-                          ? "bg-amber-50/90 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold border-2 border-amber-500/90"
+                          ? "bg-amber-50/90 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold border-[1.5px] border-amber-500/90"
                           : isActiveToken
                           ? inputStatus === "near-miss"
-                            ? "bg-amber-50 dark:bg-amber-950/45 text-amber-800 dark:text-amber-300 font-extrabold border-2 border-amber-500 shadow-[0_2px_8px_-2px_rgba(245,158,11,0.25)]"
-                            : "bg-brand-tint text-brand-text font-extrabold border-2 border-brand shadow-[0_2px_8px_-2px_rgba(0,89,187,0.2)]"
+                            ? "bg-amber-50 dark:bg-amber-950/45 text-amber-800 dark:text-amber-300 font-extrabold border-[1.5px] border-amber-500"
+                            : "bg-brand-tint text-brand-text font-extrabold border-[1.5px] border-brand"
                           : token.isProperNoun
-                          ? "bg-surface border border-dashed border-theme-strong/75 text-sub font-semibold hover:border-brand/50 hover:text-main"
-                          : "bg-surface border border-theme border-b-2 border-b-[var(--color-border-strong)]/40 text-muted-theme font-semibold shadow-2xs hover:border-theme-strong hover:text-main"
+                          ? "bg-surface-input border border-dashed border-theme-strong/75 text-sub font-semibold hover:bg-surface hover:border-brand/50 hover:text-main"
+                          : "bg-surface-input border border-theme text-muted-theme font-semibold hover:bg-surface hover:border-theme-strong hover:text-main"
                       }`}
                     >
                       {displayContent}
@@ -1081,102 +1082,134 @@ export function DictationWorkspace({
                 : { x: 0 }
             }
             transition={{ duration: 0.35 }}
-            className="relative"
+            className="flex items-center gap-2"
           >
-            <input
-              ref={inputRef}
-              data-dictation-input="true"
-              id={`dictation-input-${sentenceId}`}
-              type="text"
-              lang="en"
-              inputMode="text"
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={inputValue}
-              onChange={(e) => {
-                const rawVal = e.target.value;
-                const now = performance.now();
-                const nativeEvt = e.nativeEvent as InputEvent | undefined;
-                const isPaste = nativeEvt?.inputType === "insertFromPaste";
-                const insertedData = nativeEvt?.data;
+            <div className="relative flex-1 min-w-0">
+              <input
+                ref={inputRef}
+                data-dictation-input="true"
+                id={`dictation-input-${sentenceId}`}
+                type="text"
+                lang="en"
+                inputMode="text"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={inputValue}
+                onChange={(e) => {
+                  const rawVal = e.target.value;
+                  const now = performance.now();
+                  const nativeEvt = e.nativeEvent as InputEvent | undefined;
+                  const isPaste = nativeEvt?.inputType === "insertFromPaste";
+                  const insertedData = nativeEvt?.data;
 
-                // Shield 1: Never leak stray 'w' when W shortcut jumped focus into the input
-                if (
-                  !isPaste &&
-                  now < blockWUntilRef.current &&
-                  (insertedData?.toLowerCase() === "w" ||
-                    rawVal.slice(inputValue.length).toLowerCase() === "w")
-                ) {
-                  blockWUntilRef.current = 0;
-                  e.target.value = inputValue;
-                  return;
-                }
-
-                // Shield 2: Never insert a spacebar character when Space toggles Play/Pause
-                if (
-                  !isPaste &&
-                  (now < blockSpaceUntilRef.current ||
-                    insertedData === " " ||
-                    rawVal === inputValue + " ")
-                ) {
-                  e.target.value = inputValue;
-                  return;
-                }
-
-                setInputValue(rawVal);
-                scrollActiveIntoView({ onlyIfOutOfSafeZone: true });
-                if (inputStatus === "shake") {
-                  setInputStatus("idle");
-                }
-                if (inlineHint) {
-                  setInlineHint(null);
-                }
-                if (!rawVal.trim()) {
-                  setInputStatus("idle");
-                }
-                if (lessonId && sentenceIndex !== undefined) {
-                  if (rawVal) {
-                    saveSentenceDraft(lessonId, sentenceIndex, rawVal);
-                  } else {
-                    clearSentenceDraft(lessonId, sentenceIndex);
+                  // Shield 1: Never leak stray 'w' when W shortcut jumped focus into the input
+                  if (
+                    !isPaste &&
+                    now < blockWUntilRef.current &&
+                    (insertedData?.toLowerCase() === "w" ||
+                      rawVal.slice(inputValue.length).toLowerCase() === "w")
+                  ) {
+                    blockWUntilRef.current = 0;
+                    e.target.value = inputValue;
+                    return;
                   }
-                }
-              }}
-              onKeyDown={handleKeyDown}
-              placeholder="Điền câu đã nghe..."
-              className={`w-full ${inputSizeClass} pl-4 ${
-                inputValue ? "pr-10" : "pr-4"
-              } py-2.5 sm:py-3 rounded-xl font-medium transition-all outline-none bg-surface-input border ${
-                inputStatus === "correct"
-                  ? "border-2 border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 ring-2 ring-emerald-500/15"
-                  : inputStatus === "near-miss"
-                  ? "border-2 border-amber-500 bg-amber-50/45 dark:bg-amber-950/30 text-amber-950 dark:text-amber-100 ring-2 ring-amber-500/20"
-                  : inputStatus === "shake"
-                  ? "border-2 border-rose-500 bg-rose-50/40 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200 ring-2 ring-rose-500/15"
-                  : focusPulse
-                  ? "border-2 border-brand ring-2 ring-[var(--color-primary-ring)] text-main"
-                  : "border-theme text-main placeholder:text-muted-theme focus:bg-surface focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)]"
-              }`}
-            />
-            {inputValue && (
+
+                  // Shield 2: Never insert a spacebar character when Space toggles Play/Pause
+                  if (
+                    !isPaste &&
+                    (now < blockSpaceUntilRef.current ||
+                      insertedData === " " ||
+                      rawVal === inputValue + " ")
+                  ) {
+                    e.target.value = inputValue;
+                    return;
+                  }
+
+                  setInputValue(rawVal);
+                  scrollActiveIntoView({ onlyIfOutOfSafeZone: true });
+                  if (inputStatus === "shake") {
+                    setInputStatus("idle");
+                  }
+                  if (inlineHint) {
+                    setInlineHint(null);
+                  }
+                  if (!rawVal.trim()) {
+                    setInputStatus("idle");
+                  }
+                  if (lessonId && sentenceIndex !== undefined) {
+                    if (rawVal) {
+                      saveSentenceDraft(lessonId, sentenceIndex, rawVal);
+                    } else {
+                      clearSentenceDraft(lessonId, sentenceIndex);
+                    }
+                  }
+                }}
+                onKeyDown={handleKeyDown}
+                placeholder="Điền câu đã nghe..."
+                className={`w-full ${inputSizeClass} pl-4 sm:pl-5 ${
+                  inputValue ? "pr-10" : "pr-4 sm:pr-5"
+                } rounded-full font-medium transition-colors outline-none bg-surface-input border ${
+                  inputStatus === "correct"
+                    ? "border-[1.5px] border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200"
+                    : inputStatus === "near-miss"
+                    ? "border-[1.5px] border-amber-500 bg-amber-50/45 dark:bg-amber-950/30 text-amber-950 dark:text-amber-100"
+                    : inputStatus === "shake"
+                    ? "border-[1.5px] border-rose-500 bg-rose-50/40 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200"
+                    : focusPulse
+                    ? "border-[1.5px] border-brand bg-surface text-main"
+                    : "border-theme text-main placeholder:text-muted-theme focus:bg-surface focus:border-brand"
+                }`}
+              />
+              {inputValue && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInputValue("");
+                    setInputStatus("idle");
+                    setInlineHint(null);
+                    if (lessonId && sentenceIndex !== undefined) {
+                      clearSentenceDraft(lessonId, sentenceIndex);
+                    }
+                    inputRef.current?.focus();
+                  }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 inline-flex items-center justify-center rounded-full text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+                  title="Xóa nội dung"
+                  aria-label="Xóa nội dung"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {isCompleted ? (
+              <button
+                type="button"
+                onClick={() => onNextSentence?.()}
+                disabled={!onNextSentence}
+                aria-label={isLastSentence ? "Hoàn thành bài học" : "Chuyển sang câu kế tiếp"}
+                title={isLastSentence ? "Hoàn thành bài học (Enter)" : "Chuyển sang câu kế tiếp (Enter)"}
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
+              >
+                <ArrowRight className="w-4 h-4 stroke-[2.2]" />
+              </button>
+            ) : (
               <button
                 type="button"
                 onClick={() => {
-                  setInputValue("");
-                  setInputStatus("idle");
-                  setInlineHint(null);
-                  if (lessonId && sentenceIndex !== undefined) {
-                    clearSentenceDraft(lessonId, sentenceIndex);
+                  const trimmed = inputValue.trim();
+                  if (trimmed) {
+                    handleCheckWord(trimmed);
                   }
                   inputRef.current?.focus();
                 }}
-                className="absolute right-1.5 sm:right-3.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors cursor-pointer"
-                title="Xóa nội dung"
-                aria-label="Xóa nội dung"
+                disabled={!inputValue.trim()}
+                aria-label="Kiểm tra từ vừa nhập"
+                title="Kiểm tra từ (Enter)"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-brand hover:bg-brand-hover disabled:bg-transparent disabled:text-muted-theme text-[var(--color-primary-contrast)] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
               >
-                <X className="w-4 h-4" />
+                <Check className="w-4 h-4 stroke-[2.4]" />
               </button>
             )}
           </motion.div>
@@ -1221,7 +1254,7 @@ export function DictationWorkspace({
               disabled={isCompleted || activeUnsolvedIndex === -1}
               onClick={handleHintFirstLetter}
               title="Gợi ý chữ cái đầu tiên của từ đang làm (Alt+H)"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap text-main bg-surface-hover border border-theme hover:bg-surface transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap text-main bg-surface-input border border-theme hover:bg-surface hover:border-theme-strong transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span>Xem chữ đầu</span>
@@ -1233,7 +1266,7 @@ export function DictationWorkspace({
               disabled={isCompleted || activeUnsolvedIndex === -1}
               onClick={handleRevealNextWord}
               title="Mở toàn bộ từ đang làm và chuyển sang từ kế tiếp (Alt+R)"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap text-main bg-surface-hover border border-theme hover:bg-surface transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap text-main bg-surface-input border border-theme hover:bg-surface hover:border-theme-strong transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial"
             >
               <Eye className="w-3.5 h-3.5 text-sub shrink-0" />
               <span>Xem từ</span>

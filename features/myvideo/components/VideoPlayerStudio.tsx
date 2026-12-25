@@ -119,7 +119,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
           <button
             type="button"
             onClick={jumpToRandomSubtitle}
-            className="w-9 h-9 sm:w-auto sm:h-auto sm:p-2 inline-flex items-center justify-center rounded-lg text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-full text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
             title="Tráo câu ngẫu nhiên (Phím S)"
           >
             <Shuffle className="w-4 h-4" />
@@ -128,7 +128,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
           <button
             type="button"
             onClick={jumpToPrevSubtitle}
-            className="w-9 h-9 sm:w-auto sm:h-auto sm:p-2 inline-flex items-center justify-center rounded-lg text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-full text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
             title="Câu trước (Phím ← / J)"
           >
             <SkipBack className="w-4 h-4 fill-current" />
@@ -150,7 +150,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
           <button
             type="button"
             onClick={jumpToNextSubtitle}
-            className="w-9 h-9 sm:w-auto sm:h-auto sm:p-2 inline-flex items-center justify-center rounded-lg text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-full text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
             title="Câu sau (Phím → / L)"
           >
             <SkipForward className="w-4 h-4 fill-current" />
@@ -159,7 +159,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
           <button
             type="button"
             onClick={toggleLoopSentence}
-            className={`w-9 h-9 sm:w-auto sm:h-auto sm:p-2 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+            className={`w-9 h-9 inline-flex items-center justify-center rounded-full transition-colors cursor-pointer ${
               isLoopingSentence
                 ? "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60"
                 : "text-sub hover:text-main hover:bg-surface-hover"
@@ -212,12 +212,12 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
             <span className="truncate hidden sm:inline">{activeVideo.authorName}</span>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <a
               href={`https://www.youtube.com/watch?v=${activeVideo.id}`}
               target="_blank"
               rel="noreferrer"
-              className="min-h-[2.25rem] sm:min-h-0 py-1 px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer flex items-center gap-1 text-xs font-semibold"
+              className="min-h-[2.25rem] sm:min-h-0 py-1.5 px-3 rounded-full text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer flex items-center gap-1 text-xs font-semibold"
               title="Mở video trên YouTube gốc"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -226,7 +226,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
             <button
               type="button"
               onClick={() => toggleFavorite(activeVideo.id)}
-              className={`min-h-[2.25rem] sm:min-h-0 py-1 px-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
+              className={`min-h-[2.25rem] sm:min-h-0 py-1.5 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
                 activeVideo.isFavorite
                   ? "text-amber-600 dark:text-amber-400 bg-amber-50/80 dark:bg-amber-950/40"
                   : "text-sub hover:text-main hover:bg-surface-hover"
@@ -238,7 +238,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
             <button
               type="button"
               onClick={() => onDeleteVideo(activeVideo.id)}
-              className="w-9 h-9 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg text-muted-theme hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+              className="w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-full text-muted-theme hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
               title="Xóa video"
               aria-label="Xóa video"
             >

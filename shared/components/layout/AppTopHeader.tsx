@@ -426,7 +426,7 @@ export function AppTopHeader({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 6, scale: 0.96 }}
                 transition={{ duration: 0.15, ease: "easeOut" }}
-                className="absolute right-0 top-full mt-2 w-[17.25rem] max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain p-1.5 sm:p-2 rounded-2xl bg-surface border border-theme shadow-[var(--shadow-modal)] space-y-1 select-none z-[9999]"
+                className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain p-1.5 sm:p-2 rounded-2xl bg-surface border border-theme shadow-[var(--shadow-modal)] space-y-1 select-none z-[9999]"
               >
                 {/* 0. Mini User Profile Summary Header */}
                 {(() => {
@@ -489,8 +489,8 @@ export function AppTopHeader({
                 <div className="my-1 border-t border-theme" />
 
                 {/* 3. Theme Selector (Mode + Palette) */}
-                <div className="px-2 py-1 space-y-1.5">
-                  <span className="block px-1 text-xs font-semibold text-main">
+                <div className="px-1 py-1 space-y-1.5">
+                  <span className="block px-0.5 text-xs font-semibold text-main">
                     Giao diện
                   </span>
                   <ThemeMenuSublist compact />

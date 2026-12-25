@@ -307,7 +307,7 @@ export const SeasonRankCard: React.FC = () => {
               id="season-claim-reward"
               onClick={handleClaim}
               disabled={claiming}
-              className="w-full h-8 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700/70 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full h-10 px-4 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700/70 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
             >
               {claiming ? "Đang nhận..." : `Nhận ${prev.rewardCoins} Coins thưởng`}
             </button>

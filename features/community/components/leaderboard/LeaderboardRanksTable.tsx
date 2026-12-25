@@ -68,7 +68,7 @@ export const LeaderboardRanksTable: React.FC<LeaderboardRanksTableProps> = ({
             <button
               type="button"
               onClick={onClearSearch}
-              className="mt-1 h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-xs font-semibold cursor-pointer transition-colors"
+              className="mt-1 h-10 px-5 rounded-full bg-surface-input hover:bg-surface border border-theme text-main hover:border-brand/40 text-xs font-semibold cursor-pointer transition-colors"
             >
               Xóa bộ lọc
             </button>
@@ -139,7 +139,7 @@ export const LeaderboardRanksTable: React.FC<LeaderboardRanksTableProps> = ({
                       {cleanName}
                     </span>
                     {item.isCurrentUser && (
-                      <span className="px-1.5 py-0.5 rounded bg-brand-tint text-brand-text text-[0.625rem] font-extrabold shrink-0">
+                      <span className="px-2 py-0.5 rounded-full bg-brand-tint text-brand-text text-[0.625rem] font-extrabold shrink-0">
                         Bạn
                       </span>
                     )}

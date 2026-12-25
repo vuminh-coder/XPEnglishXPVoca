@@ -24,6 +24,7 @@ interface ZiczacRoadmapPathwayProps {
   onSelectStep: (step: ZiczacPathStep) => void;
   onLockedStepClick?: (step: ZiczacPathStep) => void;
   searchQuery?: string;
+  onClearSearch?: () => void;
   initialUnitNumber?: number;
   onActiveUnitChange?: (unitNumber: number) => void;
 }
@@ -61,6 +62,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
   onSelectStep,
   onLockedStepClick,
   searchQuery,
+  onClearSearch,
   initialUnitNumber,
   onActiveUnitChange,
 }) => {
@@ -313,15 +315,26 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
       <div className="space-y-6 sm:space-y-10">
         {units.length === 0 ? (
           <div className="py-20 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center">
+            <div className="w-12 h-12 rounded-full bg-surface-input border border-theme text-muted-theme mx-auto flex items-center justify-center">
               <Sparkles className="w-6 h-6 stroke-[1.8] text-amber-500" />
             </div>
-            <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
+            <p className="text-sm font-bold text-main">
               Không tìm thấy chủ đề hoặc chặng nào khớp với &quot;{searchQuery}&quot;
             </p>
-            <p className="text-xs text-slate-400 font-sans">
+            <p className="text-xs text-sub font-sans">
               Hãy thử tìm theo tên chủ đề (VD: Giao tiếp, Ẩm thực, Sân bay) hoặc số Unit.
             </p>
+            {onClearSearch && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={onClearSearch}
+                  className="h-10 px-5 rounded-full bg-surface-input border border-theme text-xs sm:text-sm font-semibold text-main hover:bg-surface hover:border-brand/40 cursor-pointer transition-colors"
+                >
+                  Xóa bộ lọc tìm kiếm
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           units.map((unit) => {

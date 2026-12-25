@@ -23,7 +23,7 @@ export default function VocabularyLoading() {
             </div>
             <ShimmerText className="h-4 w-80 max-w-full rounded" />
           </div>
-          <ShimmerBox className="h-9 w-36 rounded-lg bg-brand/25 shrink-0" />
+          <ShimmerBox className="h-10 w-36 rounded-full bg-brand/25 shrink-0" />
         </div>
 
         {/* Underline 3 Filter Tabs + Always-Visible Search */}
@@ -33,7 +33,7 @@ export default function VocabularyLoading() {
             <ShimmerBox className="h-5 w-32 rounded shrink-0" />
             <ShimmerBox className="h-5 w-20 rounded shrink-0" />
           </div>
-          <ShimmerBox className="h-9 w-full lg:w-72 rounded-lg" />
+          <ShimmerBox className="h-10 w-full lg:w-72 rounded-full border border-theme" />
         </div>
 
         {/* 10 Unboxed 5-column Cover + 3-line Text Shimmers */}

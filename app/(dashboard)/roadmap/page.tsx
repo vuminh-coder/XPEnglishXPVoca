@@ -70,34 +70,16 @@ function RoadmapContent() {
       <AppTopHeader
         className="lg:hidden"
         showGamificationStats={false}
-        hideMobileSearch={false}
-        searchProps={{
-          value: searchQuery,
-          onChange: (val) => setSearchQuery(val),
-          placeholder: "Tìm kiếm bài học, chủ đề...",
-          onClear: () => setSearchQuery(""),
-        }}
-        rightDesktopContent={
-          <div className="flex items-center gap-2.5 shrink-0">
-            <Link
-              href={nextActiveStepUrl}
-              className="h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0 font-display"
-              title={`Tiếp tục: Chặng ${nextActiveStep?.stepNumber ?? 1} - ${nextActiveStep?.title ?? ""}`}
-            >
-              <Play className="w-3.5 h-3.5 fill-current shrink-0" />
-              <span>Học tiếp: Chặng {nextActiveStep?.stepNumber ?? 1}</span>
-            </Link>
-          </div>
-        }
+        hideMobileSearch={true}
       >
         <ProgressSuiteNavTabs />
       </AppTopHeader>
 
       {/* 2. UNIFIED MAIN CONTAINER (Matching SentenceBuilder & WordLink max-width & margins) */}
-      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 space-y-2 sm:space-y-4 pt-0 sm:pt-1 lg:pt-5">
-        {/* Desktop-only Inline Search & Primary Continue CTA (No AppTopHeader chrome on Desktop) */}
-        <div className="hidden lg:flex items-center justify-between gap-3">
-          <div className="relative flex-1 max-w-md">
+      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 space-y-2.5 sm:space-y-4 pt-1 lg:pt-5">
+        {/* Unified Messenger-Pill Search & Primary Continue CTA (Responsive Mobile -> Desktop) */}
+        <div className="flex items-center justify-between gap-2 sm:gap-3">
+          <div className="relative flex-1 min-w-0 max-w-md">
             <label htmlFor="roadmap-desktop-search" className="sr-only">
               Tìm kiếm bài học, chủ đề
             </label>
@@ -105,17 +87,18 @@ function RoadmapContent() {
             <input
               id="roadmap-desktop-search"
               type="text"
+              inputMode="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm kiếm bài học, chủ đề..."
-              className="w-full h-10 pl-10 pr-9 rounded-xl bg-surface border border-theme text-sm font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition-all shadow-2xs"
+              className="w-full h-10 pl-10 pr-10 rounded-full bg-surface-input border border-theme text-base sm:text-sm font-medium text-main placeholder:text-muted-theme focus:bg-surface focus:outline-none focus:border-brand transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Xóa từ khóa tìm kiếm"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full text-muted-theme hover:text-main hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -124,11 +107,12 @@ function RoadmapContent() {
 
           <Link
             href={nextActiveStepUrl}
-            className="h-10 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-bold shadow-xs flex items-center gap-2 cursor-pointer active:scale-95 transition-all shrink-0 font-display"
+            className="h-10 px-4 sm:px-5 rounded-full bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 transition-all shrink-0 font-display whitespace-nowrap"
             title={`Tiếp tục: Chặng ${nextActiveStep?.stepNumber ?? 1} - ${nextActiveStep?.title ?? ""}`}
           >
             <Play className="w-3.5 h-3.5 fill-current shrink-0" />
-            <span>Học tiếp: Chặng {nextActiveStep?.stepNumber ?? 1}</span>
+            <span className="sm:hidden">Chặng {nextActiveStep?.stepNumber ?? 1}</span>
+            <span className="hidden sm:inline">Học tiếp: Chặng {nextActiveStep?.stepNumber ?? 1}</span>
           </Link>
         </div>
 
@@ -144,6 +128,7 @@ function RoadmapContent() {
               onSelectStep={setSelectedStep}
               onLockedStepClick={handleLockedStepClick}
               searchQuery={searchQuery}
+              onClearSearch={() => setSearchQuery("")}
               initialUnitNumber={initialUnitNumber}
             />
           </div>

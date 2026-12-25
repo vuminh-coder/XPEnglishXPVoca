@@ -354,17 +354,25 @@ export default function SmartChatConversation() {
     }
   };
 
+  const isRoadmapCardDisplayed = messages.some(
+    (msg) => msg.cardType === "welcome" || msg.cardType === "roadmap"
+  );
+
   // Quick Action Commands — flat inline editorial actions
   const QUICK_COMMANDS = [
-    {
-      id: "roadmap",
-      label: "Lộ trình hôm nay",
-      icon: <Compass className="w-3 h-3 text-brand-text" />,
-    },
+    ...(!isRoadmapCardDisplayed
+      ? [
+          {
+            id: "roadmap",
+            label: "Lộ trình hôm nay",
+            icon: <Compass className="w-3 h-3 text-brand-text" />,
+          },
+        ]
+      : []),
     {
       id: "recommendation",
       label: "Gợi ý bài học",
-      icon: <AiSparkleAvatar label="Gợi ý bài học" size="sm" className="w-3.5 h-3.5" />,
+      icon: <AiSparkleAvatar label="Gợi ý bài học" size="sm" iconClassName="w-3.5 h-3.5" />,
     },
     {
       id: "srs",
@@ -381,7 +389,7 @@ export default function SmartChatConversation() {
   return (
     <div className="flex flex-col h-full bg-surface">
       {/* 1. Flat Unboxed Conversational Stream (full drawer width, zero concentric card boxes) */}
-      <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-4 hide-scrollbar">
+      <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-3.5 hide-scrollbar">
         {messages.map((msg) => {
           const isAi = msg.role === "ai";
           const isCardMessage =
@@ -396,7 +404,7 @@ export default function SmartChatConversation() {
           if (!isAi) {
             return (
               <div key={msg.id} className="flex justify-end">
-                <div className="max-w-[85%] bg-brand text-white px-3.5 py-2 rounded-xl text-[0.8125rem] leading-relaxed whitespace-pre-wrap font-medium">
+                <div className="max-w-[85%] bg-brand text-[var(--color-primary-contrast)] px-4 py-2 rounded-[20px] text-[0.8125rem] leading-relaxed whitespace-pre-wrap font-medium">
                   {msg.text}
                 </div>
               </div>
@@ -497,9 +505,9 @@ export default function SmartChatConversation() {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* 2. Unboxed Inline Quick Command Links + Single-Frame Unified Composer */}
-      <div className="px-3.5 pt-2 pb-3 bg-surface border-t border-theme space-y-2">
-        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+      {/* 2. Unboxed Inline Quick Command Links + Messenger-Style Single-Row Pill Composer */}
+      <div className="px-3 pt-2 pb-2.5 bg-surface border-t border-theme space-y-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-0.5">
           {QUICK_COMMANDS.map((cmd, idx) => (
             <button
               key={idx}
@@ -514,76 +522,79 @@ export default function SmartChatConversation() {
           ))}
         </div>
 
-        {/* Single Unified Composer Frame (1 box border total instead of 4 separate boxes) */}
         <form
           onSubmit={handleSend}
-          className="rounded-xl bg-surface-input border border-theme focus-within:bg-surface focus-within:border-brand px-2.5 py-1.5 transition-colors space-y-1"
+          className="flex items-end gap-1.5"
         >
-          <label htmlFor="ai-chat-input" className="sr-only">
-            Nhập câu hỏi hoặc yêu cầu học tập cho trợ lý AI
-          </label>
-          <textarea
-            id="ai-chat-input"
-            ref={textareaRef}
-            rows={1}
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value);
-              e.target.style.height = "auto";
-              const newHeight = Math.min(Math.max(e.target.scrollHeight, 28), 84);
-              e.target.style.height = `${newHeight}px`;
-              e.target.style.overflowY = e.target.scrollHeight > 84 ? "auto" : "hidden";
-            }}
-            onKeyDown={handleKeyDown}
-            placeholder={
-              isRecording
-                ? `Đang lắng nghe tiếng ${voiceLang === "en-US" ? "Anh" : "Việt"}...`
-                : "Hỏi ngữ pháp, từ vựng hoặc lộ trình..."
-            }
-            className="w-full min-h-[1.75rem] max-h-[5.25rem] px-1 py-0.5 text-[0.8125rem] leading-snug bg-transparent border-0 focus:outline-none resize-none text-main placeholder:text-muted-theme overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          />
-
-          <div className="flex items-center justify-between gap-2 pt-0.5">
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={toggleVoiceLang}
-                title={`Ngôn ngữ giọng nói: ${voiceLang === "en-US" ? "Tiếng Anh (en-US)" : "Tiếng Việt (vi-VN)"}`}
-                className="h-7 px-2 rounded-md text-[0.6875rem] font-semibold text-sub hover:text-main hover:bg-surface-hover inline-flex items-center gap-1 transition-colors cursor-pointer"
-              >
-                <Languages className="w-3.5 h-3.5 text-brand-text" />
-                <span>{voiceLang === "en-US" ? "EN" : "VI"}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleRecording}
-                aria-label={isRecording ? "Dừng ghi âm" : "Nói chuyện bằng Micro"}
-                title={isRecording ? "Dừng ghi âm" : `Nói tiếng ${voiceLang === "en-US" ? "Anh" : "Việt"}`}
-                className={`h-7 px-2 rounded-md inline-flex items-center gap-1 text-[0.6875rem] font-semibold transition-colors cursor-pointer ${
-                  isRecording
-                    ? "bg-rose-600 text-white animate-pulse"
-                    : "text-sub hover:text-main hover:bg-surface-hover"
-                }`}
-              >
-                {isRecording ? (
-                  <MicOff className="w-3.5 h-3.5" />
-                ) : (
-                  <Mic className="w-3.5 h-3.5" />
-                )}
-              </button>
-            </div>
+          {/* Left Voice Controls (Messenger-style compact circular actions) */}
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleRecording}
+              aria-label={isRecording ? "Dừng ghi âm" : "Nói chuyện bằng Micro"}
+              title={isRecording ? "Dừng ghi âm" : `Nói tiếng ${voiceLang === "en-US" ? "Anh" : "Việt"}`}
+              className={`w-[34px] h-[34px] rounded-full inline-flex items-center justify-center transition-colors cursor-pointer ${
+                isRecording
+                  ? "bg-crimson-accent text-[var(--color-primary-contrast)] animate-pulse"
+                  : "text-brand-text hover:bg-surface-hover"
+              }`}
+            >
+              {isRecording ? (
+                <MicOff className="w-4 h-4 stroke-[2]" />
+              ) : (
+                <Mic className="w-4 h-4 stroke-[2]" />
+              )}
+            </button>
 
             <button
-              type="submit"
-              disabled={!input.trim() || isLoading}
-              aria-label="Gửi tin nhắn"
-              title="Gửi"
-              className="h-7 px-2.5 rounded-lg bg-brand hover:bg-brand-hover disabled:bg-canvas-subtle disabled:text-muted-theme text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
+              type="button"
+              onClick={toggleVoiceLang}
+              aria-label={`Ngôn ngữ micro: ${voiceLang === "en-US" ? "Tiếng Anh" : "Tiếng Việt"}`}
+              title={`Ngôn ngữ giọng nói: ${voiceLang === "en-US" ? "Tiếng Anh (en-US)" : "Tiếng Việt (vi-VN)"}`}
+              className="h-[34px] px-1.5 rounded-full text-[0.6875rem] font-semibold text-sub hover:text-main hover:bg-surface-hover inline-flex items-center gap-0.5 transition-colors cursor-pointer"
             >
-              <Send className="w-3.5 h-3.5 stroke-[2]" />
+              <Languages className="w-3.5 h-3.5 text-brand-text shrink-0" />
+              <span>{voiceLang === "en-US" ? "EN" : "VI"}</span>
             </button>
           </div>
+
+          {/* Center Messenger Rounded Pill Input */}
+          <div className="flex-1 min-w-0 min-h-[34px] rounded-[18px] bg-surface-input border border-theme focus-within:bg-surface focus-within:border-brand px-3.5 py-[5px] flex items-center transition-colors">
+            <label htmlFor="ai-chat-input" className="sr-only">
+              Nhập câu hỏi hoặc yêu cầu học tập cho trợ lý AI
+            </label>
+            <textarea
+              id="ai-chat-input"
+              ref={textareaRef}
+              rows={1}
+              value={input}
+              onChange={(e) => {
+                setInput(e.target.value);
+                e.target.style.height = "auto";
+                const newHeight = Math.min(Math.max(e.target.scrollHeight, 22), 84);
+                e.target.style.height = `${newHeight}px`;
+                e.target.style.overflowY = e.target.scrollHeight > 84 ? "auto" : "hidden";
+              }}
+              onKeyDown={handleKeyDown}
+              placeholder={
+                isRecording
+                  ? `Đang nghe (${voiceLang === "en-US" ? "EN" : "VI"})...`
+                  : "Nhắn với XP Mentor..."
+              }
+              className="w-full min-h-[22px] max-h-[84px] py-0 text-[0.8125rem] leading-[22px] bg-transparent border-0 focus:outline-none resize-none text-main placeholder:text-muted-theme overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            />
+          </div>
+
+          {/* Right Circular Send Button */}
+          <button
+            type="submit"
+            disabled={!input.trim() || isLoading}
+            aria-label="Gửi tin nhắn"
+            title="Gửi"
+            className="w-[34px] h-[34px] rounded-full bg-brand hover:bg-brand-hover disabled:bg-transparent disabled:text-muted-theme text-[var(--color-primary-contrast)] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
+          >
+            <Send className="w-4 h-4 stroke-[2]" />
+          </button>
         </form>
       </div>
     </div>

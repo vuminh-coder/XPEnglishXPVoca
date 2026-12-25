@@ -298,7 +298,7 @@ function TTSSettingsBody({
           type="button"
           onClick={onTestVoice}
           disabled={isPlayingTest}
-          className="h-9 px-3.5 rounded-lg border border-theme bg-transparent hover:border-theme-strong hover:bg-surface-hover text-main text-xs font-semibold inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+          className="h-10 sm:h-9 px-4 rounded-full border border-theme bg-transparent hover:border-theme-strong hover:bg-surface-hover text-main text-xs font-semibold inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
         >
           <Play
             className={`h-3.5 w-3.5 text-brand-text ${isPlayingTest ? "animate-pulse" : ""}`}
@@ -309,7 +309,7 @@ function TTSSettingsBody({
         <button
           type="button"
           onClick={onClose}
-          className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-semibold transition-colors cursor-pointer"
+          className="h-10 sm:h-9 px-5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-semibold transition-colors cursor-pointer"
         >
           Đã xong
         </button>
@@ -350,7 +350,7 @@ export function TTSSettingsInlinePanel({ isOpen, onClose }: TTSSettingsPanelProp
           type="button"
           onClick={onClose}
           aria-label="Đóng cài đặt giọng đọc"
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer shrink-0"
+          className="w-8 h-8 flex items-center justify-center rounded-full text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer shrink-0"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -418,7 +418,7 @@ export function TTSSettingsModal({ isOpen, onClose }: TTSSettingsPanelProps) {
               type="button"
               onClick={onClose}
               aria-label="Đóng cài đặt giọng đọc"
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer shrink-0"
+              className="w-8 h-8 flex items-center justify-center rounded-full text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer shrink-0"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

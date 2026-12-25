@@ -184,7 +184,7 @@ export default function AchievementsPage() {
                     tabIndex={active ? 0 : -1}
                     onClick={() => setStatusTab(tab.id)}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className={`pb-2.5 pt-1 text-xs sm:text-sm border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
+                    className={`min-h-[44px] sm:min-h-0 pb-2.5 pt-1 text-xs sm:text-sm border-b-2 transition-colors whitespace-nowrap shrink-0 inline-flex items-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
                       active
                         ? "border-brand text-brand-text font-bold"
                         : "border-transparent text-sub hover:text-main font-medium"
@@ -219,7 +219,7 @@ export default function AchievementsPage() {
               <button
                 type="button"
                 onClick={() => setStatusTab("all")}
-                className="text-xs font-semibold text-brand-text hover:underline cursor-pointer"
+                className="min-h-10 px-4 rounded-full bg-brand-tint text-brand-text text-xs font-semibold hover:bg-brand hover:text-[var(--color-primary-contrast)] transition-colors cursor-pointer"
               >
                 Xem tất cả huy hiệu
               </button>

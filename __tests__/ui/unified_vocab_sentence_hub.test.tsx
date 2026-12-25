@@ -218,6 +218,17 @@ describe("Unified Luyện Từ & Câu Hub + 100dvh Focus Studio", () => {
     expect(useUiStore.getState().hideBottomNav).toBe(false);
     expect(screen.getByRole("navigation", { name: /Mobile navigation/i })).toBeInTheDocument();
 
+    // Messenger-pill search input & clear action on Catalog Hub
+    const searchInput = document.getElementById("practice-hub-search") as HTMLInputElement;
+    expect(searchInput).not.toBeNull();
+    expect(searchInput.className).toContain("rounded-full");
+    expect(searchInput.className).toContain("bg-surface-input");
+    fireEvent.change(searchInput, { target: { value: "Gia đình" } });
+    const clearBtn = screen.getByRole("button", { name: "Xóa từ khóa tìm kiếm" });
+    expect(clearBtn.className).toContain("rounded-full");
+    fireEvent.click(clearBtn);
+    expect(searchInput.value).toBe("");
+
     // Switching hub tab updates topic links to open directly in Nối từ
     fireEvent.click(wordLinkTab);
     expect(wordLinkTab).toHaveAttribute("aria-selected", "true");

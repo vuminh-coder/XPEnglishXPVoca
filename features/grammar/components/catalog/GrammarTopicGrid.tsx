@@ -95,7 +95,7 @@ function CuratedLevelRow({
             <button
               type="button"
               onClick={onViewAll}
-              className="h-8 px-2.5 rounded-lg text-xs font-semibold text-brand-text hover:bg-brand-tint cursor-pointer transition-colors"
+              className="min-h-[2.5rem] sm:min-h-[2rem] px-3.5 rounded-full text-xs font-semibold text-brand-text hover:bg-brand-tint cursor-pointer transition-colors"
             >
               Xem tất cả
             </button>
@@ -104,7 +104,7 @@ function CuratedLevelRow({
             type="button"
             onClick={onShuffle}
             disabled={isShuffling}
-            className="h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-xs font-semibold text-sub hover:border-brand-subtle inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+            className="min-h-[2.5rem] sm:min-h-[2rem] px-3.5 rounded-full bg-surface-input hover:bg-surface border border-theme text-xs font-semibold text-sub hover:text-main hover:border-brand-subtle inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 text-brand-text ${
@@ -188,7 +188,7 @@ export function GrammarTopicGrid({
             <button
               type="button"
               onClick={onClearSearch}
-              className="h-8 px-3 rounded-lg bg-canvas-subtle border border-theme text-xs font-semibold text-main hover:border-brand/40 cursor-pointer transition-colors"
+              className="min-h-[2.5rem] sm:min-h-[2rem] px-4 rounded-full bg-surface-input border border-theme text-xs font-semibold text-main hover:bg-surface hover:border-brand/40 cursor-pointer transition-colors"
             >
               Xóa bộ lọc
             </button>
@@ -219,7 +219,7 @@ export function GrammarTopicGrid({
                 <button
                   type="button"
                   onClick={onSelectBasicTab}
-                  className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                  className="h-10 px-5 rounded-full bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                 >
                   Khám phá Nền tảng 500+
                 </button>
@@ -227,7 +227,7 @@ export function GrammarTopicGrid({
                 <button
                   type="button"
                   onClick={onClearSearch}
-                  className="h-9 px-4 rounded-lg bg-canvas-subtle border border-theme text-xs sm:text-sm font-semibold text-main hover:border-brand/40 cursor-pointer transition-colors"
+                  className="h-10 px-5 rounded-full bg-surface-input border border-theme text-xs sm:text-sm font-semibold text-main hover:bg-surface hover:border-brand/40 cursor-pointer transition-colors"
                 >
                   Xem lại tất cả chủ điểm
                 </button>

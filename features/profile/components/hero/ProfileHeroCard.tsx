@@ -184,7 +184,7 @@ export function ProfileHeroCard({
             onClick={onEditClick}
             aria-label="Chỉnh sửa hồ sơ"
             aria-expanded={isEditing}
-            className={`h-9 px-3 sm:px-3.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
+            className={`h-10 sm:h-9 px-4 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
               isEditing
                 ? "border-brand bg-brand-tint text-brand-text"
                 : "border-theme bg-transparent text-main hover:border-theme-strong hover:bg-surface-hover"

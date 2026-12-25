@@ -64,7 +64,7 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
           </p>
           <Link
             href="/login"
-            className="w-full h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub hover:text-brand-text text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="w-full h-10 px-4 rounded-full bg-surface-input hover:bg-surface border border-theme text-sub hover:text-brand-text text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             <span>Đăng nhập để lưu hạng</span>
             <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
@@ -102,7 +102,7 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
           {/* Mobile-only quick practice link */}
           <Link
             href="/study/practice"
-            className="sm:hidden w-full h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub hover:text-brand-text text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="sm:hidden w-full h-10 px-4 rounded-full bg-surface-input hover:bg-surface border border-theme text-sub hover:text-brand-text text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             <span>Vào luyện tập</span>
             <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />

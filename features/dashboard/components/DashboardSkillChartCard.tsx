@@ -284,7 +284,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
       {/* Header matching /analytics HighDpiWaveformChart */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-brand-tint text-brand-text flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-full bg-brand-tint text-brand-text flex items-center justify-center shrink-0">
             <TrendingUp className="w-4 h-4 stroke-[2.2]" aria-hidden="true" />
           </div>
           <div className="min-w-0">
@@ -334,11 +334,11 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
         </AnimatePresence>
       </div>
 
-      {/* Evenly Distributed Underline Tabs */}
+      {/* Natural-Width Underline Tabs (Zero crowding on Desktop & single row on Mobile) */}
       <div
         role="tablist"
         aria-label="Chọn kỹ năng luyện tập"
-        className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:grid sm:grid-cols-5 sm:gap-1 border-b border-theme select-none"
+        className="flex items-center justify-between sm:justify-start gap-4 sm:gap-6 overflow-x-auto no-scrollbar border-b border-theme select-none"
       >
         {SKILL_TAB_CONFIGS.map((tab, tabIdx) => {
           const isActive = activeSkillTab === tab.id;
@@ -366,7 +366,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   nextBtn?.focus();
                 }
               }}
-              className={`relative pb-2.5 pt-1.5 px-1 sm:px-2 sm:w-full text-xs sm:text-[0.8125rem] transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] rounded-t-md ${
+              className={`relative shrink-0 pb-2.5 pt-1.5 px-0.5 sm:px-1 text-xs sm:text-[0.8125rem] transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] rounded-t-md ${
                 isActive
                   ? "border-brand text-brand-text font-bold"
                   : "border-transparent text-sub hover:text-main font-semibold"
@@ -708,7 +708,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
       <div className="pt-3 border-t border-theme flex items-center justify-between gap-2 sm:gap-3">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <div
-            className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${subAction.iconBoxClass}`}
+            className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${subAction.iconBoxClass}`}
           >
             <SubActionIcon className="w-4 h-4 stroke-[2]" aria-hidden="true" />
           </div>

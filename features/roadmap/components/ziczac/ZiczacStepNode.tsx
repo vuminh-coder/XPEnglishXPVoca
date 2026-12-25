@@ -112,7 +112,7 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
           onClick={handleNodeClick}
           className="absolute -top-9 z-20 flex flex-col items-center cursor-pointer animate-bounce motion-reduce:animate-none whitespace-nowrap"
         >
-          <div className="px-3 py-1 rounded-xl bg-brand text-white text-xs font-bold font-display uppercase tracking-wider shadow-md shadow-[var(--color-primary-ring)] whitespace-nowrap">
+          <div className="px-3.5 py-1 rounded-full bg-brand text-white text-xs font-bold font-display uppercase tracking-wider shadow-md shadow-[var(--color-primary-ring)] whitespace-nowrap">
             BẮT ĐẦU!
           </div>
           <div className="w-0 h-0 border-x-4 border-x-transparent border-t-6 border-t-[var(--color-primary)]" />
@@ -198,10 +198,10 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
             onClick={handleLockedAttempt}
             aria-disabled="true"
             title={`Chặng ${step.stepNumber} đang khóa — Hoàn thành chặng hiện tại để mở`}
-            className={`absolute top-1/2 -translate-y-1/2 z-10 cursor-not-allowed w-[4.125rem] min-[360px]:w-[4.625rem] sm:w-[11rem] select-none ${
+            className={`absolute top-1/2 -translate-y-1/2 z-10 cursor-not-allowed w-[4rem] min-[360px]:w-[4.25rem] sm:w-[11rem] select-none ${
               isLeft
-                ? "right-[calc(100%+4px)] min-[360px]:right-[calc(100%+6px)] sm:right-[calc(100%+12px)] text-right"
-                : "left-[calc(100%+4px)] min-[360px]:left-[calc(100%+6px)] sm:left-[calc(100%+12px)] text-left"
+                ? "right-[calc(100%+10px)] min-[360px]:right-[calc(100%+12px)] sm:right-[calc(100%+14px)] text-right"
+                : "left-[calc(100%+10px)] min-[360px]:left-[calc(100%+12px)] sm:left-[calc(100%+14px)] text-left"
             }`}
           >
             <p className="text-xs sm:text-[0.8125rem] font-bold font-display text-muted-theme leading-snug">
@@ -213,10 +213,10 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
             href={targetPracticeUrl}
             onClick={handleNodeClick}
             title={step.title}
-            className={`absolute top-1/2 -translate-y-1/2 z-10 cursor-pointer w-[4.125rem] min-[360px]:w-[4.625rem] sm:w-[11rem] select-none group/title ${
+            className={`absolute top-1/2 -translate-y-1/2 z-10 cursor-pointer w-[4rem] min-[360px]:w-[4.25rem] sm:w-[11rem] select-none group/title ${
               isLeft
-                ? "right-[calc(100%+4px)] min-[360px]:right-[calc(100%+6px)] sm:right-[calc(100%+12px)] text-right"
-                : "left-[calc(100%+4px)] min-[360px]:left-[calc(100%+6px)] sm:left-[calc(100%+12px)] text-left"
+                ? "right-[calc(100%+10px)] min-[360px]:right-[calc(100%+12px)] sm:right-[calc(100%+14px)] text-right"
+                : "left-[calc(100%+10px)] min-[360px]:left-[calc(100%+12px)] sm:left-[calc(100%+14px)] text-left"
             }`}
           >
             <p className="text-xs sm:text-[0.8125rem] font-bold font-display text-main group-hover/title:text-brand-text leading-snug transition-colors">

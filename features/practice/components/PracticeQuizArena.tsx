@@ -56,10 +56,10 @@ export function PracticeQuizArena({
               onClick={onToggleBookmark}
               title={isCurrentBookmarked ? "Đã lưu vào sổ tay" : "Lưu vào sổ tay"}
               aria-label="Lưu vào sổ tay"
-              className={`h-7 px-2 rounded-lg flex items-center gap-1 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`h-8 px-3 rounded-full border flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 isCurrentBookmarked
-                  ? "text-amber-600 dark:text-amber-400 bg-amber-50/90 dark:bg-amber-950/40"
-                  : "text-slate-400 hover:text-amber-500 hover:bg-slate-100/70 dark:hover:bg-slate-800/60"
+                  ? "text-amber-600 dark:text-amber-400 bg-amber-50/90 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700"
+                  : "bg-surface-input border-theme text-sub hover:text-amber-500 hover:bg-surface hover:border-theme-strong"
               }`}
             >
               <Star

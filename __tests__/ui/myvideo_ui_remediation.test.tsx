@@ -499,8 +499,35 @@ describe("MyVideo MV-02, MV-03 & MV-04 Client Anti-Cheat, Rollback, Isolation & 
     );
     expect(screen.getByRole("button", { name: "Câu trước" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Câu tiếp" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Điền từ còn thiếu:")).toBeInTheDocument();
+    const answeredInput = screen.getByLabelText("Điền từ còn thiếu:");
+    expect(answeredInput.parentElement?.className || "").toContain("rounded-full");
     expect(screen.getByText(/Chính xác! Bắt âm rất chuẩn\./i)).toBeInTheDocument();
+    cleanup();
+
+    const setDictInputSpy = vi.fn();
+    render(
+      <DictationTabPane
+        activeVideo={DEMO_VIDEO}
+        currentSubIndex={0}
+        setCurrentSubIndex={vi.fn()}
+        activeSubIndex={0}
+        dictationInput="nego"
+        setDictationInput={setDictInputSpy}
+        dictationAnswered={false}
+        dictationCorrect={null}
+        showHint={false}
+        setShowHint={vi.fn()}
+        handleCheckDictation={vi.fn()}
+        handleNextDictation={vi.fn()}
+        isRecording={false}
+        waveformBars={[30, 60, 40]}
+        shadowingScore={null}
+        toggleShadowingRecord={vi.fn()}
+        handleSeekTo={vi.fn()}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Xóa từ đã nhập" }));
+    expect(setDictInputSpy).toHaveBeenCalledWith("");
     cleanup();
 
     const onCloseSrt = vi.fn();

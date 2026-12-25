@@ -34,7 +34,7 @@ export function ProfileTitleProgression({
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
           aria-expanded={expanded}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-brand-text hover:underline shrink-0 cursor-pointer"
+          className="px-3 py-1.5 rounded-full inline-flex items-center gap-1 text-xs font-semibold text-brand-text hover:bg-brand-tint transition-colors shrink-0 cursor-pointer"
         >
           <span>{expanded ? "Thu gọn" : "Xem mốc"}</span>
           <ChevronDown

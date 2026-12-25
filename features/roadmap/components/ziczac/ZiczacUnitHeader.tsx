@@ -126,7 +126,7 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
         <div className="flex-1 px-4 sm:px-6 lg:px-7 py-3.5 sm:py-5 flex flex-col justify-center space-y-0.5 sm:space-y-1.5 min-w-0">
           <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
             <span
-              className={`inline-flex items-center px-2.5 py-0.5 sm:px-4 sm:py-1.5 rounded-lg sm:rounded-xl text-xs sm:text-sm font-black tracking-wider uppercase shadow-xs ${theme.badge}`}
+              className={`inline-flex items-center px-3 py-1 sm:px-4 sm:py-1 rounded-full text-xs sm:text-sm font-black tracking-wider uppercase shadow-xs ${theme.badge}`}
             >
               {unitTag}
             </span>
@@ -180,7 +180,7 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
                 type="button"
                 onClick={() => setShowGuidebook(false)}
                 aria-label="Đóng hướng dẫn"
-                className="w-9 h-9 rounded-xl bg-surface-hover flex items-center justify-center text-sub hover:text-main cursor-pointer shrink-0"
+                className="w-10 h-10 rounded-full bg-surface-input hover:bg-surface-hover flex items-center justify-center text-sub hover:text-main cursor-pointer shrink-0 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -252,7 +252,7 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
                         }
                         aria-label={`Nghe phát âm ${item.phrase}`}
                         title="Nghe phát âm mẫu"
-                        className="shrink-0 w-9 h-9 sm:w-7 sm:h-7 rounded-lg bg-brand-tint hover:bg-brand/20 text-brand-text flex items-center justify-center transition-colors cursor-pointer"
+                        className="shrink-0 w-10 h-10 sm:w-8 sm:h-8 rounded-full bg-brand-tint hover:bg-brand/20 text-brand-text flex items-center justify-center transition-colors cursor-pointer"
                       >
                         <Volume2 className="w-3.5 h-3.5" />
                       </button>
@@ -265,7 +265,7 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
             <button
               type="button"
               onClick={() => setShowGuidebook(false)}
-              className="w-full h-10 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs font-display cursor-pointer transition-colors"
+              className="w-full h-11 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-xs font-display cursor-pointer transition-colors"
             >
               ĐÃ HIỂU
             </button>

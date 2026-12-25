@@ -106,7 +106,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 );
                 addToast({ type: "success", title: "Đã tải file JSON!", message: "File JSON đã được tải về máy thành công." });
               }}
-              className="h-9 px-3 sm:px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="h-9 px-3.5 rounded-full bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
             >
               <Download className="w-3.5 h-3.5 text-emerald-text" />
               <span>.JSON</span>
@@ -121,7 +121,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 );
                 addToast({ type: "success", title: "Đã tải file SRT!", message: "File SRT Song Ngữ đã tải về máy." });
               }}
-              className="h-9 px-3 sm:px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="h-9 px-3.5 rounded-full bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
             >
               <Download className="w-3.5 h-3.5 text-brand-text" />
               <span>.SRT</span>
@@ -136,7 +136,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 );
                 addToast({ type: "success", title: "Đã tải file WEBVTT!", message: "File WEBVTT Song Ngữ đã tải về máy." });
               }}
-              className="h-9 px-3 sm:px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="h-9 px-3.5 rounded-full bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
             >
               <Download className="w-3.5 h-3.5 text-amber-text" />
               <span>.VTT</span>
@@ -144,7 +144,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="h-9 px-3.5 sm:px-4 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold shadow-md flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+              className="h-9 px-4 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
             >
               <X className="w-4 h-4" />
               <span>Quay Lại (ESC)</span>
@@ -228,67 +228,67 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
 
         {/* Section B: Tab Navigation & Code Inspector Views */}
         <div className="space-y-4">
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
-            <div className="p-1 rounded-xl bg-canvas-subtle border border-theme flex items-center gap-1 overflow-x-auto">
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+            <div className="p-1 rounded-full bg-canvas-subtle border border-theme flex items-center gap-1 overflow-x-auto no-scrollbar">
               <button
                 type="button"
                 onClick={() => setExportActiveTab("srt")}
-                className={`h-8 px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                className={`h-8 px-3 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
                   exportActiveTab === "srt"
                     ? "bg-surface text-brand-text shadow-2xs"
                     : "text-sub hover:text-main"
                 }`}
               >
-                <FileText className="w-3.5 h-3.5" />
-                <span>1. File .SRT Song Ngữ</span>
+                <FileText className="w-3.5 h-3.5 shrink-0" />
+                <span>1. .SRT Song ngữ</span>
               </button>
               <button
                 type="button"
                 onClick={() => setExportActiveTab("webvtt")}
-                className={`h-8 px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                className={`h-8 px-3 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
                   exportActiveTab === "webvtt"
                     ? "bg-surface text-brand-text shadow-2xs"
                     : "text-sub hover:text-main"
                 }`}
               >
-                <Globe className="w-3.5 h-3.5" />
-                <span>2. File .WebVTT Song Ngữ</span>
+                <Globe className="w-3.5 h-3.5 shrink-0" />
+                <span>2. .WebVTT</span>
               </button>
               <button
                 type="button"
                 onClick={() => setExportActiveTab("json")}
-                className={`h-8 px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                className={`h-8 px-3 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
                   exportActiveTab === "json"
                     ? "bg-surface text-brand-text shadow-2xs"
                     : "text-sub hover:text-main"
                 }`}
               >
-                <Code2 className="w-3.5 h-3.5" />
-                <span>3. Dữ Liệu .JSON (Mili-giây)</span>
+                <Code2 className="w-3.5 h-3.5 shrink-0" />
+                <span>3. .JSON (ms)</span>
               </button>
               <button
                 type="button"
                 onClick={() => setExportActiveTab("all")}
-                className={`h-8 px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                className={`h-8 px-3 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
                   exportActiveTab === "all"
                     ? "bg-surface text-brand-text shadow-2xs"
                     : "text-sub hover:text-main"
                 }`}
               >
-                <Layers className="w-3.5 h-3.5" />
-                <span>4. Xem Tất Cả (Full View)</span>
+                <Layers className="w-3.5 h-3.5 shrink-0" />
+                <span>4. Tất cả</span>
               </button>
             </div>
 
             {/* Font Size Adjuster Toolbar */}
-            <div className="p-1 rounded-xl bg-canvas-subtle border border-theme flex flex-wrap items-center gap-1 self-start md:self-auto max-w-full">
-              <span className="text-xs sm:text-[0.6875rem] font-bold text-sub px-2 uppercase font-mono">
+            <div className="p-1 rounded-full bg-canvas-subtle border border-theme inline-flex items-center gap-1 self-start lg:self-auto shrink-0 whitespace-nowrap">
+              <span className="text-[0.6875rem] font-bold text-sub pl-2.5 pr-1 uppercase font-mono">
                 Cỡ chữ:
               </span>
               <button
                 type="button"
                 onClick={() => setExportFontSize("sm")}
-                className={`h-7 px-2.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                className={`h-7 px-2.5 rounded-full text-xs font-mono font-bold transition-all cursor-pointer shrink-0 ${
                   exportFontSize === "sm"
                     ? "bg-surface text-brand-text shadow-2xs"
                     : "text-sub hover:text-main"
@@ -299,24 +299,24 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
               <button
                 type="button"
                 onClick={() => setExportFontSize("base")}
-                className={`h-7 px-2.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                className={`h-7 px-2.5 rounded-full text-xs font-mono font-bold transition-all cursor-pointer shrink-0 ${
                   exportFontSize === "base"
                     ? "bg-surface text-brand-text shadow-2xs"
                     : "text-sub hover:text-main"
                 }`}
               >
-                14.5px (Chuẩn)
+                14.5px
               </button>
               <button
                 type="button"
                 onClick={() => setExportFontSize("lg")}
-                className={`h-7 px-2.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
+                className={`h-7 px-2.5 rounded-full text-xs font-mono font-bold transition-all cursor-pointer shrink-0 ${
                   exportFontSize === "lg"
                     ? "bg-surface text-brand-text shadow-2xs"
                     : "text-sub hover:text-main"
                 }`}
               >
-                17px (Lớn)
+                17px
               </button>
             </div>
           </div>
@@ -341,7 +341,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                       navigator.clipboard.writeText(activeSubtitleResult.srtBilingual);
                       addToast({ type: "success", title: "Đã copy SRT!", message: "Nội dung SRT đã lưu vào clipboard." });
                     }}
-                    className="h-8 px-3.5 rounded-xl bg-surface hover:bg-surface-hover border border-theme text-xs font-bold text-main flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95"
+                    className="h-8 px-3.5 rounded-full bg-surface hover:bg-surface-hover border border-theme text-xs font-bold text-main flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
                   >
                     <Copy className="w-3.5 h-3.5 text-muted-theme" />
                     <span>Copy SRT</span>
@@ -356,7 +356,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                       );
                       addToast({ type: "success", title: "Đã tải SRT!", message: "Tải file .srt về máy thành công." });
                     }}
-                    className="h-8 px-3.5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md transition-all active:scale-95"
+                    className="h-8 px-4 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Tải .SRT</span>
@@ -397,7 +397,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                       navigator.clipboard.writeText(activeSubtitleResult.webvttBilingual);
                       addToast({ type: "success", title: "Đã copy WEBVTT!", message: "Nội dung WEBVTT đã lưu vào clipboard." });
                     }}
-                    className="h-8 px-3.5 rounded-xl bg-surface hover:bg-surface-hover border border-theme text-xs font-bold text-main flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95"
+                    className="h-8 px-3.5 rounded-full bg-surface hover:bg-surface-hover border border-theme text-xs font-bold text-main flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
                   >
                     <Copy className="w-3.5 h-3.5 text-muted-theme" />
                     <span>Copy WEBVTT</span>
@@ -412,7 +412,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                       );
                       addToast({ type: "success", title: "Đã tải WEBVTT!", message: "Tải file .vtt về máy thành công." });
                     }}
-                    className="h-8 px-3.5 rounded-xl bg-amber-accent hover:opacity-90 text-[var(--text-inverse)] text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md transition-all active:scale-95"
+                    className="h-8 px-4 rounded-full bg-amber-accent hover:opacity-90 text-[var(--text-inverse)] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Tải .VTT</span>
@@ -453,7 +453,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                       navigator.clipboard.writeText(JSON.stringify(activeSubtitleResult.json, null, 2));
                       addToast({ type: "success", title: "Đã copy JSON!", message: "Dữ liệu JSON đã lưu vào clipboard." });
                     }}
-                    className="h-8 px-3.5 rounded-xl bg-surface hover:bg-surface-hover border border-theme text-xs font-bold text-main flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95"
+                    className="h-8 px-3.5 rounded-full bg-surface hover:bg-surface-hover border border-theme text-xs font-bold text-main flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
                   >
                     <Copy className="w-3.5 h-3.5 text-muted-theme" />
                     <span>Copy JSON</span>
@@ -468,7 +468,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                       );
                       addToast({ type: "success", title: "Đã tải JSON!", message: "Tải file .json về máy thành công." });
                     }}
-                    className="h-8 px-3.5 rounded-xl bg-emerald-accent hover:bg-[var(--color-success-hover)] text-[var(--text-inverse)] text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md transition-all active:scale-95"
+                    className="h-8 px-4 rounded-full bg-emerald-accent hover:bg-[var(--color-success-hover)] text-[var(--text-inverse)] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Tải .JSON</span>

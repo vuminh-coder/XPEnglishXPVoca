@@ -54,7 +54,7 @@ export function WordLookupModal({
                 type="button"
                 onClick={onSaveWord}
                 aria-label="Lưu vào Sổ tay từ vựng"
-                className="w-9 h-9 lg:w-8 lg:h-8 rounded-lg bg-amber-tint hover:bg-surface-hover text-amber-text border border-theme flex items-center justify-center transition-colors cursor-pointer active:scale-90 shadow-2xs"
+                className="w-9 h-9 lg:w-8 lg:h-8 rounded-full bg-amber-tint hover:bg-surface-hover text-amber-text border border-theme flex items-center justify-center transition-colors cursor-pointer active:scale-90 shadow-2xs"
                 title="Lưu vào Sổ tay từ vựng"
               >
                 <Bookmark className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
@@ -63,7 +63,7 @@ export function WordLookupModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Đóng tra từ"
-                className="w-9 h-9 lg:w-8 lg:h-8 rounded-lg bg-canvas-subtle hover:bg-surface-hover text-sub hover:text-main border border-theme flex items-center justify-center transition-colors cursor-pointer active:scale-90 shadow-2xs"
+                className="w-9 h-9 lg:w-8 lg:h-8 rounded-full bg-canvas-subtle hover:bg-surface-hover text-sub hover:text-main border border-theme flex items-center justify-center transition-colors cursor-pointer active:scale-90 shadow-2xs"
                 title="Đóng"
               >
                 <X className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
@@ -80,7 +80,7 @@ export function WordLookupModal({
               type="button"
               onClick={() => onSpeak(wordData.word)}
               aria-label="Nghe phát âm chuẩn"
-              className="w-9 h-9 lg:w-8 lg:h-8 rounded-lg bg-brand-tint hover:bg-brand-tint/80 text-brand-text border border-brand-subtle flex items-center justify-center transition-colors cursor-pointer active:scale-90 shadow-2xs shrink-0"
+              className="w-9 h-9 lg:w-8 lg:h-8 rounded-full bg-brand-tint hover:bg-brand-tint/80 text-brand-text border border-brand-subtle flex items-center justify-center transition-colors cursor-pointer active:scale-90 shadow-2xs shrink-0"
               title="Nghe phát âm chuẩn"
             >
               <Volume2 className="w-4 h-4 lg:w-3.5 lg:h-3.5" />

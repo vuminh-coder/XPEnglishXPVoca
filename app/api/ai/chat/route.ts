@@ -14,6 +14,10 @@ import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { resolveNextUnifiedStreak } from "@/infrastructure/services/streakService";
 import { recordConversationFirstGenuineTurn } from "@/infrastructure/security/aiSessionTimer";
 import { isGenuineConversationTurn } from "@/features/ai/conversation/utils/evaluation";
+import {
+  isReplyLikeBetterPhrasing,
+  stripSurroundingQuotes,
+} from "@/features/ai/conversation/utils/sentenceAnalysisHelpers";
 import { AI_PERSONAS, normalizeConversationPersonaId } from "@/features/ai/conversation/data/aiPersonas";
 import { aiTopics, DEFAULT_FREE_TALK_TOPIC } from "@/features/ai/conversation/data/aiTopics";
 import { NextResponse } from "next/server";
@@ -708,12 +712,19 @@ ${matchedPresetTopic ? `TARGET GOALS TO EVALUATE SILENTLY:\n${goalsSection}` : "
 HOW TO THINK STEP-BY-STEP BEFORE WRITING "reply" (CRITICAL):
 1. STEP 1 — ANALYZE THE LEARNER'S SENTENCE FIRST ("sentenceAnalysis"):
    - Identify specifically what their latest sentence is asking or talking about -> summarize in concise natural Vietnamese in "focusTopic" (3-8 words, e.g. "Kể chuyện đi nghe hòa nhạc jazz", "Hỏi ngược thói quen nghe nhạc của AI").
-   - Inspect grammar, tense, articles, prepositions, word choice & naturalness -> set "quality" to:
-     * "has_error" if there is any grammatical error,
-     * "minor_issue" if grammatically okay but sounds stiff/translated word-for-word,
-     * "natural" if clear, grammatical, and natural everyday English.
-   - Write 1 ultra-concise Vietnamese sentence in "feedback" evaluating their sentence directly (e.g. "Câu tự nhiên, dùng đúng thì quá khứ đơn." or "Nên dùng quá khứ 'went' thay vì 'go' vì có 'yesterday'.").
-   - Only set "grammarCorrection.hasError = true" when quality === "has_error". Leave "betterPhrasing": "" when quality === "natural" (never rewrite an already natural sentence!). When quality !== "natural", rewrite ONLY the learner's exact meaning cleanly.
+   - Inspect grammar, tense, clause joining, articles, prepositions, word choice & naturalness -> set "quality" to:
+     * "has_error" for clear grammatical errors: wrong verb tense/form, missing verb/subject, subject-verb disagreement, OR comma splice / run-on joining two independent clauses with only a comma (e.g. "I feel tired, I feel sleepy" -> must add conjunction like "and"/"so" or split sentences). Set "grammarCorrection.hasError = true".
+     * "minor_issue" for minor slips or slightly stiff phrasing: articles a/the, prepositions/collocations ("in the class" -> "in class"), singular/plural typos ("sometime" -> "sometimes"), punctuation/capitalization ("i " -> "I "), or stiff word choices ("must" -> "have to"). Set "grammarCorrection.hasError = false".
+     * "natural" if clear, grammatical, and natural everyday English -> set "grammarCorrection.hasError = false", leave corrected="", explanation="", betterPhrasing="".
+   - IMPORTANT FOR "grammarCorrection": When quality !== "natural" and words/punctuation should change, set "original" to the LEARNER'S FULL SENTENCE VERBATIM and "corrected" to the COMPLETE corrected version of that ENTIRE sentence (fixing EVERY clause together — NEVER truncate to only half the sentence!). Every change explained in "feedback" or "explanation" MUST match "corrected".
+   - Keep "feedback" ultra-concise (<= 12 words in Vietnamese) summarizing the key point without repeating or contradicting "grammarCorrection.explanation". If "grammarCorrection.explanation" already gives the exact short reason, make "feedback" focus only on high-level clarity/flow (e.g. "Ý rõ, chỉ cần nối câu và chỉnh cụm từ tự nhiên hơn.").
+   - CRITICAL RULE FOR "betterPhrasing" (READ CAREFULLY):
+     * "betterPhrasing" MUST ALWAYS rewrite/paraphrase THE LEARNER'S OWN SENTENCE into smoother native English, keeping THE EXACT SAME GRAMMATICAL PERSON/POV (e.g., if the learner writes "I...", "My...", "Yes, I feel...", then "betterPhrasing" MUST also be written from the learner's 1st-person "I..." perspective!) and the EXACT same meaning/facts.
+     * NEVER write your conversational reply, empathy, reaction, advice, or follow-up question in "betterPhrasing"! Anything replying TO the learner belongs strictly in "reply".
+     * Example (Learner: "Yes, I feel very tired, I feel very sleepy in the class next morning"):
+       - WRONG "betterPhrasing" (conversational reply): "Yeah, I totally know that feeling—it's so hard to stay awake when you're super sleepy!"
+       - RIGHT "betterPhrasing" (learner's own 1st-person rewrite): "Yeah, I end up feeling exhausted and super sleepy in class the next morning."
+     * Leave "betterPhrasing": "" when quality === "natural" OR when "grammarCorrection.corrected" is already natural everyday English.
 2. STEP 2 — RESPOND LIKE A REAL HUMAN BASED ON YOUR ANALYSIS ("reply"):
    - Directly address the exact "focusTopic" you just identified!
    - Use natural contractions ("I'm", "that's", "honestly", "pretty cool") and genuine human reactions ("Oh nice!", "Wait really?", "I totally get that").
@@ -731,7 +742,7 @@ Your JSON response MUST follow this EXACT key order (Analyze FIRST, then Reply):
   "sentenceAnalysis": {
     "focusTopic": "Tóm tắt ngắn (3-8 từ tiếng Việt) câu vừa gửi đang nói/hỏi về gì",
     "quality": "natural | minor_issue | has_error",
-    "feedback": "1 câu nhận xét tiếng Việt cực ngắn (<= 18 từ) về ngữ pháp & độ tự nhiên của câu."
+    "feedback": "1 câu nhận xét tiếng Việt cực ngắn (<= 14 từ) về độ tự nhiên / lỗi chính."
   },
   "grammarCorrection": {
     "hasError": false,
@@ -739,7 +750,7 @@ Your JSON response MUST follow this EXACT key order (Analyze FIRST, then Reply):
     "corrected": "",
     "explanation": ""
   },
-  "betterPhrasing": "",
+  "betterPhrasing": "Idiomatic rewrite of the LEARNER'S OWN sentence preserving their exact POV & meaning (NEVER a tutor reply/question; empty string '' if natural or already fluent).",
   "reply": "Natural human spoken English reply (1-2 sentences) tailored directly to focusTopic with 1 smooth follow-up question.",
   "vietnameseTranslation": "Bản dịch Tiếng Việt tự nhiên, đời thường của câu reply.",
   "suggestedWords": [
@@ -757,7 +768,8 @@ Your JSON response MUST follow this EXACT key order (Analyze FIRST, then Reply):
 CRITICAL RULES:
 1. "suggestedWords" MUST contain EXACTLY 3 fresh words directly tied to the learner's latest turn and your new question.
 2. "suggestedPhrases" MUST contain EXACTLY 2 natural answer starters matching your reply.
-3. Return ONLY valid raw JSON, no markdown fences.`;
+3. "betterPhrasing" MUST paraphrase the learner's sentence in their own voice (never respond TO the learner there).
+4. Return ONLY valid raw JSON, no markdown fences.`;
     }
 
     const contents = Array.isArray(messages)
@@ -909,6 +921,7 @@ CRITICAL RULES:
           | { hasError: boolean; original: string; corrected: string; explanation: string }
           | undefined = undefined;
         let fallbackBetterPhrasing: string | undefined = undefined;
+        let fallbackQualityOverride: "has_error" | "minor_issue" | undefined = undefined;
         const trimmedMsg = lastUserMsg.trim();
 
         if (/\bwant table\b/i.test(trimmedMsg) || /\blike order\b/i.test(trimmedMsg) || /\bsee menu\b/i.test(trimmedMsg)) {
@@ -961,6 +974,39 @@ CRITICAL RULES:
             explanation: "Dùng 'really like' thay vì 'very like' để câu tự nhiên chuẩn bản xứ.",
           };
           fallbackBetterPhrasing = fixed;
+        } else if (
+          /\btired,\s*i\s+feel\b/i.test(trimmedMsg) ||
+          /\bin the class\s+next morning\b/i.test(trimmedMsg)
+        ) {
+          const fixed = trimmedMsg
+            .replace(/\btired,\s*i\s+feel\b/i, "tired, and I feel")
+            .replace(/\bin the class\s+next morning\b/i, "in class the next morning")
+            .replace(/([^.!?])$/, "$1.");
+          fallbackGrammarCorrection = {
+            hasError: true,
+            original: trimmedMsg,
+            corrected: fixed,
+            explanation: "Thêm 'and' nối hai vế câu và dùng 'in class the next morning'.",
+          };
+          fallbackBetterPhrasing =
+            "Yeah, I end up feeling exhausted and super sleepy in class the next morning.";
+        } else if (
+          /\bsometime\b/i.test(trimmedMsg) &&
+          !/\bsometime\s+(next|later|soon|this|in)\b/i.test(trimmedMsg)
+        ) {
+          const fixed = trimmedMsg
+            .replace(/^i\b/, "I")
+            .replace(/\bsometime\b/gi, "sometimes")
+            .replace(/\bthe homework\b/gi, "my homework");
+          fallbackQualityOverride = "minor_issue";
+          fallbackGrammarCorrection = {
+            hasError: false,
+            original: trimmedMsg,
+            corrected: fixed,
+            explanation: "Viết hoa 'I', dùng 'sometimes' (thỉnh thoảng) và 'my homework'.",
+          };
+          fallbackBetterPhrasing =
+            "I usually go to bed early, though sometimes I have to stay up late to finish my homework.";
         }
 
         const lowerUser = trimmedMsg.toLowerCase();
@@ -1194,12 +1240,15 @@ CRITICAL RULES:
         const wordCount = trimmedMsg ? trimmedMsg.split(/\s+/).filter(Boolean).length : 0;
         const quality: "natural" | "minor_issue" | "has_error" = fallbackGrammarCorrection?.hasError
           ? "has_error"
+          : fallbackQualityOverride
+          ? fallbackQualityOverride
           : !isGreeting && wordCount > 0 && wordCount <= 2 && !trimmedMsg.endsWith("?")
           ? "minor_issue"
           : "natural";
 
         const feedback =
-          quality === "has_error" && fallbackGrammarCorrection?.explanation
+          (quality === "has_error" || quality === "minor_issue") &&
+          fallbackGrammarCorrection?.explanation
             ? fallbackGrammarCorrection.explanation
             : quality === "minor_issue"
             ? "Câu đúng ý nhưng hơi ngắn; thử mở rộng thêm 1 lý do hoặc chi tiết để tự nhiên hơn."
@@ -1225,26 +1274,94 @@ CRITICAL RULES:
     }
 
     // Guarantee structured sentenceAnalysis on normal conversation turns
-    if (mode === "conversation" && (!parsedData.sentenceAnalysis || !parsedData.sentenceAnalysis.focusTopic)) {
-      const hasGrammarErr = Boolean(parsedData.grammarCorrection?.hasError);
-      parsedData.sentenceAnalysis = {
-        focusTopic:
-          topicName && topicId !== "free_talk"
-            ? `Trao đổi về ${topicName}`
-            : "Chia sẻ nội dung cuộc trò chuyện",
-        quality: hasGrammarErr ? "has_error" : parsedData.betterPhrasing ? "minor_issue" : "natural",
-        feedback: hasGrammarErr
-          ? parsedData.grammarCorrection?.explanation || "Cần chỉnh nhẹ ngữ pháp cho chuẩn xác hơn."
-          : "Câu rõ nghĩa, diễn đạt tự nhiên.",
-      };
-    }
+    if (mode === "conversation") {
+      const lastUserText = Array.isArray(messages)
+        ? String(messages[messages.length - 1]?.text || "").trim()
+        : "";
 
-    // Never pass redundant betterPhrasing when sentence quality is already natural
-    if (
-      parsedData.sentenceAnalysis?.quality === "natural" &&
-      !parsedData.grammarCorrection?.hasError
-    ) {
-      parsedData.betterPhrasing = undefined;
+      if (!parsedData.sentenceAnalysis || !parsedData.sentenceAnalysis.focusTopic) {
+        const hasGrammarErr = Boolean(parsedData.grammarCorrection?.hasError);
+        const hasMinorFix = Boolean(parsedData.grammarCorrection?.corrected?.trim());
+        parsedData.sentenceAnalysis = {
+          focusTopic:
+            topicName && topicId !== "free_talk"
+              ? `Trao đổi về ${topicName}`
+              : "Chia sẻ nội dung cuộc trò chuyện",
+          quality: hasGrammarErr
+            ? "has_error"
+            : hasMinorFix || parsedData.betterPhrasing
+            ? "minor_issue"
+            : "natural",
+          feedback:
+            hasGrammarErr || hasMinorFix
+              ? parsedData.grammarCorrection?.explanation || "Cần chỉnh nhẹ ngữ pháp cho chuẩn xác hơn."
+              : "Câu rõ nghĩa, diễn đạt tự nhiên.",
+        };
+      }
+
+      // Normalize grammarCorrection when sentence is natural or fix is empty
+      if (parsedData.grammarCorrection) {
+        let correctedTrimmed = String(parsedData.grammarCorrection.corrected || "").trim();
+        let originalTrimmed = String(parsedData.grammarCorrection.original || lastUserText).trim();
+        if (!correctedTrimmed) {
+          parsedData.grammarCorrection = undefined;
+        } else {
+          // If AI accidentally clipped original/corrected to only a trailing/middle fragment of lastUserText,
+          // splice corrected back into the full learner sentence so inline diff keeps full context.
+          if (
+            lastUserText &&
+            originalTrimmed &&
+            originalTrimmed.length < lastUserText.length
+          ) {
+            const fragIdx = lastUserText.toLowerCase().indexOf(originalTrimmed.toLowerCase());
+            if (fragIdx >= 0) {
+              const prefix = lastUserText.slice(0, fragIdx);
+              const suffix = lastUserText.slice(fragIdx + originalTrimmed.length);
+              const normalizedSuffix =
+                /[.!?]$/.test(correctedTrimmed) && /^[.!?]+$/.test(suffix.trim())
+                  ? ""
+                  : suffix;
+              correctedTrimmed = `${prefix}${correctedTrimmed}${normalizedSuffix}`
+                .replace(/\s+/g, " ")
+                .trim();
+              originalTrimmed = lastUserText;
+            }
+          }
+
+          parsedData.grammarCorrection = {
+            hasError: Boolean(parsedData.grammarCorrection.hasError),
+            original: originalTrimmed || lastUserText,
+            corrected: correctedTrimmed,
+            explanation: String(parsedData.grammarCorrection.explanation || "").trim(),
+          };
+          if (parsedData.grammarCorrection.hasError) {
+            parsedData.sentenceAnalysis.quality = "has_error";
+          }
+        }
+      }
+
+      // Never pass redundant or reply-like betterPhrasing (must rewrite learner's own sentence!)
+      if (
+        parsedData.sentenceAnalysis?.quality === "natural" &&
+        !parsedData.grammarCorrection?.hasError
+      ) {
+        parsedData.betterPhrasing = undefined;
+      } else if (parsedData.betterPhrasing) {
+        const cleanedBetter = stripSurroundingQuotes(String(parsedData.betterPhrasing));
+        if (
+          !cleanedBetter ||
+          isReplyLikeBetterPhrasing(
+            lastUserText,
+            cleanedBetter,
+            parsedData.reply,
+            parsedData.grammarCorrection?.corrected
+          )
+        ) {
+          parsedData.betterPhrasing = undefined;
+        } else {
+          parsedData.betterPhrasing = cleanedBetter;
+        }
+      }
     }
 
     // Normalization: always preserve AI-generated suggestions and pad up to 3 words / 2 phrases

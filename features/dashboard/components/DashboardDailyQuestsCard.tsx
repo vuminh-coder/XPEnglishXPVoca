@@ -169,7 +169,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                 className="flex items-center justify-between gap-3 py-2.5 first:pt-1 last:pb-1"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <ShimmerBox className="w-9 h-9 rounded-lg shrink-0" />
+                  <ShimmerBox className="w-9 h-9 rounded-full shrink-0" />
                   <div className="space-y-1.5 flex-1">
                     <ShimmerBox className="h-3.5 w-32 sm:w-44 rounded" />
                     <ShimmerBox className="h-1.5 w-24 rounded-full" />
@@ -218,7 +218,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                 <>
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <span
-                      className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                      className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
                         isTaskFullyCompleted
                           ? "bg-surface-hover text-muted-theme"
                           : `${meta.iconBg} ${meta.iconColor}`
@@ -279,7 +279,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                             ch.coinReward
                           )
                         }
-                        className="px-3 py-1.5 text-xs font-semibold bg-emerald-accent hover:bg-[var(--color-success-hover)] text-[var(--color-primary-contrast)] rounded-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
+                        className="px-3.5 py-1.5 text-xs font-semibold bg-emerald-accent hover:bg-[var(--color-success-hover)] text-[var(--color-primary-contrast)] rounded-full transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
                       >
                         {isClaiming ? "Đang nhận..." : "Nhận thưởng"}
                       </button>

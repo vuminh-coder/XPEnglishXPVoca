@@ -803,19 +803,22 @@ export default function AiConversationPage() {
           };
 
           const hasRealError = Boolean(data.grammarCorrection?.hasError);
+          const hasGrammarFix = Boolean(
+            hasRealError || data.grammarCorrection?.corrected?.trim()
+          );
           const analyzedQuality = data.sentenceAnalysis?.quality;
           const meaningfulBetter =
-            data.betterPhrasing && (hasRealError || (analyzedQuality && analyzedQuality !== "natural"))
+            data.betterPhrasing && (hasGrammarFix || (analyzedQuality && analyzedQuality !== "natural"))
               ? data.betterPhrasing
               : undefined;
 
           setMessages((prev) => {
             const baseList = prev.map((m) =>
-              m.id === userMsg.id && (data.sentenceAnalysis || hasRealError || meaningfulBetter)
+              m.id === userMsg.id && (data.sentenceAnalysis || hasGrammarFix || meaningfulBetter)
                 ? {
                     ...m,
                     ...(data.sentenceAnalysis ? { sentenceAnalysis: data.sentenceAnalysis } : {}),
-                    grammarCorrection: hasRealError
+                    grammarCorrection: hasGrammarFix
                       ? data.grammarCorrection
                       : m.grammarCorrection,
                     betterPhrasing: meaningfulBetter || m.betterPhrasing,
@@ -1326,14 +1329,14 @@ export default function AiConversationPage() {
               user={user}
               chatBottomRef={chatBottomRef}
               headerLeftMobileContent={
-                <div className="flex items-center justify-between gap-1 w-full min-w-0">
+                <div className="flex items-center justify-between gap-1.5 w-full min-w-0">
                   <button
                     type="button"
                     onClick={() => {
                       setTopicModalIncludesTopics(true);
                       setShowTopicModal(true);
                     }}
-                    className="h-9 flex items-center gap-1.5 px-1.5 rounded-lg bg-transparent hover:bg-surface-hover text-main transition-all cursor-pointer active:scale-[0.99] text-xs min-w-0 flex-1"
+                    className="h-9 flex items-center gap-1.5 px-3 rounded-full bg-surface-input border border-theme hover:bg-surface text-main transition-colors cursor-pointer active:scale-[0.99] text-xs min-w-0 flex-1"
                     title="Nhấn để tìm hoặc nhập chủ đề hội thoại"
                   >
                     <Search className="w-3.5 h-3.5 text-brand-text shrink-0" strokeWidth={2.2} />
@@ -1349,7 +1352,7 @@ export default function AiConversationPage() {
                     <button
                       type="button"
                       onClick={handleCyclePersona}
-                      className="h-9 px-2 rounded-lg hover:bg-surface-hover text-xs font-bold text-brand-text flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
+                      className="h-9 px-2.5 rounded-full hover:bg-surface-hover text-xs font-bold text-brand-text flex items-center gap-1 cursor-pointer active:scale-95 transition-colors"
                       title={`Nhấn để chuyển giọng AI (${currentPersona.name} · ${currentPersona.countryName})`}
                     >
                       <Bot className="w-3.5 h-3.5 shrink-0" />
@@ -1359,7 +1362,7 @@ export default function AiConversationPage() {
                     <button
                       type="button"
                       onClick={handleCycleDifficulty}
-                      className="h-9 px-2 rounded-lg hover:bg-surface-hover text-xs font-bold text-sub flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
+                      className="h-9 px-2.5 rounded-full hover:bg-surface-hover text-xs font-bold text-sub flex items-center gap-1 cursor-pointer active:scale-95 transition-colors"
                       title="Nhấn để chuyển cấp độ (Dễ / Vừa / Khó)"
                     >
                       <SlidersHorizontal className="w-3.5 h-3.5 shrink-0 text-muted-theme" />
@@ -1379,7 +1382,7 @@ export default function AiConversationPage() {
                   <button
                     type="button"
                     onClick={() => setShowGoalsModal(true)}
-                    className="h-9 px-2 rounded-lg hover:bg-brand-tint/70 text-brand-text text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
+                    className="h-9 px-2.5 rounded-full hover:bg-brand-tint/70 text-brand-text text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
                     title="Xem mục tiêu hội thoại và gợi ý từ vựng"
                   >
                     <Target className="w-3.5 h-3.5 text-brand-text shrink-0" />
@@ -1393,7 +1396,7 @@ export default function AiConversationPage() {
                     type="button"
                     onClick={handleFinishConversation}
                     disabled={isFinishing}
-                    className="h-9 px-3 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] disabled:opacity-70 text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:cursor-wait shrink-0"
+                    className="h-9 px-3.5 rounded-full bg-emerald-accent hover:bg-[var(--color-success-hover)] disabled:opacity-70 text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:cursor-wait shrink-0"
                     title="Hoàn thành và xem trang đánh giá chi tiết"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.2] shrink-0" />
@@ -1696,7 +1699,7 @@ export default function AiConversationPage() {
                 <button
                   type="button"
                   onClick={() => setShowTopicModal(false)}
-                  className="w-full sm:w-auto h-10 px-5 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-semibold transition-colors cursor-pointer"
+                  className="w-full sm:w-auto h-10 px-5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-semibold transition-colors cursor-pointer"
                 >
                   Xong
                 </button>

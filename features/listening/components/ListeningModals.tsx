@@ -157,7 +157,7 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
                   id="sentence-report-reason"
                   value={reason}
                   onChange={(e) => handleReasonUpdate(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl bg-surface-input border border-theme text-main font-medium outline-none focus:border-brand focus:bg-surface"
+                  className="w-full h-10 px-4 rounded-full bg-surface-input border border-theme text-main font-medium outline-none focus:border-brand focus:bg-surface transition-colors"
                 >
                   <option value="spelling">Lỗi chính tả / dấu câu trong text</option>
                   <option value="audio">Lỗi phát âm / audio không khớp</option>
@@ -179,7 +179,7 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
                   value={description}
                   onChange={(e) => handleDescriptionUpdate(e.target.value)}
                   placeholder="Mô tả cụ thể lỗi bạn thấy để ban biên tập sửa nhanh hơn..."
-                  className="w-full p-3 rounded-xl bg-surface-input border border-theme text-main font-medium outline-none focus:border-brand focus:bg-surface placeholder:text-muted-theme"
+                  className="w-full px-4 py-2.5 rounded-[20px] bg-surface-input border border-theme text-main font-medium outline-none focus:border-brand focus:bg-surface placeholder:text-muted-theme transition-colors"
                 />
               </div>
 
@@ -187,14 +187,14 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl bg-surface-hover hover:bg-surface border border-theme text-main font-semibold transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-surface-input hover:bg-surface border border-theme text-main font-semibold transition-colors cursor-pointer"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold transition-colors active:scale-95 cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold transition-colors active:scale-95 cursor-pointer"
                 >
                   {isSubmitting ? "Đang gửi..." : "Gửi Báo Cáo"}
                 </button>

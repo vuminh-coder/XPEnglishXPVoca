@@ -2,17 +2,30 @@
 
 import React, { useState } from "react";
 import { useAiChatbotStore } from "@/stores/aiChatbotStore";
+import { useUserStore } from "@/stores/userStore";
 import { AiSparkleAvatar } from "@/shared/components/ui/AiSparkleIcon";
+import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import { X, RotateCcw, Check } from "lucide-react";
 
 export default function ChatbotHeader() {
-  const { setIsOpen, clearMessages, dbData, isLoading } = useAiChatbotStore();
+  const { setIsOpen, clearMessages, dbData, isDbLoading, isLoading } = useAiChatbotStore();
+  const storeUser = useUserStore((state) => state.user);
+  const isAuthenticated = useUserStore((state) => state.isAuthenticated);
   const [showConfirmReset, setShowConfirmReset] = useState(false);
 
-  const user = dbData?.user || {
-    currentStreak: 1,
-    level: 1,
-  };
+  const resolvedLevel =
+    typeof dbData?.user?.level === "number"
+      ? dbData.user.level
+      : isAuthenticated && typeof storeUser?.level === "number"
+        ? storeUser.level
+        : null;
+
+  const resolvedStreak =
+    typeof dbData?.user?.currentStreak === "number"
+      ? dbData.user.currentStreak
+      : isAuthenticated && typeof storeUser?.currentStreak === "number"
+        ? storeUser.currentStreak
+        : null;
 
   const handleConfirmReset = () => {
     clearMessages();
@@ -20,34 +33,32 @@ export default function ChatbotHeader() {
   };
 
   return (
-    <div className="px-4 py-3 bg-surface border-b border-theme flex items-center justify-between select-none shrink-0 gap-2">
+    <div className="px-3.5 py-2.5 bg-surface border-b border-theme flex items-center justify-between select-none shrink-0 gap-2">
       {/* Unboxed Identity with 4-point Diamond Mark */}
       <div className="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
         <AiSparkleAvatar label="XP Mentor" isActive={isLoading} size="sm" />
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-baseline gap-1.5">
-            <span className="font-bold text-sm text-main tracking-tight">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="font-bold text-sm text-main tracking-tight shrink-0">
               XP Mentor
             </span>
-            <span className="text-[0.6875rem] font-medium text-sub tabular-nums">
-              · Lv.{user.level} · {user.currentStreak} ngày streak
-            </span>
+            {resolvedLevel !== null ? (
+              <span className="text-[0.6875rem] font-medium text-sub tabular-nums truncate">
+                · Lv.{resolvedLevel}
+                {resolvedStreak !== null && resolvedStreak > 0
+                  ? ` · ${resolvedStreak} ngày streak`
+                  : ""}
+              </span>
+            ) : isDbLoading ? (
+              <ShimmerBox className="h-3 w-20 rounded" />
+            ) : null}
           </div>
         </div>
       </div>
 
       {/* Action Controls */}
       <div className="flex items-center gap-1 shrink-0">
-        {!showConfirmReset && (
-          <span
-            className="hidden sm:inline text-[0.6875rem] font-mono text-muted-theme pr-1 select-none"
-            title="Phím tắt đóng/mở nhanh: Ctrl + /"
-          >
-            Ctrl+/
-          </span>
-        )}
-
         {showConfirmReset ? (
           <div className="flex items-center gap-1 text-xs shrink-0">
             <span className="text-[0.6875rem] font-semibold text-rose-600 dark:text-rose-400 px-1 whitespace-nowrap">

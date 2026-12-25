@@ -114,16 +114,16 @@ export function AiConversationInputDock({
           </div>
         )}
 
-        {/* Full-Box Border Composer (Flat Folio Surface) */}
-        <div className="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-xl bg-surface border border-theme-strong focus-within:border-brand focus-within:ring-2 focus-within:ring-[var(--color-primary-ring)] transition-colors">
+        {/* Messenger-Style Single-Row Pill Composer */}
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onMicrophoneToggle}
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
+            className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors shrink-0 cursor-pointer active:scale-95 ${
               isRecording
-                ? "bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)] text-[var(--color-primary-contrast)]"
+                ? "bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)] text-[var(--color-primary-contrast)] animate-pulse"
                 : hasTextToSubmit
-                ? "bg-canvas-subtle hover:bg-surface-hover border border-theme text-main"
+                ? "bg-surface-input hover:bg-surface border border-theme text-main"
                 : "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)]"
             }`}
             title={
@@ -139,7 +139,7 @@ export function AiConversationInputDock({
             )}
           </button>
 
-          <div className="relative flex-1 min-w-0">
+          <div className="flex-1 min-w-0 h-10 rounded-full bg-surface-input border border-theme focus-within:bg-surface focus-within:border-brand px-4 flex items-center gap-1.5 transition-colors">
             <input
               ref={resolvedInputRef}
               type="text"
@@ -162,9 +162,7 @@ export function AiConversationInputDock({
                   : "Nhập câu trả lời bằng tiếng Anh..."
               }
               aria-label="Nội dung hội thoại tiếng Anh"
-              className={`w-full h-9 sm:h-10 bg-transparent border-0 pl-1.5 sm:pl-2 ${
-                inputText || spokenText ? "pr-7" : "pr-2"
-              } text-base sm:text-sm font-normal text-main placeholder:text-muted-theme focus:outline-none`}
+              className="flex-1 min-w-0 h-full bg-transparent border-0 p-0 text-base sm:text-sm font-normal text-main placeholder:text-muted-theme focus:outline-none"
             />
             {(inputText || spokenText) && (
               <button
@@ -173,8 +171,9 @@ export function AiConversationInputDock({
                   setInputText("");
                   onResetSpeech();
                 }}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-theme hover:text-crimson-text transition-colors p-1 cursor-pointer"
+                className="w-7 h-7 rounded-full inline-flex items-center justify-center text-muted-theme hover:text-crimson-text hover:bg-surface-hover transition-colors cursor-pointer shrink-0 -mr-1.5"
                 title="Xóa văn bản"
+                aria-label="Xóa văn bản"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -185,15 +184,15 @@ export function AiConversationInputDock({
             type="button"
             onClick={() => onSendMessage()}
             disabled={!hasTextToSubmit || isAiTyping}
-            className={`h-9 sm:h-10 px-3 sm:px-4 rounded-lg text-xs sm:text-sm flex items-center gap-1.5 shrink-0 transition-colors ${
+            aria-label={isAiTyping ? "Đang gửi câu trả lời" : "Gửi câu trả lời"}
+            className={`w-10 h-10 rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${
               hasTextToSubmit && !isAiTyping
-                ? "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-semibold cursor-pointer"
-                : "bg-canvas-subtle border border-theme text-sub font-medium opacity-75 cursor-not-allowed"
+                ? "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] cursor-pointer active:scale-95"
+                : "bg-surface-input border border-theme text-muted-theme cursor-not-allowed"
             }`}
-            title="Gửi câu trả lời (Enter)"
+            title={isAiTyping ? "Đang gửi..." : "Gửi câu trả lời (Enter)"}
           >
-            <Send className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{isAiTyping ? "Đang gửi..." : "Gửi câu"}</span>
+            <Send className="w-4 h-4 stroke-[2]" aria-hidden="true" />
           </button>
         </div>
       </div>

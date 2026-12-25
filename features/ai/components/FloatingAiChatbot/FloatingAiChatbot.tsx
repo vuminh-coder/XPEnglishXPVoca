@@ -11,7 +11,7 @@ import ProactiveNudgeBubble from "./ProactiveNudgeBubble";
 import { AiSparkleAvatar } from "@/shared/components/ui/AiSparkleIcon";
 import { X } from "lucide-react";
 
-const BUBBLE_SIZE = 48; // 48px standard floating bubble
+const BUBBLE_SIZE = 44; // Compact 44px floating bubble (meets 44px touch target)
 const PADDING = 16;
 const DRAG_THRESHOLD = 5;
 
@@ -288,7 +288,7 @@ export default function FloatingAiChatbot() {
               toggleOpen();
             }
           }}
-          className={`relative w-12 h-12 rounded-full bg-surface border border-theme shadow-lg flex items-center justify-center transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand hover:border-brand/50 ${
+          className={`relative w-[44px] h-[44px] rounded-full bg-surface border border-theme shadow-lg flex items-center justify-center transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand hover:border-brand/50 ${
             isOpen ? "opacity-0 scale-75 pointer-events-none" : "opacity-100 scale-100"
           }`}
           title="XP Mentor (Ctrl + /)"
@@ -354,13 +354,13 @@ export default function FloatingAiChatbot() {
             transition={{ type: "spring", stiffness: 400, damping: 30 }}
             style={{
               position: "fixed",
-              bottom: "max(20px, calc(env(safe-area-inset-bottom, 0px) + 16px))",
+              bottom: "max(18px, calc(env(safe-area-inset-bottom, 0px) + 14px))",
               right: bubblePosition.side === "right" ? PADDING : "auto",
               left: bubblePosition.side === "left" ? PADDING : "auto",
               zIndex: 100,
-              height: "min(560px, calc(100dvh - 48px))",
+              height: "min(484px, calc(100dvh - 48px))",
             }}
-            className="w-[94vw] sm:w-[24.5rem] max-w-[calc(100vw-24px)] max-md:!z-[350] max-md:!bottom-[calc(62px+env(safe-area-inset-bottom,0px))] max-md:!h-[min(520px,calc(100dvh-132px))] rounded-2xl bg-surface shadow-2xl shadow-slate-900/15 border border-theme flex flex-col overflow-hidden"
+            className="w-[calc(100vw-32px)] sm:w-[368px] max-w-[calc(100vw-24px)] max-md:!z-[350] max-md:!bottom-[calc(62px+env(safe-area-inset-bottom,0px))] max-md:!h-[min(448px,calc(100dvh-132px))] rounded-2xl bg-surface shadow-2xl shadow-slate-900/15 border border-theme flex flex-col overflow-hidden"
           >
             {/* Minimalist Agency Header */}
             <ChatbotHeader />

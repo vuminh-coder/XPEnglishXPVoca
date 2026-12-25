@@ -47,8 +47,8 @@ export default function DashboardLoading() {
             </div>
 
             <div className="hidden sm:flex items-center gap-2 shrink-0">
-              <ShimmerBox className="h-9 w-28 rounded-lg" />
-              <ShimmerBox className="h-9 w-24 rounded-lg" />
+              <ShimmerBox className="h-9 w-30 rounded-full" />
+              <ShimmerBox className="h-9 w-26 rounded-full" />
             </div>
           </div>
 
@@ -89,7 +89,7 @@ export default function DashboardLoading() {
                       <ShimmerBox className="h-full w-1/2 rounded-full bg-brand/30" />
                     </div>
                   </div>
-                  <ShimmerBox className="h-11 w-full sm:w-40 rounded-lg bg-brand/30" />
+                  <ShimmerBox className="h-11 w-full sm:w-44 rounded-full bg-brand/30" />
                 </div>
               </div>
             </div>
@@ -98,7 +98,7 @@ export default function DashboardLoading() {
             <div className="px-4 sm:px-6 py-6 sm:py-7 space-y-4 bg-canvas">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <ShimmerBox className="h-8 w-8 rounded-lg bg-brand/15 shrink-0" />
+                  <ShimmerBox className="h-8 w-8 rounded-full bg-brand/15 shrink-0" />
                   <div className="space-y-1 min-w-0">
                     <ShimmerBox className="h-4 w-48 rounded" />
                     <ShimmerBox className="h-3 w-28 rounded opacity-70" />
@@ -172,7 +172,7 @@ export default function DashboardLoading() {
 
               <div className="pt-3 border-t border-theme flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-brand/15 shrink-0" />
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-brand/15 shrink-0" />
                   <ShimmerBox className="h-3.5 w-40 rounded bg-brand/20" />
                 </div>
                 <ShimmerBox className="h-4 w-20 rounded" />
@@ -186,8 +186,8 @@ export default function DashboardLoading() {
                 <ShimmerBox className="h-4 w-28 rounded" />
               </div>
               <div className="flex gap-2">
-                <ShimmerBox className="h-10 flex-1 rounded-lg border border-theme" />
-                <ShimmerBox className="h-10 w-16 rounded-lg bg-brand-tint shrink-0" />
+                <ShimmerBox className="h-10 flex-1 rounded-full border border-theme" />
+                <ShimmerBox className="h-10 w-10 rounded-full bg-brand-tint shrink-0" />
               </div>
             </div>
 
@@ -237,8 +237,8 @@ export default function DashboardLoading() {
               </div>
 
               <div className="pt-0.5 flex items-center gap-2">
-                <ShimmerBox className="h-10 rounded-lg bg-emerald-tint flex-1" />
-                <ShimmerBox className="h-10 w-10 rounded-lg bg-surface border border-theme shrink-0" />
+                <ShimmerBox className="h-10 rounded-full bg-emerald-tint flex-1" />
+                <ShimmerBox className="h-10 w-10 rounded-full bg-surface border border-theme shrink-0" />
               </div>
             </div>
 
@@ -285,7 +285,7 @@ export default function DashboardLoading() {
                 {[1, 2, 3, 4, 5].map((quest) => (
                   <div key={quest} className="flex items-center justify-between gap-3 py-2.5">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <ShimmerBox className="w-9 h-9 rounded-lg shrink-0" />
+                      <ShimmerBox className="w-9 h-9 rounded-full shrink-0" />
                       <div className="space-y-1.5 flex-1">
                         <ShimmerBox className="h-3.5 w-32 sm:w-44 rounded" />
                         <ShimmerBox className="h-1.5 w-24 rounded-full" />

@@ -16,6 +16,12 @@ import { AiConversationTopBar } from "@/features/ai/conversation/components/AiCo
 import { AiConversationInspectorDock } from "@/features/ai/conversation/components/AiConversationInspectorDock";
 import { AiConversationInputDock } from "@/features/ai/conversation/components/AiConversationInputDock";
 import { aiTopics, DEFAULT_FREE_TALK_TOPIC } from "@/features/ai/conversation/data/aiTopics";
+import { diffCorrectedSentence } from "@/features/ai/conversation/utils/inlineDiff";
+import {
+  extractSingleSentenceExplanation,
+  isReplyLikeBetterPhrasing,
+  mergeFeedbackAndExplanation,
+} from "@/features/ai/conversation/utils/sentenceAnalysisHelpers";
 import type { Message } from "@/features/ai/conversation/types";
 
 function createMemoryStorage(): Storage {
@@ -47,7 +53,7 @@ describe("AI Conversation UI Fixes (/ai/conversation)", () => {
     vi.restoreAllMocks();
   });
 
-  it("eliminates duplicate corrected/betterPhrasing sentences, removes focusTopic duplication & right hairline, and exposes audio button on corrected sentence", () => {
+  it("renders collapsed 13px 'Xem sửa lỗi' link under user error bubble, expands into one flat inline-diff fix block without removed labels, and speaks corrected sentence", () => {
     const onSpeakText = vi.fn();
     const messages: Message[] = [
       {
@@ -63,7 +69,7 @@ describe("AI Conversation UI Fixes (/ai/conversation)", () => {
           hasError: true,
           original: "I think algorithm object help clip viral quite fast",
           corrected: "I think algorithms really help clips go viral quickly.",
-          explanation: "Chúng ta dùng 'algorithms' số nhiều và động từ 'help' sau đó.",
+          explanation: "Dùng 'algorithms' số nhiều và động từ 'help'. Câu này sẽ tự nhiên hơn.",
         },
         betterPhrasing: "I think algorithms really help clips go viral quickly.",
       },
@@ -85,46 +91,171 @@ describe("AI Conversation UI Fixes (/ai/conversation)", () => {
       />
     );
 
-    // 1. Corrected sentence must appear ONLY ONCE (not repeated in 'Gợi ý tự nhiên hơn')
-    const correctedOccurrences = screen.getAllByText(
+    // 1. Collapsed by default: only "Xem sửa lỗi" 13px trigger; no badges, summary, "Câu gốc:", "Sửa chuẩn", or "Nhận xét:"
+    const fixToggle = screen.getByRole("button", { name: /Xem sửa lỗi/i });
+    expect(fixToggle).toHaveAttribute("aria-expanded", "false");
+    expect(fixToggle.className).toContain("text-[13px]");
+    expect(screen.queryByText(/Cần sửa lỗi|Có thể sửa|Tự nhiên/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Thuật toán giúp video viral nhanh")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Câu gốc:|Sửa chuẩn|Nhận xét:|Gợi ý tự nhiên hơn/)).not.toBeInTheDocument();
+    expect(container.querySelector("[data-corrected-sentence]")).toBeNull();
+
+    // 2. Expand into ONE flat block (#F6F6F7 via CSS var, radius 14px, padding 12px)
+    fireEvent.click(fixToggle);
+    expect(fixToggle).toHaveAttribute("aria-expanded", "true");
+
+    const correctedParagraph = container.querySelector("[data-corrected-sentence]");
+    expect(correctedParagraph?.getAttribute("data-corrected-sentence")).toBe(
       "I think algorithms really help clips go viral quickly."
     );
-    expect(correctedOccurrences).toHaveLength(1);
-    expect(screen.queryByText(/Gợi ý tự nhiên hơn/)).not.toBeInTheDocument();
+    const fixBlock = correctedParagraph?.closest(".rounded-\\[14px\\]");
+    expect(fixBlock).not.toBeNull();
+    expect(fixBlock?.className).toContain("p-[12px]");
+    expect(fixBlock?.className).not.toContain("border");
 
-    // 2. focusTopic must appear ONLY ONCE on the header pill (not repeated as 'Ý câu bạn nói:')
-    expect(screen.getAllByText("Thuật toán giúp video viral nhanh")).toHaveLength(1);
-    expect(screen.queryByText(/Ý câu bạn nói/)).not.toBeInTheDocument();
+    // 3. Additions & deletions styled cleanly without per-word background pills
+    const insEls = Array.from(container.querySelectorAll("ins"));
+    const delEls = Array.from(container.querySelectorAll("del"));
+    expect(insEls.length).toBeGreaterThan(0);
+    expect(delEls.length).toBeGreaterThan(0);
+    expect(insEls[0].className).toContain("underline");
+    expect(insEls[0].className).not.toMatch(/\bbg-/);
+    expect(delEls[0].className).toContain("line-through");
+    expect(delEls[0].className).not.toMatch(/\bbg-/);
 
-    // 3. No awkward floating border-r-2 hairline
-    expect(container.querySelector(".border-r-2")).toBeNull();
+    // 4. Explanation is capped to max 1 sentence at 13px without "Nhận xét:" label
+    expect(screen.getByText("Dùng 'algorithms' số nhiều và động từ 'help'.")).toBeInTheDocument();
+    expect(screen.queryByText(/Câu này sẽ tự nhiên hơn/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Nhận xét:/)).not.toBeInTheDocument();
 
-    // 4. Inline audio button right inside the corrected grammar block speaks the corrected sentence
-    const playCorrectedBtn = screen.getByTitle("Nghe câu sửa chuẩn");
-    fireEvent.click(playCorrectedBtn);
+    // 5. Speaker icon button (44px) at end of line 1 speaks corrected sentence
+    const speakBtn = screen.getByRole("button", { name: "Nghe câu đã sửa" });
+    expect(speakBtn.className).toContain("w-11 h-11");
+    fireEvent.click(speakBtn);
     expect(onSpeakText).toHaveBeenCalledWith(
       "I think algorithms really help clips go viral quickly."
     );
   });
 
-  it("renders 'Gợi ý tự nhiên hơn' when genuinely distinct from grammar correction", () => {
-    const onSpeakText = vi.fn();
+  it("renders Messenger cluster radii/spacing, 28px AI avatar on last cluster item only, no user avatar, 44px icon-only actions, and inline bubble translation", () => {
     const messages: Message[] = [
       {
-        id: "u2",
+        id: "a1",
+        role: "ai",
+        text: "Hey there!",
+        vietnameseTranslation: "Chào bạn!",
+      },
+      {
+        id: "a2",
+        role: "ai",
+        text: "How did your morning go?",
+        vietnameseTranslation: "Buổi sáng của bạn thế nào?",
+      },
+      {
+        id: "u-ok",
+        role: "user",
+        text: "It went great, thanks!",
+        sentenceAnalysis: {
+          focusTopic: "Trả lời buổi sáng tốt lành",
+          quality: "natural",
+          feedback: "Câu tự nhiên.",
+        },
+      },
+      {
+        id: "u-fix",
         role: "user",
         text: "I go to school yesterday.",
+        sentenceAnalysis: {
+          focusTopic: "Đi học hôm qua",
+          quality: "has_error",
+          feedback: "Dùng quá khứ đơn.",
+        },
         grammarCorrection: {
           hasError: true,
           original: "I go to school yesterday.",
           corrected: "I went to school yesterday.",
-          explanation: "Dùng thì quá khứ đơn với 'yesterday'.",
+          explanation: "Dùng 'went' với 'yesterday'.",
         },
-        betterPhrasing: "I headed to school yesterday.",
       },
     ];
 
-    render(
+    const { container } = render(
+      <AiConversationChatStream
+        messages={messages}
+        currentTopic={DEFAULT_FREE_TALK_TOPIC}
+        isAiTyping={false}
+        soundEnabled={true}
+        onToggleSound={vi.fn()}
+        showTranslations={{ a1: true }}
+        onToggleTranslation={vi.fn()}
+        onWordClick={vi.fn()}
+        onSpeakText={vi.fn()}
+        user={{ fullName: "Minh" }}
+        chatBottomRef={createRef<HTMLDivElement>()}
+      />
+    );
+
+    const rows = Array.from(container.querySelectorAll("[data-msg-role]"));
+    expect(rows).toHaveLength(4);
+
+    // Cluster spacing & corner radii (a1 -> a2 = 2px, a2 -> u-ok = 16px, u-ok -> u-fix = 2px)
+    expect(rows[1].className).toContain("mt-[2px]");
+    expect(rows[2].className).toContain("mt-[16px]");
+    expect(rows[3].className).toContain("mt-[2px]");
+
+    // AI avatar 28px (w-7 h-7) rendered ONLY on a2 (last in AI cluster); User avatar 28px rendered ONLY on u-fix (last in User cluster)
+    const avatars = screen.getAllByTestId("ai-sparkle-avatar");
+    expect(avatars).toHaveLength(1);
+    expect(avatars[0].className).toContain("w-7 h-7");
+    expect(rows[0].querySelector('[data-testid="ai-sparkle-avatar"]')).toBeNull();
+    expect(rows[1].querySelector('[data-testid="ai-sparkle-avatar"]')).not.toBeNull();
+    expect(rows[2].querySelector('[title="Minh"]')).toBeNull();
+    expect(rows[3].querySelector('[title="Minh"]')).not.toBeNull();
+    expect(rows[3].querySelector('[title="Minh"]')?.className).toContain("w-7 h-7");
+
+    // Cluster join corners: a1 bl-4px, a2 tl-4px, u-ok br-4px, u-fix tr-4px
+    expect(rows[0].innerHTML).toContain("rounded-bl-[4px]");
+    expect(rows[1].innerHTML).toContain("rounded-tl-[4px]");
+    expect(rows[2].innerHTML).toContain("rounded-br-[4px]");
+    expect(rows[3].innerHTML).toContain("rounded-tr-[4px]");
+
+    // User natural sentence renders NO "Xem sửa lỗi"; only u-fix renders it
+    expect(screen.getAllByRole("button", { name: /Xem sửa lỗi/i })).toHaveLength(1);
+
+    // Translation appears inside a1's bubble below a divider border-t
+    const transEl = screen.getByText("Chào bạn!");
+    expect(transEl.className).toContain("border-t");
+    expect(rows[0].contains(transEl)).toBe(true);
+
+    // Icon-only 44px action buttons have aria-labels and no visible text labels
+    const hearButtons = screen.getAllByRole("button", { name: "Nghe câu AI" });
+    expect(hearButtons[0].className).toContain("w-11 h-11");
+    expect(screen.queryByText("Nghe lại")).not.toBeInTheDocument();
+    expect(screen.queryByText("Xem bản dịch")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sao chép")).not.toBeInTheDocument();
+  });
+
+  it("handles screenshot error sentences cleanly and caps explanations at 1 sentence", () => {
+    const messages: Message[] = [
+      {
+        id: "u-reply-leak",
+        role: "user",
+        text: "Yes, I feel very tired, I feel very sleepy in the class next morning",
+        sentenceAnalysis: {
+          focusTopic: "Cảm giác buồn ngủ ở lớp sáng hôm sau",
+          quality: "has_error",
+          feedback: "Cần thêm từ nối giữa hai vế.",
+        },
+        grammarCorrection: {
+          hasError: true,
+          original: "Yes, I feel very tired, I feel very sleepy in the class next morning",
+          corrected: "Yes, I feel very tired, and I feel very sleepy in class the next morning.",
+          explanation: "Thêm 'and' nối hai vế câu và dùng 'in class the next morning'.",
+        },
+      },
+    ];
+
+    const { container } = render(
       <AiConversationChatStream
         messages={messages}
         currentTopic={DEFAULT_FREE_TALK_TOPIC}
@@ -134,18 +265,25 @@ describe("AI Conversation UI Fixes (/ai/conversation)", () => {
         showTranslations={{}}
         onToggleTranslation={vi.fn()}
         onWordClick={vi.fn()}
-        onSpeakText={onSpeakText}
+        onSpeakText={vi.fn()}
         user={null}
         chatBottomRef={createRef<HTMLDivElement>()}
       />
     );
 
-    expect(screen.getByText("I went to school yesterday.")).toBeInTheDocument();
-    expect(screen.getByText("Gợi ý tự nhiên hơn")).toBeInTheDocument();
-    expect(screen.getByText("I headed to school yesterday.")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByTitle("Nghe phát âm câu mẫu"));
-    expect(onSpeakText).toHaveBeenCalledWith("I headed to school yesterday.");
+    const toggleBtn = screen.getByRole("button", { name: /Xem sửa lỗi/i });
+    fireEvent.click(toggleBtn);
+    expect(
+      container.querySelector(
+        '[data-corrected-sentence="Yes, I feel very tired, and I feel very sleepy in class the next morning."]'
+      )
+    ).not.toBeNull();
+    expect(
+      extractSingleSentenceExplanation(
+        "Thêm 'and' nối hai vế. Dùng 'in class' thay vì 'in the class'.",
+        "Fallback."
+      )
+    ).toBe("Thêm 'and' nối hai vế.");
   });
 
   it("renders a searchable scrollable topic dropdown when focusing Desktop TopBar topic input", () => {
@@ -220,9 +358,13 @@ describe("AI Conversation UI Fixes (/ai/conversation)", () => {
       />
     );
 
+    // Opens fix block cleanly when clicking "Xem sửa lỗi"
+    fireEvent.click(screen.getByRole("button", { name: /Xem sửa lỗi/i }));
     expect(
-      screen.getByText("I think algorithms really help clips go viral quite fast.")
-    ).toBeInTheDocument();
+      document.querySelector(
+        '[data-corrected-sentence="I think algorithms really help clips go viral quite fast."]'
+      )
+    ).not.toBeNull();
     expect(screen.queryByText("Gợi ý tự nhiên hơn")).not.toBeInTheDocument();
   });
 
@@ -297,5 +439,37 @@ describe("AI Conversation UI Fixes (/ai/conversation)", () => {
         name: /What do you think makes a video go viral\?/,
       })
     ).not.toBeInTheDocument();
+  });
+
+  it("computes clean word-level inline diffs, merges overlapping comments, and rejects reply-like betterPhrasing", () => {
+    const diff = diffCorrectedSentence(
+      "Yes, I feel very tired, I feel very sleepy in the class next morning",
+      "Yes, I feel very tired, and I feel very sleepy in class the next morning."
+    );
+    expect(diff.some((s) => s.type === "add" && s.text === "and")).toBe(true);
+    expect(diff.some((s) => s.type === "del" && s.text === "the")).toBe(true);
+    expect(diff.some((s) => s.type === "add" && s.text === "the")).toBe(true);
+    expect(diff.some((s) => s.type === "add" && s.text === ".")).toBe(true);
+
+    expect(
+      mergeFeedbackAndExplanation(
+        "Cần chia thì quá khứ đơn 'went'.",
+        "Dùng quá khứ đơn 'went' với 'yesterday'."
+      )
+    ).toBe("Dùng quá khứ đơn 'went' với 'yesterday'.");
+
+    expect(
+      isReplyLikeBetterPhrasing(
+        "Yes, I feel very tired, I feel very sleepy in the class next morning",
+        "Yeah, I totally know that feeling—it's so hard to stay awake when you're super sleepy!"
+      )
+    ).toBe(true);
+
+    expect(
+      isReplyLikeBetterPhrasing(
+        "Yes, I feel very tired, I feel very sleepy in the class next morning",
+        "Yeah, I end up feeling exhausted and super sleepy in class the next morning."
+      )
+    ).toBe(false);
   });
 });

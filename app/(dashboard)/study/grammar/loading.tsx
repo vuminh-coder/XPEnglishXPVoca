@@ -25,12 +25,12 @@ export default function GrammarLoading() {
             </div>
             <ShimmerText className="h-4 w-80 max-w-full rounded" />
           </div>
-          <ShimmerBox className="h-9 w-44 rounded-lg bg-brand/25 shrink-0" />
+          <ShimmerBox className="h-10 w-44 rounded-full bg-brand/25 shrink-0" />
         </div>
 
-        {/* Toolbar: 5 Underline Tabs (Explicit Widths!) + Bordered Inline Search */}
+        {/* Toolbar: 5 Underline Tabs (Explicit Widths!) + Messenger-Pill Search */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-theme pb-2.5">
-          <div className="flex items-center gap-5 sm:gap-6 overflow-hidden">
+          <div className="flex items-center gap-3.5 sm:gap-4 xl:gap-5 overflow-hidden">
             {[64, 96, 88, 100, 68].map((w, i) => (
               <ShimmerBox
                 key={i}
@@ -39,7 +39,7 @@ export default function GrammarLoading() {
               />
             ))}
           </div>
-          <ShimmerBox className="h-9 w-full lg:w-72 rounded-lg" />
+          <ShimmerBox className="h-10 w-full lg:w-64 xl:w-72 rounded-full" />
         </div>
 
         {/* 3 Curated 5-column Unboxed Tile Rows (Basic + Intermediate + Advanced) */}
@@ -58,8 +58,8 @@ export default function GrammarLoading() {
                 <ShimmerText className="h-3.5 w-72 rounded opacity-75" />
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <ShimmerBox className="h-8 w-8 rounded-lg" />
-                <ShimmerBox className="h-8 w-20 rounded-lg" />
+                <ShimmerBox className="h-8 w-16 rounded-full" />
+                <ShimmerBox className="h-8 w-20 rounded-full" />
               </div>
             </div>
 

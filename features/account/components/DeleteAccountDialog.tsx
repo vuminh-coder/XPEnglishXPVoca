@@ -205,7 +205,7 @@ export function DeleteAccountDialog({
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 autoComplete="current-password"
                 placeholder="Nhập mật khẩu để xác nhận"
-                className="w-full h-11 rounded-xl border border-theme bg-surface-input px-3 text-base sm:text-sm text-main placeholder:text-muted-theme focus:bg-surface focus:border-brand focus:outline-none"
+                className="w-full h-11 rounded-full border border-theme bg-surface-input px-4 text-base sm:text-sm text-main placeholder:text-muted-theme focus:bg-surface focus:border-brand focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
               />
             </div>
           ) : (
@@ -222,7 +222,7 @@ export function DeleteAccountDialog({
                 value={confirmPhrase}
                 onChange={(e) => setConfirmPhrase(e.target.value)}
                 placeholder="XOA TAI KHOAN"
-                className="w-full h-11 rounded-xl border border-theme bg-surface-input px-3 text-base sm:text-sm text-main placeholder:text-muted-theme focus:bg-surface focus:border-brand focus:outline-none"
+                className="w-full h-11 rounded-full border border-theme bg-surface-input px-4 text-base sm:text-sm text-main placeholder:text-muted-theme focus:bg-surface focus:border-brand focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
               />
             </div>
           )}
@@ -241,14 +241,14 @@ export function DeleteAccountDialog({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="h-10 px-4 rounded-xl border border-theme bg-transparent hover:bg-surface-hover text-xs font-semibold text-main transition-colors cursor-pointer disabled:opacity-50"
+              className="h-10 px-5 rounded-full border border-theme bg-transparent hover:bg-surface-hover text-xs font-semibold text-main transition-colors cursor-pointer disabled:opacity-50"
             >
               Hủy bỏ
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-10 px-4 rounded-xl bg-crimson-accent hover:opacity-90 text-[var(--color-primary-contrast)] text-xs font-bold inline-flex items-center gap-1.5 transition-opacity cursor-pointer disabled:opacity-50"
+              className="h-10 px-5 rounded-full bg-crimson-accent hover:opacity-90 text-[var(--color-primary-contrast)] text-xs font-bold inline-flex items-center gap-1.5 transition-opacity cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

@@ -199,12 +199,12 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
         </div>
       )}
 
-      {/* Solid Check-in Action + Direct Notification Switch */}
+      {/* Pill Check-in Action + Direct Notification Switch */}
       <div className="pt-0.5">
         {isLoadingCheckin ? (
           <div role="status" aria-label="Đang tải trạng thái điểm danh" className="flex items-center gap-2">
-            <ShimmerBox className="h-10 flex-1 rounded-lg bg-emerald-tint" />
-            <ShimmerBox className="h-10 w-10 rounded-lg bg-surface border border-theme shrink-0" />
+            <ShimmerBox className="h-10 flex-1 rounded-full bg-emerald-tint" />
+            <ShimmerBox className="h-10 w-10 rounded-full bg-surface border border-theme shrink-0" />
           </div>
         ) : (
           <div className="flex items-center gap-2">
@@ -213,7 +213,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
                 type="button"
                 disabled
                 aria-disabled="true"
-                className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-emerald-tint border border-theme text-emerald-text font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 select-none cursor-default disabled:opacity-100"
+                className="flex-1 min-w-0 h-10 px-4 rounded-full bg-emerald-tint border border-theme text-emerald-text font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 select-none cursor-default disabled:opacity-100"
               >
                 <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="truncate">Đã điểm danh</span>
@@ -223,7 +223,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
                 type="button"
                 onClick={handleCheckIn}
                 disabled={isCheckingIn}
-                className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] text-[var(--color-primary-contrast)] font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="flex-1 min-w-0 h-10 px-4 rounded-full bg-emerald-accent hover:bg-[var(--color-success-hover)] text-[var(--color-primary-contrast)] font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {isCheckingIn ? (
                   <Loader2 className="w-4 h-4 animate-spin text-[var(--color-primary-contrast)] shrink-0" aria-hidden="true" />
@@ -246,7 +246,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
                   ? "Đang bật nhắc học. Bấm để tắt"
                   : "Bật nhắc học hằng ngày"
               }
-              className="shrink-0 w-10 h-10 rounded-lg border border-theme bg-surface hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
+              className="shrink-0 w-10 h-10 rounded-full border border-theme bg-surface-input hover:bg-surface hover:border-theme-strong flex items-center justify-center transition-colors cursor-pointer"
             >
               {notificationsEnabled ? (
                 <Bell className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />

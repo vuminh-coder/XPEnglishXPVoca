@@ -148,7 +148,7 @@ export function PracticeCompanionSpeech({
                 onClick={() => speak(0.9)}
                 title={`Nghe giọng ${activeCharacter.name} - Tốc độ chuẩn (Phím A)`}
                 aria-label="Nghe phát âm chuẩn"
-                className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
+                className="p-1.5 rounded-full text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
               >
                 <Volume2 className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
               </button>
@@ -157,7 +157,7 @@ export function PracticeCompanionSpeech({
                 onClick={() => speak(0.65)}
                 title="Nghe phát âm chậm rãi (Phím S)"
                 aria-label="Nghe phát âm chậm rãi"
-                className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
+                className="p-1.5 rounded-full text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
               >
                 <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
               </button>

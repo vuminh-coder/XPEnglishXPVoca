@@ -190,7 +190,7 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
       mode: DEFAULT_THEME_PREFERENCE.mode,
       palette: DEFAULT_THEME_PREFERENCE.palette,
       resolvedTheme: "light",
-      theme: "system",
+      theme: "light",
     });
   });
 
@@ -214,9 +214,9 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
     }
   });
 
-  it("defines 3 modes and 4 palettes with default { mode: 'system', palette: 'blue' } and exact legacy migration", () => {
-    expect(DEFAULT_THEME_PREFERENCE).toEqual({ mode: "system", palette: "blue" });
-    expect(THEME_MODES.map((m) => m.id)).toEqual(["light", "dark", "system"]);
+  it("defines 2 modes (Sáng | Tối, no Thiết bị) and 4 palettes with default { mode: 'light', palette: 'blue' } and exact legacy migration", () => {
+    expect(DEFAULT_THEME_PREFERENCE).toEqual({ mode: "light", palette: "blue" });
+    expect(THEME_MODES.map((m) => m.id)).toEqual(["light", "dark"]);
     expect(THEME_PALETTES.map((p) => p.id)).toEqual([
       "blue",
       "purple",
@@ -233,7 +233,11 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
       ["pink-dark", { mode: "dark", palette: "pink" }],
       ["light", { mode: "light", palette: "neutral" }],
       ["dark", { mode: "dark", palette: "neutral" }],
-      ["system", { mode: "system", palette: "blue" }],
+      ["system", { mode: "light", palette: "blue" }],
+      [
+        JSON.stringify({ mode: "system", palette: "purple" }),
+        { mode: "light", palette: "purple" },
+      ],
     ];
 
     for (const [legacyKey, expected] of legacyCases) {
@@ -248,11 +252,11 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
     // Malformed / invalid values fall back cleanly and persist canonical default
     localStorage.setItem(THEME_STORAGE_KEY, "{broken-json");
     expect(readAndMigrateThemePreference()).toEqual({
-      mode: "system",
+      mode: "light",
       palette: "blue",
     });
     expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) || "{}")).toEqual({
-      mode: "system",
+      mode: "light",
       palette: "blue",
     });
 
@@ -261,7 +265,7 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
       JSON.stringify({ mode: "dark", palette: "sage-invalid" })
     );
     expect(readAndMigrateThemePreference()).toEqual({
-      mode: "system",
+      mode: "light",
       palette: "blue",
     });
 
@@ -273,13 +277,13 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
       });
     expect(() => readAndMigrateThemePreference()).not.toThrow();
     expect(readAndMigrateThemePreference()).toEqual({
-      mode: "system",
+      mode: "light",
       palette: "blue",
     });
     getItemSpy.mockRestore();
   });
 
-  it("executes pre-hydration THEME_INIT_SCRIPT cleanly across 8 storage/OS/error scenarios", () => {
+  it("executes pre-hydration THEME_INIT_SCRIPT cleanly without tracking OS dark mode", () => {
     const runInitScript = () => {
       new Function(THEME_INIT_SCRIPT)();
     };
@@ -290,10 +294,10 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(document.documentElement.getAttribute("data-palette")).toBe("blue");
 
-    // 2. Empty storage + Dark OS -> dark + blue
+    // 2. Empty storage + Dark OS -> still light + blue (no device/system mode)
     createMatchMediaController(true, false);
     runInitScript();
-    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(document.documentElement.getAttribute("data-palette")).toBe("blue");
 
     // 3. Canonical JSON {"mode":"dark","palette":"purple"}
@@ -322,20 +326,19 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(document.documentElement.getAttribute("data-palette")).toBe("neutral");
 
-    // 6. Malformed JSON falls back to default (dark OS -> dark + blue)
-    localStorage.setItem(THEME_STORAGE_KEY, "{not-json");
+    // 6. Legacy JSON {"mode":"system","palette":"purple"} -> light + purple
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ mode: "system", palette: "purple" })
+    );
     createMatchMediaController(true, false);
     runInitScript();
-    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    expect(document.documentElement.getAttribute("data-palette")).toBe("blue");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("purple");
 
-    // 7. Missing matchMedia with mode: 'system' -> light fallback
-    localStorage.removeItem(THEME_STORAGE_KEY);
-    Object.defineProperty(window, "matchMedia", {
-      value: undefined,
-      configurable: true,
-      writable: true,
-    });
+    // 7. Malformed JSON falls back to default light + blue regardless of OS
+    localStorage.setItem(THEME_STORAGE_KEY, "{not-json");
+    createMatchMediaController(true, false);
     runInitScript();
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(document.documentElement.getAttribute("data-palette")).toBe("blue");
@@ -349,11 +352,11 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
     expect(document.documentElement.getAttribute("data-palette")).toBe("blue");
   });
 
-  it("tracks OS prefers-color-scheme changes in real time and syncs across browser tabs via storage event", () => {
+  it("migrates legacy system mode to light and syncs across browser tabs via storage event", () => {
     const mm = createMatchMediaController(false, false);
     localStorage.setItem(
       THEME_STORAGE_KEY,
-      serializeThemePreference({ mode: "system", palette: "purple" })
+      JSON.stringify({ mode: "system", palette: "purple" })
     );
 
     render(
@@ -362,37 +365,37 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
       </ClientAuthWrapper>
     );
 
-    expect(useUiStore.getState().mode).toBe("system");
+    expect(useUiStore.getState().mode).toBe("light");
     expect(useUiStore.getState().palette).toBe("purple");
     expect(useUiStore.getState().resolvedTheme).toBe("light");
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(document.documentElement.getAttribute("data-palette")).toBe("purple");
 
-    // OS switches to dark while user follows system
+    // OS switches to dark -> app stays light (device mode removed)
     act(() => {
       mm.setDarkOS(true);
     });
-    expect(useUiStore.getState().resolvedTheme).toBe("dark");
-    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(useUiStore.getState().resolvedTheme).toBe("light");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     expect(document.documentElement.getAttribute("data-palette")).toBe("purple");
 
     // Another tab updates localStorage -> syncs store & DOM immediately
     act(() => {
       localStorage.setItem(
         THEME_STORAGE_KEY,
-        serializeThemePreference({ mode: "light", palette: "pink" })
+        serializeThemePreference({ mode: "dark", palette: "pink" })
       );
       window.dispatchEvent(
         new StorageEvent("storage", {
           key: THEME_STORAGE_KEY,
-          newValue: serializeThemePreference({ mode: "light", palette: "pink" }),
+          newValue: serializeThemePreference({ mode: "dark", palette: "pink" }),
         })
       );
     });
-    expect(useUiStore.getState().mode).toBe("light");
+    expect(useUiStore.getState().mode).toBe("dark");
     expect(useUiStore.getState().palette).toBe("pink");
-    expect(useUiStore.getState().resolvedTheme).toBe("light");
-    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(useUiStore.getState().resolvedTheme).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
     expect(document.documentElement.getAttribute("data-palette")).toBe("pink");
   });
 
@@ -431,9 +434,10 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
     }
   });
 
-  it("renders accessible Mode + Palette selectors across Sidebar/Header menu, Settings cards, Landing bar, and ThemeToggle", () => {
+  it("renders accessible Mode + Palette selectors without Thiết bị mode across Sidebar/Header menu, Settings cards, Landing bar, and ThemeToggle", () => {
     // 1. ThemeMenuSublist
     const { unmount: unmountMenu } = render(<ThemeMenuSublist compact />);
+    expect(screen.queryByRole("radio", { name: /Thiết bị/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: "Tím" }));
     expect(useUiStore.getState().palette).toBe("purple");
     fireEvent.click(screen.getByRole("radio", { name: "Tối" }));
@@ -445,8 +449,12 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
 
     // 2. ThemeVisualCardsGrid (/settings)
     const { unmount: unmountGrid } = render(<ThemeVisualCardsGrid />);
-    fireEvent.click(screen.getByRole("radio", { name: "Theo thiết bị" }));
-    expect(useUiStore.getState().mode).toBe("system");
+    expect(screen.queryByRole("radio", { name: /Thiết bị/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Theo thiết bị/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Sáng" }));
+    expect(useUiStore.getState().mode).toBe("light");
+    fireEvent.click(screen.getByRole("radio", { name: "Tối" }));
+    expect(useUiStore.getState().mode).toBe("dark");
     fireEvent.click(screen.getByRole("radio", { name: "Hồng" }));
     expect(useUiStore.getState().palette).toBe("pink");
     expect(document.documentElement.getAttribute("data-palette")).toBe("pink");
@@ -456,6 +464,7 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
     const { unmount: unmountPopover } = render(
       <ThemePopoverButton size="sm" variant="surface" />
     );
+    expect(screen.queryByRole("radio", { name: /Thiết bị/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: "Chế độ Sáng" }));
     expect(useUiStore.getState().mode).toBe("light");
     expect(useUiStore.getState().palette).toBe("pink");
@@ -463,6 +472,16 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Trung tính" }));
     expect(useUiStore.getState().palette).toBe("neutral");
     unmountPopover();
+
+    // 3b. ThemePopoverButton mobile compact trigger
+    const { unmount: unmountMobilePopover } = render(
+      <ThemePopoverButton size="sm" showLabel={false} variant="surface" />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Chọn giao diện" }));
+    const mobileDialog = screen.getByRole("dialog", { name: "Giao diện" });
+    expect(mobileDialog.className).toContain("w-64");
+    expect(screen.queryByRole("radio", { name: /Thiết bị/i })).not.toBeInTheDocument();
+    unmountMobilePopover();
 
     // 4. ThemeToggle quick button
     render(<ThemeToggle />);
@@ -475,6 +494,29 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
     expect(
       screen.getByRole("button", { name: "Chuyển sang chế độ sáng" })
     ).toBeInTheDocument();
+  });
+
+  it("removes Theo thiết bị mode from theme UI and keeps floating theme popovers compact at w-64", () => {
+    const sidebarSource = fs.readFileSync(
+      path.join(process.cwd(), "shared/components/layout/Sidebar.tsx"),
+      "utf8"
+    );
+    const headerSource = fs.readFileSync(
+      path.join(process.cwd(), "shared/components/layout/AppTopHeader.tsx"),
+      "utf8"
+    );
+    const selectorSource = fs.readFileSync(
+      path.join(process.cwd(), "shared/components/feedback/ThemeSelector.tsx"),
+      "utf8"
+    );
+
+    expect(sidebarSource).toContain("lg:w-64");
+    expect(sidebarSource).not.toContain("18.25rem");
+    expect(headerSource).toContain("w-64");
+    expect(headerSource).not.toContain("17.25rem");
+    expect(selectorSource).toContain("w-64");
+    expect(selectorSource).not.toContain("Theo thiết bị");
+    expect(selectorSource).not.toContain("grid-cols-3");
   });
 
   it("contains zero hardcoded hex or fixed Tailwind color utilities in scoped theme UI components", () => {

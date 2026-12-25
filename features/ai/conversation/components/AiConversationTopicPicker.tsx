@@ -165,7 +165,7 @@ export function AiConversationTopicPicker({
             Chủ đề hội thoại
           </label>
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-muted-theme absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-muted-theme absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               id="conv-topic-search"
               name="xp_modal_topic_filter"
@@ -191,14 +191,16 @@ export function AiConversationTopicPicker({
                 }
               }}
               placeholder="Gõ bất kỳ chủ đề nào: Nhà hàng, Phỏng vấn, Đi khám..."
-              className="w-full h-9 pl-8 pr-8 text-xs font-semibold bg-surface-input border border-theme rounded-xl text-main placeholder:text-muted-theme focus:outline-none focus:border-brand"
+              className={`w-full h-9 pl-9 ${
+                query ? "pr-9" : "pr-4"
+              } text-base sm:text-xs font-semibold bg-surface-input border border-theme rounded-full text-main placeholder:text-muted-theme focus:outline-none focus:bg-surface focus:border-brand transition-colors`}
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Xóa nội dung tìm kiếm"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main cursor-pointer"
+                className="w-7 h-7 inline-flex items-center justify-center rounded-full absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

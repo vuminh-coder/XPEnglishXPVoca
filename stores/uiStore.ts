@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type ThemeMode = 'light' | 'dark' | 'system';
+export type ThemeMode = 'light' | 'dark';
 export type ResolvedThemeMode = 'light' | 'dark';
 export type ThemePalette = 'blue' | 'purple' | 'pink' | 'neutral';
 
@@ -11,7 +11,7 @@ export interface ThemePreferenceState {
 
 /** Compat aliases kept for existing consumers/tests expecting `'light' | 'dark'` */
 export type ThemeId = ResolvedThemeMode;
-export type ThemePreference = ThemeId | 'system';
+export type ThemePreference = ThemeId;
 
 export interface ThemeModeOptionMeta {
   id: ThemeMode;
@@ -71,7 +71,7 @@ export const THEME_STORAGE_KEY = 'xp_theme_preference';
 export const SIDEBAR_COLLAPSED_STORAGE_KEY = 'xp_sidebar_collapsed';
 export const DEFAULT_THEME_ID: ThemeId = 'light';
 export const DEFAULT_THEME_PREFERENCE: ThemePreferenceState = {
-  mode: 'system',
+  mode: 'light',
   palette: 'blue',
 };
 
@@ -108,12 +108,6 @@ export const THEME_MODES: readonly ThemeModeOptionMeta[] = [
     label: 'Tối',
     shortLabel: 'Tối',
     description: 'Nền tối dịu mắt, giảm chói ban đêm',
-  },
-  {
-    id: 'system',
-    label: 'Theo thiết bị',
-    shortLabel: 'Thiết bị',
-    description: 'Tự động theo cài đặt sáng hoặc tối của hệ điều hành',
   },
 ] as const;
 
@@ -318,14 +312,14 @@ const LEGACY_STORAGE_MAP: Record<string, ThemePreferenceState> = {
   'pink-dark': { mode: 'dark', palette: 'pink' },
   light: { mode: 'light', palette: 'neutral' },
   dark: { mode: 'dark', palette: 'neutral' },
-  system: { mode: 'system', palette: 'blue' },
+  system: { mode: 'light', palette: 'blue' },
 };
 
 const LEGACY_DARK_THEMES = new Set(['dark', 'blue-dark', 'purple-dark', 'pink-dark']);
 const LEGACY_LIGHT_THEMES = new Set(['light', 'blue-light', 'purple-light', 'pink-light']);
 
 export function isValidThemeMode(value: unknown): value is ThemeMode {
-  return value === 'light' || value === 'dark' || value === 'system';
+  return value === 'light' || value === 'dark';
 }
 
 export function isValidThemePalette(value: unknown): value is ThemePalette {
@@ -337,33 +331,19 @@ export function isValidThemeId(value: unknown): value is ThemeId {
 }
 
 export function isValidThemePreference(value: unknown): value is ThemePreference {
-  return value === 'system' || isValidThemeId(value);
+  return isValidThemeId(value);
 }
 
 export function getThemePaletteMeta(palette: ThemePalette): ThemePaletteOptionMeta {
   return THEME_PALETTE_MAP.get(palette) ?? THEME_PALETTE_MAP.get(DEFAULT_THEME_PREFERENCE.palette)!;
 }
 
-export function readSystemPrefersDark(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
-  }
-  try {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  } catch {
-    return false;
-  }
-}
-
 export function resolveThemeMode(
   mode: ThemeMode,
-  prefersDarkOS?: boolean
+  _prefersDarkOS?: boolean
 ): ResolvedThemeMode {
-  if (mode === 'dark') return 'dark';
-  if (mode === 'light') return 'light';
-  const isDark =
-    typeof prefersDarkOS === 'boolean' ? prefersDarkOS : readSystemPrefersDark();
-  return isDark ? 'dark' : 'light';
+  void _prefersDarkOS;
+  return mode === 'dark' ? 'dark' : 'light';
 }
 
 export function parseThemePreferenceWithStatus(raw: unknown): {
@@ -377,6 +357,13 @@ export function parseThemePreferenceWithStatus(raw: unknown): {
       return {
         preference: { mode: obj.mode, palette: obj.palette },
         migrated: false,
+        valid: true,
+      };
+    }
+    if (obj.mode === 'system' && isValidThemePalette(obj.palette)) {
+      return {
+        preference: { mode: DEFAULT_THEME_PREFERENCE.mode, palette: obj.palette },
+        migrated: true,
         valid: true,
       };
     }
@@ -399,18 +386,21 @@ export function parseThemePreferenceWithStatus(raw: unknown): {
     if (trimmed.startsWith('{')) {
       try {
         const parsed = JSON.parse(trimmed) as Record<string, unknown>;
-        if (
-          parsed &&
-          typeof parsed === 'object' &&
-          !Array.isArray(parsed) &&
-          isValidThemeMode(parsed.mode) &&
-          isValidThemePalette(parsed.palette)
-        ) {
-          return {
-            preference: { mode: parsed.mode, palette: parsed.palette },
-            migrated: false,
-            valid: true,
-          };
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          if (isValidThemeMode(parsed.mode) && isValidThemePalette(parsed.palette)) {
+            return {
+              preference: { mode: parsed.mode, palette: parsed.palette },
+              migrated: false,
+              valid: true,
+            };
+          }
+          if (parsed.mode === 'system' && isValidThemePalette(parsed.palette)) {
+            return {
+              preference: { mode: DEFAULT_THEME_PREFERENCE.mode, palette: parsed.palette },
+              migrated: true,
+              valid: true,
+            };
+          }
         }
       } catch {
         // Malformed JSON falls through to default
@@ -574,7 +564,7 @@ export function applyThemePreferenceToDocument(
 
 export function normalizeLegacyThemePreference(value: unknown): ThemePreference | null {
   if (typeof value !== 'string') return null;
-  if (value === 'system') return 'system';
+  if (value === 'system') return DEFAULT_THEME_ID;
   if (LEGACY_DARK_THEMES.has(value)) return 'dark';
   if (LEGACY_LIGHT_THEMES.has(value)) return 'light';
   return null;
@@ -617,7 +607,7 @@ export function isDarkTheme(
   prefersDarkOS?: boolean
 ): boolean {
   if (isValidThemeId(preference)) return preference === 'dark';
-  if (preference === 'system') return resolveThemeMode('system', prefersDarkOS) === 'dark';
+  if (preference === 'system') return false;
   return resolveThemeAttributes(preference, prefersDarkOS).mode === 'dark';
 }
 
@@ -639,7 +629,7 @@ interface UiState {
   mode: ThemeMode;
   palette: ThemePalette;
   resolvedTheme: ResolvedThemeMode;
-  /** Compat field mirroring `mode === 'system' ? 'system' : resolvedTheme` */
+  /** Compat field mirroring resolvedTheme ('light' | 'dark') */
   theme: ThemePreference;
   sidebarOpen: boolean;
   sidebarCollapsed: boolean;
@@ -651,8 +641,7 @@ interface UiState {
     options?: { persist?: boolean; disableTransitions?: boolean }
   ) => void;
   syncThemeFromStorage: () => ThemePreferenceState;
-  refreshSystemTheme: (prefersDarkOS?: boolean) => void;
-  /** Compat setter: accepts mode `'light'|'dark'|'system'`, legacy key, or JSON */
+  /** Compat setter: accepts mode `'light'|'dark'`, legacy key, or JSON */
   setTheme: (theme: ThemePreference | string) => void;
   toggleTheme: () => void;
   toggleSidebar: () => void;
@@ -666,7 +655,7 @@ export const useUiStore = create<UiState>((set, get) => ({
   mode: DEFAULT_THEME_PREFERENCE.mode,
   palette: DEFAULT_THEME_PREFERENCE.palette,
   resolvedTheme: resolveThemeMode(DEFAULT_THEME_PREFERENCE.mode),
-  theme: 'system',
+  theme: DEFAULT_THEME_ID,
   sidebarOpen: false,
   sidebarCollapsed: false,
   hideBottomNav: false,
@@ -689,7 +678,7 @@ export const useUiStore = create<UiState>((set, get) => ({
       mode,
       palette,
       resolvedTheme,
-      theme: mode === 'system' ? 'system' : resolvedTheme,
+      theme: resolvedTheme,
     });
   },
 
@@ -722,26 +711,13 @@ export const useUiStore = create<UiState>((set, get) => ({
       mode: migrated.mode,
       palette: migrated.palette,
       resolvedTheme,
-      theme: migrated.mode === 'system' ? 'system' : resolvedTheme,
+      theme: resolvedTheme,
     });
     return migrated;
   },
 
-  refreshSystemTheme: (prefersDarkOS) => {
-    const current = get();
-    if (current.mode !== 'system') return;
-    const resolvedTheme = applyThemePreferenceToDocument(
-      { mode: 'system', palette: current.palette },
-      { prefersDarkOS, disableTransitions: true }
-    );
-    set({
-      resolvedTheme,
-      theme: 'system',
-    });
-  },
-
   setTheme: (theme) => {
-    if (theme === 'light' || theme === 'dark' || theme === 'system') {
+    if (theme === 'light' || theme === 'dark') {
       get().setThemePreference(
         { mode: theme, palette: get().palette },
         { persist: true, disableTransitions: true }
@@ -754,9 +730,7 @@ export const useUiStore = create<UiState>((set, get) => ({
 
   toggleTheme: () => {
     const current = get();
-    const currentResolved =
-      current.mode === 'system' ? resolveThemeMode('system') : current.resolvedTheme;
-    const nextMode: ResolvedThemeMode = currentResolved === 'dark' ? 'light' : 'dark';
+    const nextMode: ResolvedThemeMode = current.resolvedTheme === 'dark' ? 'light' : 'dark';
     get().setThemePreference(
       { mode: nextMode, palette: current.palette },
       { persist: true, disableTransitions: true }

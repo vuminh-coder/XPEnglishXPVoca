@@ -52,9 +52,10 @@ export default function GrammarCatalogPage() {
 
   return (
     <div className="min-h-full bg-canvas text-main flex flex-col">
-      {/* Mobile-only Global Navigation & Search Header */}
+      {/* Mobile-only Global Navigation Header (search lives inline cleanly in GrammarStudioToolbar) */}
       <AppTopHeader
         className="lg:hidden"
+        hideMobileSearch={true}
         leftContent={
           <span className="sm:hidden text-sm font-bold text-main tracking-tight">
             Ngữ pháp AI
@@ -71,7 +72,7 @@ export default function GrammarCatalogPage() {
       </AppTopHeader>
 
       {/* Main Centered Unboxed Editorial Catalog Workspace */}
-      <main className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-4 sm:pt-5 lg:pt-7 pb-16 space-y-5">
+      <main className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-4 sm:pt-5 lg:pt-7 pb-24 md:pb-16 space-y-5">
         {/* Editorial Title Header + Inline Progress + Single Primary CTA */}
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
           <div className="min-w-0">
@@ -92,7 +93,7 @@ export default function GrammarCatalogPage() {
           {nextRecommendedTopic && (
             <Link
               href={`/study/grammar/${nextRecommendedTopic.id}`}
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-5 rounded-full bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
             >
               <span className="truncate max-w-[13.125rem] sm:max-w-[16.25rem]">
                 Tiếp tục: {nextRecommendedTopic.name}

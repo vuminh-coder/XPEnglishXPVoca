@@ -288,6 +288,18 @@ describe("Roadmap Audit Remediation Regression (__tests__/roadmap_audit_remediat
     expect(screen.queryByRole("button", { name: "A1 (U1)" })).toBeNull();
     expect(screen.queryByRole("button", { name: "A1+ (U7)" })).toBeNull();
 
+    const searchInput = screen.getByLabelText(/Tìm kiếm bài học, chủ đề/i) as HTMLInputElement;
+    expect(searchInput.className).toContain("rounded-full");
+    expect(searchInput.className).toContain("bg-surface-input");
+    const continueCta = screen.getByTitle(/Tiếp tục: Chặng/i);
+    expect(continueCta.className).toContain("rounded-full");
+
+    fireEvent.change(searchInput, { target: { value: "zzzz_khong_co" } });
+    const resetBtn = await screen.findByRole("button", { name: "Xóa bộ lọc tìm kiếm" });
+    expect(resetBtn.className).toContain("rounded-full");
+    fireEvent.click(resetBtn);
+    expect(searchInput.value).toBe("");
+
     await waitFor(() => {
       const toasts = useNotificationStore.getState().toasts;
       expect(

@@ -38,7 +38,7 @@ interface ProfileEditDrawerProps {
 }
 
 const INPUT_CLASS =
-  "w-full h-10 px-3 rounded-lg border border-theme-strong bg-surface-input text-sm font-normal text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-colors";
+  "w-full h-11 sm:h-10 px-4 rounded-full border border-theme bg-surface-input text-base sm:text-sm font-normal text-main placeholder:text-muted-theme focus:outline-none focus:bg-surface focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all";
 
 export function ProfileEditDrawer({
   isEditing,
@@ -91,7 +91,7 @@ export function ProfileEditDrawer({
           onClick={onCancel}
           disabled={isSaving}
           aria-label="Đóng trình chỉnh sửa"
-          className="w-8 h-8 rounded-lg inline-flex items-center justify-center text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+          className="w-9 h-9 rounded-full inline-flex items-center justify-center text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-50 shrink-0"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -191,7 +191,7 @@ export function ProfileEditDrawer({
                   <button
                     type="button"
                     onClick={() => setUseEmojiAvatar(!useEmojiAvatar)}
-                    className="text-xs font-semibold text-brand-text hover:underline cursor-pointer"
+                    className="px-2.5 py-1 rounded-full text-xs font-semibold text-brand-text hover:bg-brand-tint transition-colors cursor-pointer"
                   >
                     {useEmojiAvatar ? "Dùng ảnh hiện có" : "Dùng biểu tượng"}
                   </button>
@@ -209,7 +209,7 @@ export function ProfileEditDrawer({
                       onClick={() => setSelectedEmoji(emoji)}
                       aria-label={`Chọn biểu tượng ${emoji}`}
                       aria-pressed={active}
-                      className={`h-9 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95 ${
+                      className={`min-h-10 sm:min-h-9 px-3 rounded-full border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95 ${
                         active
                           ? "border-brand bg-brand-tint text-brand-text font-semibold"
                           : "border-theme bg-transparent text-sub hover:text-main hover:border-theme-strong"
@@ -233,14 +233,14 @@ export function ProfileEditDrawer({
                 type="button"
                 onClick={onCancel}
                 disabled={isSaving}
-                className="h-9 px-3.5 rounded-lg border border-theme text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-50"
+                className="h-10 sm:h-9 px-4 rounded-full border border-theme text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer disabled:opacity-50"
               >
                 Hủy
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover disabled:opacity-60 text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer active:scale-[0.985]"
+                className="h-10 sm:h-9 px-5 rounded-full bg-brand hover:bg-brand-hover disabled:opacity-60 text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer active:scale-[0.985]"
               >
                 {isSaving ? (
                   <>

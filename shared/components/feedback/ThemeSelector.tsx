@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Check, ChevronDown, Monitor, Moon, Sun } from "lucide-react";
+import { Check, ChevronDown, Moon, Sun } from "lucide-react";
 import {
   THEME_MODES,
   THEME_PALETTES,
@@ -27,8 +27,7 @@ export function ThemeModeIcon({
   strokeWidth = 2,
 }: ThemeModeIconProps) {
   const effectiveMode: ThemeMode = mode ?? option?.mode ?? "light";
-  const Icon =
-    effectiveMode === "dark" ? Moon : effectiveMode === "system" ? Monitor : Sun;
+  const Icon = effectiveMode === "dark" ? Moon : Sun;
   return (
     <Icon
       className={`${className} text-current shrink-0`}
@@ -80,7 +79,7 @@ export function ThemeMenuSublist({
   const setThemeMode = useUiStore((state) => state.setThemeMode);
   const setThemePalette = useUiStore((state) => state.setThemePalette);
 
-  const modeBtnClass = compact ? "min-h-8 px-1.5 text-xs" : "min-h-9 px-2 text-xs";
+  const modeBtnClass = compact ? "min-h-8 px-2 text-xs" : "min-h-9 px-2.5 text-xs";
   const paletteBtnClass = compact
     ? "min-h-8 px-1.5 py-1 text-xs"
     : "min-h-9 px-2.5 py-1.5 text-xs";
@@ -94,7 +93,7 @@ export function ThemeMenuSublist({
         <div
           role="radiogroup"
           aria-label="Chế độ"
-          className="grid grid-cols-3 gap-1"
+          className={`grid grid-cols-2 ${compact ? "gap-1" : "gap-1.5"}`}
         >
           {THEME_MODES.map((option) => {
             const isActive = mode === option.id;
@@ -111,7 +110,7 @@ export function ThemeMenuSublist({
                   setThemeMode(option.id);
                   onSelect?.({ mode: option.id, palette });
                 }}
-                className={`inline-flex items-center justify-center gap-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-1 ${modeBtnClass} ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-1 ${modeBtnClass} ${
                   isActive
                     ? "border-2 border-[var(--color-primary)] bg-brand-tint text-brand-text font-semibold"
                     : "border border-[var(--color-control-border)] bg-surface text-sub hover:bg-surface-hover hover:text-main font-medium"
@@ -136,7 +135,7 @@ export function ThemeMenuSublist({
         <div
           role="radiogroup"
           aria-label="Màu chủ đạo"
-          className="grid grid-cols-2 gap-1.5"
+          className={`grid grid-cols-2 ${compact ? "gap-1" : "gap-1.5"}`}
         >
           {THEME_PALETTES.map((option) => {
             const isActive = palette === option.id;
@@ -159,17 +158,17 @@ export function ThemeMenuSublist({
                     : "border border-[var(--color-control-border)] bg-surface text-sub hover:bg-surface-hover hover:text-main font-medium"
                 }`}
               >
-                <span className="flex items-center gap-1.5 min-w-0">
+                <span className={`flex items-center min-w-0 ${compact ? "gap-1" : "gap-1.5"}`}>
                   <PaletteSwatchDot
                     palette={option.id}
                     resolvedTheme={resolvedTheme}
-                    className="w-3 h-3"
+                    className={compact ? "w-2.5 h-2.5" : "w-3 h-3"}
                   />
                   <span className="truncate">{option.label}</span>
                 </span>
                 {isActive && (
                   <Check
-                    className="w-3.5 h-3.5 text-brand-text shrink-0"
+                    className={`${compact ? "w-3 h-3" : "w-3.5 h-3.5"} text-brand-text shrink-0`}
                     strokeWidth={2.4}
                     aria-hidden="true"
                   />
@@ -255,7 +254,7 @@ export function ThemePopoverButton({
           className="h-9 min-w-9 px-2 rounded-lg border border-[var(--color-control-border)] bg-surface hover:bg-surface-hover text-main inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2"
         >
           <ThemeModeIcon
-            mode={mode === "system" ? resolvedTheme : mode}
+            mode={resolvedTheme}
             className="w-4 h-4 text-brand-text"
             strokeWidth={2}
           />
@@ -270,7 +269,7 @@ export function ThemePopoverButton({
           <div
             role="dialog"
             aria-label="Giao diện"
-            className={`absolute ${alignClass} top-full mt-2 w-68 max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain p-3 rounded-2xl bg-surface border border-theme-strong shadow-lg z-[var(--z-dropdown)] space-y-2`}
+            className={`absolute ${alignClass} top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain p-2.5 rounded-2xl bg-surface border border-theme-strong shadow-lg z-[var(--z-dropdown)] space-y-2`}
           >
             <div className="text-xs font-semibold text-main">Giao diện</div>
             <ThemeMenuSublist compact />
@@ -402,7 +401,7 @@ export function ThemePopoverButton({
 
 /**
  * Settings theme selector:
- * - Part 1: Chế độ (Sáng | Tối | Theo thiết bị)
+ * - Part 1: Chế độ (Sáng | Tối)
  * - Part 2: Màu chủ đạo (4 compact 1-line swatch pills)
  */
 export function ThemeVisualCardsGrid() {
@@ -415,19 +414,12 @@ export function ThemeVisualCardsGrid() {
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs font-semibold text-sub">Chế độ</h3>
-          {mode === "system" && (
-            <span className="text-xs text-sub">
-              Theo thiết bị ({resolvedTheme === "dark" ? "Tối" : "Sáng"})
-            </span>
-          )}
-        </div>
+        <h3 className="text-xs font-semibold text-sub">Chế độ</h3>
 
         <div
           role="radiogroup"
           aria-label="Chế độ"
-          className="grid grid-cols-3 gap-2"
+          className="grid grid-cols-2 gap-2"
         >
           {THEME_MODES.map((option) => {
             const isActive = mode === option.id;

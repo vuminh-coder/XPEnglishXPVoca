@@ -17,7 +17,7 @@ export default function RoadmapLoading() {
         <div className="w-full min-h-[4.75rem] sm:min-h-[6rem] rounded-2xl sm:rounded-3xl bg-brand/25 border-b-4 border-brand-lip/40 overflow-hidden flex items-stretch justify-between">
           <div className="flex-1 px-4 sm:px-6 lg:px-7 py-3.5 sm:py-5 space-y-1.5 min-w-0">
             <div className="flex items-center gap-2 sm:gap-3">
-              <ShimmerBox className="h-5 sm:h-7 w-16 sm:w-20 rounded-lg sm:rounded-xl bg-amber-300/40" />
+              <ShimmerBox className="h-5 sm:h-7 w-16 sm:w-20 rounded-full bg-amber-300/40" />
               <ShimmerBox className="h-5 sm:h-6 w-40 sm:w-56 rounded bg-white/35" />
             </div>
             <ShimmerBox className="hidden sm:block h-3.5 w-60 sm:w-80 rounded bg-white/25" />
@@ -42,7 +42,7 @@ export default function RoadmapLoading() {
                 >
                   {/* Step 1 Active Floating Pill Bubble */}
                   {unitIdx === 0 && idx === 0 && (
-                    <ShimmerBox className="absolute -top-9 left-1/2 -translate-x-1/2 h-6 w-20 rounded-xl bg-brand/30" />
+                    <ShimmerBox className="absolute -top-9 left-1/2 -translate-x-1/2 h-6 w-20 rounded-full bg-brand/30" />
                   )}
 
                   {/* Circular 3D Node Skeleton (`w-18 h-18 sm:w-20 sm:h-20 border-b-[6px]`) */}
@@ -72,23 +72,22 @@ export default function RoadmapLoading() {
 
   return (
     <div className="relative space-y-4 pb-16 md:pb-8 px-0 select-none font-sans">
-      {/* 1. APP TOP HEADER SKELETON (Mobile/Tablet Only — includes Tablet sm..md search trigger!) */}
+      {/* 1. APP TOP HEADER SKELETON (Mobile/Tablet Only) */}
       <AppTopHeaderSkeleton
         className="lg:hidden"
         tabWidths={["w-24", "w-20", "w-28"]}
         hideOnSmallIndices={[1]}
         hideOnMediumIndices={[2]}
-        showMobileSearch={true}
-        rightDesktopCtaWidth="w-40"
+        showMobileSearch={false}
         showGamificationStats={false}
       />
 
       {/* 2. UNIFIED MAIN CONTAINER */}
-      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 space-y-2 sm:space-y-4 pt-0 sm:pt-1 lg:pt-5">
-        {/* Desktop-only Inline Search & Primary Continue CTA Skeleton */}
-        <div className="hidden lg:flex items-center justify-between gap-3">
-          <ShimmerBox className="h-10 flex-1 max-w-md rounded-xl" />
-          <ShimmerBox className="h-10 w-44 rounded-xl bg-brand/25 shrink-0" />
+      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 space-y-2.5 sm:space-y-4 pt-1 lg:pt-5">
+        {/* Unified Inline Search & Primary Continue CTA Skeleton */}
+        <div className="flex items-center justify-between gap-2 sm:gap-3">
+          <ShimmerBox className="h-10 flex-1 max-w-md rounded-full" />
+          <ShimmerBox className="h-10 w-24 sm:w-44 rounded-full bg-brand/25 shrink-0" />
         </div>
 
         {/* 3. FULL WIDTH DUOLINGO PATHWAY SKELETON */}

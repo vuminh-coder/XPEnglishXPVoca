@@ -54,7 +54,7 @@ const TAB_HEADINGS: Record<CommunityTab, { title: string; subtitle: string }> = 
 };
 
 const HEADER_BTN_CLASS =
-  "h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main hover:text-brand-text text-xs font-semibold inline-flex items-center gap-1.5 transition-colors active:scale-95 cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]";
+  "h-9 px-4 rounded-full bg-surface-input hover:bg-surface border border-theme text-main hover:text-brand-text text-xs font-semibold inline-flex items-center gap-1.5 transition-colors active:scale-95 cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]";
 
 /**
  * Editorial Workspace Header đồng bộ chuẩn Analytics & Dashboard:
@@ -144,7 +144,7 @@ export const CommunityWorkspaceHeader: React.FC<CommunityWorkspaceHeaderProps> =
               role="tab"
               aria-selected={isActive}
               onClick={() => onChangeTab(id)}
-              className={`relative min-h-[2.25rem] sm:min-h-0 pb-2.5 pt-1 text-xs sm:text-[0.8125rem] flex items-center gap-1.5 whitespace-nowrap cursor-pointer select-none transition-colors border-b-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+              className={`relative min-h-[2.75rem] sm:min-h-0 pb-2.5 pt-1 text-xs sm:text-[0.8125rem] flex items-center gap-1.5 whitespace-nowrap cursor-pointer select-none transition-colors border-b-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                 isActive
                   ? "border-brand text-brand-text font-extrabold"
                   : "border-transparent text-sub hover:text-main font-semibold"

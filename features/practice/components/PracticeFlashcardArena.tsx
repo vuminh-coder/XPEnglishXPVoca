@@ -72,7 +72,7 @@ export function PracticeFlashcardArena({
                   }}
                   title="Phát âm từ vựng (Phím A)"
                   aria-label="Phát âm từ vựng"
-                  className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-muted-theme hover:text-brand-text hover:bg-brand-tint transition-all cursor-pointer"
+                  className="w-9 h-9 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-muted-theme hover:text-brand-text hover:bg-brand-tint transition-all cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4 stroke-[2.2]" />
                 </button>
@@ -86,7 +86,7 @@ export function PracticeFlashcardArena({
                     }}
                     title={isCurrentBookmarked ? "Đã lưu vào sổ tay" : "Lưu vào sổ tay (Phím B)"}
                     aria-label="Lưu vào sổ tay"
-                    className={`w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                    className={`w-9 h-9 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                       isCurrentBookmarked
                         ? "bg-amber-100 dark:bg-amber-950/60 text-amber-500 dark:text-amber-400 border border-amber-300 dark:border-amber-700 shadow-2xs"
                         : "text-muted-theme/50 hover:text-amber-500 hover:bg-surface-hover"
@@ -138,7 +138,7 @@ export function PracticeFlashcardArena({
                   }}
                   title="Nghe lại phát âm (Phím A)"
                   aria-label="Phát âm từ vựng"
-                  className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-muted-theme hover:text-brand-text hover:bg-brand-tint transition-all cursor-pointer"
+                  className="w-9 h-9 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-muted-theme hover:text-brand-text hover:bg-brand-tint transition-all cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4 stroke-[2.2]" />
                 </button>
@@ -152,7 +152,7 @@ export function PracticeFlashcardArena({
                     }}
                     title={isCurrentBookmarked ? "Đã lưu vào sổ tay" : "Lưu vào sổ tay (Phím B)"}
                     aria-label="Lưu vào sổ tay"
-                    className={`w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                    className={`w-9 h-9 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all cursor-pointer shrink-0 ${
                       isCurrentBookmarked
                         ? "bg-amber-100 dark:bg-amber-950/60 text-amber-500 dark:text-amber-400 border border-amber-300 dark:border-amber-700 shadow-2xs"
                         : "text-muted-theme/50 hover:text-amber-500 hover:bg-surface-hover"

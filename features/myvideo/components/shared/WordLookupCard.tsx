@@ -59,7 +59,7 @@ export function WordLookupCard({
               <button
                 type="button"
                 onClick={onSaveWord}
-                className="px-2.5 py-1 rounded-lg border border-theme bg-surface text-brand-text hover:border-brand hover:bg-surface-hover text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer font-sans"
+                className="px-3 py-1 rounded-full border border-theme bg-surface text-brand-text hover:border-brand hover:bg-surface-hover text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer font-sans"
               >
                 <BookmarkPlus className="w-3.5 h-3.5" />
                 <span>Lưu từ</span>
@@ -68,7 +68,7 @@ export function WordLookupCard({
                 type="button"
                 onClick={onClose}
                 aria-label="Đóng tra từ"
-                className="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer transition-colors flex items-center justify-center"
+                className="w-7 h-7 rounded-full text-slate-400 hover:text-slate-700 hover:bg-surface-hover dark:hover:text-slate-200 cursor-pointer transition-colors flex items-center justify-center"
                 title="Đóng tra từ"
               >
                 <X className="w-3.5 h-3.5" />

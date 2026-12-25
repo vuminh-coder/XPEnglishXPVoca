@@ -60,12 +60,12 @@ const DashboardAiTutorWidget = dynamic(
         </div>
         <div className="space-y-2">
           <div className="flex gap-2">
-            <div className="h-10 flex-1 rounded-lg bg-canvas-subtle border border-theme animate-pulse" />
-            <div className="h-10 w-16 rounded-lg bg-brand-tint animate-pulse shrink-0" />
+            <div className="h-10 flex-1 rounded-full bg-canvas-subtle border border-theme animate-pulse" />
+            <div className="h-10 w-10 rounded-full bg-brand-tint animate-pulse shrink-0" />
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <div className="h-6 w-28 rounded-lg bg-canvas-subtle animate-pulse" />
-            <div className="h-6 w-32 rounded-lg bg-canvas-subtle animate-pulse" />
+            <div className="h-7 w-28 rounded-full bg-canvas-subtle animate-pulse" />
+            <div className="h-7 w-32 rounded-full bg-canvas-subtle animate-pulse" />
           </div>
         </div>
       </div>
@@ -259,7 +259,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/study/listening-speaking"
-              className="h-9 px-3.5 rounded-lg bg-brand-tint hover:bg-surface-hover text-brand-text border border-brand-subtle text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+              className="h-9 px-4 rounded-full bg-brand-tint hover:bg-surface-hover text-brand-text border border-brand-subtle text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
             >
               <span>Mở bài luyện mới</span>
             </Link>
@@ -398,13 +398,13 @@ export default function DashboardPage() {
               <div
                 role="group"
                 aria-label="Chuyển đổi Nhiệm vụ và Bảng xếp hạng"
-                className="flex items-center p-1 rounded-lg bg-canvas-subtle border border-theme gap-1 select-none"
+                className="flex items-center p-1 rounded-full bg-canvas-subtle border border-theme gap-1 select-none"
               >
                 <button
                   type="button"
                   aria-pressed={mobileSideTab === "quests"}
                   onClick={() => setMobileSideTab("quests")}
-                  className={`flex-1 py-2 px-3 rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`flex-1 py-2 px-3 rounded-full text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                     mobileSideTab === "quests"
                       ? "bg-surface text-main"
                       : "text-sub hover:text-main"
@@ -417,7 +417,7 @@ export default function DashboardPage() {
                   type="button"
                   aria-pressed={mobileSideTab === "leaderboard"}
                   onClick={() => setMobileSideTab("leaderboard")}
-                  className={`flex-1 py-2 px-3 rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`flex-1 py-2 px-3 rounded-full text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                     mobileSideTab === "leaderboard"
                       ? "bg-surface text-main"
                       : "text-sub hover:text-main"

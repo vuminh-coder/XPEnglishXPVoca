@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, renderHook, act } from "@testing-library/react";
+import { render, screen, fireEvent, renderHook, act, cleanup } from "@testing-library/react";
 import { DashboardHeroGreeting } from "@/features/dashboard/components/DashboardHeroGreeting";
 import { DashboardMissionDeck } from "@/features/dashboard/components/DashboardMissionDeck";
 import { DashboardSkillChartCard } from "@/features/dashboard/components/DashboardSkillChartCard";
@@ -140,7 +140,9 @@ describe("Dashboard Remediation Suite (M01-M14 & Folio Design)", () => {
     expect(tabpanel.getAttribute("id")).toBe("skill-chart-panel");
 
     const tablist = screen.getByRole("tablist", { name: "Chọn kỹ năng luyện tập" });
-    expect(tablist.className).toContain("sm:grid-cols-5");
+    expect(tablist.className).not.toContain("sm:grid-cols-5");
+    expect(tablist.className).not.toContain("flex-wrap");
+    expect(tablist.className).toContain("overflow-x-auto");
     expect(tablist.className).toContain("justify-between");
 
     const dictationTab = container.querySelector("#tab-dictation") as HTMLElement;
@@ -226,7 +228,7 @@ describe("Dashboard Remediation Suite (M01-M14 & Folio Design)", () => {
     expect(fiveSegmentBar.children[1].className).toContain("bg-canvas-subtle");
   });
 
-  it("M03 & M05: DashboardAiTutorWidget manages input state internally without inline height forcing", () => {
+  it("M03 & M05: DashboardAiTutorWidget manages input state internally with Messenger-pill input & icon-only submit without inline height forcing", () => {
     const { container } = render(<DashboardAiTutorWidget />);
     const widgetRoot = container.querySelector("#dashboard-ai-tutor-widget") as HTMLElement;
     expect(widgetRoot.style.height).toBe("");
@@ -234,11 +236,20 @@ describe("Dashboard Remediation Suite (M01-M14 & Folio Design)", () => {
     const input = screen.getByLabelText(
       "Hỏi nhanh từ vựng, ngữ pháp hoặc dịch thuật"
     ) as HTMLInputElement;
+    expect(input.className).toContain("rounded-full");
+    expect(input.className).toContain("bg-surface-input");
     fireEvent.change(input, { target: { value: "Affect vs Effect" } });
     expect(input.value).toBe("Affect vs Effect");
 
     const submitBtn = screen.getByRole("button", { name: "Gửi câu hỏi" });
     expect(submitBtn.hasAttribute("disabled")).toBe(false);
+    expect(submitBtn.className).toContain("rounded-full");
+    expect(screen.queryByText("Gửi câu")).toBeNull();
+
+    const clearBtn = screen.getByRole("button", { name: "Xóa câu hỏi đã nhập" });
+    expect(clearBtn.className).toContain("rounded-full");
+    fireEvent.click(clearBtn);
+    expect(input.value).toBe("");
   });
 
   it("M08: useDashboardOverview rolls back optimistic check-in state when API returns 500", async () => {
@@ -580,5 +591,24 @@ describe("Dashboard Remediation Suite (M01-M14 & Folio Design)", () => {
     expect(text).toContain("0/5");
     expect(screen.getByRole("button", { name: "Thời gian" })).toBeDefined();
     expect(screen.getByRole("button", { name: "XP" })).toBeDefined();
+
+    // Skill chart tablist uses natural spacing (zero cramped sm:grid-cols-5)
+    const tablist = container.querySelector('[role="tablist"]') as HTMLElement;
+    expect(tablist.className).not.toContain("sm:grid-cols-5");
+
+    // Zero-streak users render honest 0 streak instead of falling back to 1
+    cleanup();
+    const zeroGreeting = render(
+      <DashboardHeroGreeting
+        user={{ fullName: "Minh Vũ", level: 1, totalXp: 0, currentStreak: 0, minutesStudied: 0 }}
+        userTitle="Beginner"
+        savedWordsCount={0}
+        xpPercent={0}
+        isLoadingCheckin={false}
+      />
+    );
+    const zeroText = zeroGreeting.container.textContent || "";
+    expect(zeroText).toMatch(/0\s*ngày liên tiếp/);
+    expect(zeroText).toMatch(/0h\s*0m/);
   });
 });

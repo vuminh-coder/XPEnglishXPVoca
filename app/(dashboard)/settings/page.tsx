@@ -12,6 +12,7 @@ import {
   User,
   UserX,
   Volume2,
+  X,
 } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -413,7 +414,7 @@ export default function SettingsPage() {
                           role="radio"
                           aria-checked={active}
                           onClick={() => updateSetting("dailyGoal", opt.value)}
-                          className={`h-9 px-3 rounded-lg border text-xs sm:text-sm transition-colors cursor-pointer tabular-nums active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2 ${
+                          className={`h-10 sm:h-9 px-3.5 rounded-full border text-xs sm:text-sm transition-colors cursor-pointer tabular-nums active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2 ${
                             active
                               ? "border-brand bg-brand-tint text-brand-text font-semibold"
                               : "border-theme bg-transparent text-sub hover:text-main hover:border-theme-strong font-medium"
@@ -442,7 +443,7 @@ export default function SettingsPage() {
                           role="radio"
                           aria-checked={active}
                           onClick={() => updateSetting("dailyMinutes", opt.value)}
-                          className={`h-9 px-3 rounded-lg border text-xs sm:text-sm transition-colors cursor-pointer tabular-nums active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2 ${
+                          className={`h-10 sm:h-9 px-3.5 rounded-full border text-xs sm:text-sm transition-colors cursor-pointer tabular-nums active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2 ${
                             active
                               ? "border-brand bg-brand-tint text-brand-text font-semibold"
                               : "border-theme bg-transparent text-sub hover:text-main hover:border-theme-strong font-medium"
@@ -478,7 +479,7 @@ export default function SettingsPage() {
                       type="button"
                       aria-expanded={isTtsOpen}
                       onClick={() => setIsTtsOpen((prev) => !prev)}
-                      className={`h-9 px-3.5 rounded-lg border text-xs font-semibold inline-flex items-center transition-colors cursor-pointer shrink-0 active:scale-[0.985] ${
+                      className={`h-10 sm:h-9 px-4 rounded-full border text-xs font-semibold inline-flex items-center transition-colors cursor-pointer shrink-0 active:scale-[0.985] ${
                         isTtsOpen
                           ? "border-brand bg-brand-tint text-brand-text"
                           : "border-theme bg-transparent hover:border-theme-strong hover:bg-surface-hover text-main"
@@ -599,24 +600,43 @@ export default function SettingsPage() {
                     Biệt danh hiển thị trên bảng xếp hạng
                   </label>
                   <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      id="leaderboard-alias-input"
-                      type="text"
-                      maxLength={32}
-                      value={
-                        aliasDraftState && aliasDraftState.userId === (user?.id || "anon")
-                          ? aliasDraftState.value
-                          : settings.leaderboardAlias
-                      }
-                      onChange={(e) =>
-                        setAliasDraftState({
-                          userId: user?.id || "anon",
-                          value: e.target.value.slice(0, 32),
-                        })
-                      }
-                      placeholder="VD: Minh Anh (để trống = dùng tên hồ sơ)"
-                      className="flex-1 min-w-0 h-11 sm:h-10 rounded-lg border border-theme bg-surface-input px-3 text-base sm:text-sm text-main placeholder:text-sub/70 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
-                    />
+                    <div className="relative flex-1 min-w-0">
+                      <input
+                        id="leaderboard-alias-input"
+                        type="text"
+                        maxLength={32}
+                        value={
+                          aliasDraftState && aliasDraftState.userId === (user?.id || "anon")
+                            ? aliasDraftState.value
+                            : settings.leaderboardAlias
+                        }
+                        onChange={(e) =>
+                          setAliasDraftState({
+                            userId: user?.id || "anon",
+                            value: e.target.value.slice(0, 32),
+                          })
+                        }
+                        placeholder="VD: Minh Anh (để trống = dùng tên hồ sơ)"
+                        className="w-full h-11 sm:h-10 rounded-full border border-theme bg-surface-input px-4 pr-10 text-base sm:text-sm text-main placeholder:text-sub/70 focus:outline-none focus:bg-surface focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
+                      />
+                      {(aliasDraftState && aliasDraftState.userId === (user?.id || "anon")
+                        ? aliasDraftState.value
+                        : settings.leaderboardAlias) && (
+                        <button
+                          type="button"
+                          aria-label="Xóa biệt danh"
+                          onClick={() =>
+                            setAliasDraftState({
+                              userId: user?.id || "anon",
+                              value: "",
+                            })
+                          }
+                          className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full inline-flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={() => {
@@ -628,7 +648,7 @@ export default function SettingsPage() {
                         setAliasDraftState(null);
                         updateSetting("leaderboardAlias", cleaned);
                       }}
-                      className="h-11 sm:h-10 px-4 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold cursor-pointer shrink-0 transition-colors"
+                      className="h-11 sm:h-10 px-5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold cursor-pointer shrink-0 transition-colors"
                     >
                       Lưu biệt danh
                     </button>
@@ -658,7 +678,7 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={handleClearCache}
-                    className="h-9 px-3.5 rounded-lg border border-theme bg-transparent hover:border-theme-strong hover:bg-surface-hover text-main text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-10 sm:h-9 px-4 rounded-full border border-theme bg-transparent hover:border-theme-strong hover:bg-surface-hover text-main text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5 text-sub" aria-hidden="true" />
                     Dọn bộ nhớ tạm
@@ -669,7 +689,7 @@ export default function SettingsPage() {
                       type="button"
                       onClick={handleExportPersonalData}
                       disabled={isExportingData}
-                      className="h-9 px-3.5 rounded-lg border border-theme bg-transparent hover:border-theme-strong hover:bg-surface-hover text-main text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                      className="h-10 sm:h-9 px-4 rounded-full border border-theme bg-transparent hover:border-theme-strong hover:bg-surface-hover text-main text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                     >
                       <Download className="w-3.5 h-3.5 text-brand-text" aria-hidden="true" />
                       {isExportingData ? "Đang xuất..." : "Xuất dữ liệu"}
@@ -680,7 +700,7 @@ export default function SettingsPage() {
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="h-9 px-3.5 rounded-lg border border-crimson-accent/35 bg-transparent hover:bg-crimson-tint text-crimson-text text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="h-10 sm:h-9 px-4 rounded-full border border-crimson-accent/35 bg-transparent hover:bg-crimson-tint text-crimson-text text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                       Đăng xuất
@@ -705,7 +725,7 @@ export default function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => setIsDeleteDialogOpen(true)}
-                      className="h-9 px-3.5 rounded-lg border border-crimson-accent/45 bg-crimson-tint/60 hover:bg-crimson-tint text-crimson-text text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                      className="h-10 sm:h-9 px-4 rounded-full border border-crimson-accent/45 bg-crimson-tint/60 hover:bg-crimson-tint text-crimson-text text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                     >
                       <UserX className="w-3.5 h-3.5" aria-hidden="true" />
                       Xóa tài khoản

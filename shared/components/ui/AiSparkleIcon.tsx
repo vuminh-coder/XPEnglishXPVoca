@@ -6,6 +6,7 @@ export interface AiSparkleAvatarProps {
   label?: string;
   isActive?: boolean;
   size?: "sm" | "md";
+  iconClassName?: string;
   className?: string;
 }
 
@@ -16,22 +17,24 @@ export function AiSparkleAvatar({
   label = "AI Tutor",
   isActive = false,
   size = "md",
+  iconClassName,
   className = "",
 }: AiSparkleAvatarProps) {
   const gradId = useId();
   const dimClass = size === "sm" ? "w-7 h-7" : "w-9 h-9";
+  const resolvedSizeClass = iconClassName ?? dimClass;
 
   return (
     <div
       data-testid="ai-sparkle-avatar"
       title={label}
-      className={`${dimClass} flex items-center justify-center shrink-0 select-none overflow-visible ${className}`}
+      className={`${resolvedSizeClass} flex items-center justify-center shrink-0 select-none overflow-visible ${className}`}
     >
       <svg
         viewBox="1 1.5 22 21"
         fill="none"
         aria-hidden="true"
-        className={`${dimClass} overflow-visible transition-transform duration-300 ${
+        className={`${resolvedSizeClass} overflow-visible transition-transform duration-300 ${
           isActive ? "scale-110 animate-pulse" : ""
         }`}
       >

@@ -41,7 +41,7 @@ export function ProfileEditorialSkeleton() {
                 <ShimmerBox className="h-4 w-64 max-w-full rounded" />
               </div>
             </div>
-            <ShimmerBox className="h-9 w-24 rounded-lg shrink-0" />
+            <ShimmerBox className="h-10 sm:h-9 w-24 rounded-full shrink-0" />
           </div>
 
           <div className="lg:w-72 pt-3 lg:pt-0 border-t lg:border-t-0 lg:border-l border-theme lg:pl-6 space-y-2 shrink-0">
@@ -167,12 +167,12 @@ export function SettingsPageSkeleton() {
               <ShimmerBox className="h-5 w-40 rounded" />
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[1, 2, 3, 4].map((i) => (
-                  <ShimmerBox key={i} className="h-9 rounded-lg" />
+                  <ShimmerBox key={i} className="h-10 sm:h-9 rounded-full" />
                 ))}
               </div>
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <ShimmerBox key={i} className="h-9 rounded-lg" />
+                  <ShimmerBox key={i} className="h-10 sm:h-9 rounded-full" />
                 ))}
               </div>
             </div>
@@ -211,8 +211,8 @@ export function SettingsPageSkeleton() {
             <div className="pt-5 space-y-3">
               <ShimmerBox className="h-4 w-48 rounded" />
               <div className="flex gap-2.5">
-                <ShimmerBox className="h-9 w-32 rounded-lg" />
-                <ShimmerBox className="h-9 w-24 rounded-lg" />
+                <ShimmerBox className="h-10 sm:h-9 w-32 rounded-full" />
+                <ShimmerBox className="h-10 sm:h-9 w-24 rounded-full" />
               </div>
             </div>
           </div>

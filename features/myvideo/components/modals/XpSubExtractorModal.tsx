@@ -285,7 +285,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-all cursor-pointer"
+              className="w-9 h-9 rounded-full inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-all cursor-pointer shrink-0"
               title="Đóng cửa sổ"
             >
               <X className="w-4 h-4" />
@@ -387,17 +387,27 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                 </span>
 
                 <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-                  <div className="relative flex-1 sm:flex-initial min-w-[8.75rem]">
-                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <div className="relative flex-1 sm:flex-initial min-w-[10rem]">
+                    <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                     <input
                       type="text"
                       value={searchPreviewQuery}
                       onChange={(e) => setSearchPreviewQuery(e.target.value)}
                       placeholder="Lọc từ vựng..."
-                      className="h-9 sm:h-8 pl-8 pr-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 text-base sm:text-xs font-bold focus:outline-hidden focus:ring-2 focus:ring-purple-500/20 w-full sm:w-40"
+                      className="h-9 pl-8 pr-8 rounded-full bg-surface-input border border-theme text-base sm:text-xs font-medium text-main placeholder:text-muted-theme focus:bg-surface focus:border-purple-500 focus:outline-hidden w-full sm:w-44 transition-colors"
                     />
+                    {searchPreviewQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchPreviewQuery("")}
+                        aria-label="Xóa từ khóa lọc phụ đề"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full inline-flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
                   </div>
-                  <span className="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-mono text-[0.6875rem] font-bold border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs">
+                  <span className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-mono text-[0.6875rem] font-bold border border-emerald-200/80 dark:border-emerald-800/60">
                     {xpSubPreviewSentences.length} Câu
                   </span>
                 </div>
@@ -448,7 +458,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                         <button
                           type="button"
                           onClick={() => speakLessonText(s.textEn)}
-                          className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors cursor-pointer shrink-0 opacity-60 group-hover:opacity-100"
+                          className="w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors cursor-pointer shrink-0 opacity-60 group-hover:opacity-100"
                           title="Nghe thử âm thanh"
                         >
                           <Volume2 className="w-4 h-4" />
@@ -473,7 +483,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="h-9 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer"
+              className="h-9 px-4 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer"
             >
               Đóng
             </button>
@@ -483,7 +493,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                 type="button"
                 onClick={() => handleDownloadXpSubtitle("txt")}
                 disabled={xpSubPreviewSentences.length === 0}
-                className="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-200/80 dark:border-slate-700/60 transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-40"
+                className="h-9 px-3.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-200/80 dark:border-slate-700/60 transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-40"
               >
                 <FileText className="w-3.5 h-3.5 text-slate-500" />
                 <span>.TXT</span>
@@ -493,7 +503,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                 type="button"
                 onClick={() => handleDownloadXpSubtitle("vtt")}
                 disabled={xpSubPreviewSentences.length === 0}
-                className="h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-200/80 dark:border-slate-700/60 transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-40"
+                className="h-9 px-3.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold border border-slate-200/80 dark:border-slate-700/60 transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-40"
               >
                 <FileCode className="w-3.5 h-3.5 text-amber-500" />
                 <span>.VTT</span>
@@ -503,7 +513,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                 type="button"
                 onClick={() => handleDownloadXpSubtitle("srt")}
                 disabled={xpSubPreviewSentences.length === 0}
-                className="h-9 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs disabled:opacity-40"
+                className="h-9 px-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-40"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Tải .SRT</span>
@@ -513,7 +523,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                 type="button"
                 onClick={handleApply}
                 disabled={xpSubPreviewSentences.length === 0}
-                className="h-9 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
+                className="h-9 px-5 rounded-full bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
               >
                 <Sparkles className="w-4 h-4 text-sky-200 fill-sky-200/40" />
                 <span>1-Click Nạp Vào Video (0ms)</span>

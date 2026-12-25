@@ -259,5 +259,62 @@ describe("AI Conversation topic picker helpers", () => {
       expect(errData.grammarCorrection?.hasError).toBe(true);
       expect(errData.grammarCorrection?.corrected).toContain("went");
     });
+
+    it("rewrites betterPhrasing in learner's 1st-person POV (never a conversational reply) and classifies minor vs major issues cleanly", async () => {
+      const majorRes = await postAiChat(
+        new Request("http://localhost:3000/api/ai/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "conversation",
+            topicId: "free_talk",
+            topicName: DEFAULT_FREE_TALK_TOPIC.name,
+            userLevel: "Intermediate",
+            messages: [
+              { role: "ai", text: DEFAULT_FREE_TALK_TOPIC.welcomeMessage.text },
+              {
+                role: "user",
+                text: "Yes, I feel very tired, I feel very sleepy in the class next morning",
+              },
+            ],
+          }),
+        })
+      );
+      expect(majorRes.status).toBe(200);
+      const majorData = await majorRes.json();
+      expect(majorData.sentenceAnalysis.quality).toBe("has_error");
+      expect(majorData.grammarCorrection?.hasError).toBe(true);
+      expect(majorData.grammarCorrection?.corrected).toContain("in class the next morning");
+      expect(majorData.betterPhrasing).toBeTruthy();
+      expect(majorData.betterPhrasing).toMatch(/\bI\b/);
+      expect(majorData.betterPhrasing).not.toMatch(/\byou're\b|\byour\b/i);
+
+      const minorRes = await postAiChat(
+        new Request("http://localhost:3000/api/ai/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "conversation",
+            topicId: "free_talk",
+            topicName: DEFAULT_FREE_TALK_TOPIC.name,
+            userLevel: "Intermediate",
+            messages: [
+              { role: "ai", text: DEFAULT_FREE_TALK_TOPIC.welcomeMessage.text },
+              {
+                role: "user",
+                text: "i always sleep early but sometime to finish the homework I must stay up late.",
+              },
+            ],
+          }),
+        })
+      );
+      expect(minorRes.status).toBe(200);
+      const minorData = await minorRes.json();
+      expect(minorData.sentenceAnalysis.quality).toBe("minor_issue");
+      expect(minorData.grammarCorrection?.hasError).toBe(false);
+      expect(minorData.grammarCorrection?.corrected).toContain("sometimes");
+      expect(minorData.betterPhrasing).toMatch(/\bI\b/);
+      expect(minorData.betterPhrasing).not.toMatch(/\byou're\b|\byour\b/i);
+    });
   });
 });

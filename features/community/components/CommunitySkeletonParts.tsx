@@ -27,7 +27,7 @@ export function CommunityHeaderSkeleton({
             <ShimmerBox className={`h-7 ${titleWidth} rounded-lg`} />
             <ShimmerBox className="h-3.5 w-80 max-w-full rounded-lg" />
           </div>
-          <ShimmerBox className={`hidden sm:block h-9 ${actionWidth} rounded-xl shrink-0`} />
+          <ShimmerBox className={`hidden sm:block h-9 ${actionWidth} rounded-full shrink-0`} />
         </div>
         <div className="flex items-center gap-6 -mb-px pt-1 overflow-x-auto no-scrollbar">
           {[0, 1, 2, 3].map((i) => (

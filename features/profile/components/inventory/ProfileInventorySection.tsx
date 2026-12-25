@@ -85,7 +85,7 @@ export function ProfileInventorySection({
             <p className="text-xs text-sub">Chưa có vật phẩm trang bị</p>
             <Link
               href="/shop"
-              className="text-xs font-semibold text-brand-text hover:underline shrink-0"
+              className="min-h-9 inline-flex items-center text-xs font-semibold text-brand-text hover:underline shrink-0"
             >
               Mở Shop
             </Link>
@@ -109,7 +109,7 @@ export function ProfileInventorySection({
                   type="button"
                   disabled={isBusy || !onEquipItem}
                   onClick={() => onEquipItem?.(item.id, !item.equipped)}
-                  className={`min-h-8 px-3 py-1 rounded-lg text-xs font-semibold border transition-colors shrink-0 inline-flex items-center gap-1 cursor-pointer active:scale-95 ${
+                  className={`min-h-9 sm:min-h-8 px-3.5 py-1 rounded-full text-xs font-semibold border transition-colors shrink-0 inline-flex items-center gap-1 cursor-pointer active:scale-95 ${
                     item.equipped
                       ? "border-emerald-accent/35 bg-emerald-tint text-emerald-text"
                       : "border-theme bg-surface text-sub hover:border-brand hover:text-brand-text"

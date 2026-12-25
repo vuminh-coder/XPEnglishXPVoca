@@ -201,7 +201,7 @@ function getIntentFallback(intent: string | null, text: string): string {
 const DEFAULT_WELCOME_MESSAGE: ChatMessage = {
   id: "msg_welcome",
   role: "ai",
-  text: "Xin chào bạn! Mình là **XP Mentor**. Mình đồng hành cùng bạn để giải đáp ngữ pháp, tra cứu từ vựng và tối ưu bài học mỗi ngày.",
+  text: "Chào bạn! Hôm nay mình học gì?",
   timestamp: Date.now(),
   cardType: "welcome",
   suggestedActions: [

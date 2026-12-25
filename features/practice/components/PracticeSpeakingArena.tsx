@@ -79,7 +79,7 @@ export function PracticeSpeakingArena({
             <button
               type="button"
               onClick={onStopSpeaking}
-              className="h-8 px-3 rounded-xl flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer active:scale-95 transition-all"
+              className="h-8 px-3.5 rounded-full bg-surface-input border border-theme hover:bg-surface hover:border-theme-strong flex items-center gap-1.5 text-xs sm:text-sm font-bold text-main cursor-pointer active:scale-95 transition-all"
             >
               <Square className="w-3 h-3 fill-current" aria-hidden="true" />
               <span>Dừng ghi âm</span>

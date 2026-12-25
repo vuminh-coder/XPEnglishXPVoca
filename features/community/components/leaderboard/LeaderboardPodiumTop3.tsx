@@ -94,7 +94,11 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
           return (
             <div
               key={item.id || rank}
-              className={`rounded-xl border px-3.5 py-3 flex items-center justify-between gap-3 transition-colors ${
+              className={`rounded-2xl border px-3.5 py-3 transition-colors ${
+                isSingleLeader
+                  ? "flex items-center justify-between gap-3"
+                  : "flex flex-col justify-between gap-2.5"
+              } ${
                 rank === 1
                   ? "border-amber-200/90 dark:border-amber-800/60 bg-amber-50/40 dark:bg-amber-950/15"
                   : "border-theme bg-canvas-subtle"
@@ -114,7 +118,7 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
                   }
                 />
 
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <span
                     className={`inline-block text-[0.6875rem] font-extrabold whitespace-nowrap leading-tight ${
                       rank === 1
@@ -136,31 +140,54 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
                     )}
                   </p>
 
-                  <p className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                    <span>Cấp {item.level || 1}</span>
-                    <span>·</span>
-                    <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-semibold">
-                      <Flame className="w-3 h-3 fill-current" />
-                      {streak}d
-                    </span>
-                  </p>
+                  {isSingleLeader && (
+                    <p className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5 whitespace-nowrap">
+                      <span>Cấp {item.level || 1}</span>
+                      <span>·</span>
+                      <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-semibold">
+                        <Flame className="w-3 h-3 fill-current shrink-0" />
+                        {streak}d
+                      </span>
+                    </p>
+                  )}
                 </div>
               </div>
 
-              <div className="text-right shrink-0">
-                <div
-                  className={`font-black tabular-nums leading-none ${
-                    isSingleLeader ? "text-lg sm:text-xl" : "text-base"
-                  } ${
-                    rank === 1
-                      ? "text-amber-700 dark:text-amber-300"
-                      : "text-slate-900 dark:text-white"
-                  }`}
-                >
-                  {formatScore(item)}{" "}
-                  <span className="text-[0.6875rem] font-bold opacity-75">{unitLabel}</span>
+              {isSingleLeader ? (
+                <div className="text-right shrink-0">
+                  <div
+                    className={`font-black tabular-nums leading-none text-lg sm:text-xl whitespace-nowrap ${
+                      rank === 1
+                        ? "text-amber-700 dark:text-amber-300"
+                        : "text-slate-900 dark:text-white"
+                    }`}
+                  >
+                    {formatScore(item)}{" "}
+                    <span className="text-[0.6875rem] font-bold opacity-75">{unitLabel}</span>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="pt-2 border-t border-theme/60 flex items-center justify-between gap-2">
+                  <p className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                    <span>Cấp {item.level || 1}</span>
+                    <span>·</span>
+                    <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-semibold">
+                      <Flame className="w-3 h-3 fill-current shrink-0" />
+                      {streak}d
+                    </span>
+                  </p>
+                  <div
+                    className={`text-sm font-black tabular-nums leading-none whitespace-nowrap shrink-0 ${
+                      rank === 1
+                        ? "text-amber-700 dark:text-amber-300"
+                        : "text-slate-900 dark:text-white"
+                    }`}
+                  >
+                    {formatScore(item)}{" "}
+                    <span className="text-[0.6875rem] font-bold opacity-75">{unitLabel}</span>
+                  </div>
+                </div>
+              )}
             </div>
           );
         })}

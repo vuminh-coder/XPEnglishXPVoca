@@ -3,6 +3,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
+import { useAiChatbotStore } from "@/stores/aiChatbotStore";
 import {
   readPersistedSidebarCollapsed,
   useUiStore,
@@ -31,6 +32,7 @@ import {
   ShieldAlert,
   Sun,
   Moon,
+  Bot,
 } from "lucide-react";
 import { ThemeMenuSublist } from "@/shared/components/feedback/ThemeSelector";
 import { UserAvatar } from "@/shared/components/feedback/UserAvatar";
@@ -171,6 +173,8 @@ function SidebarNavInner({
     toggleSidebarCollapsed,
   } = useUiStore();
   const activeIsDark = resolvedTheme === "dark";
+  const isAiDismissed = useAiChatbotStore((state) => state.isDismissed);
+  const isAiActive = !isAiDismissed;
   const [showUserMenu, setShowUserMenu] = React.useState(false);
   const userMenuRef = React.useRef<HTMLDivElement | null>(null);
   const navRef = React.useRef<HTMLElement | null>(null);
@@ -711,8 +715,8 @@ function SidebarNavInner({
                   transition={{ duration: 0.15, ease: "easeOut" }}
                   className={`absolute z-[9999] p-1.5 rounded-2xl bg-surface border border-theme shadow-[var(--shadow-modal)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain space-y-0.5 select-none ${
                     sidebarCollapsed
-                      ? "bottom-full mb-2 left-0 right-0 lg:left-full lg:ml-3 lg:bottom-0 lg:w-[18.25rem] lg:right-auto"
-                      : "bottom-full mb-2 left-0 w-[min(18.25rem,calc(100vw-1.5rem))] lg:w-[18.25rem]"
+                      ? "bottom-full mb-2 left-0 right-0 lg:left-full lg:ml-3 lg:bottom-0 lg:w-64 lg:right-auto"
+                      : "bottom-full mb-2 left-0 right-0 lg:right-auto lg:w-64"
                   }`}
                 >
                   {/* 1. Hồ sơ & Định hướng / Quản trị */}
@@ -756,14 +760,64 @@ function SidebarNavInner({
                     </Link>
                   )}
 
-                  {/* 2. Theme Selector (Mode + Palette) — Desktop only (Mobile uses AppTopHeader) */}
+                  {/* 2. Theme Selector (Mode + Palette) & AI Mentor Toggle — Desktop only (Mobile uses AppTopHeader) */}
                   <div className="hidden lg:block">
                     <div className="my-1.5 border-t border-theme" />
-                    <div className="px-2 py-1 space-y-1.5">
-                      <span className="block px-1 text-xs font-semibold text-main">
+                    <div className="px-1 py-1 space-y-1.5">
+                      <span className="block px-0.5 text-xs font-semibold text-main">
                         Giao diện
                       </span>
                       <ThemeMenuSublist compact />
+                    </div>
+
+                    <div className="my-1 border-t border-theme" />
+
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => {
+                        useAiChatbotStore.getState().setIsDismissed(!isAiDismissed);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          useAiChatbotStore.getState().setIsDismissed(!isAiDismissed);
+                        }
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-[0.8125rem] text-main hover:bg-surface-hover transition-colors cursor-pointer select-none group"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Bot className="w-4 h-4 text-brand-text stroke-[1.8] shrink-0" />
+                        <span className="whitespace-nowrap">Trợ lý XP Mentor</span>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span
+                          className={`text-xs font-semibold transition-colors ${
+                            isAiActive
+                              ? "text-brand-text font-bold"
+                              : "text-muted-theme"
+                          }`}
+                        >
+                          {isAiActive ? "Bật" : "Tắt"}
+                        </span>
+                        <div
+                          aria-label="Bật tắt trợ lý XP Mentor"
+                          role="switch"
+                          aria-checked={isAiActive}
+                          className={`relative w-8 h-4.5 rounded-full p-0.5 transition-colors duration-200 ease-in-out shrink-0 ${
+                            isAiActive
+                              ? "bg-brand"
+                              : "bg-theme-strong"
+                          }`}
+                        >
+                          <div
+                            className={`w-3.5 h-3.5 rounded-full bg-[var(--color-primary-contrast)] shadow-xs transform transition-transform duration-200 ease-in-out ${
+                              isAiActive ? "translate-x-3.5" : "translate-x-0"
+                            }`}
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
 
@@ -911,7 +965,7 @@ function SidebarNavInner({
           </div>
         </div>
 
-        {sidebarCollapsed && collapsedTooltip && (
+        {sidebarCollapsed && collapsedTooltip && !showUserMenu && (
           <div
             id="sidebar-collapsed-tooltip"
             role="tooltip"

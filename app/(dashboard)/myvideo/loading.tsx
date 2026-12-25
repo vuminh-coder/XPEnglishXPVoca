@@ -39,22 +39,22 @@ export default function MyVideoLoading() {
         {/* 1. COMPACT INLINE YOUTUBE IMPORT STRIP (hidden <lg when video player active) */}
         <div className="hidden lg:block pb-3.5 border-b border-theme">
           <div className="flex flex-col xl:flex-row xl:items-center gap-2.5 xl:gap-4">
-            <ShimmerBox className="h-9.5 flex-1 rounded-xl border border-theme" />
+            <ShimmerBox className="h-10 flex-1 rounded-full border border-theme" />
             <div className="flex flex-wrap sm:flex-nowrap items-center justify-between xl:justify-end gap-3 shrink-0">
-              <ShimmerText className="h-4 w-28 rounded" />
+              <ShimmerBox className="h-9 w-28 rounded-full" />
               <span className="hidden sm:inline-block h-4 w-px bg-[var(--xp-border)]" />
               <div className="inline-flex items-center gap-2.5">
                 <ShimmerText className="h-4 w-6 rounded" />
                 <ShimmerText className="h-4 w-7 rounded" />
                 <ShimmerText className="h-4 w-7 rounded" />
               </div>
-              <ShimmerBox className="h-9.5 w-28 rounded-xl bg-brand/25" />
+              <ShimmerBox className="h-10 w-28 rounded-full bg-brand/25" />
             </div>
           </div>
         </div>
 
-        {/* 2. MASTER-DETAIL SPLIT WORKSPACE (1.58fr : 1fr) */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.58fr_1fr] gap-5 xl:gap-6 items-stretch">
+        {/* 2. MASTER-DETAIL SPLIT WORKSPACE (1.42fr : 1fr) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1.42fr_1fr] gap-5 xl:gap-6 items-stretch">
           {/* LEFT COLUMN: UNBOXED VIDEO PLAYER */}
           <div className="flex flex-col">
             <div className="aspect-video w-full max-h-[21.25rem] sm:max-h-[25rem] lg:max-h-[26.875rem] rounded-2xl bg-surface-hover flex items-center justify-center">
@@ -63,11 +63,11 @@ export default function MyVideoLoading() {
 
             <div className="py-2.5 border-b border-theme flex items-center justify-between gap-2">
               <div className="flex items-center gap-1 sm:gap-1.5">
-                <ShimmerBox className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg" />
-                <ShimmerBox className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg" />
-                <ShimmerCircle className="w-8 h-8 sm:w-9 sm:h-9 bg-brand/30 mx-0.5" />
-                <ShimmerBox className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg" />
-                <ShimmerBox className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg" />
+                <ShimmerCircle className="w-9 h-9" />
+                <ShimmerCircle className="w-9 h-9" />
+                <ShimmerCircle className="w-9 h-9 bg-brand/30 mx-0.5" />
+                <ShimmerCircle className="w-9 h-9" />
+                <ShimmerCircle className="w-9 h-9" />
               </div>
               <div className="flex items-center gap-2 sm:gap-2.5">
                 <ShimmerText className="h-4 w-8 rounded" />
@@ -81,9 +81,9 @@ export default function MyVideoLoading() {
               <div className="flex items-center justify-between gap-2">
                 <ShimmerText className="h-3.5 w-48 rounded-md" />
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <ShimmerBox className="h-6 w-16 rounded-lg" />
-                  <ShimmerBox className="h-6 w-18 rounded-lg" />
-                  <ShimmerBox className="h-6 w-6 rounded-lg" />
+                  <ShimmerBox className="h-7 w-18 rounded-full" />
+                  <ShimmerBox className="h-7 w-20 rounded-full" />
+                  <ShimmerCircle className="w-8 h-8" />
                 </div>
               </div>
               <ShimmerText className="h-5 w-3/4 rounded-md" />
@@ -93,21 +93,21 @@ export default function MyVideoLoading() {
           {/* RIGHT COLUMN: UNBOXED HAIRLINE 3-TAB STUDY DOCK */}
           <div className="lg:border-l border-theme lg:pl-6 flex flex-col min-h-[26.25rem]">
             <div className="h-[2.625rem] border-b border-theme flex items-center justify-between gap-3">
-              <div className="flex items-center gap-4 sm:gap-5 h-full">
+              <div className="flex items-center gap-3 sm:gap-3.5 h-full">
                 <ShimmerBox className="h-4 w-16 rounded-md bg-brand/25" />
                 <ShimmerBox className="h-4 w-24 rounded-md" />
                 <ShimmerBox className="h-4 w-20 rounded-md" />
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <ShimmerBox className="h-7 w-12 rounded-lg" />
-                <ShimmerBox className="h-7 w-12 rounded-lg" />
+                <ShimmerCircle className="w-8 h-8" />
+                <ShimmerCircle className="w-8 h-8" />
               </div>
             </div>
 
             {/* Sub-header toolbar */}
             <div className="pt-3 pb-2 flex items-center justify-between gap-2">
               <ShimmerText className="h-3.5 w-32 rounded" />
-              <ShimmerBox className="h-7 w-28 rounded-lg" />
+              <ShimmerBox className="h-7 w-28 rounded-full" />
             </div>
 
             <div className="py-1 divide-y divide-[var(--xp-border)] flex-1 overflow-hidden">
@@ -135,13 +135,13 @@ export default function MyVideoLoading() {
                   <ShimmerBox className="h-4 w-18 rounded" />
                 </div>
               </div>
-              <ShimmerBox className="h-9 w-full lg:w-72 rounded-xl border border-theme" />
+              <ShimmerBox className="h-10 w-full lg:w-72 rounded-full border border-theme" />
             </div>
 
             {/* Category filter strip */}
-            <div className="flex items-center gap-4 overflow-hidden pb-0.5">
+            <div className="flex items-center gap-2 overflow-hidden pb-0.5">
               {[56, 72, 64, 80, 68, 76].map((w, i) => (
-                <ShimmerBox key={i} className="h-3.5 rounded shrink-0" style={{ width: w }} />
+                <ShimmerBox key={i} className="h-7 rounded-full shrink-0" style={{ width: w }} />
               ))}
             </div>
           </div>
@@ -157,8 +157,8 @@ export default function MyVideoLoading() {
                 <div className="pt-1 flex items-center justify-between gap-2">
                   <ShimmerText className="h-3 w-24 rounded" />
                   <div className="flex items-center gap-1">
-                    <ShimmerBox className="w-4 h-4 rounded" />
-                    <ShimmerBox className="w-4 h-4 rounded" />
+                    <ShimmerCircle className="w-7 h-7" />
+                    <ShimmerCircle className="w-7 h-7" />
                   </div>
                 </div>
               </div>

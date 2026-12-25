@@ -11,6 +11,7 @@ import {
   ChevronRight,
   CheckCircle2,
   XCircle,
+  X,
 } from "lucide-react";
 import { YouTubeVideoItem } from "@/stores/videoStore";
 import { resolveEffectiveDictationWord } from "../../hooks/useVideoExercises";
@@ -179,7 +180,7 @@ export function DictationTabPane({
               disabled={currentSubIndex <= 0}
               onClick={() => jumpToSentence(currentSubIndex - 1)}
               aria-label="Câu trước"
-              className="w-7 h-7 rounded-lg border border-theme flex items-center justify-center text-sub hover:border-brand/50 hover:text-brand-text disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              className="w-8 h-8 rounded-full border border-theme bg-surface-input/70 flex items-center justify-center text-sub hover:border-brand/50 hover:text-brand-text disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
@@ -191,7 +192,7 @@ export function DictationTabPane({
               disabled={currentSubIndex >= totalSubs - 1}
               onClick={() => jumpToSentence(currentSubIndex + 1)}
               aria-label="Câu tiếp"
-              className="w-7 h-7 rounded-lg border border-theme flex items-center justify-center text-sub hover:border-brand/50 hover:text-brand-text disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              className="w-8 h-8 rounded-full border border-theme bg-surface-input/70 flex items-center justify-center text-sub hover:border-brand/50 hover:text-brand-text disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -201,7 +202,7 @@ export function DictationTabPane({
             <button
               type="button"
               onClick={() => handleSeekTo(currentSub.startTime, currentSubIndex)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-brand-text hover:bg-brand-tint transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-brand-text hover:bg-brand-tint transition-colors cursor-pointer"
               title="Nghe lại câu này trong video"
             >
               <Volume2 className="w-3.5 h-3.5" />
@@ -252,7 +253,7 @@ export function DictationTabPane({
           })()}
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-surface-input border border-theme focus-within:border-brand focus-within:ring-1 focus-within:ring-brand transition-colors">
+        <div className="flex items-center gap-1.5 p-1.5 pl-4 rounded-full bg-surface-input border border-theme focus-within:bg-surface focus-within:border-brand transition-colors">
           <input
             ref={inputRef}
             id="dictation-input-field"
@@ -276,13 +277,27 @@ export function DictationTabPane({
             autoComplete="off"
             spellCheck={false}
             placeholder="Nhập từ còn thiếu..."
-            className="flex-1 min-w-0 px-2.5 py-1.5 text-base sm:text-sm font-medium text-main bg-transparent placeholder:text-muted-theme focus:outline-hidden read-only:opacity-70"
+            className="flex-1 min-w-0 py-1 text-base sm:text-sm font-medium text-main bg-transparent placeholder:text-muted-theme focus:outline-hidden read-only:opacity-70"
           />
+
+          {dictationInput && !dictationAnswered && (
+            <button
+              type="button"
+              onClick={() => {
+                setDictationInput("");
+                inputRef.current?.focus();
+              }}
+              aria-label="Xóa từ đã nhập"
+              className="w-7 h-7 rounded-full inline-flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
 
           <button
             type="button"
             onClick={() => setShowHint(!showHint)}
-            className={`p-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+            className={`w-8 h-8 rounded-full inline-flex items-center justify-center text-xs font-bold transition-colors cursor-pointer shrink-0 ${
               showHint
                 ? "bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400"
                 : "text-muted-theme hover:text-amber-600 hover:bg-amber-50/70 dark:hover:bg-amber-950/30"
@@ -298,7 +313,7 @@ export function DictationTabPane({
               type="button"
               onClick={handleCheckDictation}
               disabled={!dictationInput.trim()}
-              className="px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer font-sans"
+              className="h-8 px-4 rounded-full bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer font-sans"
             >
               <span>Kiểm tra</span>
             </button>
@@ -306,7 +321,7 @@ export function DictationTabPane({
             <button
               type="button"
               onClick={handleNextDictation}
-              className="px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer font-sans"
+              className="h-8 px-4 rounded-full bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer font-sans"
             >
               <span>Câu tiếp theo</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -356,10 +371,10 @@ export function DictationTabPane({
             <button
               type="button"
               onClick={toggleShadowingRecord}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 border ${
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 border ${
                 isRecording
                   ? "bg-rose-600 text-white border-rose-600"
-                  : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:text-rose-600 hover:border-rose-300"
+                  : "bg-surface text-main border-theme hover:text-rose-600 hover:border-rose-300"
               }`}
               title={isRecording ? "Dừng ghi âm và chấm điểm" : "Bắt đầu đọc nhại theo video"}
             >

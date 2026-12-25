@@ -68,14 +68,14 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
         <div className="hidden sm:flex items-center gap-2 shrink-0">
           <Link
             href="/myvideo"
-            className="px-3 py-2 rounded-lg bg-surface border border-theme hover:bg-surface-hover text-main text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded-full bg-surface-input border border-theme hover:bg-surface hover:border-theme-strong text-main text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Video className="w-4 h-4 text-sub" aria-hidden="true" />
             <span>Video của tôi</span>
           </Link>
           <Link
             href="/community"
-            className="px-3 py-2 rounded-lg bg-surface border border-theme hover:bg-surface-hover text-main text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded-full bg-surface-input border border-theme hover:bg-surface hover:border-theme-strong text-main text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <MessageSquare className="w-4 h-4 text-sub" aria-hidden="true" />
             <span>Cộng đồng</span>
@@ -93,7 +93,7 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
               <ShimmerBox className="h-5 w-14 rounded" />
             ) : (
               <div className="text-sm sm:text-base font-bold text-main tabular-nums truncate leading-tight">
-                {user?.currentStreak || 1}{" "}
+                {user?.currentStreak ?? 0}{" "}
                 <span className="text-xs font-medium text-sub">ngày liên tiếp</span>
               </div>
             )}
@@ -108,7 +108,7 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
               <ShimmerBox className="h-5 w-16 rounded" />
             ) : (
               <div className="text-sm sm:text-base font-bold text-main tabular-nums truncate leading-tight">
-                {Math.floor((user?.minutesStudied || 15) / 60)}h {(user?.minutesStudied || 15) % 60}m{" "}
+                {Math.floor((user?.minutesStudied ?? 0) / 60)}h {(user?.minutesStudied ?? 0) % 60}m{" "}
                 <span className="text-xs font-medium text-sub">đã học</span>
               </div>
             )}

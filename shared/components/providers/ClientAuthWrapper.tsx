@@ -56,18 +56,6 @@ export default function ClientAuthWrapper({
       // 2. Restore user theme preference (2-layer mode + palette) and auto-migrate legacy strings once
       useUiStore.getState().syncThemeFromStorage();
 
-      // Listen for OS color-scheme changes in real time when user explicitly tracks 'system'
-      const mediaQuery =
-        typeof window.matchMedia === "function"
-          ? window.matchMedia("(prefers-color-scheme: dark)")
-          : null;
-      const handleSystemThemeChange = (event: MediaQueryListEvent) => {
-        if (useUiStore.getState().mode === "system") {
-          useUiStore.getState().refreshSystemTheme(event.matches);
-        }
-      };
-      mediaQuery?.addEventListener?.("change", handleSystemThemeChange);
-
       // Sync theme changes across open tabs cleanly
       const handleStorageChange = (event: StorageEvent) => {
         if (event.key === THEME_STORAGE_KEY || event.key === null) {
@@ -97,7 +85,6 @@ export default function ClientAuthWrapper({
         window.removeEventListener("error", handleChunkError);
         window.removeEventListener("unhandledrejection", handleChunkError);
         window.removeEventListener("storage", handleStorageChange);
-        mediaQuery?.removeEventListener?.("change", handleSystemThemeChange);
       };
     }
   }, []);

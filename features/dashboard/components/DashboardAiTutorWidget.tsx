@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bot, Send, Loader2, Volume2 } from "lucide-react";
+import { Bot, Send, Loader2, Volume2, X } from "lucide-react";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
 import { FormattedAiText } from "@/shared/components/FormattedAiText";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -108,38 +108,51 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
         </div>
       </div>
 
-      {/* Form Input with Full Box Border */}
+      {/* Form Input with Messenger-Pill Styling */}
       <form onSubmit={handleInternalSubmit} className="space-y-2.5 shrink-0">
         <div>
           <label htmlFor="ai-prompt-input" className="block text-xs font-medium text-sub mb-1.5">
             Hỏi nhanh từ vựng, ngữ pháp hoặc dịch thuật
           </label>
-          <div className="flex gap-2">
-            <input
-              id="ai-prompt-input"
-              type="text"
-              className="flex-1 min-w-0 h-10 px-3.5 text-sm font-normal rounded-lg bg-surface-input border border-theme-strong text-main focus:outline-none focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-colors placeholder:text-muted-theme"
-              placeholder="Ví dụ: phân biệt affect và effect"
-              value={aiQuestion}
-              onChange={(e) => setAiQuestion(e.target.value)}
-            />
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1 min-w-0 flex items-center">
+              <input
+                id="ai-prompt-input"
+                type="text"
+                className={`w-full h-10 pl-4 ${
+                  aiQuestion ? "pr-10" : "pr-4"
+                } text-base sm:text-sm font-normal rounded-full bg-surface-input border border-theme text-main focus:outline-none focus:bg-surface focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-colors placeholder:text-muted-theme`}
+                placeholder="Ví dụ: phân biệt affect và effect"
+                value={aiQuestion}
+                onChange={(e) => setAiQuestion(e.target.value)}
+              />
+              {aiQuestion && (
+                <button
+                  type="button"
+                  onClick={() => setAiQuestion("")}
+                  aria-label="Xóa câu hỏi đã nhập"
+                  title="Xóa chữ"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 inline-flex items-center justify-center rounded-full text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
             <button
               type="submit"
               aria-label="Gửi câu hỏi"
+              title="Gửi câu hỏi"
               disabled={isAiLoading || !aiQuestion.trim()}
-              className={`h-10 px-4 rounded-lg font-semibold text-xs sm:text-sm flex items-center gap-1.5 shrink-0 transition-colors ${
+              className={`w-10 h-10 rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${
                 aiQuestion.trim()
-                  ? "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] cursor-pointer"
-                  : "bg-canvas-subtle text-muted-theme border border-theme cursor-not-allowed"
+                  ? "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] cursor-pointer active:scale-95"
+                  : "bg-surface-input text-muted-theme border border-theme cursor-not-allowed"
               }`}
             >
               {isAiLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
               ) : (
-                <>
-                  <Send className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="hidden sm:inline">Gửi câu</span>
-                </>
+                <Send className="w-4 h-4" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -160,7 +173,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
                 key={chip}
                 type="button"
                 onClick={() => setAiQuestion(chip)}
-                className="min-h-[2.25rem] sm:min-h-0 px-3 py-1 rounded-lg bg-surface hover:bg-surface-hover border border-theme text-sub hover:text-main text-xs font-medium transition-colors cursor-pointer max-w-full text-left leading-tight"
+                className="min-h-[2.25rem] sm:min-h-0 px-3.5 py-1.5 rounded-full bg-surface-input hover:bg-surface border border-theme hover:border-theme-strong text-sub hover:text-main text-xs font-medium transition-colors cursor-pointer max-w-full text-left leading-tight"
               >
                 {chip}
               </button>
@@ -207,7 +220,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
                 <button
                   type="button"
                   onClick={() => speakLessonText(aiAnswer, { rate: 1.0 })}
-                  className="min-h-[2.25rem] sm:min-h-0 px-2.5 py-1 rounded-lg bg-surface border border-theme text-brand-text hover:bg-surface-hover text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                  className="min-h-[2.25rem] sm:min-h-0 px-3 py-1 rounded-full bg-surface border border-theme text-brand-text hover:bg-surface-hover text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                   title="Nghe phát âm"
                 >
                   <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />

@@ -760,7 +760,7 @@ export default function MyVideoPage() {
             ref={playerWorkspaceRef}
             className={`${
               mobileViewMode === "library" ? "hidden lg:grid " : "grid "
-            }grid-cols-1 lg:grid-cols-[1.58fr_1fr] gap-5 xl:gap-6 items-stretch scroll-mt-4`}
+            }grid-cols-1 lg:grid-cols-[1.42fr_1fr] gap-5 xl:gap-6 items-stretch scroll-mt-4`}
           >
             {/* CỘT TRÁI (1.62fr): VIDEO PLAYER STUDIO */}
             <VideoPlayerStudio
@@ -828,7 +828,7 @@ export default function MyVideoPage() {
                   setMobileViewMode("player");
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="w-full py-2 px-3 rounded-xl bg-brand-tint border border-brand-subtle text-brand-text text-xs font-bold flex items-center justify-between cursor-pointer active:scale-98 transition-all"
+                className="w-full min-h-[2.5rem] py-2.5 px-4 rounded-full bg-brand-tint border border-brand-subtle text-brand-text text-xs font-bold flex items-center justify-between cursor-pointer active:scale-98 transition-all"
               >
                 <div className="flex items-center gap-2 truncate">
                   <Play className="w-3.5 h-3.5 fill-current shrink-0" />

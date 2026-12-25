@@ -89,7 +89,7 @@ export function SubtitlesTabPane({
         <button
           type="button"
           onClick={() => setSubViewMode(subViewMode === "rolling" ? "full" : "rolling")}
-          className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+          className="shrink-0 whitespace-nowrap min-h-[2.25rem] sm:min-h-0 px-3 py-1.5 rounded-full bg-surface-input/70 hover:bg-brand-tint border border-theme hover:border-brand-subtle text-sub hover:text-brand-text text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
           title={subViewMode === "rolling" ? "Xem toàn bộ phụ đề" : "Chế độ 3 câu"}
         >
           {subViewMode === "rolling" ? (

@@ -77,6 +77,18 @@
   --color-danger-tint: #fdecec;
   --color-danger-text: #b41b20;
 
+  /* Messenger Chat Surface Tokens (Light) */
+  --messenger-page-bg: #ffffff;
+  --messenger-user-bg: #9E1A70;
+  --messenger-user-text: #ffffff;
+  --messenger-ai-bg: #F0F0F2;
+  --messenger-ai-text: #121b28;
+  --messenger-fix-bg: #F6F6F7;
+  --messenger-divider: #d9dade;
+  --messenger-muted: #65676b;
+  --messenger-error-del: #c51f24;
+  --messenger-error-add: #0e6b47;
+
   /* Default Blue (Fountain Cobalt) Palette Layer (Light) */
   --primary-50: #eaf1fb;
   --primary-100: #d5e3f7;
@@ -285,6 +297,18 @@
   --color-danger-lip: #961b1f;
   --color-danger-tint: #311518;
   --color-danger-text: #ff8585;
+
+  /* Messenger Chat Surface Tokens (Dark) */
+  --messenger-page-bg: #121212;
+  --messenger-user-bg: #9E1A70;
+  --messenger-user-text: #ffffff;
+  --messenger-ai-bg: #303030;
+  --messenger-ai-text: #eff3f9;
+  --messenger-fix-bg: #242426;
+  --messenger-divider: rgba(255, 255, 255, 0.14);
+  --messenger-muted: #b0b3b8;
+  --messenger-error-del: #ff8585;
+  --messenger-error-add: #5ce0aa;
 
   /* Default Blue (Fountain Cobalt) Palette Layer (Dark) */
   --primary-400: #7bb7ff;

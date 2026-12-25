@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState, Suspense } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuthStore } from "@/stores/authStore";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { formatCleanName } from "@/shared/components/feedback/UserAvatar";
-import { PenSquare } from "lucide-react";
+import { ArrowUpRight, PenSquare } from "lucide-react";
 import {
   CommunityFeedView,
   CommunityLeaderboardView,
@@ -126,15 +127,26 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
       <AppTopHeader
         className="lg:hidden"
         customMobileSearchReplacement={
-          <button
-            type="button"
-            onClick={handleFocusPostComposer}
-            className="sm:hidden w-9 h-9 rounded-full bg-transparent text-main flex items-center justify-center transition-colors cursor-pointer active:scale-90 shrink-0"
-            title="Viết bài mới"
-            aria-label="Viết bài mới"
-          >
-            <PenSquare className="w-5 h-5 stroke-[2]" />
-          </button>
+          activeTab === "LEADERBOARD" ? (
+            <Link
+              href="/study/practice"
+              className="sm:hidden h-9 px-3 rounded-full bg-surface-input hover:bg-surface border border-theme text-main text-xs font-semibold inline-flex items-center gap-1 transition-colors active:scale-95 shrink-0 whitespace-nowrap"
+              title="Vào luyện tập"
+            >
+              <span>Luyện tập</span>
+              <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={handleFocusPostComposer}
+              className="sm:hidden w-9 h-9 rounded-full bg-transparent text-main flex items-center justify-center transition-colors cursor-pointer active:scale-90 shrink-0"
+              title="Viết bài mới"
+              aria-label="Viết bài mới"
+            >
+              <PenSquare className="w-5 h-5 stroke-[2]" />
+            </button>
+          )
         }
       />
 
