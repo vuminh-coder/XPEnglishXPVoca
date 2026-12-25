@@ -12,7 +12,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "db:check": "tsx scripts/db-check.ts",
-    "smoke:dev-db": "tsx scripts/dev-branch-smoke.ts"
+    "smoke:dev-db": "tsx scripts/dev-branch-smoke.ts",
+    "prisma:dev": "tsx scripts/prisma-dev.ts"
   },
   "dependencies": {
     "@payos/node": "2.0.6",

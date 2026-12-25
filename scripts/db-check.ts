@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { loadLocalEnvFiles } from "../infrastructure/database/envLoader";
 import {
   analyzeSchemaDrift,
   formatSchemaDriftReport,
@@ -9,9 +10,7 @@ import {
 } from "../infrastructure/database/schemaDriftChecker";
 
 function ensureEnvLoaded(): void {
-  if (!process.env.DATABASE_URL?.trim() && fs.existsSync(".env")) {
-    process.loadEnvFile(".env");
-  }
+  loadLocalEnvFiles(process.cwd(), process.env);
 }
 
 async function main() {

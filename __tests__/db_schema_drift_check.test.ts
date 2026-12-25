@@ -1,3 +1,4 @@
+import os from "node:os";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -7,6 +8,7 @@ import {
   parseMigrationFolderSpecs,
   parsePrismaSchemaTables,
 } from "@/infrastructure/database/schemaDriftChecker";
+import { loadLocalEnvFiles } from "@/infrastructure/database/envLoader";
 
 describe("Schema Drift Checker (npm run db:check)", () => {
   it("parsePrismaSchemaTables đọc đúng các bảng và cột trong prisma/schema.prisma, bỏ qua relation fields", () => {
@@ -147,5 +149,35 @@ describe("Schema Drift Checker (npm run db:check)", () => {
     expect(cleanReport.missingColumns).toEqual([]);
     expect(cleanReport.missingIndexes).toEqual([]);
     expect(cleanReport.unappliedMigrations).toEqual([]);
+  });
+
+  it("loadLocalEnvFiles ưu tiên .env.local trước .env nhưng giữ nguyên biến đã đặt sẵn ở shell", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "xp-env-precedence-"));
+    try {
+      fs.writeFileSync(
+        path.join(tmpDir, ".env"),
+        'DATABASE_URL="postgresql://prod:secret@prod.neon.tech/neondb"\nFALLBACK_ONLY="from_base_env"\n',
+        "utf8"
+      );
+      fs.writeFileSync(
+        path.join(tmpDir, ".env.local"),
+        'DATABASE_URL="postgresql://dev:secret@dev.neon.tech/neondb"\nLOCAL_ONLY="from_local_env"\n',
+        "utf8"
+      );
+
+      const targetEnv: Record<string, string | undefined> = {
+        SHELL_PRESET: "from_shell",
+        LOCAL_ONLY: undefined,
+      };
+      const loaded = loadLocalEnvFiles(tmpDir, targetEnv);
+
+      expect(loaded).toEqual([".env.local", ".env"]);
+      expect(targetEnv.DATABASE_URL).toBe("postgresql://dev:secret@dev.neon.tech/neondb");
+      expect(targetEnv.FALLBACK_ONLY).toBe("from_base_env");
+      expect(targetEnv.LOCAL_ONLY).toBe("from_local_env");
+      expect(targetEnv.SHELL_PRESET).toBe("from_shell");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

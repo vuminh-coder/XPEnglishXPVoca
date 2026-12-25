@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { NextRequest, type NextResponse } from "next/server";
 import { assertSafeSeedEnvironment } from "../prisma/seedGuard";
+import { loadLocalEnvFiles } from "../infrastructure/database/envLoader";
 import { seedPlanCatalog } from "../prisma/seedPlans";
 import {
   analyzeSchemaDrift,
@@ -54,31 +55,9 @@ export interface DevBranchSmokeDeps {
 const SMOKE_ORIGIN = "http://127.0.0.1:3000";
 const SMOKE_HOST = "127.0.0.1:3000";
 
-function loadEnvFileIntoProcess(filePath: string): void {
-  if (!fs.existsSync(filePath)) return;
-  const content = fs.readFileSync(filePath, "utf8");
-  for (const line of content.split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const eqIdx = trimmed.indexOf("=");
-    if (eqIdx === -1) continue;
-    const key = trimmed.slice(0, eqIdx).trim();
-    if (!key || process.env[key] !== undefined) continue;
-    let val = trimmed.slice(eqIdx + 1).trim();
-    if (
-      (val.startsWith('"') && val.endsWith('"')) ||
-      (val.startsWith("'") && val.endsWith("'"))
-    ) {
-      val = val.slice(1, -1);
-    }
-    process.env[key] = val;
-  }
-}
-
 export function ensureDevSmokeEnvLoaded(): void {
   // Ưu tiên .env.local trước .env giống Next.js/vitest.setup, không ghi đè biến đã đặt ở shell.
-  loadEnvFileIntoProcess(path.resolve(process.cwd(), ".env.local"));
-  loadEnvFileIntoProcess(path.resolve(process.cwd(), ".env"));
+  loadLocalEnvFiles(process.cwd(), process.env);
 }
 
 export function extractSessionCookieValue(response: Response): string | null {
