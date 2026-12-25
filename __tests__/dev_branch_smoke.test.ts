@@ -160,8 +160,16 @@ describe("scripts/dev-branch-smoke — Safety Guard, Schema Check & End-to-End F
         callOrder.push("export");
         return NextResponse.json(
           {
-            exportedAt: new Date().toISOString(),
-            profile: { id: "usr_smoke_1" },
+            meta: {
+              exportedAt: new Date().toISOString(),
+              formatVersion: "1.0",
+              userId: "usr_smoke_1",
+              section: "all",
+              truncated: false,
+            },
+            data: {
+              profile: { id: "usr_smoke_1" },
+            },
           },
           { status: 200 }
         );

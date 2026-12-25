@@ -425,7 +425,15 @@ export async function runDevBranchSmoke(
       exportJson = {};
     }
     assertOkStatus("user:export", exportRes.status, 200, exportJson);
-    if (!exportJson.profile || exportRaw.includes('"passwordHash"') || exportRaw.includes('"emailVerificationToken"')) {
+    const exportedData = (exportJson.data as Record<string, unknown> | undefined) ?? exportJson;
+    const exportedProfile = exportedData.profile as { id?: string } | undefined;
+    if (
+      !exportedProfile ||
+      exportedProfile.id !== userId ||
+      exportRaw.includes('"passwordHash"') ||
+      exportRaw.includes('"emailVerificationToken"') ||
+      exportRaw.includes('"passwordResetToken"')
+    ) {
       throw new Error("[smoke:dev-db] Payload /api/user/export thiếu profile hoặc lọt trường nhạy cảm.");
     }
     steps.push({
