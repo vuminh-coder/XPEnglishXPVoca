@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PrismaClient } from "@prisma/client";
+import { assertSafeVitestDatabaseEnvironment } from "../../prisma/seedGuard";
 import { seedPlanCatalog } from "../../prisma/seedPlans";
 import { withPrismaRetry } from "../../infrastructure/database/prisma";
 import { getEntitlement } from "../../features/payments/services/entitlementService";
@@ -47,6 +48,7 @@ describe.runIf(runDbIntegration)(
     };
 
     beforeAll(async () => {
+      assertSafeVitestDatabaseEnvironment();
       await rawPrisma.$connect();
       await seedPlanCatalog(rawPrisma, { dryRun: false });
     });

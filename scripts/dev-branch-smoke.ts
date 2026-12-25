@@ -14,7 +14,6 @@ import {
   sanitizeSecretOutput,
   type SchemaDriftReport,
 } from "../infrastructure/database/schemaDriftChecker";
-import { hashValueForAudit } from "../infrastructure/security/auditLog";
 
 export interface SmokeStepResult {
   name: string;
@@ -135,6 +134,7 @@ function assertOkStatus(stepName: string, actual: number, expected: number | num
 
 async function buildDefaultSmokeDeps(env: Record<string, string | undefined>): Promise<DevBranchSmokeDeps> {
   const { prisma } = await import("../infrastructure/database/prisma");
+  const { hashValueForAudit } = await import("../infrastructure/security/auditLog");
   const { POST: registerHandler } = await import("../app/api/auth/register/route");
   const { POST: loginHandler } = await import("../app/api/auth/login/route");
   const { GET: meHandler } = await import("../app/api/auth/me/route");

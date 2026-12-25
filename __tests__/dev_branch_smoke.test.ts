@@ -1,3 +1,7 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { describe, expect, it, vi } from "vitest";
 import { NextResponse } from "next/server";
 import type { SchemaDriftReport } from "../infrastructure/database/schemaDriftChecker";
@@ -234,5 +238,62 @@ describe("scripts/dev-branch-smoke — Safety Guard, Schema Check & End-to-End F
     expect(env.PAYMENTS_ENABLED).toBe("false");
     expect(env.PAYMENT_PROVIDER_MODE).toBe("sandbox");
     expect(env.NEXT_PUBLIC_APP_URL).toBe("https://original.example.com");
+  });
+
+  it("does NOT eagerly load .env (via transitive @prisma/client import) before ensureDevSmokeEnvLoaded runs", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "xp-smoke-lazy-prisma-"));
+    try {
+      fs.writeFileSync(
+        path.join(tmpDir, ".env"),
+        'DATABASE_URL="postgresql://prod:secret@ep-prod-eager.us-east-1.aws.neon.tech/neondb"\n',
+        "utf8"
+      );
+      fs.writeFileSync(
+        path.join(tmpDir, ".env.local"),
+        'DATABASE_URL="postgresql://dev:secret@ep-dev-lazy.us-east-1.aws.neon.tech/neondb"\n',
+        "utf8"
+      );
+
+      const smokeModuleUrl = new URL("../scripts/dev-branch-smoke.ts", import.meta.url).href;
+      const probeFile = path.join(tmpDir, "probe.ts");
+      fs.writeFileSync(
+        probeFile,
+        `import { ensureDevSmokeEnvLoaded } from ${JSON.stringify(smokeModuleUrl)};
+const beforeLoad = process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).hostname : null;
+ensureDevSmokeEnvLoaded();
+const afterLoad = process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).hostname : null;
+console.log(JSON.stringify({ beforeLoad, afterLoad }));
+`,
+        "utf8"
+      );
+
+      const childEnv: Record<string, string> = {};
+      for (const [k, v] of Object.entries(process.env)) {
+        if (v !== undefined && k !== "DATABASE_URL" && k !== "DIRECT_DATABASE_URL") {
+          childEnv[k] = v;
+        }
+      }
+
+      const tsxBin = path.resolve(process.cwd(), "node_modules", "tsx", "dist", "cli.mjs");
+      const tsconfigPath = path.resolve(process.cwd(), "tsconfig.json");
+      const res = spawnSync(process.execPath, [tsxBin, "--tsconfig", tsconfigPath, probeFile], {
+        cwd: tmpDir,
+        env: childEnv as NodeJS.ProcessEnv,
+        encoding: "utf8",
+      });
+
+      if (res.status !== 0) {
+        throw new Error(`tsx child failed (${res.status}): ${res.stderr}`);
+      }
+      expect(res.status).toBe(0);
+      const parsed = JSON.parse(res.stdout.trim()) as {
+        beforeLoad: string | null;
+        afterLoad: string | null;
+      };
+      expect(parsed.beforeLoad).toBeNull();
+      expect(parsed.afterLoad).toBe("ep-dev-lazy.us-east-1.aws.neon.tech");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });
