@@ -154,11 +154,16 @@ export async function GET(request: Request) {
 
     const unlockedAchievementsCount = achievements.filter((item) => item.unlocked).length;
     const titleProgression = buildTitleProgression(profile.level ?? 1);
+    const sanitizedEmoji =
+      profile.avatarEmoji === "🔥" || profile.avatarEmoji === "👤"
+        ? ""
+        : profile.avatarEmoji ?? "";
+
     const inventory = buildShopInventory(
       profile.purchaseLogs ?? [],
       profile.activeAvatarFrame ?? null,
       profile.activeChatBubble ?? null,
-      profile.avatarEmoji ?? ""
+      sanitizedEmoji
     );
 
     const resolvedTitle =
@@ -175,7 +180,7 @@ export async function GET(request: Request) {
         currentStreak: profile.currentStreak ?? 0,
         longestStreak: profile.longestStreak ?? 0,
         minutesStudied: effectiveMinutesStudied,
-        avatarEmoji: profile.avatarEmoji || "",
+        avatarEmoji: sanitizedEmoji,
         avatarUrl: profile.avatarUrl ?? null,
         bio: profile.bio || "",
         preferences: (profile.preferences as Record<string, unknown> | null) ?? null,

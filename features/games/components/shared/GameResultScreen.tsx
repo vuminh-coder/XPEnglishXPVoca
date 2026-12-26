@@ -15,7 +15,12 @@ import { safeSpeakText } from "@/shared/utils/mobileAudio";
 import { GameReviewItem } from "../../types";
 import { ConfettiEffect } from "./ConfettiEffect";
 import { updateBestRecord } from "../../utils/gameRecords";
-import { CompanionCharacter, XP_CHARACTERS } from "../../data/characterRoster";
+import {
+  CompanionCharacter,
+  XP_CHARACTERS,
+  pickRandomCharacterIndex,
+} from "../../data/characterRoster";
+import { CompanionMascot3D } from "@/shared/components/feedback";
 
 export interface GameResultScreenProps {
   gameType?: string;
@@ -53,8 +58,15 @@ export function GameResultScreen({
   const [showConfetti, setShowConfetti] = useState(false);
   const [speakingWord, setSpeakingWord] = useState<string | null>(null);
 
-  // Active character fallback to Cô Linh
-  const activeChar = character || XP_CHARACTERS[1] || XP_CHARACTERS[0];
+  const [fallbackIdx, setFallbackIdx] = useState(0);
+  useEffect(() => {
+    if (!character) {
+      setFallbackIdx((prev) => pickRandomCharacterIndex(prev));
+    }
+  }, [character]);
+
+  // Randomize fallback character on mount when caller omits `character`
+  const activeChar = character || XP_CHARACTERS[fallbackIdx] || XP_CHARACTERS[0];
 
   // Calculate statistics
   const totalItems = reviewItems.length;
@@ -124,16 +136,20 @@ export function GameResultScreen({
             {praiseText}
           </p>
 
-          {/* Enlarged 3D Mascot Avatar */}
-          <div className="relative z-10">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={activeChar.avatarUrl}
-              alt={activeChar.name}
-              className="w-36 h-48 sm:w-48 sm:h-60 lg:w-52 lg:h-64 object-contain drop-shadow-xl select-none pointer-events-none transition-transform"
+          {/* Enlarged 3D Code-Built Mascot Companion */}
+          <div className="relative z-10 flex items-center justify-center">
+            <CompanionMascot3D
+              characterId={activeChar.id}
+              name={activeChar.name}
+              action={
+                computedAccuracy >= 80
+                  ? "achievement"
+                  : computedAccuracy >= 50
+                  ? "celebrating"
+                  : "encourage"
+              }
+              size="xl"
             />
-            {/* Soft floor shadow matching enlarged mascot */}
-            <div className="w-32 sm:w-40 h-3 bg-slate-900/10 dark:bg-black/40 rounded-full blur-xs mx-auto -mt-1.5" />
           </div>
 
           {/* Companion Name Tag */}

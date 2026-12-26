@@ -1,7 +1,10 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { Search, RefreshCw, X, ChevronLeft, ChevronRight } from "lucide-react";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export interface ExamFilterToolbarProps {
   filterType: string;
@@ -45,7 +48,7 @@ export function ExamFilterToolbar({
     setCanScrollRight(hasRight);
   };
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     checkScroll();
     window.addEventListener("resize", checkScroll);
     return () => window.removeEventListener("resize", checkScroll);
@@ -104,7 +107,7 @@ export function ExamFilterToolbar({
           <div
             ref={tabsScrollRef}
             onScroll={checkScroll}
-            className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-0.5 px-0.5 select-none"
+            className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-0.5 px-0.5 select-none"
           >
             {CATEGORY_TABS.map((tab) => {
               const isActive = filterType === tab.id;
@@ -114,10 +117,10 @@ export function ExamFilterToolbar({
                   key={tab.id}
                   type="button"
                   onClick={() => setFilterType(tab.id)}
-                  className={`relative px-3.5 py-1.5 rounded-full text-xs sm:text-[0.8125rem] font-semibold transition-colors cursor-pointer whitespace-nowrap select-none flex items-center justify-center shrink-0 ${
+                  className={`relative px-2.5 2xl:px-3 py-1.5 rounded-full text-xs 2xl:text-[0.8125rem] font-semibold transition-colors cursor-pointer whitespace-nowrap select-none flex items-center justify-center shrink-0 ${
                     isActive
-                      ? "bg-brand text-white"
-                      : "bg-surface border border-theme text-sub hover:border-brand/50 hover:text-brand-text"
+                      ? "bg-brand text-[var(--color-primary-contrast)]"
+                      : "bg-surface-input border border-theme text-sub hover:bg-surface hover:border-brand/50 hover:text-brand-text"
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -129,14 +132,14 @@ export function ExamFilterToolbar({
 
         {/* Right: Search Input + Compact Refresh */}
         <div className="flex items-center gap-2 shrink-0 w-full lg:w-auto">
-          <div className="relative flex-1 lg:w-64 xl:w-72">
+          <div className="relative flex-1 lg:w-[172px] xl:w-48 2xl:w-52">
             <Search
               className="w-4 h-4 text-muted-theme absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               strokeWidth={2}
             />
             <input
               type="text"
-              placeholder="Tìm đề thi: TOEIC, IELTS, ETS..."
+              placeholder="Tìm đề TOEIC, IELTS..."
               aria-label="Tìm kiếm tên đề thi"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

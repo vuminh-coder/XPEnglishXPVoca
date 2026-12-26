@@ -8,6 +8,7 @@ import { readPersistedSidebarCollapsed, useUiStore } from "@/stores/uiStore";
 import { useAiSessionStore, getInitialConversationSessionProbe } from "@/stores/aiSessionStore";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { lookupWordDeep } from "@/features/vocabulary/data/deepDictionary";
+import { normalizeAiPhraseKey } from "@/features/vocabulary/utils/aiSavedVocabUtils";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import {
   History,
@@ -156,6 +157,7 @@ export default function AiConversationPage() {
     handleOpenHistoryDrawer,
     handleDeletePastSession,
     syncActiveSessionToDb,
+    setActiveSessionHydrationPromise,
     markUserInteracted,
     hasUserInteractedRef,
     resetSession,
@@ -297,7 +299,7 @@ export default function AiConversationPage() {
       } catch {}
     }
 
-    fetch("/api/ai/sessions?mode=conversation&status=active")
+    const activeSessionPromise = fetch("/api/ai/sessions?mode=conversation&status=active")
       .then((res) => res.json())
       .then((data) => {
         if (hasUserInteractedRef.current) return;
@@ -356,7 +358,9 @@ export default function AiConversationPage() {
         }
       })
       .catch((err) => console.warn("[AiConversation] Active session hydration notice:", err));
-  }, [hasUserInteractedRef, setElapsedTime, setSelectedTopicId, setCustomTopic, setSelectedDifficulty, setSpeechSpeed]);
+
+    setActiveSessionHydrationPromise(activeSessionPromise);
+  }, [hasUserInteractedRef, setActiveSessionHydrationPromise, setElapsedTime, setSelectedTopicId, setCustomTopic, setSelectedDifficulty, setSpeechSpeed]);
 
   // Auto scroll chat
   useEffect(() => {
@@ -1139,15 +1143,26 @@ export default function AiConversationPage() {
         });
       }
 
-      const itemsToSync = isRealUser
+      const rawSyncItems = isRealUser
         ? grammarCorrections.filter((g) => g.corrected || g.betterPhrasing)
         : [];
+      const seenFixKeys = new Set<string>();
+      const itemsToSync = rawSyncItems.filter((item) => {
+        const key = normalizeAiPhraseKey(item.betterPhrasing || item.corrected || "");
+        if (!key || seenFixKeys.has(key)) return false;
+        seenFixKeys.add(key);
+        return true;
+      });
       let verifiedSm2SyncedCount = 0;
       if (itemsToSync.length > 0) {
         const syncResults = await Promise.allSettled(
           itemsToSync.map(async (item) => {
             const cleanWord = (item.betterPhrasing || item.corrected || "").trim();
             const cleanId = buildAiFixVocabId(cleanWord);
+            const fallbackSubtitle = item.original?.trim()
+              ? `Thay cho: "${item.original.trim()}"`
+              : "";
+            const resolvedDefinitionVn = item.explanation?.trim() || fallbackSubtitle;
             const nowIso = new Date().toISOString();
             const nextDayIso = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
             const res = await fetch("/api/user/vocab", {
@@ -1157,7 +1172,7 @@ export default function AiConversationPage() {
                 vocabId: cleanId,
                 word: cleanWord,
                 definition: item.betterPhrasing || item.corrected,
-                definitionVn: item.explanation || "Mẫu câu đàm thoại chuẩn từ AI Tutor",
+                definitionVn: resolvedDefinitionVn || "Thuật ngữ từ vựng",
                 examples: [item.original, item.betterPhrasing || item.corrected].filter(Boolean),
                 pos: "phrase",
                 themeId: "t_ai_speaking_fixes",
@@ -1173,7 +1188,8 @@ export default function AiConversationPage() {
                 vocabId: json?.data?.vocabId || cleanId,
                 word: cleanWord,
                 definition: item.betterPhrasing || item.corrected,
-                definitionVn: item.explanation || "Mẫu câu đàm thoại chuẩn từ AI Tutor",
+                definitionVn: resolvedDefinitionVn,
+                examples: [item.original, item.betterPhrasing || item.corrected].filter(Boolean),
                 themeId: "t_ai_speaking_fixes",
                 isFavorite: true,
                 proficiency: 0,
@@ -1462,7 +1478,7 @@ export default function AiConversationPage() {
       />
 
       {/* 5. MOBILE GOALS & VOCABULARY BOTTOM SHEET / MODAL */}
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {showGoalsModal && (
           <div className="fixed inset-0 z-[var(--z-modal)] flex items-end sm:items-center justify-center p-0 sm:p-4">
             <motion.div
@@ -1529,7 +1545,7 @@ export default function AiConversationPage() {
       </AnimatePresence>
 
       {/* 6. MOBILE TOPIC & AI SETTINGS BOTTOM SHEET / MODAL */}
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {showTopicModal && (
           <div className="fixed inset-0 z-[var(--z-modal)] flex items-end sm:items-center justify-center p-0 sm:p-4">
             <motion.div

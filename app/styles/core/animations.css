@@ -11,6 +11,47 @@
   animation: shimmer 1.8s infinite linear;
 }
 
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.skeleton-row {
+  animation:
+    skeleton-in 0.25s ease-out var(--d, 0ms) both,
+    skeleton-pulse 1.6s ease-in-out calc(var(--d, 0ms) + 0.25s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer {
+    animation: none;
+    transform: none;
+    opacity: 0;
+  }
+
+  .skeleton-row {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ============================================================
    4. ANIMATION KEYFRAMES
    ============================================================ */
@@ -20,6 +61,27 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes sectionReveal {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-section-reveal {
+  animation: sectionReveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-section-reveal {
+    animation: none;
   }
 }
 

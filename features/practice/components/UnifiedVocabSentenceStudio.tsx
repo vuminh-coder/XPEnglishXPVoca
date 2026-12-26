@@ -14,10 +14,13 @@ import {
 import { WordLinkGame, SentenceBuilderGame } from "@/features/games";
 import { gameAudio } from "@/features/games/utils/gameAudio";
 import { partitionVocabularyPool } from "@/features/vocabulary/utils/vocabularyPartition";
+import { AiCoachPane, useVocabularyAiCoach } from "@/features/vocabulary";
 import { buildRoadmapReturnUrl } from "@/features/roadmap/utils/roadmapNavigation";
 import { resolveActiveRoadmapContext } from "@/features/roadmap/utils/roadmapVocabBridge";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useUiStore } from "@/stores/uiStore";
+import { useAuthStore } from "@/stores/authStore";
+import { useNotificationStore } from "@/stores/notificationStore";
 import { usePracticeSession } from "../hooks/usePracticeSession";
 import { usePracticeKeyboard } from "../hooks/usePracticeKeyboard";
 import { SubMode } from "../types";
@@ -37,6 +40,10 @@ import { PracticeSpeakingArena } from "./PracticeSpeakingArena";
 import { PracticeScoreCard } from "./PracticeScoreCard";
 import { PracticeCompanionSpeech } from "./PracticeCompanionSpeech";
 import { PracticeBottomBar } from "./PracticeBottomBar";
+import {
+  XP_CHARACTERS,
+  buildShuffledCharacterIndices,
+} from "@/features/games/data/characterRoster";
 
 export interface UnifiedVocabSentenceStudioProps {
   initialMacroTab?: PracticeMacroTab;
@@ -45,7 +52,7 @@ export interface UnifiedVocabSentenceStudioProps {
 
 export function UnifiedVocabSentenceStudio({
   initialMacroTab,
-  basePath = "/study/practice",
+  basePath = "/vocabulary",
 }: UnifiedVocabSentenceStudioProps) {
   const session = usePracticeSession();
   const router = useRouter();
@@ -53,6 +60,14 @@ export function UnifiedVocabSentenceStudio({
 
   const [isMuted, setIsMuted] = useState(() => gameAudio.isMuted());
   const urlKey = searchParams.toString();
+
+  // Client-shuffled companion rotation so lessons don't repeat the same fixed owl order
+  const [companionOrder, setCompanionOrder] = useState<number[]>(() =>
+    XP_CHARACTERS.map((_, i) => i)
+  );
+  useEffect(() => {
+    setCompanionOrder(buildShuffledCharacterIndices());
+  }, [urlKey]);
 
   const urlMacroTab: PracticeMacroTab = useMemo(() => {
     if (session.isCheckpoint) return "vocab";
@@ -160,8 +175,43 @@ export function UnifiedVocabSentenceStudio({
         from: fromParam,
         theme: themeParam || contextualDeck.themeId,
         activeTab: activeMacroTab,
+        basePath,
       }),
-    [unitParam, fromParam, themeParam, contextualDeck.themeId, activeMacroTab]
+    [unitParam, fromParam, themeParam, contextualDeck.themeId, activeMacroTab, basePath]
+  );
+
+  const { addToast } = useNotificationStore();
+  const { awardXp } = useAuthStore();
+  const showAiToast = useCallback(
+    (title: string, body: string) =>
+      addToast({ type: "info", title, message: body }),
+    [addToast]
+  );
+  const {
+    aiQuestion,
+    setAiQuestion,
+    aiResponse,
+    isAiLoading,
+    handleAiAsk,
+  } = useVocabularyAiCoach({
+    themeId: contextualDeck.themeId,
+    themeName: session.topicLabel || contextualDeck.topicLabel || "Từ vựng",
+    themeNameEn: contextualDeck.topicLabelEn || session.topicLabel || "Vocabulary",
+    awardXp,
+    showToastMsg: showAiToast,
+  });
+
+  const aiCoachVocabs = useMemo(
+    () =>
+      session.vocabs.map((w) => ({
+        id: w.id,
+        word: w.word,
+        pos: w.type || "",
+        phonetic: w.ipa,
+        definitionVn: w.meaning,
+        examples: w.example ? [w.example] : undefined,
+      })),
+    [session.vocabs]
   );
 
   // 0ms In-Place Studio Mode Switcher (Preserves exact theme/unit/part/deck/from without page reload)
@@ -243,9 +293,12 @@ export function UnifiedVocabSentenceStudio({
     });
   }, [session]);
 
-  // Keyboard shortcuts apply only when in 4-drill Vocab tab
+  // Keyboard shortcuts apply only when in 4-drill Vocab tab (disabled inside AI Coach textarea composer)
   usePracticeKeyboard({
-    enabled: activeMacroTab === "vocab" && !session.isCompleted,
+    enabled:
+      activeMacroTab === "vocab" &&
+      activeBarSubMode !== "ai_coach" &&
+      !session.isCompleted,
     subMode: activeBarSubMode,
     currentIndex: session.currentIndex,
     qIsAnswered: session.qIsAnswered,
@@ -410,7 +463,7 @@ export function UnifiedVocabSentenceStudio({
   return (
     <div className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
       {/* 1. TOP STUDIO HEADER & UNIFIED UNDERLINE MODE BAR */}
-      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-2.5 sm:pt-4 pb-1 shrink-0 space-y-2.5">
+      <div className="w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 pt-2.5 sm:pt-3.5 pb-1 shrink-0 space-y-2">
         <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
           {/* Context-Aware Exit Button [X] */}
           <button
@@ -441,10 +494,10 @@ export function UnifiedVocabSentenceStudio({
               <div
                 data-testid="practice-topic-badge"
                 title={`${displayLevel ? `${displayLevel} · ` : ""}${displayTopic}`}
-                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-sub max-w-[13.75rem] shrink-0"
+                className="hidden md:inline-flex items-center gap-1.5 text-xs sm:text-[0.8125rem] font-semibold text-sub max-w-[14.5rem] shrink-0"
               >
                 {displayLevel && (
-                  <span className="font-mono font-bold text-brand-text shrink-0">
+                  <span className="font-sans font-extrabold text-brand-text shrink-0">
                     {displayLevel}
                   </span>
                 )}
@@ -479,13 +532,13 @@ export function UnifiedVocabSentenceStudio({
             </button>
 
             {session.totalParts > 1 && (
-              <span className="text-brand-text font-bold text-xs tabular-nums shrink-0">
+              <span className="text-brand-text font-bold text-xs sm:text-[0.8125rem] tabular-nums shrink-0">
                 Phần {session.currentPart}/{session.totalParts}
               </span>
             )}
 
             {session.isCheckpoint && (
-              <div className="flex items-center gap-1 text-amber-600 dark:text-amber-300 font-extrabold text-xs shrink-0">
+              <div className="flex items-center gap-1 text-amber-600 dark:text-amber-300 font-extrabold text-xs sm:text-[0.8125rem] shrink-0">
                 <Trophy className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
                 <span>
                   Cột Mốc{" "}
@@ -496,7 +549,7 @@ export function UnifiedVocabSentenceStudio({
               </div>
             )}
 
-            <div className="flex items-center gap-0.5 text-sub font-extrabold font-display text-xs sm:text-sm tabular-nums px-1">
+            <div className="flex items-center gap-0.5 text-sub font-extrabold font-sans text-xs sm:text-sm tabular-nums px-1">
               <span className="text-brand-text">
                 {Math.min(session.vocabs.length, session.currentIndex + 1)}
               </span>
@@ -526,11 +579,11 @@ export function UnifiedVocabSentenceStudio({
           />
         )}
 
-        {/* Mobile Context Caption (Hidden on md+ where badge sits in top bar) */}
-        {displayTopic && !session.isCompleted && (
-          <div className="flex md:hidden items-center justify-center gap-1.5 text-[0.6875rem] font-medium text-sub pt-0.5 truncate">
+        {/* Mobile Context Caption (Hidden on md+ and on flashcard where top ribbon holds topic specs) */}
+        {displayTopic && !session.isCompleted && activeBarSubMode !== "flashcard" && (
+          <div className="flex md:hidden items-center justify-center gap-1.5 text-xs font-medium text-sub pt-0.5 truncate">
             {displayLevel && (
-              <span className="font-mono font-bold text-brand-text shrink-0">
+              <span className="font-sans font-extrabold text-brand-text shrink-0">
                 {displayLevel}
               </span>
             )}
@@ -541,17 +594,50 @@ export function UnifiedVocabSentenceStudio({
       </div>
 
       {/* 2. BALANCED CENTER ARENA VIEWPORT */}
-      <div className="flex-1 w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center min-h-0 py-2 sm:py-4 overflow-y-auto">
+      <div
+        className={`flex-1 w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 flex flex-col justify-center ${
+          activeBarSubMode === "ai_coach" && !session.isCompleted
+            ? "justify-start pt-4 pb-3 sm:py-5"
+            : "py-2 sm:py-3"
+        } min-h-0 overflow-y-auto`}
+      >
         {!session.isCompleted && session.currentWord ? (
-          <div className="w-full max-w-2xl mx-auto flex flex-col justify-center gap-3.5 sm:gap-5 my-auto">
-            {activeBarSubMode !== "flashcard" && (
+          <div
+            className={`w-full ${
+              activeBarSubMode === "ai_coach" ? "max-w-full" : "max-w-3xl"
+            } mx-auto flex flex-col justify-center gap-3.5 sm:gap-5 ${
+              activeBarSubMode === "ai_coach" ? "" : "sm:my-auto"
+            }`}
+          >
+            {activeBarSubMode !== "flashcard" && activeBarSubMode !== "ai_coach" && (
               <PracticeCompanionSpeech
                 currentWord={session.currentWord}
                 subMode={activeBarSubMode}
-                characterIdx={session.currentIndex % 7}
+                characterIdx={
+                  companionOrder[session.currentIndex % companionOrder.length]
+                }
                 isAnswered={isAnswered}
                 isCorrect={isCorrect}
                 fIsFlipped={session.fIsFlipped}
+                isListeningMic={
+                  activeBarSubMode === "speaking" ? session.speech.isListening : false
+                }
+                isUserTyping={
+                  activeBarSubMode === "writing" &&
+                  session.wInput.trim().length > 0 &&
+                  !session.wIsAnswered
+                }
+                isHintVisible={
+                  activeBarSubMode === "writing" &&
+                  session.wShowHint &&
+                  !session.wIsAnswered
+                }
+                hasPendingSelection={
+                  activeBarSubMode === "quiz" &&
+                  Boolean(session.qSelectedOpt) &&
+                  !session.qIsAnswered
+                }
+                comboCount={session.sessionCorrectCount}
                 onPlayAudio={session.playWordAudio}
               />
             )}
@@ -559,13 +645,29 @@ export function UnifiedVocabSentenceStudio({
             <div className="w-full relative">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
-                  key={`${activeBarSubMode}-${session.currentIndex}`}
+                  key={
+                    activeBarSubMode === "ai_coach"
+                      ? `ai_coach-${contextualDeck.themeId || "default"}`
+                      : `${activeBarSubMode}-${session.currentIndex}`
+                  }
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.15 }}
                   className="w-full flex flex-col justify-center min-h-0"
                 >
+                  {activeBarSubMode === "ai_coach" && (
+                    <AiCoachPane
+                      themeName={displayTopic || "Từ vựng"}
+                      aiQuestion={aiQuestion}
+                      setAiQuestion={setAiQuestion}
+                      aiResponse={aiResponse}
+                      isAiLoading={isAiLoading}
+                      onAiAsk={handleAiAsk}
+                      vocabs={aiCoachVocabs}
+                    />
+                  )}
+
                   {activeBarSubMode === "quiz" && (
                     <PracticeQuizArena
                       currentWord={session.currentWord}
@@ -633,7 +735,7 @@ export function UnifiedVocabSentenceStudio({
             </div>
 
             {/* Subtle Unboxed Keyboard Shortcut Strip on Desktop */}
-            {activeBarSubMode !== "flashcard" && (
+            {activeBarSubMode !== "flashcard" && activeBarSubMode !== "ai_coach" && (
               <div className="hidden sm:flex items-center justify-center gap-3 text-[0.6875rem] font-medium text-muted-theme pt-0.5 select-none">
                 {activeBarSubMode === "quiz" && (
                   <span>
@@ -690,12 +792,17 @@ export function UnifiedVocabSentenceStudio({
             roadmapReturnUrl={scorecardReturnHref}
             returnLabel={returnTarget.label}
             unitNumber={session.roadmapUnitNumber}
+            characterIdx={
+              companionOrder[session.vocabs.length % companionOrder.length]
+            }
           />
         )}
       </div>
 
       {/* 3. STICKY BOTTOM ACTION & FEEDBACK BAR */}
-      {!session.isCompleted && session.currentWord && (
+      {!session.isCompleted &&
+        session.currentWord &&
+        activeBarSubMode !== "ai_coach" && (
         <PracticeBottomBar
           canSubmit={canSubmit}
           isAnswered={isAnswered}

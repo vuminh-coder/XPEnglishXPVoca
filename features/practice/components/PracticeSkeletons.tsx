@@ -5,18 +5,24 @@ import {
   AppTopHeaderSkeleton,
   ShimmerBox,
   ShimmerCircle,
-  ShimmerText,
 } from "@/shared/components/feedback/SkeletonLoaders";
-import { ThemeCardItemShimmer } from "@/features/vocabulary";
+import {
+  VocabularyHeaderSkeleton,
+  VocabularySmartDeckSkeleton,
+  VocabularyToolbarSkeleton,
+  VocabularyCategorySectionSkeleton,
+} from "./skeletons";
 import { isStudioSessionActive } from "../utils/vocabDeckResolver";
 
 /**
- * 1. Catalog Hub Skeleton (/study/practice without active studio params)
+ * 1. Framed Catalog Hub Skeleton (/vocabulary & /study/practice).
+ * Keeps static headings, underline mode tabs, spotlight labels/CTA frame,
+ * filter borders, search box border, and category headers mounted immediately
+ * while shimmering only inner dynamic slots.
  */
 export function PracticeCatalogHubSkeleton() {
   return (
     <div
-      aria-busy="true"
       aria-label="Đang tải kho bài Luyện Từ & Câu..."
       className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none"
     >
@@ -28,62 +34,26 @@ export function PracticeCatalogHubSkeleton() {
       />
 
       <div className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6 pb-24">
-        {/* Editorial Header + Underline Macro Tabs (3 tabs: Từ vựng / Nối từ / Ghép câu) */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-x-6 gap-y-3 border-b border-theme">
-          <div className="space-y-2 pb-1 sm:pb-3.5">
-            <div className="flex items-baseline gap-2.5">
-              <ShimmerBox className="h-7 sm:h-8 w-44 rounded-lg" />
-              <ShimmerText className="h-3.5 w-28 rounded" />
-            </div>
-            <ShimmerText className="h-4 w-72 max-w-full rounded" />
-          </div>
-          <div className="inline-flex items-center gap-5 sm:gap-6 pb-3 shrink-0">
-            <ShimmerBox className="h-5 w-18 rounded bg-brand/25" />
-            <ShimmerBox className="h-5 w-16 rounded" />
-            <ShimmerBox className="h-5 w-20 rounded" />
-          </div>
-        </div>
-
-        {/* Unboxed Priority Spotlight (5/12) + 3-Row Smart Drill Ledger (7/12) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-5 lg:gap-y-0 pb-5 border-b border-theme">
-          <div className="lg:col-span-5 lg:pr-8 lg:border-r lg:border-theme space-y-3">
-            <ShimmerText className="h-3.5 w-44 rounded" />
-            <ShimmerBox className="h-5 w-60 rounded" />
-            <ShimmerText className="h-4 w-full max-w-xs rounded" />
-            <ShimmerBox className="h-9 w-36 rounded-lg bg-brand/25" />
-          </div>
-          <div className="lg:col-span-7 lg:pl-8 border-t lg:border-t-0 border-theme pt-3 lg:pt-0 divide-y divide-theme">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="py-2.5 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3 min-w-0">
-                  <ShimmerBox className="w-8 h-8 rounded-lg shrink-0" />
-                  <div className="space-y-1.5">
-                    <ShimmerBox className="h-4 w-40 rounded" />
-                    <ShimmerText className="h-3 w-56 rounded" />
-                  </div>
-                </div>
-                <ShimmerText className="h-3.5 w-20 rounded shrink-0" />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Filter Tabs + Search Input */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-theme pb-2">
-          <div className="flex items-center gap-4 sm:gap-6 overflow-hidden">
-            <ShimmerBox className="h-5 w-14 rounded bg-brand/25 shrink-0" />
-            <ShimmerBox className="h-5 w-24 rounded shrink-0" />
-            <ShimmerBox className="h-5 w-24 rounded shrink-0" />
-            <ShimmerBox className="h-5 w-20 rounded shrink-0" />
-          </div>
-          <ShimmerBox className="h-9 w-full lg:w-80 rounded-lg" />
-        </div>
-
-        {/* Responsive Theme Grid (2-col Mobile / 3-col Tablet / 5-col Desktop) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-3 sm:gap-x-4 xl:gap-x-5 gap-y-5 sm:gap-y-6">
-          {Array.from({ length: 10 }).map((_, idx) => (
-            <ThemeCardItemShimmer key={idx} />
-          ))}
+        <VocabularyHeaderSkeleton />
+        <VocabularySmartDeckSkeleton />
+        <VocabularyToolbarSkeleton />
+        <div className="space-y-9">
+          <VocabularyCategorySectionSkeleton
+            slug="basic-daily"
+            title="Cơ bản & Đời sống"
+            cefrRange="A1–A2"
+            themesCount={60}
+            rows={8}
+            from={0}
+          />
+          <VocabularyCategorySectionSkeleton
+            slug="general-advanced"
+            title="Giao tiếp & Mở rộng"
+            cefrRange="B1–B2"
+            themesCount={114}
+            rows={8}
+            from={5}
+          />
         </div>
       </div>
     </div>
@@ -102,15 +72,15 @@ function UnifiedStudioTopHeaderSkeleton({
 }) {
   const modeWidths = ["w-22", "w-20", "w-14", "w-18", "w-14", "w-18"];
   return (
-    <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-2.5 sm:pt-4 pb-1 shrink-0 space-y-2.5">
+    <div className="w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 pt-2.5 sm:pt-3.5 pb-1 shrink-0 space-y-2">
       <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-        <ShimmerBox className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shrink-0" />
+        <ShimmerBox className="w-9 h-9 sm:w-10 sm:h-10 rounded-full shrink-0" />
         <ShimmerBox className="flex-1 h-3.5 sm:h-4 rounded-full" />
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          <ShimmerBox className="hidden md:block w-36 h-4 rounded-md" />
-          <ShimmerBox className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shrink-0" />
-          <ShimmerBox className="w-10 h-4 rounded-md" />
-          <ShimmerBox className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shrink-0" />
+          <ShimmerBox className="hidden md:block w-36 h-4 rounded-full" />
+          <ShimmerBox className="w-9 h-9 sm:w-10 sm:h-10 rounded-full shrink-0" />
+          <ShimmerBox className="w-10 h-4 rounded-full" />
+          <ShimmerBox className="w-9 h-9 sm:w-10 sm:h-10 rounded-full shrink-0" />
         </div>
       </div>
 
@@ -140,8 +110,8 @@ export function PracticeWordLinkSkeleton() {
     <div className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
       <UnifiedStudioTopHeaderSkeleton activeIndex={4} />
 
-      <div className="flex-1 w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center min-h-0 py-2 sm:py-4">
-        <div className="w-full max-w-2xl mx-auto flex flex-col justify-center gap-3.5 sm:gap-5 my-auto">
+      <div className="flex-1 w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 flex flex-col justify-center min-h-0 py-2 sm:py-3">
+        <div className="w-full max-w-3xl mx-auto flex flex-col justify-center gap-3.5 sm:gap-5 my-auto">
           {/* Unboxed Companion Prompt */}
           <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
             <ShimmerBox className="w-14 h-20 sm:w-20 sm:h-26 rounded-2xl shrink-0" />
@@ -179,7 +149,7 @@ export function PracticeWordLinkSkeleton() {
 
       {/* Bottom Status Bar */}
       <div className="w-full border-t border-theme shrink-0">
-        <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between">
+        <div className="w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between">
           <ShimmerBox className="w-36 h-4 rounded-md" />
           <ShimmerBox className="w-20 h-4 rounded-md" />
         </div>
@@ -196,8 +166,8 @@ export function PracticeSentenceBuilderSkeleton() {
     <div className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
       <UnifiedStudioTopHeaderSkeleton activeIndex={5} />
 
-      <div className="flex-1 w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center min-h-0 py-2 sm:py-4">
-        <div className="w-full max-w-2xl mx-auto flex flex-col justify-center gap-5 sm:gap-6 my-auto">
+      <div className="flex-1 w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 flex flex-col justify-center min-h-0 py-2 sm:py-3">
+        <div className="w-full max-w-3xl mx-auto flex flex-col justify-center gap-5 sm:gap-6 my-auto">
           <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
             <ShimmerBox className="w-14 h-20 sm:w-20 sm:h-26 rounded-2xl shrink-0" />
             <div className="flex-1 flex items-center gap-3 px-0.5 py-1">
@@ -228,7 +198,7 @@ export function PracticeSentenceBuilderSkeleton() {
       </div>
 
       <div className="w-full border-t border-theme shrink-0">
-        <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3">
+        <div className="w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3">
           <ShimmerBox className="w-28 h-4 rounded-md hidden sm:block" />
           <ShimmerBox className="w-full sm:w-56 h-10 sm:h-11 rounded-xl ml-auto bg-brand/25" />
         </div>
@@ -249,8 +219,8 @@ export function PracticeDrillStudioSkeleton({
     <div className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
       <UnifiedStudioTopHeaderSkeleton activeIndex={0} hideSubModeBar={isCheckpoint} />
 
-      <div className="flex-1 w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center min-h-0 py-2 sm:py-4">
-        <div className="w-full max-w-2xl mx-auto flex flex-col justify-center gap-4 sm:gap-5 my-auto">
+      <div className="flex-1 w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 flex flex-col justify-center min-h-0 py-2 sm:py-3">
+        <div className="w-full max-w-3xl mx-auto flex flex-col justify-center gap-4 sm:gap-5 my-auto">
           <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
             <ShimmerBox className="w-14 h-20 sm:w-20 sm:h-26 rounded-2xl shrink-0" />
             <div className="flex-1 flex items-center gap-3 px-0.5 py-1">
@@ -268,10 +238,10 @@ export function PracticeDrillStudioSkeleton({
             {[1, 2, 3, 4].map((opt) => (
               <div
                 key={opt}
-                className="h-14 sm:h-16 rounded-2xl border border-theme bg-surface px-4 flex items-center gap-3"
+                className="h-14 sm:h-16 rounded-[20px] border border-theme bg-surface-input px-4 sm:px-5 flex items-center gap-3"
               >
-                <ShimmerBox className="w-7 h-7 rounded-lg shrink-0" />
-                <ShimmerBox className="h-4 flex-1 rounded" />
+                <ShimmerBox className="w-5 h-4 rounded-full shrink-0" />
+                <ShimmerBox className="h-4 flex-1 rounded-full" />
               </div>
             ))}
           </div>
@@ -279,9 +249,9 @@ export function PracticeDrillStudioSkeleton({
       </div>
 
       <div className="w-full border-t border-theme shrink-0">
-        <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3">
-          <ShimmerBox className="w-24 h-4 rounded-md hidden sm:block" />
-          <ShimmerBox className="w-full sm:w-48 h-10 sm:h-11 rounded-xl ml-auto bg-brand/25" />
+        <div className="w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-3">
+          <ShimmerBox className="w-24 h-4 rounded-full hidden sm:block" />
+          <ShimmerBox className="w-full sm:w-48 h-10 sm:h-11 rounded-full ml-auto bg-brand/25" />
         </div>
       </div>
     </div>

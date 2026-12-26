@@ -2,8 +2,8 @@
 
 import React from "react";
 import { Flame } from "lucide-react";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/SkeletonLoaders";
 import { UserAvatar, formatCleanName } from "@/shared/components/feedback/UserAvatar";
+import { LeaderboardPodiumSkeleton } from "../skeletons/LeaderboardPodiumSkeleton";
 import { LeaderboardUser } from "../../types";
 import type { LeaderboardCriterion } from "../../hooks/useLeaderboardData";
 
@@ -15,8 +15,6 @@ interface LeaderboardPodiumTop3Props {
   loading: boolean;
 }
 
-const SKELETON_ROWS = [0, 1, 2];
-
 export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
   top1,
   top2,
@@ -25,28 +23,7 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
   loading,
 }) => {
   if (loading) {
-    return (
-      <section aria-label="Đang tải Top 3 dẫn đầu" className="space-y-2">
-        <div className="flex items-center justify-between">
-          <ShimmerBox className="h-3.5 w-36 rounded" />
-          <ShimmerBox className="h-3 w-24 rounded" />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {SKELETON_ROWS.map((idx) => (
-            <div
-              key={idx}
-              className="py-4 px-3 border-b sm:border sm:border-theme sm:rounded-xl flex items-center gap-3 bg-surface"
-            >
-              <ShimmerCircle size="w-10 h-10" />
-              <div className="space-y-1.5 flex-1">
-                <ShimmerBox className="h-3.5 w-24 rounded" />
-                <ShimmerBox className="h-3 w-16 rounded" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-    );
+    return <LeaderboardPodiumSkeleton />;
   }
 
   const leaders = [
@@ -66,7 +43,7 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
   };
 
   return (
-    <section aria-label="Bục vinh danh Top 3" className="space-y-2.5">
+    <section aria-label="Bục vinh danh Top 3" className="space-y-2.5 animate-section-reveal">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Vinh danh dẫn đầu

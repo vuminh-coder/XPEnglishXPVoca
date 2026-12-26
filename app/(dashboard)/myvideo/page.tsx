@@ -16,6 +16,11 @@ import { useNotificationStore } from "@/stores/notificationStore";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { Video, Layers, Play } from "lucide-react";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
+import { topDown } from "@/shared/lib/topDown";
+import {
+  MyVideoWorkspaceSkeleton,
+  MyVideoLibrarySkeleton,
+} from "@/features/myvideo/components/skeletons";
 
 // Modular Feature Components & Hooks
 import {
@@ -36,6 +41,7 @@ export default function MyVideoPage() {
   const { addToast } = useNotificationStore();
   const {
     savedVideos,
+    isHydratingVideos,
     addVideo,
     removeVideo,
     toggleFavorite,
@@ -145,7 +151,10 @@ export default function MyVideoPage() {
         setActiveVideo(null);
       }
     });
-    return () => {
+    const isColdHydrating = isHydratingVideos && savedVideos.length === 0;
+  const showMyVideoSection = topDown([isColdHydrating, isColdHydrating]);
+
+  return () => {
       active = false;
     };
   }, [user?.id, hydrateUserVideos, setActiveVideo]);
@@ -480,7 +489,10 @@ export default function MyVideoPage() {
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    const isColdHydrating = isHydratingVideos && savedVideos.length === 0;
+  const showMyVideoSection = topDown([isColdHydrating, isColdHydrating]);
+
+  return () => window.removeEventListener("keydown", handleKeyDown);
   }, [setRightPanelTab]);
 
   // Handle YouTube URL Import (memoized — MED-04 fix)
@@ -671,6 +683,9 @@ export default function MyVideoPage() {
     });
   }, [savedVideos, searchQuery, selectedCategory, selectedFilter]);
 
+  const isColdHydrating = isHydratingVideos && savedVideos.length === 0;
+  const showMyVideoSection = topDown([isColdHydrating, isColdHydrating]);
+
   return (
     <div className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none pb-24 md:pb-12">
       {/* 0. MOBILE-ONLY 56PX (h-14) TOP HEADER BAR (Hidden on Desktop lg:hidden) */}
@@ -755,12 +770,14 @@ export default function MyVideoPage() {
         </div>
 
         {/* 2. MASTER-DETAIL 2-COLUMN SPLIT WORKSPACE */}
-        {activeVideo && (
+        {!showMyVideoSection(0) ? (
+          <MyVideoWorkspaceSkeleton />
+        ) : activeVideo && (
           <div
             ref={playerWorkspaceRef}
             className={`${
               mobileViewMode === "library" ? "hidden lg:grid " : "grid "
-            }grid-cols-1 lg:grid-cols-[1.42fr_1fr] gap-5 xl:gap-6 items-stretch scroll-mt-4`}
+            }grid-cols-1 lg:grid-cols-[1.42fr_1fr] gap-5 xl:gap-6 items-stretch scroll-mt-4 animate-section-reveal`}
           >
             {/* CỘT TRÁI (1.62fr): VIDEO PLAYER STUDIO */}
             <VideoPlayerStudio
@@ -819,6 +836,9 @@ export default function MyVideoPage() {
         )}
 
         {/* 3. SEARCH & VIDEO LIBRARY GRID */}
+        {!showMyVideoSection(1) ? (
+          <MyVideoLibrarySkeleton count={5} />
+        ) : (
         <div className={activeVideo && mobileViewMode === "player" ? "hidden lg:block" : "space-y-3"}>
           {activeVideo && mobileViewMode === "library" && (
             <div className="lg:hidden pb-1">
@@ -852,6 +872,7 @@ export default function MyVideoPage() {
             onRemoveVideo={handleDeleteVideo}
           />
         </div>
+        )}
       </div>
 
       {/* Rescue SRT & Real Transcript Import Modal */}

@@ -230,12 +230,12 @@ export function ThemePopoverButton({
     };
   }, [isOpen]);
 
-  const wrapperClass =
-    variant === "pill"
-      ? "rounded-full bg-canvas-subtle border border-theme p-0.5"
-      : variant === "ghost"
-        ? "rounded-lg bg-canvas-subtle/80 border border-theme p-0.5"
-        : "rounded-lg bg-surface border border-theme p-0.5";
+  const isPill = variant === "pill";
+  const wrapperClass = isPill
+    ? "rounded-full bg-surface border border-theme p-0.5"
+    : variant === "ghost"
+      ? "rounded-lg bg-canvas-subtle/80 border border-theme p-0.5"
+      : "rounded-lg bg-surface border border-theme p-0.5";
 
   const btnPadding =
     size === "md" ? "min-h-8 h-8 px-2.5 text-xs gap-1.5" : "min-h-8 h-8 px-2 text-xs gap-1";
@@ -251,7 +251,11 @@ export function ThemePopoverButton({
           aria-expanded={isOpen}
           aria-haspopup="dialog"
           aria-label="Chọn giao diện"
-          className="h-9 min-w-9 px-2 rounded-lg border border-[var(--color-control-border)] bg-surface hover:bg-surface-hover text-main inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2"
+          className={
+            isPill
+              ? "h-11 min-w-11 sm:h-9 sm:min-w-9 px-3 sm:px-2.5 rounded-full border border-theme bg-surface hover:bg-surface-hover text-main inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2"
+              : "h-9 min-w-9 px-2 rounded-lg border border-[var(--color-control-border)] bg-surface hover:bg-surface-hover text-main inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2"
+          }
         >
           <ThemeModeIcon
             mode={resolvedTheme}
@@ -300,7 +304,9 @@ export function ThemePopoverButton({
               aria-label={`Chế độ ${option.label}`}
               data-theme-mode={option.id}
               onClick={() => setThemeMode(option.id)}
-              className={`inline-flex items-center justify-center rounded-md transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-1 ${btnPadding} ${
+              className={`inline-flex items-center justify-center ${
+                isPill ? "rounded-full" : "rounded-md"
+              } transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-1 ${btnPadding} ${
                 isActive
                   ? "bg-brand-tint text-brand-text font-semibold"
                   : "text-sub hover:text-main font-medium"
@@ -324,14 +330,18 @@ export function ThemePopoverButton({
           aria-expanded={isOpen}
           aria-haspopup="dialog"
           aria-label={`Màu chủ đạo: ${activePaletteMeta.label}`}
-          className="h-9 px-2.5 rounded-lg border border-[var(--color-control-border)] bg-surface hover:bg-surface-hover text-main text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2"
+          className={
+            isPill
+              ? "h-9 px-3 rounded-full border border-theme bg-surface hover:bg-surface-hover text-main text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2"
+              : "h-9 px-2.5 rounded-lg border border-[var(--color-control-border)] bg-surface hover:bg-surface-hover text-main text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2"
+          }
         >
           <PaletteSwatchDot
             palette={palette}
             resolvedTheme={resolvedTheme}
             className="w-3 h-3"
           />
-          <span>{activePaletteMeta.label}</span>
+          <span suppressHydrationWarning>{activePaletteMeta.label}</span>
           <ChevronDown
             className={`w-3.5 h-3.5 text-sub transition-transform ${
               isOpen ? "rotate-180" : ""

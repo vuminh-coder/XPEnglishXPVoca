@@ -4,7 +4,7 @@ import path from "node:path";
 import React from "react";
 import "@testing-library/jest-dom/vitest";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, fireEvent, waitFor, act, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, act, cleanup, within } from "@testing-library/react";
 
 const { mockPrisma, mockAuth, mockCache, mockMemoryRl, mockRouter } = vi.hoisted(() => {
   const mPrisma: any = {
@@ -598,7 +598,19 @@ describe("Reading Comprehension Remediation Suite (RF-01 .. RF-08)", () => {
       />
     );
     expect(screen.getByRole("button", { name: "Câu 1" }).className).toContain("h-9");
-    expect(screen.getByRole("button", { name: /Nộp bài/i }).className).toContain("h-9");
+    expect(screen.getByRole("button", { name: "Câu 1" }).className).toContain("rounded-full");
+    const submitButton = screen.getByRole("button", { name: /Nộp bài/i });
+    expect(submitButton.className).toContain("h-9");
+    expect(submitButton.className).toContain("rounded-full");
+    expect(screen.getByRole("button", { name: /Trước/i }).className).toContain("rounded-full");
+    expect(screen.getByRole("button", { name: /Tiếp/i }).className).toContain("rounded-full");
+    const rightPanel = screen.getByTestId("reading-right-panel");
+    const labelA = within(rightPanel).getByText("A.");
+    const firstOptionBtn = labelA.closest("button");
+    expect(firstOptionBtn?.className).toContain("rounded-[20px]");
+    expect(labelA.className).not.toContain("border");
+    expect(labelA.className).not.toContain("rounded-full");
+    expect(labelA.className).not.toContain("rounded-md");
     expect(document.querySelectorAll('[aria-live="polite"]').length).toBeGreaterThanOrEqual(1);
 
     // Dead code files must remain deleted

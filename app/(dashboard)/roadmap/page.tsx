@@ -7,8 +7,10 @@ import { Play, Search, X } from "lucide-react";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { ProgressSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
+import { topDown } from "@/shared/lib/topDown";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useRoadmapManager } from "@/features/roadmap/hooks/useRoadmapManager";
+import { RoadmapPathwaySkeleton } from "@/features/roadmap/components/skeletons";
 import { ZiczacRoadmapPathway } from "@/features/roadmap/components/ziczac/ZiczacRoadmapPathway";
 import { getStepPracticeUrl } from "@/features/roadmap/components/ziczac/ZiczacStepNode";
 import { parseInitialUnitNumber } from "@/features/roadmap/utils/unitScrollSpy";
@@ -29,7 +31,13 @@ function RoadmapContent() {
     getStepProgress,
     nextActiveStep,
     roadmapLoadError,
+    isLoadingProgress,
   } = useRoadmapManager();
+
+  const canShowSection = topDown([
+    isLoadingProgress && completedStepIds.size === 0 && !searchQuery.trim(),
+  ]);
+  const showPathwayContent = canShowSection(0);
 
   const addToast = useNotificationStore((s) => s.addToast);
 
@@ -118,20 +126,24 @@ function RoadmapContent() {
 
         {/* 3. FULL WIDTH DUOLINGO WINDING PATHWAY */}
         <div className="w-full min-w-0">
-          <div className="w-full py-1 sm:py-4">
-            <ZiczacRoadmapPathway
-              steps={ziczacSteps}
-              selectedStepId={selectedStep?.id}
-              completedStepIds={completedStepIds}
-              stepSessions={stepSessions}
-              getStepProgress={getStepProgress}
-              onSelectStep={setSelectedStep}
-              onLockedStepClick={handleLockedStepClick}
-              searchQuery={searchQuery}
-              onClearSearch={() => setSearchQuery("")}
-              initialUnitNumber={initialUnitNumber}
-            />
-          </div>
+          {showPathwayContent ? (
+            <div className="w-full py-1 sm:py-4">
+              <ZiczacRoadmapPathway
+                steps={ziczacSteps}
+                selectedStepId={selectedStep?.id}
+                completedStepIds={completedStepIds}
+                stepSessions={stepSessions}
+                getStepProgress={getStepProgress}
+                onSelectStep={setSelectedStep}
+                onLockedStepClick={handleLockedStepClick}
+                searchQuery={searchQuery}
+                onClearSearch={() => setSearchQuery("")}
+                initialUnitNumber={initialUnitNumber}
+              />
+            </div>
+          ) : (
+            <RoadmapPathwaySkeleton />
+          )}
         </div>
       </div>
     </PageEntranceWrapper>

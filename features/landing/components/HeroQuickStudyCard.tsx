@@ -2,8 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Volume2, CheckCircle2, AlertCircle, RotateCw } from "lucide-react";
+import { Volume2, CheckCircle2, AlertCircle, RotateCw, ArrowRight } from "lucide-react";
 import { speakLessonText, stopTTS } from "@/shared/utils/ttsEngine";
 
 interface QuickStudySample {
@@ -92,15 +91,12 @@ export function HeroQuickStudyCard() {
   };
 
   return (
-    <motion.div
+    <div
       data-testid="hero-quick-study-card"
       data-active-word={card.word}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-      className="w-full rounded-2xl bg-surface border border-theme-strong p-5 sm:p-6 text-left space-y-5"
+      className="w-full rounded-3xl bg-surface border border-theme p-5 sm:p-6 text-left space-y-5"
     >
-      {/* Card Top Meta + Switch Control (Zero dot separator, crisp tabular count) */}
+      {/* Card Top Meta + Switch Control */}
       <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-theme">
         <div className="text-xs font-semibold text-sub tabular-nums">
           Thử học ngay ({cardIndex + 1}/{SAMPLE_CARDS.length})
@@ -108,7 +104,7 @@ export function HeroQuickStudyCard() {
         <button
           type="button"
           onClick={handleNextCard}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+          className="min-h-11 sm:min-h-8 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
         >
           <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Đổi thẻ khác</span>
@@ -135,10 +131,10 @@ export function HeroQuickStudyCard() {
           <button
             type="button"
             onClick={handlePlayAudio}
-            className={`h-9 px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
+            className={`h-11 sm:h-9 px-3.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
               isSpeaking
                 ? "bg-brand-tint border-brand-subtle text-brand-text"
-                : "bg-canvas-subtle border-theme text-main hover:bg-surface-hover"
+                : "bg-canvas-subtle/75 border-theme text-main hover:bg-surface-hover"
             }`}
           >
             <Volume2 className="w-3.5 h-3.5 text-brand-text" aria-hidden="true" />
@@ -162,7 +158,7 @@ export function HeroQuickStudyCard() {
             const isOptionCorrect = idx === card.correctIndex;
 
             let btnStyle =
-              "bg-canvas-subtle/65 border-theme text-main hover:bg-surface-hover hover:border-theme-strong";
+              "bg-canvas-subtle/60 border-theme text-main hover:bg-surface-hover hover:border-theme-strong";
             if (isAnswered) {
               if (isOptionCorrect) {
                 btnStyle =
@@ -181,7 +177,7 @@ export function HeroQuickStudyCard() {
                 type="button"
                 onClick={() => setSelectedOption(idx)}
                 aria-pressed={isThisSelected}
-                className={`min-h-[2.875rem] px-3.5 py-2.5 rounded-lg border text-left text-[0.8125rem] font-medium transition-colors cursor-pointer flex items-center justify-between gap-2 ${btnStyle}`}
+                className={`min-h-[3.25rem] px-4 py-3 rounded-2xl border text-left text-[0.84375rem] font-medium transition-colors cursor-pointer flex items-center justify-between gap-2.5 ${btnStyle}`}
               >
                 <span className="leading-snug">{optionLabel}</span>
                 {isAnswered && isOptionCorrect && (
@@ -200,7 +196,7 @@ export function HeroQuickStudyCard() {
       {isAnswered && (
         <div
           role="status"
-          className={`rounded-lg border px-3.5 py-3 text-xs space-y-2 ${
+          className={`rounded-2xl border px-4 py-3 text-xs space-y-2 ${
             isCorrect
               ? "bg-emerald-tint/80 border-theme text-emerald-text"
               : "bg-crimson-tint/80 border-theme text-crimson-text"
@@ -211,23 +207,24 @@ export function HeroQuickStudyCard() {
               ? `Chính xác. ${card.srsNote}`
               : `Chưa đúng. Nghĩa phù hợp nhất là "${card.options[card.correctIndex]}".`}
           </p>
-          <div className="flex flex-wrap items-center gap-3 pt-0.5">
+          <div className="flex flex-wrap items-center gap-4 pt-0.5">
             <Link
               href="/study/listening-speaking"
-              className="text-xs font-semibold text-brand-text hover:underline"
+              className="min-h-11 sm:min-h-0 inline-flex items-center gap-1 text-xs font-semibold text-brand-text hover:underline"
             >
-              Mở bài học nghe đầu tiên
+              <span>Mở bài học nghe đầu tiên</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
             <button
               type="button"
               onClick={handleNextCard}
-              className="text-xs font-semibold text-main hover:underline cursor-pointer"
+              className="min-h-11 sm:min-h-0 inline-flex items-center text-xs font-semibold text-main hover:underline cursor-pointer"
             >
               Thử thẻ tiếp theo
             </button>
           </div>
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }

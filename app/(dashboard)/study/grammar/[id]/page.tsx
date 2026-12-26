@@ -103,7 +103,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
           </p>
           <Link
             href="/study/grammar"
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 h-10 sm:h-9 px-5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Quay lại Kho ngữ pháp</span>
@@ -176,37 +176,41 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-start">
           <div className="lg:col-span-8 min-w-0 lg:pb-8">
             {activeTab === "lesson" ? (
-              <GrammarTheoryStudio
-                topic={topic}
-                lessonData={lessonData}
-                nextTopic={nextTopic}
-                onStartPractice={() => handleTabChange("practice")}
-                loadingPractice={loadingExercises}
-              />
+              <div key="lesson" className="animate-section-reveal">
+                <GrammarTheoryStudio
+                  topic={topic}
+                  lessonData={lessonData}
+                  nextTopic={nextTopic}
+                  onStartPractice={() => handleTabChange("practice")}
+                  loadingPractice={loadingExercises}
+                />
+              </div>
             ) : (
-              <GrammarPracticeStudio
-                topic={topic}
-                exercises={exercises}
-                currentIndex={currentIndex}
-                answers={answers}
-                loading={loadingExercises}
-                submitted={submitted}
-                onGenerateExercises={generateExercises}
-                onSelectOption={handleSelectOption}
-                onJumpTo={setCurrentIndex}
-                onNext={handleNext}
-                onPrev={handlePrev}
-                onSubmit={handleSubmitQuiz}
-                onReviewTheory={() => handleTabChange("lesson")}
-                chatMessages={chatMessages}
-                chatInput={chatInput}
-                setChatInput={setChatInput}
-                chatLoading={chatLoading}
-                onSendMessage={handleSendChatMessage}
-                onClearChat={handleClearChat}
-                prompts={prompts}
-                hideCompanion
-              />
+              <div key="practice" className="animate-section-reveal">
+                <GrammarPracticeStudio
+                  topic={topic}
+                  exercises={exercises}
+                  currentIndex={currentIndex}
+                  answers={answers}
+                  loading={loadingExercises}
+                  submitted={submitted}
+                  onGenerateExercises={generateExercises}
+                  onSelectOption={handleSelectOption}
+                  onJumpTo={setCurrentIndex}
+                  onNext={handleNext}
+                  onPrev={handlePrev}
+                  onSubmit={handleSubmitQuiz}
+                  onReviewTheory={() => handleTabChange("lesson")}
+                  chatMessages={chatMessages}
+                  chatInput={chatInput}
+                  setChatInput={setChatInput}
+                  chatLoading={chatLoading}
+                  onSendMessage={handleSendChatMessage}
+                  onClearChat={handleClearChat}
+                  prompts={prompts}
+                  hideCompanion
+                />
+              </div>
             )}
           </div>
 
@@ -229,7 +233,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
                   type="button"
                   onClick={() => handleTabChange("practice")}
                   disabled={loadingExercises}
-                  className="w-full h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+                  className="w-full h-10 sm:h-9 px-5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60 active:scale-[0.99]"
                 >
                   {loadingExercises ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -242,7 +246,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
                 <button
                   type="button"
                   onClick={() => handleTabChange("lesson")}
-                  className="w-full h-9 px-3.5 rounded-lg bg-surface-hover border border-theme text-xs sm:text-sm font-semibold text-main hover:border-brand/40 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="w-full h-10 sm:h-9 px-4 rounded-full bg-surface-input hover:bg-surface-hover border border-theme text-xs sm:text-sm font-semibold text-main hover:border-brand/40 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-brand-text" />
                   <span>Xem lại lý thuyết</span>

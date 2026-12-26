@@ -15,7 +15,15 @@ import {
   getStageMatchedVocab,
 } from "@/features/roadmap/utils/roadmapVocabBridge";
 import { safeSpeakText } from "@/shared/utils/mobileAudio";
-import { XP_CHARACTERS } from "../../data/characterRoster";
+import {
+  XP_CHARACTERS,
+  pickRandomCharacterIndex,
+} from "../../data/characterRoster";
+import {
+  CompanionMascot3D,
+  useMascotAnimation,
+  useMascotSpeakingPulse,
+} from "@/shared/components/feedback";
 
 export interface WordLinkGameProps {
   pool: any[];
@@ -270,7 +278,7 @@ export function WordLinkGame({
     setCombo(0);
     setMaxCombo(0);
     setComboAlert(null);
-    setCharacterIdx((idx) => (idx + 1) % XP_CHARACTERS.length);
+    setCharacterIdx((idx) => pickRandomCharacterIndex(idx));
     setGameOver(false);
     setFinalScore(0);
     setFinalDurationSeconds(1);
@@ -452,6 +460,20 @@ export function WordLinkGame({
   const byId = (id: string) => items.find((i) => i.pairId === id);
 
   const activeCharacter = XP_CHARACTERS[characterIdx] || XP_CHARACTERS[0];
+  const { isSpeaking, triggerSpeaking } = useMascotSpeakingPulse();
+
+  const mascotAction = useMascotAnimation({
+    baseAction:
+      Boolean(selectedLeft || selectedRight) && !justMatchedId && !wrongPair
+        ? "curious"
+        : "idle",
+    isSpeaking,
+    isAnswered: Boolean(justMatchedId || wrongPair),
+    isCorrect: Boolean(justMatchedId),
+    comboCount: combo,
+    roundKey: linked.length,
+    greetOnMount: true,
+  });
 
   const promptState = useMemo(() => {
     if (wrongPair) {
@@ -498,10 +520,11 @@ export function WordLinkGame({
         ? items.find((i) => i.pairId === selectedLeft)
         : items.find((i) => !linked.includes(i.pairId));
       if (targetItem?.word) {
+        triggerSpeaking();
         safeSpeakText(targetItem.word, { lang: "en-US", rate });
       }
     },
-    [selectedLeft, items, linked]
+    [selectedLeft, items, linked, triggerSpeaking]
   );
 
   useEffect(() => {
@@ -533,7 +556,7 @@ export function WordLinkGame({
 
   const tileClass = (state: "idle" | "selected" | "matched" | "linked" | "wrong") => {
     const base =
-      "group relative w-full min-w-0 min-h-[3.5rem] sm:min-h-[3.75rem] px-3 sm:px-9 py-1.5 rounded-2xl border text-center flex items-center justify-center transition-all duration-150 select-none ";
+      "group relative w-full min-w-0 min-h-[3.5rem] sm:min-h-[3.75rem] px-3.5 sm:px-9 py-2 rounded-[20px] border text-center flex items-center justify-center transition-all duration-150 select-none ";
 
     switch (state) {
       case "matched":
@@ -559,7 +582,7 @@ export function WordLinkGame({
       default:
         return (
           base +
-          "border-theme bg-surface text-main hover:border-theme-strong hover:bg-surface-hover active:scale-[0.985] cursor-pointer"
+          "border-theme bg-surface-input text-main hover:border-theme-strong hover:bg-surface active:scale-[0.985] cursor-pointer"
         );
     }
   };
@@ -611,14 +634,14 @@ export function WordLinkGame({
   return (
     <div className="select-none w-full flex-1 flex flex-col min-h-0">
       {/* 1. Minimalist Focus Top Studio Header */}
-      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-2.5 sm:pt-4 pb-1 shrink-0 space-y-2.5">
+      <div className="w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 pt-2.5 sm:pt-3.5 pb-1 shrink-0 space-y-2">
         <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
           <button
             type="button"
             onClick={onBack}
             title="Thoát bài"
             aria-label="Thoát bài"
-            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
+            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
           >
             <X className="w-6 h-6 stroke-[2.6]" />
           </button>
@@ -640,7 +663,7 @@ export function WordLinkGame({
                 className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-sub max-w-[13.125rem] shrink-0"
               >
                 {levelLabel && (
-                  <span className="font-mono font-bold text-brand-text shrink-0">
+                  <span className="font-sans font-extrabold text-brand-text shrink-0">
                     {levelLabel}
                   </span>
                 )}
@@ -655,7 +678,7 @@ export function WordLinkGame({
               onClick={toggleAudio}
               title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
               aria-label={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
+              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
             >
               {isMuted ? (
                 <VolumeX className="w-5 h-5 text-muted-theme" />
@@ -672,7 +695,7 @@ export function WordLinkGame({
             )}
 
             {/* Unboxed Progress Counter */}
-            <div className="flex items-center gap-0.5 text-sub font-extrabold font-display text-xs sm:text-sm tabular-nums px-1">
+            <div className="flex items-center gap-0.5 text-sub font-extrabold font-sans text-xs sm:text-sm tabular-nums px-1">
               <span className="text-brand-text">{linked.length}</span>
               <span className="text-muted-theme/60 font-medium">/</span>
               <span>{items.length}</span>
@@ -684,7 +707,7 @@ export function WordLinkGame({
               onClick={initGame}
               title="Chơi lại ván mới"
               aria-label="Chơi lại ván mới"
-              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
+              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
             >
               <RotateCcw className="w-5 h-5 text-sub stroke-[2.2]" />
             </button>
@@ -694,21 +717,16 @@ export function WordLinkGame({
       </div>
 
       {/* 2. BALANCED CENTER ARENA VIEWPORT */}
-      <div className="flex-1 w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center min-h-0 py-2 sm:py-4 overflow-y-auto">
-        <div className="w-full flex flex-col justify-center gap-4 sm:gap-6 my-auto">
+      <div className="flex-1 w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 flex flex-col justify-start pt-4 pb-3 sm:justify-center sm:py-4 min-h-0 overflow-y-auto">
+        <div className="w-full flex flex-col justify-center gap-4 sm:gap-6 sm:my-auto">
           {/* Unboxed Companion Prompt Strip (No boxed bubble, no tail, no dashed underlines) */}
           <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 w-full">
-            <div className="shrink-0 flex items-center justify-center">
-              <div className="relative w-14 h-20 sm:w-20 sm:h-26 lg:w-22 lg:h-28 flex items-end justify-center select-none pointer-events-none">
-                <div className="absolute bottom-0 w-11 sm:w-15 lg:w-16 h-2 rounded-[100%] bg-slate-400/25 dark:bg-black/40 blur-[2px]" />
-                <img
-                  src={activeCharacter.avatarUrl}
-                  alt={activeCharacter.name}
-                  className="relative max-h-full w-auto object-contain filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.12)] transition-transform hover:scale-105 duration-200"
-                  loading="eager"
-                />
-              </div>
-            </div>
+            <CompanionMascot3D
+              characterId={activeCharacter.id}
+              name={activeCharacter.name}
+              action={mascotAction}
+              size="sm"
+            />
 
             <div className="flex-1 min-w-0 flex items-center gap-2.5 sm:gap-3.5 px-0.5 py-1">
               <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
@@ -717,7 +735,7 @@ export function WordLinkGame({
                   onClick={() => speakCurrent(0.9)}
                   title="Nghe phát âm chuẩn (Phím A)"
                   aria-label="Nghe phát âm chuẩn"
-                  className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
+                  className="p-2 rounded-full text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
                 >
                   <Volume2 className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
                 </button>
@@ -726,7 +744,7 @@ export function WordLinkGame({
                   onClick={() => speakCurrent(0.65)}
                   title="Nghe phát âm chậm rãi (Phím S)"
                   aria-label="Nghe phát âm chậm rãi"
-                  className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
+                  className="p-2 rounded-full text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
                 >
                   <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
                 </button>
@@ -749,7 +767,7 @@ export function WordLinkGame({
 
                 {promptState.focusText ? (
                   <div className="flex items-baseline gap-2 flex-wrap pt-0.5">
-                    <span className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight leading-none">
+                    <span className="text-2xl sm:text-3xl font-extrabold font-sans text-main tracking-tight leading-none">
                       {promptState.focusText}
                     </span>
                     {promptState.phonetic && (
@@ -770,7 +788,7 @@ export function WordLinkGame({
           </div>
 
           {/* 3. Symmetric Two-Column Match Grid (4 Pairs = 8 Flat 1px-Border Cards) */}
-          <div className="w-full max-w-2xl mx-auto space-y-2">
+          <div className="w-full max-w-3xl mx-auto space-y-2">
             <div className="grid grid-cols-2 gap-3 sm:gap-5 px-1 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               <span>Tiếng Anh</span>
               <span>Tiếng Việt</span>
@@ -823,7 +841,7 @@ export function WordLinkGame({
                         className={tileClass(leftState)}
                       >
                         <span
-                          className={`hidden sm:inline-block absolute left-3.5 top-1/2 -translate-y-1/2 text-[0.6875rem] font-mono font-semibold tabular-nums ${
+                          className={`hidden sm:inline-block absolute left-3.5 top-1/2 -translate-y-1/2 text-[0.6875rem] font-sans font-semibold tabular-nums ${
                             leftIsSelected
                               ? "text-brand-text"
                               : "text-muted-theme/70"
@@ -832,7 +850,7 @@ export function WordLinkGame({
                           {rowIdx + 1}
                         </span>
                         <span className="flex flex-wrap sm:flex-nowrap items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 max-w-full">
-                          <span className="text-sm sm:text-[1.0625rem] font-bold sm:font-extrabold font-display tracking-tight leading-snug break-words sm:whitespace-nowrap text-center">
+                          <span className="text-sm sm:text-[1.0625rem] font-bold sm:font-extrabold font-sans tracking-tight leading-snug break-words sm:whitespace-nowrap text-center">
                             {leftItem.word}
                           </span>
                           {leftItem.phonetic && (
@@ -865,7 +883,7 @@ export function WordLinkGame({
                         className={tileClass(rightState)}
                       >
                         <span
-                          className={`hidden sm:inline-block absolute left-3.5 top-1/2 -translate-y-1/2 text-[0.6875rem] font-mono font-semibold tabular-nums ${
+                          className={`hidden sm:inline-block absolute left-3.5 top-1/2 -translate-y-1/2 text-[0.6875rem] font-sans font-semibold tabular-nums ${
                             rightIsSelected
                               ? "text-brand-text"
                               : "text-muted-theme/70"
@@ -873,7 +891,7 @@ export function WordLinkGame({
                         >
                           {rowIdx + 5}
                         </span>
-                        <span className="w-full text-[0.9375rem] sm:text-[1.0625rem] font-bold sm:font-extrabold font-display tracking-tight leading-snug text-center break-words">
+                        <span className="w-full text-[0.9375rem] sm:text-[1.0625rem] font-bold sm:font-extrabold font-sans tracking-tight leading-snug text-center break-words">
                           {rightItem.meaning}
                         </span>
                         {rightIsLinked && !rightIsMatched && (
@@ -896,7 +914,7 @@ export function WordLinkGame({
         data-testid="wordlink-bottom-bar"
         className="sticky bottom-0 z-20 w-full border-t border-slate-200/60 dark:border-slate-800/70 bg-transparent shrink-0"
       >
-        <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+        <div className="w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
             <span>Đã ghép đúng:</span>

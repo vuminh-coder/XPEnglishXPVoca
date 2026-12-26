@@ -66,7 +66,7 @@ export function PracticeWritingArena({
             <div
               role="timer"
               aria-label={`Thời gian còn lại: ${questionTimeLeft} giây`}
-              className={`inline-flex items-center gap-1 text-[0.6875rem] font-display tabular-nums transition-colors ${
+              className={`inline-flex items-center gap-1 text-[0.6875rem] font-sans font-semibold tabular-nums transition-colors ${
                 isUrgent
                   ? "font-extrabold text-rose-600 dark:text-rose-400"
                   : "font-bold text-slate-500 dark:text-slate-400"
@@ -107,7 +107,7 @@ export function PracticeWritingArena({
                   isCurrentBookmarked ? "fill-amber-400 stroke-amber-500" : ""
                 }`}
               />
-              <span className="hidden sm:inline">{isCurrentBookmarked ? "Đã lưu" : "Lưu từ"}</span>
+              <span>{isCurrentBookmarked ? "Đã lưu" : "Lưu từ"}</span>
             </button>
           )}
         </div>
@@ -130,7 +130,7 @@ export function PracticeWritingArena({
           spellCheck={false}
           className={`w-full h-12 sm:h-14 pl-5 sm:pl-6 ${
             wInput && !wIsAnswered ? "pr-12" : "pr-5 sm:pr-6"
-          } rounded-full border-2 text-lg sm:text-xl font-mono font-bold tracking-wider outline-none transition-colors placeholder:text-muted-theme/55 placeholder:font-sans placeholder:font-medium placeholder:text-sm sm:placeholder:text-base ${
+          } rounded-full border-2 text-lg sm:text-xl font-sans font-bold tracking-normal outline-none transition-colors placeholder:text-muted-theme/55 placeholder:font-sans placeholder:font-medium placeholder:text-sm sm:placeholder:text-base ${
             wIsAnswered
               ? wIsCorrect
                 ? "border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
@@ -156,7 +156,7 @@ export function PracticeWritingArena({
 
       {/* Character Mask Hint (when toggled on) */}
       {wShowHint && !wIsAnswered && (
-        <div className="flex items-center gap-2 px-1 text-xs sm:text-sm font-mono text-sub flex-wrap">
+        <div className="flex items-center gap-2 px-1 text-xs sm:text-sm font-sans text-sub flex-wrap">
           <span className="font-bold text-amber-600 dark:text-amber-400 text-base tracking-widest">
             {currentWord.word[0]}
           </span>

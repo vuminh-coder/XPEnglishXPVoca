@@ -303,7 +303,7 @@ export default function MyVocabularyPage() {
         hideMobileSearch={true}
         rightDesktopContent={
           <Link
-            href="/study/practice"
+            href="/vocabulary"
             className="h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover border border-transparent border-b-2 border-b-[var(--color-primary-lip)] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:translate-y-[1px] shrink-0 font-display"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-300 stroke-[2] fill-amber-300" />
@@ -477,7 +477,7 @@ export default function MyVocabularyPage() {
             )}
 
             <Link
-              href="/study/practice"
+              href="/vocabulary"
               className="h-9 px-3.5 rounded-xl border border-theme bg-surface hover:bg-surface-hover text-main text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs shrink-0 select-none"
               title="Luyện tập Flashcard"
             >

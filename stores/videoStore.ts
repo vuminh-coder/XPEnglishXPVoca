@@ -188,6 +188,7 @@ async function syncVideoToApi(
 interface VideoState {
   activeUserId: string;
   savedVideos: YouTubeVideoItem[];
+  isHydratingVideos: boolean;
   deletedVideoIds: string[];
   session: MyVideoSessionState;
   addVideo: (video: YouTubeVideoItem) => void;
@@ -207,6 +208,7 @@ interface VideoState {
 export const useVideoStore = create<VideoState>((set, get) => ({
   activeUserId: "guest",
   savedVideos: PRESET_YOUTUBE_VIDEOS,
+  isHydratingVideos: false,
   deletedVideoIds: [],
   session: { ...DEFAULT_MYVIDEO_SESSION },
 
@@ -229,6 +231,7 @@ export const useVideoStore = create<VideoState>((set, get) => ({
     set({
       activeUserId: uid,
       savedVideos: uid === "guest" ? PRESET_YOUTUBE_VIDEOS : [],
+      isHydratingVideos: false,
       deletedVideoIds: [],
       session: { ...DEFAULT_MYVIDEO_SESSION },
     });
@@ -369,6 +372,7 @@ export const useVideoStore = create<VideoState>((set, get) => ({
     }
 
     try {
+      set({ isHydratingVideos: true });
       const res = await fetch("/api/myvideo", { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json().catch(() => null);
@@ -416,7 +420,10 @@ export const useVideoStore = create<VideoState>((set, get) => ({
         savedVideos: mergedList,
         session: { ...state.session, videoExercisePositions: positions },
       }));
-    } catch {}
+    } catch {
+    } finally {
+      set({ isHydratingVideos: false });
+    }
   },
 
   addVideo: (video) => {

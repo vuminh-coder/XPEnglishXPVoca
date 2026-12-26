@@ -13,6 +13,9 @@ import { useAnalyticsCatalogStore } from "./analyticsCatalogStore";
 import { useReadingCatalogStore } from "./readingCatalogStore";
 import { usePracticeCatalogStore } from "./practiceCatalogStore";
 import { useGameCatalogStore } from "./gameCatalogStore";
+import { useAudioCatalogStore } from "./audioCatalogStore";
+import { useVideoCatalogStore } from "./videoCatalogStore";
+import { useListeningStore } from "./listeningStore";
 import { clearUserStudyRoomLocalStorage, useStudyRoomStore } from "./studyRoomStore";
 import { clearUserMyVideoLocalStorage, useVideoStore } from "./videoStore";
 import { clearUserGameRecordsLocalStorage } from "@/features/games/utils/gameRecords";
@@ -76,6 +79,7 @@ interface UserState {
   user: User | null;
   isAuthenticated: boolean;
   hasCheckedSession: boolean;
+  isCheckingSession: boolean;
   sessionError: string | null;
   awardXp: (amount: number, skill?: SkillType | string) => { levelUp: boolean };
   addPracticeTime: (minutes: number, skill?: SkillType | string) => void;
@@ -163,16 +167,23 @@ function purgeClientUserSession(prevUserId: string | null | undefined): void {
   resetVocabXpRewardGuards();
   clearUserRoadmapLocalStorage(prevUserId ?? undefined);
   useVocabularyStore.getState().resetForUser(null);
+  useVocabularyCatalogStore.getState().invalidateCache("all");
   useVocabularyCatalogStore.getState().resetUserSessions();
   usePracticeCatalogStore.getState().resetForUser(null);
   useGameCatalogStore.getState().resetForUser(null);
   useStudyRoomStore.getState().resetForUser(null);
   useAnalyticsCatalogStore.getState().resetCatalog(null);
   useReadingCatalogStore.getState().resetForUser(null);
+  useAudioCatalogStore.getState().invalidateCache("all");
+  useVideoCatalogStore.getState().invalidateCache("all");
+  useListeningStore.getState().syncOwnerUser(null);
   void import("./studyPlanStore")
     .then((m) => m.useStudyPlanStore.getState().resetForUser(null))
     .catch(() => {});
   if (typeof window !== "undefined") {
+    try {
+      localStorage.removeItem("xp_voca_listening_store");
+    } catch {}
     if (prevUserId) {
       localStorage.removeItem(`xp_voca_user_${prevUserId}`);
       localStorage.removeItem(`xp_voca_avatar_${prevUserId}`);
@@ -304,6 +315,7 @@ export const useUserStore = create<UserState>((set, get) => {
   user: null,
   isAuthenticated: false,
   hasCheckedSession: false,
+  isCheckingSession: false,
   sessionError: null,
   syncStreak: (hasCompletedActivity) => {
     const user = get().user;
@@ -709,6 +721,8 @@ export const useUserStore = create<UserState>((set, get) => {
   },
   setUserPayload: (userPayload: User) => {
     const existingUser = get().user;
+    const prevStoredActiveId =
+      typeof window !== "undefined" ? localStorage.getItem("xp_voca_active_userId") : null;
     let cachedImageUrl = "";
     let cachedBio = "";
     if (typeof window !== "undefined") {
@@ -783,8 +797,13 @@ export const useUserStore = create<UserState>((set, get) => {
         ? existingUser.bio
         : userPayload.bio);
 
+    const rawEmoji = typeof userPayload.avatarEmoji === "string" ? userPayload.avatarEmoji.trim() : "";
+    const sanitizedPayloadEmoji =
+      rawEmoji === "🔥" || rawEmoji === "👤" ? "" : userPayload.avatarEmoji;
+
     const mergedUser: User = {
       ...userPayload,
+      avatarEmoji: sanitizedPayloadEmoji,
       bio: resolvedBio,
       preferences: userPayload.preferences ?? (isSameAccount ? existingUser?.preferences ?? null : null),
       imageUrl: finalAvatar,
@@ -792,10 +811,16 @@ export const useUserStore = create<UserState>((set, get) => {
       avatarUrl: finalAvatar,
     };
 
+    const isSameRealAccountF5 =
+      !existingUser &&
+      isRealAuthenticatedId(prevStoredActiveId) &&
+      prevStoredActiveId === mergedUser.id;
+
     set({
       user: mergedUser,
       isAuthenticated: isRealAuthenticatedId(mergedUser.id),
       hasCheckedSession: true,
+      isCheckingSession: false,
       sessionError: null,
     });
     if (typeof window !== "undefined") {
@@ -814,6 +839,19 @@ export const useUserStore = create<UserState>((set, get) => {
           );
         } catch {}
       }
+    }
+    if (!isSameAccount && !isSameRealAccountF5) {
+      useVocabularyCatalogStore.getState().invalidateCache("all");
+      useAudioCatalogStore.getState().invalidateCache("all");
+      useVideoCatalogStore.getState().invalidateCache("all");
+      useListeningStore.getState().syncOwnerUser(mergedUser.id);
+      try {
+        if (typeof window !== "undefined") {
+          localStorage.removeItem("xp_voca_listening_store");
+        }
+      } catch {}
+    } else {
+      useListeningStore.getState().syncOwnerUser(mergedUser.id);
     }
     if (!isSameAccount) {
       resetVocabXpRewardGuards();
@@ -862,6 +900,7 @@ export const useUserStore = create<UserState>((set, get) => {
       return inFlightSessionPromise;
     }
 
+    set({ isCheckingSession: true });
     inFlightSessionPromise = (async () => {
       try {
         const res = await fetch("/api/auth/me");
@@ -884,6 +923,7 @@ export const useUserStore = create<UserState>((set, get) => {
         // Network error / abort: preserve active authenticated session & show retry notice
         preserveSessionOnTransientFailure("verify");
       } finally {
+        set({ isCheckingSession: false });
         inFlightSessionPromise = null;
       }
     })();
@@ -955,10 +995,19 @@ export const useUserStore = create<UserState>((set, get) => {
               ? ""
               : candidateAvatar;
           const isGuestProfile = !isRealAuthenticatedId(activeUserId);
+          const isRejectedEmoji =
+            localUser.avatarEmoji === "🔥" ||
+            localUser.avatarEmoji === "👤" ||
+            localUser.avatarEmoji === "🦉" ||
+            localUser.avatarEmoji === "🎓";
           const isLegacyMascotEmoji =
             localUser.avatarEmoji === "🦉" || localUser.avatarEmoji === "🎓";
           const sanitizedEmoji =
-            isGuestProfile || (isLegacyMascotEmoji && !finalAvatar)
+            localUser.avatarEmoji === "🔥" ||
+            localUser.avatarEmoji === "👤" ||
+            isGuestProfile ||
+            (isLegacyMascotEmoji && !finalAvatar) ||
+            (isRejectedEmoji && isGuestProfile)
               ? ""
               : localUser.avatarEmoji;
           const fullUser: User = {
@@ -978,7 +1027,7 @@ export const useUserStore = create<UserState>((set, get) => {
               localStorage.setItem(`xp_voca_user_${activeUserId}`, JSON.stringify(fullUser));
             } catch {}
           }
-          set({ user: fullUser, isAuthenticated: false, hasCheckedSession: true });
+          set({ user: fullUser, isAuthenticated: false, hasCheckedSession: true, isCheckingSession: false });
           useVocabularyStore.getState().loadLearnedWords(activeUserId);
           
           // Validate streak status on local load
@@ -998,7 +1047,7 @@ export const useUserStore = create<UserState>((set, get) => {
         premiumExpiresAt,
         premiumStartedAt,
       };
-      set({ user: fallbackUser, isAuthenticated: false, hasCheckedSession: true });
+      set({ user: fallbackUser, isAuthenticated: false, hasCheckedSession: true, isCheckingSession: false });
       try {
         localStorage.setItem(`xp_voca_user_${activeUserId}`, JSON.stringify(fallbackUser));
         localStorage.setItem("xp_voca_active_userId", activeUserId);

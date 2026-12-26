@@ -7,6 +7,8 @@ import { SkillAnalyticsCard } from "./SkillAnalyticsCard";
 
 interface ActivitiesTabPaneProps {
   isLoading: boolean;
+  isLoadingHeatmap?: boolean;
+  isLoadingCharts?: boolean;
   totalActivities: number;
   monthList: { name: string; startIndex: number }[];
   heatmapWeeks: any[][];
@@ -21,6 +23,8 @@ interface ActivitiesTabPaneProps {
 
 export const ActivitiesTabPane: React.FC<ActivitiesTabPaneProps> = ({
   isLoading,
+  isLoadingHeatmap,
+  isLoadingCharts,
   totalActivities,
   monthList,
   heatmapWeeks,
@@ -32,27 +36,30 @@ export const ActivitiesTabPane: React.FC<ActivitiesTabPaneProps> = ({
   selectedDayIndex,
   setSelectedDayIndex,
 }) => {
+  const effectiveHeatmapLoading = isLoadingHeatmap ?? isLoading;
+  const effectiveChartsLoading = isLoadingCharts ?? isLoading;
+
   return (
     <motion.div
       id="analytics-tabpanel-activities"
       role="tabpanel"
       aria-labelledby="analytics-tab-activities"
       key="activities-tab"
-      initial={{ opacity: 0, y: 6 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -6 }}
-      transition={{ duration: 0.11, ease: [0.2, 0, 0, 1] }}
+      exit={{ opacity: 0, y: -4 }}
+      transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
       className="-mx-3 sm:-mx-6 lg:mx-0 border-t lg:border-b border-theme divide-y divide-[var(--xp-border)]"
     >
       <HeatmapMatrixCard
-        isLoading={isLoading}
+        isLoading={effectiveHeatmapLoading}
         totalActivities={totalActivities}
         monthList={monthList}
         heatmapWeeks={heatmapWeeks}
       />
 
       <SkillAnalyticsCard
-        isLoading={isLoading}
+        isLoading={effectiveChartsLoading}
         modeFilter={modeFilter}
         setModeFilter={setModeFilter}
         currentTheme={currentTheme}

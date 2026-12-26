@@ -444,6 +444,56 @@ describe("Profile & Achievements Unboxed Editorial UI", () => {
     });
   });
 
+  it("renders real photo avatar on ProfileHeroCard when overview returns avatarUrl", async () => {
+    const photoOverview = {
+      ...MOCK_OVERVIEW,
+      profile: {
+        ...MOCK_OVERVIEW.profile,
+        avatarEmoji: "🔥",
+        avatarUrl: "https://lh3.googleusercontent.com/real-profile-avatar.jpg",
+      },
+    };
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/api/auth/me")) {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            data: {
+              ...useUserStore.getState().user,
+              avatarEmoji: "🔥",
+            },
+          }),
+        } as any;
+      }
+      if (url.includes("/api/user/profile/overview")) {
+        return {
+          ok: true,
+          json: async () => ({ success: true, data: photoOverview }),
+        } as any;
+      }
+      return { ok: true, json: async () => ({ success: true }) } as any;
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<ProfilePage />);
+    const heroImg = (await screen.findByRole("img", { name: "Trần An" })) as HTMLImageElement;
+    expect(heroImg).toHaveAttribute(
+      "src",
+      "https://lh3.googleusercontent.com/real-profile-avatar.jpg"
+    );
+    fireEvent.load(heroImg);
+    expect(heroImg.className).toContain("opacity-100");
+    await waitFor(() => {
+      expect(useUserStore.getState().user?.avatarUrl).toBe(
+        "https://lh3.googleusercontent.com/real-profile-avatar.jpg"
+      );
+      expect(useUserStore.getState().user?.avatarEmoji).toBe("");
+    });
+  });
+
   it("renders streamlined /settings page with segmented study goals, TTS modal trigger, and safe cache clear", async () => {
     localStorage.setItem("xp_daily_challenges_user_ui_1", JSON.stringify([{ id: "q1" }]));
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
@@ -505,5 +555,14 @@ describe("Profile & Achievements Unboxed Editorial UI", () => {
     fireEvent.click(screen.getByRole("button", { name: /Dọn bộ nhớ tạm/i }));
     expect(localStorage.getItem("xp_daily_challenges_user_ui_1")).toBeNull();
     expect(localStorage.getItem("xp_user_settings_user_ui_1")).not.toBeNull();
+
+    // Email verification row shows real email status and actions for unverified accounts
+    expect(screen.getByText("an@example.com")).toBeInTheDocument();
+    expect(screen.getByText("Chưa xác minh")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Gửi lại email xác minh/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Nhập mã xác minh/i })).toHaveAttribute(
+      "href",
+      "/verify-email"
+    );
   });
 });

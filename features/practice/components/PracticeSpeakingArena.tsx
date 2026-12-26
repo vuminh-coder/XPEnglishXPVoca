@@ -60,7 +60,7 @@ export function PracticeSpeakingArena({
             <div
               role="timer"
               aria-label={`Thời gian còn lại: ${questionTimeLeft} giây`}
-              className={`flex items-center gap-1.5 text-xs sm:text-sm font-display tabular-nums transition-colors ${
+              className={`flex items-center gap-1.5 text-xs sm:text-sm font-sans font-semibold tabular-nums transition-colors ${
                 isUrgent
                   ? "font-extrabold text-rose-600 dark:text-rose-400"
                   : "font-bold text-slate-600 dark:text-slate-300"
@@ -128,7 +128,7 @@ export function PracticeSpeakingArena({
           ) : (
             <Mic className="w-7 h-7 sm:w-8 sm:h-8" aria-hidden="true" />
           )}
-          <span className="text-[0.6875rem] sm:text-xs font-black uppercase tracking-wider font-display">{micLabel}</span>
+          <span className="text-[0.6875rem] sm:text-xs font-extrabold uppercase tracking-wider font-sans">{micLabel}</span>
         </button>
       </div>
 
@@ -143,13 +143,13 @@ export function PracticeSpeakingArena({
 
           {transcript ? (
             <div className="space-y-1">
-              <p className="text-base sm:text-lg font-extrabold font-display text-main">
+              <p className="text-base sm:text-lg font-extrabold font-sans text-main">
                 &ldquo;{transcript}&rdquo;
               </p>
               <div className="flex items-center justify-center gap-2">
                 <span className="text-xs font-bold text-sub">Độ giống:</span>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-xs font-display tabular-nums font-black ${
+                  className={`px-2.5 py-0.5 rounded-full text-xs font-sans tabular-nums font-bold ${
                     accuracy >= 80
                       ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                       : accuracy >= 50
@@ -172,7 +172,7 @@ export function PracticeSpeakingArena({
           {speechError && (
             <div
               role="alert"
-              className="p-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs flex items-center justify-center gap-1.5 font-medium"
+              className="px-3.5 py-2 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center justify-center gap-1.5 font-medium"
             >
               <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{speechError}</span>

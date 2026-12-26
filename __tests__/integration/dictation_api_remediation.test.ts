@@ -20,6 +20,7 @@ const { mockPrisma, mockAuth, mockExtractCaptions } = vi.hoisted(() => {
     videoLesson: {
       findMany: vi.fn(),
       findFirst: vi.fn(),
+      count: vi.fn(),
       updateMany: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
@@ -72,6 +73,8 @@ vi.mock("@/infrastructure/database/prisma", () => ({
   safeDbExecute: async <T>(fn: () => Promise<T>) => fn(),
   withPrismaRetry: async <T>(fn: () => Promise<T>) => fn(),
   handlePrismaError: (e: any) => ({ error: e?.message || "DB Error", status: 500 }),
+  safeApiErrorMessage: (e: unknown, fallback = "Server Error") =>
+    e instanceof Error && e.message ? e.message : fallback,
 }));
 
 vi.mock("@/infrastructure/auth/auth", async () => {
@@ -248,6 +251,7 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
 
     mockPrisma.videoLesson.findMany.mockResolvedValue([]);
     mockPrisma.videoLesson.findFirst.mockResolvedValue(null);
+    mockPrisma.videoLesson.count.mockResolvedValue(0);
     mockPrisma.videoLesson.updateMany.mockResolvedValue({ count: 0 });
     mockPrisma.videoLesson.create.mockImplementation(async ({ data }: any) => ({
       id: "db_vid_created_1",
@@ -905,6 +909,9 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
         },
       ];
 
+      mockPrisma.videoLesson.count.mockImplementationOnce(async ({ where }: any) => {
+        return dbVideoRows.filter((row) => matchesPrismaWhere(row, where)).length;
+      });
       mockPrisma.videoLesson.findMany.mockImplementationOnce(async ({ where }: any) => {
         return dbVideoRows.filter((row) => matchesPrismaWhere(row, where));
       });
@@ -954,6 +961,9 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
         },
       ];
 
+      mockPrisma.videoLesson.count.mockImplementationOnce(async ({ where }: any) => {
+        return dbVideoRows.filter((row) => matchesPrismaWhere(row, where)).length;
+      });
       mockPrisma.videoLesson.findMany.mockImplementationOnce(async ({ where }: any) => {
         return dbVideoRows.filter((row) => matchesPrismaWhere(row, where));
       });
@@ -1019,6 +1029,9 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
         },
       ];
 
+      mockPrisma.videoLesson.count.mockImplementationOnce(async ({ where }: any) => {
+        return dbVideoRows.filter((row) => matchesPrismaWhere(row, where)).length;
+      });
       mockPrisma.videoLesson.findMany.mockImplementationOnce(async ({ where }: any) => {
         return dbVideoRows.filter((row) => matchesPrismaWhere(row, where));
       });
@@ -1064,8 +1077,9 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
         createdAt: new Date(Date.UTC(2026, 0, 1, 0, i)),
       }));
 
-      mockPrisma.videoLesson.findMany.mockImplementationOnce(async ({ take }: any) => {
-        return typeof take === "number" ? synthetic65.slice(0, take) : synthetic65;
+      mockPrisma.videoLesson.count.mockResolvedValueOnce(synthetic65.length);
+      mockPrisma.videoLesson.findMany.mockImplementationOnce(async ({ skip = 0, take }: any) => {
+        return typeof take === "number" ? synthetic65.slice(skip, skip + take) : synthetic65;
       });
 
       const req = new NextRequest("http://localhost:3000/api/video-catalog/lessons?limit=150&page=1");
@@ -1077,8 +1091,9 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
       expect(findManyArg.take === undefined || findManyArg.take >= 150).toBe(true);
       expect(json.lessons.length).toBeGreaterThanOrEqual(65);
 
-      mockPrisma.videoLesson.findMany.mockImplementationOnce(async ({ take }: any) => {
-        return typeof take === "number" ? synthetic65.slice(0, take) : synthetic65;
+      mockPrisma.videoLesson.count.mockResolvedValueOnce(synthetic65.length);
+      mockPrisma.videoLesson.findMany.mockImplementationOnce(async ({ skip = 0, take }: any) => {
+        return typeof take === "number" ? synthetic65.slice(skip, skip + take) : synthetic65;
       });
       const page2Req = new NextRequest(
         "http://localhost:3000/api/video-catalog/lessons?limit=30&page=2"
@@ -1093,6 +1108,9 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
     });
 
     it("sets hasFullData: true for mov_* lessons with segments (e.g., mov_rom_08) and supports category=has-data", async () => {
+      mockPrisma.videoLesson.count.mockRejectedValue(new Error("Can't reach database server"));
+      mockPrisma.videoLesson.findMany.mockRejectedValue(new Error("Can't reach database server"));
+
       const req = new NextRequest(
         "http://localhost:3000/api/video-catalog/lessons?search=500%20Days%20of%20Summer&limit=150"
       );
@@ -1115,6 +1133,7 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
     });
 
     it("derives DB hasFullData from _count.segments (0 -> false, >0 -> true)", async () => {
+      mockPrisma.videoLesson.count.mockResolvedValueOnce(2);
       mockPrisma.videoLesson.findMany.mockResolvedValueOnce([
         {
           id: "db_no_segments",

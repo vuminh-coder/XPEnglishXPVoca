@@ -87,7 +87,6 @@ export async function GET(req: NextRequest) {
       hasVerifiedEmail: hasEmailFromProvider,
       displayName: fbUser.name || "Facebook learner",
       avatarUrl: typeof fbUser.picture?.data?.url === "string" ? fbUser.picture.data.url : "",
-      avatarEmoji: "🔥",
     });
 
     return buildOAuthSuccessResponse({

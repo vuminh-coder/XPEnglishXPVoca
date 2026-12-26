@@ -87,7 +87,7 @@ export function ExamQuestionWorkspace({
             type="button"
             disabled={currentQuestionIndex === 0}
             onClick={onPrevQuestion}
-            className="px-3.5 py-2 rounded-xl text-sub hover:bg-surface-hover text-xs font-semibold disabled:opacity-40 cursor-pointer flex items-center gap-1.5 transition-colors font-sans"
+            className="px-4 py-2 rounded-full text-sub hover:text-main hover:bg-surface-input text-xs font-semibold disabled:opacity-40 cursor-pointer flex items-center gap-1.5 transition-colors font-sans"
           >
             <ChevronLeft className="w-4 h-4" /> Câu trước
           </button>
@@ -97,10 +97,10 @@ export function ExamQuestionWorkspace({
               <button
                 type="button"
                 onClick={onToggleFlag}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 border font-sans ${
+                className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 border font-sans ${
                   isFlagged
                     ? "bg-amber-tint text-amber-text border-amber-accent/40"
-                    : "bg-surface text-sub border-theme hover:bg-surface-hover hover:text-main"
+                    : "bg-surface-input text-sub border-theme hover:bg-surface hover:text-main"
                 }`}
               >
                 <Star className={`w-3.5 h-3.5 ${isFlagged ? "fill-[var(--color-warning)] text-amber-text" : ""}`} />
@@ -111,7 +111,7 @@ export function ExamQuestionWorkspace({
                 type="button"
                 disabled={currentQuestionIndex === totalQuestions - 1}
                 onClick={onNextQuestion}
-                className="px-4 py-2 rounded-xl text-xs font-semibold disabled:opacity-40 cursor-pointer flex items-center gap-1.5 font-display transition-colors bg-surface text-brand-text border border-brand-subtle hover:bg-brand-tint"
+                className="px-4 py-2 rounded-full text-xs font-semibold disabled:opacity-40 cursor-pointer flex items-center gap-1.5 font-sans transition-colors bg-surface-input text-brand-text border border-brand-subtle hover:bg-brand-tint"
               >
                 Câu tiếp <ChevronRight className="w-4 h-4" />
               </button>
@@ -121,7 +121,7 @@ export function ExamQuestionWorkspace({
               type="button"
               onClick={onRequestSubmit}
               data-testid="workspace-submit-btn"
-              className="w-full h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all tabular-nums font-display"
+              className="w-full h-9.5 px-5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all tabular-nums font-sans"
             >
               <Check className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Nộp bài ({answeredCount}/{totalQuestions})</span>

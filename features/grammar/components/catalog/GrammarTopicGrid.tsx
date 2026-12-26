@@ -2,6 +2,7 @@
 
 import React from "react";
 import { RefreshCw, SearchX, Sparkles } from "lucide-react";
+import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 import { GrammarTopicCard, GrammarTopicCardShimmer } from "./GrammarTopicCard";
 import type { GrammarTopic } from "../../types/grammarTypes";
 import type { GrammarFilterLevel } from "../../hooks/useGrammarCatalog";
@@ -116,7 +117,10 @@ function CuratedLevelRow({
         </div>
       </div>
 
-      <div className={EDITORIAL_GRID_5}>
+      <div
+        aria-busy={isShuffling || undefined}
+        className={`${EDITORIAL_GRID_5}${isShuffling ? "" : " animate-section-reveal"}`}
+      >
         {isShuffling
           ? Array.from({ length: 5 }).map((_, i) => (
               <GrammarTopicCardShimmer key={`shimmer-${i}`} />
@@ -156,18 +160,31 @@ export function GrammarTopicGrid({
   getTopicStatus,
   isSwitchingCategory,
 }: GrammarTopicGridProps) {
-  if (isSwitchingCategory) {
-    return (
-      <div className={EDITORIAL_GRID_5}>
-        {Array.from({ length: 10 }).map((_, idx) => (
-          <GrammarTopicCardShimmer key={`cat-shimmer-${idx}`} />
-        ))}
-      </div>
-    );
-  }
-
   const trimmedQuery = searchQuery.trim();
   const isFilteredView = Boolean(trimmedQuery) || activeLevel !== "all";
+
+  if (isSwitchingCategory) {
+    return (
+      <section aria-busy="true" className="space-y-4">
+        <div className="flex items-center justify-between gap-3 flex-wrap pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
+          <div className="flex items-baseline gap-2.5 flex-wrap">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight">
+              {trimmedQuery
+                ? `Kết quả cho “${trimmedQuery}”`
+                : LEVEL_SECTION_TITLES[activeLevel]}
+            </h2>
+            <ShimmerText className="h-3.5 w-16 rounded" />
+          </div>
+        </div>
+
+        <div className={EDITORIAL_GRID_5}>
+          {Array.from({ length: 10 }).map((_, idx) => (
+            <GrammarTopicCardShimmer key={`cat-shimmer-${idx}`} />
+          ))}
+        </div>
+      </section>
+    );
+  }
 
   if (isFilteredView) {
     return (
@@ -235,7 +252,7 @@ export function GrammarTopicGrid({
             </div>
           </div>
         ) : (
-          <div className={EDITORIAL_GRID_5}>
+          <div className={`${EDITORIAL_GRID_5} animate-section-reveal`}>
             {filteredTopics.map((topic, idx) => (
               <GrammarTopicCard
                 key={topic.id}

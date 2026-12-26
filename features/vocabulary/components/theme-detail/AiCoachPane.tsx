@@ -34,10 +34,26 @@ export function AiCoachPane({
     `Gợi ý mẹo ghi nhớ nhanh và phát âm chuẩn cho chủ đề ${themeName}`,
   ];
 
+  const dynamicPlaceholder =
+    vocabs.length >= 2
+      ? `Ví dụ: Phân biệt '${vocabs[0].word}' và '${vocabs[1].word}', hoặc đặt câu mẫu...`
+      : vocabs.length === 1
+      ? `Ví dụ: Đặt câu giao tiếp tự nhiên với từ '${vocabs[0].word}'...`
+      : `Đặt câu hỏi về sắc thái nghĩa hoặc cách dùng từ trong chủ đề ${themeName}...`;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!aiQuestion.trim() || isAiLoading) return;
     onAiAsk();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (aiQuestion.trim() && !isAiLoading) {
+        onAiAsk();
+      }
+    }
   };
 
   return (
@@ -47,46 +63,52 @@ export function AiCoachPane({
         <div className="pb-3.5 border-b border-theme flex items-center gap-3">
           <AiSparkleAvatar size="md" isActive={isAiLoading} />
           <div className="min-w-0">
-            <h2 className="text-lg font-extrabold tracking-tight text-main font-display">
+            <h2 className="text-xl sm:text-[1.375rem] font-extrabold tracking-tight text-main font-display">
               Gia sư từ vựng AI
             </h2>
-            <p className="text-[0.8125rem] text-sub">
+            <p className="text-sm sm:text-[0.9375rem] text-sub">
               Giải thích sắc thái nghĩa, collocation và đặt câu theo ngữ cảnh cho chủ đề {themeName}.
             </p>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-2">
           <label
             htmlFor="vocab-ai-input"
-            className="block text-[0.78125rem] font-semibold text-sub"
+            className="block text-sm font-semibold text-sub"
           >
             Đặt câu hỏi về chủ đề {themeName}
           </label>
-          <textarea
-            id="vocab-ai-input"
-            rows={4}
-            value={aiQuestion}
-            onChange={(e) => setAiQuestion(e.target.value)}
-            placeholder="Ví dụ: Phân biệt 'number' và 'digit', hoặc đặt câu giao tiếp trang trọng..."
-            className="w-full rounded-xl border border-theme bg-surface-input px-3.5 py-2.5 text-[0.84375rem] text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-y transition-colors"
-          />
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={!aiQuestion.trim() || isAiLoading}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-[0.8125rem] font-semibold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>{isAiLoading ? "Đang phân tích..." : "Hỏi AI Tutor"}</span>
-            </button>
+          <div className="rounded-[22px] bg-surface-input border border-theme focus-within:bg-surface focus-within:border-brand transition-colors p-3 pl-4 space-y-2">
+            <textarea
+              id="vocab-ai-input"
+              rows={2}
+              value={aiQuestion}
+              onChange={(e) => setAiQuestion(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={dynamicPlaceholder}
+              className="w-full bg-transparent text-base font-sans text-main placeholder:text-muted-theme focus:outline-none resize-none leading-relaxed"
+            />
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <span className="hidden sm:inline text-xs sm:text-[0.8125rem] text-muted-theme font-sans">
+                Enter để gửi · Shift+Enter xuống dòng
+              </span>
+              <button
+                type="submit"
+                disabled={!aiQuestion.trim() || isAiLoading}
+                className="ml-auto inline-flex items-center gap-2 h-9 px-4 rounded-full bg-brand hover:bg-brand-hover text-white text-sm font-semibold font-sans disabled:bg-surface disabled:text-muted-theme disabled:border disabled:border-theme disabled:cursor-not-allowed cursor-pointer transition-colors"
+              >
+                <Send className="w-4 h-4" />
+                <span>{isAiLoading ? "Đang phân tích..." : "Hỏi AI Tutor"}</span>
+              </button>
+            </div>
           </div>
         </form>
 
         {isAiLoading ? (
           <div
             aria-live="polite"
-            className="pl-4 border-l-2 border-brand/40 space-y-2.5 py-1"
+            className="rounded-[20px] bg-surface-input border border-theme p-4 space-y-2.5"
           >
             <ShimmerText className="h-3.5 w-40 rounded" />
             <ShimmerText className="h-3.5 w-full rounded" />
@@ -94,20 +116,20 @@ export function AiCoachPane({
             <ShimmerText className="h-3.5 w-2/3 rounded opacity-75" />
           </div>
         ) : aiResponse ? (
-          <div className="pl-4 border-l-2 border-brand py-1 space-y-2.5">
+          <div className="rounded-[20px] bg-surface-input border border-theme p-4 sm:p-5 space-y-2.5">
             <div className="flex items-center gap-2">
               <AiSparkleAvatar size="sm" />
-              <span className="text-[0.75rem] font-bold uppercase tracking-wider text-brand-text">
+              <span className="text-sm font-bold font-sans text-brand-text">
                 Phản hồi từ XP Mentor
               </span>
             </div>
-            <div className="text-[0.875rem] leading-relaxed text-main whitespace-pre-line">
+            <div className="text-[0.9375rem] sm:text-base leading-relaxed font-sans text-main whitespace-pre-line">
               {aiResponse}
             </div>
           </div>
         ) : (
-          <div className="pl-4 border-l-2 border-theme py-1 text-[0.8125rem] text-sub leading-relaxed">
-            Nhập thắc mắc của bạn hoặc chọn nhanh một gợi ý hay một từ bên phải để AI phân tích ngữ cảnh sử dụng thực tế.
+          <div className="pl-4 border-l-2 border-theme py-1 text-sm sm:text-[0.9375rem] text-sub leading-relaxed">
+            Nhập thắc mắc của bạn hoặc chọn nhanh một gợi ý hay từ vựng sẵn có để AI phân tích ngữ cảnh sử dụng thực tế.
           </div>
         )}
       </div>
@@ -115,7 +137,7 @@ export function AiCoachPane({
       {/* RIGHT RAIL (4/12): Quick Prompts & One-Click Theme Vocabulary Bank */}
       <aside className="lg:col-span-4 lg:border-l lg:border-theme lg:pl-7 space-y-5 min-w-0 pt-5 lg:pt-0 border-t lg:border-t-0 border-theme">
         <div className="space-y-2">
-          <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme">
+          <p className="text-xs sm:text-[0.8125rem] font-bold uppercase tracking-wider text-muted-theme">
             Gợi ý câu hỏi nhanh
           </p>
           <div className="divide-y divide-[var(--xp-border)] border-y border-theme">
@@ -125,10 +147,10 @@ export function AiCoachPane({
                 type="button"
                 disabled={isAiLoading}
                 onClick={() => onAiAsk(prompt)}
-                className="w-full py-2.5 px-1 flex items-center justify-between gap-3 text-left text-[0.8125rem] font-medium text-sub hover:text-brand-text disabled:opacity-50 transition-colors cursor-pointer group"
+                className="w-full py-2.5 px-1 flex items-center justify-between gap-3 text-left text-sm font-medium font-sans text-sub hover:text-brand-text disabled:opacity-50 transition-colors cursor-pointer group"
               >
                 <span className="leading-snug">{prompt}</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-muted-theme group-hover:text-brand-text shrink-0" />
+                <ArrowUpRight className="w-4 h-4 text-muted-theme group-hover:text-brand-text shrink-0" />
               </button>
             ))}
           </div>
@@ -136,10 +158,10 @@ export function AiCoachPane({
 
         {vocabs.length > 0 && (
           <div className="space-y-2.5">
-            <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme">
+            <p className="text-xs sm:text-[0.8125rem] font-bold uppercase tracking-wider text-muted-theme">
               Hỏi sâu theo từ ({vocabs.length} từ)
             </p>
-            <div className="flex flex-wrap gap-1.5 max-h-[13.125rem] overflow-y-auto pr-1">
+            <div className="flex flex-wrap gap-2 max-h-[14rem] overflow-y-auto pr-1">
               {vocabs.map((v) => (
                 <button
                   key={v.id}
@@ -150,7 +172,7 @@ export function AiCoachPane({
                       `Giải thích cách dùng, phát âm và đặt 2 câu ví dụ thực tế với từ "${v.word}" (${v.definitionVn}) trong chủ đề ${themeName}.`
                     )
                   }
-                  className="h-7 px-2.5 rounded-lg border border-theme bg-surface text-xs font-semibold text-sub hover:border-brand/50 hover:text-brand-text disabled:opacity-50 cursor-pointer transition-colors"
+                  className="h-8 sm:h-9 px-3.5 rounded-full border border-theme bg-surface-input text-[0.8125rem] sm:text-sm font-semibold font-sans text-sub hover:bg-surface hover:border-brand/50 hover:text-brand-text disabled:opacity-50 cursor-pointer transition-colors"
                 >
                   {v.word}
                 </button>

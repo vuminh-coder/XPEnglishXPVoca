@@ -44,7 +44,7 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
   const metricUnit = criterion === "xp" ? "XP" : "phút";
 
   return (
-    <section aria-label="Thứ hạng hiện tại của bạn" className="space-y-3">
+    <section aria-label="Thứ hạng hiện tại của bạn" className="space-y-3 animate-section-reveal">
       <div className="flex items-center justify-between">
         <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sub">
           <Award className="w-4 h-4 text-brand-text" />
@@ -101,7 +101,7 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
 
           {/* Mobile-only quick practice link */}
           <Link
-            href="/study/practice"
+            href="/vocabulary"
             className="sm:hidden w-full h-10 px-4 rounded-full bg-surface-input hover:bg-surface border border-theme text-sub hover:text-brand-text text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             <span>Vào luyện tập</span>

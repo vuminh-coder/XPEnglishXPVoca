@@ -129,4 +129,97 @@ describe("UserAvatar Skeleton Shimmer, Legacy Cleanup & Monogram Fallback", () =
     expect(healed.user?.avatarUrl).toBe("");
     expect(localStorage.getItem("xp_voca_user_local_user")).toContain('"avatarEmoji":""');
   });
+
+  it("rejects 🔥 and 👤 placeholder emojis and falls back to the neutral UserIcon silhouette", () => {
+    const { container } = render(<UserAvatar emoji="🔥" name="Facebook learner" />);
+    const avatarEl = container.querySelector('[aria-label="Facebook learner"]');
+    expect(avatarEl).not.toBeNull();
+    expect(avatarEl?.textContent).not.toContain("🔥");
+    expect(avatarEl?.querySelector("svg")).not.toBeNull();
+
+    const { container: personContainer } = render(<UserAvatar emoji="👤" name="Google learner" />);
+    const personEl = personContainer.querySelector('[aria-label="Google learner"]');
+    expect(personEl?.textContent).not.toContain("👤");
+    expect(personEl?.querySelector("svg")).not.toBeNull();
+  });
+
+  it("sanitizes legacy 🔥 avatarEmoji from both localStorage and server payload hydration", () => {
+    localStorage.setItem(
+      "xp_voca_user_local_user",
+      JSON.stringify({
+        id: "local-fire",
+        name: "Facebook learner",
+        avatarEmoji: "🔥",
+        avatarUrl: "",
+      })
+    );
+
+    act(() => {
+      useUserStore.getState().setLocalUser();
+    });
+
+    expect(useUserStore.getState().user?.avatarEmoji).toBe("");
+
+    act(() => {
+      useUserStore.getState().setUserPayload({
+        id: "fb-server",
+        name: "Facebook learner",
+        email: "fb@example.com",
+        role: "student",
+        xp: 0,
+        coins: 0,
+        streak: 0,
+        avatarEmoji: "🔥",
+        avatarUrl: "",
+      } as unknown as Parameters<ReturnType<typeof useUserStore.getState>["setUserPayload"]>[0]);
+    });
+
+    expect(useUserStore.getState().user?.avatarEmoji).toBe("");
+  });
+
+  it("prioritizes and renders loaded photo avatar even when name is generic or legacy emoji is passed", () => {
+    render(
+      <UserAvatar
+        avatarUrl="https://lh3.googleusercontent.com/real-user.jpg"
+        emoji="🔥"
+        name="Facebook learner"
+        size="md"
+      />
+    );
+
+    const img = screen.getByRole("img", { name: "Facebook learner" });
+    expect(img).toHaveAttribute("src", "https://lh3.googleusercontent.com/real-user.jpg");
+    fireEvent.load(img);
+    expect(img.className).toContain("opacity-100");
+    expect(screen.queryByText("🔥")).not.toBeInTheDocument();
+  });
+
+  it("recovers from pre-hydration broken image instead of getting stuck on loading shimmer", () => {
+    const completeDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "complete");
+    const widthDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "naturalWidth");
+    Object.defineProperty(HTMLImageElement.prototype, "complete", {
+      configurable: true,
+      get: () => true,
+    });
+    Object.defineProperty(HTMLImageElement.prototype, "naturalWidth", {
+      configurable: true,
+      get: () => 0,
+    });
+
+    try {
+      const { container } = render(
+        <UserAvatar
+          avatarUrl="https://expired.fbcdn.net/stale-avatar.jpg"
+          name="Facebook learner"
+          size="md"
+        />
+      );
+      expect(screen.queryByRole("img")).not.toBeInTheDocument();
+      const fallback = container.querySelector('[aria-label="Facebook learner"]');
+      expect(fallback?.querySelector("svg")).not.toBeNull();
+    } finally {
+      if (completeDesc) Object.defineProperty(HTMLImageElement.prototype, "complete", completeDesc);
+      if (widthDesc) Object.defineProperty(HTMLImageElement.prototype, "naturalWidth", widthDesc);
+    }
+  });
 });

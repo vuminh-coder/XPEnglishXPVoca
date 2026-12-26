@@ -53,6 +53,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/study/practice",
+        destination: "/vocabulary",
+        permanent: true,
+      },
+      {
         source: "/dictation",
         destination: "/study/listening-speaking?mode=dictation",
         permanent: true,

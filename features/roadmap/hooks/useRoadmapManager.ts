@@ -36,8 +36,9 @@ export function useRoadmapManager() {
     () => CURATED_ROADMAP_STEPS[0]
   );
 
-  // Explicit DB error status for fail-closed 503 surface
+  // Explicit DB error status for fail-closed 503 surface & initial sync indicator
   const [roadmapLoadError, setRoadmapLoadError] = useState<string | null>(null);
+  const [isLoadingProgress, setIsLoadingProgress] = useState(false);
 
   // Listen for storage (cross-tab), account changes, or same-tab game completion events
   useEffect(() => {
@@ -68,9 +69,11 @@ export function useRoadmapManager() {
     // Sync & merge multi-device Roadmap progress from PostgreSQL Neon when authenticated
     let isCancelled = false;
     if (isAuthenticatedRoadmapUser(userId)) {
-      fetch("/api/roadmap/progress")
-        .then(async (res) => {
-          if (isCancelled) return null;
+      setIsLoadingProgress(true);
+      void (async () => {
+        try {
+          const res = await fetch("/api/roadmap/progress");
+          if (isCancelled) return;
           if (!res.ok) {
             const errJson = await res.json().catch(() => null);
             if (res.status === 503 || res.status >= 500) {
@@ -79,11 +82,9 @@ export function useRoadmapManager() {
                   "Máy chủ Lộ trình đang tạm gián đoạn (503). Tiến độ hiển thị từ bộ nhớ cục bộ gần nhất."
               );
             }
-            return null;
+            return;
           }
-          return res.json();
-        })
-        .then((payload) => {
+          const payload = await res.json();
           if (isCancelled || !payload?.success || !payload?.data) return;
           setRoadmapLoadError(null);
           const serverCompleted: string[] = Array.isArray(payload.data.completedStepIds)
@@ -126,8 +127,16 @@ export function useRoadmapManager() {
               stepSessions: mergedSessions,
             });
           }
-        })
-        .catch(() => {});
+        } catch {
+          // Silent fallback to local cache when offline
+        } finally {
+          if (!isCancelled) {
+            setIsLoadingProgress(false);
+          }
+        }
+      })();
+    } else {
+      setIsLoadingProgress(false);
     }
 
     return () => {
@@ -211,6 +220,7 @@ export function useRoadmapManager() {
       nextCheckpointStep,
       stepsUntilNextCheckpoint,
       roadmapLoadError,
+      isLoadingProgress,
       overallProgress,
       totalStepsCount,
       completedStepsCount,
@@ -226,6 +236,7 @@ export function useRoadmapManager() {
       nextCheckpointStep,
       stepsUntilNextCheckpoint,
       roadmapLoadError,
+      isLoadingProgress,
       overallProgress,
       totalStepsCount,
       completedStepsCount,

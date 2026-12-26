@@ -572,7 +572,7 @@ export async function POST(request: Request) {
 
     // Invalidate unified v7+ detail and list caches for both input and canonical IDs
     const resolvedId = String((result as any)?.targetLessonId || lessonId);
-    invalidateListeningLessonCaches(memoryCache, [lessonId, resolvedId]);
+    invalidateListeningLessonCaches(memoryCache, [lessonId, resolvedId], userId);
 
     return NextResponse.json({
       success: true,
@@ -663,7 +663,7 @@ export async function DELETE(request: Request) {
       },
     });
 
-    invalidateListeningLessonCaches(memoryCache, lessonIdsToDelete);
+    invalidateListeningLessonCaches(memoryCache, lessonIdsToDelete, userId);
     invalidateDashboardCache(userId);
 
     return NextResponse.json({

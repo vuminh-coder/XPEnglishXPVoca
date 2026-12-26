@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  ArrowRight,
   BookOpen,
   Headphones,
   LogIn,
@@ -105,6 +106,17 @@ export default function LandingPage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [isMobileMenuOpen]);
+
   const scrollToSection = (id: string) => {
     setIsMobileMenuOpen(false);
     const el = document.getElementById(id);
@@ -124,16 +136,16 @@ export default function LandingPage() {
       id="app-content"
       className="min-h-[100dvh] flex flex-col justify-between bg-canvas text-main overflow-x-hidden font-sans antialiased"
     >
-      {/* Top Navbar (52px, single-row Folio Paper bar) */}
+      {/* Top Navbar (56px, single-row Folio Paper bar matching Auth header height) */}
       <header
-        className={`fixed top-0 left-0 right-0 w-full h-13 border-b flex items-center z-50 backdrop-blur-md transition-colors duration-150 ${
+        className={`fixed top-0 left-0 right-0 w-full h-14 border-b flex items-center z-50 backdrop-blur-md transition-colors duration-150 ${
           isScrolled
             ? "bg-navbar border-theme-strong"
             : "bg-navbar border-theme"
         }`}
       >
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between px-4 sm:px-6 lg:px-8 gap-4">
-          <Link href="/" className="flex items-center gap-1.5 shrink-0">
+          <Link href="/" className="min-h-11 sm:min-h-0 flex items-center gap-1.5 shrink-0">
             <span className="font-display font-bold text-[1.0625rem] sm:text-lg tracking-tight text-main flex items-center gap-1.5 leading-snug">
               <span>XP English</span>
               <span className="text-muted-theme font-normal">|</span>
@@ -141,35 +153,35 @@ export default function LandingPage() {
             </span>
           </Link>
 
-          <nav aria-label="Điều hướng chính" className="hidden md:flex items-center gap-6">
+          <nav aria-label="Điều hướng chính" className="hidden md:flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => scrollToSection("features")}
-              className="text-[0.8125rem] font-medium text-sub hover:text-brand-text transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-full text-[0.8125rem] font-medium text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
             >
               Phương pháp SRS
             </button>
             <button
               type="button"
               onClick={() => scrollToSection("vocab-library")}
-              className="text-[0.8125rem] font-medium text-sub hover:text-brand-text transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-full text-[0.8125rem] font-medium text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
             >
               Kho từ vựng
             </button>
             <button
               type="button"
               onClick={() => scrollToSection("capabilities")}
-              className="text-[0.8125rem] font-medium text-sub hover:text-brand-text transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-full text-[0.8125rem] font-medium text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
             >
               Kỹ năng và AI
             </button>
           </nav>
 
-          <div className="hidden md:flex items-center gap-3 shrink-0">
+          <div className="hidden md:flex items-center gap-2.5 shrink-0">
             {hasAuthenticatedUser ? (
               <Link
                 href="/dashboard"
-                className="text-[0.8125rem] font-semibold text-brand-text hover:underline"
+                className="h-9 px-4 rounded-full bg-brand-tint text-brand-text hover:bg-surface-hover text-[0.8125rem] font-semibold inline-flex items-center transition-colors"
               >
                 Vào bài học hôm nay
               </Link>
@@ -177,33 +189,33 @@ export default function LandingPage() {
               <>
                 <Link
                   href="/login"
-                  className="text-[0.8125rem] font-semibold text-main hover:text-brand-text inline-flex items-center gap-1.5 transition-colors px-1.5"
+                  className="h-9 px-3.5 rounded-full text-[0.8125rem] font-semibold text-main hover:text-brand-text hover:bg-surface-hover inline-flex items-center gap-1.5 transition-colors"
                 >
                   <LogIn className="w-3.5 h-3.5 text-brand-text" aria-hidden="true" />
                   <span>Đăng nhập</span>
                 </Link>
                 <Link
                   href="/register"
-                  className="h-8.5 px-3.5 rounded-lg bg-brand-tint text-brand-text border border-brand-subtle hover:bg-surface-hover text-[0.8125rem] font-semibold inline-flex items-center transition-colors"
+                  className="h-9 px-4 rounded-full bg-brand-tint text-brand-text border border-brand-subtle hover:bg-surface-hover text-[0.8125rem] font-semibold inline-flex items-center transition-colors"
                 >
                   <span>Tạo tài khoản</span>
                 </Link>
               </>
             )}
             <span className="h-4 w-px bg-theme mx-0.5" aria-hidden="true" />
-            <ThemePopoverButton size="sm" variant="surface" />
+            <ThemePopoverButton size="sm" variant="pill" />
           </div>
 
           <div className="md:hidden flex items-center gap-2 shrink-0">
-            <ThemePopoverButton size="sm" showLabel={false} variant="surface" />
+            <ThemePopoverButton size="sm" showLabel={false} variant="pill" />
             <button
               type="button"
-              aria-label="Mở trình đơn trang"
+              aria-label={isMobileMenuOpen ? "Đóng trình đơn trang" : "Mở trình đơn trang"}
               aria-expanded={isMobileMenuOpen}
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              className="w-9 h-9 rounded-lg flex items-center justify-center border border-theme bg-surface text-main cursor-pointer"
+              className="w-11 h-11 rounded-full flex items-center justify-center border border-theme bg-surface hover:bg-surface-hover text-main cursor-pointer transition-colors"
             >
-              {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              {isMobileMenuOpen ? <X className="w-4.5 h-4.5" /> : <Menu className="w-4.5 h-4.5" />}
             </button>
           </div>
         </div>
@@ -219,61 +231,63 @@ export default function LandingPage() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.14 }}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="fixed inset-0 top-13 bg-[var(--bg-modal-overlay)] backdrop-blur-xs z-35 md:hidden"
+              className="fixed inset-0 top-14 bg-[var(--bg-modal-overlay)] backdrop-blur-xs z-35 md:hidden"
             />
             <motion.div
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.14 }}
-              className="fixed top-13 left-0 right-0 bg-surface border-b border-theme p-4 z-40 flex flex-col gap-3 md:hidden"
+              className="fixed top-14 left-0 right-0 bg-surface border-b border-theme p-4 z-40 flex flex-col gap-3 md:hidden"
             >
               <div className="flex flex-col divide-y divide-theme">
                 <button
                   type="button"
                   onClick={() => scrollToSection("features")}
-                  className="py-2.5 text-left text-sm font-medium text-main hover:text-brand-text cursor-pointer"
+                  className="min-h-11 py-2.5 text-left text-sm font-medium text-main hover:text-brand-text cursor-pointer"
                 >
                   Phương pháp SRS
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollToSection("vocab-library")}
-                  className="py-2.5 text-left text-sm font-medium text-main hover:text-brand-text cursor-pointer"
+                  className="min-h-11 py-2.5 text-left text-sm font-medium text-main hover:text-brand-text cursor-pointer"
                 >
                   Kho từ vựng
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollToSection("capabilities")}
-                  className="py-2.5 text-left text-sm font-medium text-main hover:text-brand-text cursor-pointer"
+                  className="min-h-11 py-2.5 text-left text-sm font-medium text-main hover:text-brand-text cursor-pointer"
                 >
                   Kỹ năng và AI
                 </button>
               </div>
 
-              <div className="flex flex-col gap-2 pt-2 border-t border-theme">
+              <div className="flex flex-col gap-2.5 pt-2 border-t border-theme">
                 {hasAuthenticatedUser ? (
                   <Link
                     href="/dashboard"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="w-full h-11 bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-[var(--color-primary-contrast)] font-semibold text-sm rounded-lg flex items-center justify-center"
+                    className="w-full h-11 bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-semibold text-sm rounded-full flex items-center justify-center gap-2 transition-colors"
                   >
-                    Vào bài học hôm nay
+                    <span>Vào bài học hôm nay</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                 ) : (
                   <>
                     <Link
                       href="/dashboard"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full h-11 bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-[var(--color-primary-contrast)] font-semibold text-sm rounded-lg flex items-center justify-center"
+                      className="w-full h-11 bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-semibold text-sm rounded-full flex items-center justify-center gap-2 transition-colors"
                     >
-                      Học ngay bài đầu
+                      <span>Học ngay bài đầu</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </Link>
                     <Link
                       href="/login"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full h-10 border border-theme text-main font-semibold text-sm rounded-lg flex items-center justify-center gap-1.5 hover:bg-surface-hover"
+                      className="w-full h-11 border border-theme bg-surface text-main font-semibold text-sm rounded-full flex items-center justify-center gap-1.5 hover:bg-surface-hover transition-colors"
                     >
                       <LogIn className="w-4 h-4" aria-hidden="true" />
                       <span>Đăng nhập</span>
@@ -289,7 +303,7 @@ export default function LandingPage() {
       {/* BAND 1: LIVE 10-SECOND STUDY ENTRY HERO (Mobile-First, No Vanity Stats) */}
       <section className="pt-20 pb-8 md:pt-24 md:pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 xl:gap-12 items-center">
-          {/* Left Hero Copy + Single Primary Fountain Cobalt CTA */}
+          {/* Left Hero Copy + Single Flat Primary Pill CTA */}
           <div className="lg:col-span-5 text-left space-y-5">
             <div className="space-y-3">
               <h1 className="text-[1.75rem] sm:text-4xl xl:text-[2.375rem] font-display font-bold leading-[1.24] tracking-[-0.02em] text-main max-w-[24ch]">
@@ -300,25 +314,27 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               {hasAuthenticatedUser ? (
                 <Link
                   href="/dashboard"
-                  className="h-11 px-6 rounded-lg bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-[var(--color-primary-contrast)] font-semibold text-sm inline-flex items-center justify-center transition-colors"
+                  className="h-11 px-6 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
                 >
-                  Mở bài học hôm nay
+                  <span>Mở bài học hôm nay</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </Link>
               ) : (
                 <>
                   <Link
                     href="/dashboard"
-                    className="h-11 px-6 rounded-lg bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-[var(--color-primary-contrast)] font-semibold text-sm inline-flex items-center justify-center transition-colors"
+                    className="h-11 px-6 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
                   >
-                    Học ngay bài đầu
+                    <span>Học ngay bài đầu</span>
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </Link>
                   <Link
                     href="/register"
-                    className="h-11 px-4 rounded-lg border border-theme bg-surface hover:bg-surface-hover text-main font-semibold text-sm inline-flex items-center justify-center transition-colors"
+                    className="h-11 px-5 rounded-full border border-theme bg-surface hover:bg-surface-hover text-main font-semibold text-sm inline-flex items-center justify-center transition-colors"
                   >
                     Tạo tài khoản miễn phí
                   </Link>
@@ -437,9 +453,10 @@ export default function LandingPage() {
               </div>
               <Link
                 href="/vocabulary"
-                className="text-[0.8125rem] font-semibold text-brand-text hover:underline shrink-0"
+                className="min-h-11 sm:min-h-0 inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-brand-text hover:underline shrink-0"
               >
-                Mở kho từ
+                <span>Mở kho từ</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
             </div>
 
@@ -448,7 +465,7 @@ export default function LandingPage() {
                 <Link
                   key={track.name}
                   href={track.href}
-                  className="py-3 flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 group hover:text-brand-text transition-colors"
+                  className="py-3 px-2 -mx-2 rounded-xl flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 group hover:bg-surface-hover/60 hover:text-brand-text transition-colors"
                 >
                   <span className="text-sm font-semibold text-main group-hover:text-brand-text inline-flex items-center gap-2.5 min-w-0 sm:truncate">
                     <span className={`w-2 h-2 rounded-full shrink-0 ${track.dot}`} />
@@ -471,7 +488,7 @@ export default function LandingPage() {
           {CAPABILITIES.map(({ title, desc, href, cta, Icon }) => (
             <div key={title} className="space-y-3 flex flex-col justify-between">
               <div className="space-y-2.5">
-                <div className="w-9 h-9 rounded-lg bg-brand-tint text-brand-text border border-brand-subtle flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-brand-tint text-brand-text flex items-center justify-center">
                   <Icon className="w-4.5 h-4.5" aria-hidden="true" />
                 </div>
                 <h3 className="text-base font-display font-bold text-main">
@@ -483,9 +500,10 @@ export default function LandingPage() {
               </div>
               <Link
                 href={href}
-                className="inline-flex items-center text-[0.8125rem] font-semibold text-brand-text hover:underline pt-1 w-fit"
+                className="min-h-11 sm:min-h-0 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-brand-text hover:underline pt-1 w-fit group"
               >
-                {cta}
+                <span>{cta}</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             </div>
           ))}
@@ -509,7 +527,7 @@ export default function LandingPage() {
               {hasAuthenticatedUser ? (
                 <Link
                   href="/dashboard"
-                  className="text-sm font-semibold text-brand-text hover:underline"
+                  className="min-h-11 sm:min-h-0 inline-flex items-center text-sm font-semibold text-brand-text hover:underline"
                 >
                   Vào bài học hôm nay
                 </Link>
@@ -517,13 +535,13 @@ export default function LandingPage() {
                 <>
                   <Link
                     href="/dashboard"
-                    className="text-[0.8125rem] font-medium text-sub hover:text-brand-text transition-colors"
+                    className="min-h-11 sm:min-h-0 inline-flex items-center text-[0.8125rem] font-medium text-sub hover:text-brand-text transition-colors"
                   >
                     Mở phòng học thử
                   </Link>
                   <Link
                     href="/register"
-                    className="h-9 px-4 rounded-lg bg-brand-tint text-brand-text border border-brand-subtle hover:bg-surface-hover text-[0.8125rem] font-semibold inline-flex items-center transition-colors"
+                    className="h-11 sm:h-9 px-4 rounded-full bg-brand-tint text-brand-text border border-brand-subtle hover:bg-surface-hover text-[0.8125rem] font-semibold inline-flex items-center transition-colors"
                   >
                     Tạo tài khoản miễn phí
                   </Link>
@@ -545,34 +563,34 @@ export default function LandingPage() {
               <span>© 2026</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-[0.8125rem] font-medium">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs sm:text-[0.8125rem] font-medium">
               <Link
                 href="/vocabulary"
-                className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"
+                className="min-h-11 sm:min-h-0 inline-flex items-center text-sub hover:text-brand-text transition-colors"
               >
                 Kho từ vựng
               </Link>
               <Link
                 href="/myvideo"
-                className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"
+                className="min-h-11 sm:min-h-0 inline-flex items-center text-sub hover:text-brand-text transition-colors"
               >
                 Video của tôi
               </Link>
               <Link
                 href="/roadmap"
-                className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"
+                className="min-h-11 sm:min-h-0 inline-flex items-center text-sub hover:text-brand-text transition-colors"
               >
                 Lộ trình AI
               </Link>
               <Link
                 href="/privacy"
-                className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"
+                className="min-h-11 sm:min-h-0 inline-flex items-center text-sub hover:text-brand-text transition-colors"
               >
                 Bảo mật
               </Link>
               <Link
                 href="/terms"
-                className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"
+                className="min-h-11 sm:min-h-0 inline-flex items-center text-sub hover:text-brand-text transition-colors"
               >
                 Điều khoản
               </Link>
@@ -581,7 +599,7 @@ export default function LandingPage() {
                 return supportEmail ? (
                   <a
                     href={`mailto:${supportEmail}`}
-                    className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"
+                    className="min-h-11 sm:min-h-0 inline-flex items-center text-sub hover:text-brand-text transition-colors"
                   >
                     Liên hệ hỗ trợ
                   </a>

@@ -4,11 +4,15 @@ import React, { Suspense } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  MailCheck,
   PauseCircle,
+  RefreshCw,
   ShieldCheck,
   AlertCircle,
   LogIn,
 } from "lucide-react";
+import { isSyntheticOAuthEmail } from "@/infrastructure/auth/emailVerificationClient";
+import { useResendVerificationEmail } from "@/features/auth/lib/useResendVerificationEmail";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { ShopSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 import { Button } from "@/shared/components/ui/Button";
@@ -49,6 +53,8 @@ function CheckoutContent() {
     isVerifying,
     isCancelling,
     isCreatingOrder,
+    isRecheckingVerification,
+    userEmail,
     isSuccess,
     paymentAvailability,
     checkoutGate,
@@ -58,11 +64,25 @@ function CheckoutContent() {
     handleCreateOrder,
     handleCreateFreshOrder,
     retryCheckoutInit,
+    recheckEmailVerification,
     hasActiveOrder,
     adultOrGuardianConfirmed,
     setAdultOrGuardianConfirmed,
     consentError,
   } = useCheckoutPayment();
+
+  const {
+    resending: resendingVerify,
+    cooldown: verifyResendCooldown,
+    statusMessage: verifyStatus,
+    errorMessage: verifyError,
+    resend: handleResendVerification,
+  } = useResendVerificationEmail();
+
+  const hasRealEmail = Boolean(userEmail && !isSyntheticOAuthEmail(userEmail));
+  const verifyEmailHref = `/verify-email?redirect=${encodeURIComponent(
+    `/premium/checkout?plan=${selectedKey}`
+  )}`;
 
   return (
     <div
@@ -197,6 +217,101 @@ function CheckoutContent() {
                 >
                   Quay về học tập
                 </Link>
+              </div>
+            </section>
+          </MotionItem>
+        ) : checkoutGate?.type === "EMAIL_NOT_VERIFIED" ? (
+          <MotionItem>
+            <section
+              role="region"
+              aria-label="Xác minh email để nâng cấp tài khoản"
+              className="max-w-xl mx-auto p-6 sm:p-8 rounded-3xl bg-surface border border-theme text-center space-y-5"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-amber-tint text-amber-text flex items-center justify-center mx-auto">
+                <MailCheck className="w-6 h-6" strokeWidth={2} aria-hidden="true" />
+              </div>
+
+              <div className="space-y-2">
+                <h1 className="text-lg sm:text-xl font-bold text-main font-display">
+                  Xác minh email để nâng cấp Premium
+                </h1>
+                <p className="text-sm text-sub leading-relaxed">
+                  {checkoutGate.message}
+                </p>
+                {hasRealEmail && userEmail && (
+                  <p className="text-xs font-medium text-sub">
+                    Email tài khoản:{" "}
+                    <strong className="font-semibold text-main">{userEmail}</strong>
+                  </p>
+                )}
+              </div>
+
+              {verifyStatus && (
+                <p
+                  role="status"
+                  className="px-4 py-2.5 rounded-2xl bg-emerald-tint text-emerald-text text-xs font-semibold text-left leading-relaxed"
+                >
+                  {verifyStatus}
+                </p>
+              )}
+
+              {verifyError && (
+                <p
+                  role="alert"
+                  className="px-4 py-2.5 rounded-2xl bg-crimson-tint text-crimson-text text-xs font-medium text-left leading-relaxed"
+                >
+                  {verifyError}
+                </p>
+              )}
+
+              <div className="pt-1 flex flex-col sm:flex-row flex-wrap gap-2.5 justify-center">
+                {hasRealEmail ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => void handleResendVerification()}
+                      disabled={resendingVerify || verifyResendCooldown > 0}
+                      className="h-11 sm:h-10 px-5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      <RefreshCw
+                        className={`w-4 h-4 ${resendingVerify ? "animate-spin" : ""}`}
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {resendingVerify
+                          ? "Đang gửi..."
+                          : verifyResendCooldown > 0
+                            ? `Gửi lại (${verifyResendCooldown}s)`
+                            : "Gửi email xác minh"}
+                      </span>
+                    </button>
+
+                    <Link
+                      href={verifyEmailHref}
+                      className="h-11 sm:h-10 px-5 rounded-full border border-theme bg-surface hover:bg-surface-hover text-main text-sm font-semibold inline-flex items-center justify-center transition-colors"
+                    >
+                      Nhập mã xác minh
+                    </Link>
+                  </>
+                ) : (
+                  <Link
+                    href="/settings"
+                    className="h-11 sm:h-10 px-5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-sm font-semibold inline-flex items-center justify-center transition-colors"
+                  >
+                    Cập nhật email ở Cài đặt
+                  </Link>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => void recheckEmailVerification()}
+                  disabled={isRecheckingVerification}
+                  className="h-11 sm:h-10 px-4 rounded-full text-sm font-semibold text-brand-text hover:bg-brand-tint inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {isRecheckingVerification
+                    ? "Đang kiểm tra..."
+                    : "Tôi đã xác minh — kiểm tra lại"}
+                </button>
               </div>
             </section>
           </MotionItem>

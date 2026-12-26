@@ -136,6 +136,7 @@ import { StudioWordDictionarySection } from "@/features/listening/components/Stu
 import { useDeepWordLookup } from "@/shared/hooks/useDeepWordLookup";
 import { VideoCatalogBrowseView } from "@/features/listening/components/VideoCatalogBrowseView";
 import PracticePage from "@/app/(dashboard)/study/practice/page";
+import VocabularyUnifiedPage from "@/app/(dashboard)/vocabulary/page";
 import ExamPrepPage from "@/app/(dashboard)/study/exam-prep/page";
 import MyVideoPage from "@/app/(dashboard)/myvideo/page";
 import WordLinkClient from "@/app/(dashboard)/study/word-link/WordLinkClient";
@@ -159,8 +160,6 @@ import GrammarCatalogPage from "@/app/(dashboard)/study/grammar/page";
 import GrammarTopicDetailPage from "@/app/(dashboard)/study/grammar/[id]/page";
 import FloatingAiChatbot from "@/features/ai/components/FloatingAiChatbot/FloatingAiChatbot";
 import { useAiChatbotStore } from "@/stores/aiChatbotStore";
-import VocabularyThemesClientList from "@/app/(dashboard)/vocabulary/VocabularyThemesClientList";
-import ThemeDetailPage from "@/app/(dashboard)/vocabulary/[id]/page";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useVocabularyCatalogStore } from "@/stores/vocabularyCatalogStore";
 import { useAuthStore } from "@/stores/authStore";
@@ -627,16 +626,54 @@ describe("Core UI Components & Navigation (DOM)", () => {
     fetchSpy.mockRestore();
   });
 
-  it("VideoCatalogBrowseView renders unboxed 5-column landscape tiles", () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
-      ok: false,
-    } as Response);
+  it("VideoCatalogBrowseView renders unboxed 5-column landscape tiles", async () => {
+    const {
+      getCuratedCategoriesForMode,
+      getCuratedLessonsForMode,
+    } = await import("@/features/listening/data/curatedVideoCatalog");
+    const { useVideoCatalogStore } = await import("@/stores/videoCatalogStore");
+    useVideoCatalogStore.setState({ categoriesByMode: {}, categoryLessonsCache: {} });
+
+    const cats = getCuratedCategoriesForMode("dictation");
+    const allDictation = getCuratedLessonsForMode("dictation");
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const urlStr = typeof input === "string" ? input : input.toString();
+      if (urlStr.includes("/api/video-catalog/categories")) {
+        return new Response(JSON.stringify({ success: true, categories: cats }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      const reqUrl = new URL(urlStr, "http://localhost");
+      const cat = reqUrl.searchParams.get("category") || "all";
+      const mapped = allDictation.map((l) => {
+        const matchedCat = cats.find((c) => c.id === l.categoryId || c.slug === l.categoryId) || null;
+        return {
+          ...l,
+          category: matchedCat
+            ? { id: matchedCat.id, slug: matchedCat.slug, name: matchedCat.name, orderIndex: matchedCat.orderIndex }
+            : null,
+          totalSentences: l.segments?.length ?? 10,
+          viewCount: 100,
+          hasFullData: true,
+        };
+      });
+      const matched =
+        cat === "all"
+          ? mapped
+          : mapped.filter((l) => l.category?.slug === cat);
+      return new Response(
+        JSON.stringify({ success: true, lessons: matched.slice(0, 8), total: matched.length }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    });
     useAudioCatalogStore.getState().resetFilters();
 
     const { container: videoContainer } = render(<VideoCatalogBrowseView practiceMode="dictation" />);
+    const thumbs = await screen.findAllByTestId("editorial-card-thumb");
     expect(videoContainer.querySelectorAll("a button").length).toBe(0);
     expect(videoContainer.querySelectorAll("button a").length).toBe(0);
-    const videoThumb = screen.getAllByTestId("editorial-card-thumb")[0];
+    const videoThumb = thumbs[0];
     expect(videoThumb.className).toContain("aspect-[16/10]");
     const videoArticle = videoThumb.closest("article");
     expect(videoArticle?.className).toContain("bg-transparent");
@@ -1432,10 +1469,16 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(container.innerHTML).toContain("lg:col-span-4");
     expect(container.innerHTML).not.toContain("border-b-[3px]");
     expect(screen.getByTestId("ai-sparkle-avatar")).toBeInTheDocument();
-    expect(screen.getByLabelText(/Đặt câu hỏi ngữ pháp/i)).toHaveAttribute(
-      "id",
-      "grammar-ai-input"
-    );
+    const grammarAiInput = screen.getByLabelText(/Đặt câu hỏi ngữ pháp/i);
+    expect(grammarAiInput).toHaveAttribute("id", "grammar-ai-input");
+    expect(grammarAiInput.parentElement?.className).toContain("rounded-[20px]");
+    const grammarSendBtn = screen.getByRole("button", { name: "Gửi câu hỏi" });
+    expect(grammarSendBtn).toHaveClass("rounded-full");
+    expect(grammarSendBtn).toBeDisabled();
+    fireEvent.change(grammarAiInput, { target: { value: "Phân biệt mệnh đề danh ngữ?" } });
+    expect(grammarSendBtn).not.toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Xóa câu hỏi" }));
+    expect(grammarAiInput).toHaveValue("");
 
     // Switch to Practice -> 5 exercises render with 1..5 jump buttons and soft feedback (zero bg-emerald-500 slabs)
     fireEvent.click(practiceTab);
@@ -1542,9 +1585,68 @@ describe("Core UI Components & Navigation (DOM)", () => {
     fetchSpy.mockRestore();
   });
 
-  it("VocabularyThemesClientList renders 5-column Unboxed Editorial tiles, #vocabulary-search-input, accurate bv_* progress, and zero repeated CTA buttons", async () => {
+  it("VocabularyUnifiedPage (/vocabulary) uses Luyện Từ & Câu 5-column Unboxed Hub, #practice-hub-search, accurate bv_* progress, and deduplicates AI saved phrases", async () => {
     mockPathname.mockReturnValue("/vocabulary");
-    useVocabularyCatalogStore.getState().resetFilters();
+    mockSearchParams.mockReturnValue(new URLSearchParams(""));
+    const [
+      { onTestFinished, vi },
+      { getDefaultVocabCategoriesForLevel, mergeDbAndCuratedVocabularyThemes },
+      { useVocabularyCatalogStore },
+    ] = await Promise.all([
+      import("vitest"),
+      import("@/features/vocabulary/data/vocabularyCatalogTaxonomy"),
+      import("@/stores/vocabularyCatalogStore"),
+    ]);
+    useVocabularyCatalogStore.getState().invalidateCache("all");
+    useVocabularyCatalogStore.setState({ hasClientHydrated: false });
+    const catalogBank = mergeDbAndCuratedVocabularyThemes([]);
+    const origFetch = globalThis.fetch;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const urlStr =
+        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (urlStr.includes("/api/vocabulary/categories")) {
+        const parsed = new URL(urlStr, "http://localhost");
+        const level = (parsed.searchParams.get("level") || "all") as
+          | "all"
+          | "basic"
+          | "advanced"
+          | "started";
+        const tab = (parsed.searchParams.get("tab") || "vocab") as
+          | "vocab"
+          | "word-link"
+          | "sentence";
+        return new Response(
+          JSON.stringify({
+            success: true,
+            categories: getDefaultVocabCategoriesForLevel(level, tab),
+            totalThemes: catalogBank.length,
+            startedThemesCount: 1,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      if (urlStr.includes("/api/vocabulary/themes")) {
+        const parsed = new URL(urlStr, "http://localhost");
+        const category = parsed.searchParams.get("category") || "all";
+        const limit = Number(parsed.searchParams.get("limit") || "8");
+        const items =
+          category === "all" ? catalogBank : catalogBank.filter((t) => t.categorySlug === category);
+        return new Response(
+          JSON.stringify({
+            success: true,
+            category,
+            total: items.length,
+            page: 1,
+            limit,
+            hasMore: items.length > limit,
+            themes: items.slice(0, limit),
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return origFetch(input, init);
+    });
+    onTestFinished(() => fetchSpy.mockRestore());
     useVocabularyStore.setState({
       learned: [
         {
@@ -1556,186 +1658,113 @@ describe("Core UI Components & Navigation (DOM)", () => {
           nextReview: null,
           isFavorite: false,
         } as never,
+        {
+          userId: "user_ui_1",
+          vocabId: "ai_fix_legacy1_elaborate",
+          word: "I would like to elaborate further on this topic.",
+          definitionVn: "Mẫu câu đàm thoại chuẩn từ AI Tutor",
+          themeId: "t_ai_speaking_fixes",
+          lastPracticed: "2026-12-20T09:00:00Z",
+          nextReview: null,
+          isFavorite: true,
+        } as never,
+        {
+          userId: "user_ui_1",
+          vocabId: "ai_fix_legacy2_elaborate",
+          word: "I would like to elaborate further on this topic",
+          definitionVn: "Mẫu câu đàm thoại chuẩn từ AI Tutor",
+          examples: ["I want talk more about this topic", "I would like to elaborate further on this topic."],
+          themeId: "t_ai_speaking_fixes",
+          lastPracticed: "2026-12-22T09:00:00Z",
+          nextReview: null,
+          isFavorite: true,
+        } as never,
+        {
+          userId: "user_ui_1",
+          vocabId: "ai_fix_reserve1",
+          word: "I'd like to make a reservation for tonight.",
+          definitionVn: "Mẫu câu đàm thoại chuẩn từ AI Tutor",
+          themeId: "t_ai_speaking_fixes",
+          lastPracticed: "2026-12-21T09:00:00Z",
+          nextReview: "2099-01-01T09:00:00Z",
+          isFavorite: true,
+        } as never,
       ],
     });
 
-    const { container, unmount } = render(
-      <VocabularyThemesClientList
-        initialBasicThemes={[
-          {
-            id: "t_basic_family",
-            name: "Gia đình & Người thân",
-            nameEn: "Family & Relatives",
-            totalVocabs: 25,
-            difficulty: 1,
-          },
-          {
-            id: "t_basic_food",
-            name: "Ăn uống & Thực phẩm",
-            nameEn: "Food & Drinks",
-            totalVocabs: 25,
-            difficulty: 1,
-          },
-        ]}
-        initialAdvancedThemes={[
-          {
-            id: "t10",
-            name: "Trí tuệ nhân tạo",
-            nameEn: "Artificial Intelligence",
-            totalVocabs: 35,
-            difficulty: 3,
-          },
-        ]}
-      />
-    );
+    const { container, unmount } = render(<VocabularyUnifiedPage />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: /Kho Từ Vựng Theo Chủ Đề/i })
+      screen.getByRole("heading", { level: 1, name: /Luyện Từ & Câu/i })
     ).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Cơ bản \(A1–A2\)/i })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: /Ôn từ/i })).toHaveAttribute(
       "aria-selected",
       "true"
     );
-    expect(screen.getByRole("tab", { name: /Nâng cao \(B1–C2\)/i })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Đang học/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Nối từ/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Ghép câu/i })).toBeInTheDocument();
 
-    const searchInput = screen.getByLabelText(/Tìm chủ đề từ vựng/i) as HTMLInputElement;
-    expect(searchInput).toHaveAttribute("id", "vocabulary-search-input");
-    expect(searchInput.type).toBe("text");
+    const searchInput = document.getElementById("practice-hub-search") as HTMLInputElement;
+    expect(searchInput).not.toBeNull();
     expect(searchInput.className).toContain("rounded-full");
     expect(searchInput.className).toContain("bg-surface-input");
-    const practiceCta = screen.getByRole("link", { name: /Luyện Từ & Câu/i });
-    expect(practiceCta.className).toContain("rounded-full");
 
-    // Accurate bv_family_01 progress on t_basic_family (even though ID doesn't include themeId)
-    expect(screen.getByText("1/25 từ")).toBeInTheDocument();
+    // Accurate bv_family_01 progress on t_basic_family
+    expect(await screen.findByText("1/25 từ")).toBeInTheDocument();
     expect(container.innerHTML).toContain("lg:grid-cols-5");
-    expect(screen.queryAllByText(/Khám phá/i)).toHaveLength(0);
-    expect(container.innerHTML).not.toContain("border-b-[3px]");
 
-    // Searching term only present in Advanced triggers cross-level discovery banner
-    fireEvent.change(searchInput, { target: { value: "Artificial" } });
-    await waitFor(() => {
-      expect(
-        screen.getByRole("button", { name: /Chuyển sang 155 Nâng cao/i })
-      ).toBeInTheDocument();
+    // Deduplicated AI saved phrases section (3 records -> 2 unique items, no boilerplate subtitle, TTS click)
+    const aiSection = screen.getByRole("region", {
+      name: /Sổ tay từ vựng từ Hội thoại AI/i,
     });
+    expect(aiSection.className).not.toContain("rounded-2xl");
+    expect(screen.getAllByText(/I would like to elaborate further on this topic/i)).toHaveLength(1);
+    expect(screen.getAllByText(/I'd like to make a reservation for tonight\./i)).toHaveLength(1);
+    expect(screen.getByText(/· 2 mục/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Mẫu câu đàm thoại chuẩn từ AI Tutor/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/I want talk more about this topic/i)).toBeInTheDocument();
 
-    // Clear search via Messenger-pill inline button inside #vocabulary-search-input and verify "Đang học" shows only practiced theme
-    const clearSearchBtn = searchInput.parentElement?.querySelector(
-      'button[aria-label="Xóa tìm kiếm"]'
-    ) as HTMLButtonElement;
-    expect(clearSearchBtn).toBeTruthy();
-    fireEvent.click(clearSearchBtn);
-    expect(searchInput.value).toBe("");
-    fireEvent.click(screen.getByRole("tab", { name: /Đang học/i }));
-    await waitFor(() => {
-      expect(screen.getByText("Gia đình & Người thân")).toBeInTheDocument();
-      expect(screen.queryByText("Ăn uống & Thực phẩm")).not.toBeInTheDocument();
+    const speakBtn = screen.getByRole("button", {
+      name: /Nghe phát âm I would like to elaborate further on this topic\./i,
     });
+    fireEvent.click(speakBtn);
+    const ttsMod = await import("@/shared/utils/ttsEngine");
+    expect(ttsMod.speakLessonText).toHaveBeenCalledWith(
+      "I would like to elaborate further on this topic.",
+      expect.objectContaining({ accent: "en-US" })
+    );
 
     unmount();
   });
 
-  it("ThemeDetailPage (/vocabulary/[id]) renders unboxed Editorial shell, visible underline tabs, guarded XP rewards, and anti-farming Quiz + AI Coach", async () => {
-    mockPathname.mockReturnValue("/vocabulary/t_basic_introductions");
-    useVocabularyCatalogStore.setState({
-      themeViewModes: {},
-      themeFlashcardSessions: {},
-      themeQuizSessions: {},
-      themeAiCoachSessions: {},
-    });
+  it("VocabularyUnifiedPage Studio (/vocabulary?theme=...) includes AI Coach 7th tab with #vocab-ai-input and zero Lista tab duplication", async () => {
+    mockPathname.mockReturnValue("/vocabulary");
+    mockSearchParams.mockReturnValue(
+      new URLSearchParams("theme=t_basic_introductions&tab=vocab&part=1&totalParts=2&from=hub")
+    );
     useVocabularyStore.setState({ learned: [] });
 
-    const awardXpSpy = vi.fn();
-    const originalAwardXp = useAuthStore.getState().awardXp;
-    useAuthStore.setState({ awardXp: awardXpSpy });
+    const { unmount } = render(<VocabularyUnifiedPage />);
 
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
-      ok: true,
-      json: async () => ({ success: false }),
-    } as Response);
+    // Renders 7 Studio modes: Trắc nghiệm, Flashcard, Gõ từ, Phát âm, Nối từ, Ghép câu + AI Coach (no Danh sách tab)
+    expect(screen.getByRole("tab", { name: "Trắc nghiệm" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Flashcard" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Nối từ" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Ghép câu" })).toBeInTheDocument();
+    const aiCoachTab = screen.getByRole("tab", { name: "AI Coach" });
+    expect(aiCoachTab).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /^Danh sách$/i })).not.toBeInTheDocument();
 
-    const resolvedParams = Object.assign(
-      Promise.resolve({ id: "t_basic_introductions" }),
-      {
-        status: "fulfilled" as const,
-        value: { id: "t_basic_introductions" },
-      }
-    );
-
-    const { container, unmount } = render(
-      <React.Suspense fallback={<div>loading...</div>}>
-        <ThemeDetailPage params={resolvedParams} />
-      </React.Suspense>
-    );
-
-    expect(
-      await screen.findByRole("heading", { level: 1 })
-    ).toBeInTheDocument();
-
-    // Unboxed enlarged hero icon (no background card) + all 4 always-visible underline tabs
-    const heroIconBox = screen.getByTestId("vocab-hero-icon");
-    expect(heroIconBox.className).not.toContain("bg-slate-100");
-    expect(heroIconBox.querySelector("svg")?.getAttribute("class") || "").toContain("w-9");
-
-    const flashcardTab = screen.getByRole("tab", { name: /Flashcard/i });
-    const listTab = screen.getByRole("tab", { name: /Danh sách/i });
-    const quizTab = screen.getByRole("tab", { name: /Kiểm tra/i });
-    const aiTab = screen.getByRole("tab", { name: /AI Coach/i });
-    expect(flashcardTab.parentElement?.className || "").not.toContain("hidden sm:");
-    expect(listTab).toBeInTheDocument();
-    expect(quizTab).toBeInTheDocument();
-    expect(aiTab).toBeInTheDocument();
-
-    // Zero 3D ledges, horizontal header alignment, Bài tiếp link, and zero header XP farming CTA
-    expect(container.querySelector("header")?.innerHTML || "").toContain("lg:flex-row");
-    expect(screen.getByRole("link", { name: /Bài tiếp:/i })).toBeInTheDocument();
-    expect(container.innerHTML).not.toContain("border-b-[3px]");
-    expect(screen.queryByText(/Luyện Ngay \+15 XP/i)).not.toBeInTheDocument();
-
-    // Marking active flashcard awards XP once, clicking already-learned word does NOT double-award XP
-    const markBtn = screen.getByRole("button", { name: /Đánh dấu đã thuộc/i });
-    fireEvent.click(markBtn);
-    expect(awardXpSpy).toHaveBeenCalledTimes(1);
-
-    fireEvent.click(screen.getByRole("button", { name: /Đã thuộc từ này/i }));
-    expect(awardXpSpy).toHaveBeenCalledTimes(1);
-
-    // Switch to List tab -> accessible bordered #vocab-list-search + divide-y rows
-    fireEvent.click(listTab);
-    const listSearch = await screen.findByLabelText(/Tìm từ vựng trong chủ đề/i);
-    expect(listSearch).toHaveAttribute("id", "vocab-list-search");
-    expect(container.innerHTML).toContain("divide-y");
-
-    // Switch to Quiz tab -> balanced 8/12 + 4/12 layout, answer Q1, move next, go back -> answer remains locked (anti-farming)
-    fireEvent.click(quizTab);
-    expect(await screen.findByText(/Chọn nghĩa tiếng Việt đúng cho từ sau/i)).toBeInTheDocument();
-    expect(screen.getByText(/Tiến độ bài kiểm tra/i)).toBeInTheDocument();
-    expect(container.innerHTML).toContain("lg:col-span-8");
-    expect(container.innerHTML).toContain("lg:col-span-4");
-    const quizOptionA = screen.getByRole("button", { name: /^A\s+/i });
-    fireEvent.click(quizOptionA);
-    expect(quizOptionA).toBeDisabled();
-    expect(quizOptionA.className).not.toContain("bg-emerald-500");
-
-    fireEvent.click(screen.getByRole("button", { name: /Câu tiếp theo/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Câu trước/i }));
-    expect(screen.getByRole("button", { name: /tôi, mình, tớ/i })).toBeDisabled();
-
-    // Switch to AI Coach tab -> shared 4-point diamond avatar, labeled #vocab-ai-input, right word bank, zero (+10 XP) bribe
-    fireEvent.click(aiTab);
-    expect(screen.getByTestId("ai-sparkle-avatar")).toBeInTheDocument();
+    // Switching to AI Coach renders shared AI Sparkle Avatar, word bank, and Messenger-style composer
+    fireEvent.click(aiCoachTab);
+    expect(await screen.findByTestId("ai-sparkle-avatar")).toBeInTheDocument();
     expect(screen.getByText(/Hỏi sâu theo từ/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Đặt câu hỏi về chủ đề/i)).toHaveAttribute(
       "id",
       "vocab-ai-input"
     );
     expect(screen.getByRole("button", { name: /Hỏi AI Tutor/i })).toBeInTheDocument();
-    expect(screen.queryByText(/\+10 XP/i)).not.toBeInTheDocument();
 
-    useAuthStore.setState({ awardXp: originalAwardXp });
     unmount();
-    fetchSpy.mockRestore();
   });
 });

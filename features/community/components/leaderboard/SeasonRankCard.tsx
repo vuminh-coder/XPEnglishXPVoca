@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { LeaderboardSeasonSkeleton } from "../skeletons/LeaderboardAsideSkeleton";
 import {
   formatRankXp,
   type RankTier,
@@ -38,7 +38,11 @@ const TIER_TEXT_ACCENT: Record<RankTier["id"], string> = {
   diamond: "text-brand-text",
 };
 
-export const SeasonRankCard: React.FC = () => {
+interface SeasonRankCardProps {
+  paused?: boolean;
+}
+
+export const SeasonRankCard: React.FC<SeasonRankCardProps> = ({ paused = false }) => {
   const [data, setData] = useState<SeasonPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -70,6 +74,7 @@ export const SeasonRankCard: React.FC = () => {
   };
 
   useEffect(() => {
+    if (paused) return;
     let active = true;
 
     const fetchSeason = async () => {
@@ -95,7 +100,7 @@ export const SeasonRankCard: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [userId]);
+  }, [userId, paused]);
 
   const handleClaim = async () => {
     setClaiming(true);
@@ -117,21 +122,8 @@ export const SeasonRankCard: React.FC = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="space-y-3" aria-busy="true">
-        <div className="flex items-center justify-between">
-          <ShimmerBox className="h-4 w-28 rounded" />
-          <ShimmerBox className="h-3.5 w-20 rounded" />
-        </div>
-        <ShimmerBox className="h-10 w-full rounded" />
-        <div className="space-y-2 pt-1">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <ShimmerBox key={i} className="h-6 w-full rounded" />
-          ))}
-        </div>
-      </div>
-    );
+  if (paused || loading) {
+    return <LeaderboardSeasonSkeleton />;
   }
 
   if (loadError) {
@@ -156,7 +148,7 @@ export const SeasonRankCard: React.FC = () => {
   const prev = me?.previousSeason;
 
   return (
-    <section aria-label="Mùa giải và hạng" className="space-y-4">
+    <section aria-label="Mùa giải và hạng" className="space-y-4 animate-section-reveal">
       {/* Header: Editorial Title + Plain Countdown Text */}
       <div className="flex items-baseline justify-between gap-2">
         <h4 className="text-xs font-extrabold uppercase tracking-wider text-sub">

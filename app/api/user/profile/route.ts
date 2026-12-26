@@ -187,7 +187,13 @@ export async function POST(request: Request) {
         ? sanitizeInput(String(bio).trim().slice(0, 300))
         : undefined;
     const sanitizedPreferences = sanitizeUserPreferences(preferences);
-    const sanitizedAvatarEmoji = avatarEmoji ? String(avatarEmoji).trim().slice(0, 10) : undefined;
+    const rawAvatarEmoji = typeof avatarEmoji === "string" ? avatarEmoji.trim() : undefined;
+    const sanitizedAvatarEmoji =
+      rawAvatarEmoji === undefined
+        ? undefined
+        : rawAvatarEmoji === "🔥" || rawAvatarEmoji === "👤" || rawAvatarEmoji === ""
+        ? null
+        : rawAvatarEmoji.slice(0, 10);
 
     const safeSuffix = userId.substring(Math.max(0, userId.length - 8));
     const defaultFullName = "Học viên XP Voca";
@@ -259,7 +265,7 @@ export async function POST(request: Request) {
         ...(sanitizedUsername ? { username: sanitizedUsername } : {}),
         ...(sanitizedBio !== undefined ? { bio: sanitizedBio } : {}),
         ...(mergedPreferences !== undefined ? { preferences: mergedPreferences as any } : {}),
-        ...(sanitizedAvatarEmoji ? { avatarEmoji: sanitizedAvatarEmoji } : {}),
+        ...(sanitizedAvatarEmoji !== undefined ? { avatarEmoji: sanitizedAvatarEmoji } : {}),
         ...(clearAvatarRequested ? { avatarUrl: null } : finalAvatar ? { avatarUrl: finalAvatar } : {}),
         ...(activeAvatarFrame !== undefined ? { activeAvatarFrame } : {}),
         ...(activeChatBubble !== undefined ? { activeChatBubble } : {}),

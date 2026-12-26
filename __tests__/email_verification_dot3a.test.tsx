@@ -396,6 +396,8 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
     const okJson = await okRes.json();
     expect(okRes.status).toBe(200);
     expect(okJson.success).toBe(true);
+    expect(okJson.deliveryMode).toBe("dev-log");
+    expect(okJson.message).toContain("RESEND_API_KEY");
     expect(mockSendVerifyEmail).toHaveBeenCalledTimes(1);
     expect(mockPrisma.auditLog.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -419,7 +421,7 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
     expect(cooldownRes.status).toBe(429);
   });
 
-  it("allows unverified users to create V2/V1 payment orders while keeping requireVerifiedEmailForSensitiveAction for email changes", async () => {
+  it("blocks unverified users from creating V2/V1 upgrade orders (403 EMAIL_NOT_VERIFIED) and unlocks once emailVerifiedAt is set", async () => {
     const pwdHash = hashPassword("Secret123!");
     const token = signAuthToken(
       {
@@ -438,6 +440,79 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
       role: "USER",
       passwordHash: pwdHash,
       emailVerifiedAt: null,
+      isPremium: false,
+      premiumTier: null,
+      premiumExpiresAt: null,
+    });
+
+    // 1. Payments V2 POST /api/payments/orders blocks unverified users (403 EMAIL_NOT_VERIFIED)
+    const v2BlockedRes = await createPaymentOrderHandler(
+      new NextRequest("http://localhost:3000/api/payments/orders", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: `xp_voca_session=${token}`,
+        },
+        body: JSON.stringify({
+          planId: "yearly",
+          idempotencyKey: "11111111-1111-4111-8111-111111111111",
+          adultOrGuardianConfirmed: true,
+        }),
+      })
+    );
+    const v2BlockedJson = await v2BlockedRes.json();
+    expect(v2BlockedRes.status).toBe(403);
+    expect(v2BlockedJson.code).toBe("EMAIL_NOT_VERIFIED");
+    expect(mockPrisma.paymentOrder.create).not.toHaveBeenCalled();
+
+    // 2. Payments V1 POST /api/subscription/checkout blocks unverified users (403 EMAIL_NOT_VERIFIED)
+    const v1BlockedRes = await checkoutHandler(
+      new NextRequest("http://localhost:3000/api/subscription/checkout", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: `xp_voca_session=${token}`,
+        },
+        body: JSON.stringify({ planKey: "yearly" }),
+      })
+    );
+    const v1BlockedJson = await v1BlockedRes.json();
+    expect(v1BlockedRes.status).toBe(403);
+    expect(v1BlockedJson.code).toBe("EMAIL_NOT_VERIFIED");
+    expect(mockPrisma.subscriptionOrder.create).not.toHaveBeenCalled();
+
+    // 3. Payments V1 POST /api/subscription/confirm blocks unverified non-admin caller (403 EMAIL_NOT_VERIFIED)
+    const v1ConfirmBlockedRes = await confirmHandler(
+      new NextRequest("http://localhost:3000/api/subscription/confirm", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: `xp_voca_session=${token}`,
+        },
+        body: JSON.stringify({ planKey: "yearly" }),
+      })
+    );
+    const v1ConfirmBlockedJson = await v1ConfirmBlockedRes.json();
+    expect(v1ConfirmBlockedRes.status).toBe(403);
+    expect(v1ConfirmBlockedJson.code).toBe("EMAIL_NOT_VERIFIED");
+
+    // 4. Helper also enforces EMAIL_NOT_VERIFIED
+    const emailChangeGate = await requireVerifiedEmailForSensitiveAction(
+      "usr_unverified_payer",
+      "nâng cấp tài khoản Premium"
+    );
+    expect(emailChangeGate.verified).toBe(false);
+    if (!emailChangeGate.verified) {
+      expect(emailChangeGate.response.status).toBe(403);
+      expect((await emailChangeGate.response.json()).code).toBe("EMAIL_NOT_VERIFIED");
+    }
+
+    // 5. Once verified, both V2 and V1 upgrade endpoints succeed
+    mockPrisma.profile.findUnique.mockResolvedValue({
+      id: "usr_unverified_payer",
+      role: "USER",
+      passwordHash: pwdHash,
+      emailVerifiedAt: new Date("2026-12-25T10:00:00.000Z"),
       isPremium: false,
       premiumTier: null,
       premiumExpiresAt: null,
@@ -495,8 +570,7 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
       updatedAt: new Date(),
     }));
 
-    // 1. Payments V2 POST /api/payments/orders succeeds for unverified users (201, NOT 403 EMAIL_NOT_VERIFIED)
-    const v2OrderRes = await createPaymentOrderHandler(
+    const v2OkRes = await createPaymentOrderHandler(
       new NextRequest("http://localhost:3000/api/payments/orders", {
         method: "POST",
         headers: {
@@ -510,24 +584,20 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
         }),
       })
     );
-    const v2Json = await v2OrderRes.json();
-    expect(v2OrderRes.status).toBe(201);
-    expect(v2Json.code).not.toBe("EMAIL_NOT_VERIFIED");
+    expect(v2OkRes.status).toBe(201);
     expect(mockPrisma.paymentOrder.create).toHaveBeenCalledTimes(1);
 
-    // 2. Payments V1 POST /api/subscription/checkout succeeds without 403 EMAIL_NOT_VERIFIED
     mockPrisma.subscriptionOrder.findFirst.mockResolvedValue(null);
     mockPrisma.subscriptionOrder.findUnique.mockResolvedValue(null);
     mockPrisma.subscriptionOrder.create.mockResolvedValueOnce({
-      id: "sub_unv_1",
+      id: "sub_v1_ok",
       planKey: "yearly",
-      transferSyntax: "XP PRO UNVERIF",
+      transferSyntax: "XP PRO VERIF",
       status: "pending",
       amount: 828_000,
       expiresAt: new Date(Date.now() + 900_000),
     });
-
-    const v1CheckoutRes = await checkoutHandler(
+    const v1OkRes = await checkoutHandler(
       new NextRequest("http://localhost:3000/api/subscription/checkout", {
         method: "POST",
         headers: {
@@ -537,48 +607,19 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
         body: JSON.stringify({ planKey: "yearly" }),
       })
     );
-    const v1Json = await v1CheckoutRes.json();
-    expect(v1CheckoutRes.status).toBe(200);
-    expect(v1Json.code).not.toBe("EMAIL_NOT_VERIFIED");
-    expect(v1Json.success).toBe(true);
-
-    // 3. Payments V1 POST /api/subscription/confirm does not reject for EMAIL_NOT_VERIFIED
-    mockPrisma.subscriptionOrder.findFirst.mockResolvedValueOnce({
-      id: "sub_unv_1",
-      transferSyntax: "XP PRO UNVERIF",
-      status: "pending",
-      amount: 828_000,
-    });
-    const v1ConfirmRes = await confirmHandler(
-      new NextRequest("http://localhost:3000/api/subscription/confirm", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          cookie: `xp_voca_session=${token}`,
-        },
-        body: JSON.stringify({ planKey: "yearly" }),
-      })
-    );
-    const v1ConfirmJson = await v1ConfirmRes.json();
-    expect(v1ConfirmJson.code).not.toBe("EMAIL_NOT_VERIFIED");
-    expect(v1ConfirmJson.pendingVerification).toBe(true);
-
-    // 4. Sensitive email change action STILL requires email verification via helper
-    const emailChangeGate = await requireVerifiedEmailForSensitiveAction(
-      "usr_unverified_payer",
-      "đổi email"
-    );
-    expect(emailChangeGate.verified).toBe(false);
-    if (!emailChangeGate.verified) {
-      expect(emailChangeGate.response.status).toBe(403);
-      expect((await emailChangeGate.response.json()).code).toBe("EMAIL_NOT_VERIFIED");
-    }
+    expect(v1OkRes.status).toBe(200);
   });
 
-  it("auto-verifies token on /verify-email page and renders resend banner for unverified authenticated learners", async () => {
-    // 1. /verify-email auto-submits ?token=...
-    mockSearchParamsState.current = new URLSearchParams("token=tok_auto_verify_123");
-    window.history.replaceState({}, "", "/verify-email?token=tok_auto_verify_123");
+  it("auto-verifies token on /verify-email (redirecting back to checkout if specified) and keeps AccountComplianceBanners hidden", async () => {
+    // 1. /verify-email auto-submits ?token=...&redirect=/premium/checkout?plan=yearly
+    mockSearchParamsState.current = new URLSearchParams(
+      "token=tok_auto_verify_123&redirect=/premium/checkout?plan=yearly"
+    );
+    window.history.replaceState(
+      {},
+      "",
+      "/verify-email?token=tok_auto_verify_123&redirect=/premium/checkout?plan=yearly"
+    );
     useUserStore.setState({
       user: {
         ...DEFAULT_LEARNER_USER,
@@ -609,10 +650,14 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
       expect(screen.getByRole("status").textContent).toMatch(/thành công|verified/i)
     );
     expect(useUserStore.getState().user?.emailVerifiedAt).toBe(verifiedAtIso);
+    expect(screen.getByRole("link", { name: /Quay lại nâng cấp Premium/i })).toHaveAttribute(
+      "href",
+      "/premium/checkout?plan=yearly"
+    );
 
     cleanup();
 
-    // 2. Dashboard non-blocking reminder banner for unverified user
+    // 2. Dashboard reminder banner remains hidden for unverified learners during normal study
     useUserStore.setState({
       user: {
         ...DEFAULT_LEARNER_USER,
@@ -625,13 +670,78 @@ describe("Đợt 3A-3: Email Verification, OAuth Auto-Verify, /verify-email & Bi
       hasCheckedSession: true,
     });
 
-    render(<AccountComplianceBanners />);
-    const resendBtn = screen.getByRole("button", { name: /Gửi lại email xác minh/i });
-    expect(resendBtn).toBeInTheDocument();
+    const { container } = render(<AccountComplianceBanners />);
+    expect(container.firstChild).toBeNull();
+  });
 
+  it("supports inline resend on /verify-email for unverified users and already-verified status after session check", async () => {
+    mockSearchParamsState.current = new URLSearchParams("");
+    window.history.replaceState({}, "", "/verify-email");
+
+    useUserStore.setState({
+      user: {
+        ...DEFAULT_LEARNER_USER,
+        id: "usr_unverified_inline",
+        email: "inline@xp.vn",
+        emailVerifiedAt: null,
+      },
+      isAuthenticated: true,
+      hasCheckedSession: false,
+    });
+
+    global.fetch = vi.fn(async (url: RequestInfo | URL) => {
+      if (String(url).includes("/api/auth/me")) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              ...DEFAULT_LEARNER_USER,
+              id: "usr_unverified_inline",
+              email: "inline@xp.vn",
+              emailVerifiedAt: null,
+            },
+          }),
+          { status: 200 }
+        );
+      }
+      if (String(url).includes("/api/auth/resend-verification")) {
+        return new Response(
+          JSON.stringify({ success: true, message: "Đã gửi lại liên kết xác minh." }),
+          { status: 200 }
+        );
+      }
+      return new Response(JSON.stringify({ success: true }), { status: 200 });
+    }) as typeof fetch;
+
+    render(<VerifyEmailPage />);
+    expect(await screen.findByText("inline@xp.vn")).toBeInTheDocument();
+    const tokenInput = screen.getByLabelText(/Mã xác minh/i);
+    expect(tokenInput).toHaveClass("rounded-full");
+
+    const resendBtn = screen.getByRole("button", { name: /Gửi lại email xác minh/i });
     fireEvent.click(resendBtn);
     await waitFor(() =>
-      expect(screen.getByRole("status").textContent).toMatch(/Đã gửi/i)
+      expect(screen.getByRole("status").textContent).toMatch(/Đã gửi lại liên kết xác minh/i)
+    );
+
+    cleanup();
+
+    useUserStore.setState({
+      user: {
+        ...DEFAULT_LEARNER_USER,
+        id: "usr_verified_inline",
+        email: "verified@xp.vn",
+        emailVerifiedAt: "2026-12-22T08:00:00.000Z",
+      },
+      isAuthenticated: true,
+      hasCheckedSession: true,
+    });
+
+    render(<VerifyEmailPage />);
+    expect(await screen.findByRole("status")).toHaveTextContent(/đã được xác minh/i);
+    expect(screen.getByRole("link", { name: /Vào trang học tập/i })).toHaveAttribute(
+      "href",
+      "/dashboard"
     );
   });
 });

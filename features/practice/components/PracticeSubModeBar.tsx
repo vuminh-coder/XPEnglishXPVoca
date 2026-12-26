@@ -2,10 +2,10 @@
 
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Brain, Layers, PenLine, Link2, Puzzle } from "lucide-react";
+import { Brain, Layers, PenLine, Link2, Puzzle, Sparkles } from "lucide-react";
 import { SubMode } from "../types";
 
-const SpeakingIcon = ({ className = "w-3.5 h-3.5" }: { className?: string }) => (
+const SpeakingIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
   <svg
     viewBox="0 0 24 24"
     fill="none"
@@ -59,6 +59,7 @@ export function PracticeSubModeBar({
   const contextualModes = [
     { id: "match_pairs" as SubMode, label: "Nối từ", icon: Link2 },
     { id: "sentence_builder" as SubMode, label: "Ghép câu", icon: Puzzle },
+    { id: "ai_coach" as SubMode, label: "AI Coach", icon: Sparkles },
   ];
 
   const renderModeTab = (m: {
@@ -76,14 +77,14 @@ export function PracticeSubModeBar({
         role="tab"
         aria-selected={isActive}
         onClick={() => onSubModeChange(m.id)}
-        className={`relative pb-2 text-xs sm:text-[0.8125rem] cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 transition-colors select-none shrink-0 ${
+        className={`relative min-h-[42px] sm:min-h-0 px-1.5 sm:px-0.5 pt-1 pb-2.5 text-[0.8125rem] sm:text-sm cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 sm:gap-2 transition-colors select-none shrink-0 ${
           isActive
             ? "text-main font-extrabold"
             : "text-sub hover:text-main font-semibold"
         }`}
       >
         <Icon
-          className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+          className={`w-4 h-4 shrink-0 transition-colors ${
             isActive ? "text-brand-text" : "text-muted-theme"
           }`}
         />
@@ -104,14 +105,14 @@ export function PracticeSubModeBar({
       ref={scrollContainerRef}
       role="tablist"
       aria-label="Chế độ thực hành trong Studio"
-      className="flex items-center justify-start sm:justify-center gap-3.5 sm:gap-5 px-0.5 pr-5 sm:px-0 overflow-x-auto no-scrollbar shrink-0 border-b border-theme/70 [mask-image:linear-gradient(to_right,black_0%,black_calc(100%-20px),transparent_100%)] sm:[mask-image:none]"
+      className="flex items-center justify-start sm:justify-center gap-3.5 sm:gap-6 px-1 pr-7 sm:px-0 overflow-x-auto no-scrollbar shrink-0 border-b border-theme/70 [mask-image:linear-gradient(to_right,black_0%,black_calc(100%-24px),transparent_100%)] sm:[mask-image:none]"
     >
       {drillModes.map(renderModeTab)}
       {includeContextualModes && (
         <>
           <span
             aria-hidden="true"
-            className="h-3.5 w-px bg-theme shrink-0 mb-2 opacity-80"
+            className="h-4 w-px bg-theme shrink-0 mb-2 opacity-80"
           />
           {contextualModes.map(renderModeTab)}
         </>

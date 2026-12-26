@@ -8,7 +8,7 @@ import {
 
 export default function ShadowingVideoPage() {
   return (
-    <Suspense fallback={<ListeningSpeakingVideoSuspenseFallback />}>
+    <Suspense fallback={<ListeningSpeakingVideoSuspenseFallback forcedPractice="shadowing" />}>
       <ListeningSpeakingPageContent
         basePath="/study/listening-speaking/video"
         initialMode="video"

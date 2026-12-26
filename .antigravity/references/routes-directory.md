@@ -37,12 +37,12 @@
 | `/study/dictation/*`, `/study/shadowing/*`, `/study/listening/*` | Đường dẫn tương thích ngược (`308 Redirect`) | Chuyển hướng vĩnh viễn sang `/study/listening-speaking/*` kèm `?mode=dictation` hoặc `?mode=shadowing`. |
 | `/study/reading` | Kho 40 bài đọc học thuật Master Edition | Carousel 4 bài/hàng A1–A2 & B1–C2, ẩn `AppTopHeader` Desktop (`lg:hidden`). |
 | `/study/reading/[id]` | Dual-Pane Reading Studio (60/40) | Trình đọc song ngữ, 1-Click Lexicon + 5 câu trắc nghiệm/bài, tự thu gọn Sidebar. |
-| `/study/practice` | Trung tâm hợp nhất **Luyện Từ & Câu** (`Ôn từ` · `Nối từ` · `Ghép câu`) | Kiến trúc 2 tầng: Tầng 1 Kho bài học Unboxed Editorial 215 chủ đề (`60` A1–A2 + `155` B1–C2, `2` cột mobile / `5` desktop) với Spotlight Lộ trình AI CTA `#0059bb` & ledger 3 bộ từ nhanh không đóng khối (`VocabSentenceCatalogHub`); Tầng 2 `100dvh` Focus Studio (`UnifiedVocabSentenceStudio`) bọc `<main>` + `<h1>`, chuyển đổi `0ms` giữa 6 chế độ, đồng bộ bookmark SM-2 (`0 XP`), semantic tokens & prefetch (`/study/match` hỗ trợ tham số). |
+| `/study/practice` | Đường dẫn tương thích (`308 Redirect` $\rightarrow$ `/vocabulary`) | Tự động chuyển hướng vĩnh viễn kèm toàn bộ tham số (`?theme=...&tab=...&unit=...&part=...`) về trang hợp nhất `/vocabulary`. |
 | `/study/exam-prep` | Đấu trường Thi thử 39 đề ETS/IELTS & AI Generator | 3 chế độ Hub / Live Test / Review Studio, semantic tokens (`useDialogA11y` cho drawer & modal nộp bài), ẩn Global Chatbot, cô lập `useExamCatalogStore` & prefetch. |
 | `/study/exam-prep/result` | Báo cáo & Giải thích chi tiết sau bài thi | Radial Gauge, phân tích theo Part, Diagnostic Studio, đối soát `ownerUserId` & liên kết ôn từ tới `/review`. |
 | `/study/grammar`, `/study/grammar/[id]` | Hệ thống 60 chuyên đề Ngữ pháp AI & Bài tập | Bộ lọc trình độ, lý thuyết + Quiz AI (`score >= 60%`, trần ôn lại `20 XP/ngày`), `aria-live="polite"`, semantic tokens, prefetch & lưu tiến độ PostgreSQL (`503` fail-closed). |
 | `/study/games` | Mini-Games Từ Vựng (Unboxed Editorial & Active 8/4 Workspace) | `GameSuiteNavTabs` gạch chân tinh gọn, `GameHeroBanner` thoáng rộng `1440px`, 100% semantic tokens (`theme_system.test.tsx`), không cộng XP/Xu ảo khi server lỗi, cô lập `gameCatalogStore`/`gameRecords` theo `userId` & `prefetchEngine`. |
-| `/study/word-link`, `/study/sentence-builder`, `/study/match` | Đường dẫn tương thích Lộ trình Chặng 2 & 3 / Redirect sang Hub | Khi có `?unit=` / `?theme=` mở trực tiếp `UnifiedVocabSentenceStudio`; khi vào không tham số chuyển hướng mượt sang `/study/practice?tab=word-link\|sentence`. |
+| `/study/word-link`, `/study/sentence-builder`, `/study/match` | Đường dẫn tương thích Lộ trình Chặng 2 & 3 / Redirect sang Hub | Khi có `?unit=` / `?theme=` mở trực tiếp `UnifiedVocabSentenceStudio`; khi vào không tham số chuyển hướng mượt sang `/vocabulary?tab=word-link\|sentence`. |
 | `/study/pvp` | Đấu trường 1v1 PvP Live | `GameSuiteNavTabs` đồng bộ, bố cục 12-cột `1440px`, `usePvPBattle` theo `useUserStore` & reset đổi tài khoản, phòng PIN `/api/pvp/room` server-verified + redact `spectator`, trần ngày `+07:00`, semantic tokens & `#pvp-room-pin` `16px` mobile. |
 | `/study/rooms` | Phòng học & Voice Chat nhóm WebRTC | Sync `join`/`leave`/passcode DB, khôi phục tin nhắn nháp khi lỗi, `<h1>` sr-only + `useDialogA11y` (Modal Tạo phòng & Mật khẩu), input `16px` mobile & nút chạm `44px`, dọn `useVoiceChannel` timer/closure & cô lập `useStudyRoomStore`. |
 
@@ -51,8 +51,8 @@
 ## 4. Thư Viện Từ Vựng, Video Cá Nhân & AI Studios
 | Route | Mục Đích | Ghi Chú Kỹ Thuật |
 |:---|:---|:---|
-| `/vocabulary` | Kho từ vựng kép A1–A2 (60 chủ đề) & B1–C2 (155 chủ đề) | Segmented Level Switcher 0ms, Live Search, `themeSemanticIcons` chuẩn semantic tokens & `theme_system.test.tsx`. |
-| `/vocabulary/[id]` | Phòng học chủ đề từ vựng 4 chế độ | Flashcard 3D (Lightbox `useDialogA11y` + `Escape`), List View, Quiz Arena, AI Coach Tutor (`15s` timeout), banner `vocabSyncError` & guard XP theo ngày `+07:00`. |
+| `/vocabulary` | Trung tâm hợp nhất **Luyện Từ & Câu** (`Ôn từ` · `Nối từ` · `Ghép câu`) & Kho 215 chủ đề A1–C2 | Kiến trúc 2 tầng trên đường dẫn chính `/vocabulary`: Tầng 1 Kho bài học Unboxed Editorial 215 chủ đề (`60` A1–A2 + `155` B1–C2), Spotlight Lộ trình AI, ledger 3 bộ từ nhanh & khối Sổ tay từ/mẫu câu từ Hội thoại AI đã khử trùng lặp (`AiSavedPhrasesSection`); Tầng 2 `100dvh` Focus Studio (`UnifiedVocabSentenceStudio`) hỗ trợ chuyển `0ms` giữa 7 chế độ (`Trắc nghiệm`, `Flashcard`, `Gõ từ`, `Phát âm`, `Nối từ`, `Ghép câu`, `AI Coach`), đồng bộ bookmark SM-2 (`0 XP`). |
+| `/vocabulary/[id]` | Đường dẫn tương thích (`Redirect` $\rightarrow$ `/vocabulary?theme=...`) | Chuyển hướng trực tiếp sang `/vocabulary?theme=[id]&tab=vocab&part=1&totalParts=...&from=hub`. |
 | `/myvocab` | Sổ tay từ vựng cá nhân | Đồng bộ bookmark CSDL + rollback `toggleFavorite`/`practiceWord` khi lỗi, guard thưởng SRS qua `F5`, `aria-live="polite"` & CTA `44px` Mobile. |
 | `/review` | Phòng ôn tập Spaced Repetition SM-2 | Lịch ôn theo `Asia/Ho_Chi_Minh` (`ensureVocabularyExists`), chống spam `review-submit` cùng ngày `+07:00`, `aria-live="polite"` & CTA `44px` Mobile. |
 | `/myvideo` | YouTube Video Learner & AI Flashcard Studio | Đồng bộ PostgreSQL (`UserSavedVideo` / `/api/myvideo` fail-closed `503`, `private, no-store`, URL allowlist, trần 150 video), `+0.4s` Audio Anticipation, Linger `200ms`, 3 dock tabs (`Phụ Đề`, `Chép Chính Tả`, `Bộ Thẻ AI` 25 lượt AI/ngày), lưu từ SM-2 `0 XP` rollback `/api/user/vocab`, cô lập `useVideoStore`, semantic tokens (`theme_system.test.tsx`), `useDialogA11y` Modals, `44px` Mobile & `prefetchRouteData`. |
@@ -80,6 +80,7 @@
 ## 6. Bảng Chuyển Hướng Vĩnh Viễn (`308 Redirects` trong `next.config.ts`)
 Để bảo toàn bookmark cũ và khử route trùng lặp (`BUG-14` & tránh lặp `308` trình duyệt):
 - `/leaderboard` $\rightarrow$ `/community/leaderboard`
+- `/study/practice` $\rightarrow$ `/vocabulary`
 - `/dictation` $\rightarrow$ `/study/listening-speaking?mode=dictation`
 - `/shadowing` $\rightarrow$ `/study/listening-speaking?mode=shadowing`
 - `/study/listening` & `/study/listening/:path*` $\rightarrow$ `/study/listening-speaking` & `/study/listening-speaking/:path*`

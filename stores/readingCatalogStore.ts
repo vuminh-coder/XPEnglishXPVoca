@@ -39,6 +39,7 @@ interface ReadingCatalogStoreState {
   // Single Passage Detail Cache (keyed by passageId, e.g. "r1", "1", "r40")
   passageDetailCache: Record<string, CachedReadingEntry<ReadingPassage>>;
   isLoadingDetail: boolean;
+  isProgressLoading: boolean;
 
   // User Completed Passages & Stats (scoped by ownerUserId)
   ownerUserId: string | null;
@@ -134,6 +135,7 @@ export const useReadingCatalogStore = create<ReadingCatalogStoreState>((set, get
 
   passageDetailCache: {},
   isLoadingDetail: false,
+  isProgressLoading: false,
 
   ownerUserId: getActiveReadingOwnerId(),
   completedPassageIds: getInitialCompletedPassages(),
@@ -214,6 +216,7 @@ export const useReadingCatalogStore = create<ReadingCatalogStoreState>((set, get
   fetchReadingProgress: async (options = {}) => {
     void options.forceRefresh;
     const prevState = get();
+    set({ isProgressLoading: true });
 
     try {
       const res = await fetch("/api/reading/progress", {
@@ -277,6 +280,8 @@ export const useReadingCatalogStore = create<ReadingCatalogStoreState>((set, get
       }
     } catch (err) {
       console.warn("[ReadingCatalogStore] fetchReadingProgress fallback:", err);
+    } finally {
+      set({ isProgressLoading: false });
     }
 
     return prevState.completedPassageIds;

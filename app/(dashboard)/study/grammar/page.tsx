@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { AiSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
+import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
+import { topDown } from "@/shared/lib/topDown";
 import { useGrammarProgressStore } from "@/stores/grammarProgressStore";
 import {
   useGrammarCatalog,
@@ -20,6 +22,7 @@ export default function GrammarCatalogPage() {
     filteredTopics,
     counts,
     stats,
+    isLoadingProgress,
     getTopicStatus,
     isSwitchingCategory,
     handleSelectLevelTab,
@@ -39,6 +42,12 @@ export default function GrammarCatalogPage() {
   } = useGrammarCatalog();
 
   const quizScores = useGrammarProgressStore((s) => s.quizScores);
+  const canShowSection = topDown([
+    isLoadingProgress &&
+      stats.completed === 0 &&
+      Object.keys(quizScores).length === 0,
+  ]);
+  const isHeaderStatsLoading = !canShowSection(0);
 
   const getCardStatus = (topicId: string) => {
     const status = getTopicStatus(topicId);
@@ -80,10 +89,16 @@ export default function GrammarCatalogPage() {
               <h1 className="text-xl sm:text-2xl font-extrabold text-main font-display tracking-tight">
                 Cẩm Nang Ngữ Pháp
               </h1>
-              <span className="text-xs font-medium text-sub tabular-nums">
-                {stats.completed}/{stats.total} đã thuộc
-                {stats.accuracy > 0 ? ` · TB ${stats.accuracy}%` : ""}
-              </span>
+              {isHeaderStatsLoading ? (
+                <span aria-busy="true" className="inline-flex">
+                  <ShimmerText className="h-4 w-24 rounded" />
+                </span>
+              ) : (
+                <span className="text-xs font-medium text-sub tabular-nums animate-section-reveal">
+                  {stats.completed}/{stats.total} đã thuộc
+                  {stats.accuracy > 0 ? ` · TB ${stats.accuracy}%` : ""}
+                </span>
+              )}
             </div>
             <p className="text-xs sm:text-sm text-sub mt-1">
               60 chuyên đề TOEIC trọng tâm — công thức ngắn gọn, lỗi hay sai và luyện tập phản xạ cùng AI Tutor.

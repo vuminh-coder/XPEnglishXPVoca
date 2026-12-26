@@ -148,7 +148,10 @@ async function resolveCurrentUserPeriodicEntry(
       xp: myXp,
       minutesStudied: myMins,
       streak: profile.currentStreak ?? 0,
-      avatarEmoji: profile.avatarEmoji || undefined,
+      avatarEmoji:
+        profile.avatarEmoji === "🔥" || profile.avatarEmoji === "👤"
+          ? undefined
+          : profile.avatarEmoji || undefined,
       avatar: dbAvatar,
       imageUrl: dbAvatar,
       avatarUrl: dbAvatar,
@@ -247,7 +250,10 @@ async function resolveCurrentUserPeriodicEntry(
     xp: myXp,
     minutesStudied: myMins,
     streak: profile.currentStreak ?? 0,
-    avatarEmoji: profile.avatarEmoji || undefined,
+    avatarEmoji:
+      profile.avatarEmoji === "🔥" || profile.avatarEmoji === "👤"
+        ? undefined
+        : profile.avatarEmoji || undefined,
     avatar: dbAvatar,
     imageUrl: dbAvatar,
     avatarUrl: dbAvatar,
@@ -434,7 +440,10 @@ export async function GET(req: NextRequest) {
             xp: Number(r.periodic_xp ?? r.totalXp ?? 0),
             minutesStudied: Number(r.periodic_minutes ?? r.totalMin ?? 0),
             streak: p?.currentStreak ?? 0,
-            avatarEmoji: p?.avatarEmoji || undefined,
+            avatarEmoji:
+              p?.avatarEmoji === "🔥" || p?.avatarEmoji === "👤"
+                ? undefined
+                : p?.avatarEmoji || undefined,
             avatar: dbAvatar,
             imageUrl: dbAvatar,
             avatarUrl: dbAvatar,
@@ -489,7 +498,10 @@ export async function GET(req: NextRequest) {
             xp: l.totalXp || 0,
             minutesStudied: l.minutesStudied || 0,
             streak: l.currentStreak ?? 0,
-            avatarEmoji: l.avatarEmoji || undefined,
+            avatarEmoji:
+              l.avatarEmoji === "🔥" || l.avatarEmoji === "👤"
+                ? undefined
+                : l.avatarEmoji || undefined,
             avatar: dbAvatar,
             imageUrl: dbAvatar,
             avatarUrl: dbAvatar,

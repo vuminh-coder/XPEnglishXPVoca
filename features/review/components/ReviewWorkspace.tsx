@@ -571,7 +571,7 @@ export function ReviewWorkspace() {
         rightDesktopContent={
           <div className="flex items-center gap-2">
             <Link
-              href="/study/practice?mode=review"
+              href="/vocabulary?mode=review"
               className="h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 font-display"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-300 stroke-[2] fill-amber-300" />
@@ -1065,7 +1065,7 @@ export function ReviewWorkspace() {
             <div className="flex items-center gap-2 flex-wrap">
               {rawSelectedDateVocabs.length > 0 ? (
                 <Link
-                  href={`/study/practice?mode=review&date=${selectedDateQueryStr}`}
+                  href={`/vocabulary?mode=review&date=${selectedDateQueryStr}`}
                   className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold flex items-center gap-2 transition-all cursor-pointer font-display"
                 >
                   <Sparkles className="w-4 h-4 text-amber-300 stroke-[2] fill-amber-300" />
@@ -1283,7 +1283,7 @@ export function ReviewWorkspace() {
 
                 <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   <Link
-                    href="/study/practice?mode=early-review"
+                    href="/vocabulary?mode=early-review"
                     className="p-3.5 rounded-xl bg-canvas-subtle hover:bg-surface border-[1.5px] border-theme hover:border-brand/50 transition-all flex flex-col justify-between space-y-2.5 group shadow-2xs hover:shadow-xs"
                   >
                     <div className="space-y-2">
@@ -1315,7 +1315,7 @@ export function ReviewWorkspace() {
                   </Link>
 
                   <Link
-                    href="/study/practice?mode=focus-review"
+                    href="/vocabulary?mode=focus-review"
                     className="p-3.5 rounded-xl bg-canvas-subtle hover:bg-surface border-[1.5px] border-theme hover:border-amber-400/50 transition-all flex flex-col justify-between space-y-2.5 group shadow-2xs hover:shadow-xs"
                   >
                     <div className="space-y-2">
@@ -1618,7 +1618,7 @@ export function ReviewWorkspace() {
                         </div>
 
                         <Link
-                          href={`/study/practice?mode=review&date=${selectedDateQueryStr}&wordId=${v.id}`}
+                          href={`/vocabulary?mode=review&date=${selectedDateQueryStr}&wordId=${v.id}`}
                           className="text-xs font-bold text-brand-text hover:opacity-80 flex items-center gap-1 font-display group/link shrink-0 transition-colors"
                           title="Luyện tập từ này"
                         >
@@ -1654,7 +1654,7 @@ export function ReviewWorkspace() {
       <div className="fixed bottom-[calc(58px+env(safe-area-inset-bottom,0px))] left-3 right-16 sm:right-3 z-[290] sm:hidden">
         {rawSelectedDateVocabs.length > 0 ? (
           <Link
-            href={`/study/practice?mode=review&date=${selectedDateQueryStr}`}
+            href={`/vocabulary?mode=review&date=${selectedDateQueryStr}`}
             className="w-full h-11 px-4 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold shadow-lg flex items-center justify-between transition-all font-display"
           >
             <div className="flex items-center gap-2 min-w-0">
@@ -1671,7 +1671,7 @@ export function ReviewWorkspace() {
           </Link>
         ) : todayDueCount > 0 ? (
           <Link
-            href="/study/practice?mode=review"
+            href="/vocabulary?mode=review"
             className="w-full h-11 px-4 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold shadow-lg flex items-center justify-between transition-all font-display"
           >
             <div className="flex items-center gap-2 min-w-0">
@@ -1686,7 +1686,7 @@ export function ReviewWorkspace() {
           </Link>
         ) : (
           <Link
-            href="/study/practice?mode=early-review"
+            href="/vocabulary?mode=early-review"
             className="w-full h-10 px-4 rounded-xl bg-surface/95 border-[1.5px] border-theme text-main text-xs font-bold shadow-lg shadow-black/5 flex items-center justify-between transition-all active:scale-[0.98] backdrop-blur-md font-display"
           >
             <div className="flex items-center gap-2 text-brand-text min-w-0">

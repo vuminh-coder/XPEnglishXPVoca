@@ -9,6 +9,7 @@ export * from "./components/ziczac/ZiczacStepNode";
 export * from "./components/ziczac/ZiczacMilestoneCheckpoint";
 export * from "./components/ziczac/ZiczacRoadmapPathway";
 export * from "./components/ziczac/ZiczacUnitHeader";
+export * from "./components/skeletons";
 
 // Hooks
 export * from "./hooks/useRoadmapManager";

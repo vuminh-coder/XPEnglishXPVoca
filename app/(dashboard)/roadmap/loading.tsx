@@ -1,75 +1,15 @@
-"use client";
 import React from "react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import { AppTopHeaderSkeleton } from "@/shared/components/feedback/AppTopHeaderSkeleton";
+import {
+  RoadmapToolbarSkeleton,
+  RoadmapPathwaySkeleton,
+} from "@/features/roadmap/components/skeletons";
 
 /**
  * RoadmapLoading
- * 1:1 Ziczac S-Curve Skeleton matching `app/(dashboard)/roadmap/page.tsx`, `ZiczacUnitHeader`, `ZiczacStepNode`, and `ZiczacMilestoneCheckpoint`.
+ * Framed 1:1 Ziczac S-Curve Skeleton matching `app/(dashboard)/roadmap/page.tsx`.
  */
 export default function RoadmapLoading() {
-  const sCurvePositions = [60, 67, 58, 42, 33, 50];
-
-  const renderUnitSkeleton = (unitIdx: number) => (
-    <div key={unitIdx} className="w-full relative pt-0 pb-2 sm:py-2">
-      {/* Unit Header Banner Skeleton (Matches ZiczacUnitHeader border-b-4 border-brand-lip & right Guidebook dock) */}
-      <div className="-mx-4 px-4 sm:-mx-6 sm:px-6 pt-1 sm:pt-2.5 lg:pt-4 pb-1.5 sm:pb-2">
-        <div className="w-full min-h-[4.75rem] sm:min-h-[6rem] rounded-2xl sm:rounded-3xl bg-brand/25 border-b-4 border-brand-lip/40 overflow-hidden flex items-stretch justify-between">
-          <div className="flex-1 px-4 sm:px-6 lg:px-7 py-3.5 sm:py-5 space-y-1.5 min-w-0">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <ShimmerBox className="h-5 sm:h-7 w-16 sm:w-20 rounded-full bg-amber-300/40" />
-              <ShimmerBox className="h-5 sm:h-6 w-40 sm:w-56 rounded bg-white/35" />
-            </div>
-            <ShimmerBox className="hidden sm:block h-3.5 w-60 sm:w-80 rounded bg-white/25" />
-          </div>
-          <div className="w-14 sm:w-[15%] sm:min-w-[7.25rem] bg-white/10 border-l border-white/15 flex items-center justify-center shrink-0">
-            <ShimmerBox className="w-6 h-6 sm:w-16 sm:h-5 rounded bg-white/25" />
-          </div>
-        </div>
-      </div>
-
-      {/* 6-Step Duolingo S-Curve Nodes Skeleton with Alternating Text Labels & Step 1 Start Bubble */}
-      <div className="relative w-full max-w-sm sm:max-w-md mx-auto min-h-[27.5rem] sm:min-h-[28.75rem] pt-11 sm:pt-12 pb-6 sm:pb-10">
-        <div className="space-y-9 sm:space-y-12">
-          {sCurvePositions.map((xPercent, idx) => {
-            const isCheckpoint = idx === 5;
-            const labelOnRight = xPercent <= 50;
-            return (
-              <div key={idx} className="relative w-full flex items-center min-h-[6rem]">
-                <div
-                  className="absolute transform -translate-x-1/2 flex items-center"
-                  style={{ left: `${xPercent}%` }}
-                >
-                  {/* Step 1 Active Floating Pill Bubble */}
-                  {unitIdx === 0 && idx === 0 && (
-                    <ShimmerBox className="absolute -top-9 left-1/2 -translate-x-1/2 h-6 w-20 rounded-full bg-brand/30" />
-                  )}
-
-                  {/* Circular 3D Node Skeleton (`w-18 h-18 sm:w-20 sm:h-20 border-b-[6px]`) */}
-                  <ShimmerBox
-                    className={`w-18 h-18 sm:w-20 sm:h-20 rounded-full border-b-[6px] border-black/10 ${
-                      isCheckpoint ? "bg-amber-500/30" : ""
-                    }`}
-                  />
-
-                  {/* Alternating Concise Side Label (`w-[4.625rem] sm:w-[11rem]`) */}
-                  <div
-                    className={`absolute top-1/2 -translate-y-1/2 w-[4.625rem] sm:w-[11rem] space-y-1 ${
-                      labelOnRight ? "left-full ml-2.5 sm:ml-4" : "right-full mr-2.5 sm:mr-4 flex flex-col items-end"
-                    }`}
-                  >
-                    <ShimmerBox className="h-3.5 w-16 sm:w-28 rounded" />
-                    <ShimmerBox className="h-2.5 w-12 sm:w-20 rounded opacity-70" />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-
   return (
     <div className="relative space-y-4 pb-16 md:pb-8 px-0 select-none font-sans">
       {/* 1. APP TOP HEADER SKELETON (Mobile/Tablet Only) */}
@@ -84,18 +24,9 @@ export default function RoadmapLoading() {
 
       {/* 2. UNIFIED MAIN CONTAINER */}
       <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 space-y-2.5 sm:space-y-4 pt-1 lg:pt-5">
-        {/* Unified Inline Search & Primary Continue CTA Skeleton */}
-        <div className="flex items-center justify-between gap-2 sm:gap-3">
-          <ShimmerBox className="h-10 flex-1 max-w-md rounded-full" />
-          <ShimmerBox className="h-10 w-24 sm:w-44 rounded-full bg-brand/25 shrink-0" />
-        </div>
-
-        {/* 3. FULL WIDTH DUOLINGO PATHWAY SKELETON */}
+        <RoadmapToolbarSkeleton />
         <div className="w-full min-w-0">
-          <div className="w-full py-1 sm:py-4">
-            {renderUnitSkeleton(0)}
-            {renderUnitSkeleton(1)}
-          </div>
+          <RoadmapPathwaySkeleton />
         </div>
       </div>
     </div>

@@ -7,19 +7,128 @@ import {
   isAuthenticatedUserId,
 } from "@/features/listening/utils/lessonIdHelper";
 import { isVideoLessonIdentifier } from "@/features/listening/utils/lessonMedia";
+import {
+  type AudioTopicSlug as TaxonomyAudioTopicSlug,
+  type AudioLevelFilter as TaxonomyAudioLevelFilter,
+  type AudioSortOption as TaxonomyAudioSortOption,
+  type AudioTopicSummary,
+} from "@/features/listening/data/audioCatalogTaxonomy";
+import {
+  readSessionSwr,
+  writeSessionSwr,
+  removeSessionSwr,
+  trimSessionSwrMap,
+} from "@/shared/lib/sessionSwrCache";
+
+export const AUDIO_CATALOG_CACHE_VERSION = "v1";
+const AUDIO_TOPICS_SESSION_KEY = "xp_swr_audio_topics_v1";
+const AUDIO_TOPIC_PAGES_SESSION_KEY = "xp_swr_audio_topic_pages_v1";
+
+const activeAudioControllers = new Set<AbortController>();
+
+function registerAudioEpochController(externalSignal?: AbortSignal): {
+  signal: AbortSignal;
+  cleanup: () => void;
+} {
+  const controller = new AbortController();
+  activeAudioControllers.add(controller);
+  const onAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener("abort", onAbort, { once: true });
+    }
+  }
+  return {
+    signal: controller.signal,
+    cleanup: () => {
+      activeAudioControllers.delete(controller);
+      externalSignal?.removeEventListener("abort", onAbort);
+    },
+  };
+}
+
+function abortAllInFlightAudioRequests(): void {
+  const list = Array.from(activeAudioControllers);
+  activeAudioControllers.clear();
+  for (const ctrl of list) {
+    try {
+      ctrl.abort();
+    } catch {}
+  }
+}
+
+/**
+ * Keeps strictly the lightweight fields needed to render lesson cards.
+ * Strips heavy transcript, segments, vocab, grammar, quiz, and sentence arrays.
+ */
+export function pickAudioCatalogCard(lesson: any): any {
+  if (!lesson || typeof lesson !== "object") return lesson;
+  const totalSentences =
+    typeof lesson.totalSentences === "number"
+      ? lesson.totalSentences
+      : Array.isArray(lesson.transcript)
+        ? lesson.transcript.length
+        : Array.isArray(lesson.segments)
+          ? lesson.segments.length
+          : 0;
+
+  const out: Record<string, any> = {
+    id: lesson.id,
+    title: lesson.title,
+    totalSentences,
+  };
+  if (lesson.category !== undefined) out.category = lesson.category;
+  if (lesson.level !== undefined) out.level = lesson.level;
+  if (lesson.duration !== undefined) out.duration = lesson.duration;
+  if (lesson.accent !== undefined) out.accent = lesson.accent;
+  if (lesson.audioUrl !== undefined) out.audioUrl = lesson.audioUrl;
+  if (lesson.imageUrl !== undefined) out.imageUrl = lesson.imageUrl;
+  if (typeof lesson.orderIndex === "number") out.orderIndex = lesson.orderIndex;
+  if (lesson.userStatus !== undefined) out.userStatus = lesson.userStatus;
+  if (typeof lesson.completedSentencesCount === "number") {
+    out.completedSentencesCount = lesson.completedSentencesCount;
+  }
+  if (lesson.isVideo !== undefined) out.isVideo = Boolean(lesson.isVideo);
+  if (lesson.externalId !== undefined) out.externalId = lesson.externalId;
+  if (lesson.sourceType !== undefined) out.sourceType = lesson.sourceType;
+  if (lesson._topicSlug !== undefined) out._topicSlug = lesson._topicSlug;
+  return out;
+}
+
+function stripAudioTranscriptForStorage(lesson: any): any {
+  if (!lesson || typeof lesson !== "object") return lesson;
+  const {
+    transcript: _t,
+    segments: _s,
+    sentences: _se,
+    vocabList: _v,
+    vocabularyList: _vl,
+    grammarNotes: _g,
+    questions: _q,
+    quiz: _qz,
+    ...rest
+  } = lesson;
+  return rest;
+}
 
 export type AudioCategoryTab = "all" | "basic" | "intermediate" | "advanced" | "completed";
-export type AudioTopicSlug =
-  | "all"
-  | "daily-life"
-  | "travel-culture"
-  | "business-career"
-  | "tech-academic"
-  | "toeic"
-  | "completed";
-export type AudioLevelFilter = "Tất cả" | "A1-A2" | "B1-B2" | "C1-C2";
-export type AudioSortOption = "popular" | "shortest" | "title_asc";
+export type AudioTopicSlug = TaxonomyAudioTopicSlug;
+export type AudioLevelFilter = TaxonomyAudioLevelFilter;
+export type AudioSortOption = TaxonomyAudioSortOption;
 export type AudioCatalogMode = "audio" | "video" | "all";
+
+export interface AudioTopicPageResult {
+  lessons: any[];
+  total: number;
+}
+
+export interface AudioTopicSummaryResult {
+  topics: AudioTopicSummary[];
+  totalLessons: number;
+  completedCount: number;
+}
 
 export interface CatalogModeCacheEntry {
   lessons: any[];
@@ -60,6 +169,21 @@ interface AudioCatalogStoreState {
   isAudioLessonsLoading: boolean;
   audioLessonsError: string | null;
 
+  // Progressive Audio Topic Cache (used by top-down Audio catalog shelves)
+  topicSummariesByMode: Record<
+    string,
+    CachedAudioEntry<AudioTopicSummaryResult> & { userId?: string | null; version?: string }
+  >;
+  topicLessonsCache: Record<
+    string,
+    CachedAudioEntry<AudioTopicPageResult> & { userId?: string | null; version?: string }
+  >;
+
+  // Request epoch & hydration flags
+  requestEpoch: number;
+  hasClientHydrated: boolean;
+  hasSessionHydrated: boolean;
+
   // Lesson Detail Cache (keyed by lessonId, pad3, or canonical ID)
   audioDetailCache: Record<string, CachedAudioEntry<any>>;
   isLoadingDetail: boolean;
@@ -68,7 +192,44 @@ interface AudioCatalogStoreState {
   filters: AudioCatalogFilters;
 
   // SWR Actions
+  markClientHydrated: () => void;
+  hydrateTopicCachesFromSession: () => void;
+  getCachedTopicsSnapshot: (
+    mode: "dictation" | "shadowing",
+    userId?: string
+  ) => { data: AudioTopicSummaryResult; isFresh: boolean; isStale: boolean } | null;
+  getCachedTopicLessonsSnapshot: (params: {
+    topic: AudioTopicSlug;
+    tab?: "dictation" | "shadowing";
+    level?: AudioLevelFilter;
+    search?: string;
+    sort?: AudioSortOption;
+    limit?: number;
+    page?: number;
+    userId?: string;
+  }) => { data: AudioTopicPageResult; isFresh: boolean; isStale: boolean } | null;
+  markAudioCachesStale: (completedLessonId?: string) => void;
+  invalidateCompletedTopicsCache: (completedLessonId?: string) => void;
   fetchAudioLessons: (options?: { forceRefresh?: boolean; userId?: string; mode?: string }) => Promise<any[]>;
+  fetchAudioTopics: (options?: {
+    mode?: "dictation" | "shadowing";
+    userId?: string;
+    forceRefresh?: boolean;
+    signal?: AbortSignal;
+  }) => Promise<AudioTopicSummaryResult>;
+  fetchAudioTopicLessons: (
+    params: {
+      topic: AudioTopicSlug;
+      tab?: "dictation" | "shadowing";
+      level?: AudioLevelFilter;
+      search?: string;
+      sort?: AudioSortOption;
+      limit?: number;
+      page?: number;
+      userId?: string;
+    },
+    options?: { forceRefresh?: boolean; signal?: AbortSignal }
+  ) => Promise<AudioTopicPageResult>;
   fetchAudioLessonDetail: (lessonId: string, options?: { forceRefresh?: boolean; userId?: string }) => Promise<any>;
 
   // Filter Setters
@@ -214,6 +375,104 @@ function clearLocalStorageDetailKeys(
   } catch {}
 }
 
+function createAudioAbortError(): Error {
+  const err = new Error("Request aborted");
+  err.name = "AbortError";
+  return err;
+}
+
+export function buildAudioTopicsSummaryKey(
+  mode: "dictation" | "shadowing",
+  userId?: string | null
+): string {
+  const effectiveUserId = isAuthenticatedUserId(userId) ? String(userId).trim() : null;
+  return `${AUDIO_CATALOG_CACHE_VERSION}__${effectiveUserId || "guest"}__audio:${mode}`;
+}
+
+export function buildAudioTopicPageCacheKey(params: {
+  topic: AudioTopicSlug;
+  tab?: "dictation" | "shadowing";
+  level?: AudioLevelFilter;
+  search?: string;
+  sort?: AudioSortOption;
+  limit?: number;
+  page?: number;
+  userId?: string;
+}): string {
+  const tab = params.tab || "dictation";
+  const topic = params.topic || "all";
+  const level = params.level || "Tất cả";
+  const search = (params.search || "").trim();
+  const sort = params.sort || "popular";
+  const page = params.page && params.page > 0 ? params.page : 1;
+  const limit = params.limit && params.limit > 0 ? params.limit : 8;
+  const effectiveUserId = isAuthenticatedUserId(params.userId)
+    ? String(params.userId).trim()
+    : null;
+  const modeScope = tab === "shadowing" ? "audio:shadowing" : "audio:dictation";
+  return `${AUDIO_CATALOG_CACHE_VERSION}__${effectiveUserId || "guest"}__${modeScope}__${topic}__${level}__${search.toLowerCase()}__${sort}__p=${page}__l=${limit}`;
+}
+
+function sanitizeHydratedTopicsMap(
+  raw: Record<string, any> | null
+): Record<
+  string,
+  CachedAudioEntry<AudioTopicSummaryResult> & { userId?: string | null; version?: string }
+> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const clean: Record<
+    string,
+    CachedAudioEntry<AudioTopicSummaryResult> & { userId?: string | null; version?: string }
+  > = {};
+  for (const [k, entry] of Object.entries(raw)) {
+    if (
+      entry &&
+      typeof entry === "object" &&
+      typeof entry.timestamp === "number" &&
+      Number.isFinite(entry.timestamp) &&
+      entry.version === AUDIO_CATALOG_CACHE_VERSION &&
+      entry.data &&
+      Array.isArray(entry.data.topics)
+    ) {
+      clean[k] = entry;
+    }
+  }
+  return clean;
+}
+
+function sanitizeHydratedAudioPagesMap(
+  raw: Record<string, any> | null
+): Record<
+  string,
+  CachedAudioEntry<AudioTopicPageResult> & { userId?: string | null; version?: string }
+> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const clean: Record<
+    string,
+    CachedAudioEntry<AudioTopicPageResult> & { userId?: string | null; version?: string }
+  > = {};
+  for (const [k, entry] of Object.entries(raw)) {
+    if (
+      entry &&
+      typeof entry === "object" &&
+      typeof entry.timestamp === "number" &&
+      Number.isFinite(entry.timestamp) &&
+      entry.version === AUDIO_CATALOG_CACHE_VERSION &&
+      entry.data &&
+      Array.isArray(entry.data.lessons)
+    ) {
+      clean[k] = {
+        ...entry,
+        data: {
+          lessons: entry.data.lessons.map(pickAudioCatalogCard),
+          total: typeof entry.data.total === "number" ? entry.data.total : entry.data.lessons.length,
+        },
+      };
+    }
+  }
+  return clean;
+}
+
 const DEFAULT_AUDIO_FILTERS: AudioCatalogFilters = {
   listingSearch: "",
   activeCategoryTab: "all",
@@ -232,6 +491,11 @@ export const useAudioCatalogStore = create<AudioCatalogStoreState>((set, get) =>
   audioLessons: INITIAL_CATALOG_BY_MODE.audio.lessons,
   audioLessonsTimestamp: INITIAL_CATALOG_BY_MODE.audio.timestamp,
   catalogByMode: INITIAL_CATALOG_BY_MODE,
+  topicSummariesByMode: {},
+  topicLessonsCache: {},
+  requestEpoch: 0,
+  hasClientHydrated: false,
+  hasSessionHydrated: false,
   isAudioLessonsLoading: false,
   audioLessonsError: null,
 
@@ -246,6 +510,154 @@ export const useAudioCatalogStore = create<AudioCatalogStoreState>((set, get) =>
    * 1. If valid cache exists & not stale -> Returns immediately (0ms).
    * 2. If cache miss -> Shows loading skeleton, fetches from API (session-cookie auth, no ?userId=), fallbacks to mode-appropriate mock data.
    */
+  markClientHydrated: () => {
+    if (!get().hasClientHydrated) {
+      set({ hasClientHydrated: true });
+    }
+  },
+
+  hydrateTopicCachesFromSession: () => {
+    if (typeof window === "undefined" || get().hasSessionHydrated) return;
+
+    const storedTopics = sanitizeHydratedTopicsMap(
+      readSessionSwr<Record<string, any>>(AUDIO_TOPICS_SESSION_KEY)
+    );
+    const storedPages = sanitizeHydratedAudioPagesMap(
+      readSessionSwr<Record<string, any>>(AUDIO_TOPIC_PAGES_SESSION_KEY)
+    );
+
+    set((state) => ({
+      hasSessionHydrated: true,
+      topicSummariesByMode: {
+        ...storedTopics,
+        ...state.topicSummariesByMode,
+      },
+      topicLessonsCache: {
+        ...storedPages,
+        ...state.topicLessonsCache,
+      },
+    }));
+  },
+
+  getCachedTopicsSnapshot: (mode, userId = "") => {
+    const state = get();
+    let summariesMap = state.topicSummariesByMode;
+    if (!state.hasSessionHydrated && typeof window !== "undefined") {
+      const storedTopics = sanitizeHydratedTopicsMap(
+        readSessionSwr<Record<string, any>>(AUDIO_TOPICS_SESSION_KEY)
+      );
+      if (Object.keys(storedTopics).length > 0) {
+        summariesMap = { ...storedTopics, ...summariesMap };
+      }
+    }
+
+    const effectiveUserId = isAuthenticatedUserId(userId) ? userId.trim() : null;
+    const summaryKey = buildAudioTopicsSummaryKey(mode, effectiveUserId);
+    const direct = summariesMap[summaryKey];
+    if (direct && direct.data?.topics?.length > 0 && direct.userId === effectiveUserId) {
+      const fresh = !isAudioEntryStale(direct.timestamp);
+      return { data: direct.data, isFresh: fresh, isStale: !fresh };
+    }
+
+    return null;
+  },
+
+  getCachedTopicLessonsSnapshot: (params) => {
+    const state = get();
+    let pagesMap = state.topicLessonsCache;
+    if (!state.hasSessionHydrated && typeof window !== "undefined") {
+      const storedPages = sanitizeHydratedAudioPagesMap(
+        readSessionSwr<Record<string, any>>(AUDIO_TOPIC_PAGES_SESSION_KEY)
+      );
+      if (Object.keys(storedPages).length > 0) {
+        pagesMap = { ...storedPages, ...pagesMap };
+      }
+    }
+
+    const effectiveUserId = isAuthenticatedUserId(params.userId)
+      ? String(params.userId).trim()
+      : null;
+    const cacheKey = buildAudioTopicPageCacheKey(params);
+    const cached = pagesMap[cacheKey];
+    if (!cached || cached.userId !== effectiveUserId) {
+      return null;
+    }
+    const fresh = !isAudioEntryStale(cached.timestamp);
+    return {
+      data: cached.data,
+      isFresh: fresh,
+      isStale: !fresh,
+    };
+  },
+
+  markAudioCachesStale: (completedLessonId) => {
+    set((state) => {
+      const nextSummaries: typeof state.topicSummariesByMode = {};
+      for (const [k, entry] of Object.entries(state.topicSummariesByMode)) {
+        if (!entry) continue;
+        nextSummaries[k] = {
+          ...entry,
+          timestamp: 0,
+        };
+      }
+
+      const nextPages: typeof state.topicLessonsCache = {};
+      for (const [k, entry] of Object.entries(state.topicLessonsCache)) {
+        if (!entry) continue;
+        if (k.includes("__completed__")) {
+          continue;
+        }
+        const updatedLessons = completedLessonId
+          ? entry.data.lessons.map((item) =>
+              isSameLessonId(item?.id, completedLessonId)
+                ? { ...item, userStatus: "COMPLETED" }
+                : item
+            )
+          : entry.data.lessons;
+        nextPages[k] = {
+          ...entry,
+          timestamp: 0,
+          data: {
+            ...entry.data,
+            lessons: updatedLessons,
+          },
+        };
+      }
+
+      const nextCatalogByMode = { ...state.catalogByMode };
+      for (const modeKey of ["audio", "video", "all"] as const) {
+        const entry = nextCatalogByMode[modeKey];
+        if (!entry) continue;
+        nextCatalogByMode[modeKey] = {
+          ...entry,
+          timestamp: 0,
+          lessons: completedLessonId
+            ? entry.lessons.map((item) =>
+                isSameLessonId(item?.id, completedLessonId)
+                  ? { ...item, userStatus: "COMPLETED" }
+                  : item
+              )
+            : entry.lessons,
+        };
+      }
+
+      const trimmedPages = trimSessionSwrMap(nextPages);
+      writeSessionSwr(AUDIO_TOPICS_SESSION_KEY, nextSummaries);
+      writeSessionSwr(AUDIO_TOPIC_PAGES_SESSION_KEY, trimmedPages);
+
+      return {
+        audioLessonsTimestamp: 0,
+        catalogByMode: nextCatalogByMode,
+        topicSummariesByMode: nextSummaries,
+        topicLessonsCache: trimmedPages,
+      };
+    });
+  },
+
+  invalidateCompletedTopicsCache: (completedLessonId) => {
+    get().markAudioCachesStale(completedLessonId);
+  },
+
   fetchAudioLessons: async (options = {}) => {
     const { forceRefresh = false, userId = "", mode = "audio" } = options;
     const normalizedMode = normalizeCatalogMode(mode);
@@ -280,13 +692,26 @@ export const useAudioCatalogStore = create<AudioCatalogStoreState>((set, get) =>
       set({ isAudioLessonsLoading: true, audioLessonsError: null });
     }
 
+    const startEpoch = get().requestEpoch;
+    const { signal, cleanup } = registerAudioEpochController();
+
     try {
       const res = await fetch(`/api/listening/lessons?mode=${encodeURIComponent(normalizedMode)}`, {
+        signal,
         headers: { Accept: "application/json" },
       });
 
+      if (startEpoch !== get().requestEpoch || signal.aborted) {
+        set({ isAudioLessonsLoading: false });
+        return effectiveCachedLessons;
+      }
+
       if (res.ok) {
         const json = await res.json();
+        if (startEpoch !== get().requestEpoch || signal.aborted) {
+          set({ isAudioLessonsLoading: false });
+          return effectiveCachedLessons;
+        }
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
           const sanitized = sanitizeLessonsForMode(json.data, normalizedMode);
           const now = Date.now();
@@ -307,12 +732,12 @@ export const useAudioCatalogStore = create<AudioCatalogStoreState>((set, get) =>
             audioLessonsError: null,
           }));
 
-          // Backup plain JSON array in mode-specific localStorage key for cold reboot
+          // Backup lightweight card array in mode-specific localStorage key (never stores transcripts)
           if (typeof window !== "undefined" && typeof window.localStorage !== "undefined") {
             try {
               window.localStorage.setItem(
                 getCatalogStorageKey(normalizedMode),
-                JSON.stringify(sanitized)
+                JSON.stringify(sanitized.map(stripAudioTranscriptForStorage))
               );
             } catch {}
           }
@@ -322,11 +747,19 @@ export const useAudioCatalogStore = create<AudioCatalogStoreState>((set, get) =>
       }
       throw new Error(`Listening lessons API returned status ${res.status}`);
     } catch (err: any) {
+      if (startEpoch !== get().requestEpoch || signal.aborted || err?.name === "AbortError") {
+        set({ isAudioLessonsLoading: false });
+        return effectiveCachedLessons;
+      }
       console.warn("[AudioCatalogStore] API fetch fallback to mock data:", err?.message);
 
       if (!hasCache) {
-        const audioMocks = MOCK_LESSONS_DATA.filter((l: any) => !isVideoLessonIdentifier(l?.id, l));
-        const videoMocks = MOCK_VIDEO_LESSONS.map(mapMockVideoLessonToCatalogItem);
+        const audioMocks = MOCK_LESSONS_DATA.filter((l: any) => !isVideoLessonIdentifier(l?.id, l)).map(
+          pickAudioCatalogCard
+        );
+        const videoMocks = MOCK_VIDEO_LESSONS.map(mapMockVideoLessonToCatalogItem).map(
+          pickAudioCatalogCard
+        );
         const fallback =
           normalizedMode === "audio"
             ? audioMocks
@@ -355,6 +788,175 @@ export const useAudioCatalogStore = create<AudioCatalogStoreState>((set, get) =>
 
       set({ isAudioLessonsLoading: false });
       return effectiveCachedLessons;
+    } finally {
+      cleanup();
+    }
+  },
+
+  fetchAudioTopics: async (options = {}) => {
+    get().hydrateTopicCachesFromSession();
+    const { mode = "dictation", userId = "", forceRefresh = false, signal: externalSignal } = options;
+    if (externalSignal?.aborted) {
+      throw createAudioAbortError();
+    }
+    const effectiveUserId = isAuthenticatedUserId(userId) ? userId.trim() : null;
+    const summaryKey = buildAudioTopicsSummaryKey(mode, effectiveUserId);
+
+    const cached = get().topicSummariesByMode[summaryKey];
+    if (
+      cached &&
+      cached.data?.topics?.length > 0 &&
+      !isAudioEntryStale(cached.timestamp) &&
+      !forceRefresh &&
+      cached.userId === effectiveUserId
+    ) {
+      return cached.data;
+    }
+
+    const startEpoch = get().requestEpoch;
+    const { signal, cleanup } = registerAudioEpochController(externalSignal);
+
+    try {
+      const res = await fetch(`/api/listening/categories?mode=${encodeURIComponent(mode)}`, {
+        signal,
+        headers: { Accept: "application/json" },
+      });
+      if (signal.aborted || startEpoch !== get().requestEpoch) {
+        throw createAudioAbortError();
+      }
+      if (!res.ok) {
+        throw new Error(`Listening categories API returned status ${res.status}`);
+      }
+      const json = await res.json();
+      if (signal.aborted || startEpoch !== get().requestEpoch) {
+        throw createAudioAbortError();
+      }
+      if (!json?.success || !Array.isArray(json.topics)) {
+        throw new Error(json?.error || "Invalid audio categories response");
+      }
+
+      const summary: AudioTopicSummaryResult = {
+        topics: json.topics,
+        totalLessons:
+          typeof json.totalLessons === "number"
+            ? json.totalLessons
+            : json.topics.reduce((acc: number, t: AudioTopicSummary) => acc + (t.lessonsCount || 0), 0),
+        completedCount: typeof json.completedCount === "number" ? json.completedCount : 0,
+      };
+
+      const now = Date.now();
+      set((state) => {
+        if (startEpoch !== state.requestEpoch || signal.aborted) return {};
+        const nextSummaries = {
+          ...state.topicSummariesByMode,
+          [summaryKey]: {
+            data: summary,
+            timestamp: now,
+            userId: effectiveUserId,
+            version: AUDIO_CATALOG_CACHE_VERSION,
+          },
+        };
+        writeSessionSwr(AUDIO_TOPICS_SESSION_KEY, nextSummaries);
+        return { topicSummariesByMode: nextSummaries };
+      });
+
+      return summary;
+    } finally {
+      cleanup();
+    }
+  },
+
+  fetchAudioTopicLessons: async (params, options = {}) => {
+    get().hydrateTopicCachesFromSession();
+    const { forceRefresh = false, signal: externalSignal } = options;
+    if (externalSignal?.aborted) {
+      throw createAudioAbortError();
+    }
+
+    const tab = params.tab || "dictation";
+    const topic = params.topic || "all";
+    const level = params.level || "Tất cả";
+    const search = (params.search || "").trim();
+    const sort = params.sort || "popular";
+    const page = params.page && params.page > 0 ? params.page : 1;
+    const limit = params.limit && params.limit > 0 ? params.limit : 8;
+    const effectiveUserId = isAuthenticatedUserId(params.userId) ? String(params.userId).trim() : null;
+
+    const cacheKey = buildAudioTopicPageCacheKey(params);
+    const cached = get().topicLessonsCache[cacheKey];
+    if (
+      cached &&
+      !isAudioEntryStale(cached.timestamp) &&
+      !forceRefresh &&
+      cached.userId === effectiveUserId
+    ) {
+      return cached.data;
+    }
+
+    const startEpoch = get().requestEpoch;
+    const { signal, cleanup } = registerAudioEpochController(externalSignal);
+
+    try {
+      const qs = new URLSearchParams({
+        mode: "audio",
+        paged: "1",
+        topic,
+        tab,
+        level,
+        sort,
+        page: String(page),
+        limit: String(limit),
+      });
+      if (search) {
+        qs.set("search", search);
+      }
+
+      const res = await fetch(`/api/listening/lessons?${qs.toString()}`, {
+        signal,
+        headers: { Accept: "application/json" },
+      });
+      if (signal.aborted || startEpoch !== get().requestEpoch) {
+        throw createAudioAbortError();
+      }
+      if (!res.ok) {
+        throw new Error(`Listening topic lessons API returned status ${res.status}`);
+      }
+
+      const json = await res.json();
+      if (signal.aborted || startEpoch !== get().requestEpoch) {
+        throw createAudioAbortError();
+      }
+      if (!json?.success) {
+        throw new Error(json?.error || "Failed to load audio topic lessons");
+      }
+
+      const rawLessons = Array.isArray(json.lessons)
+        ? json.lessons
+        : Array.isArray(json.data)
+          ? json.data
+          : [];
+      const sanitized = sanitizeLessonsForMode(rawLessons, "audio").map(pickAudioCatalogCard);
+      const total = typeof json.total === "number" ? json.total : sanitized.length;
+      const result: AudioTopicPageResult = { lessons: sanitized, total };
+
+      set((state) => {
+        if (startEpoch !== state.requestEpoch || signal.aborted) return {};
+        const nextCache = trimSessionSwrMap({
+          ...state.topicLessonsCache,
+          [cacheKey]: {
+            data: result,
+            timestamp: Date.now(),
+            userId: effectiveUserId,
+            version: AUDIO_CATALOG_CACHE_VERSION,
+          },
+        });
+        writeSessionSwr(AUDIO_TOPIC_PAGES_SESSION_KEY, nextCache);
+        return { topicLessonsCache: nextCache };
+      });
+
+      return result;
+    } finally {
+      cleanup();
     }
   },
 
@@ -537,19 +1139,36 @@ export const useAudioCatalogStore = create<AudioCatalogStoreState>((set, get) =>
 
   // Cache Invalidation
   invalidateCache: (scope = "all") => {
+    if (scope === "all" || scope === "lessons") {
+      abortAllInFlightAudioRequests();
+    }
+
     set((state) => {
       const next = { ...state };
+      if (scope === "all") {
+        next.hasClientHydrated = false;
+        next.hasSessionHydrated = false;
+      }
       if (scope === "all" || scope === "lessons") {
+        next.requestEpoch = state.requestEpoch + 1;
         next.audioLessons = [];
         next.audioLessonsTimestamp = 0;
         next.audioLessonsError = null;
         next.catalogByMode = createEmptyCatalogByMode();
+        next.topicSummariesByMode = {};
+        next.topicLessonsCache = {};
+        next.hasSessionHydrated = false;
       }
       if (scope === "all" || scope === "detail") {
         next.audioDetailCache = {};
       }
       return next;
     });
+
+    if (scope === "all" || scope === "lessons") {
+      removeSessionSwr(AUDIO_TOPICS_SESSION_KEY);
+      removeSessionSwr(AUDIO_TOPIC_PAGES_SESSION_KEY);
+    }
 
     if (typeof window !== "undefined" && typeof window.localStorage !== "undefined") {
       if (scope === "all" || scope === "lessons") {

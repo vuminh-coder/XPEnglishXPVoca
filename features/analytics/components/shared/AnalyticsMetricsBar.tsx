@@ -76,7 +76,10 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       : "sm:col-span-2 xl:col-span-1 xl:px-5";
 
   return (
-    <div className="py-1 grid grid-cols-2 sm:grid-cols-6 xl:grid-cols-5 gap-x-4 gap-y-3.5 sm:gap-x-5 xl:gap-0 xl:divide-x xl:divide-[var(--xp-border)]">
+    <div
+      aria-busy={isLoading ? "true" : undefined}
+      className="py-1 grid grid-cols-2 sm:grid-cols-6 xl:grid-cols-5 gap-x-4 gap-y-3.5 sm:gap-x-5 xl:gap-0 xl:divide-x xl:divide-[var(--xp-border)]"
+    >
       {cards.map((card, idx) => (
         <div
           key={card.label}
@@ -89,7 +92,7 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
             {isLoading ? (
               <ShimmerBox className={`h-6 ${card.skeleton} rounded-lg my-0.5`} />
             ) : (
-              <div className="text-base sm:text-xl font-black font-display text-main leading-tight tabular-nums">
+              <div className="animate-section-reveal text-base sm:text-xl font-black font-display text-main leading-tight tabular-nums">
                 {card.value}
                 {card.suffix && (
                   <span className="ml-1.5 text-xs font-semibold text-sub font-sans">

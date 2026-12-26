@@ -3,5 +3,5 @@
 import { ShadowingSuspenseFallback } from "@/features/shadowing";
 
 export default function ShadowingRootLoading() {
-  return <ShadowingSuspenseFallback />;
+  return <ShadowingSuspenseFallback forcedPractice="shadowing" />;
 }

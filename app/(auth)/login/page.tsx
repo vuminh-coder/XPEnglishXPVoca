@@ -11,6 +11,13 @@ import {
 import { AuthSocialButtons } from "@/features/auth/components/AuthSocialButtons";
 import { AUTH_CHROME_COPY, AUTH_SHARED_LABELS } from "@/features/auth/components/authCopy";
 import {
+  AUTH_FIELD_LABEL_CLASS,
+  AUTH_INPUT_LEFT_ICON_CLASS,
+  AUTH_INPUT_RIGHT_ACTION_CLASS,
+  AUTH_PILL_INPUT_DEFAULT_CLASS,
+  AUTH_PRIMARY_PILL_BUTTON_CLASS,
+} from "@/features/auth/components/authInputStyles";
+import {
   buildOAuthStartUrl,
   mapOAuthErrorMessage,
   mapSessionReasonMessage,
@@ -112,7 +119,7 @@ const LOGIN_SHOWCASE: Record<AuthLang, AuthShowcaseContent> = {
 
 const LOGIN_FORM_COPY = {
   vi: {
-    formTitle: "Đăng Nhập",
+    formTitle: "Đăng nhập",
     formSubtitle: "Nhập tài khoản để tiếp tục hành trình học tập",
     googleBtn: "Đăng nhập bằng Google",
     facebookBtn: "Đăng nhập bằng Facebook",
@@ -259,11 +266,11 @@ export default function LoginPage() {
       showcase={LOGIN_SHOWCASE[currentLang]}
     >
       {/* Form Header */}
-      <div className="mb-6 text-left">
+      <div className="mb-5 text-left space-y-1">
         <h2 className="text-2xl sm:text-[1.75rem] font-black text-main tracking-tight font-display">
           {t.formTitle}
         </h2>
-        <p className="text-xs sm:text-sm font-medium text-sub mt-1">
+        <p className="text-xs sm:text-sm font-medium text-sub">
           {t.formSubtitle}
         </p>
       </div>
@@ -272,14 +279,14 @@ export default function LoginPage() {
       {(activeErrorMessage || activeSessionReasonMessage) && (
         <div
           role="alert"
-          className={`mb-4 p-3 rounded-xl border flex items-center justify-between gap-2 text-xs font-bold animate-in fade-in slide-in-from-top-1 ${
+          className={`mb-4 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 text-xs font-semibold animate-in fade-in slide-in-from-top-1 ${
             activeErrorMessage
-              ? "bg-rose-50 dark:bg-rose-950/40 border-rose-200/80 dark:border-rose-900/50 text-rose-600 dark:text-rose-400"
-              : "bg-amber-50 dark:bg-amber-950/40 border-amber-200/80 dark:border-amber-900/50 text-amber-700 dark:text-amber-300"
+              ? "bg-crimson-tint border-crimson-accent/30 text-crimson-text"
+              : "bg-amber-tint border-amber-accent/30 text-amber-text"
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{activeErrorMessage || activeSessionReasonMessage}</span>
           </div>
           <button
@@ -289,10 +296,10 @@ export default function LoginPage() {
               setDismissedOAuthError(true);
               setDismissedSessionReason(true);
             }}
-            className="p-1 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg transition-colors cursor-pointer shrink-0"
+            className="p-1 hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors cursor-pointer shrink-0"
             aria-label={shared.dismissErrorAria}
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -310,15 +317,15 @@ export default function LoginPage() {
       {/* Auth Form */}
       <form onSubmit={handleLoginSubmit} className="space-y-4">
         {/* Field 1: Email / Username */}
-        <div>
+        <div className="space-y-1.5">
           <label
             htmlFor="login-username-input"
-            className="block text-[0.6875rem] font-bold text-sub uppercase tracking-wider mb-1.5"
+            className={AUTH_FIELD_LABEL_CLASS}
           >
             {t.emailLabel}
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-theme pointer-events-none" />
+            <Mail className={AUTH_INPUT_LEFT_ICON_CLASS} aria-hidden="true" />
             <input
               id="login-username-input"
               type="text"
@@ -329,7 +336,7 @@ export default function LoginPage() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              className="w-full h-11 pl-10 pr-9 rounded-xl border border-theme bg-surface-input text-main placeholder:text-muted-theme text-base sm:text-sm font-medium focus:bg-surface focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none transition-colors"
+              className={AUTH_PILL_INPUT_DEFAULT_CLASS}
               required
             />
             {emailOrUsername && (
@@ -337,24 +344,24 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => setEmailOrUsername("")}
                 aria-label={t.clearInputAria}
-                className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-0.5 inline-flex items-center justify-center text-muted-theme hover:text-main rounded transition-colors cursor-pointer"
+                className={AUTH_INPUT_RIGHT_ACTION_CLASS}
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
         </div>
 
         {/* Field 2: Password */}
-        <div>
+        <div className="space-y-1.5">
           <label
             htmlFor="login-password-input"
-            className="block text-[0.6875rem] font-bold text-sub uppercase tracking-wider mb-1.5"
+            className={AUTH_FIELD_LABEL_CLASS}
           >
             {t.passwordLabel}
           </label>
           <div className="relative">
-            <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-theme pointer-events-none" />
+            <Lock className={AUTH_INPUT_LEFT_ICON_CLASS} aria-hidden="true" />
             <input
               id="login-password-input"
               type={showPassword ? "text" : "password"}
@@ -364,7 +371,7 @@ export default function LoginPage() {
               onKeyUp={handleKeyEvent}
               placeholder="••••••••"
               autoComplete="current-password"
-              className="w-full h-11 pl-10 pr-10 rounded-xl border border-theme bg-surface-input text-main placeholder:text-muted-theme text-base sm:text-sm font-medium focus:bg-surface focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none transition-colors"
+              className={AUTH_PILL_INPUT_DEFAULT_CLASS}
               required
             />
             <button
@@ -372,19 +379,16 @@ export default function LoginPage() {
               tabIndex={-1}
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? t.hidePwdAria : t.showPwdAria}
-              className="absolute right-1 sm:right-3.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-0.5 inline-flex items-center justify-center text-muted-theme hover:text-main transition-colors cursor-pointer"
+              className={AUTH_INPUT_RIGHT_ACTION_CLASS}
             >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
             </button>
           </div>
 
           {isCapsLockOn && (
-            <div className="mt-1.5 flex items-center gap-1.5 text-[0.6875rem] font-bold text-amber-600 dark:text-amber-400 animate-in fade-in">
-              <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-mono text-[0.625rem]">
-                ⇪
-              </span>
-              <span>{shared.capsLock}</span>
-            </div>
+            <p className="text-xs font-medium text-amber-text pt-0.5">
+              {shared.capsLock}
+            </p>
           )}
         </div>
 
@@ -395,35 +399,35 @@ export default function LoginPage() {
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="w-4 h-4 rounded border-theme-strong text-brand focus:ring-brand/20 focus:ring-2 accent-[var(--color-primary)] cursor-pointer"
+              className="w-4 h-4 rounded border-theme-strong text-brand focus:ring-[var(--color-primary-ring)] focus:ring-2 accent-[var(--color-primary)] cursor-pointer"
             />
-            <span className="text-xs font-semibold text-sub">
+            <span className="text-xs font-medium text-sub">
               {t.rememberMe}
             </span>
           </label>
           <Link
             href="/forgot-password"
-            className="text-xs font-bold text-brand-text hover:underline"
+            className="text-xs font-semibold text-brand-text hover:underline"
           >
             {t.forgotPassword}
           </Link>
         </div>
 
-        {/* Single Primary Tactile CTA Button */}
+        {/* Single Primary Pill CTA Button */}
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full h-11 mt-2 bg-brand hover:bg-brand-hover text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/35"
+          className={`${AUTH_PRIMARY_PILL_BUTTON_CLASS} mt-1`}
         >
           {isLoading ? (
-            <div className="flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin" />
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
               <span>{t.submitLoading}</span>
-            </div>
+            </>
           ) : (
             <>
               <span>{t.submitIdle}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </>
           )}
         </button>
@@ -434,7 +438,7 @@ export default function LoginPage() {
         {t.noAccount}{" "}
         <Link
           href={explicitRedirect ? `/register?redirect=${encodeURIComponent(explicitRedirect)}` : "/register"}
-          className="font-bold text-brand-text hover:underline ml-1"
+          className="font-semibold text-brand-text hover:underline ml-1"
         >
           {t.registerNow}
         </Link>
@@ -442,7 +446,7 @@ export default function LoginPage() {
 
       {/* Hairline Security Footnote */}
       <div className="mt-5 pt-4 border-t border-theme flex items-center justify-center gap-2 text-xs font-medium text-muted-theme">
-        <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+        <ShieldCheck className="w-3.5 h-3.5 text-emerald-text shrink-0" aria-hidden="true" />
         <span>{shared.securityNote}</span>
       </div>
     </AuthSplitShell>

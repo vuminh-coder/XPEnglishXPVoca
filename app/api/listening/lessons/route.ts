@@ -1,36 +1,381 @@
 import { NextResponse } from "next/server";
 import { prisma, safeDbExecute, handlePrismaError } from "@/infrastructure/database/prisma";
+import { isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { getAuthenticatedUserId, requireAdminUser } from "@/infrastructure/auth/auth";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
-import { sanitizeInput, getTrustedClientIp } from "@/infrastructure/security/validation";
+import {
+  sanitizeInput,
+  getTrustedClientIp,
+  safeApiErrorMessage,
+} from "@/infrastructure/security/validation";
 import { recordSecurityAuditEvent } from "@/infrastructure/security/auditLog";
 
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
+import {
+  buildAudioLevelPrismaWhere,
+  buildAudioModeIsolationAndConditions,
+  buildAudioTopicPrismaWhere,
+  isValidAudioSectionSlug,
+  matchesAudioLevelFilter,
+  parseDurationToSeconds,
+  prioritizeCuratedLessonsFirst,
+  resolveAudioTopicSlug,
+} from "@/features/listening/data/audioCatalogTaxonomy";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 import { isVideoLessonIdentifier } from "@/features/listening/utils/lessonMedia";
 
+function mapListeningDbRowToClient(lesson: any, curatedById: Map<string, any>) {
+  const userProgress = lesson.progresses?.[0] || null;
+  const completedCount = Array.isArray(userProgress?.completedSentences)
+    ? userProgress.completedSentences.length
+    : 0;
+  const isCompleted = userProgress?.status === "COMPLETED";
+  const ytId = extractYouTubeVideoId(lesson.audioUrl || "");
+  const isYtVideo = Boolean(ytId) || isVideoLessonIdentifier(lesson.id, lesson);
+  const curated = !isYtVideo ? curatedById.get(lesson.id) : undefined;
+
+  return {
+    id: lesson.id,
+    title: curated?.title || lesson.title,
+    category: curated?.category || lesson.category,
+    level: curated?.level || lesson.level,
+    duration: curated?.duration || lesson.duration,
+    accent: curated?.accent || lesson.accent,
+    audioUrl: curated?.audioUrl || lesson.audioUrl,
+    imageUrl: curated?.imageUrl || lesson.imageUrl,
+    orderIndex: lesson.orderIndex ?? 0,
+    ...(curated?.transcript ? { totalSentences: curated.transcript.length } : {}),
+    userStatus: isCompleted ? "COMPLETED" : userProgress?.status || "NOT_STARTED",
+    completedSentencesCount: completedCount,
+    completedSentences: userProgress?.completedSentences || [],
+    bookmarkedSentences: userProgress?.bookmarkedSentences || [],
+    lastPracticedAt: userProgress?.lastPracticedAt || null,
+    ...(isYtVideo ? { isVideo: true, externalId: ytId || undefined } : {}),
+  };
+}
+
+function buildFilteredAudioFallback({
+  topic,
+  category,
+  level,
+  search,
+  sort,
+  skip,
+  limit,
+}: {
+  topic: string | null;
+  category: string | null;
+  level: string | null;
+  search: string | null;
+  sort: string;
+  skip: number;
+  limit: number;
+}) {
+  if (topic === "completed") {
+    return { lessons: [], total: 0 };
+  }
+
+  let pool = MOCK_LESSONS_DATA.filter((l) => !isVideoLessonIdentifier(l.id, l));
+
+  if (category && category !== "ALL") {
+    pool = pool.filter((l) => l.category === category);
+  }
+  if (topic && topic !== "all" && isValidAudioSectionSlug(topic)) {
+    pool = pool.filter(
+      (l) => resolveAudioTopicSlug({ category: l.category, title: l.title }) === topic
+    );
+  }
+  if (level && level !== "ALL" && level !== "Tất cả") {
+    pool = pool.filter((l) => matchesAudioLevelFilter(l.level, level));
+  }
+  if (search) {
+    const q = search.toLowerCase();
+    pool = pool.filter(
+      (l) =>
+        l.title.toLowerCase().includes(q) ||
+        String(l.category || "").toLowerCase().includes(q) ||
+        String(l.level || "").toLowerCase().includes(q)
+    );
+  }
+
+  if (sort === "shortest") {
+    pool = [...pool].sort(
+      (a, b) =>
+        parseDurationToSeconds(a.duration) - parseDurationToSeconds(b.duration) ||
+        String(a.id).localeCompare(String(b.id))
+    );
+  } else if (sort === "title_asc") {
+    pool = [...pool].sort((a, b) =>
+      String(a.title || "").localeCompare(String(b.title || ""))
+    );
+  } else {
+    pool = prioritizeCuratedLessonsFirst(pool);
+  }
+
+  const total = pool.length;
+  const lessons = pool.slice(skip, skip + limit).map((lesson) => ({
+    id: lesson.id,
+    title: lesson.title,
+    category: lesson.category,
+    level: lesson.level,
+    duration: lesson.duration,
+    accent: lesson.accent,
+    audioUrl: lesson.audioUrl,
+    imageUrl: lesson.imageUrl,
+    totalSentences: lesson.transcript?.length || 0,
+    userStatus: "NOT_STARTED",
+    userProgressPercent: 0,
+    completedSentencesCount: 0,
+    completedSentences: [],
+    bookmarkedSentences: [],
+    lastPracticedAt: null,
+  }));
+
+  return { lessons, total };
+}
+
 export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const category = searchParams.get("category");
+  const topicParam = searchParams.get("topic")?.trim() || null;
+  const level = searchParams.get("level");
+  const rawSearch = searchParams.get("search");
+  const search = rawSearch ? rawSearch.trim().slice(0, 120) : null;
+  const mode = searchParams.get("mode") || "all";
+  const tab = searchParams.get("tab") === "shadowing" ? "shadowing" : "dictation";
+  const sort = searchParams.get("sort") || "popular";
+  const isTopicPagedMode = Boolean(topicParam) || searchParams.get("paged") === "1";
+
+  const rawPage = parseInt(searchParams.get("page") || "1", 10);
+  const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+  const limitParam = searchParams.get("limit");
+  const defaultLimit = isTopicPagedMode ? 8 : 150;
+  const parsedLimit = limitParam ? parseInt(limitParam, 10) : defaultLimit;
+  const maxLimit = isTopicPagedMode ? 300 : 200;
+  const takeLimit = Number.isFinite(parsedLimit)
+    ? Math.min(maxLimit, Math.max(1, parsedLimit))
+    : defaultLimit;
+  const skip = (page - 1) * takeLimit;
+
+  const rawUserId = await getAuthenticatedUserId(request);
+  const userId = isAuthenticatedUserId(rawUserId) ? rawUserId : null;
+
+  const isPersonalized = Boolean(userId);
+  const cacheControlHeader = isPersonalized
+    ? "private, no-cache, no-store, must-revalidate"
+    : "public, s-maxage=60, stale-while-revalidate=120";
+
+  // Dedicated DB-first progressive paged path for Audio topic shelves (`?topic=...` or `?paged=1`)
+  if (isTopicPagedMode) {
+    if (topicParam === "completed" && !userId) {
+      return NextResponse.json(
+        {
+          success: true,
+          data: [],
+          lessons: [],
+          total: 0,
+          pagination: { total: 0, page, limit: takeLimit, totalPages: 1 },
+        },
+        { headers: { "Cache-Control": cacheControlHeader } }
+      );
+    }
+
+    const sharedModeScope = mode === "audio" ? "audio" : tab;
+    const topicCacheKey = `listening_lessons_paged_v1:${sharedModeScope}:${topicParam || "all"}:${category || "ALL"}:${level || "ALL"}:${search || ""}:${sort}:${page}:${takeLimit}:${userId || "guest"}`;
+    const cachedPaged = memoryCache.get<{
+      lessons: any[];
+      total: number;
+    }>(topicCacheKey);
+    if (cachedPaged) {
+      return NextResponse.json(
+        {
+          success: true,
+          data: cachedPaged.lessons,
+          lessons: cachedPaged.lessons,
+          total: cachedPaged.total,
+          pagination: {
+            total: cachedPaged.total,
+            page,
+            limit: takeLimit,
+            totalPages: Math.max(1, Math.ceil(cachedPaged.total / takeLimit)),
+          },
+        },
+        {
+          headers: {
+            "Cache-Control": cacheControlHeader,
+            "X-Cache": "HIT",
+          },
+        }
+      );
+    }
+
+    const whereClause: any = {};
+    const andConditions: any[] = [...buildAudioModeIsolationAndConditions()];
+
+    if (category && category !== "ALL") {
+      andConditions.push({ category });
+    }
+    if (topicParam === "completed" && userId) {
+      andConditions.push({
+        progresses: { some: { userId, status: "COMPLETED" } },
+      });
+    } else if (topicParam && topicParam !== "all" && isValidAudioSectionSlug(topicParam)) {
+      andConditions.push(buildAudioTopicPrismaWhere(topicParam));
+    }
+
+    const levelWhere = buildAudioLevelPrismaWhere(level);
+    if (levelWhere) {
+      andConditions.push(levelWhere);
+    }
+    if (search) {
+      andConditions.push({
+        OR: [
+          { title: { contains: search, mode: "insensitive" } },
+          { category: { contains: search, mode: "insensitive" } },
+          { level: { contains: search, mode: "insensitive" } },
+        ],
+      });
+    }
+
+    whereClause.AND = andConditions;
+
+    const selectShape = {
+      id: true,
+      title: true,
+      category: true,
+      level: true,
+      duration: true,
+      accent: true,
+      audioUrl: true,
+      imageUrl: true,
+      orderIndex: true,
+      progresses: userId
+        ? {
+            where: { userId },
+            take: 1,
+            select: {
+              status: true,
+              completedSentences: true,
+              bookmarkedSentences: true,
+              lastPracticedAt: true,
+            },
+          }
+        : (false as const),
+    };
+
+    try {
+      const curatedById = new Map(MOCK_LESSONS_DATA.map((m) => [m.id, m]));
+      let total = 0;
+      let mappedRows: any[] = [];
+
+      if (sort === "title_asc") {
+        const [countRes, dbRows] = await Promise.all([
+          prisma.listeningLesson.count({ where: whereClause }),
+          prisma.listeningLesson.findMany({
+            where: whereClause,
+            orderBy: [{ title: "asc" }, { id: "asc" }],
+            skip,
+            take: takeLimit,
+            select: selectShape,
+          }),
+        ]);
+        total = countRes;
+        mappedRows = dbRows.map((row: any) => mapListeningDbRowToClient(row, curatedById));
+      } else {
+        // NOTE: In `listening_lessons`, TOEIC drills share `orderIndex = 0` below curated
+        // dialogues (`orderIndex = 3..20`) and `duration` mixes `"0:42"` and `"03:45"`.
+        // Apply all topic/level/search filters in PostgreSQL first, then keep curated dialogs
+        // ahead of TOEIC drills (`popular`) or parse seconds (`shortest`) before slicing.
+        const [countRes, dbRows] = await Promise.all([
+          prisma.listeningLesson.count({ where: whereClause }),
+          prisma.listeningLesson.findMany({
+            where: whereClause,
+            orderBy: [{ orderIndex: "asc" }, { id: "asc" }],
+            take: Math.max(skip + takeLimit, 300),
+            select: selectShape,
+          }),
+        ]);
+        total = countRes;
+        const allMapped = dbRows.map((row: any) => mapListeningDbRowToClient(row, curatedById));
+        const ordered =
+          sort === "shortest"
+            ? [...allMapped].sort(
+                (a, b) =>
+                  parseDurationToSeconds(a.duration) -
+                    parseDurationToSeconds(b.duration) ||
+                  String(a.id).localeCompare(String(b.id))
+              )
+            : prioritizeCuratedLessonsFirst(allMapped);
+        mappedRows = ordered.slice(skip, skip + takeLimit);
+      }
+
+      memoryCache.set(topicCacheKey, { lessons: mappedRows, total }, 60);
+
+      return NextResponse.json(
+        {
+          success: true,
+          data: mappedRows,
+          lessons: mappedRows,
+          total,
+          pagination: {
+            total,
+            page,
+            limit: takeLimit,
+            totalPages: Math.max(1, Math.ceil(total / takeLimit)),
+          },
+        },
+        {
+          headers: {
+            "Cache-Control": cacheControlHeader,
+            "X-Cache": "MISS",
+          },
+        }
+      );
+    } catch (error: unknown) {
+      if (isDatabaseUnavailableError(error)) {
+        console.warn("[API listening/lessons] DB unavailable, using filtered curated fallback:", error);
+        const fallback = buildFilteredAudioFallback({
+          topic: topicParam,
+          category,
+          level,
+          search,
+          sort,
+          skip,
+          limit: takeLimit,
+        });
+        return NextResponse.json(
+          {
+            success: true,
+            data: fallback.lessons,
+            lessons: fallback.lessons,
+            total: fallback.total,
+            fallback: true,
+            pagination: {
+              total: fallback.total,
+              page,
+              limit: takeLimit,
+              totalPages: Math.max(1, Math.ceil(fallback.total / takeLimit)),
+            },
+          },
+          { headers: { "Cache-Control": cacheControlHeader } }
+        );
+      }
+
+      console.error("[API listening/lessons] Paged query error:", error);
+      return NextResponse.json(
+        {
+          success: false,
+          error: safeApiErrorMessage(error, "Chưa tải được danh sách bài audio."),
+        },
+        { status: 500 }
+      );
+    }
+  }
+
+  // Legacy unpaged mode (preserved for Studio catalog & legacy API integration tests)
   try {
-    const { searchParams } = new URL(request.url);
-    const category = searchParams.get("category");
-    const level = searchParams.get("level");
-    const rawSearch = searchParams.get("search");
-    const search = rawSearch ? rawSearch.trim().slice(0, 120) : null;
-    const mode = searchParams.get("mode") || "all";
-    const rawUserId = await getAuthenticatedUserId(request);
-    const userId = isAuthenticatedUserId(rawUserId) ? rawUserId : null;
-
-    const limitParam = searchParams.get("limit");
-    const parsedLimit = limitParam ? parseInt(limitParam, 10) : 150;
-    const takeLimit = Number.isFinite(parsedLimit) ? Math.min(200, Math.max(1, parsedLimit)) : 150;
-
-    const isPersonalized = Boolean(userId);
-    const cacheControlHeader = isPersonalized
-      ? "private, no-cache, no-store, must-revalidate"
-      : "public, s-maxage=60, stale-while-revalidate=120";
-
     const cacheKey = `listening_lessons_v2:${mode}:${category || "ALL"}:${level || "ALL"}:${search || ""}:${userId || "guest"}:${takeLimit}`;
     const cached = memoryCache.get<any[]>(cacheKey);
     if (cached) {
@@ -65,21 +410,13 @@ export async function GET(request: Request) {
       });
     }
     if (mode === "audio") {
-      andConditions.push(
-        { NOT: { id: { startsWith: "vid_" } } },
-        { NOT: { id: { startsWith: "yt_" } } },
-        { NOT: { id: { startsWith: "video_" } } },
-        { NOT: { id: { startsWith: "mov_" } } },
-        { NOT: { id: { startsWith: "youtube_" } } },
-        { NOT: { audioUrl: { contains: "youtube.com", mode: "insensitive" } } },
-        { NOT: { audioUrl: { contains: "youtu.be", mode: "insensitive" } } }
-      );
+      andConditions.push(...buildAudioModeIsolationAndConditions());
     }
     if (andConditions.length > 0) {
       whereClause.AND = andConditions;
     }
 
-    let result = await safeDbExecute(async () => {
+    let result = await safeDbExecute(async (): Promise<any[]> => {
       const isAudioOnly = mode === "audio";
       const isVideoOnly = mode === "video";
 
@@ -144,35 +481,9 @@ export async function GET(request: Request) {
       ]);
 
       const curatedById = new Map(MOCK_LESSONS_DATA.map((m) => [m.id, m]));
-      const listeningItems = lessons.map((lesson: any) => {
-        const userProgress = lesson.progresses?.[0] || null;
-        const completedCount = Array.isArray(userProgress?.completedSentences)
-          ? userProgress.completedSentences.length
-          : 0;
-
-        const isCompleted = userProgress?.status === "COMPLETED";
-        const ytId = extractYouTubeVideoId(lesson.audioUrl || "");
-        const isYtVideo = Boolean(ytId) || isVideoLessonIdentifier(lesson.id, lesson);
-        const curated = !isYtVideo ? curatedById.get(lesson.id) : undefined;
-
-        return {
-          id: lesson.id,
-          title: curated?.title || lesson.title,
-          category: curated?.category || lesson.category,
-          level: curated?.level || lesson.level,
-          duration: curated?.duration || lesson.duration,
-          accent: curated?.accent || lesson.accent,
-          audioUrl: curated?.audioUrl || lesson.audioUrl,
-          imageUrl: curated?.imageUrl || lesson.imageUrl,
-          ...(curated?.transcript ? { totalSentences: curated.transcript.length } : {}),
-          userStatus: isCompleted ? "COMPLETED" : userProgress?.status || "NOT_STARTED",
-          completedSentencesCount: completedCount,
-          completedSentences: userProgress?.completedSentences || [],
-          bookmarkedSentences: userProgress?.bookmarkedSentences || [],
-          lastPracticedAt: userProgress?.lastPracticedAt || null,
-          ...(isYtVideo ? { isVideo: true, externalId: ytId || undefined } : {}),
-        };
-      });
+      const listeningItems = lessons.map((lesson: any) =>
+        mapListeningDbRowToClient(lesson, curatedById)
+      );
 
       const videoItems = videoLessons.map((vl: any) => ({
         id: vl.id,
@@ -236,7 +547,6 @@ export async function GET(request: Request) {
           accent: lesson.accent,
           audioUrl: lesson.audioUrl,
           imageUrl: lesson.imageUrl,
-          transcript: lesson.transcript,
           totalSentences,
           userStatus: "NOT_STARTED",
           userProgressPercent: 0,
@@ -244,6 +554,8 @@ export async function GET(request: Request) {
           completedSentences: [],
           bookmarkedSentences: [],
           lastPracticedAt: null,
+          isVideo: Boolean((lesson as any).isVideo),
+          externalId: (lesson as any).externalId ?? null,
         };
       });
     }

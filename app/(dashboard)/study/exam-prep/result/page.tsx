@@ -525,7 +525,7 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
           <button
             type="button"
             onClick={handleReturnToHub}
-            className="w-[48%] sm:w-auto px-3.5 py-2 rounded-xl bg-surface-hover border border-theme text-main text-xs font-bold hover:bg-surface cursor-pointer shadow-2xs text-center truncate font-sans transition-colors"
+            className="w-[48%] sm:w-auto px-4.5 py-2 rounded-full bg-surface-input border border-theme text-main text-xs font-bold hover:bg-surface cursor-pointer text-center truncate font-sans transition-colors"
           >
             <span className="sm:hidden">← Danh Sách Đề</span>
             <span className="hidden sm:inline">← Quay Lại Danh Sách Đề</span>
@@ -535,7 +535,7 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
             <button
               type="button"
               onClick={() => handleStartExam(selectedExam)}
-              className="w-[48%] sm:w-auto px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer font-display text-center truncate transition-colors"
+              className="w-[48%] sm:w-auto px-5 py-2 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer font-sans text-center truncate transition-colors"
             >
               <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={1.8} />
               <span className="sm:hidden">Thi Lại Đề Này</span>

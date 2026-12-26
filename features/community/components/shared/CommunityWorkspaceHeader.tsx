@@ -73,7 +73,7 @@ export const CommunityWorkspaceHeader: React.FC<CommunityWorkspaceHeaderProps> =
   const renderHeaderAction = () => {
     if (activeTab === "LEADERBOARD") {
       return (
-        <Link href="/study/practice" className={HEADER_BTN_CLASS}>
+        <Link href="/vocabulary" className={HEADER_BTN_CLASS}>
           <span>Vào luyện tập</span>
           <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
         </Link>

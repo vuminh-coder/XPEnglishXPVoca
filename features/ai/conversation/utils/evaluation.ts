@@ -18,6 +18,7 @@ import {
   resolveActiveStorageUserId,
 } from "@/shared/utils/storageKeys";
 import { AI_CONVERSATION_XP_BY_GRADE } from "@/shared/constants/aiConversationXp";
+import { normalizeAiPhraseKey } from "@/features/vocabulary/utils/aiSavedVocabUtils";
 
 export const CONV_LAST_RESULT_KEY = "xp_conv_last_result";
 export const CONV_RESULT_KEY_PREFIX = "xp_conv_result_";
@@ -526,7 +527,7 @@ function summarizeEnglishRichness(
  * Deterministic idempotent ID for saving AI grammar/phrasing corrections into SM-2.
  */
 export function buildAiFixVocabId(seedText: string): string {
-  const normalized = String(seedText || "").trim().toLowerCase();
+  const normalized = normalizeAiPhraseKey(seedText);
   let hash = 2166136261;
   for (let i = 0; i < normalized.length; i++) {
     hash ^= normalized.charCodeAt(i);

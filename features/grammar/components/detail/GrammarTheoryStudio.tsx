@@ -50,7 +50,7 @@ export function GrammarTheoryStudio({
         <button
           type="button"
           onClick={onStartPractice}
-          className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+          className="h-10 sm:h-9 px-5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
         >
           Luyện tập trắc nghiệm ngay
         </button>
@@ -135,7 +135,7 @@ export function GrammarTheoryStudio({
             {lessonData.signalWords.map((sig, idx) => (
               <span
                 key={`${sig}-${idx}`}
-                className="px-2.5 py-1 rounded-lg bg-canvas-subtle border border-theme text-xs font-mono font-semibold text-main"
+                className="px-3 py-1 rounded-full bg-canvas-subtle border border-theme text-xs font-mono font-semibold text-main"
               >
                 {sig}
               </span>
@@ -183,7 +183,7 @@ export function GrammarTheoryStudio({
                         onClick={() => handlePlayAudio(usage.example)}
                         aria-label={`Nghe ví dụ: ${usage.example}`}
                         title="Nghe phát âm mẫu"
-                        className={`shrink-0 h-7 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                        className={`shrink-0 h-8 sm:h-7 px-3 rounded-full border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                           isPlaying
                             ? "bg-brand border-brand text-white"
                             : "bg-canvas-subtle border-theme text-sub hover:border-brand/40"
@@ -224,7 +224,7 @@ export function GrammarTheoryStudio({
                         {ex.en}
                       </p>
                       {ex.highlight && (
-                        <span className="px-1.5 py-0.5 rounded bg-canvas-subtle border border-theme text-[0.6875rem] font-mono font-semibold text-brand-text">
+                        <span className="px-2 py-0.5 rounded-full bg-canvas-subtle border border-theme text-[0.6875rem] font-mono font-semibold text-brand-text">
                           {ex.highlight}
                         </span>
                       )}
@@ -239,7 +239,7 @@ export function GrammarTheoryStudio({
                     onClick={() => handlePlayAudio(ex.en)}
                     aria-label={`Phát âm ví dụ ${idx + 1}`}
                     title="Nghe câu tiếng Anh"
-                    className={`shrink-0 w-8 h-8 rounded-lg border flex items-center justify-center cursor-pointer transition-colors ${
+                    className={`shrink-0 w-9 h-9 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center cursor-pointer transition-colors ${
                       isPlaying
                         ? "bg-brand border-brand text-white"
                         : "bg-canvas-subtle border-theme text-sub hover:border-brand/40"

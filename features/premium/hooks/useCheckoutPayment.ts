@@ -8,6 +8,7 @@ import {
   resolveClientPaymentsUiVersion,
   type PaymentsUiVersion,
 } from "@/infrastructure/security/paymentsUiVersion";
+import { isSyntheticOAuthEmail } from "@/infrastructure/auth/emailVerificationClient";
 import { PlanKey } from "../types";
 import { PLANS } from "../constants";
 
@@ -31,6 +32,7 @@ export type CheckoutGateState =
   | {
       type:
         | "UNAUTHENTICATED"
+        | "EMAIL_NOT_VERIFIED"
         | "ALREADY_LIFETIME"
         | "PLAN_RETIRED"
         | "ORDER_ERROR";
@@ -155,6 +157,7 @@ export function useCheckoutPayment() {
   const [isVerifying, setIsVerifying] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [isCreatingOrder, setIsCreatingOrder] = useState(false);
+  const [isRecheckingVerification, setIsRecheckingVerification] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [paymentAvailability, setPaymentAvailability] = useState<
     "checking" | "enabled" | "disabled"
@@ -295,6 +298,17 @@ export function useCheckoutPayment() {
 
         const orderJson = await orderRes.json().catch(() => null);
 
+        if (orderRes.status === 403 && orderJson?.code === "EMAIL_NOT_VERIFIED") {
+          setServerOrder(null);
+          setCheckoutGate({
+            type: "EMAIL_NOT_VERIFIED",
+            message:
+              orderJson.error ||
+              "Vui lòng xác minh địa chỉ email hiện tại trước khi nâng cấp tài khoản Premium.",
+          });
+          return;
+        }
+
         if (orderRes.status === 409 && orderJson?.code === "ALREADY_LIFETIME") {
           setServerOrder(null);
           setCheckoutGate({
@@ -372,6 +386,17 @@ export function useCheckoutPayment() {
             return;
           }
 
+          if (!user.emailVerifiedAt) {
+            setServerOrder(null);
+            setCheckoutGate({
+              type: "EMAIL_NOT_VERIFIED",
+              message: isSyntheticOAuthEmail(user.email)
+                ? "Tài khoản mạng xã hội hiện chưa gắn email thực. Vui lòng cập nhật và xác minh email trong Cài đặt trước khi nâng cấp Premium."
+                : "Bạn vẫn học miễn phí bình thường. Vui lòng xác minh địa chỉ email trước khi nâng cấp tài khoản Premium.",
+            });
+            return;
+          }
+
           const v1Res = await fetch("/api/subscription/checkout", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -391,6 +416,17 @@ export function useCheckoutPayment() {
           if (v1Json?.code === "PAYMENTS_DISABLED" || v1Json?.paymentsEnabled === false) {
             setPaymentAvailability("disabled");
             setServerOrder(null);
+            return;
+          }
+
+          if (v1Res.status === 403 && v1Json?.code === "EMAIL_NOT_VERIFIED") {
+            setServerOrder(null);
+            setCheckoutGate({
+              type: "EMAIL_NOT_VERIFIED",
+              message:
+                v1Json.error ||
+                "Vui lòng xác minh địa chỉ email hiện tại trước khi nâng cấp tài khoản Premium.",
+            });
             return;
           }
 
@@ -437,6 +473,17 @@ export function useCheckoutPayment() {
             type: "PLAN_RETIRED",
             message:
               "Gói trọn đời đã ngừng mở bán mới. Vui lòng chọn Gói 1 năm hoặc Gói 1 tháng để tiếp tục.",
+          });
+          return;
+        }
+
+        if (!user.emailVerifiedAt) {
+          setServerOrder(null);
+          setCheckoutGate({
+            type: "EMAIL_NOT_VERIFIED",
+            message: isSyntheticOAuthEmail(user.email)
+              ? "Tài khoản mạng xã hội hiện chưa gắn email thực. Vui lòng cập nhật và xác minh email trong Cài đặt trước khi nâng cấp Premium."
+              : "Bạn vẫn học miễn phí bình thường. Vui lòng xác minh địa chỉ email trước khi nâng cấp tài khoản Premium.",
           });
           return;
         }
@@ -495,7 +542,7 @@ export function useCheckoutPayment() {
     };
     // Intentionally exclude serverOrder/unlockPaidReceipt to avoid re-running on state update
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedKey, user?.id, isAuthenticatedUser, retryCounter, queryOrderId, queryResult]);
+  }, [selectedKey, user?.id, user?.emailVerifiedAt, isAuthenticatedUser, retryCounter, queryOrderId, queryResult]);
 
   const handleCopy = (text: string, fieldName: string) => {
     navigator.clipboard.writeText(text);
@@ -766,6 +813,27 @@ export function useCheckoutPayment() {
     setRetryCounter((c) => c + 1);
   }, [adultOrGuardianConfirmed, createV2Order, uiVersion]);
 
+  const recheckEmailVerification = useCallback(async () => {
+    setIsRecheckingVerification(true);
+    try {
+      await useAuthStore.getState().checkSession();
+      const refreshedUser = useAuthStore.getState().user;
+      if (refreshedUser?.emailVerifiedAt) {
+        setCheckoutGate(null);
+        setRetryCounter((c) => c + 1);
+        return true;
+      }
+      addToast({
+        type: "info",
+        title: "Email chưa được xác minh",
+        message: "Hãy bấm liên kết trong email hoặc nhập mã xác minh rồi kiểm tra lại.",
+      });
+      return false;
+    } finally {
+      setIsRecheckingVerification(false);
+    }
+  }, [addToast]);
+
   const transferContent = useMemo(() => {
     if (activeServerOrder?.transferSyntax) return activeServerOrder.transferSyntax;
     const rawUserId = user?.id;
@@ -801,6 +869,8 @@ export function useCheckoutPayment() {
     isVerifying,
     isCancelling,
     isCreatingOrder,
+    isRecheckingVerification,
+    userEmail: user?.email ?? null,
     isSuccess,
     paymentAvailability,
     checkoutGate,
@@ -810,6 +880,7 @@ export function useCheckoutPayment() {
     handleCreateOrder,
     handleCreateFreshOrder,
     retryCheckoutInit,
+    recheckEmailVerification,
     hasActiveOrder: Boolean(activeServerOrder),
     adultOrGuardianConfirmed,
     setAdultOrGuardianConfirmed,

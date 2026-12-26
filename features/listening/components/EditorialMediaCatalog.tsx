@@ -72,6 +72,7 @@ export interface EditorialMediaTileProps {
   categoryLabel: string;
   durationLabel?: string;
   title: string;
+  titleClassName?: string;
   countLabel: string;
   isSelected?: boolean;
   isCompleted?: boolean;
@@ -91,6 +92,7 @@ export function EditorialMediaTile({
   categoryLabel,
   durationLabel,
   title,
+  titleClassName = "",
   countLabel,
   isSelected = false,
   isCompleted = false,
@@ -154,7 +156,7 @@ export function EditorialMediaTile({
               isSelected
                 ? "text-brand-text"
                 : "text-main lg:group-hover:text-brand-text"
-            }`}
+            } ${titleClassName}`}
             title={title}
           >
             {title}

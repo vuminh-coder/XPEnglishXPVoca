@@ -1,7 +1,32 @@
 ﻿import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { ListeningLesson } from "@/features/listening/utils/listeningParser";
+
+const safeListeningStorage: StateStorage = {
+  getItem: (name) => {
+    try {
+      if (typeof window !== "undefined" && typeof window.localStorage?.getItem === "function") {
+        return window.localStorage.getItem(name);
+      }
+    } catch {}
+    return null;
+  },
+  setItem: (name, value) => {
+    try {
+      if (typeof window !== "undefined" && typeof window.localStorage?.setItem === "function") {
+        window.localStorage.setItem(name, value);
+      }
+    } catch {}
+  },
+  removeItem: (name) => {
+    try {
+      if (typeof window !== "undefined" && typeof window.localStorage?.removeItem === "function") {
+        window.localStorage.removeItem(name);
+      }
+    } catch {}
+  },
+};
 
 export interface WordScore {
   word: string;
@@ -60,6 +85,22 @@ export const useListeningStore = create<ListeningStore>()(
       syncOwnerUser: (userId) => {
         const nextOwner = userId || null;
         const currentOwner = get().ownerUserId;
+        if (nextOwner === null) {
+          if (
+            currentOwner !== null ||
+            get().completedLessonIds.length > 0 ||
+            get().completedRoleplayGoalIds.length > 0 ||
+            get().userAttempts.length > 0
+          ) {
+            set({
+              ownerUserId: null,
+              completedLessonIds: [],
+              completedRoleplayGoalIds: [],
+              userAttempts: [],
+            });
+          }
+          return;
+        }
         if (currentOwner === nextOwner) return;
         // Clear per-account session caches when switching accounts to prevent cross-account leakage (LS-09)
         if (currentOwner !== null && nextOwner !== currentOwner) {
@@ -116,6 +157,7 @@ export const useListeningStore = create<ListeningStore>()(
     }),
     {
       name: "xp_voca_listening_store",
+      storage: createJSONStorage(() => safeListeningStorage),
     }
   )
 );

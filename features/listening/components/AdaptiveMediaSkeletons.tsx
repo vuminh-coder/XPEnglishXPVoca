@@ -1,7 +1,6 @@
 "use client";
 
-import React, { Suspense, useSyncExternalStore } from "react";
-import { useSearchParams } from "next/navigation";
+import React, { useSyncExternalStore } from "react";
 import {
   ListeningListingSkeleton,
   ListeningStudioSkeleton,
@@ -29,55 +28,15 @@ export function isLikelyVideoLessonId(id: string | null | undefined): boolean {
   );
 }
 
-function resolveMediaSkeletonFromParams(
-  params: URLSearchParams | Readonly<URLSearchParams>,
-  forcedMedia?: "audio" | "video"
-) {
-  const idParam = params.get("id") || params.get("lessonId");
-  const isShadowing = params.get("mode") === "shadowing";
-  const isVideo =
-    forcedMedia === "video" ||
-    (forcedMedia !== "audio" && isLikelyVideoLessonId(idParam));
-
-  if (idParam) {
-    if (isShadowing) {
-      return isVideo ? <ShadowingVideoStudioSkeleton /> : <ShadowingStudioSkeleton />;
-    }
-    return isVideo ? <VideoStudioSkeleton /> : <ListeningStudioSkeleton />;
-  }
-
-  if (isShadowing) {
-    return isVideo ? <ShadowingVideoListingSkeleton /> : <ShadowingListingSkeleton />;
-  }
-  return isVideo ? <VideoListingSkeleton /> : <ListeningListingSkeleton />;
-}
-
-function SearchParamsAdaptiveInner({
-  forcedMedia,
-}: {
-  forcedMedia?: "audio" | "video";
-}) {
-  const searchParams = useSearchParams();
-  return resolveMediaSkeletonFromParams(searchParams, forcedMedia);
-}
-
 /**
- * Use inside Next.js App Router `loading.tsx` (wraps `useSearchParams` in an isolated Suspense).
+ * Use inside Next.js App Router `loading.tsx` for Audio routes without suspending.
  */
 export function AdaptiveListeningAudioLoading() {
-  return (
-    <Suspense fallback={<ListeningListingSkeleton />}>
-      <SearchParamsAdaptiveInner forcedMedia="audio" />
-    </Suspense>
-  );
+  return <ClientUrlAdaptiveMediaFallback forcedMedia="audio" />;
 }
 
 export function AdaptiveListeningVideoLoading() {
-  return (
-    <Suspense fallback={<VideoListingSkeleton />}>
-      <SearchParamsAdaptiveInner forcedMedia="video" />
-    </Suspense>
-  );
+  return <ClientUrlAdaptiveMediaFallback forcedMedia="video" />;
 }
 
 const emptySubscribe = () => () => {};

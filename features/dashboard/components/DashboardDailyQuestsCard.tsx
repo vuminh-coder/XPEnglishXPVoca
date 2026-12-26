@@ -15,6 +15,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { DashboardDailyQuestsSkeleton } from "./skeletons/DashboardDailyQuestsSkeleton";
 
 export interface ChallengeItem {
   id: string;
@@ -80,7 +81,7 @@ const QUEST_CONFIG: Record<string, QuestMeta> = {
 };
 
 const DEFAULT_QUEST_META: QuestMeta = {
-  href: "/study/practice",
+  href: "/vocabulary",
   actionLabel: "Mở bài luyện",
   barGradient: "bg-brand",
   iconBg: "bg-brand-tint",
@@ -147,38 +148,28 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
         </div>
 
         <div className="flex items-center gap-2 shrink-0 text-xs tabular-nums">
-          {unclaimedCount > 0 && (
-            <span className="font-semibold text-amber-text flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{unclaimedCount} chờ nhận</span>
-            </span>
+          {isLoadingChallenges ? (
+            <ShimmerBox className="h-4 w-9 rounded shrink-0" />
+          ) : (
+            <>
+              {unclaimedCount > 0 && (
+                <span className="font-semibold text-amber-text flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{unclaimedCount} chờ nhận</span>
+                </span>
+              )}
+              <span className="font-semibold text-brand-text">
+                {achievedCount}/{segmentCount}
+              </span>
+            </>
           )}
-          <span className="font-semibold text-brand-text">
-            {achievedCount}/{segmentCount}
-          </span>
         </div>
       </div>
 
       {/* Quest Rows */}
       <div className="flex-1 flex flex-col justify-center">
         {isLoadingChallenges ? (
-          <div className="divide-y divide-[var(--xp-border)] flex-1 flex flex-col justify-between">
-            {[1, 2, 3, 4, 5].map((idx) => (
-              <div
-                key={idx}
-                className="flex items-center justify-between gap-3 py-2.5 first:pt-1 last:pb-1"
-              >
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <ShimmerBox className="w-9 h-9 rounded-full shrink-0" />
-                  <div className="space-y-1.5 flex-1">
-                    <ShimmerBox className="h-3.5 w-32 sm:w-44 rounded" />
-                    <ShimmerBox className="h-1.5 w-24 rounded-full" />
-                  </div>
-                </div>
-                <ShimmerBox className="h-4 w-4 rounded shrink-0" />
-              </div>
-            ))}
-          </div>
+          <DashboardDailyQuestsSkeleton withFrameChrome={false} />
         ) : sortedChallenges.length === 0 ? (
           <div className="py-6 text-left space-y-2">
             <div className="flex items-center gap-2 text-emerald-text text-sm font-semibold">
@@ -196,7 +187,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
             </Link>
           </div>
         ) : (
-          <div className="divide-y divide-[var(--xp-border)] flex-1 flex flex-col justify-between">
+          <div className="animate-section-reveal divide-y divide-[var(--xp-border)] flex-1 flex flex-col justify-between">
             {sortedChallenges.map((ch) => {
               const hasReachedGoal =
                 ch.progress >= ch.target || Boolean(ch.isCompleted);

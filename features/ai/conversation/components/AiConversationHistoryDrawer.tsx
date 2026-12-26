@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ChevronRight, ExternalLink, History, Trash2, X } from "lucide-react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ConversationHistorySkeleton } from "./skeletons";
 import type { PastSession } from "../types";
 import {
   getConversationTopic,
@@ -53,7 +53,7 @@ export function AiConversationHistoryDrawer({
   };
 
   return (
-    <AnimatePresence>
+    <AnimatePresence initial={false}>
       {isOpen && (
         <div className="fixed inset-0 z-[var(--z-modal)] flex justify-end bg-[var(--bg-modal-overlay)] backdrop-blur-[2px]">
           <motion.div
@@ -92,20 +92,7 @@ export function AiConversationHistoryDrawer({
             {/* Flat Body */}
             <div className="flex-1 overflow-y-auto min-h-0">
               {isLoadingHistory ? (
-                <div className="divide-y divide-[var(--xp-border)]">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div
-                      key={i}
-                      className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3"
-                    >
-                      <div className="space-y-2 flex-1">
-                        <ShimmerBox className="w-36 h-4 rounded" />
-                        <ShimmerBox className="w-28 h-3 rounded" />
-                      </div>
-                      <ShimmerBox className="w-16 h-5 rounded-md shrink-0" />
-                    </div>
-                  ))}
-                </div>
+                <ConversationHistorySkeleton count={4} />
               ) : selectedPastSession ? (
                 /* Flat Detail View */
                 <div className="flex flex-col">
@@ -231,7 +218,7 @@ export function AiConversationHistoryDrawer({
                 </div>
               ) : pastSessions.length > 0 ? (
                 /* Flat List View */
-                <div className="divide-y divide-[var(--xp-border)]">
+                <div className="divide-y divide-[var(--xp-border)] animate-section-reveal">
                   {pastSessions.map((session, idx) => {
                     const customTopic =
                       session.customTopic ||

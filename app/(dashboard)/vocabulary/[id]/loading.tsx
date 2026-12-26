@@ -54,32 +54,32 @@ export default function VocabDetailLoading() {
               <div className="flex items-center justify-between gap-3">
                 <ShimmerText className="h-4 w-28 rounded" />
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <ShimmerBox className="h-8 w-20 rounded-lg" />
-                  <ShimmerBox className="h-8 w-16 rounded-lg" />
-                  <ShimmerBox className="h-8 w-18 rounded-lg" />
+                  <ShimmerBox className="h-9 w-22 rounded-full" />
+                  <ShimmerBox className="h-9 w-18 rounded-full" />
+                  <ShimmerBox className="h-9 w-20 rounded-full" />
                 </div>
               </div>
               <ShimmerBox className="h-1 w-full rounded-full" />
             </div>
 
             {/* 3D Perspective Flashcard */}
-            <div className="w-full min-h-[18.125rem] sm:min-h-[20.625rem] rounded-2xl border border-theme bg-surface p-6 sm:p-8 flex flex-col justify-between items-center">
+            <div className="w-full min-h-[20rem] sm:min-h-[20.625rem] rounded-[24px] border border-theme bg-surface p-6 sm:p-8 flex flex-col justify-between items-center">
               <div className="w-full flex items-center justify-between">
                 <ShimmerText className="h-3.5 w-28 rounded" />
                 <ShimmerText className="h-3.5 w-32 rounded" />
               </div>
               <div className="space-y-3 flex flex-col items-center">
                 <ShimmerText className="h-10 sm:h-11 w-48 rounded-lg" />
-                <ShimmerBox className="h-8 w-28 rounded-full" />
+                <ShimmerBox className="h-9 w-28 rounded-full" />
               </div>
               <ShimmerText className="h-3.5 w-44 rounded opacity-75" />
             </div>
 
             {/* Bottom Card Navigation & Shortcut Hints */}
             <div className="flex items-center justify-between pt-2">
-              <ShimmerBox className="h-9 w-24 rounded-lg" />
-              <ShimmerBox className="h-9 w-36 rounded-lg bg-brand/25" />
-              <ShimmerBox className="h-9 w-24 rounded-lg" />
+              <ShimmerBox className="h-10 w-24 rounded-full" />
+              <ShimmerBox className="h-10 w-40 rounded-full bg-brand/25" />
+              <ShimmerBox className="h-10 w-24 rounded-full" />
             </div>
             <div className="hidden sm:flex items-center justify-center gap-4 pt-1">
               <ShimmerText className="h-3 w-64 rounded opacity-70" />
@@ -88,7 +88,7 @@ export default function VocabDetailLoading() {
 
           <div className="lg:col-span-4 lg:border-l border-theme lg:pl-7 space-y-5">
             <div className="space-y-2.5">
-              <ShimmerBox className="w-full aspect-[16/10] sm:aspect-[4/3] rounded-xl" />
+              <ShimmerBox className="w-full aspect-[16/10] sm:aspect-[4/3] rounded-[20px]" />
               <div className="flex items-center justify-between">
                 <ShimmerText className="h-3.5 w-24 rounded" />
                 <ShimmerText className="h-3.5 w-20 rounded" />
@@ -101,7 +101,7 @@ export default function VocabDetailLoading() {
                 {[68, 84, 56, 76, 64, 92, 60, 74, 80, 62].map((w, i) => (
                   <ShimmerBox
                     key={i}
-                    className="h-7 rounded-lg"
+                    className="h-8 rounded-full"
                     style={{ width: w }}
                   />
                 ))}

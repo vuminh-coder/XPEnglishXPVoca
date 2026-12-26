@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
 vi.mock("@/infrastructure/database/prisma", () => ({
@@ -364,18 +364,58 @@ describe("Daily Quest Reset & Dashboard Header Unboxed UI", () => {
     expect(useNotificationStore.getState().toasts.some((t) => t.title === "Đã bật thông báo")).toBe(true);
   });
 
-  it("7. ToastContainer renders unboxed hairline strips without rounded-2xl card borders or shadow-xl", () => {
+  it("7. ToastContainer renders Dashboard check-in pill style (rounded-full, circular icon badge, zero border-l-2 or rounded-xl)", () => {
+    useNotificationStore.setState({ toasts: [], notificationsEnabled: true });
     useNotificationStore.getState().addToast({
       type: "success",
-      title: "Đã bật thông báo",
-      message: "Bạn sẽ nhận được thông báo điểm danh.",
+      title: "Điểm danh thành công!",
+      message: "+15 XP, +20 Vàng và +5 phút luyện tập đã được cộng vào tài khoản!",
+    });
+    useNotificationStore.getState().addToast({
+      type: "error",
+      title: "Điểm danh thất bại",
+      message: "Không thể đồng bộ điểm danh với máy chủ. Đã hoàn tác trạng thái.",
+    });
+    useNotificationStore.getState().addToast({
+      type: "warning",
+      title: "Gửi câu hỏi AI quá nhanh",
     });
 
-    const { container } = render(<ToastContainer />);
-    expect(screen.getByText("Đã bật thông báo")).toBeInTheDocument();
+    const { container, rerender } = render(<ToastContainer />);
+    expect(screen.getByText("Điểm danh thành công!")).toBeInTheDocument();
+    expect(screen.getByText("Điểm danh thất bại")).toBeInTheDocument();
+    expect(screen.getByText("Gửi câu hỏi AI quá nhanh")).toBeInTheDocument();
+
+    // Pill shape + semantic tints matching Dashboard check-in / action buttons
+    expect(container.innerHTML).toContain("rounded-full");
+    expect(container.innerHTML).toContain("bg-emerald-tint");
+    expect(container.innerHTML).toContain("bg-emerald-accent");
+    expect(container.innerHTML).toContain("bg-crimson-tint");
+    expect(container.innerHTML).toContain("bg-crimson-accent");
+    expect(container.innerHTML).toContain("bg-amber-tint");
+    expect(container.innerHTML).toContain("bg-amber-accent");
+
+    // Old clipped left-accent rectangle classes are completely gone
+    expect(container.innerHTML).not.toContain("border-l-2");
+    expect(container.innerHTML).not.toContain("rounded-xl");
     expect(container.innerHTML).not.toContain("rounded-2xl");
     expect(container.innerHTML).not.toContain("shadow-xl");
     expect(container.innerHTML).not.toContain("ring-1");
-    expect(container.innerHTML).toContain("border-l-2");
+
+    // Info & neutral tones + dismiss button work cleanly
+    act(() => {
+      useNotificationStore.setState({ toasts: [], notificationsEnabled: true });
+      useNotificationStore.getState().addToast({
+        type: "info",
+        title: "Đã tạm ẩn trợ lý XP Mentor",
+      });
+    });
+    rerender(<ToastContainer />);
+    expect(screen.getByText("Đã tạm ẩn trợ lý XP Mentor")).toBeInTheDocument();
+    expect(container.innerHTML).toContain("bg-brand-tint");
+    expect(container.innerHTML).toContain("bg-brand");
+
+    fireEvent.click(screen.getByRole("button", { name: "Đóng thông báo" }));
+    expect(useNotificationStore.getState().toasts).toHaveLength(0);
   });
 });

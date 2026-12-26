@@ -26,21 +26,246 @@ import {
 export const dynamic = "force-dynamic";
 
 type SkillKey = PracticeSkillKey;
+type AnalyticsSection = "metrics" | "heatmap" | "charts";
+
+function parseAnalyticsSection(request: Request): AnalyticsSection | null {
+  try {
+    const raw = new URL(request.url).searchParams.get("section");
+    if (raw === "metrics" || raw === "heatmap" || raw === "charts") {
+      return raw;
+    }
+  } catch {
+    // Synthetic test URL without full origin falls back cleanly to full analytics payload
+  }
+  return null;
+}
+
+function sliceAnalyticsBySection(data: any, section: AnalyticsSection) {
+  if (section === "metrics") {
+    return { stats: data.stats };
+  }
+  if (section === "heatmap") {
+    return { heatmap: data.heatmap };
+  }
+  return { series: data.series, perSkill: data.perSkill };
+}
+
+async function resolveWeeklyRankStr(
+  userId: string,
+  userWeeklyXp: number,
+  userWeeklyMinutes: number,
+  weekStartStr: string,
+  boundedWeekEndStr: string
+): Promise<string> {
+  if (userWeeklyXp <= 0) return "--";
+  try {
+    const higherUsersResult = await prisma.$queryRaw<{ count: number }[]>`
+      SELECT COUNT(*)::int as count FROM (
+        SELECT
+          user_id,
+          COALESCE(SUM(xp_earned), 0)::int as periodic_xp,
+          COALESCE(SUM(minutes), 0)::int as periodic_minutes
+        FROM daily_skill_practice
+        WHERE date >= ${weekStartStr} AND date <= ${boundedWeekEndStr}
+        GROUP BY user_id
+      ) AS higher
+      WHERE (higher.periodic_xp > ${userWeeklyXp})
+         OR (higher.periodic_xp = ${userWeeklyXp} AND higher.periodic_minutes > ${userWeeklyMinutes})
+         OR (higher.periodic_xp = ${userWeeklyXp} AND higher.periodic_minutes = ${userWeeklyMinutes} AND higher.user_id < ${userId});
+    `;
+    const higherCount = Number(higherUsersResult?.[0]?.count ?? 0);
+    return `#${higherCount + 1}`;
+  } catch (rawError) {
+    if (isDatabaseUnavailableError(rawError)) throw rawError;
+    console.warn("[analytics] Fallback scalar rank count:", rawError);
+    return "--";
+  }
+}
+
+function buildPracticeDateMap(
+  practiceRecords: any[] = [],
+  examAttempts: any[] = [],
+  listeningProgresses: any[] = []
+) {
+  const practiceDateMap: Record<
+    string,
+    {
+      totalMinutes: number;
+      totalXp: number;
+      skills: Record<SkillKey, { minutes: number; xp: number }>;
+      extraActivityCount: number;
+    }
+  > = {};
+
+  const ensureEntry = (dt: string) => {
+    if (!practiceDateMap[dt]) {
+      practiceDateMap[dt] = {
+        totalMinutes: 0,
+        totalXp: 0,
+        skills: {
+          dictation: { minutes: 0, xp: 0 },
+          shadowing: { minutes: 0, xp: 0 },
+          speaking: { minutes: 0, xp: 0 },
+          vocab: { minutes: 0, xp: 0 },
+          writing: { minutes: 0, xp: 0 },
+        },
+        extraActivityCount: 0,
+      };
+    }
+    return practiceDateMap[dt];
+  };
+
+  practiceRecords.forEach((rec: any) => {
+    const bucket = normalizeAnalyticsSkillBucket(rec.skill);
+    const entry = ensureEntry(rec.date);
+    const mins = rec.minutes || 0;
+    const xp = rec.xpEarned || 0;
+
+    entry.totalXp += xp;
+    if (isPracticeSkillKey(bucket)) {
+      entry.totalMinutes += mins;
+      entry.skills[bucket].minutes += mins;
+      entry.skills[bucket].xp += xp;
+    } else {
+      entry.extraActivityCount += 1;
+    }
+  });
+
+  examAttempts.forEach((exam: any) => {
+    const examDate = getLocalDateString(new Date(exam.startedAt));
+    ensureEntry(examDate).extraActivityCount += 2;
+  });
+
+  listeningProgresses.forEach((lp: any) => {
+    const lpDate = getLocalDateString(new Date(lp.lastPracticedAt));
+    ensureEntry(lpDate).extraActivityCount += 1;
+  });
+
+  return practiceDateMap;
+}
+
+function buildChartsSeriesFromMap(
+  practiceDateMap: ReturnType<typeof buildPracticeDateMap>,
+  today: Date
+) {
+  const milestoneDates = getRolling30DayMilestoneDates(today);
+  const milestoneIsoDates = getRolling30DayMilestoneIsoDates(today);
+
+  const perSkillMinutes: Record<SkillKey, number[]> = {
+    dictation: createZeroMilestoneSeries(),
+    shadowing: createZeroMilestoneSeries(),
+    speaking: createZeroMilestoneSeries(),
+    vocab: createZeroMilestoneSeries(),
+    writing: createZeroMilestoneSeries(),
+  };
+
+  const perSkillXp: Record<SkillKey, number[]> = {
+    dictation: createZeroMilestoneSeries(),
+    shadowing: createZeroMilestoneSeries(),
+    speaking: createZeroMilestoneSeries(),
+    vocab: createZeroMilestoneSeries(),
+    writing: createZeroMilestoneSeries(),
+  };
+
+  const overallMinutes: number[] = createZeroMilestoneSeries();
+  const overallXp: number[] = createZeroMilestoneSeries();
+
+  ROLLING_30D_BUCKET_RANGES.forEach((range, mIdx) => {
+    let bucketMinutes = 0;
+    let bucketXp = 0;
+    const skillMins: Record<SkillKey, number> = {
+      dictation: 0,
+      shadowing: 0,
+      speaking: 0,
+      vocab: 0,
+      writing: 0,
+    };
+    const skillXps: Record<SkillKey, number> = {
+      dictation: 0,
+      shadowing: 0,
+      speaking: 0,
+      vocab: 0,
+      writing: 0,
+    };
+
+    for (let dayOffset = range.startOffset; dayOffset <= range.endOffset; dayOffset++) {
+      const iso = getShiftedAppDateString(dayOffset, today);
+      const dayData = practiceDateMap[iso];
+
+      if (dayData) {
+        bucketMinutes += dayData.totalMinutes;
+        bucketXp += dayData.totalXp;
+        PRACTICE_SKILLS.forEach((sk) => {
+          skillMins[sk] += dayData.skills[sk]?.minutes || 0;
+          skillXps[sk] += dayData.skills[sk]?.xp || 0;
+        });
+      }
+    }
+
+    overallMinutes[mIdx] = bucketMinutes;
+    overallXp[mIdx] = bucketXp;
+    PRACTICE_SKILLS.forEach((sk) => {
+      perSkillMinutes[sk][mIdx] = skillMins[sk];
+      perSkillXp[sk][mIdx] = skillXps[sk];
+    });
+  });
+
+  return {
+    series: {
+      dates: milestoneDates,
+      isoDates: milestoneIsoDates,
+      minutesSeries: overallMinutes,
+      xpSeries: overallXp,
+    },
+    perSkill: {
+      dictation: { minutes: perSkillMinutes.dictation, xp: perSkillXp.dictation },
+      shadowing: { minutes: perSkillMinutes.shadowing, xp: perSkillXp.shadowing },
+      speaking: { minutes: perSkillMinutes.speaking, xp: perSkillXp.speaking },
+      vocab: { minutes: perSkillMinutes.vocab, xp: perSkillXp.vocab },
+      writing: { minutes: perSkillMinutes.writing, xp: perSkillXp.writing },
+    },
+  };
+}
+
+function buildHeatmapFromMap(
+  practiceDateMap: ReturnType<typeof buildPracticeDateMap>,
+  today: Date
+) {
+  const heatmapActivityMap: Record<
+    string,
+    { minutes: number; xp: number; extraActivityCount: number }
+  > = {};
+  Object.entries(practiceDateMap).forEach(([iso, dayVal]) => {
+    heatmapActivityMap[iso] = {
+      minutes: dayVal.totalMinutes,
+      xp: dayVal.totalXp,
+      extraActivityCount: dayVal.extraActivityCount,
+    };
+  });
+  const { weeks, totalActivities } = buildMonSunHeatmapMatrix(heatmapActivityMap, today, 24);
+  return { weeks, totalActivities };
+}
 
 export async function GET(request: Request) {
   try {
     const authUserId = await getAuthenticatedUserId(request);
     const userId = authUserId || "local_user";
+    const section = parseAnalyticsSection(request);
 
     const today = new Date();
     const todayStr = getLocalDateString(today);
 
     const cacheKey = `analytics:${userId}:${todayStr}`;
+    const sectionCacheKey = section ? `${cacheKey}:${section}` : cacheKey;
+
     if (userId !== "local_user") {
       const cachedData = memoryCache.get<any>(cacheKey);
       if (cachedData) {
         return NextResponse.json(
-          { success: true, data: cachedData },
+          {
+            success: true,
+            data: section ? sliceAnalyticsBySection(cachedData, section) : cachedData,
+          },
           {
             headers: {
               "Cache-Control": "private, no-store",
@@ -49,41 +274,167 @@ export async function GET(request: Request) {
           }
         );
       }
+
+      if (section) {
+        const cachedSection = memoryCache.get<any>(sectionCacheKey);
+        if (cachedSection) {
+          return NextResponse.json(
+            { success: true, data: cachedSection },
+            {
+              headers: {
+                "Cache-Control": "private, no-store",
+                "X-Cache": "HIT",
+              },
+            }
+          );
+        }
+      }
     }
-
-    // 1. GENERATE 30-DAY MILESTONE DATES (-27, -22, -17, -12, -7, -2, 0 [Hôm nay])
-    const milestoneDates = getRolling30DayMilestoneDates(today);
-    const milestoneIsoDates = getRolling30DayMilestoneIsoDates(today);
-
-    // Initialize per-skill series maps (7 milestones)
-    const perSkillMinutes: Record<SkillKey, number[]> = {
-      dictation: createZeroMilestoneSeries(),
-      shadowing: createZeroMilestoneSeries(),
-      speaking: createZeroMilestoneSeries(),
-      vocab: createZeroMilestoneSeries(),
-      writing: createZeroMilestoneSeries(),
-    };
-
-    const perSkillXp: Record<SkillKey, number[]> = {
-      dictation: createZeroMilestoneSeries(),
-      shadowing: createZeroMilestoneSeries(),
-      speaking: createZeroMilestoneSeries(),
-      vocab: createZeroMilestoneSeries(),
-      writing: createZeroMilestoneSeries(),
-    };
-
-    const overallMinutes: number[] = createZeroMilestoneSeries();
-    const overallXp: number[] = createZeroMilestoneSeries();
 
     const totalHeatmapDays = 24 * 7; // 168 days max window covering Mon..today
     const heatmapStartDate = getAppStartOfToday(
       new Date(today.getTime() - (totalHeatmapDays - 1) * 86_400_000)
     );
-
+    const milestoneIsoDates = getRolling30DayMilestoneIsoDates(today);
     const minQueryDate = getShiftedAppDateString(-(totalHeatmapDays - 1), today);
     const maxQueryDate = milestoneIsoDates[milestoneIsoDates.length - 1] || todayStr;
 
-    // Database Results: Direct fail-closed Single Root Query + Scalar Weekly Rank Count
+    // Staged section slices (Top -> Bottom): metrics -> heatmap -> charts
+    if (section === "metrics") {
+      let stats = {
+        currentStreak: 0,
+        longestStreak: 0,
+        wordsLearned: 0,
+        minutesStudied: 0,
+        totalXp: 0,
+        weeklyRank: "--",
+      };
+
+      if (userId !== "local_user") {
+        const { startOfWeekStr: weekStartStr, endOfWeekStr: weekEndStr } =
+          getWeekDateRange(today);
+        const boundedWeekEndStr = todayStr <= weekEndStr ? todayStr : weekEndStr;
+
+        const profile = await prisma.profile.findUnique({
+          where: { id: userId },
+          select: {
+            totalXp: true,
+            minutesStudied: true,
+            currentStreak: true,
+            longestStreak: true,
+            dailySkillPractices: {
+              where: { date: { gte: weekStartStr, lte: boundedWeekEndStr } },
+              select: { minutes: true, xpEarned: true },
+            },
+            _count: {
+              select: {
+                vocabularies: {
+                  where: {
+                    OR: [{ isFavorite: true }, { proficiency: { gt: 0 } }],
+                  },
+                },
+              },
+            },
+          },
+        });
+
+        if (profile) {
+          const weeklyRecords = profile.dailySkillPractices || [];
+          const userWeeklyXp = weeklyRecords.reduce((sum, p) => sum + (p.xpEarned || 0), 0);
+          const userWeeklyMinutes = weeklyRecords.reduce((sum, p) => sum + (p.minutes || 0), 0);
+          const weeklyRankStr = await resolveWeeklyRankStr(
+            userId,
+            userWeeklyXp,
+            userWeeklyMinutes,
+            weekStartStr,
+            boundedWeekEndStr
+          );
+
+          stats = {
+            currentStreak: profile.currentStreak ?? 0,
+            longestStreak: profile.longestStreak ?? profile.currentStreak ?? 0,
+            wordsLearned: profile._count?.vocabularies ?? 0,
+            minutesStudied: profile.minutesStudied || 0,
+            totalXp: profile.totalXp || 0,
+            weeklyRank: weeklyRankStr,
+          };
+        }
+      }
+
+      const metricsPayload = { stats };
+      if (userId !== "local_user") {
+        memoryCache.set(sectionCacheKey, metricsPayload, 60);
+      }
+      return NextResponse.json(
+        { success: true, data: metricsPayload },
+        { headers: { "Cache-Control": "private, no-store", "X-Cache": "MISS" } }
+      );
+    }
+
+    if (section === "heatmap") {
+      let practiceDateMap: ReturnType<typeof buildPracticeDateMap> = {};
+      if (userId !== "local_user") {
+        const profile = await prisma.profile.findUnique({
+          where: { id: userId },
+          select: {
+            dailySkillPractices: {
+              where: { date: { gte: minQueryDate, lte: maxQueryDate } },
+              select: { skill: true, date: true, minutes: true, xpEarned: true },
+            },
+            examAttempts: {
+              where: { startedAt: { gte: heatmapStartDate } },
+              select: { startedAt: true },
+            },
+            listeningProgresses: {
+              where: { lastPracticedAt: { gte: heatmapStartDate } },
+              select: { lastPracticedAt: true },
+            },
+          },
+        });
+        practiceDateMap = buildPracticeDateMap(
+          profile?.dailySkillPractices ?? [],
+          profile?.examAttempts ?? [],
+          profile?.listeningProgresses ?? []
+        );
+      }
+
+      const heatmapPayload = { heatmap: buildHeatmapFromMap(practiceDateMap, today) };
+      if (userId !== "local_user") {
+        memoryCache.set(sectionCacheKey, heatmapPayload, 60);
+      }
+      return NextResponse.json(
+        { success: true, data: heatmapPayload },
+        { headers: { "Cache-Control": "private, no-store", "X-Cache": "MISS" } }
+      );
+    }
+
+    if (section === "charts") {
+      let practiceDateMap: ReturnType<typeof buildPracticeDateMap> = {};
+      if (userId !== "local_user") {
+        const minChartsDateStr = getShiftedAppDateString(-29, today);
+        const profile = await prisma.profile.findUnique({
+          where: { id: userId },
+          select: {
+            dailySkillPractices: {
+              where: { date: { gte: minChartsDateStr, lte: maxQueryDate } },
+              select: { skill: true, date: true, minutes: true, xpEarned: true },
+            },
+          },
+        });
+        practiceDateMap = buildPracticeDateMap(profile?.dailySkillPractices ?? []);
+      }
+
+      const chartsPayload = buildChartsSeriesFromMap(practiceDateMap, today);
+      if (userId !== "local_user") {
+        memoryCache.set(sectionCacheKey, chartsPayload, 60);
+      }
+      return NextResponse.json(
+        { success: true, data: chartsPayload },
+        { headers: { "Cache-Control": "private, no-store", "X-Cache": "MISS" } }
+      );
+    }
+
+    // SINGLE ROOT QUERY (Full Analytics compatibility when no section query is passed)
     let dbData: {
       profile: any;
       weeklyRankStr: string;
@@ -173,32 +524,13 @@ export async function GET(request: Request) {
         const userWeeklyXp = weeklyRecords.reduce((sum, p) => sum + (p.xpEarned || 0), 0);
         const userWeeklyMinutes = weeklyRecords.reduce((sum, p) => sum + (p.minutes || 0), 0);
 
-        // Compute weekly rank matching /api/leaderboard tie-breaker; never fallback to all-time totalXp when 0 XP
-        let weeklyRankStr = "--";
-        if (userWeeklyXp > 0) {
-          try {
-            const higherUsersResult = await prisma.$queryRaw<{ count: number }[]>`
-              SELECT COUNT(*)::int as count FROM (
-                SELECT
-                  user_id,
-                  COALESCE(SUM(xp_earned), 0)::int as periodic_xp,
-                  COALESCE(SUM(minutes), 0)::int as periodic_minutes
-                FROM daily_skill_practice
-                WHERE date >= ${weekStartStr} AND date <= ${boundedWeekEndStr}
-                GROUP BY user_id
-              ) AS higher
-              WHERE (higher.periodic_xp > ${userWeeklyXp})
-                 OR (higher.periodic_xp = ${userWeeklyXp} AND higher.periodic_minutes > ${userWeeklyMinutes})
-                 OR (higher.periodic_xp = ${userWeeklyXp} AND higher.periodic_minutes = ${userWeeklyMinutes} AND higher.user_id < ${userId});
-            `;
-            const higherCount = Number(higherUsersResult?.[0]?.count ?? 0);
-            weeklyRankStr = `#${higherCount + 1}`;
-          } catch (rawError) {
-            if (isDatabaseUnavailableError(rawError)) throw rawError;
-            console.warn("[analytics] Fallback scalar rank count:", rawError);
-            weeklyRankStr = "--";
-          }
-        }
+        const weeklyRankStr = await resolveWeeklyRankStr(
+          userId,
+          userWeeklyXp,
+          userWeeklyMinutes,
+          weekStartStr,
+          boundedWeekEndStr
+        );
 
         dbData = {
           profile,
@@ -219,141 +551,14 @@ export async function GET(request: Request) {
     const currentStreak = profile?.currentStreak ?? 0;
     const longestStreak = profile?.longestStreak ?? profile?.currentStreak ?? 0;
 
-    // Practice date mapping
-    const practiceDateMap: Record<
-      string,
-      {
-        totalMinutes: number;
-        totalXp: number;
-        skills: Record<SkillKey, { minutes: number; xp: number }>;
-        extraActivityCount: number;
-      }
-    > = {};
+    const practiceDateMap = buildPracticeDateMap(
+      dbData?.practiceRecords ?? [],
+      dbData?.examAttempts ?? [],
+      dbData?.listeningProgresses ?? []
+    );
 
-    if (dbData?.practiceRecords) {
-      dbData.practiceRecords.forEach((rec: any) => {
-        const bucket = normalizeAnalyticsSkillBucket(rec.skill);
-        const dt = rec.date;
-        if (!practiceDateMap[dt]) {
-          practiceDateMap[dt] = {
-            totalMinutes: 0,
-            totalXp: 0,
-            skills: {
-              dictation: { minutes: 0, xp: 0 },
-              shadowing: { minutes: 0, xp: 0 },
-              speaking: { minutes: 0, xp: 0 },
-              vocab: { minutes: 0, xp: 0 },
-              writing: { minutes: 0, xp: 0 },
-            },
-            extraActivityCount: 0,
-          };
-        }
-        const mins = rec.minutes || 0;
-        const xp = rec.xpEarned || 0;
-
-        practiceDateMap[dt].totalXp += xp;
-        if (isPracticeSkillKey(bucket)) {
-          practiceDateMap[dt].totalMinutes += mins;
-          practiceDateMap[dt].skills[bucket].minutes += mins;
-          practiceDateMap[dt].skills[bucket].xp += xp;
-        } else {
-          // Keep non-5-skill records (reading, checkin, quests, placement) out of perSkill.vocab
-          practiceDateMap[dt].extraActivityCount += 1;
-        }
-      });
-    }
-
-    // Integrate Exam Attempts into date map
-    if (dbData?.examAttempts) {
-      dbData.examAttempts.forEach((exam: any) => {
-        const examDate = getLocalDateString(new Date(exam.startedAt));
-        if (!practiceDateMap[examDate]) {
-          practiceDateMap[examDate] = {
-            totalMinutes: 0,
-            totalXp: 0,
-            skills: {
-              dictation: { minutes: 0, xp: 0 },
-              shadowing: { minutes: 0, xp: 0 },
-              speaking: { minutes: 0, xp: 0 },
-              vocab: { minutes: 0, xp: 0 },
-              writing: { minutes: 0, xp: 0 },
-            },
-            extraActivityCount: 0,
-          };
-        }
-        practiceDateMap[examDate].extraActivityCount += 2;
-      });
-    }
-
-    // Integrate Listening Progress into date map
-    if (dbData?.listeningProgresses) {
-      dbData.listeningProgresses.forEach((lp: any) => {
-        const lpDate = getLocalDateString(new Date(lp.lastPracticedAt));
-        if (!practiceDateMap[lpDate]) {
-          practiceDateMap[lpDate] = {
-            totalMinutes: 0,
-            totalXp: 0,
-            skills: {
-              dictation: { minutes: 0, xp: 0 },
-              shadowing: { minutes: 0, xp: 0 },
-              speaking: { minutes: 0, xp: 0 },
-              vocab: { minutes: 0, xp: 0 },
-              writing: { minutes: 0, xp: 0 },
-            },
-            extraActivityCount: 0,
-          };
-        }
-        practiceDateMap[lpDate].extraActivityCount += 1;
-      });
-    }
-
-    // 3. POPULATE 30-DAY MILESTONE BUCKETS WITH INTERVAL AGGREGATION (7 points)
-    // Buckets aggregate all 30 days (-29..0) ending cleanly at Today (0..0)
-    // 5. AGGREGATE 30-DAY SERIES FROM REAL DAILY PRACTICE BUCKETS (-29 to 0)
-    const bucketRanges = ROLLING_30D_BUCKET_RANGES;
-
-    bucketRanges.forEach((range, mIdx) => {
-      let bucketMinutes = 0;
-      let bucketXp = 0;
-      const skillMins: Record<SkillKey, number> = { dictation: 0, shadowing: 0, speaking: 0, vocab: 0, writing: 0 };
-      const skillXps: Record<SkillKey, number> = { dictation: 0, shadowing: 0, speaking: 0, vocab: 0, writing: 0 };
-
-      for (let dayOffset = range.startOffset; dayOffset <= range.endOffset; dayOffset++) {
-        const iso = getShiftedAppDateString(dayOffset, today);
-        const dayData = practiceDateMap[iso];
-
-        if (dayData) {
-          bucketMinutes += dayData.totalMinutes;
-          bucketXp += dayData.totalXp;
-          PRACTICE_SKILLS.forEach((sk) => {
-            skillMins[sk] += dayData.skills[sk]?.minutes || 0;
-            skillXps[sk] += dayData.skills[sk]?.xp || 0;
-          });
-        }
-      }
-
-      overallMinutes[mIdx] = bucketMinutes;
-      overallXp[mIdx] = bucketXp;
-      PRACTICE_SKILLS.forEach((sk) => {
-        perSkillMinutes[sk][mIdx] = skillMins[sk];
-        perSkillXp[sk][mIdx] = skillXps[sk];
-      });
-    });
-
-    // 4. CONSTRUCT 6-MONTH HEATMAP MATRIX (24 WEEKS x 7 DAYS T2->CN in +07:00)
-    const heatmapActivityMap: Record<
-      string,
-      { minutes: number; xp: number; extraActivityCount: number }
-    > = {};
-    Object.entries(practiceDateMap).forEach(([iso, dayVal]) => {
-      heatmapActivityMap[iso] = {
-        minutes: dayVal.totalMinutes,
-        xp: dayVal.totalXp,
-        extraActivityCount: dayVal.extraActivityCount,
-      };
-    });
-    const { weeks: heatmapWeeks, totalActivities: heatmapTotalActivities } =
-      buildMonSunHeatmapMatrix(heatmapActivityMap, today, 24);
+    const { series, perSkill } = buildChartsSeriesFromMap(practiceDateMap, today);
+    const heatmap = buildHeatmapFromMap(practiceDateMap, today);
 
     const responsePayload = {
       stats: {
@@ -364,23 +569,9 @@ export async function GET(request: Request) {
         totalXp,
         weeklyRank: weeklyRankStr,
       },
-      series: {
-        dates: milestoneDates,
-        isoDates: milestoneIsoDates,
-        minutesSeries: overallMinutes,
-        xpSeries: overallXp,
-      },
-      perSkill: {
-        dictation: { minutes: perSkillMinutes.dictation, xp: perSkillXp.dictation },
-        shadowing: { minutes: perSkillMinutes.shadowing, xp: perSkillXp.shadowing },
-        speaking: { minutes: perSkillMinutes.speaking, xp: perSkillXp.speaking },
-        vocab: { minutes: perSkillMinutes.vocab, xp: perSkillXp.vocab },
-        writing: { minutes: perSkillMinutes.writing, xp: perSkillXp.writing },
-      },
-      heatmap: {
-        weeks: heatmapWeeks,
-        totalActivities: heatmapTotalActivities,
-      },
+      series,
+      perSkill,
+      heatmap,
     };
 
     if (userId !== "local_user") {

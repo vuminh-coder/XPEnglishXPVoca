@@ -11,7 +11,7 @@ export default function MatchPairsClient() {
   useEffect(() => {
     const qs = new URLSearchParams(searchParams.toString());
     qs.set("tab", "word-link");
-    router.replace(`/study/practice?${qs.toString()}`);
+    router.replace(`/vocabulary?${qs.toString()}`);
   }, [router, searchParams]);
 
   return <PracticeLoading />;

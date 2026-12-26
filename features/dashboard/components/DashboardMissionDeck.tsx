@@ -2,8 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { DashboardMissionDeckSkeleton } from "./skeletons/DashboardMissionDeckSkeleton";
 
 export interface ActiveRoadmapMissionInfo {
   unitNumber: number;
@@ -68,16 +67,14 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
     ? studyPlanTargetUrl
     : activeRoadmapMission?.practiceUrl || studyPlanTargetUrl;
 
+  if (isLoadingPlan) {
+    return <DashboardMissionDeckSkeleton targetHref={targetHref} />;
+  }
+
   return (
-    <motion.div
-      id="dashboard-mission-deck"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-      className="space-y-4 relative text-left"
-    >
+    <div id="dashboard-mission-deck" className="space-y-4 relative text-left">
       {/* Top Meta Line (No middle dots, no font-mono) */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="animate-section-reveal flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold text-brand-text whitespace-nowrap">
           {stageLabel}
         </span>
@@ -87,39 +84,30 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
       </div>
 
       {/* Lesson Headline & Brief */}
-      <div className="space-y-1.5">
-        {isLoadingPlan ? (
-          <div className="space-y-2 py-0.5">
-            <ShimmerBox className="h-6 w-4/5 rounded-md" />
-            <ShimmerBox className="h-4 w-3/5 rounded-md" />
-          </div>
-        ) : (
-          <>
-            <h2 className="text-lg sm:text-[1.375rem] font-bold text-main font-display leading-[1.3] tracking-tight max-w-[54ch]">
-              {displayTitle}
-            </h2>
-            {displaySubtitle && (
-              <div className="max-w-[62ch]">
-                <p
-                  className={`text-sm font-normal text-sub leading-[1.55] ${
-                    isDescExpanded ? "" : "line-clamp-2 sm:line-clamp-1"
-                  }`}
-                >
-                  {displaySubtitle}
-                </p>
-                {displaySubtitle.length > 90 && (
-                  <button
-                    type="button"
-                    aria-expanded={isDescExpanded}
-                    onClick={() => setIsDescExpanded((prev) => !prev)}
-                    className="mt-1 text-xs font-semibold text-brand-text hover:underline cursor-pointer rounded"
-                  >
-                    {isDescExpanded ? "Thu gọn" : "Xem thêm"}
-                  </button>
-                )}
-              </div>
+      <div className="animate-section-reveal space-y-1.5 min-h-[4.75rem] sm:min-h-[4.5rem]">
+        <h2 className="text-lg sm:text-[1.375rem] font-bold text-main font-display leading-[1.3] tracking-tight max-w-[54ch]">
+          {displayTitle}
+        </h2>
+        {displaySubtitle && (
+          <div className="max-w-[62ch]">
+            <p
+              className={`text-sm font-normal text-sub leading-[1.55] ${
+                isDescExpanded ? "" : "line-clamp-2 sm:line-clamp-1"
+              }`}
+            >
+              {displaySubtitle}
+            </p>
+            {displaySubtitle.length > 90 && (
+              <button
+                type="button"
+                aria-expanded={isDescExpanded}
+                onClick={() => setIsDescExpanded((prev) => !prev)}
+                className="mt-1 text-xs font-semibold text-brand-text hover:underline cursor-pointer rounded"
+              >
+                {isDescExpanded ? "Thu gọn" : "Xem thêm"}
+              </button>
             )}
-          </>
+          </div>
         )}
       </div>
 
@@ -154,6 +142,6 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
           Học bài hôm nay
         </Link>
       </div>
-    </motion.div>
+    </div>
   );
 });

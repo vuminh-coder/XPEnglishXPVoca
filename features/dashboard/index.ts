@@ -6,6 +6,7 @@ export { DashboardLeaderboardCard } from "./components/DashboardLeaderboardCard"
 export { DashboardDailyQuestsCard } from "./components/DashboardDailyQuestsCard";
 export { DashboardAiTutorWidget } from "./components/DashboardAiTutorWidget";
 export { DashboardQuickActionsGrid } from "./components/DashboardQuickActionsGrid";
+export * from "./components/skeletons";
 export { useDashboardOverview } from "./hooks/useDashboardOverview";
 export { useDashboardLeaderboard } from "./hooks/useDashboardLeaderboard";
 export { useActiveRoadmapMission } from "./hooks/useActiveRoadmapMission";

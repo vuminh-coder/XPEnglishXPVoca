@@ -311,7 +311,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
   );
 
   return (
-    <div className="w-full relative pt-0 pb-2 sm:py-2 select-none">
+    <div className="w-full relative pt-0 pb-2 sm:py-2 select-none animate-section-reveal">
       <div className="space-y-6 sm:space-y-10">
         {units.length === 0 ? (
           <div className="py-20 text-center space-y-3">

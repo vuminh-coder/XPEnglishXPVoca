@@ -2,6 +2,9 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { useAudioCatalogStore } from "@/stores/audioCatalogStore";
+import { useVideoCatalogStore } from "@/stores/videoCatalogStore";
+import { useListeningStore } from "@/stores/listeningStore";
 import { unlockMobileAudio } from "@/shared/utils/mobileAudio";
 import {
   expandNumericOrAliasTokens,
@@ -383,6 +386,12 @@ export function useShadowingAudioRecorder({
           const isLessonFullyMastered =
             totalSentencesCount > 0 && completedIndicesAll.length >= totalSentencesCount;
 
+          if (isLessonFullyMastered && currentLesson?.id) {
+            useListeningStore.getState().markLessonCompleted(currentLesson.id);
+            useAudioCatalogStore.getState().markAudioCachesStale(currentLesson.id);
+            useVideoCatalogStore.getState().markVideoCachesStale(currentLesson.id);
+          }
+
           // Save progress to PostgreSQL Neon (skip guests / local_user to avoid 401)
           if (currentLesson && user?.id && isAuthenticatedUserId(user.id)) {
             const completedIndices = completedIndicesAll;
@@ -408,7 +417,14 @@ export function useShadowingAudioRecorder({
                     xpEarned: 50,
                     skill: "shadowing",
                   }),
-                }).catch((e) => console.error("Failed to sync completed shadowing progress to database:", e));
+                })
+                  .then((r) => {
+                    if (r.ok && currentLesson?.id) {
+                      useAudioCatalogStore.getState().markAudioCachesStale(currentLesson.id);
+                      useVideoCatalogStore.getState().markVideoCachesStale(currentLesson.id);
+                    }
+                  })
+                  .catch((e) => console.error("Failed to sync completed shadowing progress to database:", e));
               } else {
                 // Debounced non-blocking background sync (1.2s): reduces database write load by ~80%
                 if (progressDebounceTimerRef.current) {

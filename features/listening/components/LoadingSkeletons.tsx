@@ -5,7 +5,10 @@ import {
   ShimmerCircle,
 } from "@/shared/components/feedback/SkeletonLoaders";
 import { JAGGED_ACOUSTIC_SPEECH_SPIKES_95 } from "./StudioWaveformCard";
-import { EditorialTileSkeleton } from "./EditorialMediaCatalog";
+import { ListeningHeaderSkeleton } from "./skeletons/ListeningHeaderSkeleton";
+import { ListeningToolbarSkeleton } from "./skeletons/ListeningToolbarSkeleton";
+import { AudioCatalogSectionsSkeleton } from "./skeletons/AudioTopicSkeletons";
+import { VideoCatalogSectionsSkeleton } from "./skeletons/VideoCategorySkeletons";
 
 /**
  * High-End Shimmer Skeleton Box helper (re-used across Listening components).
@@ -29,80 +32,6 @@ export function ShimmerBox({
 }
 
 /**
- * Shared Listing Editorial Header + Mode Tabs (`Dictation | Shadowing`) + Audio/Video `StudyMediaHubTabs`
- */
-function MediaHubListingHeaderSkeleton({
-  activeMediaTab,
-  practiceMode = "dictation",
-}: {
-  activeMediaTab: "audio" | "video";
-  practiceMode?: "dictation" | "shadowing";
-}) {
-  return (
-    <>
-      {/* Unified Unboxed Editorial Header + Dictation / Shadowing Mode Tabs */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2.5">
-        <div className="flex items-baseline gap-2.5">
-          <ShimmerBox className="h-7 w-44 sm:w-52 rounded-lg" />
-          <ShimmerBox className="hidden md:inline-block h-4 w-64 rounded opacity-70" />
-        </div>
-        <div className="inline-flex items-center gap-5 sm:gap-6 whitespace-nowrap">
-          <div className="relative pb-2 pt-0.5 flex items-center gap-1.5">
-            <ShimmerBox
-              className={`h-4 w-20 rounded ${
-                practiceMode === "dictation" ? "bg-brand/25" : "opacity-60"
-              }`}
-            />
-            {practiceMode === "dictation" && (
-              <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-brand" />
-            )}
-          </div>
-          <div className="relative pb-2 pt-0.5 flex items-center gap-1.5">
-            <ShimmerBox
-              className={`h-4 w-24 rounded ${
-                practiceMode === "shadowing" ? "bg-brand/25" : "opacity-60"
-              }`}
-            />
-            {practiceMode === "shadowing" && (
-              <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-brand" />
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* StudyMediaHubTabs (Audio Tiêu Chuẩn | Kho Video Tuyển Chọn) */}
-      <div className="flex items-center justify-between gap-4 border-b border-theme">
-        <div className="flex items-center gap-3.5 sm:gap-7 overflow-x-auto no-scrollbar min-w-0">
-          <div className="relative pb-3 pt-1 flex items-center gap-2 shrink-0">
-            <ShimmerBox className="w-4 h-4 rounded" />
-            <ShimmerBox
-              className={`h-4 w-24 sm:w-32 rounded ${
-                activeMediaTab === "audio" ? "bg-brand/25" : "opacity-65"
-              }`}
-            />
-            {activeMediaTab === "audio" && (
-              <span className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-brand" />
-            )}
-          </div>
-          <div className="relative pb-3 pt-1 flex items-center gap-2 shrink-0">
-            <ShimmerBox className="w-4 h-4 rounded" />
-            <ShimmerBox
-              className={`h-4 w-28 sm:w-36 rounded ${
-                activeMediaTab === "video" ? "bg-brand/25" : "opacity-65"
-              }`}
-            />
-            {activeMediaTab === "video" && (
-              <span className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-brand" />
-            )}
-          </div>
-        </div>
-        <ShimmerBox className="hidden lg:block h-4 w-64 rounded mb-2" />
-      </div>
-    </>
-  );
-}
-
-/**
  * Skeleton cho trang Listening Audio dạng LISTING (/study/listening-speaking/audio, /study/dictation/audio)
  */
 export function ListeningListingSkeleton() {
@@ -116,57 +45,9 @@ export function ListeningListingSkeleton() {
 
       {/* 2. MAIN CONTENT CANVAS */}
       <div className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 pb-24">
-        <MediaHubListingHeaderSkeleton activeMediaTab="audio" practiceMode="dictation" />
-
-        {/* Filter Row + Topic Chips (Matched with Video Catalog Style) */}
-        <div className="space-y-3">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-            <ShimmerBox className="h-9 flex-1 md:max-w-md rounded-xl" />
-            <div className="flex items-center gap-2.5 flex-wrap shrink-0">
-              <div className="flex h-9 items-center gap-1 bg-canvas-subtle p-1 rounded-xl border border-theme">
-                {[1, 2, 3, 4].map((lvl) => (
-                  <ShimmerBox key={lvl} className="h-7 w-12 rounded-lg" />
-                ))}
-              </div>
-              <ShimmerBox className="h-9 w-36 rounded-xl" />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5">
-            <ShimmerBox className="h-8 w-24 rounded-xl bg-brand/25 shrink-0" />
-            <ShimmerBox className="h-8 w-36 rounded-xl shrink-0" />
-            <ShimmerBox className="h-8 w-32 rounded-xl shrink-0" />
-            <ShimmerBox className="h-8 w-36 rounded-xl shrink-0" />
-            <ShimmerBox className="h-8 w-32 rounded-xl shrink-0" />
-            <ShimmerBox className="h-8 w-28 rounded-xl shrink-0" />
-          </div>
-        </div>
-
-        {/* Curated Topic Rows */}
-        {[1, 2, 3].map((sectionIdx) => (
-          <div key={sectionIdx} className="space-y-3.5 pt-1">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <ShimmerBox className="w-4.5 h-4.5 rounded shrink-0 bg-brand/20" />
-                <ShimmerBox className="h-5 w-44 sm:w-56 rounded-md" />
-                <ShimmerBox className="h-3.5 w-8 rounded" />
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <ShimmerCircle className="w-8 h-8" />
-                <ShimmerCircle className="w-8 h-8" />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 xl:gap-5">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <EditorialTileSkeleton
-                  key={i}
-                  className={i > 1 ? "hidden sm:flex" : ""}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
+        <ListeningHeaderSkeleton activeMediaTab="audio" practiceMode="dictation" />
+        <ListeningToolbarSkeleton variant="audio" />
+        <AudioCatalogSectionsSkeleton practiceMode="dictation" />
       </div>
     </div>
   );
@@ -186,57 +67,9 @@ export function VideoListingSkeleton() {
 
       {/* 2. MAIN CONTENT CANVAS */}
       <div className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 pb-24">
-        <MediaHubListingHeaderSkeleton activeMediaTab="video" practiceMode="dictation" />
-
-        {/* Filter Row + Category Chips */}
-        <div className="space-y-3">
-          <div className="flex flex-col md:flex-row md:items-center gap-2.5">
-            <ShimmerBox className="h-9 flex-1 md:max-w-md rounded-xl" />
-            <div className="flex items-center gap-2 flex-wrap">
-              <div className="flex h-9 items-center gap-1 bg-canvas-subtle p-1 rounded-xl border border-theme">
-                {[1, 2, 3, 4, 5].map((lvl) => (
-                  <ShimmerBox key={lvl} className="h-7 w-9 rounded-lg" />
-                ))}
-              </div>
-              <ShimmerBox className="h-9 w-36 rounded-xl" />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5">
-            <ShimmerBox className="h-8 w-24 rounded-xl bg-brand/25 shrink-0" />
-            <ShimmerBox className="h-8 w-36 rounded-xl shrink-0" />
-            <ShimmerBox className="h-8 w-36 rounded-xl shrink-0" />
-            <ShimmerBox className="h-8 w-32 rounded-xl shrink-0" />
-            <ShimmerBox className="h-8 w-32 rounded-xl shrink-0" />
-          </div>
-        </div>
-
-        {/* 2 Category Sections with Section Header + Carousel Arrows + 5-Col Tiles */}
-        {[1, 2].map((sectionIdx) => (
-          <div key={sectionIdx} className="space-y-3.5 pt-1">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <ShimmerBox className="w-4.5 h-4.5 rounded shrink-0 bg-brand/20" />
-                <ShimmerBox className="h-5 w-44 sm:w-56 rounded-md" />
-                <ShimmerBox className="h-3.5 w-8 rounded" />
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <ShimmerCircle className="w-8 h-8" />
-                <ShimmerCircle className="w-8 h-8" />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 xl:gap-5">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <EditorialTileSkeleton
-                  key={i}
-                  includeActionsRow={true}
-                  className={i > 1 ? "hidden sm:flex" : ""}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
+        <ListeningHeaderSkeleton activeMediaTab="video" practiceMode="dictation" />
+        <ListeningToolbarSkeleton variant="video" />
+        <VideoCatalogSectionsSkeleton practiceMode="dictation" />
       </div>
     </div>
   );
@@ -541,7 +374,7 @@ export function RecommendationCardsSkeleton({ count = 3 }: { count?: number }) {
             </div>
             <div className="flex items-center justify-between pt-0.5">
               <ShimmerBox className="h-3.5 w-24 rounded" />
-              <ShimmerBox className="h-6 w-14 rounded-xl" />
+              <ShimmerBox className="h-7 w-14 rounded-full" />
             </div>
           </div>
         </div>

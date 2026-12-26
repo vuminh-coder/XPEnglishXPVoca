@@ -177,7 +177,7 @@ export function ListeningWorkspace({
             </button>
 
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase font-display text-main">
+              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-main font-sans">
                 <Headphones className="w-4 h-4 text-brand-text shrink-0" strokeWidth={2} />
                 <span className="truncate">{question.partTitle} — Câu {currentQuestionIndex + 1}</span>
               </div>
@@ -195,10 +195,10 @@ export function ListeningWorkspace({
                   key={speed}
                   type="button"
                   onClick={() => handleSpeedChange(speed)}
-                  className={`px-2 py-1 rounded-lg font-semibold cursor-pointer transition-colors tabular-nums ${
+                  className={`px-2.5 py-1 rounded-full font-semibold cursor-pointer transition-colors tabular-nums ${
                     playbackSpeed === speed
-                      ? "bg-brand text-white"
-                      : "text-sub hover:bg-surface-hover hover:text-main"
+                      ? "bg-brand text-[var(--color-primary-contrast)]"
+                      : "text-sub hover:bg-surface-input hover:text-main"
                   }`}
                 >
                   {speed}x
@@ -211,10 +211,10 @@ export function ListeningWorkspace({
             <button
               type="button"
               onClick={() => setShowTranscript(!showTranscript)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 ${
                 showTranscript
                   ? "bg-brand-tint text-brand-text"
-                  : "text-sub hover:bg-surface-hover hover:text-main"
+                  : "text-sub hover:bg-surface-input hover:text-main"
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -251,11 +251,11 @@ export function ListeningWorkspace({
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-brand-text font-mono shrink-0">
+              <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-brand-text font-sans shrink-0">
                 Part 1 • Photo
               </span>
               <span className="text-muted-theme/50">·</span>
-              <span className="text-xs sm:text-sm font-bold text-main font-display leading-snug break-words">
+              <span className="text-xs sm:text-sm font-bold text-main font-sans leading-snug break-words">
                 {question.questionText || `Look at the picture marked No. ${currentQuestionIndex + 1} in your test book.`}
               </span>
             </div>
@@ -285,17 +285,17 @@ export function ListeningWorkspace({
                     key={opt.key}
                     type="button"
                     onClick={() => onSelectAnswer(opt.key)}
-                    className={`w-full min-h-[3rem] md:flex-1 p-3 rounded-xl border text-left text-xs sm:text-[0.8125rem] transition-colors cursor-pointer flex items-center justify-between group active:scale-[0.99] ${
+                    className={`w-full min-h-[3.125rem] md:flex-1 px-4 py-3 rounded-[20px] border text-left text-xs sm:text-[0.875rem] transition-colors cursor-pointer flex items-center justify-between group active:scale-[0.99] ${
                       isSelected
                         ? "bg-brand-tint text-brand-text border-brand ring-1 ring-[var(--color-primary-ring)] font-semibold"
-                        : "bg-surface text-main border-theme hover:border-brand/60 hover:bg-brand-tint/40 font-medium"
+                        : "bg-surface-input text-main border-theme hover:border-brand/60 hover:bg-surface font-medium"
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0 pr-1">
-                      <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 border transition-colors ${
+                    <div className="flex items-baseline gap-3 min-w-0 pr-1">
+                      <span className={`text-[0.9375rem] sm:text-base font-extrabold font-sans shrink-0 tabular-nums transition-colors ${
                         isSelected
-                          ? "bg-brand text-white border-brand"
-                          : "bg-canvas-subtle text-sub border-theme group-hover:border-brand/60 group-hover:text-brand-text"
+                          ? "text-brand-text"
+                          : "text-sub group-hover:text-brand-text"
                       }`}>
                         {opt.key}
                       </span>
@@ -324,10 +324,10 @@ export function ListeningWorkspace({
                   key={keyChoice}
                   type="button"
                   onClick={() => onSelectAnswer(keyChoice)}
-                  className={`h-11 rounded-xl border text-xs sm:text-[0.8125rem] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                  className={`h-11 rounded-full border text-xs sm:text-[0.8125rem] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                     isSelected
                       ? "bg-brand-tint text-brand-text border-brand ring-1 ring-[var(--color-primary-ring)] font-bold"
-                      : "bg-surface text-main border-theme hover:border-brand/60 hover:bg-brand-tint/40"
+                      : "bg-surface-input text-main border-theme hover:border-brand/60 hover:bg-surface"
                   }`}
                 >
                   <span>Đáp án ({keyChoice})</span>
@@ -342,7 +342,7 @@ export function ListeningWorkspace({
       {/* STANDARD LISTENING QUESTIONS (PART 3, 4 — Unboxed prompt + 2-col A/B/C/D grid like Practice) */}
       {question.partNumber > 2 && (
         <div className="py-1 space-y-4">
-          <h3 className="text-sm sm:text-base font-bold text-main font-display leading-snug">
+          <h3 className="text-sm sm:text-base font-bold text-main font-sans leading-snug">
             {question.questionText}
           </h3>
 
@@ -354,17 +354,17 @@ export function ListeningWorkspace({
                   key={opt.key}
                   type="button"
                   onClick={() => onSelectAnswer(opt.key)}
-                  className={`w-full p-3.5 rounded-xl border text-left text-xs sm:text-[0.8125rem] transition-colors cursor-pointer flex items-center justify-between group ${
+                  className={`w-full px-4 py-3.5 rounded-[20px] border text-left text-xs sm:text-[0.875rem] transition-colors cursor-pointer flex items-center justify-between group ${
                     isSelected
                       ? "bg-brand-tint text-brand-text border-brand ring-1 ring-[var(--color-primary-ring)] font-semibold"
-                      : "bg-surface text-main border-theme hover:border-brand/60 hover:bg-brand-tint/40 font-medium"
+                      : "bg-surface-input text-main border-theme hover:border-brand/60 hover:bg-surface font-medium"
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold border shrink-0 transition-colors ${
+                  <div className="flex items-baseline gap-3 min-w-0">
+                    <span className={`text-[0.9375rem] sm:text-base font-extrabold font-sans shrink-0 tabular-nums transition-colors ${
                       isSelected
-                        ? "bg-brand text-white border-brand"
-                        : "bg-canvas-subtle border-theme text-sub group-hover:border-brand/60 group-hover:text-brand-text"
+                        ? "text-brand-text"
+                        : "text-sub group-hover:text-brand-text"
                     }`}>
                       {opt.key}
                     </span>

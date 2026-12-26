@@ -162,10 +162,15 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    const isDevPreviewOnly = delivery.provider === "dev-log";
+
     return NextResponse.json(
       {
         success: true,
-        message: "Đã gửi email xác minh mới. Vui lòng kiểm tra hộp thư đến hoặc thư rác.",
+        deliveryMode: delivery.provider,
+        message: isDevPreviewOnly
+          ? "Chế độ dev chưa cấu hình RESEND_API_KEY — chưa gửi email thật tới hộp thư (hãy xem VerifyURL trong log terminal Next.js hoặc thêm RESEND_API_KEY & RESEND_FROM_EMAIL)."
+          : "Đã gửi email xác minh mới. Vui lòng kiểm tra hộp thư đến hoặc thư rác.",
       },
       { status: 200, headers: NO_STORE_HEADERS }
     );

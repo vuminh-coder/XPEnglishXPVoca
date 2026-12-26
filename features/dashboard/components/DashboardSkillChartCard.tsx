@@ -13,6 +13,7 @@ import {
   Wand2,
 } from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { DashboardSkillChartSkeleton } from "./skeletons/DashboardSkillChartSkeleton";
 import {
   SkillType,
   getLocalDateString,
@@ -140,6 +141,12 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
     propMaxMinutes ?? Math.max(60, Math.ceil(rawMax / 15) * 15);
   const bestDayMinutes = propBestDay ?? rawMax;
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const prevLoadingChartRef = useRef(isLoadingChart);
+  const shouldSnapPoints = isLoadingChart || prevLoadingChartRef.current;
+
+  React.useEffect(() => {
+    prevLoadingChartRef.current = isLoadingChart;
+  }, [isLoadingChart]);
 
   const ySteps = [
     maxSkillMinutes,
@@ -162,7 +169,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
     [propTargetYPoints, normalizedWeekData, maxSkillMinutes, baselineY, plotRange]
   );
 
-  const animatedYPoints = useInterpolatedYPoints(targetYPoints, 320);
+  const animatedYPoints = useInterpolatedYPoints(targetYPoints, 320, !shouldSnapPoints);
 
   const detectedTodayIdx = normalizedWeekData.findIndex((d) => d.isToday);
   const todayIdx = detectedTodayIdx >= 0 ? detectedTodayIdx : 0;
@@ -293,45 +300,53 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
             </h3>
             <span className="text-[0.6875rem] sm:text-xs font-medium text-sub block tabular-nums">
               Tổng cộng:{" "}
-              <strong
-                suppressHydrationWarning
-                className="font-bold font-sans text-brand-text tabular-nums"
-              >
-                {totalSkillMinutes} phút
-              </strong>
+              {isLoadingChart ? (
+                <ShimmerBox className="inline-block h-3.5 w-14 rounded bg-brand/20 align-middle" />
+              ) : (
+                <strong
+                  suppressHydrationWarning
+                  className="font-bold font-sans text-brand-text tabular-nums"
+                >
+                  {totalSkillMinutes} phút
+                </strong>
+              )}
             </span>
           </div>
         </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`${activeSkillTab}-${activeIndex}-${bestDayMinutes}`}
-            initial={{ opacity: 0, y: 2 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -2 }}
-            transition={{ duration: 0.16 }}
-            className="flex items-center gap-1.5 text-[0.6875rem] sm:text-xs font-sans shrink-0"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--skill-accent)] shrink-0" />
-            <span
-              suppressHydrationWarning
-              className="font-medium text-sub tabular-nums flex items-center gap-2.5"
+        {isLoadingChart ? (
+          <ShimmerBox className="h-4 w-28 rounded shrink-0" />
+        ) : (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`${activeSkillTab}-${activeIndex}-${bestDayMinutes}`}
+              initial={{ opacity: 0, y: 2 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -2 }}
+              transition={{ duration: 0.16 }}
+              className="flex items-center gap-1.5 text-[0.6875rem] sm:text-xs font-sans shrink-0"
             >
-              {selPoint && !selPoint.isFuture && (
-                <span>
-                  {selPoint.day}{" "}
-                  <strong className="font-bold text-[var(--skill-accent)]">
-                    {selPoint.minutes}m
-                  </strong>
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--skill-accent)] shrink-0" />
+              <span
+                suppressHydrationWarning
+                className="font-medium text-sub tabular-nums flex items-center gap-2.5"
+              >
+                {selPoint && !selPoint.isFuture && (
+                  <span>
+                    {selPoint.day}{" "}
+                    <strong className="font-bold text-[var(--skill-accent)]">
+                      {selPoint.minutes}m
+                    </strong>
+                  </span>
+                )}
+                <span className="font-medium text-sub">
+                  Đỉnh tuần:{" "}
+                  <strong className="font-bold text-main">{bestDayMinutes}m</strong>
                 </span>
-              )}
-              <span className="font-medium text-sub">
-                Đỉnh tuần:{" "}
-                <strong className="font-bold text-main">{bestDayMinutes}m</strong>
               </span>
-            </span>
-          </motion.div>
-        </AnimatePresence>
+            </motion.div>
+          </AnimatePresence>
+        )}
       </div>
 
       {/* Natural-Width Underline Tabs (Zero crowding on Desktop & single row on Mobile) */}
@@ -382,76 +397,20 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
 
       {/* Unboxed Interactive SVG Waveform Canvas matching Analytics UI/UX */}
       {isLoadingChart ? (
-        <div
-          id="skill-chart-panel"
-          role="tabpanel"
-          aria-labelledby={`tab-${activeSkillTab}`}
-          className="relative pt-3 pb-1 rounded-xl bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20 overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-[var(--color-primary-contrast)]/35 dark:before:via-[var(--color-primary-contrast)]/10 before:to-transparent before:z-10 before:pointer-events-none"
-        >
-          <div
-            ref={chartContainerRef}
-            className="w-full relative"
-            style={{ height: DASHBOARD_CHART_HEIGHT }}
-          >
-            <svg
-              viewBox={`0 0 ${svgW} ${DASHBOARD_CHART_HEIGHT}`}
-              width="100%"
-              height={DASHBOARD_CHART_HEIGHT}
-              className="block overflow-visible select-none"
-              aria-hidden="true"
-            >
-              {DASHBOARD_CHART_Y_COORDS.map((y, sIdx) => {
-                const isBaseline = sIdx === 4;
-                const defaultLabels = ["60m", "45m", "30m", "15m", "0m"];
-                return (
-                  <g key={sIdx}>
-                    <line
-                      x1={padLeft}
-                      y1={y}
-                      x2={chartEndX}
-                      y2={y}
-                      stroke="currentColor"
-                      strokeOpacity={isBaseline ? 0.55 : 0.7}
-                      className={
-                        isBaseline
-                          ? "text-[var(--color-border-strong)]"
-                          : "text-[var(--color-border)]"
-                      }
-                      strokeDasharray={isBaseline ? undefined : "2 4"}
-                    />
-                    <text
-                      x={padLeft - 10}
-                      y={y}
-                      textAnchor="end"
-                      dominantBaseline="central"
-                      fontSize={13}
-                      className="fill-[var(--color-text-muted)]/70 font-sans font-semibold tabular-nums"
-                    >
-                      {defaultLabels[sIdx]}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-          </div>
-
-          <div
-            style={{ paddingLeft: padLeft, paddingRight: padRight }}
-            className="grid grid-cols-7 text-center pt-1 pb-2 gap-0"
-          >
-            {[1, 2, 3, 4, 5, 6, 7].map((day) => (
-              <div key={day} className="py-1.5 px-1">
-                <ShimmerBox className="h-3.5 w-8 mx-auto rounded" />
-              </div>
-            ))}
-          </div>
-        </div>
+        <DashboardSkillChartSkeleton
+          withFrameChrome={false}
+          activeSkillTab={activeSkillTab}
+          svgWidth={svgW}
+          chartHeight={DASHBOARD_CHART_HEIGHT}
+          yCoords={DASHBOARD_CHART_Y_COORDS}
+          containerRef={chartContainerRef}
+        />
       ) : (
         <div
           id="skill-chart-panel"
           role="tabpanel"
           aria-labelledby={`tab-${activeSkillTab}`}
-          className="relative pt-3 pb-1 rounded-xl bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20 overflow-hidden"
+          className="animate-section-reveal relative pt-3 pb-1 rounded-xl bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20 overflow-hidden"
         >
           <div
             ref={chartContainerRef}

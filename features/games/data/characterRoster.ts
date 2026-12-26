@@ -161,6 +161,33 @@ export const XP_CHARACTERS: CompanionCharacter[] = [
 ];
 
 /**
+ * Picks a uniform random character index in `[0, XP_CHARACTERS.length - 1]`,
+ * avoiding immediate back-to-back repeats when `excludeIdx` is valid.
+ */
+export function pickRandomCharacterIndex(excludeIdx?: number): number {
+  const count = XP_CHARACTERS.length;
+  if (count <= 1) return 0;
+  let next = Math.floor(Math.random() * count);
+  if (excludeIdx !== undefined && excludeIdx >= 0 && excludeIdx < count && next === excludeIdx) {
+    next = (next + 1 + Math.floor(Math.random() * (count - 1))) % count;
+  }
+  return next;
+}
+
+/**
+ * Returns a fresh Fisher-Yates shuffled permutation of all character indices `[0..6]`
+ * so each study/game session cycles through all 7 companions in unpredictable order.
+ */
+export function buildShuffledCharacterIndices(): number[] {
+  const indices = XP_CHARACTERS.map((_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  return indices;
+}
+
+/**
  * Deterministically pick a character based on round index or sentence content
  */
 export function getCharacterForRound(roundIndex: number, sentenceText: string = ""): CompanionCharacter {

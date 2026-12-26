@@ -553,15 +553,15 @@ export function ResultQuestionReviewTab({
                   return (
                     <div
                       key={opt.key}
-                      className={`p-3.5 rounded-xl border text-xs sm:text-[0.8125rem] leading-relaxed flex items-start gap-3 transition-all select-text ${cardStyle}`}
+                      className={`px-4 py-3.5 rounded-[20px] border text-xs sm:text-[0.875rem] leading-relaxed flex items-baseline gap-3 transition-all select-text ${cardStyle}`}
                     >
                       <span
-                        className={`w-6 h-6 rounded-md font-mono font-black text-xs flex items-center justify-center shrink-0 shadow-2xs ${
+                        className={`text-[0.9375rem] sm:text-base font-extrabold font-sans shrink-0 tabular-nums ${
                           isCorrectOpt
-                            ? "bg-emerald-600 text-white"
+                            ? "text-emerald-600 dark:text-emerald-400"
                             : isUserPicked
-                              ? "bg-rose-600 text-white"
-                              : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200"
+                              ? "text-rose-600 dark:text-rose-400"
+                              : "text-sub"
                         }`}
                       >
                         {opt.key}
@@ -570,12 +570,12 @@ export function ResultQuestionReviewTab({
                       <div className="flex-1 min-w-0">
                         <p className="font-medium font-sans">{opt.text}</p>
                         {isCorrectOpt && (
-                          <span className="inline-block mt-1.5 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[0.625rem] font-black tracking-wider font-sans">
+                          <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[0.625rem] font-bold tracking-wider font-sans">
                             ✓ ĐÁP ÁN CHÍNH XÁC
                           </span>
                         )}
                         {isUserPicked && !isCorrectOpt && (
-                          <span className="inline-block mt-1.5 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[0.625rem] font-black tracking-wider font-sans">
+                          <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[0.625rem] font-bold tracking-wider font-sans">
                             ✗ BẠN ĐÃ CHỌN
                           </span>
                         )}
@@ -606,7 +606,7 @@ export function ResultQuestionReviewTab({
                     )
                   }
                   disabled={aiExplain?.loading}
-                  className="px-3 py-1.5 rounded-md bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-2xs flex items-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50 font-sans"
+                  className="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50 font-sans"
                 >
                   {aiExplain?.loading ? (
                     <>
@@ -679,7 +679,7 @@ export function ResultQuestionReviewTab({
                     Math.max(0, prev - 1),
                   )
                 }
-                className="min-h-[2.25rem] px-3.5 sm:px-4 py-2 rounded-xl bg-surface-hover text-xs font-bold text-main hover:bg-canvas-subtle border border-theme cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-all shadow-2xs font-sans"
+                className="min-h-[2.25rem] px-4 py-2 rounded-full bg-surface-input text-xs font-semibold text-main hover:bg-surface border border-theme cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-all font-sans"
               >
                 <ChevronLeft className="w-4 h-4" /> Câu Trước
               </button>
@@ -708,7 +708,7 @@ export function ResultQuestionReviewTab({
                     ),
                   )
                 }
-                className="min-h-[2.25rem] px-3.5 sm:px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-2xs cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-all font-sans"
+                className="min-h-[2.25rem] px-4 py-2 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-all font-sans"
               >
                 Câu Tiếp Theo <ChevronRight className="w-4 h-4" />
               </button>

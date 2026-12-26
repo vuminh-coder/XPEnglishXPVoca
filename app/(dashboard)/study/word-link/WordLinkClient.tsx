@@ -15,7 +15,7 @@ export default function WordLinkClient() {
 
   useEffect(() => {
     if (!studioActive) {
-      router.replace("/study/practice?tab=word-link");
+      router.replace("/vocabulary?tab=word-link");
     }
   }, [studioActive, router]);
 

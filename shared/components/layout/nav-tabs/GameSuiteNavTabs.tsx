@@ -21,7 +21,10 @@ export function GameSuiteNavTabs({ className = "" }: GameSuiteNavTabsProps) {
     pathname === "/leaderboard" ||
     pathname?.startsWith("/community/leaderboard/");
   const isPracticeActive =
-    pathname === "/study/practice" || pathname?.startsWith("/study/practice/");
+    pathname === "/vocabulary" ||
+    pathname?.startsWith("/vocabulary/") ||
+    pathname === "/study/practice" ||
+    pathname?.startsWith("/study/practice/");
 
   const tabs = [
     {
@@ -46,7 +49,7 @@ export function GameSuiteNavTabs({ className = "" }: GameSuiteNavTabsProps) {
       hideOnSmall: true,
     },
     {
-      href: "/study/practice",
+      href: "/vocabulary",
       label: "Luyện từ vựng",
       active: isPracticeActive,
       Icon: BookOpen,

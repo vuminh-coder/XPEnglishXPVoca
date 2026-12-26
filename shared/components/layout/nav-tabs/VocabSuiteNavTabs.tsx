@@ -2,7 +2,7 @@
 
 import React from "react";
 import { usePathname } from "next/navigation";
-import { ListOrdered, BookMarked, Zap, Video } from "lucide-react";
+import { BookOpen, BookMarked, Zap, Video } from "lucide-react";
 import { HeaderPillContainer, HeaderPillItem } from "../AppTopHeader";
 
 export interface VocabSuiteNavTabsProps {
@@ -14,7 +14,9 @@ export function VocabSuiteNavTabs({ className }: VocabSuiteNavTabsProps) {
 
   const isVocabActive =
     pathname === "/vocabulary" ||
-    (pathname?.startsWith("/vocabulary/") && !pathname?.startsWith("/vocabulary/themes"));
+    pathname?.startsWith("/vocabulary/") ||
+    pathname === "/study/practice" ||
+    pathname?.startsWith("/study/practice/");
   const isMyVocabActive =
     pathname === "/myvocab" || pathname?.startsWith("/myvocab/");
   const isReviewActive =
@@ -28,8 +30,8 @@ export function VocabSuiteNavTabs({ className }: VocabSuiteNavTabsProps) {
         active={isVocabActive}
         href="/vocabulary"
         layoutId="vocabSuiteNavActiveTab"
-        icon={<ListOrdered className="w-3.5 h-3.5 text-brand-text" />}
-        label="Danh sách từ"
+        icon={<BookOpen className="w-3.5 h-3.5 text-brand-text" />}
+        label="Luyện Từ & Câu"
       />
       <HeaderPillItem
         active={isMyVocabActive}

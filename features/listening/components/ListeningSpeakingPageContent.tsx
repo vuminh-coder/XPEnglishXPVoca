@@ -72,59 +72,6 @@ const SentenceReportModal = dynamic(
   { ssr: false }
 );
 
-const INITIAL_AUDIO_FALLBACK_LESSONS = MOCK_LESSONS_DATA.filter(
-  (l: any) =>
-    !l.isVideo &&
-    !String(l.id).startsWith("vid_") &&
-    !String(l.id).startsWith("yt_") &&
-    !String(l.id).startsWith("video_") &&
-    !String(l.audioUrl || "").includes("youtube") &&
-    !String(l.audioUrl || "").includes("youtu.be")
-);
-
-function mergeAudioCatalogLessons(
-  apiLessons: any[] | null | undefined,
-  fallbackLessons: any[]
-): any[] {
-  if (!Array.isArray(apiLessons) || apiLessons.length === 0) {
-    return fallbackLessons;
-  }
-
-  const seenIds = new Set<string>();
-  const seenTitles = new Set<string>();
-
-  for (const item of apiLessons) {
-    if (item?.id) {
-      const rawId = String(item.id);
-      seenIds.add(rawId);
-      const canonical = resolveCanonicalLessonId(rawId);
-      if (canonical) seenIds.add(canonical);
-    }
-    const normTitle = String(item?.title || "").trim().toLowerCase();
-    if (normTitle) seenTitles.add(normTitle);
-  }
-
-  const missingCurated = fallbackLessons
-    .filter((item) => {
-      const rawId = String(item?.id || "");
-      const canonical = resolveCanonicalLessonId(rawId);
-      const normTitle = String(item?.title || "").trim().toLowerCase();
-      if (seenIds.has(rawId) || (canonical && seenIds.has(canonical))) {
-        return false;
-      }
-      if (normTitle && seenTitles.has(normTitle)) {
-        return false;
-      }
-      return true;
-    })
-    .map((lesson) => ({
-      ...lesson,
-      totalSentences: lesson.transcript?.length || lesson.totalSentences || 0,
-    }));
-
-  return [...apiLessons, ...missingCurated];
-}
-
 function parseCompletedSentencesMap(arr: any[]): { [idx: number]: boolean } {
   const compMap: { [idx: number]: boolean } = {};
   if (!Array.isArray(arr)) return compMap;
@@ -276,6 +223,10 @@ export function ListeningSpeakingPageContent({
   );
 
   const user = useAuthStore((s) => s.user);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const hasCheckedSession = useAuthStore((s) => s.hasCheckedSession);
+  const isAuthResolved =
+    hasCheckedSession || (isAuthenticated && isAuthenticatedUserId(user?.id));
   const awardXp = useAuthStore((s) => s.awardXp);
   const addToast = useNotificationStore((s) => s.addToast);
 
@@ -332,8 +283,17 @@ export function ListeningSpeakingPageContent({
     }
   }, [modeParam, setActivePracticeMode]);
 
-  const [hasMounted, setHasMounted] = useState(false);
+  const [hasMounted, setHasMounted] = useState(() =>
+    typeof window !== "undefined"
+      ? useAudioCatalogStore.getState().hasClientHydrated
+      : false
+  );
   useEffect(() => {
+    const audioStore = useAudioCatalogStore.getState();
+    const videoStore = useVideoCatalogStore.getState();
+    audioStore.hydrateTopicCachesFromSession();
+    videoStore.hydrateVideoSessionCaches();
+    audioStore.markClientHydrated();
     setHasMounted(true);
   }, []);
 
@@ -348,19 +308,12 @@ export function ListeningSpeakingPageContent({
   const listingSearch = audioFilters.listingSearch;
 
   const [lessonsList, setLessonsList] = useState<any[]>(() =>
-    cachedAudioLessons && cachedAudioLessons.length > 0
-      ? mergeAudioCatalogLessons(cachedAudioLessons, INITIAL_AUDIO_FALLBACK_LESSONS)
-      : INITIAL_AUDIO_FALLBACK_LESSONS
+    cachedAudioLessons && cachedAudioLessons.length > 0 ? cachedAudioLessons : []
   );
 
   useEffect(() => {
     if (cachedAudioLessons && cachedAudioLessons.length > 0) {
-      setLessonsList(
-        mergeAudioCatalogLessons(
-          cachedAudioLessons,
-          INITIAL_AUDIO_FALLBACK_LESSONS
-        )
-      );
+      setLessonsList(cachedAudioLessons);
     }
   }, [cachedAudioLessons]);
 
@@ -739,10 +692,11 @@ export function ListeningSpeakingPageContent({
     }
   }, [currentLesson, currentSentenceIndex, currentAccent, mediaDisplayMode]);
 
-  // Fetch Audio Catalog SWR
+  // Fetch Audio Catalog SWR only in Studio/Completion view (Listing Hub fetches top-down by topic)
   useEffect(() => {
+    if (!selectedLessonId || isLoadingLessonDetail) return;
     fetchAudioLessons({ userId: user?.id, mode: initialMode });
-  }, [user?.id, initialMode, fetchAudioLessons]);
+  }, [user?.id, initialMode, fetchAudioLessons, selectedLessonId, isLoadingLessonDetail]);
 
   // Shadowing word track refs & auto-advance ref
   const wordTrackContainerRef = useRef<HTMLDivElement>(null);
@@ -1512,6 +1466,8 @@ export function ListeningSpeakingPageContent({
     (lessonId: string | null | undefined, mode: "dictation" | "shadowing") => {
       if (lessonId) {
         markLessonCompleted(lessonId);
+        useAudioCatalogStore.getState().markAudioCachesStale(lessonId);
+        useVideoCatalogStore.getState().markVideoCachesStale(lessonId);
       }
       const modeSkill: "LISTENING" | "SPEAKING" =
         mode === "shadowing" ? "SPEAKING" : "LISTENING";
@@ -1628,7 +1584,14 @@ export function ListeningSpeakingPageContent({
             xpEarned: completionBonusXp,
             skill: practiceMode,
           }),
-        }).catch(() => {});
+        })
+          .then((res) => {
+            if (res.ok && isFullLessonCompleted) {
+              useAudioCatalogStore.getState().markAudioCachesStale(currentLesson.id);
+              useVideoCatalogStore.getState().markVideoCachesStale(currentLesson.id);
+            }
+          })
+          .catch(() => {});
       }
     }
   }, [
@@ -1740,7 +1703,14 @@ export function ListeningSpeakingPageContent({
               xpEarned: 50,
               skill: "dictation",
             }),
-          }).catch(() => {});
+          })
+            .then((res) => {
+              if (res.ok) {
+                useAudioCatalogStore.getState().markAudioCachesStale(currentLesson.id);
+                useVideoCatalogStore.getState().markVideoCachesStale(currentLesson.id);
+              }
+            })
+            .catch(() => {});
 
           setTimeout(() => {
             stopTTS();
@@ -2329,12 +2299,6 @@ export function ListeningSpeakingPageContent({
         </div>
       );
     }
-  } else if (isLoadingLessons && !selectedLessonId && initialMode !== "video") {
-    return practiceMode === "shadowing" ? (
-      <ShadowingListingSkeleton />
-    ) : (
-      <ListeningListingSkeleton />
-    );
   }
 
   const activeCompletedSentences =
@@ -2354,15 +2318,15 @@ export function ListeningSpeakingPageContent({
           : "min-h-screen bg-canvas flex flex-col"
       }`}
     >
-      <AnimatePresence mode="wait">
+      <AnimatePresence initial={false} mode="wait">
         {!selectedLessonId ? (
           <motion.div
             key={`listening-speaking-hub-${initialMode}`}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="w-full flex-1 flex flex-col"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="w-full flex-1 flex flex-col animate-section-reveal"
           >
             <UnifiedListeningSpeakingHub
               practiceMode={practiceMode}
@@ -2370,11 +2334,14 @@ export function ListeningSpeakingPageContent({
               lessonsList={lessonsList}
               selectedLessonId={selectedLessonId}
               onSelectLesson={handleSelectLesson}
-              completedLessonIds={completedLessonIds}
+              completedLessonIds={isAuthResolved ? completedLessonIds : []}
               listingSearch={listingSearch}
               setListingSearch={setListingSearch}
               activeHubMode={initialMode}
               basePath={basePath}
+              isLoadingCatalog={isLoadingLessons}
+              userId={user?.id}
+              isAuthResolved={isAuthResolved}
             />
           </motion.div>
         ) : isLessonFinished ? (
@@ -2566,16 +2533,28 @@ export function ListeningSpeakingPageContent({
  */
 export const formatVideoLessonToShadowing = formatVideoLessonToUnified;
 
-export function ListeningSpeakingAudioSuspenseFallback() {
-  return <ClientUrlAdaptiveMediaFallback forcedMedia="audio" />;
+export function ListeningSpeakingAudioSuspenseFallback({
+  forcedPractice,
+}: {
+  forcedPractice?: "dictation" | "shadowing";
+} = {}) {
+  return <ClientUrlAdaptiveMediaFallback forcedMedia="audio" forcedPractice={forcedPractice} />;
 }
 
-export function ListeningSpeakingVideoSuspenseFallback() {
-  return <ClientUrlAdaptiveMediaFallback forcedMedia="video" />;
+export function ListeningSpeakingVideoSuspenseFallback({
+  forcedPractice,
+}: {
+  forcedPractice?: "dictation" | "shadowing";
+} = {}) {
+  return <ClientUrlAdaptiveMediaFallback forcedMedia="video" forcedPractice={forcedPractice} />;
 }
 
-export function ListeningSpeakingSuspenseFallback() {
-  return <ClientUrlAdaptiveMediaFallback />;
+export function ListeningSpeakingSuspenseFallback({
+  forcedPractice,
+}: {
+  forcedPractice?: "dictation" | "shadowing";
+} = {}) {
+  return <ClientUrlAdaptiveMediaFallback forcedPractice={forcedPractice} />;
 }
 
 export const DictationAudioSuspenseFallback = ListeningSpeakingAudioSuspenseFallback;
@@ -2589,9 +2568,9 @@ export default function ListeningSpeakingPage({
 }: ListeningSpeakingPageContentProps) {
   const fallback =
     initialMode === "video" ? (
-      <ListeningSpeakingVideoSuspenseFallback />
+      <ListeningSpeakingVideoSuspenseFallback forcedPractice={defaultPracticeMode} />
     ) : (
-      <ListeningSpeakingAudioSuspenseFallback />
+      <ListeningSpeakingAudioSuspenseFallback forcedPractice={defaultPracticeMode} />
     );
   return (
     <Suspense fallback={fallback}>

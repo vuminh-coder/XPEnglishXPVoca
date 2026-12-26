@@ -11,6 +11,14 @@ import {
 import { AuthSocialButtons } from "@/features/auth/components/AuthSocialButtons";
 import { AUTH_CHROME_COPY, AUTH_SHARED_LABELS } from "@/features/auth/components/authCopy";
 import {
+  AUTH_FIELD_LABEL_CLASS,
+  AUTH_INPUT_LEFT_ICON_CLASS,
+  AUTH_INPUT_RIGHT_ACTION_CLASS,
+  AUTH_PILL_INPUT_BASE_CLASS,
+  AUTH_PILL_INPUT_DEFAULT_CLASS,
+  AUTH_PRIMARY_PILL_BUTTON_CLASS,
+} from "@/features/auth/components/authInputStyles";
+import {
   buildOAuthStartUrl,
   CLIENT_MAX_PASSWORD_LENGTH,
   mapOAuthErrorMessage,
@@ -114,7 +122,7 @@ const REGISTER_SHOWCASE: Record<AuthLang, AuthShowcaseContent> = {
 
 const REGISTER_FORM_COPY = {
   vi: {
-    formTitle: "Đăng Ký Tài Khoản",
+    formTitle: "Đăng ký tài khoản",
     formSubtitle: "Tạo tài khoản học tập miễn phí chỉ trong 30 giây",
     googleBtn: "Đăng ký bằng Google",
     facebookBtn: "Đăng ký bằng Facebook",
@@ -347,11 +355,11 @@ export default function RegisterPage() {
       showcase={REGISTER_SHOWCASE[currentLang]}
     >
       {/* Form Header */}
-      <div className="mb-5 text-left">
+      <div className="mb-4 text-left space-y-1">
         <h2 className="text-2xl sm:text-[1.75rem] font-black text-main tracking-tight font-display">
           {t.formTitle}
         </h2>
-        <p className="text-xs sm:text-sm font-medium text-sub mt-1">
+        <p className="text-xs sm:text-sm font-medium text-sub">
           {t.formSubtitle}
         </p>
       </div>
@@ -360,10 +368,10 @@ export default function RegisterPage() {
       {activeErrorMessage && (
         <div
           role="alert"
-          className="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/50 flex items-center justify-between gap-2 text-xs font-bold text-rose-600 dark:text-rose-400 animate-in fade-in slide-in-from-top-1"
+          className="mb-4 px-3.5 py-2.5 rounded-2xl bg-crimson-tint border border-crimson-accent/30 flex items-center justify-between gap-2 text-xs font-semibold text-crimson-text animate-in fade-in slide-in-from-top-1"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{activeErrorMessage}</span>
           </div>
           <button
@@ -372,10 +380,10 @@ export default function RegisterPage() {
               setErrorMsg("");
               setDismissedOAuthError(true);
             }}
-            className="p-1 hover:bg-rose-100 dark:hover:bg-rose-900/50 rounded-lg transition-colors cursor-pointer shrink-0"
+            className="p-1 hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors cursor-pointer shrink-0"
             aria-label={shared.dismissErrorAria}
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -393,15 +401,15 @@ export default function RegisterPage() {
       {/* Register Form */}
       <form onSubmit={handleRegisterSubmit} className="space-y-3.5">
         {/* Field 1: Full Name */}
-        <div>
+        <div className="space-y-1.5">
           <label
             htmlFor="register-fullname-input"
-            className="block text-[0.6875rem] font-bold text-sub uppercase tracking-wider mb-1.5"
+            className={AUTH_FIELD_LABEL_CLASS}
           >
             {t.fullNameLabel}
           </label>
           <div className="relative">
-            <UserIcon className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-theme pointer-events-none" />
+            <UserIcon className={AUTH_INPUT_LEFT_ICON_CLASS} aria-hidden="true" />
             <input
               id="register-fullname-input"
               type="text"
@@ -409,7 +417,7 @@ export default function RegisterPage() {
               onChange={(e) => setFullName(e.target.value)}
               placeholder={t.fullNamePlaceholder}
               autoComplete="name"
-              className="w-full h-11 pl-10 pr-9 rounded-xl border border-theme bg-surface-input text-main placeholder:text-muted-theme text-base sm:text-sm font-medium focus:bg-surface focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none transition-colors"
+              className={AUTH_PILL_INPUT_DEFAULT_CLASS}
               required
             />
             {fullName && (
@@ -417,24 +425,24 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => setFullName("")}
                 aria-label={t.clearNameAria}
-                className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-0.5 inline-flex items-center justify-center text-muted-theme hover:text-main rounded transition-colors cursor-pointer"
+                className={AUTH_INPUT_RIGHT_ACTION_CLASS}
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
         </div>
 
         {/* Field 2: Email */}
-        <div>
+        <div className="space-y-1.5">
           <label
             htmlFor="register-email-input"
-            className="block text-[0.6875rem] font-bold text-sub uppercase tracking-wider mb-1.5"
+            className={AUTH_FIELD_LABEL_CLASS}
           >
             {t.emailLabel}
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-theme pointer-events-none" />
+            <Mail className={AUTH_INPUT_LEFT_ICON_CLASS} aria-hidden="true" />
             <input
               id="register-email-input"
               type="email"
@@ -445,7 +453,7 @@ export default function RegisterPage() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              className="w-full h-11 pl-10 pr-9 rounded-xl border border-theme bg-surface-input text-main placeholder:text-muted-theme text-base sm:text-sm font-medium focus:bg-surface focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none transition-colors"
+              className={AUTH_PILL_INPUT_DEFAULT_CLASS}
               required
             />
             {email && (
@@ -453,31 +461,31 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => setEmail("")}
                 aria-label={t.clearEmailAria}
-                className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-0.5 inline-flex items-center justify-center text-muted-theme hover:text-main rounded transition-colors cursor-pointer"
+                className={AUTH_INPUT_RIGHT_ACTION_CLASS}
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
         </div>
 
         {/* Field 3: Password */}
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="register-password-input"
-              className="block text-[0.6875rem] font-bold text-sub uppercase tracking-wider"
+              className={AUTH_FIELD_LABEL_CLASS}
             >
               {t.passwordLabel}
             </label>
             {password && (
-              <span className={`text-[0.6875rem] font-bold ${strength.textColor} uppercase tracking-wider`}>
+              <span className={`text-xs font-semibold ${strength.textColor}`}>
                 {strength.text}
               </span>
             )}
           </div>
           <div className="relative">
-            <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-theme pointer-events-none" />
+            <Lock className={AUTH_INPUT_LEFT_ICON_CLASS} aria-hidden="true" />
             <input
               id="register-password-input"
               type={showPassword ? "text" : "password"}
@@ -487,7 +495,7 @@ export default function RegisterPage() {
               onKeyUp={handleKeyEvent}
               placeholder={t.passwordPlaceholder}
               autoComplete="new-password"
-              className="w-full h-11 pl-10 pr-10 rounded-xl border border-theme bg-surface-input text-main placeholder:text-muted-theme text-base sm:text-sm font-medium focus:bg-surface focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none transition-colors"
+              className={AUTH_PILL_INPUT_DEFAULT_CLASS}
               required
             />
             <button
@@ -495,14 +503,14 @@ export default function RegisterPage() {
               tabIndex={-1}
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? t.hidePwdAria : t.showPwdAria}
-              className="absolute right-1 sm:right-3.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-0.5 inline-flex items-center justify-center text-muted-theme hover:text-main transition-colors cursor-pointer"
+              className={AUTH_INPUT_RIGHT_ACTION_CLASS}
             >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
             </button>
           </div>
 
           {password && (
-            <div className="mt-2 animate-in fade-in duration-200">
+            <div className="pt-0.5 animate-in fade-in duration-200">
               <div className="grid grid-cols-4 gap-1.5 h-1.5 w-full bg-canvas-subtle rounded-full overflow-hidden p-0.5">
                 {[1, 2, 3, 4].map((seg) => (
                   <div
@@ -517,33 +525,30 @@ export default function RegisterPage() {
           )}
 
           {isCapsLockOn && (
-            <div className="mt-1.5 flex items-center gap-1.5 text-[0.6875rem] font-bold text-amber-600 dark:text-amber-400 animate-in fade-in">
-              <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-mono text-[0.625rem]">
-                ⇪
-              </span>
-              <span>{shared.capsLock}</span>
-            </div>
+            <p className="text-xs font-medium text-amber-text pt-0.5">
+              {shared.capsLock}
+            </p>
           )}
         </div>
 
         {/* Field 4: Confirm Password */}
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="register-confirm-password-input"
-              className="block text-[0.6875rem] font-bold text-sub uppercase tracking-wider"
+              className={AUTH_FIELD_LABEL_CLASS}
             >
               {t.confirmPwdLabel}
             </label>
             {confirmPassword && (
               <span
-                className={`text-[0.6875rem] font-bold uppercase tracking-wider flex items-center gap-1 ${
-                  isPasswordMatch ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"
+                className={`text-xs font-semibold flex items-center gap-1 ${
+                  isPasswordMatch ? "text-emerald-text" : "text-crimson-text"
                 }`}
               >
                 {isPasswordMatch ? (
                   <>
-                    <Check className="w-3 h-3" />
+                    <Check className="w-3 h-3" aria-hidden="true" />
                     <span>{t.pwdMatch}</span>
                   </>
                 ) : (
@@ -553,7 +558,7 @@ export default function RegisterPage() {
             )}
           </div>
           <div className="relative">
-            <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-theme pointer-events-none" />
+            <Lock className={AUTH_INPUT_LEFT_ICON_CLASS} aria-hidden="true" />
             <input
               id="register-confirm-password-input"
               type={showConfirmPassword ? "text" : "password"}
@@ -563,12 +568,12 @@ export default function RegisterPage() {
               onKeyUp={handleKeyEvent}
               placeholder={t.confirmPwdPlaceholder}
               autoComplete="new-password"
-              className={`w-full h-11 pl-10 pr-10 rounded-xl border bg-surface-input text-main placeholder:text-muted-theme text-base sm:text-sm font-medium focus:bg-surface focus:ring-2 focus:outline-none transition-colors ${
+              className={`${AUTH_PILL_INPUT_BASE_CLASS} ${
                 isPasswordMismatch
-                  ? "border-rose-300 dark:border-rose-800 focus:border-rose-500 focus:ring-rose-500/20"
+                  ? "border-crimson-accent/60 focus:border-crimson-accent focus:ring-crimson-accent/20"
                   : isPasswordMatch
-                  ? "border-emerald-300 dark:border-emerald-800 focus:border-emerald-500 focus:ring-emerald-500/20"
-                  : "border-theme focus:border-brand focus:ring-brand/15"
+                  ? "border-emerald-accent/60 focus:border-emerald-accent focus:ring-emerald-accent/20"
+                  : "border-theme focus:border-brand focus:ring-[var(--color-primary-ring)]"
               }`}
               required
             />
@@ -577,9 +582,9 @@ export default function RegisterPage() {
               tabIndex={-1}
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
               aria-label={showConfirmPassword ? t.hideConfirmAria : t.showConfirmAria}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main transition-colors p-0.5 cursor-pointer"
+              className={AUTH_INPUT_RIGHT_ACTION_CLASS}
             >
-              {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {showConfirmPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -591,7 +596,7 @@ export default function RegisterPage() {
             type="checkbox"
             checked={agreeTerms}
             onChange={(e) => setAgreeTerms(e.target.checked)}
-            className="w-4 h-4 mt-0.5 rounded border-theme-strong text-brand focus:ring-brand/20 focus:ring-2 accent-[var(--color-primary)] cursor-pointer shrink-0"
+            className="w-4 h-4 mt-0.5 rounded border-theme-strong text-brand focus:ring-[var(--color-primary-ring)] focus:ring-2 accent-[var(--color-primary)] cursor-pointer shrink-0"
           />
           <label
             htmlFor="register-agree-terms"
@@ -603,7 +608,7 @@ export default function RegisterPage() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-brand-text font-bold hover:underline"
+              className="text-brand-text font-semibold hover:underline"
             >
               {t.termsLink}
             </Link>{" "}
@@ -613,7 +618,7 @@ export default function RegisterPage() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-brand-text font-bold hover:underline"
+              className="text-brand-text font-semibold hover:underline"
             >
               {t.privacyLink}
             </Link>
@@ -622,21 +627,21 @@ export default function RegisterPage() {
           </label>
         </div>
 
-        {/* Single Primary Tactile CTA Button */}
+        {/* Single Primary Pill CTA Button */}
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full h-11 mt-1.5 bg-brand hover:bg-brand-hover text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/35"
+          className={`${AUTH_PRIMARY_PILL_BUTTON_CLASS} mt-1`}
         >
           {isLoading ? (
-            <div className="flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin" />
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
               <span>{t.submitLoading}</span>
-            </div>
+            </>
           ) : (
             <>
               <span>{t.submitIdle}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </>
           )}
         </button>
@@ -651,7 +656,7 @@ export default function RegisterPage() {
               ? `/login?redirect=${encodeURIComponent(explicitRedirect)}`
               : "/login"
           }
-          className="font-bold text-brand-text hover:underline ml-1"
+          className="font-semibold text-brand-text hover:underline ml-1"
         >
           {t.loginHere}
         </Link>
@@ -659,7 +664,7 @@ export default function RegisterPage() {
 
       {/* Hairline Security Footnote */}
       <div className="mt-5 pt-4 border-t border-theme flex items-center justify-center gap-2 text-xs font-medium text-muted-theme pb-2 sm:pb-0">
-        <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+        <ShieldCheck className="w-3.5 h-3.5 text-emerald-text shrink-0" aria-hidden="true" />
         <span>{shared.securityNote}</span>
       </div>
     </AuthSplitShell>

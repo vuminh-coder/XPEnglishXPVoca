@@ -171,15 +171,15 @@ export function FlashcardStudioPane({
                 )}
               </span>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <button
                   type="button"
                   onClick={() => setIsWordMasked(!isWordMasked)}
                   title="Ẩn bớt ký tự để kiểm tra trí nhớ (M)"
-                  className={`h-8 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  className={`h-9 px-3.5 rounded-full border text-xs font-semibold font-sans inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                     isWordMasked
                       ? "bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300"
-                      : "bg-canvas-subtle border-theme text-sub hover:border-brand/40"
+                      : "bg-surface-input border-theme text-sub hover:bg-surface hover:border-brand/40"
                   }`}
                 >
                   {isWordMasked ? (
@@ -195,7 +195,7 @@ export function FlashcardStudioPane({
                   onClick={onShuffle}
                   title="Trộn ngẫu nhiên thẻ (S)"
                   aria-label="Trộn ngẫu nhiên thẻ"
-                  className="h-8 px-2.5 rounded-lg bg-canvas-subtle border border-theme text-sub hover:border-brand/40 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="h-9 px-3.5 rounded-full bg-surface-input border border-theme text-sub hover:bg-surface hover:border-brand/40 text-xs font-semibold font-sans inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Shuffle className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Trộn</span>
@@ -205,10 +205,10 @@ export function FlashcardStudioPane({
                   type="button"
                   onClick={() => onToggleFavorite(activeVocab.id)}
                   title={isFavorite ? "Bỏ lưu khỏi sổ từ (F)" : "Lưu vào sổ từ (F)"}
-                  className={`h-8 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  className={`h-9 px-3.5 rounded-full border text-xs font-semibold font-sans inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                     isFavorite
                       ? "bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300"
-                      : "bg-canvas-subtle border-theme text-sub hover:border-brand/40"
+                      : "bg-surface-input border-theme text-sub hover:bg-surface hover:border-brand/40"
                   }`}
                 >
                   <Bookmark
@@ -234,18 +234,18 @@ export function FlashcardStudioPane({
             <motion.div
               animate={{ rotateY: isFlipped ? 180 : 0 }}
               transition={{ type: "spring", stiffness: 75, damping: 16 }}
-              className="relative w-full min-h-[20rem] sm:min-h-[20.625rem] rounded-2xl cursor-pointer select-none [transform-style:preserve-3d]"
+              className="relative w-full min-h-[20rem] sm:min-h-[20.625rem] rounded-[24px] cursor-pointer select-none [transform-style:preserve-3d]"
               onClick={() => setIsFlipped(!isFlipped)}
             >
               {/* FRONT SIDE: Active Recall (English only) */}
               <div
-                className="absolute inset-0 bg-surface rounded-2xl p-4 sm:p-8 flex flex-col justify-between text-center border border-theme [backface-visibility:hidden]"
+                className="absolute inset-0 bg-surface rounded-[24px] p-5 sm:p-8 flex flex-col justify-between text-center border border-theme [backface-visibility:hidden]"
                 style={{ transform: "rotateY(0deg)" }}
               >
-                <div className="w-full flex items-center justify-between gap-2 text-xs">
+                <div className="w-full flex items-center justify-between gap-2 text-xs font-sans">
                   <span className="font-semibold text-brand-text truncate">
                     {posInfo.labelVn} ·{" "}
-                    <span className="font-mono text-muted-theme">{posInfo.labelEn}</span>
+                    <span className="font-medium text-muted-theme">{posInfo.labelEn}</span>
                   </span>
 
                   <span className="inline-flex items-center gap-1.5 text-muted-theme font-medium shrink-0">
@@ -261,7 +261,7 @@ export function FlashcardStudioPane({
 
                   <div className="flex items-center justify-center gap-3 flex-wrap pt-1">
                     {activeVocab.phonetic && (
-                      <span className="text-sub text-base sm:text-lg font-mono">
+                      <span className="text-sub text-base sm:text-lg font-sans font-medium">
                         {activeVocab.phonetic}
                       </span>
                     )}
@@ -272,7 +272,7 @@ export function FlashcardStudioPane({
                         e.stopPropagation();
                         onSpeak(activeVocab.word);
                       }}
-                      className="h-8 px-3 rounded-lg bg-canvas-subtle border border-theme hover:border-brand text-brand-text text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="h-9 px-4 rounded-full bg-surface-input border border-theme hover:bg-surface hover:border-brand/50 text-brand-text text-xs font-semibold font-sans inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                       title="Phát âm từ vựng (P)"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
@@ -297,7 +297,7 @@ export function FlashcardStudioPane({
 
               {/* BACK SIDE: Unboxed Bilingual Definitions & Hairline Examples */}
               <div
-                className="absolute inset-0 bg-surface text-main rounded-2xl p-4 sm:p-8 flex flex-col justify-between text-left border border-theme [backface-visibility:hidden]"
+                className="absolute inset-0 bg-surface text-main rounded-[24px] p-5 sm:p-8 flex flex-col justify-between text-left border border-theme [backface-visibility:hidden]"
                 style={{ transform: "rotateY(180deg)" }}
               >
                 <div className="w-full flex items-center justify-between border-b border-theme pb-2 sm:pb-2.5 text-xs shrink-0">
@@ -341,7 +341,7 @@ export function FlashcardStudioPane({
                               }}
                               aria-label="Nghe câu ví dụ"
                               title="Nghe câu ví dụ"
-                              className="p-1 rounded text-muted-theme hover:text-brand-text transition-colors shrink-0 cursor-pointer"
+                              className="w-8 h-8 rounded-full flex items-center justify-center text-muted-theme hover:bg-brand-tint hover:text-brand-text transition-colors shrink-0 cursor-pointer"
                             >
                               <Volume2 className="w-3.5 h-3.5" />
                             </button>
@@ -364,12 +364,12 @@ export function FlashcardStudioPane({
                       e.stopPropagation();
                       onSpeak(activeVocab.word);
                     }}
-                    className="h-9 sm:h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-xs font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                    className="h-9 px-3.5 rounded-full bg-surface-input hover:bg-surface border border-theme text-xs font-semibold font-sans text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
                   >
                     <Volume2 className="w-3.5 h-3.5 text-brand-text" />
                     <span>Nghe lại</span>
                   </button>
-                  <span className="text-xs sm:text-[0.6875rem] text-muted-theme font-mono min-w-0 truncate">
+                  <span className="text-xs text-muted-theme font-sans font-medium min-w-0 truncate">
                     {activeVocab.word} {activeVocab.phonetic || ""}
                   </span>
                 </div>
@@ -383,7 +383,7 @@ export function FlashcardStudioPane({
               type="button"
               onClick={onPrev}
               aria-label="Từ trước"
-              className="h-9 min-w-[2.25rem] px-3 sm:px-3.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-10 min-w-[2.5rem] px-3.5 sm:px-4 rounded-full bg-surface-input hover:bg-surface border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold font-sans text-sub inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Từ trước</span>
@@ -392,7 +392,7 @@ export function FlashcardStudioPane({
             <button
               type="button"
               onClick={() => onMarkLearned(activeVocab.id)}
-              className={`h-9 px-3.5 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+              className={`h-10 px-5 sm:px-6 rounded-full text-xs sm:text-sm font-semibold font-sans inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                 isLearned
                   ? "bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
                   : "bg-brand hover:bg-brand-hover text-white"
@@ -406,26 +406,26 @@ export function FlashcardStudioPane({
               type="button"
               onClick={onNext}
               aria-label="Tiếp theo"
-              className="h-9 min-w-[2.25rem] px-3 sm:px-3.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-10 min-w-[2.5rem] px-3.5 sm:px-4 rounded-full bg-surface-input hover:bg-surface border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold font-sans text-sub inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             >
               <span className="hidden sm:inline">Tiếp theo</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="hidden lg:flex items-center justify-center flex-wrap gap-x-5 gap-y-1 pt-1 text-[0.71875rem] text-slate-400 dark:text-slate-500">
-            <span><kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">Space</kbd> lật thẻ</span>
-            <span><kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">← →</kbd> đổi từ</span>
-            <span><kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">P</kbd> phát âm</span>
-            <span><kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">M</kbd> ẩn ký tự</span>
-            <span><kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">F</kbd> lưu từ</span>
+          <div className="hidden lg:flex items-center justify-center flex-wrap gap-x-4 gap-y-1.5 pt-1 text-[0.71875rem] text-muted-theme">
+            <span><kbd className="px-1.5 py-0.5 rounded bg-surface-input border border-theme font-sans font-semibold text-sub">Space</kbd> lật thẻ</span>
+            <span><kbd className="px-1.5 py-0.5 rounded bg-surface-input border border-theme font-sans font-semibold text-sub">← →</kbd> đổi từ</span>
+            <span><kbd className="px-1.5 py-0.5 rounded bg-surface-input border border-theme font-sans font-semibold text-sub">P</kbd> phát âm</span>
+            <span><kbd className="px-1.5 py-0.5 rounded bg-surface-input border border-theme font-sans font-semibold text-sub">M</kbd> ẩn ký tự</span>
+            <span><kbd className="px-1.5 py-0.5 rounded bg-surface-input border border-theme font-sans font-semibold text-sub">F</kbd> lưu từ</span>
           </div>
         </div>
 
         {/* RIGHT RAIL (4/12): Visual Showcase + Word Jump Navigator */}
         <aside className="lg:col-span-4 lg:border-l lg:border-theme lg:pl-7 space-y-4 min-w-0">
           <div className="space-y-2">
-            <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full rounded-xl overflow-hidden bg-canvas-subtle border border-theme group">
+            <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full rounded-[20px] overflow-hidden bg-surface-input border border-theme group">
               {!imageError ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -450,7 +450,7 @@ export function FlashcardStudioPane({
                   onClick={() => setShowFullImageModal(true)}
                   aria-label="Phóng to ảnh minh họa"
                   title="Phóng to ảnh"
-                  className="absolute top-2.5 right-2.5 w-11 h-11 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg bg-surface/85 hover:bg-surface border border-theme text-main backdrop-blur-xs transition-colors cursor-pointer"
+                  className="absolute top-2.5 right-2.5 w-10 h-10 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-full bg-surface/85 hover:bg-surface border border-theme text-main backdrop-blur-xs transition-colors cursor-pointer"
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
                 </button>
@@ -487,12 +487,12 @@ export function FlashcardStudioPane({
                       key={item.id}
                       type="button"
                       onClick={() => onSelectWord(idx)}
-                      className={`h-7 px-2.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer truncate max-w-[8.75rem] ${
+                      className={`h-8 px-3 rounded-full text-xs font-semibold font-sans border transition-colors cursor-pointer truncate max-w-[8.75rem] ${
                         isCurrent
                           ? "bg-brand border-brand text-white"
                           : itemLearned
                           ? "bg-emerald-50/85 dark:bg-emerald-950/45 border-emerald-300/90 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
-                          : "bg-surface border-theme text-sub hover:border-brand-subtle"
+                          : "bg-surface-input border-theme text-sub hover:bg-surface hover:border-brand-subtle"
                       }`}
                     >
                       {item.word}
@@ -517,7 +517,7 @@ export function FlashcardStudioPane({
             aria-modal="true"
             aria-labelledby="flashcard-lightbox-title"
             tabIndex={-1}
-            className="relative max-w-2xl w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 shadow-2xl focus:outline-hidden"
+            className="relative max-w-2xl w-full rounded-[24px] overflow-hidden bg-slate-900 border border-slate-800 shadow-2xl focus:outline-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -541,7 +541,7 @@ export function FlashcardStudioPane({
                 type="button"
                 onClick={() => setShowFullImageModal(false)}
                 aria-label="Đóng ảnh"
-                className="h-8 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                className="h-9 px-3.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold font-sans inline-flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Đóng</span>

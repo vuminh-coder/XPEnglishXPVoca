@@ -1,6 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { BookOpen } from "lucide-react";
+import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import { ExamPaper } from "@/features/exam-prep/data/exam-papers/types";
 
 interface ExamPaperCoverProps {
@@ -70,17 +72,44 @@ export function ExamPaperCover({ exam, className = "" }: ExamPaperCoverProps) {
     else coverImage = "/images/exams/cover-toeic-master.jpg";
   }
 
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    setHasError(false);
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setIsLoaded(true);
+    } else {
+      setIsLoaded(false);
+    }
+  }, [coverImage]);
+
   return (
     <div
-      className={`relative w-full aspect-[16/10] overflow-hidden shrink-0 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/75 dark:border-slate-800 select-none ${className}`}
+      className={`relative w-full aspect-[16/10] overflow-hidden shrink-0 rounded-[18px] bg-surface-input border border-theme select-none ${className}`}
     >
-      {/* Pure 3D Minimalist Artwork without text/pill clutter overlaid on the image */}
-      <img
-        src={coverImage}
-        alt={exam.title}
-        className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
-        loading="lazy"
-      />
+      {!isLoaded && !hasError && (
+        <ShimmerBox className="absolute inset-0 w-full h-full rounded-none pointer-events-none" />
+      )}
+      {hasError ? (
+        <div className="w-full h-full flex items-center justify-center bg-canvas-subtle">
+          <BookOpen className="w-6 h-6 text-brand-text/60" aria-hidden="true" />
+        </div>
+      ) : (
+        /* Pure 3D Minimalist Artwork without text/pill clutter overlaid on the image */
+        <img
+          ref={imgRef}
+          src={coverImage}
+          alt={exam.title}
+          onLoad={() => setIsLoaded(true)}
+          onError={() => setHasError(true)}
+          className={`w-full h-full object-cover object-center group-hover:scale-[1.03] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+            isLoaded ? "opacity-100" : "opacity-0"
+          }`}
+          loading="lazy"
+        />
+      )}
     </div>
   );
 }

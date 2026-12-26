@@ -309,7 +309,10 @@ export function serializeProfileToAuthUser(
     currentStreak: profile.currentStreak ?? 0,
     longestStreak: profile.longestStreak ?? 0,
     minutesStudied: profile.minutesStudied ?? 0,
-    avatarEmoji: profile.avatarEmoji || "",
+    avatarEmoji:
+      profile.avatarEmoji === "🔥" || profile.avatarEmoji === "👤"
+        ? ""
+        : profile.avatarEmoji || "",
     avatarUrl,
     avatar: avatarUrl,
     imageUrl: avatarUrl,

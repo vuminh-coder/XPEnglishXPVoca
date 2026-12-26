@@ -550,6 +550,71 @@ describe("Tier 2: Deep Auth API Flows (Register, Login, Reset, Session Revocatio
       expect(updatePayload.avatarUrl).toBeUndefined();
     });
 
+    it("refreshes expired OAuth CDN avatarUrl on re-login while rejecting stale flame defaults", async () => {
+      process.env.FACEBOOK_APP_ID = "fb_app_id";
+      process.env.FACEBOOK_APP_SECRET = "fb_app_secret";
+
+      const startRes = await facebookStartHandler(
+        new NextRequest("http://localhost:3000/api/auth/facebook")
+      );
+      const stateCookie = startRes.cookies.get("xp_voca_oauth_state_facebook")?.value ?? "";
+
+      global.fetch = vi.fn(async (url: RequestInfo | URL) => {
+        const s = String(url);
+        if (s.includes("oauth/access_token")) {
+          return new Response(JSON.stringify({ access_token: "fb_acc" }), { status: 200 });
+        }
+        return new Response(
+          JSON.stringify({
+            id: "11223344",
+            name: "Facebook Learner",
+            email: "fblearner@example.com",
+            picture: { data: { url: "https://graph.facebook.com/fresh-avatar.jpg" } },
+          }),
+          { status: 200 }
+        );
+      }) as typeof fetch;
+
+      mockPrisma.profile.findFirst.mockResolvedValueOnce({
+        id: "usr_fb_11223344",
+        email: "fblearner@example.com",
+        username: "fb_user_1",
+        passwordHash: null,
+        totalXp: 120,
+        minutesStudied: 25,
+        avatarUrl: "https://platform-lookaside.fbsbx.com/expired-old.jpg",
+        role: "USER",
+      });
+      mockPrisma.profile.update.mockImplementationOnce(async ({ data }: any) => ({
+        id: "usr_fb_11223344",
+        email: "fblearner@example.com",
+        username: "fb_user_1",
+        role: "USER",
+        ...data,
+      }));
+
+      const cbRes = await facebookCallbackHandler(
+        new NextRequest(
+          `http://localhost:3000/api/auth/facebook/callback?code=fb_relogin&state=${encodeURIComponent(stateCookie)}`,
+          {
+            headers: {
+              cookie: `xp_voca_oauth_state_facebook=${stateCookie}`,
+            },
+          }
+        )
+      );
+
+      expect(cbRes.status).toBe(307);
+      expect(mockPrisma.profile.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: "usr_fb_11223344" },
+          data: expect.objectContaining({
+            avatarUrl: "https://graph.facebook.com/fresh-avatar.jpg",
+          }),
+        })
+      );
+    });
+
     it("supports phone-only Facebook users deterministically via usr_fb_<id> and routes new users to /onboarding", async () => {
       process.env.FACEBOOK_APP_ID = "fb_app_id";
       process.env.FACEBOOK_APP_SECRET = "fb_app_secret";

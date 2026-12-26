@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import { afterAbove } from "@/shared/lib/topDown";
 import { useAiSessionStore, getInitialConversationSessionProbe } from "@/stores/aiSessionStore";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
 import { DEFAULT_FREE_TALK_TOPIC } from "../data/aiTopics";
@@ -51,6 +52,11 @@ export function useAiConversationSession() {
   const hasUserInteractedRef = useRef(false);
   const pendingDbSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingDbPayloadRef = useRef<Record<string, unknown> | null>(null);
+  const activeSessionPromiseRef = useRef<Promise<unknown>>(Promise.resolve());
+
+  const setActiveSessionHydrationPromise = useCallback((promise: Promise<unknown>) => {
+    activeSessionPromiseRef.current = promise;
+  }, []);
 
   // Hydrate stored preferences & cached active session after SSR mount (0 hydration mismatch)
   /* eslint-disable react-hooks/set-state-in-effect -- Client-only localStorage/store hydration after mount */
@@ -287,11 +293,14 @@ export function useAiConversationSession() {
     [flushPendingSessionSync]
   );
 
-  // Fetch past conversation history from API / local fallback
+  // Fetch past conversation history strictly after active session hydration settles (`afterAbove`)
   const fetchSessionHistory = useCallback(async () => {
     setIsLoadingHistory(true);
     try {
-      setPastSessions(await fetchConversationHistorySessions());
+      const list = await afterAbove(activeSessionPromiseRef.current, () =>
+        fetchConversationHistorySessions()
+      );
+      setPastSessions(list);
     } finally {
       setIsLoadingHistory(false);
     }
@@ -374,6 +383,7 @@ export function useAiConversationSession() {
     handleOpenHistoryDrawer,
     handleDeletePastSession,
     syncActiveSessionToDb,
+    setActiveSessionHydrationPromise,
     markUserInteracted,
     hasUserInteractedRef,
     resetSession,

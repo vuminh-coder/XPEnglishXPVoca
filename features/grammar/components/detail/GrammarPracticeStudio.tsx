@@ -38,13 +38,13 @@ export interface GrammarPracticeStudioProps {
 
 function QuizSkeleton() {
   return (
-    <div className="space-y-6">
+    <div aria-busy="true" className="space-y-6">
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <ShimmerText className="h-4 w-36" />
           <div className="flex items-center gap-1.5">
             {[1, 2, 3, 4, 5].map((i) => (
-              <ShimmerBox key={i} className="w-7 h-7 rounded-lg" />
+              <ShimmerBox key={i} className="w-8 h-8 sm:w-7 sm:h-7 rounded-full" />
             ))}
           </div>
         </div>
@@ -108,7 +108,7 @@ export function GrammarPracticeStudio({
         <button
           type="button"
           onClick={onGenerateExercises}
-          className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          className="h-10 sm:h-9 px-5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Tạo bộ câu hỏi ngay</span>

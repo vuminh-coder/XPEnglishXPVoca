@@ -22,7 +22,16 @@ import {
   saveStageMatchedVocab,
 } from "@/features/roadmap/utils/roadmapVocabBridge";
 import { safeSpeakText } from "@/shared/utils/mobileAudio";
-import { getCharacterForRound, CompanionCharacter } from "../../data/characterRoster";
+import {
+  CompanionMascot3D,
+  useMascotAnimation,
+  useMascotSpeakingPulse,
+} from "@/shared/components/feedback";
+import {
+  XP_CHARACTERS,
+  buildShuffledCharacterIndices,
+  CompanionCharacter,
+} from "../../data/characterRoster";
 import { synthesizeThemeSentences, fisherYatesShuffle } from "../../utils/themeSentenceSynthesizer";
 
 export interface SentenceBuilderGameProps {
@@ -84,13 +93,34 @@ export function SentenceBuilderGame({
   const canSubmit =
     slotCount > 0 && placedTokens.length >= 1 && feedback === null;
 
+  // Client-shuffled companion order so every Sentence Builder session mixes all 7 characters randomly
+  const [companionOrder, setCompanionOrder] = useState<number[]>(() =>
+    XP_CHARACTERS.map((_, i) => i)
+  );
+  useEffect(() => {
+    setCompanionOrder(buildShuffledCharacterIndices());
+  }, [themeId, unitNumber, currentPart]);
+
   // Active Character Companion for the current sentence round
   const activeCharacter: CompanionCharacter = useMemo(() => {
-    return getCharacterForRound(currentIdx, currentPkg?.originalSentence || "");
-  }, [currentIdx, currentPkg]);
+    const idx = companionOrder[currentIdx % companionOrder.length] ?? 0;
+    return XP_CHARACTERS[idx] || XP_CHARACTERS[0];
+  }, [currentIdx, companionOrder]);
+
+  const { isSpeaking, triggerSpeaking } = useMascotSpeakingPulse();
+
+  const mascotAction = useMascotAnimation({
+    baseAction: placedTokens.length > 0 && feedback === null ? "thinking" : "idle",
+    isSpeaking,
+    isAnswered: feedback !== null,
+    isCorrect: feedback === "correct",
+    roundKey: currentIdx,
+    greetOnMount: true,
+  });
 
   const speakSentence = useCallback(
     (sentence: string) => {
+      triggerSpeaking();
       safeSpeakText(sentence, {
         lang: activeCharacter.voice.accent,
         rate: activeCharacter.voice.rate,
@@ -99,11 +129,12 @@ export function SentenceBuilderGame({
         lessonId: `round_${currentIdx}_${activeCharacter.id}`,
       });
     },
-    [activeCharacter, currentIdx]
+    [activeCharacter, currentIdx, triggerSpeaking]
   );
 
   const speakSentenceSlow = useCallback(
     (sentence: string) => {
+      triggerSpeaking();
       safeSpeakText(sentence, {
         lang: activeCharacter.voice.accent,
         rate: Math.max(0.6, activeCharacter.voice.rate * 0.7),
@@ -112,7 +143,7 @@ export function SentenceBuilderGame({
         lessonId: `round_${currentIdx}_${activeCharacter.id}_slow`,
       });
     },
-    [activeCharacter, currentIdx]
+    [activeCharacter, currentIdx, triggerSpeaking]
   );
 
   // Generate sentences using Theme-Aware Synthesizer
@@ -434,11 +465,11 @@ export function SentenceBuilderGame({
     });
   }
 
-  // ── Flat 2D Apple-style tokens (Crisp 1px border, zero 3D bottom ledge) ──
+  // ── Flat 2D Messenger-pill tokens (Crisp 1px border, zero 3D bottom ledge) ──
   const chipBase =
-    "h-10 sm:h-11 px-3.5 sm:px-4 rounded-xl border text-sm sm:text-base font-bold font-display leading-snug transition-all duration-150 select-none flex items-center justify-center";
+    "h-10 sm:h-11 px-4 rounded-full border text-sm sm:text-base font-bold font-sans leading-snug transition-all duration-150 select-none flex items-center justify-center";
   const chipIdle =
-    "border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-slate-800/80 active:scale-[0.98]";
+    "border-slate-200/90 dark:border-slate-700/80 bg-surface-input hover:bg-surface text-main cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 active:scale-[0.98]";
   const chipPlacedTone =
     feedback === "correct"
       ? "border-emerald-500/80 bg-emerald-50/90 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-600"
@@ -465,7 +496,7 @@ export function SentenceBuilderGame({
       <div
         className={
           fullWidth
-            ? "w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-2.5 sm:pt-4 pb-1 shrink-0 space-y-2.5"
+            ? "w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 pt-2.5 sm:pt-3.5 pb-1 shrink-0 space-y-2"
             : "w-full pb-2 shrink-0 space-y-2"
         }
       >
@@ -475,7 +506,7 @@ export function SentenceBuilderGame({
             onClick={onBack}
             title="Thoát bài"
             aria-label="Thoát bài"
-            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
+            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
           >
             <X className="w-6 h-6 stroke-[2.6]" />
           </button>
@@ -500,7 +531,7 @@ export function SentenceBuilderGame({
                 className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-sub max-w-[13.125rem] shrink-0"
               >
                 {levelLabel && (
-                  <span className="font-mono font-bold text-brand-text shrink-0">
+                  <span className="font-sans font-extrabold text-brand-text shrink-0">
                     {levelLabel}
                   </span>
                 )}
@@ -526,7 +557,7 @@ export function SentenceBuilderGame({
               </span>
             )}
 
-            <div className="flex items-center gap-0.5 text-sub font-extrabold font-display text-xs sm:text-sm tabular-nums px-1">
+            <div className="flex items-center gap-0.5 text-sub font-extrabold font-sans text-xs sm:text-sm tabular-nums px-1">
               <span className="text-brand-text">{currentIdx + 1}</span>
               <span className="text-muted-theme/60 font-medium">/</span>
               <span>{packages.length || TOTAL_ROUNDS}</span>
@@ -540,7 +571,7 @@ export function SentenceBuilderGame({
       <div
         className={
           fullWidth
-            ? "flex-1 w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center min-h-0 py-2 sm:py-4 overflow-y-auto"
+            ? "flex-1 w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 flex flex-col justify-start pt-4 pb-3 sm:justify-center sm:py-4 min-h-0 overflow-y-auto"
             : "w-full flex flex-col justify-center min-h-0 py-2"
         }
       >
@@ -552,21 +583,16 @@ export function SentenceBuilderGame({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.16 }}
-              className="w-full flex flex-col justify-center gap-5 sm:gap-6 my-auto"
+              className="w-full flex flex-col justify-center gap-5 sm:gap-6 sm:my-auto"
             >
               {/* Unboxed Companion Prompt Row (No speech bubble box, no tail, no dashed underlines) */}
               <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 w-full">
-                <div className="shrink-0 flex items-center justify-center">
-                  <div className="relative w-14 h-20 sm:w-20 sm:h-26 lg:w-22 lg:h-28 flex items-end justify-center select-none pointer-events-none">
-                    <div className="absolute bottom-0 w-11 sm:w-15 lg:w-16 h-2 rounded-[100%] bg-slate-400/25 dark:bg-black/40 blur-[2px]" />
-                    <img
-                      src={activeCharacter.avatarUrl}
-                      alt={activeCharacter.name}
-                      className="relative max-h-full w-auto object-contain filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.12)] transition-transform hover:scale-105 duration-200"
-                      loading="eager"
-                    />
-                  </div>
-                </div>
+                <CompanionMascot3D
+                  characterId={activeCharacter.id}
+                  name={activeCharacter.name}
+                  action={mascotAction}
+                  size="sm"
+                />
 
                 <div className="flex-1 min-w-0 flex items-center gap-2.5 sm:gap-3.5 px-0.5 py-1">
                   <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
@@ -575,7 +601,7 @@ export function SentenceBuilderGame({
                       onClick={() => speakSentence(currentPkg.originalSentence)}
                       title={`Nghe giọng ${activeCharacter.name} - Tốc độ chuẩn (Phím A)`}
                       aria-label={`Nghe giọng ${activeCharacter.name} tốc độ chuẩn`}
-                      className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
+                      className="p-2 rounded-full text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
                     >
                       <Volume2 className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
                     </button>
@@ -584,7 +610,7 @@ export function SentenceBuilderGame({
                       onClick={() => speakSentenceSlow(currentPkg.originalSentence)}
                       title="Nghe phát âm chậm rãi (Phím S)"
                       aria-label="Nghe phát âm chậm rãi"
-                      className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
+                      className="p-2 rounded-full text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
                     >
                       <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
                     </button>
@@ -593,10 +619,10 @@ export function SentenceBuilderGame({
                   <div className="h-7 sm:h-8 w-px bg-slate-200/80 dark:bg-slate-800 shrink-0" />
 
                   <div className="min-w-0 flex-1 space-y-0.5">
-                    <h2 className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 leading-snug">
+                    <h2 className="text-xs sm:text-sm font-semibold text-sub leading-snug">
                       Dịch câu này sang tiếng Anh:
                     </h2>
-                    <p className="text-lg sm:text-xl lg:text-[1.375rem] font-bold font-display text-slate-900 dark:text-white leading-snug break-words">
+                    <p className="text-lg sm:text-xl lg:text-[1.375rem] font-bold font-sans text-main leading-snug break-words">
                       {currentPkg.translationVn}
                     </p>
                   </div>
@@ -661,7 +687,7 @@ export function SentenceBuilderGame({
           <div
             className={
               fullWidth
-                ? "w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-2.5 pb-2.5 sm:pt-3.5 sm:pb-3.5"
+                ? "w-full max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 pt-2 pb-2 sm:pt-3 sm:pb-3"
                 : "w-full pt-3 pb-1"
             }
           >
@@ -671,7 +697,7 @@ export function SentenceBuilderGame({
                   <button
                     type="button"
                     onClick={handleClearPlaced}
-                    className="h-9 px-2.5 text-xs sm:text-[0.8125rem] font-bold uppercase tracking-wider text-muted-theme hover:text-main cursor-pointer active:scale-95 transition-all shrink-0"
+                    className="h-9 px-3.5 rounded-full text-xs sm:text-[0.8125rem] font-semibold text-sub hover:text-main hover:bg-surface-input cursor-pointer active:scale-95 transition-all shrink-0"
                   >
                     <span>Xóa hết</span>
                   </button>
@@ -685,10 +711,10 @@ export function SentenceBuilderGame({
                   type="button"
                   onClick={handleSubmit}
                   disabled={!canSubmit}
-                  className={`flex-1 sm:max-w-xs h-10 sm:h-11 px-6 rounded-xl text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 transition-all ml-auto ${
+                  className={`flex-1 sm:max-w-xs h-10 sm:h-11 px-6 rounded-full text-sm font-bold font-sans flex items-center justify-center gap-2 transition-all ml-auto ${
                     canSubmit
-                      ? "bg-brand hover:bg-brand-hover text-white cursor-pointer active:scale-[0.98]"
-                      : "bg-surface-hover border border-theme text-muted-theme cursor-not-allowed"
+                      ? "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] cursor-pointer active:scale-[0.98]"
+                      : "bg-surface-input border border-theme text-muted-theme cursor-not-allowed"
                   }`}
                 >
                   <span>Kiểm tra</span>
@@ -720,7 +746,7 @@ export function SentenceBuilderGame({
 
                   <div className="flex-1 min-w-0">
                     <div
-                      className={`flex items-center gap-2 leading-tight text-base sm:text-lg font-black font-display ${
+                      className={`flex items-center gap-2 leading-tight text-base sm:text-lg font-extrabold font-sans ${
                         feedback === "correct"
                           ? "text-[#15803d] dark:text-[#86efac]"
                           : "text-[#be123c] dark:text-[#fda4af]"
@@ -763,7 +789,7 @@ export function SentenceBuilderGame({
                   type="button"
                   onClick={handleContinue}
                   autoFocus
-                  className={`w-full sm:w-auto h-10 sm:h-11 min-w-[7.5rem] sm:min-w-[8.75rem] px-5 sm:px-7 rounded-xl text-white text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center cursor-pointer transition-all active:scale-[0.98] shrink-0 ${
+                  className={`w-full sm:w-auto h-10 sm:h-11 min-w-[7.5rem] sm:min-w-[8.75rem] px-5 sm:px-7 rounded-full text-white text-sm font-bold font-sans flex items-center justify-center cursor-pointer transition-all active:scale-[0.98] shrink-0 ${
                     feedback === "correct"
                       ? "bg-[#00b533] hover:bg-[#009e2c]"
                       : "bg-rose-600 hover:bg-rose-700"

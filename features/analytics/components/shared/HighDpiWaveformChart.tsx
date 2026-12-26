@@ -86,7 +86,11 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = React.m
       }),
     [plottedValues, dynamicMax, baselineY, padTop]
   );
-  const animatedYPoints = useInterpolatedYPoints(targetYPoints, 320);
+  const isMountedRef = useRef(false);
+  const animatedYPoints = useInterpolatedYPoints(targetYPoints, 320, isMountedRef.current);
+  React.useEffect(() => {
+    isMountedRef.current = true;
+  }, []);
 
   const colWidth =
     Math.max(1, chartEndX - padLeft) / Math.max(plottedValues.length, 1);
@@ -153,7 +157,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = React.m
   };
 
   return (
-    <div className="flex-1 space-y-3.5 min-w-0" style={accentStyle}>
+    <div className="animate-section-reveal flex-1 space-y-3.5 min-w-0" style={accentStyle}>
       {/* Upper Header: Icon Tile + Inline Total + Active & Peak Readout */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -175,7 +179,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = React.m
           </div>
         </div>
 
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="wait">
           <motion.div
             key={`${animationKey || gradientId}-${activeIdx}-${maxDataVal}`}
             initial={{ opacity: 0, y: 2 }}

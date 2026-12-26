@@ -100,7 +100,7 @@ export function QuizArenaPane({
           <button
             type="button"
             onClick={onResetQuiz}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-[0.84375rem] font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 h-10 px-6 rounded-full bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold font-sans transition-colors cursor-pointer"
           >
             <RotateCw className="w-4 h-4" />
             <span>Làm lại bài kiểm tra</span>
@@ -166,7 +166,7 @@ export function QuizArenaPane({
               </span>
             )}
             {currentQuizItem.phonetic && (
-              <span className="font-mono text-[0.875rem] text-sub">
+              <span className="font-sans font-medium text-[0.9375rem] text-sub">
                 {currentQuizItem.phonetic}
               </span>
             )}
@@ -174,7 +174,7 @@ export function QuizArenaPane({
               type="button"
               onClick={() => onSpeak(currentQuizItem.word)}
               aria-label={`Nghe phát âm ${currentQuizItem.word}`}
-              className="w-8 h-8 rounded-full border border-theme text-sub hover:border-brand-subtle hover:text-brand-text hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full bg-surface-input border border-theme hover:bg-surface hover:border-brand-subtle text-sub hover:text-brand-text flex items-center justify-center transition-colors cursor-pointer"
             >
               <Volume2 className="w-4 h-4" />
             </button>
@@ -187,18 +187,22 @@ export function QuizArenaPane({
             const isCorrectOption = optionText === currentQuizItem.definitionVn;
 
             let styleClasses =
-              "border border-theme bg-surface text-main hover:border-brand-subtle";
+              "border border-theme bg-surface-input/75 text-main hover:bg-surface hover:border-brand-subtle";
+            let letterClasses = "text-brand-text";
 
             if (isQuizSubmitted) {
               if (isCorrectOption) {
                 styleClasses =
                   "border-2 border-emerald-500 dark:border-emerald-400 bg-emerald-50/85 dark:bg-emerald-950/35 text-emerald-950 dark:text-emerald-100";
+                letterClasses = "text-emerald-600 dark:text-emerald-400";
               } else if (isSelected) {
                 styleClasses =
                   "border-2 border-rose-500 dark:border-rose-400 bg-rose-50/85 dark:bg-rose-950/35 text-rose-950 dark:text-rose-100";
+                letterClasses = "text-rose-600 dark:text-rose-400";
               } else {
                 styleClasses =
                   "border border-slate-200/70 dark:border-slate-800/70 bg-white/50 dark:bg-slate-900/30 text-slate-500 dark:text-slate-400 opacity-60";
+                letterClasses = "text-muted-theme";
               }
             }
 
@@ -208,23 +212,17 @@ export function QuizArenaPane({
                 type="button"
                 disabled={isQuizSubmitted}
                 onClick={() => onAnswerQuiz(idx)}
-                className={`w-full text-left px-4 py-3.5 rounded-xl flex items-start gap-3 transition-colors ${
+                className={`w-full text-left px-4 py-3.5 rounded-[20px] flex items-start gap-3 transition-colors ${
                   !isQuizSubmitted ? "cursor-pointer" : "cursor-default"
                 } ${styleClasses}`}
               >
                 <span
-                  className={`w-6 h-6 rounded-md text-[0.6875rem] font-bold flex items-center justify-center shrink-0 mt-0.5 border ${
-                    isQuizSubmitted && isCorrectOption
-                      ? "border-emerald-500 bg-emerald-500 text-white"
-                      : isQuizSubmitted && isSelected
-                      ? "border-rose-500 bg-rose-500 text-white"
-                      : "border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400"
-                  }`}
+                  className={`min-w-[1.25rem] pt-0.5 text-[0.9375rem] sm:text-base font-extrabold font-sans leading-snug inline-flex items-center justify-center shrink-0 ${letterClasses}`}
                 >
                   {isQuizSubmitted && isCorrectOption ? (
-                    <Check className="w-3.5 h-3.5" />
+                    <Check className="w-4 h-4 mt-0.5" />
                   ) : isQuizSubmitted && isSelected ? (
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-4 h-4 mt-0.5" />
                   ) : (
                     <>
                       {optionLetters[idx] ?? idx + 1}
@@ -232,7 +230,7 @@ export function QuizArenaPane({
                     </>
                   )}
                 </span>{" "}
-                <span className="text-[0.875rem] font-medium leading-snug">{optionText}</span>
+                <span className="text-[0.9375rem] font-medium font-sans leading-snug">{optionText}</span>
               </button>
             );
           })}
@@ -270,7 +268,7 @@ export function QuizArenaPane({
             type="button"
             onClick={onPrevQuestion}
             disabled={quizIndex === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 text-[0.8125rem] font-semibold text-slate-600 dark:text-slate-300 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 h-10 px-4 sm:px-5 rounded-full bg-surface-input border border-theme text-xs sm:text-sm font-semibold font-sans text-main hover:bg-surface disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             <span>Câu trước</span>
@@ -280,7 +278,7 @@ export function QuizArenaPane({
             type="button"
             onClick={onNextQuestion}
             disabled={!isQuizSubmitted}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-[0.8125rem] font-semibold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 h-10 px-5 sm:px-6 rounded-full bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold font-sans disabled:bg-surface-input disabled:text-muted-theme disabled:border disabled:border-theme disabled:cursor-not-allowed cursor-pointer transition-colors"
           >
             <span>{quizIndex + 1 === totalQuestions ? "Xem kết quả" : "Câu tiếp theo"}</span>
             <ChevronRight className="w-4 h-4" />
@@ -329,12 +327,12 @@ export function QuizArenaPane({
                 <span
                   key={idx}
                   title={labelWord ? `Câu ${idx + 1}: ${labelWord}` : `Câu ${idx + 1}`}
-                  className={`h-7 min-w-7 px-2 rounded-md text-xs font-bold inline-flex items-center justify-center border tabular-nums ${
+                  className={`h-8 min-w-8 px-2.5 rounded-full text-xs font-bold font-sans inline-flex items-center justify-center border tabular-nums ${
                     isCurrent
                       ? "bg-brand border-brand text-white"
                       : isDone
                       ? "bg-emerald-50/85 dark:bg-emerald-950/45 border-emerald-300/80 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
-                      : "bg-surface border-theme text-sub"
+                      : "bg-surface-input border-theme text-sub"
                   }`}
                 >
                   {idx + 1}
@@ -342,10 +340,10 @@ export function QuizArenaPane({
               );
             })}
           </div>
-          <p className="text-[0.71875rem] text-slate-400 dark:text-slate-500 pt-1 leading-relaxed">
-            Phím tắt nhanh: nhấn <kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">1–4</kbd> chọn đáp án,{" "}
-            <kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">Enter</kbd> qua câu,{" "}
-            <kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">P</kbd> nghe phát âm.
+          <p className="text-[0.71875rem] text-muted-theme pt-1 leading-relaxed">
+            Phím tắt nhanh: nhấn <kbd className="px-1.5 py-0.5 rounded bg-surface-input border border-theme font-sans font-semibold text-sub">1–4</kbd> chọn đáp án,{" "}
+            <kbd className="px-1.5 py-0.5 rounded bg-surface-input border border-theme font-sans font-semibold text-sub">Enter</kbd> qua câu,{" "}
+            <kbd className="px-1.5 py-0.5 rounded bg-surface-input border border-theme font-sans font-semibold text-sub">P</kbd> nghe phát âm.
           </p>
         </div>
       </aside>

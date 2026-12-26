@@ -3,5 +3,5 @@
 import { ShadowingAudioSuspenseFallback } from "@/features/shadowing";
 
 export default function ShadowingAudioLoading() {
-  return <ShadowingAudioSuspenseFallback />;
+  return <ShadowingAudioSuspenseFallback forcedPractice="shadowing" />;
 }

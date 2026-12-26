@@ -199,7 +199,8 @@ export function resolveDashboardLeaderboardView({
 export function useDashboardLeaderboard(
   leaderboardTab: "week" | "month",
   leaderboardCriterion: "time" | "xp",
-  user: any
+  user: any,
+  enabled = true
 ) {
   const [leaderboardData, setLeaderboardData] = useState<any[]>([]);
   const [serverCurrentUser, setServerCurrentUser] = useState<any | null>(null);
@@ -208,6 +209,11 @@ export function useDashboardLeaderboard(
 
   /* eslint-disable react-hooks/set-state-in-effect -- SWR instant leaderboard cache hydration */
   useEffect(() => {
+    if (!enabled) {
+      setIsLoadingLeaderboard(true);
+      return;
+    }
+
     let isMounted = true;
     const lbKey = `${leaderboardTab}_${leaderboardCriterion}`;
     const lbCacheKey = `xp_voca_lb_${leaderboardTab}_${leaderboardCriterion}_${currentUserId}`;
@@ -271,7 +277,7 @@ export function useDashboardLeaderboard(
     return () => {
       isMounted = false;
     };
-  }, [leaderboardTab, leaderboardCriterion, currentUserId]);
+  }, [leaderboardTab, leaderboardCriterion, currentUserId, enabled]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const resolved = useMemo(

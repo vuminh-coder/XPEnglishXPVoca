@@ -3,10 +3,12 @@ export * from "./types";
 export * from "./constants";
 
 // Shared Components
+export * from "./components/shared/AnalyticsFrame";
 export * from "./components/shared/AnalyticsMetricsBar";
 export * from "./components/shared/AnalyticsWorkspaceHeader";
 export * from "./components/shared/HighDpiWaveformChart";
 export * from "./components/shared/WaveformChartSkeleton";
+export * from "./components/skeletons";
 
 // Activities Components
 export * from "./components/activities/HeatmapMatrixCard";

@@ -58,7 +58,8 @@ export function ProfileHeroCard({
   const rawPhotoUrl = (user?.avatarUrl || user?.imageUrl || user?.avatar || "").trim();
   const avatarPhotoUrl =
     rawPhotoUrl && !rawPhotoUrl.toLowerCase().startsWith("/images/characters/") ? rawPhotoUrl : "";
-  const activeEmoji = selectedEmoji || user?.avatarEmoji || "";
+  const rawEmoji = (selectedEmoji || user?.avatarEmoji || "").trim();
+  const activeEmoji = rawEmoji === "🔥" || rawEmoji === "👤" ? "" : rawEmoji;
   const frameClass = user?.activeAvatarFrame
     ? FRAME_BORDER_STYLES[user.activeAvatarFrame] || "ring-2 ring-[var(--color-primary-ring)] border-brand-subtle"
     : "border-theme";
@@ -70,8 +71,12 @@ export function ProfileHeroCard({
   const hasPhotoError = Boolean(avatarPhotoUrl) && erroredUrl === avatarPhotoUrl;
 
   useEffect(() => {
-    if (avatarPhotoUrl && imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+    const img = imgRef.current;
+    if (!avatarPhotoUrl || !img || !img.complete) return;
+    if (img.naturalWidth > 0) {
       setLoadedUrl(avatarPhotoUrl);
+    } else {
+      setErroredUrl(avatarPhotoUrl);
     }
   }, [avatarPhotoUrl]);
 

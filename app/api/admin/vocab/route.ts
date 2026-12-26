@@ -5,6 +5,7 @@ import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { sanitizeInput, getTrustedClientIp } from "@/infrastructure/security/validation";
 import { recordSecurityAuditEvent } from "@/infrastructure/security/auditLog";
 import { MOCK_THEMES } from "@/features/vocabulary/data/mockThemes";
+import { invalidateVocabularyServerCaches } from "@/features/vocabulary/utils/vocabServerCache";
 
 const ALLOWED_POS = new Set(["noun", "verb", "adjective", "adverb", "phrase", "preposition"]);
 
@@ -149,6 +150,8 @@ export async function POST(request: NextRequest) {
       ip: getTrustedClientIp(request),
       metadata: { themeId: created.themeId },
     });
+
+    invalidateVocabularyServerCaches(null);
 
     return NextResponse.json(
       {

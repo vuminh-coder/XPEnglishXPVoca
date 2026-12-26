@@ -1,9 +1,17 @@
 "use client";
 
-import React, { useEffect, useMemo, useCallback } from "react";
+import React, { useEffect, useMemo, useCallback, useState } from "react";
 import { Volume2, Snail } from "lucide-react";
-import { XP_CHARACTERS } from "@/features/games/data/characterRoster";
+import {
+  XP_CHARACTERS,
+  pickRandomCharacterIndex,
+} from "@/features/games/data/characterRoster";
 import { safeSpeakText } from "@/shared/utils/mobileAudio";
+import {
+  CompanionMascot3D,
+  useMascotAnimation,
+  useMascotSpeakingPulse,
+} from "@/shared/components/feedback";
 import { PracticeWord, SubMode } from "../types";
 import { formatPartOfSpeechVi } from "../utils/cleanText";
 
@@ -14,30 +22,66 @@ interface PracticeCompanionSpeechProps {
   isAnswered?: boolean;
   isCorrect?: boolean;
   fIsFlipped?: boolean;
+  isListeningMic?: boolean;
+  isUserTyping?: boolean;
+  isHintVisible?: boolean;
+  hasPendingSelection?: boolean;
+  comboCount?: number;
   onPlayAudio?: (word: string, rate?: number) => void;
 }
 
 export function PracticeCompanionSpeech({
   currentWord,
   subMode,
-  characterIdx = 1, // Default: Cô Linh (AI Tutor)
+  characterIdx,
   isAnswered = false,
   isCorrect = false,
   fIsFlipped = false,
+  isListeningMic = false,
+  isUserTyping = false,
+  isHintVisible = false,
+  hasPendingSelection = false,
+  comboCount = 0,
   onPlayAudio,
 }: PracticeCompanionSpeechProps) {
-  const activeCharacter = XP_CHARACTERS[characterIdx % XP_CHARACTERS.length] || XP_CHARACTERS[0];
+  const [fallbackIdx, setFallbackIdx] = useState(0);
+
+  useEffect(() => {
+    if (characterIdx === undefined) {
+      setFallbackIdx((prev) => pickRandomCharacterIndex(prev));
+    }
+  }, [characterIdx, currentWord.id]);
+
+  const resolvedIdx = characterIdx ?? fallbackIdx;
+  const activeCharacter = XP_CHARACTERS[resolvedIdx % XP_CHARACTERS.length] || XP_CHARACTERS[0];
+  const { isSpeaking, triggerSpeaking } = useMascotSpeakingPulse();
 
   const speak = useCallback(
     (rate: number = 0.9) => {
+      triggerSpeaking();
       if (onPlayAudio) {
         onPlayAudio(currentWord.word, rate);
       } else {
         safeSpeakText(currentWord.word, { lang: "en-US", rate });
       }
     },
-    [currentWord.word, onPlayAudio]
+    [currentWord.word, onPlayAudio, triggerSpeaking]
   );
+
+  const mascotAction = useMascotAnimation({
+    baseAction: isUserTyping
+      ? "writing"
+      : hasPendingSelection
+      ? "thinking"
+      : "idle",
+    isSpeaking,
+    isRecording: isListeningMic,
+    isAnswered,
+    isCorrect,
+    comboCount,
+    isHintVisible,
+    roundKey: `${subMode}-${currentWord.id}`,
+  });
 
   const showAudioControls =
     subMode !== "flashcard" && !(subMode === "writing" && !isAnswered);
@@ -123,19 +167,13 @@ export function PracticeCompanionSpeech({
 
   return (
     <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 w-full select-none">
-      {/* 1. 3D Character Avatar (Optimized proportions for all viewports) */}
-      <div className="shrink-0 flex items-center justify-center">
-        <div className="relative w-14 h-20 sm:w-20 sm:h-26 lg:w-22 lg:h-28 flex items-end justify-center select-none pointer-events-none">
-          {/* Soft floor shadow */}
-          <div className="absolute bottom-0 w-11 sm:w-15 lg:w-16 h-2 rounded-[100%] bg-slate-400/25 dark:bg-black/40 blur-[2px]" />
-          <img
-            src={activeCharacter.avatarUrl}
-            alt={activeCharacter.name}
-            className="relative max-h-full w-auto object-contain filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.12)] transition-transform hover:scale-105 duration-200"
-            loading="eager"
-          />
-        </div>
-      </div>
+      {/* 1. 3D Code-Built Companion Mascot (0ms instant load, contextual actions & accessories) */}
+      <CompanionMascot3D
+        characterId={activeCharacter.id}
+        name={activeCharacter.name}
+        action={mascotAction}
+        size="sm"
+      />
 
       {/* 2. Unboxed Prompt & Audio Strip (Clean flat typography directly on Warm Paper canvas) */}
       <div className="flex-1 min-w-0 flex items-center gap-2.5 sm:gap-3.5 px-0.5 py-1">
@@ -185,14 +223,14 @@ export function PracticeCompanionSpeech({
               {speechData.prompt}
             </p>
             {speechData.posBadge && (
-              <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[0.6875rem] font-bold shrink-0">
+              <span className="px-2.5 py-0.5 rounded-full bg-brand-tint text-brand-text text-[0.6875rem] font-bold shrink-0">
                 {speechData.posBadge}
               </span>
             )}
           </div>
           {speechData.targetWord && (
             <div className="flex items-baseline gap-2 sm:gap-2.5 flex-wrap pt-0.5">
-              <span className="text-2xl sm:text-3xl lg:text-[2.125rem] font-black font-display text-main tracking-tight leading-none">
+              <span className="text-2xl sm:text-3xl lg:text-[2.125rem] font-extrabold font-sans text-main tracking-tight leading-none">
                 {speechData.targetWord}
               </span>
               {speechData.ipa && (

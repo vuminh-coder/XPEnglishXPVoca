@@ -2,17 +2,19 @@ import { create } from "zustand";
 import { Vocabulary, LearnedVocabulary } from "@/shared/types";
 import { useUserStore } from "./userStore";
 import { useDailyChallengeStore } from "./dailyChallengeStore";
+import { useVocabularyCatalogStore } from "./vocabularyCatalogStore";
 import { calculateSM2 } from "@/shared/utils/sm2";
 
 interface VocabularyState {
   vocabularies: Vocabulary[];
   learned: LearnedVocabulary[];
+  isVocabLoading: boolean;
   vocabSyncError: string | null;
   clearVocabSyncError: () => void;
   resetForUser: (nextUserId?: string | null) => void;
   toggleFavorite: (vocabId: string) => void;
   practiceWord: (vocabId: string, isCorrect: boolean) => void;
-  loadLearnedWords: (userId: string) => void;
+  loadLearnedWords: (userId: string) => Promise<void>;
   submitReview: (vocabId: string, quality: number) => Promise<boolean>;
   invalidateVocabCache: () => void;
   recordSavedVocabItem: (item: Partial<LearnedVocabulary> & { vocabId: string }) => void;
@@ -77,23 +79,32 @@ function buildVocabSyncErrorMessage(status: number, actionLabel: string): string
 
 // Module-level in-flight deduplication and cache timestamp scoped strictly to active userId
 let inFlightVocabPromise: Promise<void> | null = null;
+let activeVocabAbortController: AbortController | null = null;
 let activeFetchUserId = "";
 let lastLoadedVocabTime = 0;
 let lastLoadedUserId = "";
+let vocabSessionEpoch = 0;
 
 export const useVocabularyStore = create<VocabularyState>((set, get) => ({
   vocabularies: [],
   learned: [],
+  isVocabLoading: false,
   vocabSyncError: null,
   clearVocabSyncError: () => set({ vocabSyncError: null }),
-  resetForUser: () => {
+  resetForUser: (nextUserId = null) => {
+    void nextUserId;
+    vocabSessionEpoch += 1;
+    try {
+      activeVocabAbortController?.abort();
+    } catch {}
+    activeVocabAbortController = null;
     inFlightVocabPromise = null;
     activeFetchUserId = "";
     lastLoadedVocabTime = 0;
     lastLoadedUserId = "";
-    set({ learned: [], vocabSyncError: null });
+    set({ learned: [], isVocabLoading: false, vocabSyncError: null });
   },
-  loadLearnedWords: (userId) => {
+  loadLearnedWords: async (userId) => {
     if (!userId || typeof window === "undefined") return;
 
     const isSameUser = userId === lastLoadedUserId;
@@ -148,18 +159,32 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
 
     // Deduplicate in-flight requests for the same active user
     if (inFlightVocabPromise && activeFetchUserId === userId) {
-      return;
+      return inFlightVocabPromise;
     }
 
     activeFetchUserId = userId;
     const requestedUserId = userId;
+    const startEpoch = vocabSessionEpoch;
+    try {
+      activeVocabAbortController?.abort();
+    } catch {}
+    const controller = new AbortController();
+    activeVocabAbortController = controller;
+    set({ isVocabLoading: true });
 
     // Sync with secure vocab API endpoint
     inFlightVocabPromise = (async () => {
       try {
-        const result = await safeFetchWithStatus("/api/user/vocab");
+        const result = await safeFetchWithStatus("/api/user/vocab", {
+          signal: controller.signal,
+        });
         // Discard stale response if user switched accounts or logged out mid-flight (VR-03)
-        if (activeFetchUserId !== requestedUserId || lastLoadedUserId !== requestedUserId) {
+        if (
+          controller.signal.aborted ||
+          startEpoch !== vocabSessionEpoch ||
+          activeFetchUserId !== requestedUserId ||
+          lastLoadedUserId !== requestedUserId
+        ) {
           return;
         }
 
@@ -201,9 +226,11 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
       } finally {
         if (activeFetchUserId === requestedUserId) {
           inFlightVocabPromise = null;
+          set({ isVocabLoading: false });
         }
       }
     })();
+    return inFlightVocabPromise;
   },
   toggleFavorite: (vocabId) => {
     const list = get().learned;
@@ -230,6 +257,7 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
           ];
     set({ learned: updatedList, vocabSyncError: null });
     persistLearnedSnapshot(updatedList, userId);
+    useVocabularyCatalogStore.getState().markVocabularyCachesStale();
 
     const activeItem = updatedList.find((l) => l.vocabId === vocabId && l.userId === userId);
     if (activeItem && !isGuestUser) {
@@ -315,6 +343,7 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
     }
     set({ learned: updatedList, vocabSyncError: null });
     persistLearnedSnapshot(updatedList, userId);
+    useVocabularyCatalogStore.getState().markVocabularyCachesStale();
 
     if (!isGuestUser) {
       // Delegate authoritative SM-2 progression exclusively to POST /api/user/vocab/review-submit (VR-02 / VR2-03)
@@ -406,6 +435,7 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
       if (typeof window !== "undefined") {
         localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
       }
+      useVocabularyCatalogStore.getState().markVocabularyCachesStale();
       return true;
     }
 
@@ -447,6 +477,7 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
       if (typeof window !== "undefined") {
         localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
       }
+      useVocabularyCatalogStore.getState().markVocabularyCachesStale();
       return true;
     }
 
@@ -495,6 +526,7 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
 
     lastLoadedVocabTime = 0;
     set({ learned: updatedList });
+    useVocabularyCatalogStore.getState().markVocabularyCachesStale();
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));

@@ -116,6 +116,20 @@ export function useProfileManager() {
           if (p) {
             const currentStoreUser = useUserStore.getState().user;
             if (currentStoreUser && currentStoreUser.id === p.id) {
+              const rawServerAvatar = typeof p.avatarUrl === "string" ? p.avatarUrl.trim() : "";
+              const validServerAvatar =
+                rawServerAvatar && !rawServerAvatar.toLowerCase().startsWith("/images/characters/")
+                  ? rawServerAvatar
+                  : "";
+              const resolvedAvatar =
+                validServerAvatar ||
+                currentStoreUser.avatarUrl ||
+                currentStoreUser.imageUrl ||
+                currentStoreUser.avatar ||
+                "";
+              const cleanServerEmoji =
+                p.avatarEmoji === "🔥" || p.avatarEmoji === "👤" ? "" : p.avatarEmoji;
+
               useUserStore.setState({
                 user: {
                   ...currentStoreUser,
@@ -127,7 +141,10 @@ export function useProfileManager() {
                   coins: p.coins,
                   streakFreezes: p.streakFreezes,
                   wordsLearned: p.wordsLearned,
-                  avatarEmoji: p.avatarEmoji,
+                  avatarEmoji: cleanServerEmoji,
+                  avatarUrl: resolvedAvatar,
+                  imageUrl: resolvedAvatar,
+                  avatar: resolvedAvatar,
                   bio: p.bio ?? currentStoreUser.bio,
                   preferences: p.preferences ?? currentStoreUser.preferences,
                   activeAvatarFrame: p.activeAvatarFrame,
@@ -163,7 +180,9 @@ export function useProfileManager() {
     setFullName(user.fullName || "");
     setUsername(user.username || "");
     setBio(user.bio || "");
-    setSelectedEmoji(user.avatarEmoji || "");
+    setSelectedEmoji(
+      user.avatarEmoji === "🔥" || user.avatarEmoji === "👤" ? "" : user.avatarEmoji || ""
+    );
     void refreshOverview();
   }, [isMounted, user?.id, refreshOverview]);
 
@@ -379,8 +398,19 @@ export function useProfileManager() {
     setFullName(user?.fullName || "");
     setUsername(user?.username || "");
     setBio(user?.bio || "");
-    setSelectedEmoji(user?.avatarEmoji || "");
-    setUseEmojiAvatar(!user?.avatarUrl);
+    setSelectedEmoji(
+      user?.avatarEmoji === "🔥" || user?.avatarEmoji === "👤" ? "" : user?.avatarEmoji || ""
+    );
+    const rawPhoto = (
+      user?.avatarUrl ||
+      user?.imageUrl ||
+      (user as { avatar?: string })?.avatar ||
+      ""
+    ).trim();
+    const hasPhoto = Boolean(
+      rawPhoto && !rawPhoto.toLowerCase().startsWith("/images/characters/")
+    );
+    setUseEmojiAvatar(!hasPhoto);
     setIsEditing(true);
   }, [user]);
 

@@ -149,7 +149,7 @@ export function GrammarQuizCard({
                   disabled={!onJumpTo}
                   aria-label={`Đi tới câu ${idx + 1}`}
                   aria-current={isCurrent ? "step" : undefined}
-                  className={`w-7 h-7 rounded-lg text-xs font-bold tabular-nums border transition-colors ${
+                  className={`w-8 h-8 sm:w-7 sm:h-7 rounded-full text-xs font-bold tabular-nums border transition-colors ${
                     isCurrent
                       ? "bg-brand border-brand text-white"
                       : hasAnswer
@@ -182,7 +182,7 @@ export function GrammarQuizCard({
           onClick={handleToggleAudio}
           aria-label={isPlayingAudio ? "Dừng đọc câu" : "Nghe câu hỏi"}
           title="Nghe câu hỏi"
-          className={`shrink-0 h-8 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+          className={`shrink-0 h-9 sm:h-8 px-3 rounded-full border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
             isPlayingAudio
               ? "bg-brand border-brand text-white"
               : "bg-canvas-subtle border-theme text-sub hover:border-brand/40"
@@ -235,7 +235,7 @@ export function GrammarQuizCard({
             >
               <div className="flex items-center gap-3 min-w-0">
                 <span
-                  className={`w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${letterBadgeStyle}`}
+                  className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${letterBadgeStyle}`}
                 >
                   {letter}
                 </span>
@@ -288,7 +288,7 @@ export function GrammarQuizCard({
             type="button"
             onClick={onPrev}
             disabled={currentIndex === 0}
-            className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-xs sm:text-sm font-semibold text-main disabled:opacity-45 inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+            className="h-10 sm:h-9 px-4 rounded-full bg-surface-input border border-theme text-xs sm:text-sm font-semibold text-main disabled:opacity-45 inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Câu trước</span>
@@ -299,7 +299,7 @@ export function GrammarQuizCard({
             onClick={onRegenerate}
             disabled={loading}
             title="Tạo bộ 5 câu mới"
-            className="h-9 px-3 rounded-lg bg-surface border border-theme text-xs font-semibold text-sub hover:border-brand/40 hover:text-main inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="h-10 sm:h-9 px-3.5 rounded-full bg-surface border border-theme text-xs font-semibold text-sub hover:border-brand/40 hover:text-main inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Đổi bộ đề</span>
@@ -311,7 +311,7 @@ export function GrammarQuizCard({
             <button
               type="button"
               onClick={onNext}
-              className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-10 sm:h-9 px-5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <span>Câu tiếp theo</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -324,7 +324,7 @@ export function GrammarQuizCard({
                 <button
                   type="button"
                   onClick={onNext}
-                  className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-xs sm:text-sm font-semibold text-main hover:bg-surface-hover cursor-pointer transition-colors"
+                  className="h-10 sm:h-9 px-4 rounded-full bg-surface-input border border-theme text-xs sm:text-sm font-semibold text-main hover:bg-surface-hover cursor-pointer transition-colors"
                 >
                   Câu tiếp
                 </button>
@@ -333,7 +333,7 @@ export function GrammarQuizCard({
                 type="button"
                 onClick={onSubmit}
                 disabled={!allAnswered || loading}
-                className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover disabled:bg-surface-hover disabled:text-muted-theme text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                className="h-10 sm:h-9 px-5 rounded-full bg-brand hover:bg-brand-hover disabled:bg-surface-hover disabled:text-muted-theme text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
               >
                 {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>

@@ -83,24 +83,24 @@ export function ResultScoreOverviewTab({
 
             {/* Score Numbers */}
             <div className="space-y-1 min-w-0 flex-1">
-              <span className="inline-block px-2.5 py-0.5 rounded-md text-[0.5625rem] sm:text-[0.625rem] font-black uppercase tracking-wider bg-amber-400 text-slate-950 font-display">
+              <span className="inline-block px-3 py-0.5 rounded-full text-[0.5625rem] sm:text-[0.625rem] font-extrabold uppercase tracking-wider bg-amber-400 text-slate-950 font-sans">
                 KẾT QUẢ QUY ĐỔI CHÍNH THỨC
               </span>
-              <div className="text-2xl sm:text-3xl font-black font-display text-white tracking-tight leading-tight">
+              <div className="text-2xl sm:text-3xl font-extrabold font-sans text-white tracking-tight leading-tight tabular-nums">
                 {examResult.scaledScore}{" "}
                 <span className="text-sm sm:text-lg text-blue-200 font-semibold font-sans">
                   / {examResult.maxScore}
                 </span>
               </div>
-              <p className="text-[0.65625rem] sm:text-[0.6875rem] text-blue-100/90 font-medium truncate font-sans">
+              <p className="text-[0.65625rem] sm:text-[0.6875rem] text-blue-100/90 font-medium truncate font-sans tabular-nums">
                 Trả lời đúng{" "}
-                <span className="font-bold text-white font-mono">
+                <span className="font-bold text-white">
                   {examResult.correctCount}/{examResult.totalQuestions}
                 </span>{" "}
                 câu
                 <span className="hidden sm:inline">
                   {" "}• Làm bài trong{" "}
-                  <span className="font-bold text-white font-mono">
+                  <span className="font-bold text-white">
                     {formatTime(examResult.timeSpentSeconds)}
                   </span>
                 </span>
@@ -293,7 +293,7 @@ export function ResultScoreOverviewTab({
         <button
           type="button"
           onClick={() => onNavigateToReview()}
-          className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer font-display transition-all active:scale-95 group"
+          className="w-full sm:w-auto px-6 py-2.5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer font-sans transition-all active:scale-95 group"
         >
           <span>Chuyển Sang Xem Lời Giải Từng Câu Chi Tiết</span>
           <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

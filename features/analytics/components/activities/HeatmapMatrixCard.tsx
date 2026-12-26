@@ -129,7 +129,10 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = React.memo(({
   };
 
   return (
-    <div className="px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-br from-brand-tint/85 via-brand-tint/40 to-canvas-subtle">
+    <div
+      aria-busy={isLoading ? "true" : undefined}
+      className="px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-br from-brand-tint/85 via-brand-tint/40 to-canvas-subtle"
+    >
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-5 lg:gap-0">
         {/* LEFT COLUMN (7/12): 6-Month Calendar Heatmap Matrix */}
         <div className="lg:col-span-7 lg:pr-6 space-y-3 min-w-0 flex flex-col justify-between">
@@ -146,7 +149,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = React.memo(({
             {isLoading ? (
               <ShimmerBox className="h-5 w-32 rounded-md" />
             ) : (
-              <div className="text-xs font-sans tabular-nums whitespace-nowrap flex items-center gap-1.5">
+              <div className="animate-section-reveal text-xs font-sans tabular-nums whitespace-nowrap flex items-center gap-1.5">
                 <span className="text-sub font-semibold">Tổng:</span>
                 <span className="font-bold text-brand-text">
                   {totalActivities} hoạt động
@@ -197,7 +200,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = React.memo(({
               </div>
             </>
           ) : (
-            <>
+            <div className="animate-section-reveal space-y-3">
               <div className="relative w-full overflow-x-auto no-scrollbar pb-1 touch-pan-x">
                 <div
                   ref={gridContainerRef}
@@ -305,7 +308,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = React.memo(({
                 </span>
                 <LegendScale />
               </div>
-            </>
+            </div>
           )}
         </div>
 
@@ -331,7 +334,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = React.memo(({
               {isLoading ? (
                 <ShimmerBox className="h-4 w-14 rounded" />
               ) : (
-                <span className="text-xs sm:text-sm font-bold font-sans text-main tabular-nums shrink-0">
+                <span className="animate-section-reveal text-xs sm:text-sm font-bold font-sans text-main tabular-nums shrink-0">
                   {insights.activeDays} ngày
                 </span>
               )}
@@ -347,7 +350,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = React.memo(({
               {isLoading ? (
                 <ShimmerBox className="h-4 w-20 rounded" />
               ) : (
-                <span className="text-xs sm:text-sm font-bold font-sans text-main tabular-nums shrink-0">
+                <span className="animate-section-reveal text-xs sm:text-sm font-bold font-sans text-main tabular-nums shrink-0">
                   {insights.peakCount > 0 ? `${insights.peakCount} (${insights.peakDate})` : "0 hoạt động"}
                 </span>
               )}
@@ -363,7 +366,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = React.memo(({
               {isLoading ? (
                 <ShimmerBox className="h-4 w-16 rounded" />
               ) : (
-                <span className="text-xs sm:text-sm font-bold font-sans text-[var(--color-success-text)] tabular-nums shrink-0">
+                <span className="animate-section-reveal text-xs sm:text-sm font-bold font-sans text-[var(--color-success-text)] tabular-nums shrink-0">
                   {insights.recentMonthTotal} hoạt động
                 </span>
               )}
@@ -375,7 +378,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = React.memo(({
               Giữ nhịp mỗi ngày để lấp đầy lịch học
             </span>
             <Link
-              href="/study/practice"
+              href="/vocabulary"
               className="shrink-0 text-xs font-bold text-brand-text hover:underline flex items-center gap-1 whitespace-nowrap rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <span>Luyện ngay</span>

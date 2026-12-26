@@ -499,7 +499,7 @@ export function ResultAiDiagnosticTab({
               <button
                 type="button"
                 onClick={onGetOverallAiAdvice}
-                className="w-full py-2.5 px-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors active:scale-[0.98] font-sans"
+                className="w-full py-2.5 px-4 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors active:scale-[0.98] font-sans"
               >
                 <Sparkles className="w-4 h-4 fill-amber-300 text-amber-300 shrink-0" />
                 <span>Nhận Lời Khuyên Chiến Lược Từ Gemini AI</span>
@@ -747,7 +747,7 @@ export function ResultAiDiagnosticTab({
             <button
               type="button"
               onClick={onNavigateToReview}
-              className="w-full py-2.5 px-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer font-sans transition-all active:scale-95"
+              className="w-full py-2.5 px-4 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer font-sans transition-all active:scale-95"
             >
               <BookOpen className="w-4 h-4" />
               <span>Xem Lời Giải Tab 2</span>
@@ -782,7 +782,7 @@ export function ResultAiDiagnosticTab({
 
             <Link
               href="/study/listening-speaking?mode=dictation"
-              className="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-emerald-600 hover:text-white text-slate-800 dark:text-slate-200 text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer font-sans transition-all active:scale-95 text-center"
+              className="w-full py-2.5 px-4 rounded-full bg-surface-input border border-theme hover:bg-emerald-600 hover:text-white hover:border-emerald-600 text-main text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer font-sans transition-all active:scale-95 text-center"
             >
               <Headphones className="w-4 h-4" />
               <span>Vào Phòng Dictation</span>
@@ -817,7 +817,7 @@ export function ResultAiDiagnosticTab({
 
             <Link
               href="/review"
-              className="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-amber-500 hover:text-slate-950 text-slate-800 dark:text-slate-200 text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer font-sans transition-all active:scale-95 text-center"
+              className="w-full py-2.5 px-4 rounded-full bg-surface-input border border-theme hover:bg-amber-500 hover:text-slate-950 hover:border-amber-500 text-main text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer font-sans transition-all active:scale-95 text-center"
             >
               <Bookmark className="w-4 h-4" />
               <span>Ôn Flashcard SRS</span>

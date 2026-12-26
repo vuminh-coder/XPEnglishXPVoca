@@ -24,11 +24,9 @@ const PUBLIC_PREFETCH_ROUTES = new Set<string>([
  */
 const ROUTE_API_MAP: Record<string, string[]> = {
   "/dashboard": ["/api/dashboard/overview"],
-  "/vocabulary": ["/api/user/vocab"],
   "/myvocab": ["/api/user/vocab"],
   "/myvideo": ["/api/myvideo"],
   "/review": ["/api/user/vocab"],
-  "/study/practice": ["/api/user/vocab"],
   "/study/word-link": ["/api/user/vocab"],
   "/study/sentence-builder": ["/api/user/vocab"],
   "/study/match": ["/api/user/vocab"],
@@ -36,9 +34,6 @@ const ROUTE_API_MAP: Record<string, string[]> = {
   "/study/games": ["/api/vocabulary?limit=150&random=true"],
   "/study/pvp": ["/api/pvp/match-submit"],
   "/study/rooms": ["/api/study-rooms"],
-  "/study/listening-speaking": ["/api/listening/lessons"],
-  "/study/dictation": ["/api/listening/lessons"],
-  "/study/shadowing": ["/api/listening/lessons"],
   "/study/reading": ["/api/user/profile", "/api/reading/progress"],
   "/study/exam-prep": ["/api/exams?limit=50", "/api/exams/stats"],
   "/analytics": ["/api/user/analytics"],

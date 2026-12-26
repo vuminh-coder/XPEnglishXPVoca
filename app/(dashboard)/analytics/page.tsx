@@ -1,16 +1,16 @@
 "use client";
 import React from "react";
 import { AnimatePresence } from "framer-motion";
-import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
+import { topDown } from "@/shared/lib/topDown";
 import {
   useAnalyticsManager,
+  AnalyticsFrame,
   AnalyticsWorkspaceHeader,
   AnalyticsMetricsBar,
   ActivitiesTabPane,
   LeaderboardTabPane,
 } from "@/features/analytics";
-
 import { useAnalyticsCatalogStore } from "@/stores/analyticsCatalogStore";
 
 export default function AnalyticsPage() {
@@ -20,7 +20,9 @@ export default function AnalyticsPage() {
     setActiveTab,
     modeFilter,
     setModeFilter,
-    isLoadingAnalytics,
+    isLoadingMetrics,
+    isLoadingHeatmap,
+    isLoadingCharts,
     isLoadingLeaderboard,
     analyticsError,
     leaderboardError,
@@ -44,16 +46,13 @@ export default function AnalyticsPage() {
     currentTheme,
   } = useAnalyticsManager();
 
-  return (
-    <div className="w-full min-h-screen bg-canvas font-sans select-none">
-      {/* 1. MOBILE TOP HEADER (lg:hidden - Hidden on Desktop to avoid redundant top bars) */}
-      <AppTopHeader className="lg:hidden" />
+  // Strict top-to-bottom reveal gate: 0 Metrics -> 1 Heatmap -> 2 Charts
+  const show = topDown([isLoadingMetrics, isLoadingHeatmap, isLoadingCharts]);
 
-      <PageEntranceWrapper
-        className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5 pb-24 sm:pb-14"
-        suppressHydrationWarning
-      >
-        {/* 2. PAGE WORKSPACE HEADER (Desktop & Mobile unified studio header with underline tab switcher) */}
+  return (
+    <AnalyticsFrame
+      topHeader={<AppTopHeader className="lg:hidden" />}
+      workspaceHeader={
         <AnalyticsWorkspaceHeader
           activeTab={activeTab}
           onChangeTab={setActiveTab}
@@ -61,8 +60,9 @@ export default function AnalyticsPage() {
             useAnalyticsCatalogStore.getState().fetchLeaderboardData({ userId: user?.id ?? null })
           }
         />
-
-        {activeTab === "ACTIVITIES" && analyticsError && !isLoadingAnalytics && (
+      }
+      errorBanner={
+        activeTab === "ACTIVITIES" && analyticsError && show(0) ? (
           <div
             role="alert"
             className="rounded-xl border border-[var(--color-crimson-accent)]/35 bg-[var(--color-crimson-tint)] px-4 py-3 flex flex-wrap items-center justify-between gap-2"
@@ -82,24 +82,24 @@ export default function AnalyticsPage() {
               Thử lại
             </button>
           </div>
-        )}
-
-        {/* 3. HERO TOP 5 METRIC CARDS BENTO GRID */}
+        ) : null
+      }
+      metrics={
         <AnalyticsMetricsBar
-          isLoading={isLoadingAnalytics}
+          isLoading={!show(0)}
           longestStreak={longestStreak}
           savedWords={savedWords}
           minutesStudied={minutesStudied}
           totalXp={totalXp}
           weeklyRank={weeklyRank}
         />
-
-        {/* 4. TAB VIEWS (ACTIVITIES vs LEADERBOARD) */}
-        <AnimatePresence mode="wait">
+      }
+      body={
+        <AnimatePresence initial={false} mode="wait">
           {activeTab === "LEADERBOARD" ? (
             <LeaderboardTabPane
               key="leaderboard-pane"
-              isLoadingLeaderboard={isLoadingLeaderboard}
+              isLoadingLeaderboard={isLoadingLeaderboard || !show(0)}
               leaderboardData={leaderboardData}
               processedLeaderboard={processedLeaderboard}
               pinnedCurrentUser={pinnedCurrentUser}
@@ -115,7 +115,9 @@ export default function AnalyticsPage() {
           ) : (
             <ActivitiesTabPane
               key="activities-pane"
-              isLoading={isLoadingAnalytics}
+              isLoading={!show(0)}
+              isLoadingHeatmap={!show(1)}
+              isLoadingCharts={!show(2)}
               totalActivities={totalActivities}
               monthList={monthList}
               heatmapWeeks={heatmapWeeks}
@@ -129,7 +131,7 @@ export default function AnalyticsPage() {
             />
           )}
         </AnimatePresence>
-      </PageEntranceWrapper>
-    </div>
+      }
+    />
   );
 }

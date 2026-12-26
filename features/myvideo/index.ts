@@ -3,6 +3,7 @@ export * from "./components/YouTubeImportDeck";
 export * from "./components/VideoPlayerStudio";
 export * from "./components/InteractiveStudyDock";
 export * from "./components/VideoLibraryGrid";
+export * from "./components/skeletons";
 
 // Modals
 export * from "./components/modals/SubtitleExportModal";

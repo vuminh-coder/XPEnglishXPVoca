@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { GRAMMAR_TOPICS } from "../data/grammarTopics";
 import { useUserStore } from "@/stores/userStore";
 import { useGrammarProgressStore, GrammarFilterLevel } from "@/stores/grammarProgressStore";
@@ -16,6 +16,8 @@ export function useGrammarCatalog() {
   const searchQuery = useGrammarProgressStore((s) => s.catalogFilters.searchQuery);
   const setSearchQuery = useGrammarProgressStore((s) => s.setSearchQuery);
 
+  const isLoadingProgress = useGrammarProgressStore((s) => s.isLoadingProgress);
+
   const {
     completedTopicIds,
     inProgressTopicIds,
@@ -26,8 +28,23 @@ export function useGrammarCatalog() {
   } = useGrammarProgressStore();
 
   useEffect(() => {
-    fetchServerProgress(userId);
+    void fetchServerProgress(userId);
   }, [fetchServerProgress, userId]);
+
+  // Timer refs cleaned up on unmount to prevent stale state updates
+  const switchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const basicTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const intermediateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const advancedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (switchTimerRef.current) clearTimeout(switchTimerRef.current);
+      if (basicTimerRef.current) clearTimeout(basicTimerRef.current);
+      if (intermediateTimerRef.current) clearTimeout(intermediateTimerRef.current);
+      if (advancedTimerRef.current) clearTimeout(advancedTimerRef.current);
+    };
+  }, []);
 
   // Fast 180ms Shimmer Sweep state between level tabs (0px CLS)
   const [isSwitchingCategory, setIsSwitchingCategory] = useState(false);
@@ -35,10 +52,12 @@ export function useGrammarCatalog() {
   const handleSelectLevelTab = useCallback(
     (level: GrammarFilterLevel) => {
       if (level === activeLevel) return;
+      if (switchTimerRef.current) clearTimeout(switchTimerRef.current);
       setIsSwitchingCategory(true);
       setActiveLevel(level);
-      setTimeout(() => {
+      switchTimerRef.current = setTimeout(() => {
         setIsSwitchingCategory(false);
+        switchTimerRef.current = null;
       }, 180);
     },
     [activeLevel, setActiveLevel]
@@ -54,21 +73,33 @@ export function useGrammarCatalog() {
   const [isShufflingAdvanced, setIsShufflingAdvanced] = useState(false);
 
   const handleShuffleBasic = useCallback(() => {
+    if (basicTimerRef.current) clearTimeout(basicTimerRef.current);
     setIsShufflingBasic(true);
     setBasicSeed((s) => s + 1);
-    setTimeout(() => setIsShufflingBasic(false), 180);
+    basicTimerRef.current = setTimeout(() => {
+      setIsShufflingBasic(false);
+      basicTimerRef.current = null;
+    }, 180);
   }, []);
 
   const handleShuffleIntermediate = useCallback(() => {
+    if (intermediateTimerRef.current) clearTimeout(intermediateTimerRef.current);
     setIsShufflingIntermediate(true);
     setIntermediateSeed((s) => s + 1);
-    setTimeout(() => setIsShufflingIntermediate(false), 180);
+    intermediateTimerRef.current = setTimeout(() => {
+      setIsShufflingIntermediate(false);
+      intermediateTimerRef.current = null;
+    }, 180);
   }, []);
 
   const handleShuffleAdvanced = useCallback(() => {
+    if (advancedTimerRef.current) clearTimeout(advancedTimerRef.current);
     setIsShufflingAdvanced(true);
     setAdvancedSeed((s) => s + 1);
-    setTimeout(() => setIsShufflingAdvanced(false), 180);
+    advancedTimerRef.current = setTimeout(() => {
+      setIsShufflingAdvanced(false);
+      advancedTimerRef.current = null;
+    }, 180);
   }, []);
 
   // Level collections (20 topics per tier)
@@ -184,6 +215,7 @@ export function useGrammarCatalog() {
     filteredTopics,
     counts,
     stats,
+    isLoadingProgress,
     getTopicStatus,
     // Dictation-style Curated Rows & Shuffles
     isSwitchingCategory,

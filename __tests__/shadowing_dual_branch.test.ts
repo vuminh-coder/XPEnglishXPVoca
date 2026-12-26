@@ -175,22 +175,35 @@ describe("Shadowing & Dictation Dual Branch Routing & Skeleton Parity Suite", ()
 
     const listeningSkeletonPath = path.resolve(process.cwd(), "features/listening/components/LoadingSkeletons.tsx");
     const shadowingSkeletonPath = path.resolve(process.cwd(), "features/shadowing/components/LoadingSkeletons.tsx");
+    const sharedHeaderPath = path.resolve(process.cwd(), "features/listening/components/skeletons/ListeningHeaderSkeleton.tsx");
+    const sharedToolbarPath = path.resolve(process.cwd(), "features/listening/components/skeletons/ListeningToolbarSkeleton.tsx");
+    const sharedChipsPath = path.resolve(process.cwd(), "features/listening/components/skeletons/ListeningCategoryChipsSkeleton.tsx");
 
     const listeningContent = fs.readFileSync(listeningSkeletonPath, "utf-8");
     const shadowingContent = fs.readFileSync(shadowingSkeletonPath, "utf-8");
+    const sharedChromeContent = [
+      fs.readFileSync(sharedHeaderPath, "utf-8"),
+      fs.readFileSync(sharedToolbarPath, "utf-8"),
+      fs.readFileSync(sharedChipsPath, "utf-8"),
+    ].join("\n");
 
-    // Both skeletons must use whitespace-nowrap to prevent text wrapping into 2 lines
-    expect(listeningContent).toContain("whitespace-nowrap");
-    expect(shadowingContent).toContain("whitespace-nowrap");
+    // Both listing skeletons compose ListeningHeaderSkeleton + ListeningToolbarSkeleton
+    expect(listeningContent).toContain("ListeningHeaderSkeleton");
+    expect(shadowingContent).toContain("ListeningHeaderSkeleton");
 
-    // Both skeletons must NOT use round dots (w-4 h-4 rounded-full) for the mode tabs
+    // Shared header/toolbar skeletons must use whitespace-nowrap to prevent text wrapping into 2 lines
+    expect(sharedChromeContent).toContain("whitespace-nowrap");
+
+    // All skeletons must NOT use round dots (w-4 h-4 rounded-full) for the mode tabs
     expect(listeningContent).not.toContain('<div className="w-4 h-4 rounded-full bg-[#0059bb]/20');
     expect(listeningContent).not.toContain('<div className="w-4 h-4 rounded-full bg-slate-300');
     expect(shadowingContent).not.toContain('<div className="w-4 h-4 rounded-full bg-[#0059bb]/20');
     expect(shadowingContent).not.toContain('<div className="w-4 h-4 rounded-full bg-slate-300');
+    expect(sharedChromeContent).not.toContain('<div className="w-4 h-4 rounded-full bg-[#0059bb]/20');
 
     // Both skeletons must use ShimmerBox tab placeholders instead of raw hardcoded text/emoji dots
     expect(listeningContent).toContain("ShimmerBox");
     expect(shadowingContent).toContain("ShimmerBox");
+    expect(sharedChromeContent).toContain("ShimmerBox");
   });
 });

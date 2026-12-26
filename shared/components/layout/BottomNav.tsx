@@ -46,6 +46,7 @@ export default function BottomNav() {
     pathname?.startsWith("/study/listening") ||
     pathname?.startsWith("/study/shadowing") ||
     pathname?.startsWith("/study/reading") ||
+    pathname?.startsWith("/vocabulary") ||
     pathname?.startsWith("/study/practice") ||
     pathname?.startsWith("/study/sentence-builder") ||
     pathname?.startsWith("/study/word-link")
@@ -124,6 +125,11 @@ export default function BottomNav() {
             const isActive =
               pathname === tab.path ||
               (tab.path !== "/dashboard" && pathname?.startsWith(tab.path)) ||
+              (tab.path === "/vocabulary" &&
+                (pathname?.startsWith("/study/practice") ||
+                  pathname?.startsWith("/study/word-link") ||
+                  pathname?.startsWith("/study/sentence-builder") ||
+                  pathname?.startsWith("/study/match"))) ||
               (tab.path === "/study/listening-speaking" &&
                 (pathname?.startsWith("/study/dictation") ||
                   pathname?.startsWith("/study/shadowing") ||

@@ -80,10 +80,10 @@ export function PracticeQuizArena({
           const letter = String.fromCharCode(65 + idx);
 
           let btnStyle =
-            "border border-theme bg-surface text-main hover:border-theme-strong hover:bg-surface-hover active:scale-[0.985]";
+            "border border-theme bg-surface-input text-main hover:border-theme-strong hover:bg-surface active:scale-[0.985]";
 
           let letterStyle =
-            "text-muted-theme group-hover:text-sub font-extrabold";
+            "text-sub group-hover:text-main font-extrabold";
 
           if (isSelected && !qIsAnswered) {
             btnStyle =
@@ -113,12 +113,12 @@ export function PracticeQuizArena({
               type="button"
               disabled={qIsAnswered}
               onClick={() => onSelectOption(opt)}
-              className={`group w-full min-h-[3.25rem] sm:min-h-[3.5rem] px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${btnStyle}`}
+              className={`group w-full min-h-[3.25rem] sm:min-h-[3.5rem] px-4 sm:px-5 py-2.5 sm:py-3 rounded-[20px] text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${btnStyle}`}
             >
-              <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="flex items-baseline gap-3 min-w-0 flex-1">
                 {/* Letter indicator: A. B. C. D. */}
                 <span
-                  className={`text-base sm:text-lg font-display shrink-0 transition-colors ${letterStyle}`}
+                  className={`text-[0.9375rem] sm:text-base font-sans shrink-0 transition-colors ${letterStyle}`}
                 >
                   {letter}.
                 </span>

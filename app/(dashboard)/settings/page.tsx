@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
+  CheckCircle2,
   Download,
   GraduationCap,
   LogOut,
+  Mail,
   Trash2,
   User,
   UserX,
@@ -16,6 +18,8 @@ import {
 } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
+import { isSyntheticOAuthEmail } from "@/infrastructure/auth/emailVerificationClient";
+import { useResendVerificationEmail } from "@/features/auth/lib/useResendVerificationEmail";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import { ThemeVisualCardsGrid } from "@/shared/components/feedback/ThemeSelector";
@@ -184,6 +188,13 @@ export default function SettingsPage() {
     null
   );
   const [isTtsOpen, setIsTtsOpen] = useState(false);
+  const {
+    resending: resendingVerifyEmail,
+    cooldown: verifyResendCooldown,
+    statusMessage: verifyEmailStatus,
+    errorMessage: verifyEmailError,
+    resend: handleResendVerifyEmail,
+  } = useResendVerificationEmail();
 
   const isMounted = useSyncExternalStore(
     emptySubscribe,
@@ -673,6 +684,81 @@ export default function SettingsPage() {
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </Link>
                 </div>
+
+                {isAuthenticated && (() => {
+                  const hasRealEmail = !isSyntheticOAuthEmail(user.email);
+                  const isEmailVerified = Boolean(user.emailVerifiedAt);
+                  return (
+                    <div className="py-2.5 border-y border-theme space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-2 text-sm text-sub min-w-0">
+                          <Mail className="w-4 h-4 text-sub shrink-0" aria-hidden="true" />
+                          <span className="truncate">
+                            {hasRealEmail ? (
+                              <>
+                                Email: <strong className="font-medium text-main">{user.email}</strong>
+                              </>
+                            ) : (
+                              "Tài khoản mạng xã hội chưa gắn email"
+                            )}
+                          </span>
+                        </span>
+
+                        {hasRealEmail && (
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 ${
+                              isEmailVerified
+                                ? "bg-emerald-tint text-emerald-text"
+                                : "bg-amber-tint text-amber-text"
+                            }`}
+                          >
+                            {isEmailVerified && (
+                              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            )}
+                            <span>{isEmailVerified ? "Email đã xác minh" : "Chưa xác minh"}</span>
+                          </span>
+                        )}
+                      </div>
+
+                      {hasRealEmail && !isEmailVerified && (
+                        <div className="space-y-1.5 pl-6">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => void handleResendVerifyEmail()}
+                              disabled={resendingVerifyEmail || verifyResendCooldown > 0}
+                              className="h-9 sm:h-8 px-3.5 rounded-full border border-theme hover:border-brand/50 bg-transparent hover:bg-brand-tint text-brand-text text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              {resendingVerifyEmail
+                                ? "Đang gửi..."
+                                : verifyResendCooldown > 0
+                                  ? `Gửi lại (${verifyResendCooldown}s)`
+                                  : "Gửi lại email xác minh"}
+                            </button>
+                            <Link
+                              href="/verify-email"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-sub hover:text-main hover:underline"
+                            >
+                              Nhập mã xác minh
+                              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                            </Link>
+                          </div>
+
+                          {verifyEmailStatus && (
+                            <p role="status" className="text-xs font-medium text-emerald-text">
+                              {verifyEmailStatus}
+                            </p>
+                          )}
+                          {verifyEmailError && (
+                            <p role="alert" className="text-xs font-medium text-crimson-text">
+                              {verifyEmailError}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button

@@ -85,7 +85,7 @@ export function ExamDesktopAnswerSheet({
                 type="button"
                 aria-label={`Câu ${idx + 1}${userChoice ? ` đáp án ${userChoice}` : ""}`}
                 onClick={() => onSelectQuestion(idx)}
-                className={`h-8 rounded-md text-xs font-bold font-mono transition-colors cursor-pointer flex items-center justify-center gap-0.5 relative tabular-nums ${chipClass}`}
+                className={`h-8 rounded-full text-xs font-bold font-sans transition-colors cursor-pointer flex items-center justify-center gap-0.5 relative tabular-nums ${chipClass}`}
               >
                 <span>{idx + 1}</span>
                 {isAnswered && (
@@ -151,7 +151,7 @@ export function ExamMobileAnswerDrawer({
             <div className="flex items-center justify-between border-b border-theme pb-3">
               <div className="flex items-center gap-2 min-w-0">
                 <FileText className="w-4 h-4 text-brand-text shrink-0" />
-                <h3 id="exam-mobile-sheet-title" className="text-xs font-bold text-main font-display truncate">
+                <h3 id="exam-mobile-sheet-title" className="text-xs font-bold text-main font-sans truncate">
                   Phiếu Trả Lời ({answeredCount}/{questions.length})
                 </h3>
               </div>
@@ -169,7 +169,7 @@ export function ExamMobileAnswerDrawer({
                   type="button"
                   onClick={onClose}
                   aria-label="Đóng phiếu trả lời"
-                  className="p-1.5 rounded-lg text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
+                  className="p-1.5 rounded-full text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -211,7 +211,7 @@ export function ExamMobileAnswerDrawer({
                         onSelectQuestion(idx);
                         onClose();
                       }}
-                      className={`h-9 rounded-lg text-xs font-bold font-mono transition-colors cursor-pointer flex items-center justify-center gap-0.5 tabular-nums ${chipClass}`}
+                      className={`h-9 rounded-full text-xs font-bold font-sans transition-colors cursor-pointer flex items-center justify-center gap-0.5 tabular-nums ${chipClass}`}
                     >
                       <span>{idx + 1}</span>
                       {isAnswered && (

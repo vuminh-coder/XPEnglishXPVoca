@@ -101,6 +101,9 @@ export function useAnalyticsManager() {
   );
 
   const storeLoadingAnalytics = useAnalyticsCatalogStore((s) => s.isLoadingAnalytics);
+  const storeLoadingMetrics = useAnalyticsCatalogStore((s) => s.isLoadingMetrics);
+  const storeLoadingHeatmap = useAnalyticsCatalogStore((s) => s.isLoadingHeatmap);
+  const storeLoadingCharts = useAnalyticsCatalogStore((s) => s.isLoadingCharts);
   const storeLoadingLeaderboard = useAnalyticsCatalogStore((s) => s.isLoadingLeaderboard);
   const analyticsError = useAnalyticsCatalogStore((s) => s.analyticsError);
   const leaderboardError = useAnalyticsCatalogStore((s) => s.leaderboardError);
@@ -131,16 +134,20 @@ export function useAnalyticsManager() {
     useAnalyticsCatalogStore.getState().fetchAnalyticsData({ userId: user?.id ?? null });
   }, [user?.id]);
 
-  // Fetch / SWR revalidate leaderboard data on demand
+  // Instant render: Only show loading if cache is empty and currently fetching
+  const isLoadingMetrics = (storeLoadingAnalytics || storeLoadingMetrics) && apiStats === null;
+  const isLoadingHeatmap =
+    (storeLoadingAnalytics || storeLoadingHeatmap) && apiHeatmapData === null;
+  const isLoadingCharts = (storeLoadingAnalytics || storeLoadingCharts) && apiPerSkillData === null;
+  const isLoadingAnalytics = isLoadingMetrics || isLoadingHeatmap || isLoadingCharts;
+  const isLoadingLeaderboard = storeLoadingLeaderboard && leaderboardData.length === 0;
+
+  // Fetch / SWR revalidate leaderboard data on demand after top metrics settle
   useEffect(() => {
-    if (activeTab === "LEADERBOARD") {
+    if (activeTab === "LEADERBOARD" && !isLoadingMetrics) {
       useAnalyticsCatalogStore.getState().fetchLeaderboardData({ userId: user?.id ?? null });
     }
-  }, [activeTab, user?.id]);
-
-  // Instant render: Only show loading if cache is completely empty and currently fetching
-  const isLoadingAnalytics = storeLoadingAnalytics && apiStats === null;
-  const isLoadingLeaderboard = storeLoadingLeaderboard && leaderboardData.length === 0;
+  }, [activeTab, user?.id, isLoadingMetrics]);
 
   // Dynamic live savedWords computation
   const savedWords = useMemo(() => {
@@ -251,7 +258,9 @@ export function useAnalyticsManager() {
       const avatarUrl = isSelf
         ? (userAvatar || item.avatarUrl || item.imageUrl || item.avatar)
         : (item.avatarUrl || item.imageUrl || item.avatar);
-      const avatarEmoji = isSelf ? (user?.avatarEmoji || item.avatarEmoji) : item.avatarEmoji;
+      const rawEmoji = isSelf ? (user?.avatarEmoji || item.avatarEmoji) : item.avatarEmoji;
+      const avatarEmoji =
+        rawEmoji === "🔥" || rawEmoji === "👤" ? undefined : rawEmoji;
 
       return {
         ...item,
@@ -280,7 +289,10 @@ export function useAnalyticsManager() {
         user?.imageUrl ||
         (user as any)?.avatar ||
         (user as any)?.avatarUrl,
-      avatarEmoji: currentUserLeaderboardEntry.avatarEmoji || user?.avatarEmoji,
+      avatarEmoji: (() => {
+        const em = currentUserLeaderboardEntry.avatarEmoji || user?.avatarEmoji;
+        return em === "🔥" || em === "👤" ? undefined : em;
+      })(),
       isSelf: true,
     };
   }, [isGuestUser, currentUserLeaderboardEntry, processedLeaderboard, user]);
@@ -297,6 +309,9 @@ export function useAnalyticsManager() {
     modeFilter,
     setModeFilter,
     isLoadingAnalytics,
+    isLoadingMetrics,
+    isLoadingHeatmap,
+    isLoadingCharts,
     isLoadingLeaderboard,
     analyticsError,
     leaderboardError,

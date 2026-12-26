@@ -1,10 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Trophy, Target, CheckCircle2, Clock, RotateCcw, ArrowRight, Zap, Sparkles } from "lucide-react";
-import { XP_CHARACTERS } from "@/features/games/data/characterRoster";
+import {
+  XP_CHARACTERS,
+  pickRandomCharacterIndex,
+} from "@/features/games/data/characterRoster";
+import { CompanionMascot3D } from "@/shared/components/feedback";
 
 interface PracticeScoreCardProps {
   totalWords: number;
@@ -24,6 +28,7 @@ interface PracticeScoreCardProps {
   roadmapReturnUrl?: string;
   returnLabel?: string;
   unitNumber?: number;
+  characterIdx?: number;
 }
 
 export function PracticeScoreCard({
@@ -40,16 +45,25 @@ export function PracticeScoreCard({
   onNextPart,
   isCheckpoint,
   isCheckpointPassed = true,
-  roadmapReturnUrl = "/study/practice",
+  roadmapReturnUrl = "/vocabulary",
   returnLabel = "Chọn bài khác",
   unitNumber,
+  characterIdx,
 }: PracticeScoreCardProps) {
   const safeCorrect = Math.max(0, Math.min(totalWords, correctCount));
   const accuracyPercent =
     totalWords > 0 ? Math.round((safeCorrect / totalWords) * 100) : 0;
   const checkpointFailed = Boolean(isCheckpoint && !isCheckpointPassed);
 
-  const character = XP_CHARACTERS[1] || XP_CHARACTERS[0]; // Cô Linh
+  const [randomIdx, setRandomIdx] = useState(0);
+  useEffect(() => {
+    if (characterIdx === undefined) {
+      setRandomIdx((prev) => pickRandomCharacterIndex(prev));
+    }
+  }, [characterIdx]);
+
+  const resolvedIdx = characterIdx ?? randomIdx;
+  const character = XP_CHARACTERS[resolvedIdx % XP_CHARACTERS.length] || XP_CHARACTERS[0];
 
   return (
     <motion.div
@@ -60,15 +74,18 @@ export function PracticeScoreCard({
     >
       {/* 1. Companion Character & Victory Headline */}
       <div className="flex flex-col items-center justify-center text-center space-y-2 pt-2">
-        <div className="relative w-24 h-32 sm:w-32 sm:h-40 flex items-end justify-center pointer-events-none">
-          <div className="absolute bottom-0 w-20 sm:w-26 h-3 rounded-[100%] bg-slate-400/25 dark:bg-black/40 blur-[2px]" />
-          <img
-            src={character.avatarUrl}
-            alt={character.name}
-            className="relative max-h-full w-auto object-contain filter drop-shadow-[0_8px_16px_rgba(0,0,0,0.18)]"
-            loading="eager"
-          />
-        </div>
+        <CompanionMascot3D
+          characterId={character.id}
+          name={character.name}
+          action={
+            checkpointFailed
+              ? "encourage"
+              : accuracyPercent >= 80
+              ? "achievement"
+              : "celebrating"
+          }
+          size="lg"
+        />
 
         <div className="space-y-1">
           <div

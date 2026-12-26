@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, waitFor, act } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
 vi.mock("next/link", () => ({
@@ -63,13 +63,124 @@ import { VideoListingSkeleton } from "@/features/listening/components/LoadingSke
 import { ShadowingVideoListingSkeleton } from "@/features/shadowing/components/LoadingSkeletons";
 import { useVideoCatalogStore, buildLessonQueryKey } from "@/stores/videoCatalogStore";
 
-describe("Clean Curated Video Catalog (Data + UI Separation)", () => {
+function createMockCuratedFetch(options?: {
+  failCategorySlug?: string;
+  delayCategorySlug?: string;
+  onSignalAbort?: () => void;
+}) {
+  return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input), "http://localhost:3000");
+
+    if (init?.signal) {
+      if (init.signal.aborted) {
+        const abortErr = new Error("Aborted");
+        abortErr.name = "AbortError";
+        throw abortErr;
+      }
+      init.signal.addEventListener("abort", () => {
+        options?.onSignalAbort?.();
+      });
+    }
+
+    if (url.pathname === "/api/video-catalog/categories") {
+      const mode = (url.searchParams.get("mode") || "all") as "all" | "dictation" | "shadowing";
+      const cats = getCuratedCategoriesForMode(mode).map((c) => ({
+        ...c,
+        lessonCount: c.lessonsCount,
+      }));
+      return new Response(JSON.stringify({ success: true, categories: cats }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    if (url.pathname === "/api/video-catalog/lessons") {
+      const category = url.searchParams.get("category") || "all";
+      const tab = (url.searchParams.get("tab") || url.searchParams.get("mode") || "all") as
+        | "all"
+        | "dictation"
+        | "shadowing";
+      const level = url.searchParams.get("level") || "";
+      const search = (url.searchParams.get("search") || "").trim().toLowerCase();
+      const sort = url.searchParams.get("sort") || "popular";
+      const limit = parseInt(url.searchParams.get("limit") || "8", 10) || 8;
+
+      if (options?.failCategorySlug && category === options.failCategorySlug) {
+        return new Response(JSON.stringify({ success: false, error: "Simulated section error" }), {
+          status: 500,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      if (options?.delayCategorySlug && category === options.delayCategorySlug) {
+        await new Promise((r) => setTimeout(r, 120));
+        if (init?.signal?.aborted) {
+          const abortErr = new Error("Aborted");
+          abortErr.name = "AbortError";
+          throw abortErr;
+        }
+      }
+
+      let pool = [...getCuratedLessonsForMode(tab)];
+      if (category !== "all") {
+        pool = pool.filter((l) => l.categorySlug === category || l.categoryId === category);
+      }
+      if (level && level !== "Tất cả") {
+        pool = pool.filter((l) => l.cefrLevel === level.toUpperCase());
+      }
+      if (search) {
+        pool = pool.filter(
+          (l) =>
+            l.title.toLowerCase().includes(search) ||
+            l.description.toLowerCase().includes(search) ||
+            l.categoryName.toLowerCase().includes(search)
+        );
+      }
+      if (sort === "shortest") {
+        pool.sort((a, b) => a.durationSeconds - b.durationSeconds);
+      } else if (sort === "title_asc") {
+        pool.sort((a, b) => a.title.localeCompare(b.title));
+      } else {
+        pool.sort((a, b) => b.viewCount - a.viewCount);
+      }
+
+      const total = pool.length;
+      const sliced = pool.slice(0, limit).map((l) => ({
+        id: l.id,
+        slug: l.slug,
+        title: l.title,
+        description: l.description,
+        externalId: l.externalId,
+        thumbnailUrl: l.thumbnailUrl,
+        durationSeconds: l.durationSeconds,
+        durationFormatted: l.durationFormatted,
+        cefrLevel: l.cefrLevel,
+        supportedTypes: l.supportedTypes,
+        accent: l.accent,
+        category: {
+          id: l.categoryId,
+          slug: l.categorySlug,
+          name: l.categoryName,
+        },
+        totalSentences: l.segments.length,
+        viewCount: l.viewCount,
+      }));
+
+      return new Response(JSON.stringify({ success: true, lessons: sliced, total }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    return new Response(JSON.stringify({ success: false }), { status: 404 });
+  });
+}
+
+describe("Clean Curated Video Catalog (Top-Down Sequential, DB-Paged & View All)", () => {
   beforeEach(() => {
     useVideoCatalogStore.getState().invalidateCache("all");
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response(JSON.stringify({ success: false }), { status: 500 }))
-    );
+    window.history.replaceState(null, "", "/study/listening-speaking/video");
+    vi.stubGlobal("fetch", createMockCuratedFetch());
     if (typeof globalThis.ResizeObserver === "undefined") {
       globalThis.ResizeObserver = class ResizeObserver {
         observe() {}
@@ -152,71 +263,127 @@ describe("Clean Curated Video Catalog (Data + UI Separation)", () => {
     ).toBe("all__Tất cả____popular__shadowing");
   });
 
-  it("renders unique cards without duplicates in Dictation mode and hides Shadowing-only clips", () => {
+  it("renders all 5 framed category headings immediately, then loads sequentially in Dictation mode", async () => {
     const { container } = render(<VideoCatalogBrowseView practiceMode="dictation" />);
 
-    expect(screen.getByText(/500 Days of Summer/i)).toBeInTheDocument();
+    // Frame 0: All 5 bordered category headings visible immediately while inner cards shimmer
+    const sectionTitles = Array.from(container.querySelectorAll("section[data-video-category] h2")).map(
+      (h) => h.textContent?.trim()
+    );
+    expect(sectionTitles).toEqual([
+      "Giao tiếp & Đời sống",
+      "BBC 6 Minute English",
+      "TED-Ed & Diễn thuyết",
+      "Công việc & Học thuật",
+      "Điện ảnh & Sitcom",
+    ]);
+
+    await waitFor(() => {
+      expect(screen.getByText(/500 Days of Summer/i)).toBeInTheDocument();
+      expect(container.querySelectorAll('[aria-busy="true"]').length).toBe(0);
+    });
+
     expect(screen.getAllByText("Đọc hiểu AI").length).toBeGreaterThan(0);
     expect(screen.queryAllByText("Học Ngay")).toHaveLength(0);
-    expect(screen.queryByText(/Thêm Video YouTube/i)).toBeNull();
-    expect(screen.queryByText(/Đề xuất video/i)).toBeNull();
-    expect(screen.queryByLabelText(/Làm mới danh sách video/i)).toBeNull();
-    expect(
-      screen.getByPlaceholderText(/Tìm video theo chủ đề, phim, diễn giả/i)
-    ).toBeInTheDocument();
-    const b2Btn = screen.getByRole("button", { name: "B2" });
-    expect(b2Btn).toBeInTheDocument();
-
-    // Must not nest interactive links/buttons
     expect(container.querySelectorAll("a button, button a").length).toBe(0);
 
-    // Every rendered article card must represent a unique lesson (no cross-section duplication)
+    // Every rendered article card must represent a unique lesson (21 Dictation cards, max 8 per section)
     const headings = Array.from(container.querySelectorAll("article h3")).map((h) =>
       h.textContent?.trim()
     );
     expect(headings.length).toBe(getCuratedLessonsForMode("dictation").length);
     expect(new Set(headings).size).toBe(headings.length);
-
-    // Shadowing-only clip must not pollute Dictation list
     expect(screen.queryByText(/Anton Ego/i)).toBeNull();
+    // Dictation sections all have total <= 8 so "Xem tất cả" should stay hidden
+    expect(screen.queryByText("Xem tất cả")).toBeNull();
 
-    // Conditional reset control only appears when filters are active, and restores all clips
+    // Conditional reset control filters & restores cleanly
     expect(screen.queryByRole("button", { name: /Đặt lại/i })).toBeNull();
+    const b2Btn = screen.getByRole("button", { name: "B2" });
     fireEvent.click(b2Btn);
-    const resetBtn = screen.getByRole("button", { name: /Đặt lại/i });
-    expect(resetBtn).toBeInTheDocument();
-    fireEvent.click(resetBtn);
-    expect(container.querySelectorAll("article h3").length).toBe(
-      getCuratedLessonsForMode("dictation").length
-    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Đặt lại/i })).toBeInTheDocument();
+      expect(container.querySelectorAll('[aria-busy="true"]').length).toBe(0);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Đặt lại/i }));
+    await waitFor(() => {
+      expect(container.querySelectorAll("article h3").length).toBe(
+        getCuratedLessonsForMode("dictation").length
+      );
+    });
   });
 
-  it("prioritizes Cinema Shorts first in Shadowing mode and exposes Shadowing-only clips", () => {
+  it("loads Shadowing in strict orderIndex order, caps cinema-shorts at 8, and opens ?category=cinema-shorts on 'Xem tất cả'", async () => {
     const { container } = render(<VideoCatalogBrowseView practiceMode="shadowing" />);
 
-    const sectionTitles = Array.from(container.querySelectorAll("section h2")).map((h) =>
-      h.textContent?.trim()
-    );
-    expect(sectionTitles[0]).toBe("Điện ảnh & Sitcom");
+    await waitFor(() => {
+      expect(container.querySelectorAll('[aria-busy="true"]').length).toBe(0);
+      expect(screen.getByText("Xem tất cả")).toBeInTheDocument();
+    });
 
-    const headings = Array.from(container.querySelectorAll("article h3")).map((h) =>
-      h.textContent?.trim()
+    const sectionTitles = Array.from(container.querySelectorAll("section[data-video-category] h2")).map(
+      (h) => h.textContent?.trim()
     );
-    expect(new Set(headings).size).toBe(headings.length);
-    expect(screen.getByText(/Steve Jobs/i)).toBeInTheDocument();
+    expect(sectionTitles).toEqual([
+      "Giao tiếp & Đời sống",
+      "BBC 6 Minute English",
+      "TED-Ed & Diễn thuyết",
+      "Công việc & Học thuật",
+      "Điện ảnh & Sitcom",
+    ]);
+
+    // Shadowing cinema-shorts has 16 total, capped at 8 on initial overview -> only 1 "Xem tất cả" link
+    const cinemaSec = container.querySelector('section[data-video-category="cinema-shorts"]');
+    expect(cinemaSec?.querySelectorAll("article").length).toBe(8);
+    const viewAllLinks = screen.getAllByText("Xem tất cả");
+    expect(viewAllLinks).toHaveLength(1);
+
+    fireEvent.click(viewAllLinks[0].closest("a")!);
+
+    await waitFor(() => {
+      expect(window.location.search).toContain("category=cinema-shorts");
+      expect(container.querySelectorAll("article").length).toBe(16);
+    });
   });
 
-  it("shows thumbnail shimmer before image load and reveals image smoothly on load", () => {
+  it("isolates errors to the failing category so sibling categories still load top-down", async () => {
+    vi.stubGlobal("fetch", createMockCuratedFetch({ failCategorySlug: "bbc-6-minute" }));
+
     const { container } = render(<VideoCatalogBrowseView practiceMode="dictation" />);
-    const firstImg = container.querySelector("article img") as HTMLImageElement | null;
-    expect(firstImg).not.toBeNull();
-    expect(firstImg!.className).toContain("opacity-0");
 
-    fireEvent.load(firstImg!);
-    expect(firstImg!.className).toContain("opacity-100");
+    await waitFor(() => {
+      const bbcSec = container.querySelector('section[data-video-category="bbc-6-minute"]');
+      expect(bbcSec?.querySelector('[role="alert"]')).not.toBeNull();
+      // Upper section (daily-conversations) & lower sections (ted-ed..cinema-shorts) still render data
+      const dailySec = container.querySelector('section[data-video-category="daily-conversations"]');
+      const cinemaSec = container.querySelector('section[data-video-category="cinema-shorts"]');
+      expect(dailySec?.querySelectorAll("article").length).toBe(6);
+      expect(cinemaSec?.querySelectorAll("article").length).toBe(2);
+    });
   });
 
-  it("renders matching underline tabs and max-w-[1440px] skeletons for both Dictation & Shadowing", () => {
+  it("aborts in-flight sequential chain immediately when user changes filter or tab", async () => {
+    const abortMock = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      createMockCuratedFetch({ delayCategorySlug: "daily-conversations", onSignalAbort: abortMock })
+    );
+
+    render(<VideoCatalogBrowseView practiceMode="dictation" />);
+
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 25));
+    });
+
+    // Switch CEFR level mid-flight while daily-conversations is still delayed
+    fireEvent.click(screen.getByRole("button", { name: "B2" }));
+
+    expect(abortMock).toHaveBeenCalled();
+  });
+
+  it("renders 5 category headers & max-w-[1440px] skeletons for both Dictation & Shadowing", () => {
     render(<StudyMediaHubTabs branch="dictation" activeMode="video" />);
     expect(screen.getByRole("link", { name: /Kho Video Tuyển Chọn/i })).toHaveAttribute(
       "aria-current",
@@ -227,5 +394,7 @@ describe("Clean Curated Video Catalog (Data + UI Separation)", () => {
     const { container: shadSk } = render(<ShadowingVideoListingSkeleton />);
     expect(dictSk.querySelector(".max-w-\\[1440px\\]")).not.toBeNull();
     expect(shadSk.querySelector(".max-w-\\[1440px\\]")).not.toBeNull();
+    expect(dictSk.querySelectorAll("section[data-video-category]").length).toBe(5);
+    expect(shadSk.querySelectorAll("section[data-video-category]").length).toBe(5);
   });
 });

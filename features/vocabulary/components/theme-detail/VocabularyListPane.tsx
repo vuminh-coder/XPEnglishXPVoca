@@ -63,7 +63,7 @@ export function VocabularyListPane({
         <div
           role="tablist"
           aria-label="Lọc trạng thái từ vựng"
-          className="flex items-center gap-1 overflow-x-auto no-scrollbar"
+          className="flex flex-wrap items-center gap-x-1 gap-y-0.5"
         >
           {filters.map((f) => {
             const active = filterStatus === f.id;
@@ -74,7 +74,7 @@ export function VocabularyListPane({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilterStatus(f.id)}
-                className={`relative px-3 py-2 text-[0.8125rem] whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                className={`relative px-2.5 sm:px-3 py-2 text-xs sm:text-[0.8125rem] whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                   active
                     ? "font-bold text-brand-text"
                     : "font-medium text-sub hover:text-main"
@@ -82,7 +82,7 @@ export function VocabularyListPane({
               >
                 <span>
                   {f.label}{" "}
-                  <span className="text-xs sm:text-[0.6875rem] opacity-75 font-semibold">({f.count})</span>
+                  <span className="text-[0.6875rem] opacity-75 font-semibold tabular-nums">({f.count})</span>
                 </span>
                 {active && (
                   <motion.span
@@ -99,21 +99,21 @@ export function VocabularyListPane({
           <label htmlFor="vocab-list-search" className="sr-only">
             Tìm từ vựng trong chủ đề
           </label>
-          <Search className="w-4 h-4 text-muted-theme absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-muted-theme absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             id="vocab-list-search"
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm từ vựng, phiên âm hoặc nghĩa..."
-            className="w-full pl-9 pr-9 sm:pr-8 py-2 rounded-xl border border-theme bg-surface-input text-base sm:text-[0.8125rem] font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
+            className="w-full h-10 pl-10 pr-10 rounded-full border border-theme bg-surface-input text-base sm:text-[0.8125rem] font-medium text-main placeholder:text-muted-theme focus:bg-surface focus:outline-none focus:border-brand transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Xóa từ khóa tìm kiếm"
-              className="absolute right-0.5 sm:right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-0.5 inline-flex items-center justify-center text-muted-theme hover:text-main cursor-pointer"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full inline-flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -136,7 +136,7 @@ export function VocabularyListPane({
                 setSearchQuery("");
                 setFilterStatus("all");
               }}
-              className="mt-2 inline-flex items-center px-3.5 py-1.5 rounded-lg border border-theme text-[0.78125rem] font-semibold text-brand-text hover:border-brand/40 transition-colors cursor-pointer"
+              className="mt-2 inline-flex items-center h-9 px-4 rounded-full bg-surface-input border border-theme text-xs font-semibold text-brand-text hover:bg-surface hover:border-brand/40 transition-colors cursor-pointer"
             >
               Xóa bộ lọc
             </button>

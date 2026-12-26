@@ -3,6 +3,7 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
+import { useVocabularyCatalogStore } from "@/stores/vocabularyCatalogStore";
 import { useAuthStore } from "@/stores/authStore";
 import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -81,8 +82,11 @@ export function usePracticeSession() {
       modeParam === "speaking" ||
       modeParam === "quiz" ||
       modeParam === "match_pairs" ||
-      modeParam === "sentence_builder"
+      modeParam === "sentence_builder" ||
+      modeParam === "ai_coach"
     ? (modeParam as SubMode)
+    : modeParam === "ai" || searchParams.get("tab") === "ai"
+    ? "ai_coach"
     : null;
 
   useEffect(() => {
@@ -849,6 +853,8 @@ export function usePracticeSession() {
     useUserStore.getState().addPracticeTime(mins, targetSkill);
 
     const activeBridgeTheme = resolvedDeck?.themeId || themeParam || resolvedContext.themeId;
+    useVocabularyCatalogStore.getState().markVocabularyCachesStale(activeBridgeTheme);
+    useVocabularyStore.getState().invalidateVocabCache();
     const activeRoadmapUnit = resolvedDeck?.roadmapUnitNumber;
 
     saveStageMatchedVocab({

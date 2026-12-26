@@ -12,7 +12,8 @@ export function useFeedData(
   user: any,
   currentUserName: string,
   currentUserAvatar: string | undefined,
-  _awardXp?: (amt: number) => void
+  _awardXp?: (amt: number) => void,
+  enabled: boolean = true
 ) {
   void _awardXp;
   const { addToast } = useNotificationStore();
@@ -41,7 +42,12 @@ export function useFeedData(
   }
 
   useEffect(() => {
+    if (!enabled) {
+      setLoading(false);
+      return;
+    }
     let active = true;
+    setLoading(true);
 
     fetch("/api/posts")
       .then(async (res) => {
@@ -58,7 +64,7 @@ export function useFeedData(
         }
       })
       .catch((err) => {
-        console.error("Error fetching posts:", err);
+        console.warn("Error fetching posts:", err);
         if (active) {
           const message =
             err instanceof Error ? err.message : "Không thể tải bảng tin cộng đồng lúc này.";
@@ -77,7 +83,7 @@ export function useFeedData(
     return () => {
       active = false;
     };
-  }, [userId]);
+  }, [userId, enabled]);
 
   const getVisibleCount = useCallback(
     (postId: string) => visibleComments[postId] || INITIAL_COMMENTS,

@@ -38,6 +38,8 @@ import {
 import { ExamMobileThumbBar } from "@/features/exam-prep/components/workspace/ExamMobileThumbBar";
 import { ExamSubmitConfirmModal } from "@/features/exam-prep/components/shared/ExamSubmitConfirmModal";
 import { useExamCatalogStore } from "@/stores/examCatalogStore";
+import { afterAbove, topDown } from "@/shared/lib/topDown";
+import { ExamCategoryRowsSkeleton } from "@/features/exam-prep/components/skeletons";
 
 function ExamPrepContent() {
   const { user, awardXp, awardCoins, addPracticeTime } = useUserStore();
@@ -49,6 +51,7 @@ function ExamPrepContent() {
   // SWR In-Memory Store & Persistent Catalog State
   const {
     examPapers,
+    isExamPapersLoading,
     selectedExam,
     activeMode,
     filters,
@@ -96,10 +99,14 @@ function ExamPrepContent() {
   const autoSubmitRef = useRef<() => void>(() => {});
   const autoSubmittedForExamRef = useRef<string | null>(null);
 
-  // Background SWR revalidation & URL Parameter sync for Frame-0 Probe
+  // Strict top-down SWR revalidation: if ?id= is active, prioritize exam detail strictly before catalog refresh
   useEffect(() => {
-    fetchExamPapers();
-  }, [fetchExamPapers]);
+    const idParam = searchParams?.get("id") || searchParams?.get("examId");
+    if (idParam) return;
+    void fetchExamPapers();
+  }, [fetchExamPapers, searchParams]);
+
+  const showHubRows = topDown([isExamPapersLoading && examPapers.length === 0]);
 
   // Submit Exam and Persist Results
   const handleSubmitExam = async () => {
@@ -401,11 +408,14 @@ function ExamPrepContent() {
         : idParam;
 
     if (!selectedExam || selectedExam.id !== expectedId) {
-      fetchExamDetail(idParam).then((paper) => {
-        if (paper) {
-          handleStartExam(paper);
-        }
-      });
+      void afterAbove(
+        fetchExamDetail(idParam).then((paper) => {
+          if (paper) {
+            handleStartExam(paper);
+          }
+        }),
+        () => fetchExamPapers()
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, selectedExam, fetchExamDetail]);
@@ -574,10 +584,10 @@ function ExamPrepContent() {
               <button
                 type="button"
                 onClick={() => setConfigMode(configMode === "AI_GEN" ? "PRESET" : "AI_GEN")}
-                className={`h-8 px-2.5 rounded-xl text-xs flex items-center gap-1 cursor-pointer transition-all shrink-0 ${
+                className={`h-8 px-3 rounded-full text-xs flex items-center gap-1 cursor-pointer transition-all shrink-0 ${
                   configMode === "AI_GEN"
-                    ? "bg-surface-hover text-main border border-theme font-semibold"
-                    : "bg-brand hover:bg-brand-hover font-semibold text-white"
+                    ? "bg-surface-input text-main border border-theme font-semibold"
+                    : "bg-brand hover:bg-brand-hover font-semibold text-[var(--color-primary-contrast)]"
                 }`}
                 title={configMode === "AI_GEN" ? "Đóng studio tạo đề AI" : "Mở studio biên soạn đề AI"}
               >
@@ -614,10 +624,10 @@ function ExamPrepContent() {
               <button
                 type="button"
                 onClick={() => setConfigMode(configMode === "AI_GEN" ? "PRESET" : "AI_GEN")}
-                className={`hidden lg:flex h-9 px-4 rounded-xl text-xs sm:text-[0.8125rem] items-center gap-1.5 cursor-pointer transition-all shrink-0 font-semibold active:scale-95 ${
+                className={`hidden lg:flex h-9 px-4 rounded-full text-xs sm:text-[0.8125rem] items-center gap-1.5 cursor-pointer transition-all shrink-0 font-semibold active:scale-95 ${
                   configMode === "AI_GEN"
-                    ? "bg-surface-hover hover:bg-canvas-subtle text-main border border-theme"
-                    : "bg-brand hover:bg-brand-hover text-white"
+                    ? "bg-surface-input hover:bg-surface text-main border border-theme"
+                    : "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)]"
                 }`}
                 title={configMode === "AI_GEN" ? "Đóng studio tạo đề AI" : "Mở studio biên soạn đề AI"}
               >
@@ -662,8 +672,10 @@ function ExamPrepContent() {
             />
 
             {/* 3. TOPIC CAROUSELS (Default 5-per-row swipeable) vs FILTERED GRID */}
-            {filteredExams.length === 0 ? (
-              <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-xs rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-8">
+            {!showHubRows(0) ? (
+              <ExamCategoryRowsSkeleton />
+            ) : filteredExams.length === 0 ? (
+              <div className="py-16 text-center text-sub text-xs px-4">
                 <BookOpen className="w-10 h-10 mx-auto text-muted-theme/50 mb-3" />
                 <p className="font-bold text-sm sm:text-base text-main">
                   Không tìm thấy bộ đề thi nào phù hợp
@@ -677,13 +689,13 @@ function ExamPrepContent() {
                     setFilterType("ALL");
                     setSearchQuery("");
                   }}
-                  className="mt-4 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover active:scale-95 text-white text-xs font-semibold cursor-pointer transition-all"
+                  className="mt-4 px-5 py-2.5 rounded-full bg-brand hover:bg-brand-hover active:scale-95 text-[var(--color-primary-contrast)] text-xs font-semibold cursor-pointer transition-all"
                 >
                   Xem tất cả đề thi
                 </button>
               </div>
             ) : isDefaultCarouselMode ? (
-              <div className="space-y-6 sm:space-y-7 pt-1">
+              <div key="exam-carousels" className="space-y-6 sm:space-y-7 pt-1 animate-section-reveal">
                 {topicSections.map((section) => (
                   <EditorialCarouselRow
                     key={section.id}
@@ -692,11 +704,11 @@ function ExamPrepContent() {
                     headerLeft={
                       <>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[0.6875rem] font-bold font-mono uppercase tracking-wider border shrink-0 ${section.badgeClass}`}
+                          className={`px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold font-sans uppercase tracking-wide border shrink-0 ${section.badgeClass}`}
                         >
                           {section.badge}
                         </span>
-                        <h2 className="text-base sm:text-lg font-extrabold text-main font-display truncate">
+                        <h2 className="text-[0.9375rem] sm:text-lg font-extrabold text-main font-display truncate">
                           {section.title}
                         </h2>
                       </>
@@ -708,7 +720,7 @@ function ExamPrepContent() {
                 ))}
               </div>
             ) : (
-              <div className={`${EDITORIAL_GRID_5_CLASS} pt-1`}>
+              <div key={`exam-filtered-${filterType}`} className={`${EDITORIAL_GRID_5_CLASS} pt-1 animate-section-reveal`}>
                 {filteredExams.map((exam) => (
                   <ExamPaperCard
                     key={exam.id}
@@ -726,7 +738,7 @@ function ExamPrepContent() {
       {/* MODE 2: LIVE TEST WORKSPACE (BORDERLESS STUDIO + SLIM RIGHT DOCK LIKE /study/reading/[id]) */}
       {/* ========================================================================= */}
       {activeMode === "WORKSPACE" && selectedExam && (
-        <div className="w-full min-h-[100dvh] lg:h-[100dvh] lg:max-h-[100dvh] flex flex-col lg:overflow-hidden bg-canvas">
+        <div className="w-full min-h-[100dvh] lg:h-[100dvh] lg:max-h-[100dvh] flex flex-col lg:overflow-hidden bg-canvas animate-section-reveal">
           <div className="flex-1 min-h-0 flex flex-col lg:flex-row min-w-0 lg:overflow-hidden">
             {/* LEFT PANEL: STICKY 52PX TOPBAR + SCROLLABLE QUESTION STUDIO */}
             <section className="flex flex-col flex-1 min-w-0 h-full min-h-0 bg-canvas relative lg:overflow-hidden">

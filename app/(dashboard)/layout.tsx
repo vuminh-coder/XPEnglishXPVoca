@@ -50,6 +50,7 @@ export default function DashboardLayout({
     pathname?.startsWith("/study/listening") ||
     pathname?.startsWith("/study/shadowing") ||
     pathname?.startsWith("/study/reading") ||
+    pathname?.startsWith("/vocabulary") ||
     pathname?.startsWith("/study/practice") ||
     pathname?.startsWith("/study/word-link") ||
     pathname?.startsWith("/study/sentence-builder")

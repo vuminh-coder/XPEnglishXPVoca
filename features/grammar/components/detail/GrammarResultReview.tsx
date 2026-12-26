@@ -79,7 +79,7 @@ export function GrammarResultReview({
           <button
             type="button"
             onClick={onReviewTheory}
-            className="h-9 px-3.5 rounded-lg bg-canvas-subtle border border-theme text-xs sm:text-sm font-semibold text-main hover:border-brand/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="h-10 sm:h-9 px-4 rounded-full bg-surface-input border border-theme text-xs sm:text-sm font-semibold text-main hover:bg-surface-hover hover:border-brand/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <BookOpen className="w-3.5 h-3.5 text-brand-text" />
             <span>Xem lại lý thuyết</span>
@@ -89,7 +89,7 @@ export function GrammarResultReview({
             type="button"
             onClick={onRetry}
             disabled={loading}
-            className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+            className="h-10 sm:h-9 px-5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
             <span>Làm bộ đề mới</span>

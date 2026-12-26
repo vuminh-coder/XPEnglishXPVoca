@@ -2,6 +2,7 @@
 import React from "react";
 import { Search, Star, Play, Trash2, Video, X, RotateCcw } from "lucide-react";
 import { YouTubeVideoItem } from "@/stores/videoStore";
+import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import { EDITORIAL_GRID_5_CLASS } from "@/features/listening/components/EditorialMediaCatalog";
 
 interface VideoLibraryGridProps {
@@ -60,6 +61,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
   onRemoveVideo,
 }) => {
   const [fallbackThumbs, setFallbackThumbs] = React.useState<Record<string, boolean>>({});
+  const [loadedThumbs, setLoadedThumbs] = React.useState<Record<string, boolean>>({});
 
   return (
     <div className="space-y-4 pt-2 border-t border-slate-200/70 dark:border-slate-800/80">
@@ -182,7 +184,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
           )}
         </div>
       ) : (
-        <div className={EDITORIAL_GRID_5_CLASS}>
+        <div key={`${selectedFilter}-${selectedCategory}`} className={`${EDITORIAL_GRID_5_CLASS} animate-section-reveal`}>
           {videos.map((video) => {
             const isActive = activeVideoId === video.id;
 
@@ -212,20 +214,29 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                         </p>
                       </div>
                     ) : (
-                      <img
-                        src={video.thumbnailUrl}
-                        alt={video.title}
-                        decoding="async"
-                        onLoad={(e) => {
-                          if (e.currentTarget.naturalWidth > 0 && e.currentTarget.naturalWidth <= 120) {
+                      <>
+                        {!loadedThumbs[video.id] && (
+                          <ShimmerBox className="absolute inset-0 w-full h-full rounded-none pointer-events-none" />
+                        )}
+                        <img
+                          src={video.thumbnailUrl}
+                          alt={video.title}
+                          decoding="async"
+                          onLoad={(e) => {
+                            if (e.currentTarget.naturalWidth > 0 && e.currentTarget.naturalWidth <= 120) {
+                              setFallbackThumbs((prev) => ({ ...prev, [video.id]: true }));
+                            } else {
+                              setLoadedThumbs((prev) => ({ ...prev, [video.id]: true }));
+                            }
+                          }}
+                          onError={() => {
                             setFallbackThumbs((prev) => ({ ...prev, [video.id]: true }));
-                          }
-                        }}
-                        onError={() => {
-                          setFallbackThumbs((prev) => ({ ...prev, [video.id]: true }));
-                        }}
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                      />
+                          }}
+                          className={`w-full h-full object-cover group-hover:scale-[1.03] transition-[opacity,transform] duration-300 ${
+                            loadedThumbs[video.id] ? "opacity-100" : "opacity-0"
+                          }`}
+                        />
+                      </>
                     )}
 
                     {/* Subtle Hover Play Pill */}

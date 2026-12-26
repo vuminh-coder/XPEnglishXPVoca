@@ -147,7 +147,7 @@ function InteractiveTranscriptSidebarComponent({
         <button
           type="button"
           onClick={() => setActiveTab("transcript")}
-          className={`pb-2.5 text-sm flex items-center gap-2 cursor-pointer select-none transition-colors border-b-2 -mb-px ${
+          className={`min-h-[44px] sm:min-h-0 pt-1 pb-2.5 text-sm flex items-center gap-2 cursor-pointer select-none transition-colors border-b-2 -mb-px ${
             activeTab === "transcript"
               ? "border-brand text-brand-text font-extrabold"
               : "border-transparent font-semibold text-sub hover:text-main"
@@ -161,7 +161,7 @@ function InteractiveTranscriptSidebarComponent({
         <button
           type="button"
           onClick={() => setActiveTab("tips")}
-          className={`pb-2.5 text-sm flex items-center gap-2 cursor-pointer select-none transition-colors border-b-2 -mb-px ${
+          className={`min-h-[44px] sm:min-h-0 pt-1 pb-2.5 text-sm flex items-center gap-2 cursor-pointer select-none transition-colors border-b-2 -mb-px ${
             activeTab === "tips"
               ? "border-brand text-brand-text font-extrabold"
               : "border-transparent font-semibold text-sub hover:text-main"
@@ -616,20 +616,20 @@ function InteractiveTranscriptSidebarComponent({
           className="flex-1 flex flex-col min-h-0 overflow-hidden"
         >
           {/* Header gợi ý bài học */}
-          <div className="flex items-center justify-between px-5 pt-3.5 pb-3 border-b border-theme shrink-0">
-            <div className="flex items-center gap-2 text-xs sm:text-[0.8125rem] font-bold text-main">
+          <div className="flex items-center justify-between gap-2 px-5 pt-3 pb-2.5 border-b border-theme shrink-0">
+            <div className="flex items-center gap-2 text-xs sm:text-[0.8125rem] font-bold text-main min-w-0">
               <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-              <span>Bài học đề xuất</span>
+              <span className="truncate">Bài học đề xuất</span>
             </div>
 
             {onShuffleRecommendations && (
               <button
                 type="button"
                 onClick={onShuffleRecommendations}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-theme hover:bg-surface-hover text-main text-xs font-bold transition-colors cursor-pointer active:scale-95"
+                className="inline-flex items-center gap-1.5 h-8 sm:h-7 px-3 rounded-full bg-surface-input hover:bg-surface border border-theme hover:border-theme-strong text-main text-xs font-semibold transition-colors cursor-pointer active:scale-95 shrink-0"
                 title="Đổi danh sách gợi ý ngẫu nhiên"
               >
-                <RefreshCw className="w-3.5 h-3.5 text-brand-text stroke-[2.2]" />
+                <RefreshCw className="w-3 h-3 text-brand-text stroke-[2.2]" aria-hidden="true" />
                 <span>Đổi gợi ý</span>
               </button>
             )}
@@ -662,7 +662,7 @@ function InteractiveTranscriptSidebarComponent({
                         showBadge={false}
                       />
 
-                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md text-[0.59375rem] font-mono font-bold uppercase tracking-wider bg-slate-900/75 text-white backdrop-blur-xs z-20">
+                      <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full text-[0.625rem] font-sans font-bold uppercase tracking-wide bg-slate-900/80 text-white backdrop-blur-xs z-20">
                         {formatLevelBadge(lesson.level)}
                       </span>
                     </div>
@@ -686,8 +686,8 @@ function InteractiveTranscriptSidebarComponent({
                         {lesson.title}
                       </h4>
 
-                      <div className="flex items-center justify-between pt-0.5 text-xs font-mono">
-                        <div className="flex items-center gap-2 tabular-nums text-sub font-semibold">
+                      <div className="flex items-center justify-between gap-2 pt-0.5 text-xs font-sans">
+                        <div className="flex items-center gap-2 tabular-nums text-sub font-medium min-w-0">
                           <span className="flex items-center gap-1">
                             <Clock className="w-3 h-3 stroke-[2]" />
                             <span>{lesson.duration || "3:00"}</span>
@@ -699,10 +699,10 @@ function InteractiveTranscriptSidebarComponent({
                           </span>
                         </div>
 
-                        {/* Nút Học chuẩn Dashboard Tonal Action */}
-                        <div className="px-3 py-1 rounded-xl bg-brand-tint text-brand-text border border-brand-subtle text-xs font-bold flex items-center gap-1 group-hover:bg-brand group-hover:text-white group-hover:border-brand transition-colors shrink-0">
+                        {/* Nút Học pill bo tròn có viền */}
+                        <div className="h-7 px-3 rounded-full bg-surface-input text-brand-text border border-theme text-xs font-semibold inline-flex items-center gap-1 group-hover:bg-brand group-hover:text-[var(--color-primary-contrast)] group-hover:border-brand transition-colors shrink-0">
                           <span>Học</span>
-                          <ArrowRight className="w-3.5 h-3.5 stroke-[2.2] group-hover:translate-x-0.5 transition-transform" />
+                          <ArrowRight className="w-3 h-3 stroke-[2.2] group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                         </div>
                       </div>
                     </div>

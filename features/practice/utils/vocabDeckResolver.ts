@@ -58,9 +58,15 @@ export function isStudioSessionActive(
   const hasTheme = Boolean(searchParams.get("theme") || searchParams.get("themeId"));
   const hasUnit = Boolean(searchParams.get("unit"));
   const hasDeck = isValidSmartDeckId(searchParams.get("deck"));
+  const modeVal = searchParams.get("mode");
   const isCheckpoint =
-    searchParams.get("mode") === "checkpoint" || searchParams.get("subMode") === "checkpoint";
-  return hasTheme || hasUnit || hasDeck || isCheckpoint;
+    modeVal === "checkpoint" || searchParams.get("subMode") === "checkpoint";
+  const isReviewQuery =
+    modeVal === "review" ||
+    modeVal === "early-review" ||
+    modeVal === "focus-review" ||
+    Boolean(searchParams.get("wordId"));
+  return hasTheme || hasUnit || hasDeck || isCheckpoint || isReviewQuery;
 }
 
 export function getCefrLabelForTheme(
@@ -395,21 +401,14 @@ export function resolveStudioReturnTarget(params: {
   from?: string | null;
   theme?: string | null;
   activeTab?: PracticeMacroTab;
+  basePath?: string;
 }): StudioReturnTarget {
-  const { unit, from, theme, activeTab = "vocab" } = params;
-
-  if (from === "vocab" && theme) {
-    return {
-      href: `/vocabulary/${encodeURIComponent(theme)}`,
-      label: "Quay lại Chủ đề",
-      isFromRoadmap: false,
-    };
-  }
+  const { unit, from, activeTab = "vocab", basePath = "/vocabulary" } = params;
 
   const parsedUnit =
     typeof unit === "number" ? unit : unit ? parseInt(String(unit), 10) : NaN;
 
-  if (!Number.isNaN(parsedUnit) && parsedUnit >= 1 && from !== "hub") {
+  if (!Number.isNaN(parsedUnit) && parsedUnit >= 1 && from !== "hub" && from !== "vocab") {
     return {
       href: buildRoadmapReturnUrl(parsedUnit),
       label: "Tiếp tục Lộ trình",
@@ -418,7 +417,7 @@ export function resolveStudioReturnTarget(params: {
   }
 
   return {
-    href: activeTab !== "vocab" ? `/study/practice?tab=${activeTab}` : "/study/practice",
+    href: activeTab !== "vocab" ? `${basePath}?tab=${activeTab}` : basePath,
     label: "Chọn bài khác",
     isFromRoadmap: false,
   };
@@ -431,7 +430,7 @@ export function resolveStudioReturnTarget(params: {
 export function buildStudioModeSwitchUrl(
   searchParams: { get: (key: string) => string | null },
   targetTab: PracticeMacroTab,
-  basePath = "/study/practice"
+  basePath = "/vocabulary"
 ): string {
   const qs = new URLSearchParams();
   const theme = searchParams.get("theme") || searchParams.get("themeId");
@@ -455,7 +454,7 @@ export function buildStudioModeSwitchUrl(
   if (
     targetTab === "vocab" &&
     subMode &&
-    ["quiz", "flashcard", "writing", "speaking"].includes(subMode)
+    ["quiz", "flashcard", "writing", "speaking", "ai_coach"].includes(subMode)
   ) {
     qs.set("subMode", subMode);
   }

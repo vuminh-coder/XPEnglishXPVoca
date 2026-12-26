@@ -3,5 +3,5 @@
 import { ShadowingVideoSuspenseFallback } from "@/features/shadowing";
 
 export default function ShadowingVideoLoading() {
-  return <ShadowingVideoSuspenseFallback />;
+  return <ShadowingVideoSuspenseFallback forcedPractice="shadowing" />;
 }

@@ -6,4 +6,5 @@ export * from "./LessonCoverImage";
 export * from "./ImageOptimized";
 export * from "./LoadingSpinner";
 export * from "./StreakFlame3D";
+export * from "./CompanionMascot3D";
 export * from "./ThemeToggle";

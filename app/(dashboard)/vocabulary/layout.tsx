@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Kho Từ Vựng Theo Chủ Đề",
+  title: "Luyện Từ & Câu | Kho Từ Vựng",
   description:
-    "Kho từ vựng tiếng Anh phong phú theo cấp độ CEFR A1-C2, đề thi TOEIC/IELTS và chủ đề giao tiếp thực tế.",
+    "Học từ vựng, Nối từ, Ghép câu và Gia sư AI Coach trên 215 chủ đề CEFR A1-C2 theo lộ trình cá nhân hóa.",
 };
 
 export default function VocabularyLayout({

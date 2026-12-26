@@ -6,12 +6,14 @@ import { Bot, Send, Loader2, Volume2, X } from "lucide-react";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
 import { FormattedAiText } from "@/shared/components/FormattedAiText";
 import { useNotificationStore } from "@/stores/notificationStore";
+import { DashboardAiTutorSkeleton } from "./skeletons/DashboardAiTutorSkeleton";
 
 export interface DashboardAiTutorWidgetProps {
   aiQuestion?: string;
   setAiQuestion?: (q: string) => void;
   isAiLoading?: boolean;
   aiAnswer?: string | null;
+  isLoading?: boolean;
   handleQuickAskSubmit?: (e: React.FormEvent) => Promise<void>;
   onXpAwarded?: (
     xp: number,
@@ -24,6 +26,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
   setAiQuestion: setControlledQuestion,
   isAiLoading: controlledLoading,
   aiAnswer: controlledAnswer,
+  isLoading = false,
   handleQuickAskSubmit: controlledSubmit,
   onXpAwarded,
 }: DashboardAiTutorWidgetProps) {
@@ -109,7 +112,10 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
       </div>
 
       {/* Form Input with Messenger-Pill Styling */}
-      <form onSubmit={handleInternalSubmit} className="space-y-2.5 shrink-0">
+      {isLoading ? (
+        <DashboardAiTutorSkeleton withFrameChrome={false} />
+      ) : (
+        <form onSubmit={handleInternalSubmit} className="animate-section-reveal space-y-2.5 shrink-0">
         <div>
           <label htmlFor="ai-prompt-input" className="block text-xs font-medium text-sub mb-1.5">
             Hỏi nhanh từ vựng, ngữ pháp hoặc dịch thuật
@@ -181,6 +187,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
           </div>
         )}
       </form>
+      )}
 
       {/* Live Region for Loading & Answer Area (Borderless recessed paper well) */}
       <div role="status" aria-live="polite" className={hasActiveResponse ? "flex-1 flex flex-col min-h-0" : "sr-only"}>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { getSemanticThemeIcon } from "../../utils/themeSemanticIcons";
@@ -23,6 +23,7 @@ export interface ThemeCardItemProps {
   learnedCount?: number;
   href?: string;
   cefrLabel?: string;
+  showProgress?: boolean;
 }
 
 const DIFFICULTY_COVER_CONFIG: Record<
@@ -51,14 +52,18 @@ export function ThemeCardItem({
   learnedCount: propLearnedCount,
   href,
   cefrLabel,
+  showProgress = true,
 }: ThemeCardItemProps) {
   const learnedList = useVocabularyStore((s) => s.learned);
   const [imgError, setImgError] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   const resolvedLearnedCount = useMemo(() => {
+    if (!showProgress) return 0;
     if (typeof propLearnedCount === "number") return propLearnedCount;
     return getThemeLearnedCount(theme.id, learnedList);
-  }, [propLearnedCount, theme.id, learnedList]);
+  }, [showProgress, propLearnedCount, theme.id, learnedList]);
 
   const total = Math.max(1, theme.totalVocabs || 20);
   const percentage = Math.min(
@@ -67,6 +72,15 @@ export function ThemeCardItem({
   );
   const isCompleted = resolvedLearnedCount > 0 && percentage >= 100;
   const coverUrl = getThemeCoverImage(theme);
+
+  useEffect(() => {
+    setImgError(false);
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setImgLoaded(true);
+    } else {
+      setImgLoaded(false);
+    }
+  }, [coverUrl]);
   const diffMeta =
     DIFFICULTY_COVER_CONFIG[theme.difficulty] || DIFFICULTY_COVER_CONFIG[2];
 
@@ -77,6 +91,7 @@ export function ThemeCardItem({
     >
       {/* Editorial 16:10 Cover */}
       <div
+        data-testid="vocab-card-thumb"
         className={`relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-gradient-to-br ${diffMeta.gradient} border transition-colors ${
           isCompleted
             ? "border-emerald-300/85 dark:border-emerald-800/70 group-hover:border-emerald-500/60"
@@ -93,11 +108,15 @@ export function ThemeCardItem({
         {!imgError && coverUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
+            ref={imgRef}
             src={coverUrl}
             alt={theme.name}
             loading="lazy"
+            onLoad={() => setImgLoaded(true)}
             onError={() => setImgError(true)}
-            className="relative z-10 w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+            className={`relative z-10 w-full h-full object-cover transition-[opacity,transform] duration-300 ease-out group-hover:scale-[1.03] ${
+              imgLoaded ? "opacity-100" : "opacity-0"
+            }`}
           />
         )}
 
@@ -106,8 +125,8 @@ export function ThemeCardItem({
           {cefrLabel || diffMeta.cefr}
         </span>
 
-        {/* Progress pill shown ONLY when user has learned words in this theme */}
-        {resolvedLearnedCount > 0 && (
+        {/* Progress pill shown ONLY when user auth is resolved and has learned words in this theme */}
+        {showProgress && resolvedLearnedCount > 0 && (
           <span
             className={`absolute top-2 right-2 z-20 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[0.625rem] font-bold tabular-nums ${
               isCompleted
@@ -123,16 +142,16 @@ export function ThemeCardItem({
         )}
       </div>
 
-      {/* Unboxed Typography directly on warm canvas */}
+      {/* Unboxed Typography directly on warm canvas (height-locked with ThemeCardItemShimmer) */}
       <div className="pt-2.5 space-y-0.5">
-        <p className="text-[0.6875rem] font-semibold text-sub truncate tabular-nums">
+        <p className="text-[0.6875rem] leading-4 font-semibold text-sub truncate tabular-nums">
           {theme.totalVocabs} từ vựng
-          {resolvedLearnedCount > 0 ? ` · Đã thuộc ${percentage}%` : ""}
+          {showProgress && resolvedLearnedCount > 0 ? ` · Đã thuộc ${percentage}%` : ""}
         </p>
-        <h3 className="text-sm sm:text-[0.9375rem] font-bold text-main group-hover:text-brand-text transition-colors line-clamp-2 sm:line-clamp-1 leading-snug">
+        <h3 className="text-sm sm:text-[0.9375rem] leading-[1.25rem] sm:leading-[1.3125rem] min-h-[2.5rem] sm:min-h-[1.3125rem] font-bold text-main group-hover:text-brand-text transition-colors line-clamp-2 sm:line-clamp-1">
           {theme.name}
         </h3>
-        <p className="text-xs text-sub line-clamp-1">
+        <p className="text-xs leading-4 text-sub line-clamp-1">
           {theme.nameEn || "Vocabulary Topic"}
         </p>
       </div>
@@ -140,14 +159,32 @@ export function ThemeCardItem({
   );
 }
 
-export function ThemeCardItemShimmer() {
+export function ThemeCardItemShimmer({
+  delayMs = 0,
+  className = "",
+}: {
+  delayMs?: number;
+  className?: string;
+}) {
   return (
-    <div className="select-none">
-      <ShimmerBox className="aspect-[16/10] w-full rounded-xl" />
-      <div className="pt-2.5 space-y-1.5">
-        <ShimmerText className="h-3 w-24 rounded" />
-        <ShimmerText className="h-4 w-4/5 rounded" />
-        <ShimmerText className="h-3 w-2/3 rounded opacity-75" />
+    <div
+      data-testid="vocab-card-skeleton"
+      aria-hidden="true"
+      className={`skeleton-row select-none min-w-0 ${className}`}
+      style={{ "--d": `${delayMs}ms` } as React.CSSProperties}
+    >
+      <ShimmerBox className="aspect-[16/10] w-full rounded-xl border border-transparent" />
+      <div className="pt-2.5 space-y-0.5">
+        <div className="h-4 flex items-center">
+          <ShimmerText className="h-3 w-24 rounded" />
+        </div>
+        <div className="min-h-[2.5rem] sm:min-h-[1.3125rem] flex flex-col justify-center gap-1">
+          <ShimmerText className="h-3.5 w-4/5 rounded" />
+          <ShimmerText className="h-3.5 w-3/5 rounded sm:hidden" />
+        </div>
+        <div className="h-4 flex items-center">
+          <ShimmerText className="h-3 w-2/3 rounded opacity-75" />
+        </div>
       </div>
     </div>
   );

@@ -27,12 +27,17 @@ const AVATAR_BG_TOKENS = [
 
 const GENERIC_PLACEHOLDER_NAMES = new Set([
   'Học viên XP Voca',
+  'Facebook learner',
+  'Google learner',
+  'Người dùng XP',
   'Learner',
   'Guest',
   'Khách',
   'Bạn',
   'XP',
 ]);
+
+const REJECTED_AVATAR_EMOJIS = new Set(['🔥', '👤']);
 
 const isLegacyDefaultCharacterAsset = (src: string): boolean => {
   const normalized = src.trim().toLowerCase();
@@ -99,14 +104,19 @@ export const UserAvatar = ({
     (rawSrc.startsWith('http://') ||
       rawSrc.startsWith('https://') ||
       rawSrc.startsWith('/') ||
-      rawSrc.startsWith('data:image/'));
+      rawSrc.startsWith('data:image/') ||
+      rawSrc.startsWith('blob:'));
 
   const isLoaded = isValidSrc && loadedSrc === rawSrc;
   const hasError = isValidSrc && erroredSrc === rawSrc;
 
   useEffect(() => {
-    if (isValidSrc && imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+    const img = imgRef.current;
+    if (!isValidSrc || !img || !img.complete) return;
+    if (img.naturalWidth > 0) {
       setLoadedSrc(rawSrc);
+    } else {
+      setErroredSrc(rawSrc);
     }
   }, [isValidSrc, rawSrc]);
 
@@ -155,11 +165,12 @@ export const UserAvatar = ({
 
   const isGenericGuestName = !name || GENERIC_PLACEHOLDER_NAMES.has(cleanName);
   const normalizedEmoji = typeof emoji === 'string' ? emoji.trim() : '';
-  const isLegacyGuestMascotEmoji =
-    isGenericGuestName && (normalizedEmoji === '🦉' || normalizedEmoji === '🎓');
+  const isRejectedEmoji =
+    REJECTED_AVATAR_EMOJIS.has(normalizedEmoji) ||
+    (isGenericGuestName && (normalizedEmoji === '🦉' || normalizedEmoji === '🎓'));
 
-  // Tier 2: Explicitly selected Emoji (never render legacy guest mascot emoji for unauthenticated guests)
-  if (normalizedEmoji.length > 0 && !isLegacyGuestMascotEmoji) {
+  // Tier 2: Explicitly selected non-decorative Emoji (never render flame/bust defaults or legacy guest mascot emoji)
+  if (normalizedEmoji.length > 0 && !isRejectedEmoji) {
     return (
       <div
         className={`${sizeClass} rounded-full bg-canvas-subtle text-main flex items-center justify-center font-bold text-xs select-none shrink-0 border border-theme aspect-square ${className}`}

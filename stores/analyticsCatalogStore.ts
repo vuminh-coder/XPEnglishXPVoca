@@ -10,6 +10,7 @@ import {
   createZeroMilestoneSeries,
   getRolling30DayMilestoneDates,
 } from "@/features/analytics/utils/months";
+import { afterAbove } from "@/shared/lib/topDown";
 
 export const ANALYTICS_CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes
 
@@ -59,6 +60,9 @@ export interface AnalyticsCatalogStoreState {
   session: AnalyticsCatalogSession;
   cache: AnalyticsCacheData;
   isLoadingAnalytics: boolean;
+  isLoadingMetrics: boolean;
+  isLoadingHeatmap: boolean;
+  isLoadingCharts: boolean;
   isLoadingLeaderboard: boolean;
   analyticsError: string | null;
   leaderboardError: string | null;
@@ -85,6 +89,9 @@ export const useAnalyticsCatalogStore = create<AnalyticsCatalogStoreState>((set,
   session: { ...DEFAULT_ANALYTICS_SESSION },
   cache: { ...INITIAL_ANALYTICS_CACHE },
   isLoadingAnalytics: false,
+  isLoadingMetrics: false,
+  isLoadingHeatmap: false,
+  isLoadingCharts: false,
   isLoadingLeaderboard: false,
   analyticsError: null,
   leaderboardError: null,
@@ -109,6 +116,9 @@ export const useAnalyticsCatalogStore = create<AnalyticsCatalogStoreState>((set,
         ownerUserId: nextOwnerUserId,
       },
       isLoadingAnalytics: false,
+      isLoadingMetrics: false,
+      isLoadingHeatmap: false,
+      isLoadingCharts: false,
       isLoadingLeaderboard: false,
       analyticsError: null,
       leaderboardError: null,
@@ -197,55 +207,187 @@ export const useAnalyticsCatalogStore = create<AnalyticsCatalogStoreState>((set,
       return;
     }
 
-    // Initial fetch / forced refresh
+    // Initial staged fetch / forced refresh (Top -> Bottom: metrics -> heatmap -> charts)
     try {
       if (!hasCache) {
-        set({ isLoadingAnalytics: true, analyticsError: null });
+        set({
+          isLoadingAnalytics: true,
+          isLoadingMetrics: true,
+          isLoadingHeatmap: true,
+          isLoadingCharts: true,
+          analyticsError: null,
+        });
       }
       if (typeof window !== "undefined") {
-        const res = await fetch("/api/user/analytics");
-        const json = await res.json().catch(() => null);
-        if (isStaleRequest()) return;
-        if (res.ok && json?.success && json.data) {
-          const { stats, series, perSkill, heatmap } = json.data;
-          set((state) => {
-            if (
-              requestEpoch !== catalogEpoch ||
-              (state.cache.ownerUserId && state.cache.ownerUserId !== targetOwnerId)
-            ) {
-              return state;
+        let receivedFullPayload = false;
+
+        const metricsPromise = (async () => {
+          try {
+            const res = await fetch("/api/user/analytics?section=metrics");
+            const json = await res.json().catch(() => null);
+            if (isStaleRequest()) return;
+
+            if (res.ok && json?.success && json.data) {
+              const { stats, series, perSkill, heatmap } = json.data;
+              receivedFullPayload = Boolean(series && perSkill);
+              set((state) => {
+                if (
+                  requestEpoch !== catalogEpoch ||
+                  (state.cache.ownerUserId && state.cache.ownerUserId !== targetOwnerId)
+                ) {
+                  return state;
+                }
+                return {
+                  analyticsError: null,
+                  cache: {
+                    ...state.cache,
+                    ownerUserId: targetOwnerId,
+                    stats: stats || state.cache.stats,
+                    ...(series?.dates?.length ? { dates: series.dates } : {}),
+                    ...(series?.minutesSeries ? { minutesValues: series.minutesSeries } : {}),
+                    ...(series?.xpSeries ? { xpValues: series.xpSeries } : {}),
+                    ...(perSkill ? { perSkill } : {}),
+                    ...(heatmap ? { heatmap } : {}),
+                    ...(receivedFullPayload ? { timestamp: Date.now() } : {}),
+                  },
+                };
+              });
+              return;
             }
-            return {
-              analyticsError: null,
-              cache: {
-                ...state.cache,
-                ownerUserId: targetOwnerId,
-                stats: stats || state.cache.stats,
-                dates: series?.dates && series.dates.length > 0 ? series.dates : state.cache.dates,
-                minutesValues: series?.minutesSeries || state.cache.minutesValues,
-                xpValues: series?.xpSeries || state.cache.xpValues,
-                perSkill: perSkill || state.cache.perSkill,
-                heatmap: heatmap || state.cache.heatmap,
-                timestamp: Date.now(),
-              },
-            };
-          });
-        } else if (!res.ok && !isStaleRequest()) {
-          set({
-            analyticsError:
-              (json && typeof json.error === "string" && json.error) ||
-              "Không thể tải dữ liệu thống kê lúc này.",
-          });
-        }
-      }
-    } catch (err) {
-      console.warn("[AnalyticsStore] Initial fetch fallback:", err);
-      if (!isStaleRequest()) {
-        set({ analyticsError: "Không thể kết nối máy chủ thống kê." });
+
+            // Safe fallback ONLY when a legacy mock rejects ?section=metrics with 404/400 without data
+            if (res?.status === 404) {
+              const legacyRes = await fetch("/api/user/analytics");
+              const legacyJson = await legacyRes.json().catch(() => null);
+              if (isStaleRequest()) return;
+              if (legacyRes.ok && legacyJson?.success && legacyJson.data) {
+                const { stats, series, perSkill, heatmap } = legacyJson.data;
+                receivedFullPayload = true;
+                set((state) => {
+                  if (
+                    requestEpoch !== catalogEpoch ||
+                    (state.cache.ownerUserId && state.cache.ownerUserId !== targetOwnerId)
+                  ) {
+                    return state;
+                  }
+                  return {
+                    analyticsError: null,
+                    cache: {
+                      ...state.cache,
+                      ownerUserId: targetOwnerId,
+                      stats: stats || state.cache.stats,
+                      dates: series?.dates?.length ? series.dates : state.cache.dates,
+                      minutesValues: series?.minutesSeries || state.cache.minutesValues,
+                      xpValues: series?.xpSeries || state.cache.xpValues,
+                      perSkill: perSkill || state.cache.perSkill,
+                      heatmap: heatmap || state.cache.heatmap,
+                      timestamp: Date.now(),
+                    },
+                  };
+                });
+                return;
+              }
+            }
+
+            if (!res.ok && !isStaleRequest()) {
+              set({
+                analyticsError:
+                  (json && typeof json.error === "string" && json.error) ||
+                  "Không thể tải dữ liệu thống kê lúc này.",
+              });
+            }
+          } catch (err) {
+            console.warn("[AnalyticsStore] Metrics stage fallback:", err);
+            if (!isStaleRequest()) {
+              set({ analyticsError: "Không thể kết nối máy chủ thống kê." });
+            }
+          } finally {
+            if (requestEpoch === catalogEpoch) {
+              set({ isLoadingMetrics: false });
+            }
+          }
+        })();
+
+        const heatmapPromise = afterAbove(metricsPromise, async () => {
+          if (isStaleRequest() || receivedFullPayload) return;
+          try {
+            const res = await fetch("/api/user/analytics?section=heatmap");
+            const json = await res.json().catch(() => null);
+            if (isStaleRequest()) return;
+            if (res.ok && json?.success && json.data?.heatmap) {
+              const nextHeatmap = json.data.heatmap;
+              set((state) => {
+                if (
+                  requestEpoch !== catalogEpoch ||
+                  (state.cache.ownerUserId && state.cache.ownerUserId !== targetOwnerId)
+                ) {
+                  return state;
+                }
+                return {
+                  cache: {
+                    ...state.cache,
+                    ownerUserId: targetOwnerId,
+                    heatmap: nextHeatmap,
+                  },
+                };
+              });
+            }
+          } catch (err) {
+            console.warn("[AnalyticsStore] Heatmap stage fallback:", err);
+          } finally {
+            if (requestEpoch === catalogEpoch) {
+              set({ isLoadingHeatmap: false });
+            }
+          }
+        });
+
+        const chartsPromise = afterAbove(heatmapPromise, async () => {
+          if (isStaleRequest() || receivedFullPayload) return;
+          try {
+            const res = await fetch("/api/user/analytics?section=charts");
+            const json = await res.json().catch(() => null);
+            if (isStaleRequest()) return;
+            if (res.ok && json?.success && json.data) {
+              const { series, perSkill } = json.data;
+              set((state) => {
+                if (
+                  requestEpoch !== catalogEpoch ||
+                  (state.cache.ownerUserId && state.cache.ownerUserId !== targetOwnerId)
+                ) {
+                  return state;
+                }
+                return {
+                  cache: {
+                    ...state.cache,
+                    ownerUserId: targetOwnerId,
+                    dates: series?.dates?.length ? series.dates : state.cache.dates,
+                    minutesValues: series?.minutesSeries || state.cache.minutesValues,
+                    xpValues: series?.xpSeries || state.cache.xpValues,
+                    perSkill: perSkill || state.cache.perSkill,
+                    timestamp: Date.now(),
+                  },
+                };
+              });
+            }
+          } catch (err) {
+            console.warn("[AnalyticsStore] Charts stage fallback:", err);
+          } finally {
+            if (requestEpoch === catalogEpoch) {
+              set({ isLoadingCharts: false });
+            }
+          }
+        });
+
+        await Promise.all([metricsPromise, heatmapPromise, chartsPromise]);
       }
     } finally {
       if (requestEpoch === catalogEpoch) {
-        set({ isLoadingAnalytics: false });
+        set({
+          isLoadingAnalytics: false,
+          isLoadingMetrics: false,
+          isLoadingHeatmap: false,
+          isLoadingCharts: false,
+        });
       }
     }
   },

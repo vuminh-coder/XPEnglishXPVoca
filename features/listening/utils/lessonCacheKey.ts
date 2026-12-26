@@ -29,4 +29,6 @@ export function invalidateListeningLessonCaches(
     cache.invalidatePattern(new RegExp(`^listening_lesson_detail(?:_v\\d+)?:${escaped}:`));
   }
   cache.invalidatePattern(/listening_lessons/);
+  cache.invalidatePattern(/listening_topics_counts/);
+  cache.invalidatePattern(/video_catalog_lessons/);
 }

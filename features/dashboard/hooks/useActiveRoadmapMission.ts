@@ -20,13 +20,14 @@ export function useActiveRoadmapMission(
   userId: string | undefined,
   isMounted: boolean,
   chartDataVersion: number,
-  currentTask: string | null
+  currentTask: string | null,
+  enabled = true
 ) {
   const [progressVersion, setProgressVersion] = useState(0);
 
   // Sync Dashboard Mission progress with both same-browser events and PostgreSQL Neon RoadmapProgress
   useEffect(() => {
-    if (!isMounted || typeof window === "undefined") return;
+    if (!isMounted || !enabled || typeof window === "undefined") return;
 
     const handleProgressChanged = () => {
       setProgressVersion((v) => v + 1);
@@ -87,7 +88,7 @@ export function useActiveRoadmapMission(
       window.removeEventListener("storage", handleProgressChanged);
       window.removeEventListener("roadmap_step_advanced", handleProgressChanged);
     };
-  }, [isMounted, userId]);
+  }, [isMounted, enabled, userId]);
 
   const activeRoadmapMission = useMemo<ActiveRoadmapMissionInfo | null>(() => {
     void chartDataVersion;

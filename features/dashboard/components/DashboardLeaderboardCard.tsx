@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy, Clock, Award, UserPlus } from "lucide-react";
 import { UserAvatar } from "@/shared/components/feedback/UserAvatar";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
+import { DashboardLeaderboardSkeleton } from "./skeletons/DashboardLeaderboardSkeleton";
 
 export interface LeaderboardLeader {
   id?: string;
@@ -147,44 +147,18 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
       {/* Hairline Leaderboard Rows */}
       <div suppressHydrationWarning className="min-h-[9.375rem]">
         {isLoadingLeaderboard ? (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between p-2.5 rounded-lg bg-brand-tint/70">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <ShimmerBox className="w-4 h-4 rounded" />
-                <ShimmerCircle size="w-6 h-6" />
-                <ShimmerBox className="h-3.5 w-24 rounded" />
-              </div>
-              <ShimmerBox className="h-4 w-12 rounded" />
-            </div>
-
-            <div className="divide-y divide-[var(--xp-border)]">
-              {[0, 1, 2].map((idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between py-2.5 px-1"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="shrink-0 flex items-center justify-center w-5 h-5 rounded-md bg-canvas-subtle">
-                      <span className="text-xs font-semibold tabular-nums text-muted-theme">{idx + 1}</span>
-                    </span>
-                    <ShimmerCircle size="w-6 h-6" />
-                    <ShimmerBox className="h-3.5 w-28 rounded" />
-                  </div>
-                  <ShimmerBox className="h-4 w-12 rounded" />
-                </div>
-              ))}
-            </div>
-          </div>
+          <DashboardLeaderboardSkeleton withFrameChrome={false} />
         ) : (
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${leaderboardTab}-${leaderboardCriterion}`}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
-              className="space-y-1.5"
-            >
+          <div className="animate-section-reveal">
+            <AnimatePresence initial={false} mode="wait">
+              <motion.div
+                key={`${leaderboardTab}-${leaderboardCriterion}`}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: "easeOut" }}
+                className="space-y-1.5"
+              >
               {topLeaders.length === 0 ? (
                 <div
                   data-testid="leaderboard-empty-state"
@@ -330,8 +304,9 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
                   )}
                 </>
               )}
-            </motion.div>
-          </AnimatePresence>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         )}
       </div>
     </div>

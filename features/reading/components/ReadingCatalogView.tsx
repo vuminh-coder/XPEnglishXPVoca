@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import { afterAbove } from "@/shared/lib/topDown";
+import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -22,6 +24,9 @@ import {
   useReadingCatalogStore,
   type ReadingCategoryTab,
 } from "@/stores/readingCatalogStore";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 // Module-scope constants
 const BASIC_LEVELS = new Set(["Easy", "Beginner", "A1", "A2"]);
@@ -62,6 +67,7 @@ function PassageCardCover({
   icon?: string;
 }) {
   const [hasError, setHasError] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   if (!src || hasError) {
     return (
@@ -74,15 +80,23 @@ function PassageCardCover({
   }
 
   return (
-    <Image
-      src={src}
-      alt={alt}
-      fill
-      unoptimized
-      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 20vw"
-      className="object-cover lg:group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]"
-      onError={() => setHasError(true)}
-    />
+    <>
+      {!isLoaded && (
+        <ShimmerBox className="absolute inset-0 w-full h-full rounded-none pointer-events-none" />
+      )}
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        unoptimized
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 20vw"
+        onLoad={() => setIsLoaded(true)}
+        className={`object-cover lg:group-hover:scale-105 transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          isLoaded ? "opacity-100" : "opacity-0"
+        }`}
+        onError={() => setHasError(true)}
+      />
+    </>
   );
 }
 
@@ -106,12 +120,13 @@ export function ReadingCatalogView() {
   const shuffleSeedBasic = useReadingCatalogStore((s) => s.filters.shuffleSeedBasic);
   const shuffleSeedAdvanced = useReadingCatalogStore((s) => s.filters.shuffleSeedAdvanced);
   const completedPassageIds = useReadingCatalogStore((s) => s.completedPassageIds);
+  const fetchPassages = useReadingCatalogStore((s) => s.fetchPassages);
   const fetchReadingProgress = useReadingCatalogStore((s) => s.fetchReadingProgress);
 
-  // Background SWR Progress Sync (Non-blocking)
+  // Strict top-down SWR hydration: passages catalog settles before progress metadata
   useEffect(() => {
-    fetchReadingProgress();
-  }, [fetchReadingProgress]);
+    void afterAbove(fetchPassages(), () => fetchReadingProgress());
+  }, [fetchPassages, fetchReadingProgress]);
 
   const getLevelLabel = (level?: string): string => {
     const map: Record<string, string> = {
@@ -344,7 +359,7 @@ export function ReadingCatalogView() {
 
         {/* CASE A: SEARCH RESULTS */}
         {searchFilteredPassages ? (
-          <div className="space-y-5">
+          <div key="search-results" className="space-y-5 animate-section-reveal">
             <div className="flex items-center justify-between pb-2.5 border-b border-theme">
               <h2 className="text-base sm:text-lg font-bold text-main font-display">
                 Kết quả tìm kiếm cho: &ldquo;{listingSearch}&rdquo; ({searchFilteredPassages.length} bài)
@@ -365,7 +380,7 @@ export function ReadingCatalogView() {
           </div>
         ) : tabFilteredPassages ? (
           /* CASE B: TAB FILTERED VIEW (Basic, Intermediate, Advanced, Completed) */
-          <div className="space-y-5">
+          <div key={`tab-${activeCategoryTab}`} className="space-y-5 animate-section-reveal">
             <div className="flex items-center justify-between pb-2.5 border-b border-theme">
               <h2 className="text-base sm:text-lg font-bold text-main font-display">
                 {categoryTabs.find((t) => t.id === activeCategoryTab)?.label} ({tabFilteredPassages.length} bài)
@@ -472,14 +487,13 @@ function HorizontalReadingRow({
 
   const totalPages = isMobileView ? passages.length : slides.length;
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
     const mq = window.matchMedia("(max-width: 639px)");
     const syncMobile = () => setIsMobileView(mq.matches);
-    const raf = window.requestAnimationFrame(syncMobile);
+    syncMobile();
     mq.addEventListener("change", syncMobile);
     return () => {
-      window.cancelAnimationFrame(raf);
       mq.removeEventListener("change", syncMobile);
     };
   }, []);

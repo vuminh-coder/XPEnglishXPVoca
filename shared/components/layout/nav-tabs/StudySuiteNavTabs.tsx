@@ -27,6 +27,8 @@ export function StudySuiteNavTabs({ className, showPracticeTab }: StudySuiteNavT
   const isReadingActive =
     pathname === "/study/reading" || pathname?.startsWith("/study/reading/");
   const isPracticeActive =
+    pathname === "/vocabulary" ||
+    pathname?.startsWith("/vocabulary/") ||
     pathname === "/study/practice" ||
     pathname?.startsWith("/study/practice/") ||
     pathname === "/study/word-link" ||
@@ -58,7 +60,7 @@ export function StudySuiteNavTabs({ className, showPracticeTab }: StudySuiteNavT
       />
       <HeaderPillItem
         active={isPracticeActive}
-        href="/study/practice"
+        href="/vocabulary"
         layoutId="studySuiteNavActiveTab"
         icon={<BookOpen className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />}
         label="Luyện Từ & Câu"

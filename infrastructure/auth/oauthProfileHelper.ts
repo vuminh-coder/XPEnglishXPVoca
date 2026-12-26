@@ -44,6 +44,25 @@ const OAUTH_FULL_PROFILE_SELECT = {
   emailVerifiedAt: true,
 } as const;
 
+function isRefreshableOAuthAvatarUrl(url?: string | null): boolean {
+  if (!url || !url.trim()) return true;
+  const normalized = url.trim().toLowerCase();
+  if (normalized.startsWith("/images/characters/")) return true;
+  try {
+    const parsed = new URL(normalized);
+    const host = parsed.hostname;
+    return (
+      host.endsWith("googleusercontent.com") ||
+      host.endsWith("ggpht.com") ||
+      host.endsWith("fbsbx.com") ||
+      host.endsWith("fbcdn.net") ||
+      host.endsWith("facebook.com")
+    );
+  } catch {
+    return false;
+  }
+}
+
 export interface OAuthResolvedProfile {
   id: string;
   email: string | null;
@@ -164,8 +183,12 @@ export async function resolveOrCreateOAuthProfile(
   } else {
     const baseUpdateData: Record<string, unknown> = {};
 
-    // Preserve user custom/uploaded avatarUrl; only populate if currently empty
-    if (!profile.avatarUrl && input.avatarUrl) {
+    // Preserve custom/uploaded avatarUrl; populate or refresh if empty, legacy asset, or expired OAuth CDN photo
+    if (
+      input.avatarUrl &&
+      input.avatarUrl !== profile.avatarUrl &&
+      isRefreshableOAuthAvatarUrl(profile.avatarUrl)
+    ) {
       baseUpdateData.avatarUrl = input.avatarUrl;
     }
 

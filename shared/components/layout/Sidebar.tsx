@@ -22,7 +22,6 @@ import {
   ChevronDown,
   Crown,
   Video,
-  ListOrdered,
   BookMarked,
   BarChart3,
   Wand2,
@@ -96,9 +95,9 @@ const sections: SidebarSection[] = [
       },
       {
         name: "Luyện Từ & Câu",
-        path: "/study/practice",
+        path: "/vocabulary",
         icon: <BookOpen className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
-        page: "practice",
+        page: "vocabulary",
       },
       {
         name: "Thi thử đề",
@@ -116,12 +115,6 @@ const sections: SidebarSection[] = [
         path: "/myvideo",
         icon: <Video className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
         page: "myvideo",
-      },
-      {
-        name: "Danh sách từ",
-        path: "/vocabulary",
-        icon: <ListOrdered className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
-        page: "vocabulary",
       },
       {
         name: "Ngữ pháp AI",
@@ -521,8 +514,9 @@ function SidebarNavInner({
                         (pathname?.startsWith("/study/dictation") ||
                           pathname?.startsWith("/study/shadowing") ||
                           pathname?.startsWith("/study/listening"))) ||
-                      (link.path === "/study/practice" &&
-                        (pathname?.startsWith("/study/word-link") ||
+                      (link.path === "/vocabulary" &&
+                        (pathname?.startsWith("/study/practice") ||
+                          pathname?.startsWith("/study/word-link") ||
                           pathname?.startsWith("/study/sentence-builder") ||
                           pathname?.startsWith("/study/match"))) ||
                       (link.path === "/community/leaderboard" && pathname?.startsWith("/community"));
@@ -1116,8 +1110,9 @@ export function SidebarSkeleton({
                       (pathname?.startsWith("/study/dictation") ||
                         pathname?.startsWith("/study/shadowing") ||
                         pathname?.startsWith("/study/listening"))) ||
-                    (link.path === "/study/practice" &&
-                      (pathname?.startsWith("/study/word-link") ||
+                    (link.path === "/vocabulary" &&
+                      (pathname?.startsWith("/study/practice") ||
+                        pathname?.startsWith("/study/word-link") ||
                         pathname?.startsWith("/study/sentence-builder") ||
                         pathname?.startsWith("/study/match"))) ||
                     (link.path === "/community/leaderboard" && pathname?.startsWith("/community")) ||

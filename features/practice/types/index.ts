@@ -4,7 +4,8 @@ export type SubMode =
   | "writing"
   | "speaking"
   | "match_pairs"
-  | "sentence_builder";
+  | "sentence_builder"
+  | "ai_coach";
 
 export interface MatchCardItem {
   id: string; // unique card id, e.g. "word_123_en" or "word_123_vi"

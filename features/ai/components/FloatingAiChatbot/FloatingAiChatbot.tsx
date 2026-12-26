@@ -171,6 +171,7 @@ export default function FloatingAiChatbot() {
   const isStudioPractice =
     isDedicatedStudioRoute ||
     (Boolean(
+      pathname === "/vocabulary" ||
       pathname?.startsWith("/study/listening-speaking") ||
       pathname?.startsWith("/study/dictation") ||
       pathname?.startsWith("/study/listening") ||
@@ -179,6 +180,15 @@ export default function FloatingAiChatbot() {
     ) &&
       (searchStr.includes("id=") ||
         searchStr.includes("lessonId=") ||
+        searchStr.includes("theme=") ||
+        searchStr.includes("themeId=") ||
+        searchStr.includes("unit=") ||
+        searchStr.includes("deck=") ||
+        searchStr.includes("wordId=") ||
+        searchStr.includes("mode=checkpoint") ||
+        searchStr.includes("mode=review") ||
+        searchStr.includes("mode=early-review") ||
+        searchStr.includes("mode=focus-review") ||
         pathname?.includes("/comprehension")));
 
   const isAiWorkspace =

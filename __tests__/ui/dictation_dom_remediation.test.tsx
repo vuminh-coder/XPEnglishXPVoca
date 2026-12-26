@@ -442,8 +442,53 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
   // 4. VideoCatalogBrowseView (HTML5, WCAG, Mobile, Images)
   // =========================================================================
   describe("VideoCatalogBrowseView", () => {
-    it("VideoCatalogBrowseView has 0 nested a>button, 0 empty img src, keyboard-accessible cards, hasFullData mov_*, and mobile CEFR/search", () => {
+    it("VideoCatalogBrowseView has 0 nested a>button, 0 empty img src, keyboard-accessible cards, hasFullData mov_*, and mobile CEFR/search", async () => {
+      const {
+        getCuratedCategoriesForMode,
+        getCuratedLessonsForMode,
+      } = await import("@/features/listening/data/curatedVideoCatalog");
+      useVideoCatalogStore.setState({ categoriesByMode: {}, categoryLessonsCache: {} });
+
+      const cats = getCuratedCategoriesForMode("dictation");
+      const allDictation = getCuratedLessonsForMode("dictation");
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+        const urlStr = typeof input === "string" ? input : input.toString();
+        if (urlStr.includes("/api/video-catalog/categories")) {
+          return new Response(JSON.stringify({ success: true, categories: cats }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        const reqUrl = new URL(urlStr, "http://localhost");
+        const cat = reqUrl.searchParams.get("category") || "all";
+        const mapped = allDictation.map((l) => {
+          const matchedCat = cats.find((c) => c.id === l.categoryId || c.slug === l.categoryId) || null;
+          return {
+            ...l,
+            category: matchedCat
+              ? { id: matchedCat.id, slug: matchedCat.slug, name: matchedCat.name, orderIndex: matchedCat.orderIndex }
+              : null,
+            totalSentences: l.segments?.length ?? 10,
+            viewCount: 100,
+            hasFullData: true,
+          };
+        });
+        const matched =
+          cat === "all"
+            ? mapped
+            : mapped.filter((l) => l.category?.slug === cat);
+        return new Response(
+          JSON.stringify({ success: true, lessons: matched.slice(0, 8), total: matched.length }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      });
+
       const { container } = render(<VideoCatalogBrowseView practiceMode="dictation" />);
+
+      // Verify card click targets load sequentially and are proper semantic links or buttons (not bare div[onClick])
+      const cardHeadings = await screen.findAllByText(/500 Days of Summer/i);
+      const interactiveParent = cardHeadings[0].closest("a, button");
+      expect(interactiveParent).not.toBeNull();
 
       expect(container.querySelectorAll("a button").length).toBe(0);
 
@@ -459,10 +504,7 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
       expect(screen.getAllByPlaceholderText(/Tìm video/i).length).toBeGreaterThan(0);
       expect(screen.getAllByRole("button", { name: "B2" }).length).toBeGreaterThan(0);
 
-      // Verify card click targets are proper semantic links or buttons (not bare div[onClick])
-      const cardHeading = screen.getAllByText(/500 Days of Summer/i)[0];
-      const interactiveParent = cardHeading.closest("a, button");
-      expect(interactiveParent).not.toBeNull();
+      fetchSpy.mockRestore();
     });
   });
 
@@ -666,16 +708,19 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
             },
           ]}
           onSelectLesson={onSelectLesson}
+          onShuffleRecommendations={vi.fn()}
         />
       );
 
       // Switch to Gợi ý bài học tab
       fireEvent.click(screen.getByRole("button", { name: /Gợi ý bài học/i }));
 
+      expect(screen.getByRole("button", { name: /Đổi gợi ý/i })).toHaveClass("rounded-full");
       expect(screen.getByText("62 câu")).toBeInTheDocument();
       const recTitle = screen.getByText("500 Days of Summer");
       const interactiveCard = recTitle.closest("a, button");
       expect(interactiveCard).not.toBeNull();
+      expect(screen.getByText("Học").parentElement).toHaveClass("rounded-full");
       expect(container.querySelectorAll("a button").length).toBe(0);
     });
 

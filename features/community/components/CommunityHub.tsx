@@ -18,6 +18,13 @@ import {
 import { useFeedData } from "../hooks/useFeedData";
 import { CommunityWorkspaceHeader } from "./shared/CommunityWorkspaceHeader";
 import { CommunityHeaderSkeleton } from "./CommunitySkeletonParts";
+import {
+  LeaderboardHeaderSkeleton,
+  LeaderboardFilterSkeleton,
+  LeaderboardPodiumSkeleton,
+  LeaderboardRanksSkeleton,
+  LeaderboardAsideSkeleton,
+} from "./skeletons";
 import { CommunityTab } from "../types";
 
 interface CommunityHubProps {
@@ -72,7 +79,13 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
     handleCreatePost,
     handleLikePost,
     handleAddComment,
-  } = useFeedData(user, currentUserName, currentUserAvatar, awardXp);
+  } = useFeedData(
+    user,
+    currentUserName,
+    currentUserAvatar,
+    awardXp,
+    activeTab === "FEED"
+  );
 
   // Navigate between Community sub-routes via Next Router to preserve history, <title>, and Sidebar state (CM-06)
   const handleTabChange = (tab: CommunityTab) => {
@@ -129,7 +142,7 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
         customMobileSearchReplacement={
           activeTab === "LEADERBOARD" ? (
             <Link
-              href="/study/practice"
+              href="/vocabulary"
               className="sm:hidden h-9 px-3 rounded-full bg-surface-input hover:bg-surface border border-theme text-main text-xs font-semibold inline-flex items-center gap-1 transition-colors active:scale-95 shrink-0 whitespace-nowrap"
               title="Vào luyện tập"
             >
@@ -236,9 +249,25 @@ export function CommunityHub(props: CommunityHubProps) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-canvas w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
-          <CommunityHeaderSkeleton />
-        </div>
+        props.initialTab === "LEADERBOARD" ? (
+          <div className="min-h-screen bg-canvas pb-20 sm:pb-12 px-0 font-sans select-none">
+            <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+              <LeaderboardHeaderSkeleton />
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0">
+                <div className="lg:col-span-8 lg:pr-8 space-y-6 min-w-0">
+                  <LeaderboardFilterSkeleton />
+                  <LeaderboardPodiumSkeleton />
+                  <LeaderboardRanksSkeleton />
+                </div>
+                <LeaderboardAsideSkeleton />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="min-h-screen bg-canvas w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+            <CommunityHeaderSkeleton />
+          </div>
+        )
       }
     >
       <CommunityHubContent {...props} />

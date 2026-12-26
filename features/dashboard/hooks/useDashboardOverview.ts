@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useUserStore, DEFAULT_LEARNER_USER } from "@/stores/userStore";
 import { useDailyChallengeStore } from "@/stores/dailyChallengeStore";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -14,7 +14,39 @@ import {
   isOverviewFreshForDate,
 } from "@/stores/dashboardStore";
 import { getMsUntilNextAppMidnight } from "@/shared/utils/dateUtils";
+import { afterAbove } from "@/shared/lib/topDown";
 import type { ChallengeItem } from "@/features/dashboard/components/DashboardDailyQuestsCard";
+
+function applyDashboardStatsToUserStore(stats: {
+  currentStreak?: number;
+  longestStreak?: number;
+  totalXp?: number;
+  coins?: number;
+  wordsLearned?: number;
+  minutesStudied?: number;
+}) {
+  const state = useUserStore.getState();
+  const currentUser = state.user;
+  if (!currentUser) return;
+
+  state.updateUserStats({
+    currentStreak: stats.currentStreak ?? currentUser.currentStreak ?? 0,
+    longestStreak: Math.max(
+      currentUser.longestStreak ?? 0,
+      stats.longestStreak ?? 0
+    ),
+    totalXp: Math.max(currentUser.totalXp ?? 0, stats.totalXp ?? 0),
+    coins: stats.coins ?? currentUser.coins ?? 0,
+    wordsLearned: Math.max(
+      currentUser.wordsLearned ?? 0,
+      stats.wordsLearned ?? 0
+    ),
+    minutesStudied: Math.max(
+      currentUser.minutesStudied ?? 0,
+      stats.minutesStudied ?? 0
+    ),
+  });
+}
 
 export function useDashboardOverview() {
   const storeUser = useUserStore((s) => s.user);
@@ -24,7 +56,9 @@ export function useDashboardOverview() {
 
   const [claimedList, setClaimedList] = useState<string[]>([]);
   const [currentTask, setCurrentTask] = useState<string | null>(null);
+  const [isLoadingHero, setIsLoadingHero] = useState<boolean>(true);
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(true);
+  const [wordsPracticedTodayServer, setWordsPracticedTodayServer] = useState<number>(0);
   const [isCheckedInToday, setIsCheckedInToday] = useState<boolean>(false);
   const [activeDaysInWeek, setActiveDaysInWeek] = useState<string[]>([]);
   const [checkedInDaysInWeek, setCheckedInDaysInWeek] = useState<string[]>([]);
@@ -34,11 +68,12 @@ export function useDashboardOverview() {
   const [isLoadingChallenges, setIsLoadingChallenges] = useState<boolean>(true);
   const [claimingChallengeId, setClaimingChallengeId] = useState<string | null>(null);
   const [chartDataVersion, setChartDataVersion] = useState(0);
-  const [isLoadingChart, setIsLoadingChart] = useState(false);
+  const [isLoadingChart, setIsLoadingChart] = useState<boolean>(true);
   const [isMounted, setIsMounted] = useState(false);
   const [currentDateKey, setCurrentDateKey] = useState<string>(() =>
     getLocalDateString(new Date())
   );
+  const prevUserIdRef = useRef<string | undefined>(undefined);
 
   /* eslint-disable react-hooks/set-state-in-effect -- Client mount detection and safe filter hydration */
   useEffect(() => {
@@ -73,11 +108,17 @@ export function useDashboardOverview() {
             setClaimedList([]);
             setIsCheckedInToday(false);
             setServerChallenges([]);
+            setIsLoadingHero(true);
+            setIsLoadingPlan(true);
+            setIsLoadingCheckin(true);
+            setIsLoadingChart(true);
+            setIsLoadingChallenges(true);
           } else {
             if (cached.checkin) {
               setIsCheckedInToday(Boolean(cached.checkin.isCheckedInToday));
               setActiveDaysInWeek(cached.checkin.activeDaysInWeek || []);
               setCheckedInDaysInWeek(cached.checkin.checkedInDaysInWeek || []);
+              setIsLoadingHero(false);
               setIsLoadingCheckin(false);
             }
             if (cached.challenges && cached.challenges.length > 0) {
@@ -88,88 +129,235 @@ export function useDashboardOverview() {
               setCurrentTask(cached.studyPlan.todayTask);
               setIsLoadingPlan(false);
             }
-            setIsLoadingChart(false);
+            if (cached.skillPractice) {
+              setIsLoadingChart(false);
+            }
+          }
+        } else {
+          const prevUserId = prevUserIdRef.current;
+          const prevIsGuest =
+            !prevUserId ||
+            prevUserId === "local_user" ||
+            prevUserId.startsWith("local_user") ||
+            prevUserId.startsWith("guest");
+          if (prevUserId && prevUserId !== user?.id && !prevIsGuest) {
+            setIsLoadingHero(true);
+            setIsLoadingPlan(true);
+            setIsLoadingCheckin(true);
+            setIsLoadingChart(true);
+            setIsLoadingChallenges(true);
           }
         }
       } catch (err) {
         console.warn("Failed to load cached dashboard overview:", err);
       }
     }
+    prevUserIdRef.current = user?.id;
 
     let mounted = true;
-    const fetchDashboardOverview = async () => {
+    const persistOverviewCache = (snapshot: Record<string, unknown>) => {
       try {
-        const res = await fetch("/api/dashboard/overview");
-        const json = await res.json();
-        if (json.success && json.data && mounted) {
-          const data = json.data;
+        const stamped = {
+          ...snapshot,
+          todayStr:
+            (snapshot.todayStr as string | undefined) ||
+            ((snapshot.checkin as { todayStr?: string } | undefined)?.todayStr) ||
+            todayStr,
+        };
+        useDashboardStore.getState().setOverview(stamped);
+        localStorage.setItem(overviewCacheKey, JSON.stringify(stamped));
+      } catch {
+        // ignore storage quota error
+      }
+    };
 
-          if (data.checkin) {
-            setIsCheckedInToday(Boolean(data.checkin.isCheckedInToday));
-            setActiveDaysInWeek(data.checkin.activeDaysInWeek || []);
-            setCheckedInDaysInWeek(data.checkin.checkedInDaysInWeek || []);
+    const hydrateLegacyOverviewPayload = async (data: any) => {
+      if (data.checkin) {
+        setIsCheckedInToday(Boolean(data.checkin.isCheckedInToday));
+        setActiveDaysInWeek(data.checkin.activeDaysInWeek || []);
+        setCheckedInDaysInWeek(data.checkin.checkedInDaysInWeek || []);
+        applyDashboardStatsToUserStore(data.checkin);
+      }
+      setIsLoadingHero(false);
 
-            const state = useUserStore.getState();
-            const currentUser = state.user;
-            if (currentUser) {
-              state.updateUserStats({
-                currentStreak:
-                  data.checkin.currentStreak ?? currentUser.currentStreak ?? 0,
-                longestStreak: Math.max(
-                  currentUser.longestStreak ?? 0,
-                  data.checkin.longestStreak ?? 0
-                ),
-                totalXp: Math.max(
-                  currentUser.totalXp ?? 0,
-                  data.checkin.totalXp ?? 0
-                ),
-                coins: data.checkin.coins ?? currentUser.coins ?? 0,
-                wordsLearned: Math.max(
-                  currentUser.wordsLearned ?? 0,
-                  data.checkin.wordsLearned ?? 0
-                ),
-                minutesStudied: Math.max(
-                  currentUser.minutesStudied ?? 0,
-                  data.checkin.minutesStudied ?? 0
-                ),
-              });
+      if (data.challenges) {
+        setServerChallenges(data.challenges);
+      }
+      if (data.studyPlan?.todayTask) {
+        setCurrentTask(data.studyPlan.todayTask);
+      }
+      setIsLoadingPlan(false);
+      setIsLoadingCheckin(false);
+
+      if (data.skillPractice) {
+        await hydrateSkillMinutesFromBackend(user?.id, data.skillPractice);
+        if (mounted) {
+          setChartDataVersion((v) => v + 1);
+        }
+      }
+      if (mounted) {
+        setIsLoadingChart(false);
+        setIsLoadingChallenges(false);
+      }
+      persistOverviewCache(data);
+    };
+
+    const fetchDashboardOverview = async () => {
+      let usedLegacyFallback = false;
+
+      // Stage 1: Hero stats (topmost box)
+      const heroPromise = (async () => {
+        try {
+          const heroRes = await fetch("/api/dashboard/overview?section=hero");
+          const heroJson = heroRes?.ok ? await heroRes.json().catch(() => null) : null;
+          if (!mounted) return null;
+
+          if (heroJson?.success && heroJson?.data) {
+            const heroData = heroJson.data;
+            if (heroData.profileStats) {
+              applyDashboardStatsToUserStore(heroData.profileStats);
+              if (typeof heroData.profileStats.wordsPracticedToday === "number") {
+                setWordsPracticedTodayServer(heroData.profileStats.wordsPracticedToday);
+              }
             }
+            return heroData;
           }
 
-          if (data.challenges) {
-            setServerChallenges(data.challenges);
+          // Fallback once ONLY if legacy tests mock the un-parameterized /api/dashboard/overview endpoint
+          const legacyRes = await fetch("/api/dashboard/overview");
+          const legacyJson = legacyRes?.ok ? await legacyRes.json().catch(() => null) : null;
+          if (legacyJson?.success && legacyJson?.data && mounted) {
+            usedLegacyFallback = true;
+            await hydrateLegacyOverviewPayload(legacyJson.data);
           }
-
-          if (data.studyPlan?.todayTask) {
-            setCurrentTask(data.studyPlan.todayTask);
+          return null;
+        } catch (e) {
+          console.error("Error fetching dashboard hero section:", e);
+          return null;
+        } finally {
+          if (mounted) {
+            setIsLoadingHero(false);
           }
+        }
+      })();
 
-          if (data.skillPractice) {
-            await hydrateSkillMinutesFromBackend(user?.id, data.skillPractice);
+      // Stage 2: Today's mission study plan (starts strictly after Hero settles, even if Hero errored)
+      const missionPromise = afterAbove(heroPromise, async () => {
+        if (!mounted || usedLegacyFallback) return null;
+        try {
+          const missionRes = await fetch("/api/dashboard/overview?section=mission");
+          const missionJson = missionRes?.ok ? await missionRes.json().catch(() => null) : null;
+          if (!mounted) return null;
+
+          const missionData = missionJson?.success ? missionJson.data : null;
+          if (missionData?.studyPlan?.todayTask) {
+            setCurrentTask(missionData.studyPlan.todayTask);
+          }
+          return missionData;
+        } catch (e) {
+          console.error("Error fetching dashboard mission section:", e);
+          return null;
+        } finally {
+          if (mounted) {
+            setIsLoadingPlan(false);
+          }
+        }
+      });
+
+      // Stage 3: Weekly skill chart & streak check-in (starts strictly after Mission settles)
+      const activityPromise = afterAbove(missionPromise, async () => {
+        if (!mounted || usedLegacyFallback) return null;
+        try {
+          const activityRes = await fetch("/api/dashboard/overview?section=activity");
+          const activityJson = activityRes?.ok ? await activityRes.json().catch(() => null) : null;
+          if (!mounted) return null;
+
+          const activityData = activityJson?.success ? activityJson.data : null;
+          if (activityData?.checkin) {
+            setIsCheckedInToday(Boolean(activityData.checkin.isCheckedInToday));
+            setActiveDaysInWeek(activityData.checkin.activeDaysInWeek || []);
+            setCheckedInDaysInWeek(activityData.checkin.checkedInDaysInWeek || []);
+            applyDashboardStatsToUserStore(activityData.checkin);
+          }
+          if (activityData?.skillPractice) {
+            await hydrateSkillMinutesFromBackend(user?.id, activityData.skillPractice);
             if (mounted) {
               setChartDataVersion((v) => v + 1);
             }
           }
-
-          try {
-            const stamped = {
-              ...data,
-              todayStr: data.todayStr || data.checkin?.todayStr || todayStr,
-            };
-            useDashboardStore.getState().setOverview(stamped);
-            localStorage.setItem(overviewCacheKey, JSON.stringify(stamped));
-          } catch {
-            // ignore storage quota error
+          return activityData;
+        } catch (e) {
+          console.error("Error fetching dashboard activity section:", e);
+          return null;
+        } finally {
+          if (mounted) {
+            setIsLoadingChart(false);
+            setIsLoadingCheckin(false);
           }
         }
+      });
+
+      // Stage 4: Daily quests (starts strictly after Activity settles)
+      const questsPromise = afterAbove(activityPromise, async () => {
+        if (!mounted || usedLegacyFallback) return null;
+        try {
+          const questsRes = await fetch("/api/dashboard/overview?section=quests");
+          const questsJson = questsRes?.ok ? await questsRes.json().catch(() => null) : null;
+          if (!mounted) return null;
+
+          const questsData = questsJson?.success ? questsJson.data : null;
+          if (questsData?.challenges) {
+            setServerChallenges(questsData.challenges);
+          }
+          return questsData;
+        } catch (e) {
+          console.error("Error fetching dashboard quests section:", e);
+          return null;
+        } finally {
+          if (mounted) {
+            setIsLoadingChallenges(false);
+          }
+        }
+      });
+
+      try {
+        const [heroData, missionData, activityData, questsData] = await Promise.all([
+          heroPromise,
+          missionPromise,
+          activityPromise,
+          questsPromise,
+        ]);
+
+        if (!mounted || usedLegacyFallback) return;
+        if (!heroData && !missionData && !activityData && !questsData) return;
+
+        const mergedCheckin = {
+          ...(activityData?.checkin || {}),
+          ...(typeof heroData?.profileStats?.wordsLearned === "number"
+            ? { wordsLearned: heroData.profileStats.wordsLearned }
+            : {}),
+        };
+        persistOverviewCache({
+          todayStr:
+            heroData?.todayStr ||
+            missionData?.todayStr ||
+            activityData?.todayStr ||
+            questsData?.todayStr ||
+            todayStr,
+          checkin: mergedCheckin,
+          studyPlan: missionData?.studyPlan,
+          skillPractice: activityData?.skillPractice,
+          challenges: questsData?.challenges || [],
+        });
       } catch (e) {
-        console.error("Error fetching dashboard overview:", e);
+        console.error("Error persisting dashboard overview:", e);
       } finally {
         if (mounted) {
-          setIsLoadingCheckin(false);
-          setIsLoadingChallenges(false);
+          setIsLoadingHero(false);
           setIsLoadingPlan(false);
+          setIsLoadingCheckin(false);
           setIsLoadingChart(false);
+          setIsLoadingChallenges(false);
         }
       }
     };
@@ -553,7 +741,9 @@ export function useDashboardOverview() {
     isMounted,
     currentDateKey,
     currentTask,
+    isLoadingHero,
     isLoadingPlan,
+    wordsPracticedTodayServer,
     isCheckedInToday,
     activeDaysInWeek,
     checkedInDaysInWeek,

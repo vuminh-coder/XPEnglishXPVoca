@@ -52,6 +52,27 @@ const WORD_IMAGE_CATALOG: Record<string, string> = {
   student: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80",
   school: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=800&q=80",
 
+  // Greetings, People & Daily Interaction
+  hello: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
+  greeting: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
+  friend: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
+  smile: "https://images.unsplash.com/photo-1499209974431-9dddcece7f88?auto=format&fit=crop&w=800&q=80",
+  happy: "https://images.unsplash.com/photo-1499209974431-9dddcece7f88?auto=format&fit=crop&w=800&q=80",
+  goodbye: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
+
+  // Home, Rooms & Everyday Objects
+  house: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+  home: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+  room: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+  kitchen: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80",
+  office: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=800&q=80",
+  work: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=800&q=80",
+  morning: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80",
+  calendar: "https://images.unsplash.com/photo-1506784365847-bbad939e9335?auto=format&fit=crop&w=800&q=80",
+  music: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80",
+  doctor: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80",
+  city: "https://images.unsplash.com/photo-1477959858617-67f30bc75b82?auto=format&fit=crop&w=800&q=80",
+
   // Travel & Transport
   car: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=800&q=80",
   airplane: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&q=80",
@@ -68,7 +89,7 @@ const WORD_IMAGE_CATALOG: Record<string, string> = {
 /**
  * Resolves a high-quality aesthetic image for a specific vocabulary word.
  * 1. Direct word match in the curated catalog.
- * 2. Word clean/stem match (e.g. lowercase, trimmed).
+ * 2. Word clean/stem match (>= 4 chars to avoid false substring hits).
  * 3. Fallback to theme cover image.
  */
 export function getVocabIllustration(word: string, theme?: { id?: string; name?: string; nameEn?: string }): string {
@@ -82,10 +103,12 @@ export function getVocabIllustration(word: string, theme?: { id?: string; name?:
     return WORD_IMAGE_CATALOG[cleanWord];
   }
 
-  // Check substring match
-  for (const [key, url] of Object.entries(WORD_IMAGE_CATALOG)) {
-    if (cleanWord.includes(key) || key.includes(cleanWord)) {
-      return url;
+  // Guard substring match so short tokens ("hi", "in", "son") don't falsely match unrelated words
+  if (cleanWord.length >= 4) {
+    for (const [key, url] of Object.entries(WORD_IMAGE_CATALOG)) {
+      if (key.length >= 4 && (cleanWord.includes(key) || key.includes(cleanWord))) {
+        return url;
+      }
     }
   }
 

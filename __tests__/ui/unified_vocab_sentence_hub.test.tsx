@@ -125,6 +125,7 @@ import Sidebar from "@/shared/components/layout/Sidebar";
 import BottomNav from "@/shared/components/layout/BottomNav";
 import { StudySuiteNavTabs } from "@/shared/components/layout/nav-tabs/StudySuiteNavTabs";
 import PracticePage from "@/app/(dashboard)/study/practice/page";
+import VocabularyUnifiedPage from "@/app/(dashboard)/vocabulary/page";
 import WordLinkClient from "@/app/(dashboard)/study/word-link/WordLinkClient";
 import SentenceBuilderClient from "@/app/(dashboard)/study/sentence-builder/SentenceBuilderClient";
 import { useUiStore } from "@/stores/uiStore";
@@ -151,14 +152,16 @@ describe("Unified Luyện Từ & Câu Hub + 100dvh Focus Studio", () => {
     cleanup();
   });
 
-  it("1. Consolidates Sidebar & StudySuiteNavTabs into a single 'Luyện Từ & Câu' entry", async () => {
+  it("1. Consolidates Sidebar & StudySuiteNavTabs into a single 'Luyện Từ & Câu' entry at /vocabulary", async () => {
     render(<Sidebar />);
 
     await waitFor(() => {
       expect(screen.getByText("Luyện Từ & Câu")).toBeInTheDocument();
     });
+    expect(screen.queryByText("Danh sách từ")).not.toBeInTheDocument();
     expect(screen.queryByText("Nối từ")).not.toBeInTheDocument();
     expect(screen.queryByText("Ghép câu")).not.toBeInTheDocument();
+    expect(screen.getByText("Luyện Từ & Câu").closest("a")).toHaveAttribute("href", "/vocabulary");
 
     cleanup();
     // On /study/word-link, 'Luyện Từ & Câu' is marked active (rendered as active span, not inactive link)
@@ -167,20 +170,90 @@ describe("Unified Luyện Từ & Câu Hub + 100dvh Focus Studio", () => {
     expect(screen.getByText("Luyện Từ & Câu").closest("a")).toBeNull();
 
     cleanup();
-    // On /study/reading, 'Luyện Từ & Câu' links cleanly to /study/practice
+    // On /study/reading, 'Luyện Từ & Câu' links cleanly to /vocabulary
     navMocks.pathname = "/study/reading";
     render(<StudySuiteNavTabs />);
     const practiceTab = screen.getByText("Luyện Từ & Câu").closest("a");
-    expect(practiceTab).toHaveAttribute("href", "/study/practice");
+    expect(practiceTab).toHaveAttribute("href", "/vocabulary");
   });
 
-  it("2. Opens 215-theme Catalog Hub on bare /study/practice without collapsing Sidebar or hiding BottomNav", async () => {
-    navMocks.pathname = "/study/practice";
+  it("2. Opens unified 215-theme Catalog Hub on bare /vocabulary without collapsing Sidebar or hiding BottomNav", async () => {
+    const [
+      { onTestFinished, vi },
+      { waitFor },
+      { getDefaultVocabCategoriesForLevel, mergeDbAndCuratedVocabularyThemes },
+      { matchThemeSearch },
+      { useVocabularyCatalogStore },
+    ] = await Promise.all([
+      import("vitest"),
+      import("@testing-library/react"),
+      import("@/features/vocabulary/data/vocabularyCatalogTaxonomy"),
+      import("@/features/vocabulary/utils/vietnameseSearchUtils"),
+      import("@/stores/vocabularyCatalogStore"),
+    ]);
+    useVocabularyCatalogStore.getState().invalidateCache("all");
+    useVocabularyCatalogStore.setState({ hasClientHydrated: false });
+    const catalogBank = mergeDbAndCuratedVocabularyThemes([]);
+    const origFetch = globalThis.fetch;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const urlStr =
+        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (urlStr.includes("/api/vocabulary/categories")) {
+        const parsed = new URL(urlStr, "http://localhost");
+        const level = (parsed.searchParams.get("level") || "all") as
+          | "all"
+          | "basic"
+          | "advanced"
+          | "started";
+        const tab = (parsed.searchParams.get("tab") || "vocab") as
+          | "vocab"
+          | "word-link"
+          | "sentence";
+        return new Response(
+          JSON.stringify({
+            success: true,
+            categories: getDefaultVocabCategoriesForLevel(level, tab),
+            totalThemes: catalogBank.length,
+            startedThemesCount: 0,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      if (urlStr.includes("/api/vocabulary/themes")) {
+        const parsed = new URL(urlStr, "http://localhost");
+        const category = parsed.searchParams.get("category") || "all";
+        const level = parsed.searchParams.get("level") || "all";
+        const search = parsed.searchParams.get("search") || "";
+        const limit = Number(parsed.searchParams.get("limit") || "8");
+        let items = catalogBank;
+        if (category !== "all" && category !== "started") {
+          items = items.filter((t) => t.categorySlug === category);
+        }
+        if (level === "basic") items = items.filter((t) => t.tier === "basic");
+        else if (level === "advanced") items = items.filter((t) => t.tier === "advanced");
+        if (search) items = items.filter((t) => matchThemeSearch(t, search));
+        return new Response(
+          JSON.stringify({
+            success: true,
+            category,
+            total: items.length,
+            page: 1,
+            limit,
+            hasMore: items.length > limit,
+            themes: items.slice(0, limit),
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return origFetch(input, init);
+    });
+    onTestFinished(() => fetchSpy.mockRestore());
+    navMocks.pathname = "/vocabulary";
     navMocks.searchParams = new URLSearchParams();
 
     render(
       <>
-        <PracticePage />
+        <VocabularyUnifiedPage />
         <BottomNav />
       </>
     );
@@ -205,7 +278,7 @@ describe("Unified Luyện Từ & Câu Hub + 100dvh Focus Studio", () => {
     expect(quickSection).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Tiếp tục Unit 1/i })).toHaveAttribute(
       "href",
-      expect.stringContaining("/study/practice?theme=")
+      expect.stringContaining("/vocabulary?theme=")
     );
     expect(screen.getByText(/Từ hay sai & dễ nhầm/i)).toBeInTheDocument();
     expect(screen.getByText(/Sổ từ đã lưu của tôi/i)).toBeInTheDocument();
@@ -229,17 +302,24 @@ describe("Unified Luyện Từ & Câu Hub + 100dvh Focus Studio", () => {
     fireEvent.click(clearBtn);
     expect(searchInput.value).toBe("");
 
-    // Switching hub tab updates topic links to open directly in Nối từ
+    // Switching hub tab updates topic links to open directly in Nối từ on /vocabulary
     fireEvent.click(wordLinkTab);
     expect(wordLinkTab).toHaveAttribute("aria-selected", "true");
     const advancedFilterTab = screen.getByRole("tab", { name: /Nâng cao \(B1–C2\)/i });
     fireEvent.click(advancedFilterTab);
 
     // Advanced theme t1 ("Gia Đình & Người Thân") is now accessible for Nối từ!
+    await waitFor(() => {
+      const links = screen
+        .getAllByRole("link")
+        .filter((a) => a.getAttribute("href")?.includes("theme=t1"));
+      expect(links.length).toBeGreaterThan(0);
+    });
     const advThemeLinks = screen
       .getAllByRole("link")
       .filter((a) => a.getAttribute("href")?.includes("theme=t1"));
     expect(advThemeLinks.length).toBeGreaterThan(0);
+    expect(advThemeLinks[0].getAttribute("href")).toContain("/vocabulary?theme=t1");
     expect(advThemeLinks[0].getAttribute("href")).toContain("tab=word-link");
     expect(advThemeLinks[0].getAttribute("href")).toContain("from=hub");
   });
@@ -255,11 +335,11 @@ describe("Unified Luyện Từ & Câu Hub + 100dvh Focus Studio", () => {
     expect(randomDeck.pool).toHaveLength(25);
     expect(randomDeck.roadmapUnitNumber).toBeUndefined();
 
-    // Context-aware return targets
+    // Context-aware return targets point back cleanly to canonical /vocabulary
     expect(
       resolveStudioReturnTarget({ unit: null, from: "hub", theme: "t1", activeTab: "word-link" })
     ).toEqual({
-      href: "/study/practice?tab=word-link",
+      href: "/vocabulary?tab=word-link",
       label: "Chọn bài khác",
       isFromRoadmap: false,
     });
@@ -275,29 +355,38 @@ describe("Unified Luyện Từ & Câu Hub + 100dvh Focus Studio", () => {
     expect(
       resolveStudioReturnTarget({ unit: null, from: "vocab", theme: "t1", activeTab: "sentence" })
     ).toEqual({
-      href: "/vocabulary/t1",
-      label: "Quay lại Chủ đề",
+      href: "/vocabulary?tab=sentence",
+      label: "Chọn bài khác",
       isFromRoadmap: false,
     });
   });
 
-  it("4. Opens 100dvh Studio for Hub-selected theme, supports 0ms mode switching, and exits back to Hub (NOT /roadmap)", async () => {
-    navMocks.pathname = "/study/practice";
+  it("4. Opens 100dvh Studio for Hub-selected theme on /vocabulary, supports 0ms switching across 7 modes including AI Coach, and exits cleanly", async () => {
+    navMocks.pathname = "/vocabulary";
     navMocks.searchParams = new URLSearchParams(
       "theme=t1&tab=vocab&part=1&totalParts=2&from=hub"
     );
 
-    render(<PracticePage />);
+    render(<VocabularyUnifiedPage />);
 
     // Collapses sidebar in Studio mode
     expect(useUiStore.getState().sidebarCollapsed).toBe(true);
     expect(useUiStore.getState().hideBottomNav).toBe(true);
 
-    // Unified 6-mode underline bar is visible
+    // Unified 7-mode underline bar is visible (6 drills + AI Coach)
     expect(screen.getByRole("tab", { name: "Trắc nghiệm" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Flashcard" })).toBeInTheDocument();
+    const aiCoachBtn = screen.getByRole("tab", { name: "AI Coach" });
+    expect(aiCoachBtn).toBeInTheDocument();
     const wordLinkModeBtn = screen.getByRole("tab", { name: "Nối từ" });
     const sentenceModeBtn = screen.getByRole("tab", { name: "Ghép câu" });
+
+    // Switch 0ms in-place to AI Coach
+    fireEvent.click(aiCoachBtn);
+    expect(await screen.findByLabelText(/Đặt câu hỏi về chủ đề/i)).toHaveAttribute(
+      "id",
+      "vocab-ai-input"
+    );
 
     // Switch 0ms in-place to Word Link
     fireEvent.click(wordLinkModeBtn);
@@ -312,25 +401,25 @@ describe("Unified Luyện Từ & Câu Hub + 100dvh Focus Studio", () => {
     });
     void sentenceModeBtn;
 
-    // Exit [X] returns to /study/practice?tab=sentence (NOT /roadmap!)
+    // Exit [X] returns to /vocabulary?tab=sentence (NOT /roadmap!)
     const exitBtn = screen.getByRole("button", { name: /Thoát bài/i });
     fireEvent.click(exitBtn);
-    expect(navMocks.push).toHaveBeenCalledWith("/study/practice?tab=sentence");
+    expect(navMocks.push).toHaveBeenCalledWith("/vocabulary?tab=sentence");
   });
 
-  it("5. Preserves 0ms direct entry & /roadmap?unit=N exit when launched from Roadmap, and redirects bare legacy routes to Hub", () => {
-    // Bare /study/word-link redirects to Hub with tab=word-link
+  it("5. Preserves 0ms direct entry & /roadmap?unit=N exit when launched from Roadmap, and redirects bare legacy routes to /vocabulary Hub", () => {
+    // Bare /study/word-link redirects to unified /vocabulary Hub with tab=word-link
     navMocks.pathname = "/study/word-link";
     navMocks.searchParams = new URLSearchParams("");
     render(<WordLinkClient />);
-    expect(navMocks.replace).toHaveBeenCalledWith("/study/practice?tab=word-link");
+    expect(navMocks.replace).toHaveBeenCalledWith("/vocabulary?tab=word-link");
     cleanup();
 
-    // Bare /study/sentence-builder redirects to Hub with tab=sentence
+    // Bare /study/sentence-builder redirects to unified /vocabulary Hub with tab=sentence
     navMocks.pathname = "/study/sentence-builder";
     navMocks.searchParams = new URLSearchParams("");
     render(<SentenceBuilderClient />);
-    expect(navMocks.replace).toHaveBeenCalledWith("/study/practice?tab=sentence");
+    expect(navMocks.replace).toHaveBeenCalledWith("/vocabulary?tab=sentence");
     cleanup();
 
     // Explicit Roadmap Stage 1 launch enters Studio directly and [X] returns to /roadmap?unit=4

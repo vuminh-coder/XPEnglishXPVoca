@@ -28,7 +28,7 @@ export function ExamWorkspaceTopBar({
         <button
           type="button"
           onClick={onRequestSubmitConfirm}
-          className="px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover shrink-0 cursor-pointer flex items-center gap-1 transition-colors active:scale-95 font-sans"
+          className="px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover shrink-0 cursor-pointer flex items-center gap-1 transition-colors active:scale-95 font-sans"
           title="Thoát khỏi bài thi và quay lại danh sách đề"
           aria-label="Thoát bài thi"
         >
@@ -39,10 +39,10 @@ export function ExamWorkspaceTopBar({
         <span className="hidden sm:inline-block h-4 w-px bg-[var(--xp-border)] shrink-0" aria-hidden="true" />
 
         <div className="min-w-0 flex items-center gap-2">
-          <span className="px-2 py-0.5 rounded-md text-[0.625rem] font-bold bg-brand-tint text-brand-text border border-brand-subtle shrink-0 font-mono tracking-wide">
+          <span className="px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold bg-brand-tint text-brand-text border border-brand-subtle shrink-0 font-sans">
             {selectedExam.categoryBadge || "EXAM"}
           </span>
-          <h2 className="text-xs sm:text-sm font-bold text-main font-display truncate max-w-[8.75rem] sm:max-w-xs md:max-w-md lg:max-w-lg">
+          <h2 className="text-xs sm:text-sm font-bold text-main font-sans truncate max-w-[8.75rem] sm:max-w-xs md:max-w-md lg:max-w-lg">
             {selectedExam.title}
           </h2>
         </div>
@@ -53,7 +53,7 @@ export function ExamWorkspaceTopBar({
         <button
           type="button"
           onClick={() => setShowAnswerSheet((prev) => !prev)}
-          className={`hidden lg:flex px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer items-center gap-1.5 font-sans ${
+          className={`hidden lg:flex px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer items-center gap-1.5 font-sans ${
             showAnswerSheet
               ? "text-sub hover:bg-surface-hover hover:text-main"
               : "bg-brand-tint text-brand-text border border-brand-subtle"
@@ -70,10 +70,10 @@ export function ExamWorkspaceTopBar({
 
         {/* Tabular Countdown Timer (Cherry Rose ONLY when <= 5 mins per Rule 20) */}
         <div
-          className={`px-2.5 sm:px-3 py-1 rounded-xl text-xs sm:text-sm font-bold font-mono tabular-nums flex items-center gap-1.5 ${
+          className={`px-3 py-1 rounded-full text-xs sm:text-sm font-bold font-sans tabular-nums flex items-center gap-1.5 ${
             isUrgent
               ? "bg-rose-50 dark:bg-rose-950/60 text-[#e11d48] dark:text-rose-400 border border-rose-200 dark:border-rose-800 animate-pulse"
-              : "text-main bg-canvas-subtle border border-theme"
+              : "text-main bg-surface-input border border-theme"
           }`}
         >
           <Clock
@@ -88,7 +88,7 @@ export function ExamWorkspaceTopBar({
         <button
           type="button"
           onClick={onRequestSubmitConfirm}
-          className="flex lg:hidden px-3.5 sm:px-4 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-all cursor-pointer font-display active:scale-95 items-center gap-1"
+          className="flex lg:hidden px-3.5 sm:px-4 py-1.5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold transition-all cursor-pointer font-sans active:scale-95 items-center gap-1"
         >
           <span>Nộp bài</span>
         </button>

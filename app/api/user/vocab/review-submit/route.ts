@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { invalidateVocabularyServerCaches } from "@/features/vocabulary/utils/vocabServerCache";
 import { calculateSM2 } from "@/shared/utils/sm2";
 import { ensureVocabularyExists } from "@/infrastructure/database/vocabHelper";
 import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
@@ -258,6 +259,7 @@ export async function POST(request: Request) {
     });
 
     memoryCache.invalidatePattern(`user_vocab:${userId}`);
+    invalidateVocabularyServerCaches(userId);
     invalidateDashboardCache(userId);
 
     return NextResponse.json(

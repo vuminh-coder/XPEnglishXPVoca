@@ -1,5 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 /**
  * Hình học biểu đồ theo đơn vị pixel thật (1 đơn vị SVG = 1px) với 5 bước lưới chia đều (0%, 25%, 50%, 75%, 100%)
@@ -108,7 +110,11 @@ export function buildSmoothChartPaths(
 }
 
 /** Nội suy mượt tọa độ Y khi đổi tab kỹ năng (320ms cubic ease-out, tôn trọng reduced-motion). */
-export function useInterpolatedYPoints(targetYPoints: number[], duration = 320): number[] {
+export function useInterpolatedYPoints(
+  targetYPoints: number[],
+  duration = 320,
+  shouldAnimate = true
+): number[] {
   const [currentYPoints, setCurrentYPoints] = useState<number[]>(targetYPoints);
   const currentYRef = useRef<number[]>(targetYPoints);
   const startYRef = useRef<number[]>(targetYPoints);
@@ -121,7 +127,7 @@ export function useInterpolatedYPoints(targetYPoints: number[], duration = 320):
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (prefersReducedMotion) {
+    if (!shouldAnimate || prefersReducedMotion) {
       currentYRef.current = [...targetYPoints];
       animFrameRef.current = requestAnimationFrame(() => {
         setCurrentYPoints(targetYPoints);
@@ -160,7 +166,7 @@ export function useInterpolatedYPoints(targetYPoints: number[], duration = 320):
     return () => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [targetYPoints, duration]);
+  }, [targetYPoints, duration, shouldAnimate]);
 
   return currentYPoints;
 }
@@ -170,7 +176,7 @@ export function useChartWidth() {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(CHART_DEFAULT_WIDTH);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
 

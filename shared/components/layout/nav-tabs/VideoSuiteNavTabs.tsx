@@ -22,7 +22,10 @@ export function VideoSuiteNavTabs({ className }: VideoSuiteNavTabsProps) {
     pathname === "/study/shadowing/video" ||
     pathname?.startsWith("/study/shadowing/video");
   const isVocabActive =
-    pathname === "/vocabulary" || pathname?.startsWith("/vocabulary/");
+    pathname === "/vocabulary" ||
+    pathname?.startsWith("/vocabulary/") ||
+    pathname === "/study/practice" ||
+    pathname?.startsWith("/study/practice/");
 
   return (
     <HeaderPillContainer className={className}>
@@ -45,7 +48,7 @@ export function VideoSuiteNavTabs({ className }: VideoSuiteNavTabsProps) {
         href="/vocabulary"
         layoutId="videoSuiteNavActiveTab"
         icon={<ListOrdered className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />}
-        label="Kho từ vựng"
+        label="Luyện Từ & Câu"
       />
     </HeaderPillContainer>
   );

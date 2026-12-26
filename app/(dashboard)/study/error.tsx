@@ -52,7 +52,7 @@ export default function StudyGroupError({ error, reset }: ErrorProps) {
             <span>Thử lại</span>
           </button>
           <Link
-            href="/study/practice"
+            href="/vocabulary"
             className="flex-1 h-11 px-4 rounded-xl bg-surface-hover hover:bg-surface-hover/80 text-main text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer border border-theme transition-all active:scale-95"
           >
             <ArrowLeft className="w-4 h-4" />

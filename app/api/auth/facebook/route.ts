@@ -27,7 +27,6 @@ export async function GET(req: NextRequest) {
         email: mockEmail,
         hasVerifiedEmail: true,
         displayName: "Facebook learner",
-        avatarEmoji: "🔥",
         defaultTitle: "Facebook learner",
       });
 

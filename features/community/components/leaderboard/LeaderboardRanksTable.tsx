@@ -2,8 +2,8 @@
 
 import React from "react";
 import { Flame, SearchX } from "lucide-react";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/SkeletonLoaders";
 import { UserAvatar, formatCleanName } from "@/shared/components/feedback/UserAvatar";
+import { LeaderboardRanksSkeleton } from "../skeletons/LeaderboardRanksSkeleton";
 import { LeaderboardUser } from "../../types";
 import type { LeaderboardCriterion } from "../../hooks/useLeaderboardData";
 
@@ -16,8 +16,6 @@ interface LeaderboardRanksTableProps {
   loading: boolean;
 }
 
-const ROW_SKELETONS = [0, 1, 2, 3, 4];
-
 export const LeaderboardRanksTable: React.FC<LeaderboardRanksTableProps> = ({
   ranks,
   totalCount,
@@ -27,26 +25,7 @@ export const LeaderboardRanksTable: React.FC<LeaderboardRanksTableProps> = ({
   loading,
 }) => {
   if (loading) {
-    return (
-      <section aria-label="Đang tải danh sách xếp hạng" className="space-y-2">
-        <ShimmerBox className="h-3.5 w-40 rounded" />
-        <div className="divide-y divide-[var(--xp-border)] border-t border-theme">
-          {ROW_SKELETONS.map((i) => (
-            <div key={i} className="py-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <ShimmerBox className="w-7 h-4 rounded" />
-                <ShimmerCircle size="w-9 h-9" />
-                <div className="space-y-1.5">
-                  <ShimmerBox className="h-3.5 w-32 rounded" />
-                  <ShimmerBox className="h-2.5 w-20 rounded" />
-                </div>
-              </div>
-              <ShimmerBox className="h-4 w-16 rounded" />
-            </div>
-          ))}
-        </div>
-      </section>
-    );
+    return <LeaderboardRanksSkeleton />;
   }
 
   const trimmedQuery = searchQuery.trim();
@@ -93,7 +72,7 @@ export const LeaderboardRanksTable: React.FC<LeaderboardRanksTableProps> = ({
   }
 
   return (
-    <section aria-label="Danh sách xếp hạng chi tiết" className="space-y-1">
+    <section aria-label="Danh sách xếp hạng chi tiết" className="space-y-1 animate-section-reveal">
       <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800/80">
         <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           {trimmedQuery ? `Kết quả tìm kiếm (${ranks.length})` : `Danh sách xếp hạng (${ranks.length})`}

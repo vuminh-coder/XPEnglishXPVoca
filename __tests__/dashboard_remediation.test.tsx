@@ -355,8 +355,11 @@ describe("Dashboard Remediation Suite (M01-M14 & Folio Design)", () => {
       const tiles = qaRoot.querySelectorAll(".grid a[href^='/study/']");
       expect(tiles.length).toBe(4);
       for (const tile of Array.from(tiles)) {
-        expect(tile.className).not.toMatch(/\bborder\b/);
-        expect(tile.className).toContain("bg-canvas-subtle/75");
+        expect(tile.className).toContain("border-theme");
+        expect(tile.className).toContain("rounded-full");
+        expect(tile.className).toContain("bg-surface-input");
+        expect(tile.querySelector(".rounded-lg")).toBeNull();
+        expect(tile.querySelector(".rounded-full")).not.toBeNull();
       }
     }
 
@@ -414,8 +417,8 @@ describe("Dashboard Remediation Suite (M01-M14 & Folio Design)", () => {
     const { container: loadingContainer } = render(<DashboardLoading />);
     const loadingLbCircles = loadingContainer.querySelectorAll(".rounded-full.shrink-0.w-6.h-6");
     expect(loadingLbCircles.length).toBe(4);
-    const loadingQaTiles = loadingContainer.querySelectorAll(".bg-canvas-subtle\\/75.rounded-xl");
-    expect(loadingQaTiles.length).toBe(8);
+    const loadingQaCircles = loadingContainer.querySelectorAll(".grid .rounded-full.border-theme .rounded-full.shrink-0");
+    expect(loadingQaCircles.length).toBe(8);
   });
 
   it("Mobile Responsive Compatibility: AI Tutor chips wrap cleanly, HeroGreeting metric tiles sit compactly, and QuickActions subtitles fit", () => {

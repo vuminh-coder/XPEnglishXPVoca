@@ -266,7 +266,7 @@ describe("Đợt 3C Policy Update: Open Registration Consent & Removal of Legacy
     expect(submitted).not.toHaveProperty("confirmOver16");
   });
 
-  it("hides legacy >= 16 age banner even when ageConfirmedAt is null while keeping email verification reminder", () => {
+  it("keeps AccountComplianceBanners hidden on regular dashboard routes for both verified and unverified users", () => {
     useUserStore.setState({
       user: {
         ...DEFAULT_LEARNER_USER,
@@ -282,7 +282,7 @@ describe("Đợt 3C Policy Update: Open Registration Consent & Removal of Legacy
     expect(screen.queryByText(/16 tuổi/i)).toBeNull();
     expect(container.firstChild).toBeNull();
 
-    // Unverified email user with null ageConfirmedAt sees ONLY email verification reminder
+    // Unverified email user does not get nagged on dashboard; verification is requested on upgrade
     useUserStore.setState({
       user: {
         ...DEFAULT_LEARNER_USER,
@@ -296,6 +296,6 @@ describe("Đợt 3C Policy Update: Open Registration Consent & Removal of Legacy
     });
     rerender(<AccountComplianceBanners />);
     expect(screen.queryByRole("button", { name: /Xác nhận đủ 16 tuổi/i })).toBeNull();
-    expect(screen.getByRole("button", { name: /Gửi lại email xác minh/i })).toBeInTheDocument();
+    expect(container.firstChild).toBeNull();
   });
 });

@@ -15,7 +15,7 @@ export default function SentenceBuilderClient() {
 
   useEffect(() => {
     if (!studioActive) {
-      router.replace("/study/practice?tab=sentence");
+      router.replace("/vocabulary?tab=sentence");
     }
   }, [studioActive, router]);
 

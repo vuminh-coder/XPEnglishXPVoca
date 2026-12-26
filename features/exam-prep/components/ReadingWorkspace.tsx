@@ -50,7 +50,7 @@ export function ReadingWorkspace({
       {/* LEFT COLUMN (6/12): UNBOXED PASSAGE HEADER + CLEAN SCROLLABLE READING SURFACE */}
       <div className="lg:col-span-6 space-y-3">
         <div className="flex items-center justify-between border-b border-theme pb-2.5">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase font-display text-main">
+          <div className="flex items-center gap-2 text-xs font-bold font-sans text-main">
             <BookOpen className="w-4 h-4 text-brand-text" strokeWidth={2} />
             <span>Bài Đọc ({question.partTitle})</span>
           </div>
@@ -58,7 +58,7 @@ export function ReadingWorkspace({
           <button
             type="button"
             onClick={() => setIsPassageExpandedMobile(!isPassageExpandedMobile)}
-            className="lg:hidden px-2.5 py-1 rounded-lg bg-surface-hover text-xs font-semibold text-sub border border-theme cursor-pointer"
+            className="lg:hidden px-3 py-1 rounded-full bg-surface-input text-xs font-semibold text-sub border border-theme cursor-pointer"
           >
             {isPassageExpandedMobile ? "Thu gọn ▲" : "Xem bài đọc ▼"}
           </button>
@@ -74,10 +74,10 @@ export function ReadingWorkspace({
                 role="tab"
                 aria-selected={activePassageTab === docIdx}
                 onClick={() => setActivePassageTab(docIdx)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   activePassageTab === docIdx
-                    ? "bg-brand text-white"
-                    : "text-sub hover:bg-surface-hover hover:text-main"
+                    ? "bg-brand text-[var(--color-primary-contrast)]"
+                    : "text-sub hover:bg-surface-input hover:text-main"
                 }`}
               >
                 Tài liệu {docIdx + 1}
@@ -87,7 +87,7 @@ export function ReadingWorkspace({
         )}
 
         {/* Single Clean Passage Surface (no double nested box) */}
-        <div className={`p-4 rounded-xl bg-canvas-subtle text-main text-sm sm:text-[0.9375rem] font-normal leading-relaxed whitespace-pre-line max-h-[35vh] sm:max-h-[45vh] lg:max-h-[60vh] overflow-y-auto border border-theme tracking-normal antialiased select-text font-sans ${
+        <div className={`p-4 rounded-[20px] bg-surface-input text-main text-sm sm:text-[0.9375rem] font-normal leading-relaxed whitespace-pre-line max-h-[35vh] sm:max-h-[45vh] lg:max-h-[60vh] overflow-y-auto border border-theme tracking-normal antialiased select-text font-sans ${
           !isPassageExpandedMobile ? "hidden lg:block" : "block"
         }`}>
           {activePassageContent}
@@ -97,12 +97,12 @@ export function ReadingWorkspace({
       {/* RIGHT COLUMN (6/12): UNBOXED QUESTION PROMPT & BORDERED OPTION TILES */}
       <div className="lg:col-span-6 space-y-3.5">
         <div className="flex items-center justify-between border-b border-theme pb-2.5">
-          <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-brand-text font-mono tabular-nums">
+          <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-brand-text font-sans tabular-nums">
             Câu {currentQuestionIndex + 1}/{totalQuestions}
           </span>
         </div>
 
-        <h3 className="text-sm sm:text-base font-bold text-main font-display leading-snug">
+        <h3 className="text-sm sm:text-base font-bold text-main font-sans leading-snug">
           {question.questionText}
         </h3>
 
@@ -114,17 +114,17 @@ export function ReadingWorkspace({
                 key={opt.key}
                 type="button"
                 onClick={() => onSelectAnswer(opt.key)}
-                className={`w-full p-3.5 rounded-xl border text-left text-xs sm:text-[0.8125rem] transition-colors cursor-pointer flex items-center justify-between group ${
+                className={`w-full px-4 py-3.5 rounded-[20px] border text-left text-xs sm:text-[0.875rem] transition-colors cursor-pointer flex items-center justify-between group ${
                   isSelected
                     ? "bg-brand-tint text-brand-text border-brand ring-1 ring-[var(--color-primary-ring)] font-semibold"
-                    : "bg-surface text-main border-theme hover:border-brand/60 hover:bg-brand-tint/40 font-medium"
+                    : "bg-surface-input text-main border-theme hover:border-brand/60 hover:bg-surface font-medium"
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold border shrink-0 transition-colors ${
+                <div className="flex items-baseline gap-3">
+                  <span className={`text-[0.9375rem] sm:text-base font-extrabold font-sans shrink-0 tabular-nums transition-colors ${
                     isSelected
-                      ? "bg-brand text-white border-brand"
-                      : "bg-canvas-subtle border-theme text-sub group-hover:border-brand/60 group-hover:text-brand-text"
+                      ? "text-brand-text"
+                      : "text-sub group-hover:text-brand-text"
                   }`}>
                     {opt.key}
                   </span>

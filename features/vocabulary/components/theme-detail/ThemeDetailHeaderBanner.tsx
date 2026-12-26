@@ -130,7 +130,7 @@ export function ThemeDetailHeaderBanner({
               {theme.name}
             </h1>
 
-            <p className="text-[0.78125rem] sm:text-[0.8125rem] text-slate-500 dark:text-slate-400 leading-snug line-clamp-1">
+            <p className="text-[0.8125rem] text-sub leading-snug line-clamp-2 lg:max-w-xl">
               {theme.nameEn}
               {theme.description ? ` — ${theme.description}` : ""}
             </p>
@@ -138,58 +138,63 @@ export function ThemeDetailHeaderBanner({
         </div>
 
         {viewMode && onSwitchViewMode && (
-          <div
-            role="tablist"
-            aria-label="Chế độ học từ vựng"
-            className="flex items-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar shrink-0 -mb-px"
-          >
-            {VIEW_MODES.map((tab) => {
-              const active = viewMode === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => onSwitchViewMode(tab.id)}
-                  className={`relative px-2.5 sm:px-3 py-2.5 text-[0.8125rem] sm:text-[0.84375rem] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    active
-                      ? "font-bold text-brand-text"
-                      : "font-medium text-sub hover:text-main"
-                  }`}
-                >
-                  <span className="hidden sm:inline-flex shrink-0">
-                    {tab.renderIcon(active)}
-                  </span>
-                  <span>{tab.label}</span>
-                  {active && (
-                    <motion.span
-                      layoutId="vocabDetailViewModeTab"
-                      transition={{ type: "spring", stiffness: 450, damping: 32, mass: 0.8 }}
-                      className="absolute left-1.5 right-1.5 bottom-0 h-0.5 rounded-full bg-brand"
-                    />
-                  )}
-                </button>
-              );
-            })}
-            <span
-              aria-hidden="true"
-              className="h-3.5 w-px bg-theme shrink-0 mx-1 opacity-80"
-            />
-            <Link
-              href={`/study/practice?theme=${encodeURIComponent(theme.id)}&tab=word-link&from=vocab`}
-              className="px-2.5 sm:px-3 py-2.5 text-[0.8125rem] sm:text-[0.84375rem] font-medium text-sub hover:text-brand-text inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between lg:justify-end gap-2 lg:gap-2 shrink-0">
+            <div
+              role="tablist"
+              aria-label="Chế độ học từ vựng"
+              className="flex items-center justify-between sm:justify-start gap-0.5 sm:gap-1 min-w-0 -mb-px"
             >
-              <Link2 className="hidden sm:inline w-3.5 h-3.5 text-muted-theme shrink-0" />
-              <span>Nối từ</span>
-            </Link>
-            <Link
-              href={`/study/practice?theme=${encodeURIComponent(theme.id)}&tab=sentence&from=vocab`}
-              className="px-2.5 sm:px-3 py-2.5 text-[0.8125rem] sm:text-[0.84375rem] font-medium text-sub hover:text-brand-text inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-            >
-              <Puzzle className="hidden sm:inline w-3.5 h-3.5 text-muted-theme shrink-0" />
-              <span>Ghép câu</span>
-            </Link>
+              {VIEW_MODES.map((tab) => {
+                const active = viewMode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => onSwitchViewMode(tab.id)}
+                    className={`relative px-2 sm:px-3 py-2.5 text-[0.8125rem] sm:text-[0.84375rem] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      active
+                        ? "font-bold text-brand-text"
+                        : "font-medium text-sub hover:text-main"
+                    }`}
+                  >
+                    <span className="hidden sm:inline-flex shrink-0">
+                      {tab.renderIcon(active)}
+                    </span>
+                    <span>{tab.label}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="vocabDetailViewModeTab"
+                        transition={{ type: "spring", stiffness: 450, damping: 32, mass: 0.8 }}
+                        className="absolute left-1.5 right-1.5 bottom-0 h-0.5 rounded-full bg-brand"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-1.5 pb-2 lg:pb-0 lg:-mb-px shrink-0">
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline-block h-3.5 w-px bg-theme shrink-0 mx-0.5 opacity-80"
+              />
+              <Link
+                href={`/vocabulary?theme=${encodeURIComponent(theme.id)}&tab=word-link&from=hub`}
+                className="h-7 sm:h-auto px-2.5 sm:px-2.5 sm:py-2.5 rounded-full sm:rounded-none bg-surface-input sm:bg-transparent border border-theme sm:border-0 text-xs sm:text-[0.84375rem] font-medium text-sub hover:text-brand-text inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <Link2 className="w-3.5 h-3.5 text-muted-theme shrink-0" />
+                <span>Nối từ</span>
+              </Link>
+              <Link
+                href={`/vocabulary?theme=${encodeURIComponent(theme.id)}&tab=sentence&from=hub`}
+                className="h-7 sm:h-auto px-2.5 sm:px-2.5 sm:py-2.5 rounded-full sm:rounded-none bg-surface-input sm:bg-transparent border border-theme sm:border-0 text-xs sm:text-[0.84375rem] font-medium text-sub hover:text-brand-text inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <Puzzle className="w-3.5 h-3.5 text-muted-theme shrink-0" />
+                <span>Ghép câu</span>
+              </Link>
+            </div>
           </div>
         )}
       </div>
