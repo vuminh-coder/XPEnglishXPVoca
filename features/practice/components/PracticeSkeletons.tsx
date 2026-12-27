@@ -39,19 +39,19 @@ export function PracticeCatalogHubSkeleton() {
         <VocabularyToolbarSkeleton />
         <div className="space-y-9">
           <VocabularyCategorySectionSkeleton
-            slug="basic-daily"
-            title="Cơ bản & Đời sống"
+            slug="basic-communication-people"
+            title="Giao tiếp, Con người & Sức khỏe"
             cefrRange="A1–A2"
-            themesCount={60}
-            rows={8}
+            themesCount={19}
+            rows={15}
             from={0}
           />
           <VocabularyCategorySectionSkeleton
-            slug="general-advanced"
-            title="Giao tiếp & Mở rộng"
-            cefrRange="B1–B2"
-            themesCount={114}
-            rows={8}
+            slug="basic-home-food-shopping"
+            title="Nhà cửa, Ẩm thực & Mua sắm"
+            cefrRange="A1–A2"
+            themesCount={20}
+            rows={15}
             from={5}
           />
         </div>

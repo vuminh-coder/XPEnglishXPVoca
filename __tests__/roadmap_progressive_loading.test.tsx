@@ -57,6 +57,7 @@ import {
   RoadmapPathwaySkeleton,
 } from "@/features/roadmap";
 import { useAuthStore } from "@/stores/authStore";
+import { useRoadmapCatalogStore } from "@/stores/roadmapCatalogStore";
 import { DEFAULT_LEARNER_USER } from "@/stores/userStore";
 
 describe("Roadmap (/roadmap) Framed Skeletons & Top-Down Sync", () => {
@@ -82,13 +83,21 @@ describe("Roadmap (/roadmap) Framed Skeletons & Top-Down Sync", () => {
       },
     };
     vi.stubGlobal("localStorage", storageMock);
-    useAuthStore.setState({ user: null });
+    if (typeof window !== "undefined") {
+      window.sessionStorage.clear();
+    }
+    useRoadmapCatalogStore.getState().invalidateCache("all");
+    useAuthStore.setState({ user: null, hasCheckedSession: false, isCheckingSession: false });
   });
 
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
-    useAuthStore.setState({ user: null });
+    if (typeof window !== "undefined") {
+      window.sessionStorage.clear();
+    }
+    useRoadmapCatalogStore.getState().invalidateCache("all");
+    useAuthStore.setState({ user: null, hasCheckedSession: false, isCheckingSession: false });
   });
 
   it("keeps Unit 1 & Unit 2 framed headers, CTA outline, and zero h1 inside RoadmapLoading", () => {
@@ -165,5 +174,47 @@ describe("Roadmap (/roadmap) Framed Skeletons & Top-Down Sync", () => {
       expect(container.querySelectorAll('[aria-busy="true"]').length).toBe(0);
     });
     expect(container.querySelector(".animate-section-reveal")).not.toBeNull();
+  });
+
+  it("renders inline role=alert with Thử lại button on HTTP 503 outage and recovers when clicked", async () => {
+    useAuthStore.setState({
+      user: { ...DEFAULT_LEARNER_USER, id: "usr_rm_503", email: "rm503@xp.test" },
+      hasCheckedSession: true,
+      isCheckingSession: false,
+    });
+
+    let callCount = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        callCount += 1;
+        if (callCount === 1) {
+          return new Response(
+            JSON.stringify({ success: false, error: "CSDL Lộ trình tạm gián đoạn." }),
+            { status: 503, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            success: true,
+            persisted: true,
+            data: { completedStepIds: ["step-1"], stepSessions: { "step-1": 2 } },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      })
+    );
+
+    render(<RoadmapPage />);
+
+    const retryBtn = await screen.findByRole("button", { name: "Thử lại" });
+    expect(screen.getByText(/Chưa đồng bộ được lộ trình từ máy chủ/i)).toBeInTheDocument();
+
+    fireEvent.click(retryBtn);
+
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "Thử lại" })).toBeNull();
+      expect(callCount).toBe(2);
+    });
   });
 });

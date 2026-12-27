@@ -24,7 +24,15 @@ import { formatLevelBadge } from "./InteractiveTranscriptSidebar";
 import { AudioTopicIcon } from "./AudioTopicIcon";
 import { AudioTopicSectionSkeleton } from "./skeletons";
 import {
+  SMOOTH_CAROUSEL_CARD_WRAPPER_CLASS,
+  SMOOTH_CAROUSEL_NAV_BTN_CLASS,
+  SMOOTH_CAROUSEL_SLIDE_CLASS,
+  SMOOTH_CAROUSEL_TRACK_CLASS,
+  useSmoothHorizontalCarousel,
+} from "@/shared/hooks/useSmoothHorizontalCarousel";
+import {
   EditorialMediaTile,
+  EditorialTileSkeleton,
   EDITORIAL_GRID_5_CLASS,
   EDITORIAL_PAGE_SIZE,
   chunkEditorialPages,
@@ -36,18 +44,20 @@ import {
   formatAudioCardCategory,
   getAudioTopicOrderForMode,
   getDefaultAudioTopicsForMode,
-  isValidAudioSectionSlug,
+  normalizeAudioTopicSlug,
+  resolveAudioTopicSlug,
 } from "@/features/listening/data/audioCatalogTaxonomy";
 import {
   useAudioCatalogStore,
   buildAudioTopicsSummaryKey,
+  DEFAULT_AUDIO_SECTION_LIMIT,
   type AudioTopicSlug,
   type AudioLevelFilter,
   type AudioSortOption,
 } from "@/stores/audioCatalogStore";
 import { useAuthStore } from "@/stores/authStore";
 
-const SECTION_PAGE_SIZE = 8;
+const SECTION_PAGE_SIZE = DEFAULT_AUDIO_SECTION_LIMIT;
 const ALL_TOPIC_FETCH_LIMIT = 300;
 
 const AUDIO_LEVEL_FILTERS: readonly AudioLevelFilter[] = [
@@ -67,7 +77,31 @@ interface TopicFetchState {
   status: "loading" | "success" | "error";
   items: any[];
   total: number;
+  loadedPage: number;
+  hasMore: boolean;
+  isLoadingMore?: boolean;
+  loadMoreError?: string;
   error?: string;
+}
+
+function mergeDedupeAudioLessons(existing: any[], incoming: any[]): any[] {
+  const seen = new Set<string>();
+  const merged: any[] = [];
+  for (const item of existing) {
+    const id = item?.id ? String(item.id) : "";
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      merged.push(item);
+    }
+  }
+  for (const item of incoming) {
+    const id = item?.id ? String(item.id) : "";
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      merged.push(item);
+    }
+  }
+  return merged;
 }
 
 function readTopicFromUrl(): AudioTopicSlug | null {
@@ -75,8 +109,9 @@ function readTopicFromUrl(): AudioTopicSlug | null {
   try {
     const raw = new URLSearchParams(window.location.search).get("topic");
     if (!raw) return null;
-    if (raw === "all" || raw === "completed" || isValidAudioSectionSlug(raw)) {
-      return raw;
+    const normalized = normalizeAudioTopicSlug(raw);
+    if (normalized !== "all" || raw.trim().toLowerCase() === "all") {
+      return normalized;
     }
     return null;
   } catch {
@@ -95,10 +130,14 @@ const AudioSectionCarouselDeck: React.FC<{
   topicName: string;
   items: any[];
   total: number;
-  viewAllHref: string;
-  onViewAllClick: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  hasMore: boolean;
+  isLoadingMore?: boolean;
+  loadMoreError?: string;
+  onTriggerLoadMore: () => void;
+  onRetryLoadMore: () => void;
   practiceMode: "dictation" | "shadowing";
   selectedLessonId: string | null;
+  isAuthResolved: boolean;
   isLessonCompleted: (lesson: any) => boolean;
   onSelectLesson: (lessonId: string) => void;
   headerLeft: React.ReactNode;
@@ -107,179 +146,179 @@ const AudioSectionCarouselDeck: React.FC<{
   topicName,
   items,
   total,
-  viewAllHref,
-  onViewAllClick,
+  hasMore: propHasMore,
+  isLoadingMore = false,
+  loadMoreError,
+  onTriggerLoadMore,
+  onRetryLoadMore,
   practiceMode,
   selectedLessonId,
+  isAuthResolved,
   isLessonCompleted,
   onSelectLesson,
   headerLeft,
 }) => {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const isProgrammaticScrollRef = useRef(false);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
-  const [isMobileView, setIsMobileView] = useState(false);
-
-  const visibleItems = useMemo(() => items.slice(0, SECTION_PAGE_SIZE), [items]);
-  const usesCarousel = visibleItems.length > EDITORIAL_PAGE_SIZE;
+  const expectedTotal = Math.max(total, items.length);
+  const hasMore = propHasMore && items.length < expectedTotal;
+  const usesCarousel = expectedTotal > EDITORIAL_PAGE_SIZE;
   const pages = useMemo(
-    () => chunkEditorialPages(visibleItems, EDITORIAL_PAGE_SIZE, false),
-    [visibleItems]
+    () => chunkEditorialPages(items, EDITORIAL_PAGE_SIZE, false),
+    [items]
   );
-  const totalPages = isMobileView ? visibleItems.length : pages.length;
+  const desktopTotalPages = Math.max(1, Math.ceil(expectedTotal / EDITORIAL_PAGE_SIZE));
 
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia("(max-width: 639px)");
-    const syncMobile = () => setIsMobileView(mq.matches);
-    const raf = window.requestAnimationFrame(syncMobile);
-    mq.addEventListener("change", syncMobile);
-    return () => {
-      window.cancelAnimationFrame(raf);
-      mq.removeEventListener("change", syncMobile);
-    };
-  }, []);
+  const {
+    scrollRef,
+    currentPage,
+    totalPages,
+    canScrollLeft,
+    canScrollRight,
+    newlyAppendedStartIndex,
+    scrollToDirection,
+    handleScroll,
+    handleKeyDown,
+  } = useSmoothHorizontalCarousel({
+    itemsCount: items.length,
+    totalCount: expectedTotal,
+    pagesCount: pages.length,
+    desktopTotalPages,
+    hasMore,
+    pageSize: EDITORIAL_PAGE_SIZE,
+    onTriggerLoadMore,
+    enabled: usesCarousel,
+  });
 
-  const updateScrollBounds = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const mobile = typeof window !== "undefined" && window.innerWidth < 640;
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    setCanScrollLeft(scrollLeft > 8);
-    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 8);
-    if (!isProgrammaticScrollRef.current && clientWidth > 0) {
-      const gap = mobile ? 16 : 20;
-      const maxSteps = mobile ? visibleItems.length : pages.length;
-      const page = Math.round(scrollLeft / (clientWidth + gap));
-      setCurrentPage(Math.max(0, Math.min(maxSteps - 1, page)));
-    }
-  }, [visibleItems.length, pages.length]);
-
-  useEffect(() => {
-    updateScrollBounds();
-    window.addEventListener("resize", updateScrollBounds);
-    return () => window.removeEventListener("resize", updateScrollBounds);
-  }, [updateScrollBounds, visibleItems]);
-
-  const scrollToDirection = (direction: "left" | "right") => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const mobile = typeof window !== "undefined" && window.innerWidth < 640;
-    const maxSteps = mobile ? visibleItems.length : pages.length;
-    const gap = mobile ? 16 : 20;
-    const targetPage = direction === "left" ? currentPage - 1 : currentPage + 1;
-    const clamped = Math.max(0, Math.min(maxSteps - 1, targetPage));
-    setCurrentPage(clamped);
-    setCanScrollLeft(clamped > 0);
-    setCanScrollRight(clamped < maxSteps - 1);
-    isProgrammaticScrollRef.current = true;
-
-    let targetLeft = clamped * (el.clientWidth + gap);
-    if (mobile) {
-      const cardEl = el.querySelectorAll<HTMLElement>("[data-carousel-item='true']")[clamped];
-      if (cardEl) targetLeft = cardEl.offsetLeft;
-    } else {
-      const slideEl = el.children[clamped] as HTMLElement | undefined;
-      if (slideEl) targetLeft = slideEl.offsetLeft;
-    }
-
-    el.scrollTo({ left: targetLeft, behavior: "smooth" });
-    window.setTimeout(() => {
-      isProgrammaticScrollRef.current = false;
-      updateScrollBounds();
-    }, 450);
-  };
-
-  const showViewAll = total > SECTION_PAGE_SIZE;
+  const pendingSlotsCount = hasMore
+    ? Math.min(EDITORIAL_PAGE_SIZE, Math.max(1, expectedTotal - items.length))
+    : 0;
 
   return (
     <>
       <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-8">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">{headerLeft}</div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {showViewAll && (
-            <Link
-              href={viewAllHref}
-              onClick={onViewAllClick}
-              className="text-xs font-bold text-brand-text hover:underline whitespace-nowrap inline-flex items-center gap-1 px-2 py-1 rounded-full hover:bg-brand-tint/60 transition-colors"
+        {usesCarousel && totalPages > 1 && (
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <span className="text-xs font-mono font-semibold text-muted-theme mx-0.5 tabular-nums">
+              {Math.min(currentPage + 1, totalPages)}/{totalPages}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => scrollToDirection("left")}
+              disabled={!canScrollLeft}
+              aria-label={`${topicName} - trang trước`}
+              className={SMOOTH_CAROUSEL_NAV_BTN_CLASS}
             >
-              <span>Xem tất cả</span>
-              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </Link>
-          )}
+              <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
+            </button>
 
-          {usesCarousel && totalPages > 1 && (
-            <>
-              <span className="text-xs font-mono font-semibold text-muted-theme mx-0.5 tabular-nums">
-                {Math.min(currentPage + 1, totalPages)}/{totalPages}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => scrollToDirection("left")}
-                disabled={!canScrollLeft}
-                aria-label={`${topicName} - trang trước`}
-                className="w-8 h-8 rounded-full border border-theme bg-surface text-sub hover:border-brand/50 hover:text-brand-text flex items-center justify-center cursor-pointer transition-colors disabled:opacity-35 disabled:cursor-not-allowed shadow-2xs"
-              >
-                <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => scrollToDirection("right")}
-                disabled={!canScrollRight}
-                aria-label={`${topicName} - trang sau`}
-                className="w-8 h-8 rounded-full border border-theme bg-surface text-sub hover:border-brand/50 hover:text-brand-text flex items-center justify-center cursor-pointer transition-colors disabled:opacity-35 disabled:cursor-not-allowed shadow-2xs"
-              >
-                <ChevronRight className="w-4 h-4 stroke-[2.2]" />
-              </button>
-            </>
-          )}
-        </div>
+            <button
+              type="button"
+              onClick={() => scrollToDirection("right")}
+              disabled={!canScrollRight}
+              aria-label={`${topicName} - trang sau`}
+              className={SMOOTH_CAROUSEL_NAV_BTN_CLASS}
+            >
+              <ChevronRight className="w-4 h-4 stroke-[2.2]" />
+            </button>
+          </div>
+        )}
       </div>
 
       {usesCarousel ? (
-        <div className="relative" data-section-layout={topicSlug}>
+        <div
+          className="relative"
+          data-section-layout={topicSlug}
+          aria-roledescription="carousel"
+          onKeyDown={handleKeyDown}
+        >
           <div
             ref={scrollRef}
-            onScroll={updateScrollBounds}
-            className="flex items-start sm:items-stretch gap-4 sm:gap-5 overflow-x-auto scroll-smooth no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1 -my-1 snap-x snap-mandatory"
+            onScroll={handleScroll}
+            className={SMOOTH_CAROUSEL_TRACK_CLASS}
           >
             {pages.map((pageItems, pageIdx) => (
-              <div
-                key={pageIdx}
-                className="contents sm:grid sm:w-full sm:min-w-full sm:shrink-0 sm:snap-start sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 sm:gap-4 xl:gap-5"
-              >
-                {pageItems.map((lesson) => (
-                  <div
-                    key={lesson.id}
-                    data-carousel-item="true"
-                    className="w-full min-w-full shrink-0 snap-start sm:w-auto sm:min-w-0 sm:shrink"
-                  >
-                    <HubLessonCardItem
-                      lesson={lesson}
-                      practiceMode={practiceMode}
-                      isSelected={lesson.id === selectedLessonId}
-                      isCompleted={isLessonCompleted(lesson)}
-                      onSelect={() => onSelectLesson(lesson.id)}
-                    />
-                  </div>
-                ))}
+              <div key={pageIdx} className={SMOOTH_CAROUSEL_SLIDE_CLASS}>
+                {pageItems.map((lesson, itemIdx) => {
+                  const globalIdx = pageIdx * EDITORIAL_PAGE_SIZE + itemIdx;
+                  const isAppended = globalIdx >= newlyAppendedStartIndex;
+                  return (
+                    <div
+                      key={lesson.id}
+                      data-carousel-item="true"
+                      className={`${SMOOTH_CAROUSEL_CARD_WRAPPER_CLASS}${
+                        isAppended ? " animate-carousel-card-in" : ""
+                      }`}
+                      style={
+                        isAppended
+                          ? { animationDelay: `${(itemIdx % EDITORIAL_PAGE_SIZE) * 30}ms` }
+                          : undefined
+                      }
+                    >
+                      <HubLessonCardItem
+                        lesson={lesson}
+                        practiceMode={practiceMode}
+                        isSelected={lesson.id === selectedLessonId}
+                        isAuthResolved={isAuthResolved}
+                        isCompleted={isLessonCompleted(lesson)}
+                        onSelect={() => onSelectLesson(lesson.id)}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             ))}
+
+            {hasMore && (
+              <div data-carousel-pending="true" className={SMOOTH_CAROUSEL_SLIDE_CLASS}>
+                {loadMoreError ? (
+                  <div
+                    data-carousel-item="true"
+                    role="alert"
+                    className="w-full min-w-full shrink-0 snap-start sm:col-span-full rounded-xl border border-rose-200/70 dark:border-rose-900/50 bg-rose-50/60 dark:bg-rose-950/20 px-4 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-2.5 text-rose-700 dark:text-rose-300">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <p className="text-xs sm:text-sm font-medium">{loadMoreError}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onRetryLoadMore}
+                      className="h-8 px-3.5 rounded-full border border-rose-300/80 dark:border-rose-800/60 bg-surface text-xs font-semibold text-main hover:border-brand/50 inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Thử lại</span>
+                    </button>
+                  </div>
+                ) : (
+                  Array.from({ length: pendingSlotsCount }, (_, idx) => (
+                    <div
+                      key={`pending-${idx}`}
+                      data-carousel-item="true"
+                      className={`${SMOOTH_CAROUSEL_CARD_WRAPPER_CLASS}${
+                        idx > 0 ? " hidden sm:block" : ""
+                      }`}
+                    >
+                      <EditorialTileSkeleton
+                        className={isLoadingMore ? "opacity-100" : "opacity-80"}
+                      />
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
           </div>
         </div>
       ) : (
         <div className={EDITORIAL_GRID_5_CLASS} data-section-layout={topicSlug}>
-          {visibleItems.map((lesson) => (
+          {items.map((lesson) => (
             <HubLessonCardItem
               key={lesson.id}
               lesson={lesson}
               practiceMode={practiceMode}
               isSelected={lesson.id === selectedLessonId}
+              isAuthResolved={isAuthResolved}
               isCompleted={isLessonCompleted(lesson)}
               onSelect={() => onSelectLesson(lesson.id)}
             />
@@ -386,19 +425,30 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
   }, [setStoreTopic, setSelectedLevel, setListingSearch, setSortBy, buildTopicHref]);
 
   const orderedTopics = useMemo<AudioTopicSummary[]>(() => {
-    const summaryKey = buildAudioTopicsSummaryKey(practiceMode, userId);
+    const summaryKey = buildAudioTopicsSummaryKey(practiceMode, userId, {
+      level: selectedLevel,
+      search: listingSearch.trim(),
+    });
     const cached = topicSummariesByMode?.[summaryKey]?.data?.topics;
     if (cached && cached.length > 0) {
       return [...cached].sort((a, b) => a.orderIndex - b.orderIndex);
     }
     const snapshot = useAudioCatalogStore
       .getState()
-      .getCachedTopicsSnapshot(practiceMode, userId);
+      .getCachedTopicsSnapshot(practiceMode, userId, {
+        level: selectedLevel,
+        search: listingSearch.trim(),
+      });
     if (snapshot?.data?.topics?.length) {
       return [...snapshot.data.topics].sort((a, b) => a.orderIndex - b.orderIndex);
     }
+    const baseKey = buildAudioTopicsSummaryKey(practiceMode, userId);
+    const baseCached = topicSummariesByMode?.[baseKey]?.data?.topics;
+    if (baseCached && baseCached.length > 0) {
+      return [...baseCached].sort((a, b) => a.orderIndex - b.orderIndex);
+    }
     return getDefaultAudioTopicsForMode(practiceMode);
-  }, [topicSummariesByMode, practiceMode, userId]);
+  }, [topicSummariesByMode, practiceMode, userId, selectedLevel, listingSearch]);
 
   const orderedTopicsRef = useRef<AudioTopicSummary[]>(orderedTopics);
   useEffect(() => {
@@ -422,7 +472,7 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
       const map: Record<string, TopicFetchState> = {};
       let anyHit = false;
       for (const topic of topicsList) {
-        const snap = store.getCachedTopicLessonsSnapshot({
+        const snap = store.getCachedTopicLessonsSequenceSnapshot({
           topic: topic.slug,
           tab: practiceMode,
           level: selectedLevel,
@@ -435,8 +485,10 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
           anyHit = true;
           map[topic.slug] = {
             status: "success",
-            items: snap.data.lessons,
-            total: snap.data.total,
+            items: snap.lessons,
+            total: snap.total,
+            loadedPage: snap.loadedPage,
+            hasMore: snap.hasMore,
           };
         }
       }
@@ -453,7 +505,13 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
     if (!anyHit) return {};
     const initialMap: Record<string, TopicFetchState> = {};
     for (const topic of orderedTopics) {
-      initialMap[topic.slug] = map[topic.slug] ?? { status: "loading", items: [], total: 0 };
+      initialMap[topic.slug] = map[topic.slug] ?? {
+        status: "loading",
+        items: [],
+        total: 0,
+        loadedPage: 1,
+        hasMore: false,
+      };
     }
     return { [filterSignature]: initialMap };
   });
@@ -479,12 +537,15 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
         status: "success",
         items: snap.data.lessons,
         total: snap.data.total,
+        loadedPage: 1,
+        hasMore: false,
       },
     };
   });
 
   const sequenceGenRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const inFlightLoadMoreRef = useRef<Set<string>>(new Set());
 
   const commitTopicState = useCallback(
     (sig: string, slug: string, next: TopicFetchState) => {
@@ -499,10 +560,10 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
     []
   );
 
-  // SWR + top-down reveal loader (`topics` -> topic 0..4):
+  // SWR + top-down reveal loader (`topics` -> topic 0..7):
   // - Fresh cache (<5m): renders 0ms with 0 network requests.
   // - Stale cache (>=5m): keeps cached cards visible (no skeleton flash) and refreshes silently.
-  // - Cold miss: reveals sections strictly top-down via `inOrder`.
+  // - Cold miss: reveals sections strictly top-down via `inOrder` (15 items per topic; page 2+ on horizontal scroll only).
   useEffect(() => {
     const store = useAudioCatalogStore.getState();
     store.hydrateTopicCachesFromSession();
@@ -512,6 +573,7 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
     }
 
     abortControllerRef.current?.abort();
+    inFlightLoadMoreRef.current.clear();
     const controller = new AbortController();
     abortControllerRef.current = controller;
     const { signal } = controller;
@@ -523,7 +585,13 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
     if (effectiveSelectedTopic === "completed" && !isAuthResolved) {
       setSingleTopicState({
         signature: activeSig,
-        state: { status: "loading", items: [], total: 0 },
+        state: {
+          status: "loading",
+          items: [],
+          total: 0,
+          loadedPage: 1,
+          hasMore: false,
+        },
       });
       return () => {
         controller.abort();
@@ -534,7 +602,10 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
       if (signal.aborted || sequenceGenRef.current !== currentGen) return;
 
       const latestStore = useAudioCatalogStore.getState();
-      const topicsSnapshot = latestStore.getCachedTopicsSnapshot(practiceMode, userId);
+      const topicsSnapshot = latestStore.getCachedTopicsSnapshot(practiceMode, userId, {
+        level: selectedLevel,
+        search: listingSearch.trim(),
+      });
       const fallbackTopics = orderedTopicsRef.current;
       const orderedModeSlugs = getAudioTopicOrderForMode(practiceMode);
       const sourceTopics = topicsSnapshot?.data?.topics?.length
@@ -549,7 +620,7 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
               slug,
               name: AUDIO_TOPIC_META[slug].name,
               orderIndex: idx,
-              lessonsCount: 5,
+              lessonsCount: 15,
             };
       });
 
@@ -557,6 +628,8 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
         void fetchAudioTopics({
           mode: practiceMode,
           userId,
+          level: selectedLevel,
+          search: listingSearch.trim(),
           forceRefresh: Boolean(topicsSnapshot?.isStale),
           signal,
         }).catch(() => initialTopics);
@@ -580,6 +653,8 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
               status: "success",
               items: singleSnap.data.lessons,
               total: singleSnap.data.total,
+              loadedPage: 1,
+              hasMore: false,
             },
           });
           if (singleSnap.isFresh) {
@@ -588,7 +663,13 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
         } else {
           setSingleTopicState({
             signature: activeSig,
-            state: { status: "loading", items: [], total: 0 },
+            state: {
+              status: "loading",
+              items: [],
+              total: 0,
+              loadedPage: 1,
+              hasMore: false,
+            },
           });
         }
 
@@ -608,7 +689,13 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
             if (signal.aborted || sequenceGenRef.current !== currentGen) return;
             setSingleTopicState({
               signature: activeSig,
-              state: { status: "success", items: res.lessons, total: res.total },
+              state: {
+                status: "success",
+                items: res.lessons,
+                total: res.total,
+                loadedPage: 1,
+                hasMore: false,
+              },
             });
           },
           (err) => {
@@ -626,6 +713,8 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
                 status: "error",
                 items: [],
                 total: 0,
+                loadedPage: 1,
+                hasMore: false,
                 error: "Chưa tải được danh sách bài audio của mục này. Hãy thử lại.",
               },
             });
@@ -636,13 +725,13 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
 
       const snapsBySlug: Record<
         string,
-        ReturnType<typeof latestStore.getCachedTopicLessonsSnapshot>
+        ReturnType<typeof latestStore.getCachedTopicLessonsSequenceSnapshot>
       > = {};
       const initialMap: Record<string, TopicFetchState> = {};
       let allFresh = true;
 
       for (const topic of initialTopics) {
-        const snap = latestStore.getCachedTopicLessonsSnapshot({
+        const snap = latestStore.getCachedTopicLessonsSequenceSnapshot({
           topic: topic.slug,
           tab: practiceMode,
           level: selectedLevel,
@@ -655,12 +744,20 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
         if (snap) {
           initialMap[topic.slug] = {
             status: "success",
-            items: snap.data.lessons,
-            total: snap.data.total,
+            items: snap.lessons,
+            total: snap.total,
+            loadedPage: snap.loadedPage,
+            hasMore: snap.hasMore,
           };
           if (snap.isStale) allFresh = false;
         } else {
-          initialMap[topic.slug] = { status: "loading", items: [], total: 0 };
+          initialMap[topic.slug] = {
+            status: "loading",
+            items: [],
+            total: 0,
+            loadedPage: 1,
+            hasMore: false,
+          };
           allFresh = false;
         }
       }
@@ -680,7 +777,7 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
         if (snap?.isFresh) {
           previousReveal = inOrder(
             previousReveal,
-            Promise.resolve({ ok: true as const, res: snap.data })
+            Promise.resolve({ ok: true as const, res: snap })
           );
           continue;
         }
@@ -692,6 +789,7 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
             level: selectedLevel,
             search: listingSearch.trim(),
             sort: sortBy,
+            page: 1,
             limit: SECTION_PAGE_SIZE,
             userId,
           },
@@ -704,10 +802,35 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
         previousReveal = inOrder(previousReveal, topicPromise).then((outcome) => {
           if (signal.aborted || sequenceGenRef.current !== currentGen) return;
           if (outcome.ok) {
-            commitTopicState(activeSig, topic.slug, {
-              status: "success",
-              items: outcome.res.lessons,
-              total: outcome.res.total,
+            setSectionStatesBySig((prev) => {
+              const prevSigMap = prev[activeSig] || {};
+              const prevTopic = prevSigMap[topic.slug];
+              const keepLoadedTail =
+                prevTopic &&
+                prevTopic.status === "success" &&
+                prevTopic.items.length > SECTION_PAGE_SIZE;
+              const merged = keepLoadedTail
+                ? mergeDedupeAudioLessons(outcome.res.lessons, prevTopic.items)
+                : outcome.res.lessons;
+              const nextTotal = Math.max(outcome.res.total, merged.length);
+              const nextHasMore =
+                merged.length < nextTotal &&
+                (typeof outcome.res.hasMore === "boolean"
+                  ? outcome.res.hasMore
+                  : merged.length < nextTotal);
+              return {
+                ...prev,
+                [activeSig]: {
+                  ...prevSigMap,
+                  [topic.slug]: {
+                    status: "success",
+                    items: merged,
+                    total: nextTotal,
+                    loadedPage: keepLoadedTail ? prevTopic.loadedPage : 1,
+                    hasMore: nextHasMore,
+                  },
+                },
+              };
             });
           } else {
             if (isAbortError(outcome.err) || snap) return;
@@ -715,6 +838,8 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
               status: "error",
               items: [],
               total: 0,
+              loadedPage: 1,
+              hasMore: false,
               error: "Chưa tải được mục này. Hãy thử lại.",
             });
           }
@@ -754,11 +879,23 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
       const sig = isAll ? filterSignature : singleFilterSignature;
 
       if (isAll) {
-        commitTopicState(sig, slug, { status: "loading", items: [], total: 0 });
+        commitTopicState(sig, slug, {
+          status: "loading",
+          items: [],
+          total: 0,
+          loadedPage: 1,
+          hasMore: false,
+        });
       } else {
         setSingleTopicState({
           signature: sig,
-          state: { status: "loading", items: [], total: 0 },
+          state: {
+            status: "loading",
+            items: [],
+            total: 0,
+            loadedPage: 1,
+            hasMore: false,
+          },
         });
       }
 
@@ -770,16 +907,23 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
             level: selectedLevel,
             search: listingSearch.trim(),
             sort: sortBy,
+            page: 1,
             limit: isAll ? SECTION_PAGE_SIZE : ALL_TOPIC_FETCH_LIMIT,
             userId,
           },
           { forceRefresh: true, signal }
         );
         if (signal?.aborted || sequenceGenRef.current !== currentGen) return;
+        const nextHasMore =
+          isAll &&
+          res.lessons.length < res.total &&
+          (typeof res.hasMore === "boolean" ? res.hasMore : res.lessons.length < res.total);
         const nextState: TopicFetchState = {
           status: "success",
           items: res.lessons,
           total: res.total,
+          loadedPage: 1,
+          hasMore: nextHasMore,
         };
         if (isAll) {
           commitTopicState(sig, slug, nextState);
@@ -798,6 +942,8 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
           status: "error",
           items: [],
           total: 0,
+          loadedPage: 1,
+          hasMore: false,
           error: "Chưa tải được mục này. Hãy thử lại.",
         };
         if (isAll) {
@@ -842,6 +988,120 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
     return map;
   }, [sectionStatesBySig, filterSignature, readCachedOverviewMap, orderedTopics]);
 
+  const currentStatesMapRef = useRef(currentStatesMap);
+  useEffect(() => {
+    currentStatesMapRef.current = currentStatesMap;
+  }, [currentStatesMap]);
+
+  // Horizontal on-demand silent loader: ONLY triggered when user swipes/clicks right on a topic
+  const loadMoreAudioTopic = useCallback(
+    (slug: AudioSectionSlug, forceRetry = false, snapshot?: TopicFetchState) => {
+      const current = snapshot ?? currentStatesMapRef.current[slug];
+      if (!current || current.status !== "success") return;
+      if (!current.hasMore || current.items.length >= current.total) return;
+      if (current.isLoadingMore) return;
+      if (current.loadMoreError && !forceRetry) return;
+
+      const nextPage = Math.max(1, current.loadedPage || 1) + 1;
+      const sigSnapshot = filterSignature;
+      const genSnapshot = sequenceGenRef.current;
+      const flightKey = `${sigSnapshot}__${slug}__p:${nextPage}`;
+      if (inFlightLoadMoreRef.current.has(flightKey)) return;
+
+      inFlightLoadMoreRef.current.add(flightKey);
+      const signal = abortControllerRef.current?.signal;
+
+      setSectionStatesBySig((prev) => {
+        const currentSigMap = prev[sigSnapshot] || {};
+        const base = currentSigMap[slug] || current;
+        return {
+          ...prev,
+          [sigSnapshot]: {
+            ...currentSigMap,
+            [slug]: {
+              ...base,
+              isLoadingMore: true,
+              loadMoreError: undefined,
+            },
+          },
+        };
+      });
+
+      void fetchAudioTopicLessons(
+        {
+          topic: slug,
+          tab: practiceMode,
+          level: selectedLevel,
+          search: listingSearch.trim(),
+          sort: sortBy,
+          page: nextPage,
+          limit: SECTION_PAGE_SIZE,
+          userId,
+        },
+        { forceRefresh: forceRetry, signal }
+      )
+        .then(
+          (res) => {
+            if (signal?.aborted || sequenceGenRef.current !== genSnapshot) return;
+            setSectionStatesBySig((prev) => {
+              const currentSigMap = prev[sigSnapshot] || {};
+              const base = currentSigMap[slug] || current;
+              const merged = mergeDedupeAudioLessons(base.items, res.lessons);
+              const nextTotal = Math.max(res.total, merged.length);
+              const nextHasMore =
+                merged.length < nextTotal &&
+                res.lessons.length > 0 &&
+                (typeof res.hasMore === "boolean" ? res.hasMore : merged.length < nextTotal);
+              return {
+                ...prev,
+                [sigSnapshot]: {
+                  ...currentSigMap,
+                  [slug]: {
+                    ...base,
+                    status: "success",
+                    items: merged,
+                    total: nextTotal,
+                    loadedPage: nextPage,
+                    hasMore: nextHasMore,
+                    isLoadingMore: false,
+                    loadMoreError: undefined,
+                  },
+                },
+              };
+            });
+          },
+          (err) => {
+            if (
+              signal?.aborted ||
+              isAbortError(err) ||
+              sequenceGenRef.current !== genSnapshot
+            ) {
+              return;
+            }
+            setSectionStatesBySig((prev) => {
+              const currentSigMap = prev[sigSnapshot] || {};
+              const base = currentSigMap[slug] || current;
+              return {
+                ...prev,
+                [sigSnapshot]: {
+                  ...currentSigMap,
+                  [slug]: {
+                    ...base,
+                    isLoadingMore: false,
+                    loadMoreError: "Chưa tải thêm được bài học. Hãy thử lại.",
+                  },
+                },
+              };
+            });
+          }
+        )
+        .finally(() => {
+          inFlightLoadMoreRef.current.delete(flightKey);
+        });
+    },
+    [filterSignature, practiceMode, selectedLevel, listingSearch, sortBy, userId, fetchAudioTopicLessons]
+  );
+
   const loadingFlags = useMemo(
     () =>
       orderedTopics.map((topic) => {
@@ -860,7 +1120,10 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
         return sum + (st?.status === "success" ? st.total : t.lessonsCount || 0);
       }, 0);
     }
-    const summaryKey = buildAudioTopicsSummaryKey(practiceMode, userId);
+    const summaryKey = buildAudioTopicsSummaryKey(practiceMode, userId, {
+      level: selectedLevel,
+      search: listingSearch.trim(),
+    });
     const cachedSummary = topicSummariesByMode?.[summaryKey]?.data;
     if (cachedSummary && typeof cachedSummary.totalLessons === "number") {
       return cachedSummary.totalLessons;
@@ -880,17 +1143,27 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
     if (!isAuthResolved) {
       return 0;
     }
-    const summaryKey = buildAudioTopicsSummaryKey(practiceMode, userId);
+    const summaryKey = buildAudioTopicsSummaryKey(practiceMode, userId, {
+      level: selectedLevel,
+      search: listingSearch.trim(),
+    });
     const fromSummary = topicSummariesByMode?.[summaryKey]?.data?.completedCount;
-    if (typeof fromSummary === "number" && fromSummary > 0) {
-      return Math.max(fromSummary, completedLessonIds.length);
-    }
-    return completedLessonIds.length;
+    const baseKey = buildAudioTopicsSummaryKey(practiceMode, userId);
+    const fromBaseSummary = topicSummariesByMode?.[baseKey]?.data?.completedCount;
+    const serverCompleted =
+      typeof fromSummary === "number"
+        ? fromSummary
+        : typeof fromBaseSummary === "number"
+          ? fromBaseSummary
+          : 0;
+    return Math.max(serverCompleted, completedLessonIds.length);
   }, [
     isAuthResolved,
     topicSummariesByMode,
     practiceMode,
     userId,
+    selectedLevel,
+    listingSearch,
     completedLessonIds.length,
   ]);
 
@@ -919,10 +1192,18 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
           status: "success",
           items: snap.data.lessons,
           total: snap.data.total,
+          loadedPage: 1,
+          hasMore: false,
         };
       }
     }
-    return { status: "loading", items: [], total: 0 };
+    return {
+      status: "loading",
+      items: [],
+      total: 0,
+      loadedPage: 1,
+      hasMore: false,
+    };
   }, [
     singleTopicState,
     singleFilterSignature,
@@ -1152,7 +1433,6 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
                 selectedLevel === "Tất cả" && !listingSearch.trim()
                   ? Math.min(Math.max(topic.lessonsCount || 5, 1), SECTION_PAGE_SIZE)
                   : Math.min(Math.max(topic.lessonsCount || 5, 1), EDITORIAL_PAGE_SIZE);
-              const viewAllHref = buildTopicHref(topic.slug);
 
               const headerLeft = (
                 <>
@@ -1244,26 +1524,19 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
                     </>
                   ) : (
                     <AudioSectionCarouselDeck
-                      key={`${topic.slug}-${catState.items.length}`}
+                      key={`${topic.slug}-${filterSignature}`}
                       topicSlug={topic.slug}
                       topicName={topic.name}
                       items={catState.items}
                       total={catState.total}
-                      viewAllHref={viewAllHref}
-                      onViewAllClick={(e) => {
-                        if (
-                          !e.metaKey &&
-                          !e.ctrlKey &&
-                          !e.shiftKey &&
-                          !e.altKey &&
-                          e.button === 0
-                        ) {
-                          e.preventDefault();
-                          selectTopic(topic.slug);
-                        }
-                      }}
+                      hasMore={catState.hasMore}
+                      isLoadingMore={catState.isLoadingMore}
+                      loadMoreError={catState.loadMoreError}
+                      onTriggerLoadMore={() => loadMoreAudioTopic(topic.slug, false, catState)}
+                      onRetryLoadMore={() => loadMoreAudioTopic(topic.slug, true, catState)}
                       practiceMode={practiceMode}
                       selectedLessonId={selectedLessonId}
+                      isAuthResolved={isAuthResolved}
                       isLessonCompleted={isLessonCompleted}
                       onSelectLesson={onSelectLesson}
                       headerLeft={headerLeft}
@@ -1388,6 +1661,7 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
                     lesson={lesson}
                     practiceMode={practiceMode}
                     isSelected={lesson.id === selectedLessonId}
+                    isAuthResolved={isAuthResolved}
                     isCompleted={isLessonCompleted(lesson)}
                     onSelect={() => onSelectLesson(lesson.id)}
                   />
@@ -1405,12 +1679,14 @@ function HubLessonCardItem({
   lesson,
   practiceMode,
   isSelected,
+  isAuthResolved,
   isCompleted,
   onSelect,
 }: {
   lesson: any;
   practiceMode: "dictation" | "shadowing";
   isSelected: boolean;
+  isAuthResolved: boolean;
   isCompleted: boolean;
   onSelect: () => void;
 }) {
@@ -1419,7 +1695,15 @@ function HubLessonCardItem({
   const HoverActionIcon = practiceMode === "shadowing" ? Mic : Play;
   const topicSlug =
     AUDIO_TOPIC_META[lesson?._topicSlug as AudioSectionSlug]?.slug ||
-    resolveTopicSlugFallback(lesson);
+    resolveAudioTopicSlug(lesson);
+  const completedCount =
+    typeof lesson?.completedSentencesCount === "number"
+      ? lesson.completedSentencesCount
+      : 0;
+  const inProgressText =
+    isAuthResolved && !isCompleted && completedCount > 0 && count > 0
+      ? `${Math.min(completedCount, count)}/${count}`
+      : null;
 
   return (
     <EditorialMediaTile
@@ -1428,14 +1712,14 @@ function HubLessonCardItem({
           <LessonCoverImage
             lesson={lesson}
             aspectRatio="aspect-[16/10]"
-            className="w-full h-full object-cover lg:group-hover:scale-[1.03] transition-transform duration-300"
+            className="w-full h-full object-cover"
             showBadge={false}
           />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-slate-950/0 lg:group-hover:bg-slate-950/20 transition-colors duration-200 flex items-center justify-center"
           >
-            <div className="w-10 h-10 rounded-full bg-surface/95 text-brand-text shadow-md flex items-center justify-center opacity-0 scale-90 lg:group-hover:opacity-100 lg:group-hover:scale-100 transition-all duration-200">
+            <div className="w-10 h-10 rounded-full bg-surface/95 text-brand-text shadow-md flex items-center justify-center opacity-0 scale-90 lg:group-hover:opacity-100 lg:group-hover:scale-100 transition-[transform,opacity] duration-200 ease-out">
               <HoverActionIcon
                 className={`w-4 h-4 ${
                   practiceMode === "dictation" ? "fill-current ml-0.5" : ""
@@ -1454,16 +1738,8 @@ function HubLessonCardItem({
       countLabel={`${count} câu · ${modeTag}`}
       isSelected={isSelected}
       isCompleted={isCompleted}
+      inProgressText={inProgressText}
       onSelect={onSelect}
     />
   );
-}
-
-function resolveTopicSlugFallback(lesson: any): AudioSectionSlug {
-  const cat = String(lesson?.category || "").toLowerCase();
-  if (cat.includes("travel")) return "travel-culture";
-  if (cat.includes("toeic") || cat.includes("ielts") || cat.includes("logistics")) return "toeic";
-  if (cat.includes("tech") || cat.includes("science") || cat.includes("academic") || cat.includes("health")) return "tech-academic";
-  if (cat.includes("business") || cat.includes("finance") || cat.includes("startup")) return "business-career";
-  return "daily-life";
 }

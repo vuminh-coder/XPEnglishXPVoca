@@ -1,11 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Headphones, Mic } from "lucide-react";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { StudySuiteNavTabs } from "@/shared/components/layout/nav-tabs";
+import { getDefaultAudioTopicsForMode } from "@/features/listening/data/audioCatalogTaxonomy";
+import { getCuratedCategoriesForMode } from "@/features/listening/data/curatedVideoCatalog";
+import {
+  buildAudioTopicsSummaryKey,
+  useAudioCatalogStore,
+} from "@/stores/audioCatalogStore";
+import {
+  buildVideoCategoriesKey,
+  useVideoCatalogStore,
+} from "@/stores/videoCatalogStore";
 import { AudioCatalogBrowseView } from "./AudioCatalogBrowseView";
 import { VideoCatalogBrowseView } from "./VideoCatalogBrowseView";
 import { StudyMediaHubTabs } from "./StudyMediaHubTabs";
@@ -52,6 +62,28 @@ export function UnifiedListeningSpeakingHub({
         : "audio");
 
   const isShadowing = practiceMode === "shadowing";
+  const topicSummariesByMode = useAudioCatalogStore((s) => s.topicSummariesByMode);
+  const categoriesByMode = useVideoCatalogStore((s) => s.categoriesByMode);
+
+  const audioCountBadge = useMemo(() => {
+    const key = buildAudioTopicsSummaryKey(practiceMode, userId);
+    const cachedTotal = topicSummariesByMode?.[key]?.data?.totalLessons;
+    if (typeof cachedTotal === "number" && cachedTotal > 0) {
+      return String(cachedTotal);
+    }
+    const defaults = getDefaultAudioTopicsForMode(practiceMode);
+    return String(defaults.reduce((sum, t) => sum + (t.lessonsCount || 0), 0));
+  }, [topicSummariesByMode, practiceMode, userId]);
+
+  const videoCountBadge = useMemo(() => {
+    const key = buildVideoCategoriesKey(practiceMode, userId);
+    const cachedCats = categoriesByMode?.[key]?.data;
+    const source =
+      cachedCats && cachedCats.length > 0
+        ? cachedCats
+        : getCuratedCategoriesForMode(practiceMode);
+    return String(source.reduce((sum, c) => sum + (c.lessonsCount || 0), 0));
+  }, [categoriesByMode, practiceMode, userId]);
 
   return (
     <div className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none">
@@ -146,6 +178,8 @@ export function UnifiedListeningSpeakingHub({
           branch="listening-speaking"
           practiceMode={practiceMode}
           activeMode={effectiveHubMode}
+          audioCountBadge={audioCountBadge}
+          videoCountBadge={videoCountBadge}
           onModeChange={(mode) =>
             setMainHubMode(mode === "video" ? "video_catalog" : "standard")
           }

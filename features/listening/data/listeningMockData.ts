@@ -3,12 +3,16 @@ import { EXTENDED_SHADOWING_LESSONS } from "@/features/shadowing/data/extendedSh
 import { ensureExtendedLessons } from "../utils/extendedTranscriptEngine";
 import { CURATED_LEVEL_LESSONS } from "./curatedLevelLessons";
 import { ROADMAP_CURATED_AUDIO_LESSONS } from "./roadmapCuratedAudioLessons";
-import { DAILY_LIFE_CONVERSATIONS } from "./dailyLifeConversations";
+import {
+  DAILY_LIFE_CONVERSATIONS,
+  buildDailyLifeLesson,
+} from "./dailyLifeConversations";
+import { DAILY_LIFE_NEW_LESSONS } from "./dailyLifeNewLessons";
 
 const LESSON_1_MD = `---
 id: listen_001
 title: "Office Relocation Announcement"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "0:45"
 category: "Business"
@@ -71,7 +75,7 @@ Q3: How long will the elevator service be interrupted?
 const LESSON_2_MD = `---
 id: listen_002
 title: "Flight Captain Announcement"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Easy"
 duration: "0:35"
 category: "Travel"
@@ -134,7 +138,7 @@ Q3: When will the plane begin to descend?
 const LESSON_3_MD = `---
 id: listen_003
 title: "Store Promotions at GreenMart"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Easy"
 duration: "0:30"
 category: "Shopping"
@@ -193,7 +197,7 @@ Q3: What new store section is mentioned in the announcement?
 export const LESSON_Q3_MD = `---
 id: listen_toeic_q3_001
 title: "Q3 Marketing Strategy & Customer Response Times"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:21"
 category: "TOEIC Part 4"
@@ -250,7 +254,7 @@ export const LESSON_Q3_001_MD = LESSON_Q3_MD;
 export const LESSON_Q3_002_MD = `---
 id: listen_toeic_q3_002
 title: "Product Launch Event & Customer Feedback Analysis"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -305,7 +309,7 @@ Q3: What issue was reported according to the speaker?
 export const LESSON_Q3_003_MD = `---
 id: listen_toeic_q3_003
 title: "Customer Support Training & System Upgrade"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -360,7 +364,7 @@ Q3: What is the primary goal of tomorrow's training session?
 export const LESSON_Q3_004_MD = `---
 id: listen_toeic_q3_004
 title: "Annual Company Retreat & Location Announcement"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -415,7 +419,7 @@ Q3: When will the annual company retreat take place?
 export const LESSON_Q3_005_MD = `---
 id: listen_toeic_q3_005
 title: "Quarterly Budget Review & Expense Policy Update"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -470,7 +474,7 @@ Q3: Whose approval is required according to the speaker?
 export const LESSON_Q3_006_MD = `---
 id: listen_toeic_q3_006
 title: "IT Security Guidelines & Password Policy"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:21"
 category: "TOEIC Part 4"
@@ -525,7 +529,7 @@ Q3: What must employees include when creating a new password?
 export const LESSON_Q3_007_MD = `---
 id: listen_toeic_q3_007
 title: "Supply Chain Delay & Inventory Update"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -580,7 +584,7 @@ Q3: What are staff advised to do regarding affected customer orders?
 export const LESSON_Q3_008_MD = `---
 id: listen_toeic_q3_008
 title: "Quarterly Sales Meeting & Regional Performance"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -635,7 +639,7 @@ Q3: What do the teams plan to do in the Southern region next month?
 export const LESSON_Q3_009_MD = `---
 id: listen_toeic_q3_009
 title: "Facility Maintenance & Office Air Conditioning"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:21"
 category: "TOEIC Part 4"
@@ -690,7 +694,7 @@ Q3: How will the office environment be affected during Saturday's maintenance?
 export const LESSON_Q3_010_MD = `---
 id: listen_toeic_q3_010
 title: "New Employee Onboarding & Orientation Schedule"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -745,7 +749,7 @@ Q3: What will senior mentors assist new employees with this afternoon?
 export const LESSON_Q3_011_MD = `---
 id: listen_toeic_q3_011
 title: "Quarterly Financial Results & Revenue Growth"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -800,7 +804,7 @@ Q3: Where can shareholders review detailed financial breakdowns later today?
 export const LESSON_Q3_012_MD = `---
 id: listen_toeic_q3_012
 title: "Software System Maintenance & Network Downtime"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -855,7 +859,7 @@ Q3: When will internal email and database services resume normal operation?
 export const LESSON_Q3_013_MD = `---
 id: listen_toeic_q3_013
 title: "New Product Packaging & Environmental Sustainability"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -910,7 +914,7 @@ Q3: What is planned for Friday regarding the new packaging initiative?
 export const LESSON_Q3_014_MD = `---
 id: listen_toeic_q3_014
 title: "Employee Wellness Program & Gym Membership Subsidy"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -965,7 +969,7 @@ Q3: How should eligible employees apply for the fitness subsidy?
 export const LESSON_Q3_015_MD = `---
 id: listen_toeic_q3_015
 title: "Upcoming Office Relocation & Packing Guidelines"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -1020,7 +1024,7 @@ Q3: How should employees label their personal moving boxes?
 export const LESSON_Q3_016_MD = `---
 id: listen_toeic_q3_016
 title: "Client Meeting Schedule & Conference Room Reservation"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -1075,7 +1079,7 @@ Q3: What does the speaker ask Sarah to do immediately?
 export const LESSON_Q3_017_MD = `---
 id: listen_toeic_q3_017
 title: "Quarterly Performance Review & Employee Recognition"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -1130,7 +1134,7 @@ Q3: When will this quarter's Employee Recognition Award recipients be announced?
 export const LESSON_Q3_018_MD = `---
 id: listen_toeic_q3_018
 title: "New Software Implementation & User Training Session"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -1185,7 +1189,7 @@ Q3: Why are mandatory training webinars scheduled for next Monday?
 export const LESSON_Q3_019_MD = `---
 id: listen_toeic_q3_019
 title: "Customer Loyalty Program & Points Redemption System"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -1240,7 +1244,7 @@ Q3: What action is recommended to listeners?
 export const LESSON_Q3_020_MD = `---
 id: listen_toeic_q3_020
 title: "Quarterly Marketing Campaign & Social Media Strategy"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -1295,7 +1299,7 @@ Q3: What additional result did the targeted ad strategy achieve this month?
 export const LESSON_Q3_021_MD = `---
 id: listen_toeic_q3_021
 title: "Cloud DevOps CI/CD Pipeline & Automated Deployment Verification"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "0:38"
 category: "TOEIC Part 4"
@@ -1350,7 +1354,7 @@ Q3: How will senior DevOps leads support engineering teams?
 export const LESSON_Q3_022_MD = `---
 id: listen_toeic_q3_022
 title: "Cloud Migration Strategy & Infrastructure Security"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -1405,7 +1409,7 @@ Q3: What does the speaker anticipate regarding the rest of the cloud migration?
 export const LESSON_Q3_023_MD = `---
 id: listen_toeic_q3_023
 title: "Agile Sprint Review & Software Release Schedule"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -1460,7 +1464,7 @@ Q3: What did the engineering team accomplish during this sprint?
 export const LESSON_Q3_024_MD = `---
 id: listen_toeic_q3_024
 title: "Data Analytics Platform & Customer Behavior Insights"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -1515,7 +1519,7 @@ Q3: Where can staff access the user guide for the updated analytics platform?
 export const LESSON_Q3_025_MD = `---
 id: listen_toeic_q3_025
 title: "Cybersecurity Incident & Phishing Awareness Training"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -1570,7 +1574,7 @@ Q3: What safety or security instruction does the speaker emphasize?
 export const LESSON_Q3_026_MD = `---
 id: listen_toeic_q3_026
 title: "API Gateway Upgrade & System Integration"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -1625,7 +1629,7 @@ Q3: How was security improved across third-party API endpoints?
 export const LESSON_Q3_027_MD = `---
 id: listen_toeic_q3_027
 title: "Hotel Reservation Confirmation & Guest Services"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -1680,7 +1684,7 @@ Q3: What should Mr. Miller do if he requires any special room arrangements?
 export const LESSON_Q3_028_MD = `---
 id: listen_toeic_q3_028
 title: "Retail Store Grand Opening & Promotional Discount"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -1735,7 +1739,7 @@ Q3: What are listeners reminded to do?
 export const LESSON_Q3_029_MD = `---
 id: listen_toeic_q3_029
 title: "Candidate Interview Screening & Recruitment Process"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -1790,7 +1794,7 @@ Q3: When is David's virtual interview scheduled to take place?
 export const LESSON_Q3_030_MD = `---
 id: listen_toeic_q3_030
 title: "Commercial Property Lease & Office Space Inspection"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -1845,7 +1849,7 @@ Q3: What are the size and layout of the Fifth Avenue office space?
 export const LESSON_Q3_031_MD = `---
 id: listen_toeic_q3_031
 title: "Corporate Conference Keynote & Venue Direction"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -1900,7 +1904,7 @@ Q3: When and where will the keynote speech on AI innovation begin?
 export const LESSON_Q3_032_MD = `---
 id: listen_toeic_q3_032
 title: "Customs Clearance Delay & Tariff Compliance"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -1955,7 +1959,7 @@ Q3: Why does Clara ask Mr. Vance to email the signed Certificate of Origin today
 export const LESSON_Q3_033_MD = `---
 id: listen_toeic_q3_033
 title: "Bill of Lading & Freight Forwarding Instructions"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2010,7 +2014,7 @@ Q3: By when must the freight forwarder correct the shipping document discrepancy
 export const LESSON_Q3_034_MD = `---
 id: listen_toeic_q3_034
 title: "Incoterms Negotiation & CIF vs. FOB Terms"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2065,7 +2069,7 @@ Q3: How will marine insurance and ocean freight costs be billed under CIF terms?
 export const LESSON_Q3_035_MD = `---
 id: listen_toeic_q3_035
 title: "Port Congestion & Container Terminal Surcharge"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
@@ -2120,7 +2124,7 @@ Q3: What are shippers encouraged to do to avoid West Coast terminal delays?
 export const LESSON_Q3_036_MD = `---
 id: listen_toeic_q3_036
 title: "Letter of Credit Verification & Payment Guarantee"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2175,7 +2179,7 @@ Q3: What specific timing discrepancy was flagged on the bill of lading?
 export const LESSON_Q3_037_MD = `---
 id: listen_toeic_q3_037
 title: "Commercial Loan Application & Credit Risk Assessment"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2230,7 +2234,7 @@ Q3: What condition must be met before approval?
 export const LESSON_Q3_038_MD = `---
 id: listen_toeic_q3_038
 title: "Quarterly Earnings Report & Dividend Announcement"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2285,7 +2289,7 @@ Q3: How does the newly declared cash dividend compare to the previous quarter?
 export const LESSON_Q3_039_MD = `---
 id: listen_toeic_q3_039
 title: "Mutual Fund Asset Allocation & Risk Diversification"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2340,7 +2344,7 @@ Q3: What market factor prompted the advisor to recommend rebalancing Ms. Gable's
 export const LESSON_Q3_040_MD = `---
 id: listen_toeic_q3_040
 title: "Corporate Venture Capital & Series B Funding Round"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2395,7 +2399,7 @@ Q3: What geographic expansion is planned over the next eighteen months?
 export const LESSON_Q3_041_MD = `---
 id: listen_toeic_q3_041
 title: "M&A Acquisition Due Diligence & Financial Audit"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2450,7 +2454,7 @@ Q3: Apart from discovering contingent liabilities, what did the audit verify abo
 export const LESSON_Q3_042_MD = `---
 id: listen_toeic_q3_042
 title: "Pharmaceutical Clinical Trial & Regulatory Approval"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2505,7 +2509,7 @@ Q3: What step is the regulatory affairs team handling right now?
 export const LESSON_Q3_043_MD = `---
 id: listen_toeic_q3_043
 title: "Commercial Lease Negotiation & Building Facilities"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2560,7 +2564,7 @@ Q3: Which floor of Commerce Tower is Mr. Zhao inquiring about leasing?
 export const LESSON_Q3_044_MD = `---
 id: listen_toeic_q3_044
 title: "Assembly Line Inspection & Defect Rate Reduction"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2615,7 +2619,7 @@ Q3: What maintenance action is needed on robotic arm number three?
 export const LESSON_Q3_045_MD = `---
 id: listen_toeic_q3_045
 title: "Flight Cancellation & Passenger Compensation Policy"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2670,7 +2674,7 @@ Q3: What flight rebooking option is available to affected Flight 402 passengers?
 export const LESSON_Q3_046_MD = `---
 id: listen_toeic_q3_046
 title: "E-Commerce Fulfillment Center & Express Delivery Options"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2725,7 +2729,7 @@ Q3: What staffing adjustment will remain in effect through the end of December?
 export const LESSON_Q3_047_MD = `---
 id: listen_toeic_q3_047
 title: "Press Conference & Corporate Crisis Communication"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2780,7 +2784,7 @@ Q3: What have the company's technical teams done following yesterday's disruptio
 export const LESSON_Q3_048_MD = `---
 id: listen_toeic_q3_048
 title: "Renewable Energy Transition & Solar Panel Installation"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2835,7 +2839,7 @@ Q3: What combined benefits will reducing grid dependence bring to the plant?
 export const LESSON_Q3_049_MD = `---
 id: listen_toeic_q3_049
 title: "Corporate Property Insurance & Claim Assessment"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2890,7 +2894,7 @@ Q3: How and when will Mr. Gallagher receive his approved reimbursement?
 export const LESSON_Q3_050_MD = `---
 id: listen_toeic_q3_050
 title: "Automated Warehouse & Inventory Management"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -2945,7 +2949,7 @@ Q3: How will incoming pallets update stock counts starting next Monday?
 export const LESSON_Q3_051_MD = `---
 id: listen_toeic_q3_051
 title: "Agritech Smart Farming & Automated Irrigation"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3000,7 +3004,7 @@ Q3: What triggers the smart irrigation system to activate drip watering?
 export const LESSON_Q3_052_MD = `---
 id: listen_toeic_q3_052
 title: "Health Insurance Policy Renewal & Wellness Discounts"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3055,7 +3059,7 @@ Q3: How can Ms. Vance finalize her annual health coverage renewal?
 export const LESSON_Q3_053_MD = `---
 id: listen_toeic_q3_053
 title: "Rail Freight Schedule & Container Tracking"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3110,7 +3114,7 @@ Q3: How can clients monitor real-time container tracking for Train 801?
 export const LESSON_Q3_054_MD = `---
 id: listen_toeic_q3_054
 title: "Global Supply Chain Audit & Supplier Compliance"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3165,7 +3169,7 @@ Q3: What support will regional procurement managers offer vendors next week?
 export const LESSON_Q3_055_MD = `---
 id: listen_toeic_q3_055
 title: "5G Infrastructure Expansion & Fiber Optic Network"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3220,7 +3224,7 @@ Q3: How many more residents now receive high-speed mobile coverage from the expa
 export const LESSON_Q3_056_MD = `---
 id: listen_toeic_q3_056
 title: "Agricultural Commodities Market & Grain Export Limits"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3275,7 +3279,7 @@ Q3: How have major exporting nations reacted to the sharp increase in wheat pric
 export const LESSON_Q3_057_MD = `---
 id: listen_toeic_q3_057
 title: "Supermarket Supply Chain & Shelf Inventory Management"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3330,7 +3334,7 @@ Q3: What must floor staff do whenever restocking produce display shelves?
 export const LESSON_Q3_058_MD = `---
 id: listen_toeic_q3_058
 title: "Workplace Safety Audit & Personal Protective Equipment"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3385,7 +3389,7 @@ Q3: Where are high-visibility vests and steel-toe boots mandatory without except
 export const LESSON_Q3_059_MD = `---
 id: listen_toeic_q3_059
 title: "Electric Vehicle Battery Manufacturing & Assembly Line"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3440,7 +3444,7 @@ Q3: What quality-control milestone did the battery plant record this quarter?
 export const LESSON_Q3_060_MD = `---
 id: listen_toeic_q3_060
 title: "Cruise Ship Itinerary Modification & Shore Excursions"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3495,7 +3499,7 @@ Q3: What will guests do instead of visiting St. Thomas tomorrow?
 export const LESSON_Q3_061_MD = `---
 id: listen_toeic_q3_061
 title: "Customer Support Resolution & Refund Processing"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3550,7 +3554,7 @@ Q3: How was the replacement item sent?
 export const LESSON_Q3_062_MD = `---
 id: listen_toeic_q3_062
 title: "Residential Property Open House & Mortgage Options"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3605,7 +3609,7 @@ Q3: What service are preferred lending partners offering inside the living room 
 export const LESSON_Q3_063_MD = `---
 id: listen_toeic_q3_063
 title: "Air Freight Temperature-Controlled Cargo & Delivery"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3660,7 +3664,7 @@ Q3: What instructions were given to ground handling teams?
 export const LESSON_Q3_064_MD = `---
 id: listen_toeic_q3_064
 title: "Construction Site Safety & Project Timeline Update"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3715,7 +3719,7 @@ Q3: What indoor tasks should the ground crew focus on tomorrow?
 export const LESSON_Q3_065_MD = `---
 id: listen_toeic_q3_065
 title: "Restaurant Menu Redesign & Food Safety Standards"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3770,7 +3774,7 @@ Q3: Why must kitchen staff strictly use color-coded prep stations?
 export const LESSON_Q3_066_MD = `---
 id: listen_toeic_q3_066
 title: "Enterprise Risk Assessment & Business Continuity Plan"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3825,7 +3829,7 @@ Q3: How is the enterprise further strengthening business continuity across branc
 export const LESSON_Q3_067_MD = `---
 id: listen_toeic_q3_067
 title: "Seasonal Apparel Launch & Store Display Guidelines"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3880,7 +3884,7 @@ Q3: How should promotional discount signs be handled before Friday morning?
 export const LESSON_Q3_068_MD = `---
 id: listen_toeic_q3_068
 title: "Same-Day Courier Delivery & Fleet Management"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3935,7 +3939,7 @@ Q3: What proof must drivers collect on their tablets for every completed deliver
 export const LESSON_Q3_069_MD = `---
 id: listen_toeic_q3_069
 title: "Annual Corporate Tax Audit & Deductible Expenses"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -3990,7 +3994,7 @@ Q3: What should staff do if they have questions about expense eligibility?
 export const LESSON_Q3_070_MD = `---
 id: listen_toeic_q3_070
 title: "Corporate Upskilling Program & Leadership Seminar"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4045,7 +4049,7 @@ Q3: What credential will employees earn upon completing all modules of the progr
 export const LESSON_Q3_071_MD = `---
 id: listen_toeic_q3_071
 title: "HVAC System Maintenance & Building Energy Efficiency"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4100,7 +4104,7 @@ Q3: What advice does Facilities Management give to staff working this Saturday?
 export const LESSON_Q3_072_MD = `---
 id: listen_toeic_q3_072
 title: "Airline Premium Lounge & Boarding Gate Announcement"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4155,7 +4159,7 @@ Q3: Besides priority members, who else may board Flight 308 at this time?
 export const LESSON_Q3_073_MD = `---
 id: listen_toeic_q3_073
 title: "UI/UX Design Sprint & Mobile App Accessibility"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4210,7 +4214,7 @@ Q3: What will the UI team deliver by tomorrow afternoon?
 export const LESSON_Q3_074_MD = `---
 id: listen_toeic_q3_074
 title: "Hotel Dynamic Pricing & Overbooking Strategy"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4265,7 +4269,7 @@ Q3: Why will management adjust its autumn pricing strategy next week?
 export const LESSON_Q3_075_MD = `---
 id: listen_toeic_q3_075
 title: "E-Commerce Payment Gateway Integration & Fraud Detection"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4320,7 +4324,7 @@ Q3: How does the new fraud detection tool identify suspicious checkout orders?
 export const LESSON_Q3_076_MD = `---
 id: listen_toeic_q3_076
 title: "Corporate Rebranding Launch & Media Kit Distribution"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4375,7 +4379,7 @@ Q3: What must regional marketing teams replace immediately?
 export const LESSON_Q3_077_MD = `---
 id: listen_toeic_q3_077
 title: "Commercial Office Building Expansion & Parking Facilities"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4430,7 +4434,7 @@ Q3: What can registered occupants request?
 export const LESSON_Q3_078_MD = `---
 id: listen_toeic_q3_078
 title: "Port Container Unloading & Cargo Crane Operations"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4485,7 +4489,7 @@ Q3: How long or under what condition are operations suspended?
 export const LESSON_Q3_079_MD = `---
 id: listen_toeic_q3_079
 title: "IT Project Migration & System Downtime Notification"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4540,7 +4544,7 @@ Q3: What are all staff strongly advised to do before leaving on Friday?
 export const LESSON_Q3_080_MD = `---
 id: listen_toeic_q3_080
 title: "Corporate Credit Facility & Line of Credit Renewal"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4595,7 +4599,7 @@ Q3: What must Mr. Sterling do before the end of the month to complete the renewa
 export const LESSON_Q3_081_MD = `---
 id: listen_toeic_q3_081
 title: "MICE International Convention & Catering Setup"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4650,7 +4654,7 @@ Q3: Where and when will the catered buffet lunch be served?
 export const LESSON_Q3_082_MD = `---
 id: listen_toeic_q3_082
 title: "Aircraft Maintenance Inspection & Flight Safety Standards"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4705,7 +4709,7 @@ Q3: What maintenance repair is needed near engine number two?
 export const LESSON_Q3_083_MD = `---
 id: listen_toeic_q3_083
 title: "Media Production Schedule & Location Shooting Permits"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4760,7 +4764,7 @@ Q3: What meal arrangement has been arranged for the cast and crew?
 export const LESSON_Q3_084_MD = `---
 id: listen_toeic_q3_084
 title: "Commercial Credit Risk & Borrower Appraisal"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4815,7 +4819,7 @@ Q3: What does the speaker recommend doing?
 export const LESSON_Q3_085_MD = `---
 id: listen_toeic_q3_085
 title: "Wind Turbine Offshore Farm Expansion & Grid Output"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4870,7 +4874,7 @@ Q3: When are full commercial operation and energy distribution slated to begin?
 export const LESSON_Q3_086_MD = `---
 id: listen_toeic_q3_086
 title: "Pharma Cold Chain Logistics & Temperature Monitoring"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4925,7 +4929,7 @@ Q3: What happens if a shipment experiences a temperature deviation exceeding fif
 export const LESSON_Q3_087_MD = `---
 id: listen_toeic_q3_087
 title: "Intellectual Property Patent Filing & Trademark Protection"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -4980,7 +4984,7 @@ Q3: What will the legal team focus on next week?
 export const LESSON_Q3_088_MD = `---
 id: listen_toeic_q3_088
 title: "Cross-Border E-Commerce & Overseas Customs Duties"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -5035,7 +5039,7 @@ Q3: How does the Delivered Duty Paid checkout option help overseas shoppers?
 export const LESSON_Q3_089_MD = `---
 id: listen_toeic_q3_089
 title: "Nuclear Power Plant Radiation Safety & Inspection"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -5090,7 +5094,7 @@ Q3: What did the environmental radiation readings across Reactors 1 and 2 show?
 export const LESSON_Q3_090_MD = `---
 id: listen_toeic_q3_090
 title: "EdTech Learning Management System & Interactive Modules"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -5145,7 +5149,7 @@ Q3: What capability does the new AI dashboard provide?
 export const LESSON_Q3_091_MD = `---
 id: listen_toeic_q3_091
 title: "Food Supply Chain Traceability & QR Code Tracking"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -5200,7 +5204,7 @@ Q3: How do consumers view farm details and temperature logs for fresh produce?
 export const LESSON_Q3_092_MD = `---
 id: listen_toeic_q3_092
 title: "Luxury Beach Resort Grand Opening & VIP Amenities"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -5255,7 +5259,7 @@ Q3: When will the Azure Beach Resort celebrate its official grand opening?
 export const LESSON_Q3_093_MD = `---
 id: listen_toeic_q3_093
 title: "Smart Agriculture Monitoring & Cattle Health Tracking"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -5310,7 +5314,7 @@ Q3: How are farmers alerted when cattle display early signs of illness or stress
 export const LESSON_Q3_094_MD = `---
 id: listen_toeic_q3_094
 title: "Commercial Property Fire Insurance & Safety Compliance"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -5365,7 +5369,7 @@ Q3: When and where will the annual fire safety audits begin?
 export const LESSON_Q3_095_MD = `---
 id: listen_toeic_q3_095
 title: "Airport Terminal Runway Renovation & Gate Reassignment"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -5420,7 +5424,7 @@ Q3: How will departing and arriving flights operate while Runway 2 North is clos
 export const LESSON_Q3_096_MD = `---
 id: listen_toeic_q3_096
 title: "Video Game Development & Closed Beta Testing"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -5475,7 +5479,7 @@ Q3: How and when can players sign up for the Cyber Realm closed beta?
 export const LESSON_Q3_097_MD = `---
 id: listen_toeic_q3_097
 title: "Electronics Retail Store Extended Warranty Policy"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -5530,7 +5534,7 @@ Q3: Which products are covered by Megatech Electronics' updated extended warrant
 export const LESSON_Q3_098_MD = `---
 id: listen_toeic_q3_098
 title: "Organic Agriculture Farm Certification Audit"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -5585,7 +5589,7 @@ Q3: When will certified inspectors visit farms applying for organic certificatio
 export const LESSON_Q3_099_MD = `---
 id: listen_toeic_q3_099
 title: "Intermodal Freight Transport & Railway Terminal Scheduling"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -5640,7 +5644,7 @@ Q3: Where is the newly expanded sea-to-rail intermodal transfer terminal situate
 export const LESSON_Q3_100_MD = `---
 id: listen_toeic_q3_100
 title: "Corporate Legal Contract Review & Nondisclosure Agreements"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -5695,7 +5699,7 @@ Q3: Where can managers download standard approved NDA templates?
 export const LESSON_Q3_101_MD = `---
 id: listen_toeic_q3_101
 title: "Hotel Housekeeping Quality Audit & Room Inspections"
-audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
@@ -5856,6 +5860,7 @@ const RAW_LESSONS_DATA: ListeningLesson[] = [
   ...EXTENDED_SHADOWING_LESSONS,
   ...ROADMAP_CURATED_AUDIO_LESSONS,
   ...DAILY_LIFE_CONVERSATIONS,
+  ...DAILY_LIFE_NEW_LESSONS.map(buildDailyLifeLesson),
 ];
 
 export const MOCK_LESSONS_DATA: ListeningLesson[] = ensureExtendedLessons(RAW_LESSONS_DATA);

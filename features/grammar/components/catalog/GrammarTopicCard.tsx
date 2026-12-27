@@ -15,6 +15,7 @@ export interface GrammarTopicCardProps {
     inProgress?: boolean;
     score?: number;
   };
+  showProgress?: boolean;
   compact?: boolean;
 }
 
@@ -45,10 +46,11 @@ const LEVEL_COVER_CONFIG: Record<
 export function GrammarTopicCard({
   topic,
   status,
+  showProgress = true,
 }: GrammarTopicCardProps) {
   const cover = LEVEL_COVER_CONFIG[topic.level];
-  const isCompleted = Boolean(status?.completed);
-  const isInProgress = Boolean(!isCompleted && status?.inProgress);
+  const isCompleted = Boolean(showProgress && status?.completed);
+  const isInProgress = Boolean(showProgress && !isCompleted && status?.inProgress);
 
   return (
     <Link
@@ -100,12 +102,12 @@ export function GrammarTopicCard({
         )}
       </div>
 
-      {/* Unboxed Typography directly on warm canvas */}
+      {/* Unboxed Typography directly on warm canvas (height-parity with GrammarTopicCardShimmer) */}
       <div className="pt-2.5 space-y-0.5">
         <p className="text-xs sm:text-[0.6875rem] font-semibold text-sub truncate">
           {topic.focus} · 5 câu
         </p>
-        <h3 className="text-sm sm:text-[0.9375rem] font-bold text-main group-hover:text-brand-text transition-colors line-clamp-2 leading-snug">
+        <h3 className="text-sm sm:text-[0.9375rem] font-bold text-main group-hover:text-brand-text transition-colors line-clamp-2 min-h-[2.75em] leading-snug">
           {topic.name}
         </h3>
         <p className="text-xs text-sub line-clamp-1">
@@ -116,14 +118,70 @@ export function GrammarTopicCard({
   );
 }
 
-export function GrammarTopicCardShimmer() {
+/**
+ * Pixel-exact single Grammar card skeleton matching `GrammarTopicCard` at both 390px and 1440px.
+ */
+export function GrammarTopicCardShimmer({
+  delayIndex = 0,
+  className = "",
+}: {
+  delayIndex?: number;
+  className?: string;
+}) {
+  const delayMs = Math.min(Math.max(0, delayIndex), 12) * 60;
+
   return (
-    <div className="select-none">
-      <ShimmerBox className="aspect-[16/10] w-full rounded-xl" />
-      <div className="pt-2.5 space-y-1.5">
-        <ShimmerText className="h-3 w-28" />
-        <ShimmerText className="h-4 w-4/5" />
-        <ShimmerText className="h-3 w-2/3 opacity-75" />
+    <div
+      data-testid="grammar-card-skeleton"
+      aria-hidden="true"
+      className={`skeleton-row select-none min-w-0 ${className}`}
+      style={{ "--d": `${delayMs}ms` } as React.CSSProperties}
+    >
+      <ShimmerBox className="aspect-[16/10] w-full rounded-xl border border-transparent" />
+      <div className="pt-2.5 space-y-0.5">
+        {/* Focus line parity (`text-xs sm:text-[0.6875rem]`) */}
+        <div className="relative text-xs sm:text-[0.6875rem] font-semibold">
+          <span className="invisible select-none">&nbsp;</span>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 right-0 flex items-center"
+          >
+            <ShimmerText className="h-3 w-28" />
+          </span>
+        </div>
+
+        {/* 2-line title slot parity (`min-h-[2.75em]`, `leading-snug`) */}
+        <div className="text-sm sm:text-[0.9375rem] font-bold leading-snug min-h-[2.75em]">
+          <div className="relative">
+            <span className="invisible select-none">&nbsp;</span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 right-0 flex items-center"
+            >
+              <ShimmerText className="h-3.5 w-11/12" />
+            </span>
+          </div>
+          <div className="relative">
+            <span className="invisible select-none">&nbsp;</span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 right-0 flex items-center"
+            >
+              <ShimmerText className="h-3.5 w-3/4 opacity-80" />
+            </span>
+          </div>
+        </div>
+
+        {/* English subtitle line parity (`text-xs`) */}
+        <div className="relative text-xs">
+          <span className="invisible select-none">&nbsp;</span>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 right-0 flex items-center"
+          >
+            <ShimmerText className="h-3 w-2/3 opacity-75" />
+          </span>
+        </div>
       </div>
     </div>
   );

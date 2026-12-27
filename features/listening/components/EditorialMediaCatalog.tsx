@@ -1,8 +1,23 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
-import { Check, Play, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import React from "react";
+import Link from "next/link";
+import {
+  AlertCircle,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Play,
+  RefreshCw,
+} from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import {
+  SMOOTH_CAROUSEL_CARD_WRAPPER_CLASS,
+  SMOOTH_CAROUSEL_NAV_BTN_CLASS,
+  SMOOTH_CAROUSEL_SLIDE_CLASS,
+  SMOOTH_CAROUSEL_TRACK_CLASS,
+  useSmoothHorizontalCarousel,
+} from "@/shared/hooks/useSmoothHorizontalCarousel";
 
 export const EDITORIAL_PAGE_SIZE = 5;
 
@@ -77,6 +92,7 @@ export interface EditorialMediaTileProps {
   isSelected?: boolean;
   isCompleted?: boolean;
   completedText?: string;
+  inProgressText?: string | null;
   onSelect: () => void;
   titleAs?: "h3" | "h4";
   footerActions?: React.ReactNode;
@@ -97,6 +113,7 @@ export function EditorialMediaTile({
   isSelected = false,
   isCompleted = false,
   completedText = "Đã học",
+  inProgressText = null,
   onSelect,
   titleAs = "h3",
   footerActions,
@@ -138,14 +155,22 @@ export function EditorialMediaTile({
                 <Play className="w-2.5 h-2.5 fill-current" />
                 <span className="hidden sm:inline">Đang chọn</span>
               </span>
+            ) : isCompleted ? (
+              <span
+                className="ml-auto inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 font-semibold shrink-0"
+                title="Đã hoàn thành"
+              >
+                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span className="hidden sm:inline">{completedText}</span>
+              </span>
             ) : (
-              isCompleted && (
+              inProgressText && (
                 <span
-                  className="ml-auto inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 font-semibold shrink-0"
-                  title="Đã hoàn thành"
+                  className="ml-auto inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-semibold shrink-0 tabular-nums"
+                  title={`Đang học · ${inProgressText}`}
                 >
-                  <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span className="hidden sm:inline">{completedText}</span>
+                  <span className="hidden sm:inline">Đang học · {inProgressText}</span>
+                  <span className="sm:hidden">{inProgressText}</span>
                 </span>
               )
             )}
@@ -194,7 +219,7 @@ export function EditorialMediaTile({
     <button
       type="button"
       onClick={onSelect}
-      className={`group flex flex-col w-full h-full text-left bg-transparent border-0 rounded-xl cursor-pointer select-none active:scale-[0.99] transition-opacity duration-200 focus-visible:outline-2 focus-visible:outline-[var(--color-primary-ring)] min-w-0 ${className}`}
+      className={`group flex flex-col w-full h-full text-left bg-transparent border-0 rounded-xl cursor-pointer select-none active:scale-[0.99] transition-transform duration-150 ease-out focus-visible:outline-2 focus-visible:outline-[var(--color-primary-ring)] min-w-0 ${className}`}
     >
       {content}
     </button>
@@ -205,6 +230,13 @@ export interface EditorialCarouselRowProps<T extends { id?: string | number }> {
   headerLeft: React.ReactNode;
   items: T[];
   renderItem: (item: T) => React.ReactNode;
+  renderPendingCard?: (index: number) => React.ReactNode;
+  totalCount?: number;
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  loadMoreError?: string;
+  onTriggerLoadMore?: () => void;
+  onRetryLoadMore?: () => void;
   onShuffle?: () => void;
   isShuffling?: boolean;
   shuffleLabel?: string;
@@ -212,15 +244,25 @@ export interface EditorialCarouselRowProps<T extends { id?: string | number }> {
   ariaLabelPrefix: string;
   includeActionsRowSkeleton?: boolean;
   padShortTail?: boolean;
+  viewAllHref?: string;
+  onViewAllClick?: () => void;
+  sectionLayoutSlug?: string;
 }
 
 /**
- * Shared 5-column unboxed carousel row for Dictation & Shadowing lesson listings.
+ * Shared 5-column unboxed carousel row for Editorial & Study catalog listings.
  */
 export function EditorialCarouselRow<T extends { id?: string | number }>({
   headerLeft,
   items,
   renderItem,
+  renderPendingCard,
+  totalCount,
+  hasMore = false,
+  isLoadingMore = false,
+  loadMoreError,
+  onTriggerLoadMore,
+  onRetryLoadMore,
   onShuffle,
   isShuffling = false,
   shuffleLabel = "Đổi bài",
@@ -228,91 +270,78 @@ export function EditorialCarouselRow<T extends { id?: string | number }>({
   ariaLabelPrefix,
   includeActionsRowSkeleton = false,
   padShortTail = false,
+  viewAllHref,
+  onViewAllClick,
+  sectionLayoutSlug,
 }: EditorialCarouselRowProps<T>) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const isProgrammaticScrollRef = useRef(false);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
-  const [isMobileView, setIsMobileView] = useState(false);
+  const expectedTotal = Math.max(totalCount ?? items.length, items.length);
 
   const pages = React.useMemo(
     () => chunkEditorialPages(items, EDITORIAL_PAGE_SIZE, padShortTail),
     [items, padShortTail]
   );
 
-  const totalPages = isMobileView ? items.length : pages.length;
+  const desktopTotalPages = Math.max(
+    1,
+    padShortTail ? pages.length : Math.ceil(expectedTotal / EDITORIAL_PAGE_SIZE)
+  );
 
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia("(max-width: 639px)");
-    const syncMobile = () => setIsMobileView(mq.matches);
-    const raf = window.requestAnimationFrame(syncMobile);
-    mq.addEventListener("change", syncMobile);
-    return () => {
-      window.cancelAnimationFrame(raf);
-      mq.removeEventListener("change", syncMobile);
-    };
-  }, []);
-
-  const updateScrollBounds = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const mobile = typeof window !== "undefined" && window.innerWidth < 640;
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    setCanScrollLeft(scrollLeft > 8);
-    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 8);
-    if (!isProgrammaticScrollRef.current && clientWidth > 0) {
-      const gap = mobile ? 16 : 20;
-      const maxSteps = mobile ? items.length : pages.length;
-      const page = Math.round(scrollLeft / (clientWidth + gap));
-      setCurrentPage(Math.max(0, Math.min(maxSteps - 1, page)));
-    }
-  }, [items.length, pages.length]);
-
-  useEffect(() => {
-    updateScrollBounds();
-    window.addEventListener("resize", updateScrollBounds);
-    return () => window.removeEventListener("resize", updateScrollBounds);
-  }, [updateScrollBounds, items]);
-
-  const scrollToDirection = (direction: "left" | "right") => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const mobile = typeof window !== "undefined" && window.innerWidth < 640;
-    const maxSteps = mobile ? items.length : pages.length;
-    const gap = mobile ? 16 : 20;
-    const targetPage = direction === "left" ? currentPage - 1 : currentPage + 1;
-    const clamped = Math.max(0, Math.min(maxSteps - 1, targetPage));
-    setCurrentPage(clamped);
-    setCanScrollLeft(clamped > 0);
-    setCanScrollRight(clamped < maxSteps - 1);
-    isProgrammaticScrollRef.current = true;
-
-    let targetLeft = clamped * (el.clientWidth + gap);
-    if (mobile) {
-      const cardEl = el.querySelectorAll<HTMLElement>("[data-carousel-item='true']")[clamped];
-      if (cardEl) targetLeft = cardEl.offsetLeft;
-    } else {
-      const slideEl = el.children[clamped] as HTMLElement | undefined;
-      if (slideEl) targetLeft = slideEl.offsetLeft;
-    }
-
-    el.scrollTo({ left: targetLeft, behavior: "smooth" });
-    window.setTimeout(() => {
-      isProgrammaticScrollRef.current = false;
-      updateScrollBounds();
-    }, 450);
-  };
+  const {
+    scrollRef,
+    currentPage,
+    totalPages,
+    canScrollLeft,
+    canScrollRight,
+    newlyAppendedStartIndex,
+    scrollToDirection,
+    handleScroll,
+    handleKeyDown,
+  } = useSmoothHorizontalCarousel({
+    itemsCount: items.length,
+    totalCount: expectedTotal,
+    pagesCount: pages.length,
+    desktopTotalPages,
+    hasMore,
+    pageSize: EDITORIAL_PAGE_SIZE,
+    onTriggerLoadMore,
+    enabled: expectedTotal > 0,
+  });
 
   if (items.length === 0 && !isShuffling) return null;
 
+  const pendingSlotsCount = hasMore
+    ? Math.min(EDITORIAL_PAGE_SIZE, Math.max(1, expectedTotal - items.length))
+    : 0;
+
   return (
-    <section className="space-y-3.5 min-w-0">
-      <div className="flex items-center justify-between gap-2 sm:gap-4">
+    <div className="space-y-3.5 min-w-0">
+      <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-8">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">{headerLeft}</div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {(viewAllHref || onViewAllClick) && (
+            <Link
+              href={viewAllHref || "#"}
+              onClick={(e) => {
+                if (
+                  onViewAllClick &&
+                  !e.metaKey &&
+                  !e.ctrlKey &&
+                  !e.shiftKey &&
+                  !e.altKey &&
+                  e.button === 0
+                ) {
+                  e.preventDefault();
+                  onViewAllClick();
+                }
+              }}
+              className="text-xs font-bold text-brand-text hover:underline whitespace-nowrap inline-flex items-center gap-1 px-2 py-1 rounded-full hover:bg-brand-tint/60 transition-colors"
+            >
+              <span>Xem tất cả</span>
+              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          )}
+
           {onShuffle && (
             <button
               type="button"
@@ -340,7 +369,7 @@ export function EditorialCarouselRow<T extends { id?: string | number }>({
                 onClick={() => scrollToDirection("left")}
                 disabled={!canScrollLeft}
                 aria-label={`Lướt trái ${ariaLabelPrefix}`}
-                className="w-8 h-8 rounded-full border border-theme bg-surface text-sub lg:hover:text-brand-text lg:hover:border-brand/50 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
+                className={SMOOTH_CAROUSEL_NAV_BTN_CLASS}
               >
                 <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
               </button>
@@ -350,7 +379,7 @@ export function EditorialCarouselRow<T extends { id?: string | number }>({
                 onClick={() => scrollToDirection("right")}
                 disabled={!canScrollRight}
                 aria-label={`Lướt phải ${ariaLabelPrefix}`}
-                className="w-8 h-8 rounded-full border border-theme bg-surface text-sub lg:hover:text-brand-text lg:hover:border-brand/50 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
+                className={SMOOTH_CAROUSEL_NAV_BTN_CLASS}
               >
                 <ChevronRight className="w-4 h-4 stroke-[2.2]" />
               </button>
@@ -370,31 +399,93 @@ export function EditorialCarouselRow<T extends { id?: string | number }>({
           ))}
         </div>
       ) : (
-        <div className="relative">
+        <div
+          className="relative"
+          data-section-layout={sectionLayoutSlug}
+          aria-roledescription="carousel"
+          onKeyDown={handleKeyDown}
+        >
           <div
             ref={scrollRef}
-            onScroll={updateScrollBounds}
-            className="flex items-start sm:items-stretch gap-4 sm:gap-5 overflow-x-auto scroll-smooth no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1 -my-1 snap-x snap-mandatory"
+            onScroll={handleScroll}
+            className={SMOOTH_CAROUSEL_TRACK_CLASS}
           >
             {pages.map((pageItems, pageIdx) => (
-              <div
-                key={pageIdx}
-                className="contents sm:grid sm:w-full sm:min-w-full sm:shrink-0 sm:snap-start sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 sm:gap-4 xl:gap-5"
-              >
-                {pageItems.map((item, itemIdx) => (
-                  <div
-                    key={`${String(item.id ?? itemIdx)}_${itemIdx}`}
-                    data-carousel-item="true"
-                    className="w-full min-w-full shrink-0 snap-start sm:w-auto sm:min-w-0 sm:shrink"
-                  >
-                    {renderItem(item)}
-                  </div>
-                ))}
+              <div key={pageIdx} className={SMOOTH_CAROUSEL_SLIDE_CLASS}>
+                {pageItems.map((item, itemIdx) => {
+                  const globalIdx = pageIdx * EDITORIAL_PAGE_SIZE + itemIdx;
+                  const isAppended =
+                    Boolean(onTriggerLoadMore) && globalIdx >= newlyAppendedStartIndex;
+                  return (
+                    <div
+                      key={`${String(item.id ?? itemIdx)}_${pageIdx}_${itemIdx}`}
+                      data-carousel-item="true"
+                      className={`${SMOOTH_CAROUSEL_CARD_WRAPPER_CLASS}${
+                        isAppended ? " animate-carousel-card-in" : ""
+                      }`}
+                      style={
+                        isAppended
+                          ? {
+                              animationDelay: `${(itemIdx % EDITORIAL_PAGE_SIZE) * 30}ms`,
+                            }
+                          : undefined
+                      }
+                    >
+                      {renderItem(item)}
+                    </div>
+                  );
+                })}
               </div>
             ))}
+
+            {hasMore && (
+              <div data-carousel-pending="true" className={SMOOTH_CAROUSEL_SLIDE_CLASS}>
+                {loadMoreError ? (
+                  <div
+                    data-carousel-item="true"
+                    role="alert"
+                    className="w-full min-w-full shrink-0 snap-start sm:col-span-full rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-2.5 text-xs sm:text-sm text-main">
+                      <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
+                      <span>{loadMoreError}</span>
+                    </div>
+                    {onRetryLoadMore && (
+                      <button
+                        type="button"
+                        onClick={onRetryLoadMore}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand text-white text-xs font-bold hover:bg-brand-hover cursor-pointer shrink-0 self-start sm:self-auto transition-colors"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        <span>Thử lại</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  Array.from({ length: pendingSlotsCount }, (_, idx) => (
+                    <div
+                      key={`pending-${idx}`}
+                      data-carousel-item="true"
+                      className={`${SMOOTH_CAROUSEL_CARD_WRAPPER_CLASS}${
+                        idx > 0 ? " hidden sm:block" : ""
+                      }`}
+                    >
+                      {renderPendingCard ? (
+                        renderPendingCard(idx)
+                      ) : (
+                        <EditorialTileSkeleton
+                          includeActionsRow={includeActionsRowSkeleton}
+                          className={isLoadingMore ? "opacity-100" : "opacity-80"}
+                        />
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }

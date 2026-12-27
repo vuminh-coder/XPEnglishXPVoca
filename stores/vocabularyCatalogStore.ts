@@ -99,7 +99,7 @@ export function buildVocabCategoryPageCacheKey(params: VocabCategoryThemeQueryPa
   const normSearch = (params.search || "").trim().toLowerCase();
   const normSort = (params.sort || "order").trim().toLowerCase() || "order";
   const normPage = params.page && params.page > 0 ? params.page : 1;
-  const normLimit = params.limit && params.limit > 0 ? params.limit : 8;
+  const normLimit = params.limit && params.limit > 0 ? params.limit : 15;
   return `${VOCAB_CATALOG_CACHE_VERSION}__${userScope}__vocab:${normTab}__cat:${normCategory}__lvl:${normLevel}__q:${normSearch}__s:${normSort}__p:${normPage}__l:${normLimit}`;
 }
 
@@ -113,13 +113,13 @@ export function pickVocabThemeCatalogCard(raw: any): VocabThemeCatalogItem {
     name: String(raw?.name || raw?.nameVn || ""),
     nameEn: String(raw?.nameEn || "Vocabulary Topic"),
     ...(typeof raw?.icon === "string" && raw.icon ? { icon: raw.icon } : {}),
-    totalVocabs: typeof raw?.totalVocabs === "number" ? raw.totalVocabs : 20,
-    difficulty: typeof raw?.difficulty === "number" ? raw.difficulty : 1,
+    totalVocabs: typeof raw?.totalVocabs === "number" ? raw?.totalVocabs : 20,
+    difficulty: typeof raw?.difficulty === "number" ? raw?.difficulty : 1,
     tier: raw?.tier === "advanced" ? "advanced" : "basic",
     cefrLabel: String(raw?.cefrLabel || "A1"),
     categorySlug: normalizeVocabCategorySlug(raw?.categorySlug) === "all" ||
       normalizeVocabCategorySlug(raw?.categorySlug) === "started"
-      ? "basic-daily"
+      ? "basic-communication-people"
       : (normalizeVocabCategorySlug(raw?.categorySlug) as VocabCategorySlug),
     orderIndex: typeof raw?.orderIndex === "number" ? raw.orderIndex : 0,
     ...(typeof raw?.learnedCount === "number" ? { learnedCount: raw.learnedCount } : {}),
@@ -215,7 +215,7 @@ function sanitizeHydratedCategoryPages(
       };
     }
   }
-  return trimSessionSwrMap(next, 48);
+  return trimSessionSwrMap(next, 96);
 }
 
 export interface VocabularyCatalogFilters {
@@ -342,6 +342,15 @@ interface VocabularyCatalogStoreState {
   getCachedCategoryThemesSnapshot: (
     params: VocabCategoryThemeQueryParams
   ) => { data: VocabCategoryPageResult; timestamp: number; isStale: boolean; isFresh: boolean } | null;
+  getCachedCategoryThemesSequenceSnapshot: (
+    params: Omit<VocabCategoryThemeQueryParams, "page">
+  ) => {
+    themes: VocabThemeCatalogItem[];
+    total: number;
+    loadedPage: number;
+    isStale: boolean;
+    isFresh: boolean;
+  } | null;
 
   // SWR Actions
   fetchVocabCategories: (options?: {
@@ -457,7 +466,7 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
     if (Object.keys(nextCats).length > 0 || Object.keys(nextPages).length > 0) {
       set((state) => ({
         categoriesByKey: { ...nextCats, ...state.categoriesByKey },
-        categoryThemesCache: trimSessionSwrMap({ ...nextPages, ...state.categoryThemesCache }, 48),
+        categoryThemesCache: trimSessionSwrMap({ ...nextPages, ...state.categoryThemesCache }, 96),
       }));
     }
   },
@@ -495,6 +504,48 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
     return {
       data: entry.data,
       timestamp: entry.timestamp,
+      isStale,
+      isFresh: !isStale,
+    };
+  },
+
+  getCachedCategoryThemesSequenceSnapshot: (params) => {
+    const first = get().getCachedCategoryThemesSnapshot({ ...params, page: 1 });
+    if (!first) return null;
+
+    const merged: VocabThemeCatalogItem[] = [];
+    const seen = new Set<string>();
+    for (const item of first.data.themes) {
+      if (item?.id && !seen.has(item.id)) {
+        seen.add(item.id);
+        merged.push(item);
+      }
+    }
+
+    let loadedPage = 1;
+    let isStale = first.isStale;
+    let total = first.data.total;
+    const limit = params.limit && params.limit > 0 ? params.limit : 15;
+
+    for (let nextPage = 2; nextPage <= 20; nextPage++) {
+      if (merged.length >= total) break;
+      const nextSnap = get().getCachedCategoryThemesSnapshot({ ...params, page: nextPage, limit });
+      if (!nextSnap || nextSnap.data.themes.length === 0) break;
+      for (const item of nextSnap.data.themes) {
+        if (item?.id && !seen.has(item.id)) {
+          seen.add(item.id);
+          merged.push(item);
+        }
+      }
+      loadedPage = nextPage;
+      total = Math.max(total, nextSnap.data.total);
+      if (nextSnap.isStale) isStale = true;
+    }
+
+    return {
+      themes: merged,
+      total,
+      loadedPage,
       isStale,
       isFresh: !isStale,
     };
@@ -657,7 +708,7 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
           : typeof json.pagination?.total === "number"
           ? json.pagination.total
           : themes.length;
-      const limit = params.limit && params.limit > 0 ? params.limit : 8;
+      const limit = params.limit && params.limit > 0 ? params.limit : 15;
       const totalPages = Math.max(1, Math.ceil(total / limit));
       const payload: VocabCategoryPageResult = { themes, total, totalPages };
 
@@ -674,7 +725,7 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
               version: VOCAB_CATALOG_CACHE_VERSION,
             },
           },
-          48
+          96
         );
         writeSessionSwr(VOCAB_CATEGORY_PAGES_SESSION_KEY, nextPages);
         return { categoryThemesCache: nextPages };

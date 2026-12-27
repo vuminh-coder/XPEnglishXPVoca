@@ -23,7 +23,7 @@ export function VocabularyHeaderSkeleton() {
             Luyện Từ &amp; Câu
           </h1>
           <span className="text-xs font-medium text-sub tabular-nums">
-            215 chủ đề (A1–C2)
+            11 chủ đề · 219 bài (A1–C2)
           </span>
         </div>
         <p className="text-xs sm:text-sm text-sub">

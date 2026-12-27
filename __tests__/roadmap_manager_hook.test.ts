@@ -12,6 +12,7 @@ import {
 } from "@/features/roadmap/utils/roadmapSessionSync";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useAuthStore } from "@/stores/authStore";
+import { useRoadmapCatalogStore } from "@/stores/roadmapCatalogStore";
 import { DEFAULT_LEARNER_USER } from "@/stores/userStore";
 import type { User } from "@/shared/types";
 
@@ -62,13 +63,22 @@ describe("useRoadmapManager Hook Standards & Storage Isolation (__tests__/roadma
       })
     );
 
+    if (typeof window !== "undefined") {
+      window.sessionStorage.clear();
+    }
+    useRoadmapCatalogStore.getState().invalidateCache("all");
+
     // Set default guest state
-    useAuthStore.setState({ user: null });
+    useAuthStore.setState({ user: null, hasCheckedSession: false, isCheckingSession: false });
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    useAuthStore.setState({ user: null });
+    if (typeof window !== "undefined") {
+      window.sessionStorage.clear();
+    }
+    useRoadmapCatalogStore.getState().invalidateCache("all");
+    useAuthStore.setState({ user: null, hasCheckedSession: false, isCheckingSession: false });
   });
 
   it("1. Initializes with empty sets and records on SSR snapshot, then hydrates local data after mount (R2)", async () => {

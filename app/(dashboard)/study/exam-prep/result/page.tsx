@@ -302,6 +302,7 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
   }
 
   const handleReturnToHub = () => {
+    useExamCatalogStore.getState().quitExamToHub();
     router.push("/study/exam-prep");
   };
 

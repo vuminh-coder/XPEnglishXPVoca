@@ -1,6 +1,8 @@
 {
   "description": "Danh sách hostname nhánh Neon dev/preview được phép chạy prisma db seed (chỉ ghi hostname, tuyệt đối KHÔNG ghi mật khẩu hay URL đầy đủ).",
   "allowedDevHosts": [
+    "ep-blue-snow-bo17oapm-pooler.c-11.us-east-2.aws.neon.tech",
+    "ep-blue-snow-bo17oapm.c-11.us-east-2.aws.neon.tech",
     "ep-lucky-mode-ahcbqp9d-pooler.c-3.us-east-1.aws.neon.tech",
     "ep-lucky-mode-ahcbqp9d.c-3.us-east-1.aws.neon.tech"
   ]

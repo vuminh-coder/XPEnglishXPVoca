@@ -125,8 +125,11 @@ export function useGrammarExercise({
     const currentUser = useUserStore.getState().user;
     const isAuthenticatedUser = Boolean(currentUser?.id && currentUser.id !== "local_user");
 
-    // Save to local grammar progress store
+    // Save to local grammar progress store & mark catalog SWR stale
     recordQuizResult(topicId, correctCount, exercises.length);
+    void import("@/stores/grammarCatalogStore")
+      .then((m) => m.useGrammarCatalogStore.getState().markGrammarCachesStale(topicId))
+      .catch(() => {});
 
     if (!isAuthenticatedUser) {
       // Guest: update local state once without firing server APIs

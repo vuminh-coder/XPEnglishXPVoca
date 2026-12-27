@@ -18,6 +18,7 @@ import {
   buildAudioTopicPrismaWhere,
   isValidAudioSectionSlug,
   matchesAudioLevelFilter,
+  normalizeAudioSectionSlug,
   parseDurationToSeconds,
   prioritizeCuratedLessonsFirst,
   resolveAudioTopicSlug,
@@ -25,16 +26,36 @@ import {
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 import { isVideoLessonIdentifier } from "@/features/listening/utils/lessonMedia";
+import {
+  evaluateDualModeLessonProgress,
+  type PracticeSkillMode,
+} from "@/features/listening/utils/listeningProgressHelper";
 
-function mapListeningDbRowToClient(lesson: any, curatedById: Map<string, any>) {
+function sanitizeAudioUrlForClient(url: unknown): string {
+  const raw = typeof url === "string" ? url.trim() : "";
+  if (!raw || /soundhelix\.com/i.test(raw)) return "tts://en-US";
+  return raw;
+}
+
+function mapListeningDbRowToClient(
+  lesson: any,
+  curatedById: Map<string, any>,
+  practiceMode: PracticeSkillMode = "dictation"
+) {
   const userProgress = lesson.progresses?.[0] || null;
-  const completedCount = Array.isArray(userProgress?.completedSentences)
-    ? userProgress.completedSentences.length
-    : 0;
-  const isCompleted = userProgress?.status === "COMPLETED";
   const ytId = extractYouTubeVideoId(lesson.audioUrl || "");
   const isYtVideo = Boolean(ytId) || isVideoLessonIdentifier(lesson.id, lesson);
   const curated = !isYtVideo ? curatedById.get(lesson.id) : undefined;
+  const totalSentences =
+    curated?.transcript?.length ||
+    (Array.isArray(lesson.transcript) ? lesson.transcript.length : 0);
+
+  const dual = evaluateDualModeLessonProgress(userProgress, totalSentences);
+  const isShadowing = practiceMode === "shadowing";
+  const modeStatus = isShadowing ? dual.shadowingStatus : dual.dictationStatus;
+  const modeCompletedCount = isShadowing
+    ? dual.shadowingCompleted
+    : dual.dictationCompleted;
 
   return {
     id: lesson.id,
@@ -43,21 +64,34 @@ function mapListeningDbRowToClient(lesson: any, curatedById: Map<string, any>) {
     level: curated?.level || lesson.level,
     duration: curated?.duration || lesson.duration,
     accent: curated?.accent || lesson.accent,
-    audioUrl: curated?.audioUrl || lesson.audioUrl,
+    audioUrl: isYtVideo
+      ? lesson.audioUrl
+      : sanitizeAudioUrlForClient(curated?.audioUrl || lesson.audioUrl),
     imageUrl: curated?.imageUrl || lesson.imageUrl,
     orderIndex: lesson.orderIndex ?? 0,
-    ...(curated?.transcript ? { totalSentences: curated.transcript.length } : {}),
-    userStatus: isCompleted ? "COMPLETED" : userProgress?.status || "NOT_STARTED",
-    completedSentencesCount: completedCount,
+    ...(totalSentences > 0 ? { totalSentences } : {}),
+    userStatus: modeStatus,
+    dictationStatus: dual.dictationStatus,
+    shadowingStatus: dual.shadowingStatus,
+    completedSentencesCount: modeCompletedCount,
     completedSentences: userProgress?.completedSentences || [],
     bookmarkedSentences: userProgress?.bookmarkedSentences || [],
     lastPracticedAt: userProgress?.lastPracticedAt || null,
-    ...(isYtVideo ? { isVideo: true, externalId: ytId || undefined } : {}),
+    ...(!isYtVideo
+      ? {
+          _topicSlug: resolveAudioTopicSlug({
+            id: lesson.id,
+            category: curated?.category || lesson.category,
+            title: curated?.title || lesson.title,
+          }),
+        }
+      : { isVideo: true, externalId: ytId || undefined }),
   };
 }
 
 function buildFilteredAudioFallback({
   topic,
+  tab,
   category,
   level,
   search,
@@ -66,6 +100,7 @@ function buildFilteredAudioFallback({
   limit,
 }: {
   topic: string | null;
+  tab: PracticeSkillMode;
   category: string | null;
   level: string | null;
   search: string | null;
@@ -82,9 +117,12 @@ function buildFilteredAudioFallback({
   if (category && category !== "ALL") {
     pool = pool.filter((l) => l.category === category);
   }
-  if (topic && topic !== "all" && isValidAudioSectionSlug(topic)) {
+  const normalizedTopic = topic && topic !== "all" ? normalizeAudioSectionSlug(topic) : null;
+  if (normalizedTopic) {
     pool = pool.filter(
-      (l) => resolveAudioTopicSlug({ category: l.category, title: l.title }) === topic
+      (l) =>
+        resolveAudioTopicSlug({ id: l.id, category: l.category, title: l.title }) ===
+        normalizedTopic
     );
   }
   if (level && level !== "ALL" && level !== "Tất cả") {
@@ -111,7 +149,7 @@ function buildFilteredAudioFallback({
       String(a.title || "").localeCompare(String(b.title || ""))
     );
   } else {
-    pool = prioritizeCuratedLessonsFirst(pool);
+    pool = prioritizeCuratedLessonsFirst(pool, tab);
   }
 
   const total = pool.length;
@@ -122,15 +160,22 @@ function buildFilteredAudioFallback({
     level: lesson.level,
     duration: lesson.duration,
     accent: lesson.accent,
-    audioUrl: lesson.audioUrl,
+    audioUrl: sanitizeAudioUrlForClient(lesson.audioUrl),
     imageUrl: lesson.imageUrl,
     totalSentences: lesson.transcript?.length || 0,
     userStatus: "NOT_STARTED",
+    dictationStatus: "NOT_STARTED",
+    shadowingStatus: "NOT_STARTED",
     userProgressPercent: 0,
     completedSentencesCount: 0,
     completedSentences: [],
     bookmarkedSentences: [],
     lastPracticedAt: null,
+    _topicSlug: resolveAudioTopicSlug({
+      id: lesson.id,
+      category: lesson.category,
+      title: lesson.title,
+    }),
   }));
 
   return { lessons, total };
@@ -151,7 +196,7 @@ export async function GET(request: Request) {
   const rawPage = parseInt(searchParams.get("page") || "1", 10);
   const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
   const limitParam = searchParams.get("limit");
-  const defaultLimit = isTopicPagedMode ? 8 : 150;
+  const defaultLimit = isTopicPagedMode ? 15 : 150;
   const parsedLimit = limitParam ? parseInt(limitParam, 10) : defaultLimit;
   const maxLimit = isTopicPagedMode ? 300 : 200;
   const takeLimit = Number.isFinite(parsedLimit)
@@ -176,30 +221,40 @@ export async function GET(request: Request) {
           data: [],
           lessons: [],
           total: 0,
-          pagination: { total: 0, page, limit: takeLimit, totalPages: 1 },
+          hasMore: false,
+          pagination: { total: 0, page, limit: takeLimit, totalPages: 1, hasMore: false },
         },
         { headers: { "Cache-Control": cacheControlHeader } }
       );
     }
 
-    const sharedModeScope = mode === "audio" ? "audio" : tab;
-    const topicCacheKey = `listening_lessons_paged_v1:${sharedModeScope}:${topicParam || "all"}:${category || "ALL"}:${level || "ALL"}:${search || ""}:${sort}:${page}:${takeLimit}:${userId || "guest"}`;
+    const normalizedTopicKey =
+      topicParam && topicParam !== "all" && topicParam !== "completed"
+        ? normalizeAudioSectionSlug(topicParam) || topicParam
+        : topicParam || "all";
+    const sharedModeScope = tab;
+    const topicCacheKey = `listening_lessons_paged_v2:${sharedModeScope}:${normalizedTopicKey}:${category || "ALL"}:${level || "ALL"}:${search || ""}:${sort}:${page}:${takeLimit}:${userId || "guest"}`;
     const cachedPaged = memoryCache.get<{
       lessons: any[];
       total: number;
     }>(topicCacheKey);
     if (cachedPaged) {
+      const hasMore =
+        cachedPaged.lessons.length > 0 &&
+        skip + cachedPaged.lessons.length < cachedPaged.total;
       return NextResponse.json(
         {
           success: true,
           data: cachedPaged.lessons,
           lessons: cachedPaged.lessons,
           total: cachedPaged.total,
+          hasMore,
           pagination: {
             total: cachedPaged.total,
             page,
             limit: takeLimit,
             totalPages: Math.max(1, Math.ceil(cachedPaged.total / takeLimit)),
+            hasMore,
           },
         },
         {
@@ -219,7 +274,7 @@ export async function GET(request: Request) {
     }
     if (topicParam === "completed" && userId) {
       andConditions.push({
-        progresses: { some: { userId, status: "COMPLETED" } },
+        progresses: { some: { userId } },
       });
     } else if (topicParam && topicParam !== "all" && isValidAudioSectionSlug(topicParam)) {
       andConditions.push(buildAudioTopicPrismaWhere(topicParam));
@@ -256,8 +311,10 @@ export async function GET(request: Request) {
             where: { userId },
             take: 1,
             select: {
+              id: true,
               status: true,
               completedSentences: true,
+              inlineAiScores: true,
               bookmarkedSentences: true,
               lastPracticedAt: true,
             },
@@ -270,7 +327,32 @@ export async function GET(request: Request) {
       let total = 0;
       let mappedRows: any[] = [];
 
-      if (sort === "title_asc") {
+      if (topicParam === "completed" && userId) {
+        const dbRows = await prisma.listeningLesson.findMany({
+          where: whereClause,
+          orderBy: [{ orderIndex: "asc" }, { id: "asc" }],
+          take: Math.max(skip + takeLimit, 300),
+          select: selectShape,
+        });
+        const completedFiltered = dbRows
+          .map((row: any) => mapListeningDbRowToClient(row, curatedById, tab))
+          .filter((item) => item.userStatus === "COMPLETED");
+        const ordered =
+          sort === "title_asc"
+            ? [...completedFiltered].sort((a, b) =>
+                String(a.title || "").localeCompare(String(b.title || ""))
+              )
+            : sort === "shortest"
+              ? [...completedFiltered].sort(
+                  (a, b) =>
+                    parseDurationToSeconds(a.duration) -
+                      parseDurationToSeconds(b.duration) ||
+                    String(a.id).localeCompare(String(b.id))
+                )
+              : prioritizeCuratedLessonsFirst(completedFiltered, tab);
+        total = ordered.length;
+        mappedRows = ordered.slice(skip, skip + takeLimit);
+      } else if (sort === "title_asc") {
         const [countRes, dbRows] = await Promise.all([
           prisma.listeningLesson.count({ where: whereClause }),
           prisma.listeningLesson.findMany({
@@ -282,12 +364,10 @@ export async function GET(request: Request) {
           }),
         ]);
         total = countRes;
-        mappedRows = dbRows.map((row: any) => mapListeningDbRowToClient(row, curatedById));
+        mappedRows = dbRows.map((row: any) => mapListeningDbRowToClient(row, curatedById, tab));
       } else {
-        // NOTE: In `listening_lessons`, TOEIC drills share `orderIndex = 0` below curated
-        // dialogues (`orderIndex = 3..20`) and `duration` mixes `"0:42"` and `"03:45"`.
-        // Apply all topic/level/search filters in PostgreSQL first, then keep curated dialogs
-        // ahead of TOEIC drills (`popular`) or parse seconds (`shortest`) before slicing.
+        // Apply all topic/level/search filters in PostgreSQL first, then keep mode-appropriate
+        // lessons ahead (`popular`) or parse seconds (`shortest`) before slicing.
         const [countRes, dbRows] = await Promise.all([
           prisma.listeningLesson.count({ where: whereClause }),
           prisma.listeningLesson.findMany({
@@ -298,7 +378,7 @@ export async function GET(request: Request) {
           }),
         ]);
         total = countRes;
-        const allMapped = dbRows.map((row: any) => mapListeningDbRowToClient(row, curatedById));
+        const allMapped = dbRows.map((row: any) => mapListeningDbRowToClient(row, curatedById, tab));
         const ordered =
           sort === "shortest"
             ? [...allMapped].sort(
@@ -307,11 +387,12 @@ export async function GET(request: Request) {
                     parseDurationToSeconds(b.duration) ||
                   String(a.id).localeCompare(String(b.id))
               )
-            : prioritizeCuratedLessonsFirst(allMapped);
+            : prioritizeCuratedLessonsFirst(allMapped, tab);
         mappedRows = ordered.slice(skip, skip + takeLimit);
       }
 
       memoryCache.set(topicCacheKey, { lessons: mappedRows, total }, 60);
+      const hasMore = mappedRows.length > 0 && skip + mappedRows.length < total;
 
       return NextResponse.json(
         {
@@ -319,11 +400,13 @@ export async function GET(request: Request) {
           data: mappedRows,
           lessons: mappedRows,
           total,
+          hasMore,
           pagination: {
             total,
             page,
             limit: takeLimit,
             totalPages: Math.max(1, Math.ceil(total / takeLimit)),
+            hasMore,
           },
         },
         {
@@ -338,6 +421,7 @@ export async function GET(request: Request) {
         console.warn("[API listening/lessons] DB unavailable, using filtered curated fallback:", error);
         const fallback = buildFilteredAudioFallback({
           topic: topicParam,
+          tab,
           category,
           level,
           search,
@@ -345,18 +429,23 @@ export async function GET(request: Request) {
           skip,
           limit: takeLimit,
         });
+        const hasMore =
+          fallback.lessons.length > 0 &&
+          skip + fallback.lessons.length < fallback.total;
         return NextResponse.json(
           {
             success: true,
             data: fallback.lessons,
             lessons: fallback.lessons,
             total: fallback.total,
+            hasMore,
             fallback: true,
             pagination: {
               total: fallback.total,
               page,
               limit: takeLimit,
               totalPages: Math.max(1, Math.ceil(fallback.total / takeLimit)),
+              hasMore,
             },
           },
           { headers: { "Cache-Control": cacheControlHeader } }
@@ -459,8 +548,10 @@ export async function GET(request: Request) {
                   where: { userId },
                   take: 1,
                   select: {
+                    id: true,
                     status: true,
                     completedSentences: true,
+                    inlineAiScores: true,
                     bookmarkedSentences: true,
                     lastPracticedAt: true,
                   },
@@ -482,7 +573,7 @@ export async function GET(request: Request) {
 
       const curatedById = new Map(MOCK_LESSONS_DATA.map((m) => [m.id, m]));
       const listeningItems = lessons.map((lesson: any) =>
-        mapListeningDbRowToClient(lesson, curatedById)
+        mapListeningDbRowToClient(lesson, curatedById, tab)
       );
 
       const videoItems = videoLessons.map((vl: any) => ({
@@ -545,7 +636,7 @@ export async function GET(request: Request) {
           level: lesson.level,
           duration: lesson.duration,
           accent: lesson.accent,
-          audioUrl: lesson.audioUrl,
+          audioUrl: sanitizeAudioUrlForClient(lesson.audioUrl),
           imageUrl: lesson.imageUrl,
           totalSentences,
           userStatus: "NOT_STARTED",
@@ -585,11 +676,12 @@ export async function GET(request: Request) {
   }
 }
 
-function isSafeMediaUrl(url: unknown): boolean {
+function isSafeMediaUrl(url: unknown, allowTtsProtocol = false): boolean {
   if (typeof url !== "string") return false;
   const trimmed = url.trim();
   if (!trimmed || trimmed.length > 1000) return false;
   if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  if (allowTtsProtocol && /^tts:\/\/[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(trimmed)) return true;
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === "https:";
@@ -670,7 +762,7 @@ export async function POST(request: Request) {
       level = "B1",
       duration = "3 min",
       accent = "en-US",
-      audioUrl = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+      audioUrl = "tts://en-US",
       imageUrl,
       transcript = [],
       vocabList = [],
@@ -690,7 +782,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!isSafeMediaUrl(audioUrl) || (imageUrl !== undefined && imageUrl !== "" && !isSafeMediaUrl(imageUrl))) {
+    if (!isSafeMediaUrl(audioUrl, true) || (imageUrl !== undefined && imageUrl !== "" && !isSafeMediaUrl(imageUrl))) {
       return NextResponse.json(
         { success: false, error: "Đường dẫn media chỉ chấp nhận giao thức https:// hoặc đường dẫn nội bộ hợp lệ." },
         { status: 400 }

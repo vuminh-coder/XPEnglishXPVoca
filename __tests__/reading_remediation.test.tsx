@@ -574,17 +574,69 @@ describe("Reading Comprehension Remediation Suite (RF-01 .. RF-08)", () => {
     );
   });
 
-  it("RF-07 & RF-08: Renders original catalog & studio controls cleanly, aria-live regions, and zero dead files", () => {
+  it("RF-07 & RF-08: Renders original catalog & studio controls cleanly, aria-live regions, and zero dead files", async () => {
+    const {
+      buildReadingPassageCards,
+      buildReadingCategorySummaries,
+      filterReadingCatalogPassages,
+    } = await import("@/features/reading/data/readingCatalogTaxonomy");
+    const allCards = buildReadingPassageCards();
+
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ success: true, stats: { completedPassages: [] } }) })
+      vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+        const url = typeof input === "string" ? input : input.toString();
+        if (url.includes("/api/reading/categories")) {
+          return {
+            ok: true,
+            json: async () => ({
+              success: true,
+              categories: buildReadingCategorySummaries(allCards),
+              totalPassages: 40,
+              completedPassageIds: [],
+              completedCount: 0,
+              averageScore: 0,
+            }),
+          };
+        }
+        if (url.includes("/api/reading/passages")) {
+          const parsed = new URL(url, "http://localhost");
+          const category = (parsed.searchParams.get("category") || "all") as any;
+          const level = (parsed.searchParams.get("level") || "all") as any;
+          const search = parsed.searchParams.get("search") || "";
+          const limit = Number(parsed.searchParams.get("limit") || "8");
+          const matched = filterReadingCatalogPassages(allCards, {
+            category,
+            level,
+            search,
+          });
+          return {
+            ok: true,
+            json: async () => ({
+              success: true,
+              category,
+              level,
+              total: matched.length,
+              page: 1,
+              limit,
+              totalPages: Math.max(1, Math.ceil(matched.length / limit)),
+              hasMore: matched.length > limit,
+              passages: matched.slice(0, limit),
+            }),
+          };
+        }
+        return {
+          ok: true,
+          json: async () => ({ success: true, stats: { completedPassages: [] } }),
+        };
+      })
     );
 
     const { unmount: unmountCatalog } = render(<ReadingCatalogView />);
     const catalogSearches = screen.getAllByPlaceholderText(/Tìm bài đọc, chủ đề/i);
     expect(catalogSearches.length).toBeGreaterThanOrEqual(1);
-    const prevButtons = screen.getAllByRole("button", { name: "Lướt sang trái" });
-    const nextButtons = screen.getAllByRole("button", { name: "Lướt sang phải" });
+    const prevButtons = await screen.findAllByRole("button", { name: "Lướt sang trái" });
+    const nextButtons = await screen.findAllByRole("button", { name: "Lướt sang phải" });
     expect(prevButtons.length).toBeGreaterThanOrEqual(1);
     expect(nextButtons.length).toBeGreaterThanOrEqual(1);
     prevButtons.forEach((btn) => expect(btn.className).toContain("w-8"));

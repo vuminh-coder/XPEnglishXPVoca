@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, fireEvent, act, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent, act, cleanup, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
 vi.mock("next/navigation", () => ({
@@ -41,15 +41,19 @@ import {
   VideoLibraryGrid,
 } from "@/features/myvideo";
 import { PRESET_YOUTUBE_VIDEOS, useVideoStore } from "@/stores/videoStore";
+import { useUserStore } from "@/stores/userStore";
 
 describe("MyVideo (/myvideo) Staged Framed Skeleton & Top-Down Hydration", () => {
   const origHydrate = useVideoStore.getState().hydrateUserVideos;
 
   beforeEach(() => {
-    useVideoStore.setState({
-      activeUserId: "guest",
-      savedVideos: PRESET_YOUTUBE_VIDEOS,
-      isHydratingVideos: false,
+    useVideoStore.getState().invalidateCache("all");
+    useVideoStore.getState().resetForUser(null);
+    useUserStore.setState({
+      user: null,
+      isAuthenticated: false,
+      hasCheckedSession: false,
+      isCheckingSession: false,
     });
     if (typeof globalThis.ResizeObserver === "undefined") {
       globalThis.ResizeObserver = class ResizeObserver {
@@ -65,6 +69,13 @@ describe("MyVideo (/myvideo) Staged Framed Skeleton & Top-Down Hydration", () =>
       hydrateUserVideos: origHydrate,
       savedVideos: PRESET_YOUTUBE_VIDEOS,
       isHydratingVideos: false,
+    });
+    useVideoStore.getState().invalidateCache("all");
+    useUserStore.setState({
+      user: null,
+      isAuthenticated: false,
+      hasCheckedSession: false,
+      isCheckingSession: false,
     });
     cleanup();
     vi.restoreAllMocks();
@@ -85,6 +96,7 @@ describe("MyVideo (/myvideo) Staged Framed Skeleton & Top-Down Hydration", () =>
 
     expect(container.querySelectorAll(".aspect-\\[16\\/10\\]").length).toBe(5);
     expect(container.querySelectorAll('[aria-busy="true"]').length).toBeGreaterThanOrEqual(4);
+    expect(container.querySelectorAll('[data-testid="myvideo-card-skeleton"]').length).toBe(5);
   });
 
   it("renders standalone named MyVideo*Skeleton modules cleanly", () => {
@@ -149,5 +161,198 @@ describe("MyVideo (/myvideo) Staged Framed Skeleton & Top-Down Hydration", () =>
     Object.defineProperty(img!, "naturalWidth", { value: 480, configurable: true });
     fireEvent.load(img!);
     expect(img!.className).toContain("opacity-100");
+  });
+
+  it("enforces strict top-down loading via afterAbove (cards never fetch/render before workspace settles)", async () => {
+    useUserStore.setState({
+      user: { id: "user_seq_1", email: "seq@xp.com", name: "Seq" } as any,
+      isAuthenticated: true,
+      hasCheckedSession: true,
+      isCheckingSession: false,
+    });
+
+    let resolveWs!: (res: Response) => void;
+    let cardsRequested = false;
+
+    const sampleVid = PRESET_YOUTUBE_VIDEOS[0];
+    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = String(input);
+      if (url.includes("mode=workspace")) {
+        return new Promise<Response>((resolve) => {
+          resolveWs = resolve;
+        });
+      }
+      cardsRequested = true;
+      return Promise.resolve({
+        ok: true,
+        json: async () => ({
+          success: true,
+          mode: "cards",
+          cards: [{ ...sampleVid, subtitles: undefined, studySet: undefined }],
+          total: 1,
+          allTotal: 1,
+          page: 1,
+          limit: 10,
+          totalPages: 1,
+          hasMore: false,
+        }),
+      } as Response);
+    });
+
+    render(<MyVideoPage />);
+
+    // Workspace still pending -> Library API MUST NOT have fired yet
+    expect(screen.getByTestId("myvideo-workspace-skeleton")).toBeInTheDocument();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(cardsRequested).toBe(false);
+
+    // Resolve Workspace -> Library then executes and renders after Workspace
+    await act(async () => {
+      resolveWs({
+        ok: true,
+        json: async () => ({
+          success: true,
+          mode: "workspace",
+          video: sampleVid,
+          totalCount: 1,
+        }),
+      } as Response);
+    });
+
+    await waitFor(() => {
+      expect(cardsRequested).toBe(true);
+      expect(screen.getAllByTestId("editorial-card-thumb").length).toBeGreaterThanOrEqual(1);
+    });
+    expect(screen.queryByTestId("myvideo-workspace-skeleton")).toBeNull();
+  });
+
+  it("isolates library HTTP 500 error with retry CTA while keeping workspace operational, and shows Xem tất cả only when total > 10", async () => {
+    useUserStore.setState({
+      user: { id: "user_err_1", email: "err@xp.com", name: "Err" } as any,
+      isAuthenticated: true,
+      hasCheckedSession: true,
+      isCheckingSession: false,
+    });
+
+    const sampleVid = PRESET_YOUTUBE_VIDEOS[0];
+    let cardsFailOnce = true;
+
+    const elevenCards = Array.from({ length: 10 }, (_, idx) => ({
+      ...sampleVid,
+      id: `vid_${idx}`,
+      title: `Card Number ${idx}`,
+      subtitles: undefined,
+      studySet: undefined,
+    }));
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes("mode=workspace")) {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            mode: "workspace",
+            video: sampleVid,
+            totalCount: 11,
+          }),
+        } as Response;
+      }
+      if (cardsFailOnce) {
+        cardsFailOnce = false;
+        return { ok: false, status: 500, json: async () => ({ error: "DB fail" }) } as Response;
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          success: true,
+          mode: "cards",
+          cards: elevenCards,
+          total: 11,
+          allTotal: 11,
+          page: 1,
+          limit: 10,
+          totalPages: 2,
+          hasMore: true,
+        }),
+      } as Response;
+    });
+
+    render(<MyVideoPage />);
+
+    // Workspace renders despite cards failing 500; isolated alert + "Thử lại" appears in Library only
+    expect(await screen.findByRole("button", { name: /^Phụ Đề$/i })).toBeInTheDocument();
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/Không thể tải danh sách video thư viện/i);
+
+    fireEvent.click(screen.getByRole("button", { name: /Thử lại/i }));
+    await waitFor(() => {
+      expect(screen.getAllByTestId("editorial-card-thumb").length).toBe(10);
+      expect(screen.getByTestId("myvideo-library-view-all")).toBeInTheDocument();
+    });
+  });
+
+  it("aborts in-flight library filter request cleanly when category changes", async () => {
+    useUserStore.setState({
+      user: { id: "user_abort_1", email: "abort@xp.com", name: "Abort" } as any,
+      isAuthenticated: true,
+      hasCheckedSession: true,
+      isCheckingSession: false,
+    });
+
+    const sampleVid = PRESET_YOUTUBE_VIDEOS[0];
+    const signals: Array<{ url: string; signal?: AbortSignal }> = [];
+
+    vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
+      if (url.includes("mode=workspace")) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            success: true,
+            mode: "workspace",
+            video: sampleVid,
+            totalCount: 1,
+          }),
+        } as Response);
+      }
+      signals.push({ url, signal: init?.signal as AbortSignal | undefined });
+      if (url.includes("category=Business")) {
+        return new Promise<Response>(() => {});
+      }
+      return Promise.resolve({
+        ok: true,
+        json: async () => ({
+          success: true,
+          mode: "cards",
+          cards: [{ ...sampleVid, id: "ted_vid", title: "TED Final", category: "TED Talks" }],
+          total: 1,
+          allTotal: 2,
+          page: 1,
+          limit: 10,
+          totalPages: 1,
+          hasMore: false,
+        }),
+      } as Response);
+    });
+
+    render(<MyVideoPage />);
+    await waitFor(() => {
+      expect(signals.length).toBe(1);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Kinh doanh" }));
+    await waitFor(() => {
+      expect(signals.some((s) => s.url.includes("category=Business"))).toBe(true);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "TED Talks" }));
+    await waitFor(() => {
+      const bizReq = signals.find((s) => s.url.includes("category=Business"));
+      expect(bizReq?.signal?.aborted).toBe(true);
+      expect(screen.getByText("TED Final")).toBeInTheDocument();
+    });
   });
 });

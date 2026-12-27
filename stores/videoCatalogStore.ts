@@ -14,9 +14,10 @@ import {
   trimSessionSwrMap,
 } from "@/shared/lib/sessionSwrCache";
 
-export const VIDEO_CATALOG_CACHE_VERSION = "v1";
-const VIDEO_CATEGORIES_SESSION_KEY = "xp_swr_video_categories_v1";
-const VIDEO_CATEGORY_PAGES_SESSION_KEY = "xp_swr_video_category_pages_v1";
+export const VIDEO_CATALOG_CACHE_VERSION = "v2";
+export const DEFAULT_VIDEO_SECTION_LIMIT = 15;
+export const VIDEO_CATEGORIES_SESSION_KEY = "xp_swr_video_categories_v1";
+export const VIDEO_CATEGORY_PAGES_SESSION_KEY = "xp_swr_video_category_pages_v1";
 
 const activeVideoControllers = new Set<AbortController>();
 
@@ -94,6 +95,9 @@ export function pickVideoCatalogCard(lesson: any): VideoCatalogLessonItem {
     viewCount: typeof lesson.viewCount === "number" ? lesson.viewCount : 0,
     ...(lesson.hasFullData !== undefined ? { hasFullData: Boolean(lesson.hasFullData) } : {}),
     ...(lesson.userStatus ? { userStatus: lesson.userStatus } : {}),
+    ...(typeof lesson.completedSentencesCount === "number"
+      ? { completedSentencesCount: lesson.completedSentencesCount }
+      : {}),
   };
 }
 
@@ -129,6 +133,7 @@ export interface VideoCatalogLessonItem {
   viewCount: number;
   hasFullData?: boolean;
   userStatus?: string;
+  completedSentencesCount?: number;
 }
 
 export type VideoCatalogMode = "all" | "dictation" | "shadowing";
@@ -151,6 +156,7 @@ export interface CachedEntry<T> {
 export interface CategoryLessonsPageResult {
   lessons: VideoCatalogLessonItem[];
   total: number;
+  hasMore?: boolean;
 }
 
 /** Default cache stale time: 5 minutes */
@@ -192,7 +198,8 @@ export function buildCategoryLessonQueryKey(
   const sort = filters.sortBy || "popular";
   const mode = filters.mode || "all";
   const page = filters.page && filters.page > 0 ? filters.page : 1;
-  const limit = filters.limit ?? 8;
+  const limit =
+    filters.limit && filters.limit > 0 ? filters.limit : DEFAULT_VIDEO_SECTION_LIMIT;
   const effectiveUserId = isAuthenticatedUserId(filters.userId)
     ? String(filters.userId).trim()
     : null;
@@ -251,6 +258,11 @@ function sanitizeHydratedVideoPagesMap(
         data: {
           lessons: entry.data.lessons.map(pickVideoCatalogCard),
           total: typeof entry.data.total === "number" ? entry.data.total : entry.data.lessons.length,
+          hasMore:
+            typeof entry.data.hasMore === "boolean"
+              ? entry.data.hasMore
+              : entry.data.lessons.length <
+                (typeof entry.data.total === "number" ? entry.data.total : entry.data.lessons.length),
         },
       };
     }
@@ -315,7 +327,23 @@ interface VideoCatalogStoreState {
     page?: number;
     userId?: string;
   }) => { data: CategoryLessonsPageResult; isFresh: boolean; isStale: boolean } | null;
-  markVideoCachesStale: (completedLessonId?: string) => void;
+  getCachedCategoryLessonsSequenceSnapshot: (params: {
+    category: string;
+    tab?: VideoCatalogMode;
+    level?: string;
+    search?: string;
+    sort?: string;
+    limit?: number;
+    userId?: string;
+  }) => {
+    lessons: VideoCatalogLessonItem[];
+    total: number;
+    hasMore: boolean;
+    loadedPage: number;
+    isFresh: boolean;
+    isStale: boolean;
+  } | null;
+  markVideoCachesStale: (completedLessonId?: string, completedMode?: VideoCatalogMode) => void;
   fetchCategories: (options?: {
     forceRefresh?: boolean;
     mode?: VideoCatalogMode;
@@ -345,6 +373,10 @@ interface VideoCatalogStoreState {
   // Filter setters
   setFilter: <K extends keyof VideoCatalogFilters>(key: K, value: VideoCatalogFilters[K]) => void;
   setFilters: (newFilters: Partial<VideoCatalogFilters>) => void;
+  setVideoCategory: (category: string) => void;
+  setVideoLevel: (level: string) => void;
+  setVideoSearchQuery: (query: string) => void;
+  setVideoSortBy: (sort: string) => void;
   resetFilters: () => void;
   setScrollPosition: (pos: number) => void;
 
@@ -481,7 +513,7 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
       searchQuery: params.search || "",
       sortBy: params.sort || "popular",
       mode: params.tab || "all",
-      limit: params.limit ?? 8,
+      limit: params.limit ?? DEFAULT_VIDEO_SECTION_LIMIT,
       page: params.page ?? 1,
       userId: effectiveUserId || undefined,
     });
@@ -495,17 +527,95 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
     };
   },
 
-  markVideoCachesStale: (completedLessonId) => {
+  getCachedCategoryLessonsSequenceSnapshot: (params) => {
+    const limit =
+      params.limit && params.limit > 0 ? params.limit : DEFAULT_VIDEO_SECTION_LIMIT;
+    const first = get().getCachedCategoryLessonsSnapshot({ ...params, page: 1, limit });
+    if (!first) return null;
+
+    const merged: VideoCatalogLessonItem[] = [];
+    const seen = new Set<string>();
+    for (const item of first.data.lessons) {
+      const id = item?.id ? String(item.id) : "";
+      if (id && !seen.has(id)) {
+        seen.add(id);
+        merged.push(item);
+      }
+    }
+
+    let loadedPage = 1;
+    let isStale = first.isStale;
+    let total = first.data.total;
+    let lastPageHasMore =
+      typeof first.data.hasMore === "boolean"
+        ? first.data.hasMore
+        : merged.length < total;
+
+    for (let nextPage = 2; nextPage <= 20; nextPage++) {
+      if (merged.length >= total) {
+        lastPageHasMore = false;
+        break;
+      }
+      const nextSnap = get().getCachedCategoryLessonsSnapshot({
+        ...params,
+        page: nextPage,
+        limit,
+      });
+      if (!nextSnap || nextSnap.data.lessons.length === 0) break;
+      for (const item of nextSnap.data.lessons) {
+        const id = item?.id ? String(item.id) : "";
+        if (id && !seen.has(id)) {
+          seen.add(id);
+          merged.push(item);
+        }
+      }
+      loadedPage = nextPage;
+      total = Math.max(total, nextSnap.data.total);
+      lastPageHasMore =
+        typeof nextSnap.data.hasMore === "boolean"
+          ? nextSnap.data.hasMore
+          : merged.length < total;
+      if (nextSnap.isStale) isStale = true;
+    }
+
+    const hasMore = merged.length < total && lastPageHasMore;
+    return {
+      lessons: merged,
+      total,
+      hasMore,
+      loadedPage,
+      isStale,
+      isFresh: !isStale,
+    };
+  },
+
+  markVideoCachesStale: (completedLessonId, completedMode) => {
+    const modeToken =
+      completedMode === "dictation" || completedMode === "shadowing"
+        ? `__video:${completedMode}__`
+        : null;
     set((state) => {
       const nextByMode: typeof state.categoriesByMode = {};
       for (const [k, entry] of Object.entries(state.categoriesByMode)) {
         if (!entry) continue;
+        if (
+          completedMode &&
+          completedMode !== "all" &&
+          !k.endsWith(`__video:${completedMode}`)
+        ) {
+          nextByMode[k] = entry;
+          continue;
+        }
         nextByMode[k] = { ...entry, timestamp: 0 };
       }
 
       const nextPages: typeof state.categoryLessonsCache = {};
       for (const [k, entry] of Object.entries(state.categoryLessonsCache)) {
         if (!entry) continue;
+        if (modeToken && !k.includes(modeToken) && !k.includes("__video:all__")) {
+          nextPages[k] = entry;
+          continue;
+        }
         const updatedLessons = completedLessonId
           ? entry.data.lessons.map((item) =>
               isSameLessonId(item?.id, completedLessonId) ||
@@ -541,7 +651,7 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
         };
       }
 
-      const trimmedPages = trimSessionSwrMap(nextPages);
+      const trimmedPages = trimSessionSwrMap(nextPages, 96);
       writeSessionSwr(VIDEO_CATEGORIES_SESSION_KEY, nextByMode);
       writeSessionSwr(VIDEO_CATEGORY_PAGES_SESSION_KEY, trimmedPages);
 
@@ -718,7 +828,7 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
   },
 
   /**
-   * SWR Per-Category Lessons Fetch (`take 8` + `total`, AbortSignal safe).
+   * SWR Per-Category Lessons Fetch (`take 15` + `total`, AbortSignal safe).
    * Throws on API/network failure so caller isolates errors per section without overwriting sibling sections.
    */
   fetchCategoryLessons: async (params, options = {}) => {
@@ -730,7 +840,7 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
       level = "Tất cả",
       search = "",
       sort = "popular",
-      limit = 8,
+      limit = DEFAULT_VIDEO_SECTION_LIMIT,
       page = 1,
       userId,
     } = params;
@@ -758,9 +868,15 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
     );
 
     if (hasFreshCache && !forceRefresh) {
+      const cachedTotal = cachedEntry!.data.total;
+      const cachedHasMore =
+        typeof cachedEntry!.data.hasMore === "boolean"
+          ? cachedEntry!.data.hasMore
+          : (page - 1) * limit + cachedEntry!.data.lessons.length < cachedTotal;
       return {
         lessons: cachedEntry!.data.lessons,
-        total: cachedEntry!.data.total,
+        total: cachedTotal,
+        hasMore: cachedHasMore,
         fromCache: true,
       };
     }
@@ -813,22 +929,34 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
             ? data.pagination.total
             : data.lessons.length;
 
+      const sanitizedLessons = data.lessons.map(pickVideoCatalogCard);
+      const hasMore =
+        typeof data.hasMore === "boolean"
+          ? data.hasMore
+          : typeof data.pagination?.hasMore === "boolean"
+            ? data.pagination.hasMore
+            : (page - 1) * limit + sanitizedLessons.length < total;
+
       const payload: CategoryLessonsPageResult = {
-        lessons: data.lessons.map(pickVideoCatalogCard),
+        lessons: sanitizedLessons,
         total,
+        hasMore,
       };
 
       set((state) => {
         if (startEpoch !== state.requestEpoch || signal.aborted) return {};
-        const nextPages = trimSessionSwrMap({
-          ...state.categoryLessonsCache,
-          [cacheKey]: {
-            data: payload,
-            timestamp: Date.now(),
-            userId: effectiveUserId,
-            version: VIDEO_CATALOG_CACHE_VERSION,
+        const nextPages = trimSessionSwrMap(
+          {
+            ...state.categoryLessonsCache,
+            [cacheKey]: {
+              data: payload,
+              timestamp: Date.now(),
+              userId: effectiveUserId,
+              version: VIDEO_CATALOG_CACHE_VERSION,
+            },
           },
-        });
+          96
+        );
         writeSessionSwr(VIDEO_CATEGORY_PAGES_SESSION_KEY, nextPages);
         return {
           categoryLessonsCache: nextPages,
@@ -1132,6 +1260,42 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
       filters: {
         ...state.filters,
         ...newFilters,
+      },
+    }));
+  },
+
+  setVideoCategory: (category) => {
+    set((state) => ({
+      filters: {
+        ...state.filters,
+        selectedCategory: category,
+      },
+    }));
+  },
+
+  setVideoLevel: (level) => {
+    set((state) => ({
+      filters: {
+        ...state.filters,
+        selectedLevel: level,
+      },
+    }));
+  },
+
+  setVideoSearchQuery: (query) => {
+    set((state) => ({
+      filters: {
+        ...state.filters,
+        searchQuery: query,
+      },
+    }));
+  },
+
+  setVideoSortBy: (sort) => {
+    set((state) => ({
+      filters: {
+        ...state.filters,
+        sortBy: sort,
       },
     }));
   },

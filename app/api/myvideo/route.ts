@@ -10,6 +10,20 @@ import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { getTrustedClientIp, sanitizeInput } from "@/infrastructure/security/validation";
 
+import {
+  MYVIDEO_DEFAULT_LIBRARY_LIMIT,
+  MYVIDEO_ALL_LIBRARY_LIMIT,
+  normalizeMyVideoCategory,
+  normalizeMyVideoFilter,
+  type MyVideoCardItem,
+} from "@/features/myvideo/data/myVideoTaxonomy";
+import {
+  getMyVideoLibraryCacheKey,
+  getMyVideoWorkspaceCacheKey,
+  getMyVideoCardsCacheKey,
+  invalidateMyVideoServerCaches,
+} from "@/features/myvideo/utils/myVideoServerCache";
+
 const VALID_VIDEO_ID_RE = /^[A-Za-z0-9_-]{4,50}$/;
 const MAX_SAVED_VIDEOS_PER_USER = 150;
 const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
@@ -65,10 +79,6 @@ const VALID_CATEGORIES = new Set([
 ]);
 const VALID_LEVELS = new Set(["Easy", "Medium", "Hard"]);
 
-function getUserCacheKey(userId: string): string {
-  return `myvideo_library:${userId}`;
-}
-
 function normalizeSubtitlesPayload(raw: unknown): any[] {
   if (!Array.isArray(raw)) return [];
   const trimmed = raw.slice(0, 2500).map((s: any, idx: number) => ({
@@ -83,12 +93,40 @@ function normalizeSubtitlesPayload(raw: unknown): any[] {
 
   // Strip bulky per-word timings if serialized subtitles exceed 320 KB to avoid slow DB rows
   if (JSON.stringify(trimmed).length > 320_000) {
-    return trimmed.map(({ wordTimings: _wt, ...compact }) => compact);
+    return trimmed.map((s) => {
+      const compact = { ...s };
+      delete compact.wordTimings;
+      return compact;
+    });
   }
   return trimmed;
 }
 
-function mapDbVideoToClient(row: any) {
+const VIDEO_CARD_SELECT = {
+  id: true,
+  videoId: true,
+  youtubeUrl: true,
+  title: true,
+  authorName: true,
+  thumbnailUrl: true,
+  category: true,
+  level: true,
+  durationStr: true,
+  progressPercent: true,
+  lastSubIndex: true,
+  isFavorite: true,
+  lastPracticedAt: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
+const VIDEO_FULL_SELECT = {
+  ...VIDEO_CARD_SELECT,
+  subtitlesJson: true,
+  studySetJson: true,
+} as const;
+
+function mapDbVideoToCard(row: any): MyVideoCardItem {
   return {
     id: row.videoId,
     youtubeUrl: sanitizeSafeYouTubeUrl(row.youtubeUrl, row.videoId),
@@ -102,14 +140,21 @@ function mapDbVideoToClient(row: any) {
     progressPercent: Math.max(0, Math.min(100, Number(row.progressPercent) || 0)),
     lastSubIndex: Math.max(0, Number(row.lastSubIndex) || 0),
     isFavorite: Boolean(row.isFavorite),
+    updatedAt: row.updatedAt ? new Date(row.updatedAt).toISOString() : new Date().toISOString(),
+  };
+}
+
+function mapDbVideoToClient(row: any) {
+  return {
+    ...mapDbVideoToCard(row),
     subtitles: Array.isArray(row.subtitlesJson) ? row.subtitlesJson : [],
     studySet: row.studySetJson && typeof row.studySetJson === "object" ? row.studySetJson : null,
-    updatedAt: row.updatedAt ? new Date(row.updatedAt).toISOString() : new Date().toISOString(),
   };
 }
 
 /**
  * GET /api/myvideo — Load authenticated user's persisted MyVideo library
+ * Supports lightweight `?mode=workspace`, `?mode=cards`, and `?videoId=<id>` while staying 100% compatible with legacy `?` (full list).
  */
 export async function GET(request: Request) {
   let userId: string | null = null;
@@ -128,7 +173,209 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
   }
 
-  const cacheKey = getUserCacheKey(userId);
+  const { searchParams } = new URL(request.url);
+  const mode = searchParams.get("mode")?.trim() || "";
+  const requestedVideoId = searchParams.get("videoId")?.trim() || "";
+
+  if (requestedVideoId && !VALID_VIDEO_ID_RE.test(requestedVideoId)) {
+    return NextResponse.json(
+      { success: false, error: "Invalid videoId" },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  // 1. Lightweight Workspace Mode: fetches ONLY 1 active video + total count
+  if (mode === "workspace") {
+    const cacheKey = getMyVideoWorkspaceCacheKey(userId, requestedVideoId);
+    const cached = memoryCache.get<{ video: any | null; totalCount: number }>(cacheKey);
+    if (cached) {
+      return NextResponse.json(
+        { success: true, mode: "workspace", ...cached },
+        { headers: { ...NO_STORE_HEADERS, "X-Cache": "HIT" } }
+      );
+    }
+
+    try {
+      let row: any = null;
+      if (requestedVideoId) {
+        row = await prisma.userSavedVideo.findUnique({
+          where: { userId_videoId: { userId, videoId: requestedVideoId } },
+          select: VIDEO_FULL_SELECT,
+        });
+      }
+      if (!row) {
+        const latestRows = await prisma.userSavedVideo.findMany({
+          where: { userId },
+          select: VIDEO_FULL_SELECT,
+          orderBy: [{ lastPracticedAt: "desc" }, { updatedAt: "desc" }],
+          take: 1,
+        });
+        row = latestRows[0] ?? null;
+      }
+
+      const totalCount = await prisma.userSavedVideo.count({ where: { userId } });
+      const payload = {
+        video: row ? mapDbVideoToClient(row) : null,
+        totalCount,
+      };
+      memoryCache.set(cacheKey, payload, 30);
+
+      return NextResponse.json(
+        { success: true, mode: "workspace", ...payload },
+        { headers: NO_STORE_HEADERS }
+      );
+    } catch (error) {
+      if (isDatabaseUnavailableError(error)) {
+        return NextResponse.json(
+          { success: false, video: null, dbUnavailable: true, error: DB_UNAVAILABLE_MESSAGE },
+          { status: 503, headers: NO_STORE_HEADERS }
+        );
+      }
+      const status = resolveApiErrorStatus(error, 500);
+      return NextResponse.json(
+        { success: false, video: null, error: "Failed to load active video workspace" },
+        { status, headers: NO_STORE_HEADERS }
+      );
+    }
+  }
+
+  // 2. Lightweight Cards Mode: DB-filtered metadata WITHOUT subtitlesJson / studySetJson
+  if (mode === "cards") {
+    const category = normalizeMyVideoCategory(searchParams.get("category"));
+    const filter = normalizeMyVideoFilter(searchParams.get("filter"));
+    const search = sanitizeInput(searchParams.get("search") || "").trim().slice(0, 120);
+    const rawPage = Number(searchParams.get("page") || "1");
+    const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+    const rawLimit = Number(searchParams.get("limit") || String(MYVIDEO_DEFAULT_LIBRARY_LIMIT));
+    const limit =
+      Number.isFinite(rawLimit) && rawLimit >= 1
+        ? Math.min(MYVIDEO_ALL_LIBRARY_LIMIT, Math.floor(rawLimit))
+        : MYVIDEO_DEFAULT_LIBRARY_LIMIT;
+
+    const cacheKey = getMyVideoCardsCacheKey(userId, {
+      category,
+      filter,
+      search,
+      page,
+      limit,
+    });
+    const cached = memoryCache.get<{
+      cards: MyVideoCardItem[];
+      total: number;
+      allTotal: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+      hasMore: boolean;
+    }>(cacheKey);
+    if (cached) {
+      return NextResponse.json(
+        { success: true, mode: "cards", ...cached },
+        { headers: { ...NO_STORE_HEADERS, "X-Cache": "HIT" } }
+      );
+    }
+
+    try {
+      const where: Record<string, any> = { userId };
+      if (category !== "Tất cả") {
+        where.category = category;
+      }
+      if (filter === "learning") {
+        where.progressPercent = { gt: 0, lt: 100 };
+      } else if (filter === "done") {
+        where.progressPercent = { gte: 100 };
+      } else if (filter === "favorite") {
+        where.isFavorite = true;
+      }
+      if (search) {
+        where.OR = [
+          { title: { contains: search, mode: "insensitive" } },
+          { authorName: { contains: search, mode: "insensitive" } },
+        ];
+      }
+
+      const skip = (page - 1) * limit;
+      const total = await prisma.userSavedVideo.count({ where });
+      const hasCriteria = category !== "Tất cả" || filter !== "all" || Boolean(search);
+      const allTotal = hasCriteria
+        ? await prisma.userSavedVideo.count({ where: { userId } })
+        : total;
+
+      const rows = await prisma.userSavedVideo.findMany({
+        where,
+        select: VIDEO_CARD_SELECT,
+        orderBy: [{ lastPracticedAt: "desc" }, { updatedAt: "desc" }],
+        skip,
+        take: limit,
+      });
+
+      const cards = rows.map(mapDbVideoToCard);
+      const totalPages = Math.max(1, Math.ceil(total / limit));
+      const hasMore = skip + cards.length < total;
+      const payload = {
+        cards,
+        total,
+        allTotal,
+        page,
+        limit,
+        totalPages,
+        hasMore,
+      };
+      memoryCache.set(cacheKey, payload, 30);
+
+      return NextResponse.json(
+        { success: true, mode: "cards", ...payload },
+        { headers: NO_STORE_HEADERS }
+      );
+    } catch (error) {
+      if (isDatabaseUnavailableError(error)) {
+        return NextResponse.json(
+          { success: false, cards: [], dbUnavailable: true, error: DB_UNAVAILABLE_MESSAGE },
+          { status: 503, headers: NO_STORE_HEADERS }
+        );
+      }
+      const status = resolveApiErrorStatus(error, 500);
+      return NextResponse.json(
+        { success: false, cards: [], error: "Failed to load saved video cards" },
+        { status, headers: NO_STORE_HEADERS }
+      );
+    }
+  }
+
+  // 3. Single Video Detail lookup when user selects a card whose subtitles haven't loaded yet
+  if (requestedVideoId) {
+    try {
+      const row = await prisma.userSavedVideo.findUnique({
+        where: { userId_videoId: { userId, videoId: requestedVideoId } },
+        select: VIDEO_FULL_SELECT,
+      });
+      if (!row) {
+        return NextResponse.json(
+          { success: false, error: "Video not found" },
+          { status: 404, headers: NO_STORE_HEADERS }
+        );
+      }
+      return NextResponse.json(
+        { success: true, video: mapDbVideoToClient(row) },
+        { headers: NO_STORE_HEADERS }
+      );
+    } catch (error) {
+      if (isDatabaseUnavailableError(error)) {
+        return NextResponse.json(
+          { success: false, error: DB_UNAVAILABLE_MESSAGE, dbUnavailable: true },
+          { status: 503, headers: NO_STORE_HEADERS }
+        );
+      }
+      const status = resolveApiErrorStatus(error, 500);
+      return NextResponse.json(
+        { success: false, error: "Failed to load video detail" },
+        { status, headers: NO_STORE_HEADERS }
+      );
+    }
+  }
+
+  // 4. Legacy full library list (backward-compatible)
+  const cacheKey = getMyVideoLibraryCacheKey(userId);
   const cached = memoryCache.get<any[]>(cacheKey);
   if (cached) {
     return NextResponse.json(
@@ -140,25 +387,7 @@ export async function GET(request: Request) {
   try {
     const rows = await prisma.userSavedVideo.findMany({
       where: { userId },
-      select: {
-        id: true,
-        videoId: true,
-        youtubeUrl: true,
-        title: true,
-        authorName: true,
-        thumbnailUrl: true,
-        category: true,
-        level: true,
-        durationStr: true,
-        progressPercent: true,
-        lastSubIndex: true,
-        isFavorite: true,
-        subtitlesJson: true,
-        studySetJson: true,
-        lastPracticedAt: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+      select: VIDEO_FULL_SELECT,
       orderBy: [{ lastPracticedAt: "desc" }, { updatedAt: "desc" }],
       take: MAX_SAVED_VIDEOS_PER_USER,
     });
@@ -302,7 +531,7 @@ export async function POST(request: Request) {
       },
     });
 
-    memoryCache.del(getUserCacheKey(userId));
+    invalidateMyVideoServerCaches(userId);
     return NextResponse.json({ success: true, video: mapDbVideoToClient(saved) }, { headers: NO_STORE_HEADERS });
   } catch (error) {
     if (isDatabaseUnavailableError(error)) {
@@ -413,7 +642,7 @@ export async function PATCH(request: Request) {
       }
     }
 
-    memoryCache.del(getUserCacheKey(userId));
+    invalidateMyVideoServerCaches(userId);
     return NextResponse.json({ success: true }, { headers: NO_STORE_HEADERS });
   } catch (error) {
     if (isDatabaseUnavailableError(error)) {
@@ -466,7 +695,7 @@ export async function DELETE(request: Request) {
       where: { userId, videoId },
     });
 
-    memoryCache.del(getUserCacheKey(userId));
+    invalidateMyVideoServerCaches(userId);
     return NextResponse.json({ success: true }, { headers: NO_STORE_HEADERS });
   } catch (error) {
     if (isDatabaseUnavailableError(error)) {

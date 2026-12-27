@@ -73,10 +73,14 @@ import { GroupDetailModal } from "@/features/community/components/groups/GroupDe
 import { CommunityHub } from "@/features/community/components/CommunityHub";
 import { DashboardLeaderboardCard } from "@/features/dashboard/components/DashboardLeaderboardCard";
 import { prefetchRouteData } from "@/shared/utils/prefetchEngine";
+import { useLeaderboardCatalogStore } from "@/stores/leaderboardCatalogStore";
 
 describe("/community Audit Remediation — UI, Hooks Isolation, A11y & Navigation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.sessionStorage.clear();
+    useLeaderboardCatalogStore.getState().invalidateCache("all");
+    useLeaderboardCatalogStore.getState().resetSession();
     mockUserStoreState.user = {
       id: "user_a",
       fullName: "Minh Nguyễn",

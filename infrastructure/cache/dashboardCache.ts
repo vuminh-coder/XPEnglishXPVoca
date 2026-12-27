@@ -18,6 +18,19 @@ export function invalidateProfileCache(userId: string): void {
   memoryCache.invalidatePattern(`profile_overview:${userId}`);
 }
 
+export function invalidateLeaderboardCache(): void {
+  if (typeof memoryCache?.invalidatePattern === "function") {
+    memoryCache.invalidatePattern("leaderboard:");
+  }
+}
+
+export function invalidateRoadmapCache(userId: string): void {
+  if (!userId || userId === "guest_user" || userId === "local_user") return;
+  if (typeof memoryCache?.del === "function") {
+    memoryCache.del(`roadmap_progress:${userId}`);
+  }
+}
+
 export function invalidateDashboardCache(userId: string): void {
   if (!userId || userId === "guest_user" || userId === "local_user") return;
   const todayStr = getLocalDateString(new Date());
@@ -25,5 +38,7 @@ export function invalidateDashboardCache(userId: string): void {
   memoryCache.invalidatePattern(`dashboard_overview:${userId}:`);
   invalidateAnalyticsCache(userId);
   invalidateProfileCache(userId);
+  invalidateLeaderboardCache();
+  invalidateRoadmapCache(userId);
 }
 

@@ -9,6 +9,7 @@ import {
   persistRoadmapProgressToServer,
   readRoadmapProgressFromLocal,
 } from "@/features/roadmap/utils/roadmapSessionSync";
+import { useRoadmapCatalogStore } from "@/stores/roadmapCatalogStore";
 import type { ActiveRoadmapMissionInfo } from "@/features/dashboard/components/DashboardMissionDeck";
 
 const DEFAULT_DASHBOARD_OVERVIEW_TASKS = new Set([
@@ -37,54 +38,75 @@ export function useActiveRoadmapMission(
     window.addEventListener("roadmap_step_advanced", handleProgressChanged);
 
     let isCancelled = false;
+    const controller = new AbortController();
+
     if (isAuthenticatedRoadmapUser(userId)) {
-      fetch("/api/roadmap/progress")
-        .then((res) => (res.ok ? res.json() : null))
-        .then((payload) => {
-          if (isCancelled || !payload?.success || !payload?.data) return;
-          const serverCompleted: string[] = Array.isArray(payload.data.completedStepIds)
-            ? payload.data.completedStepIds.filter(
-                (id: unknown): id is string => typeof id === "string"
-              )
-            : [];
-          const serverSessions: Record<string, number> =
-            payload.data.stepSessions &&
-            typeof payload.data.stepSessions === "object" &&
-            !Array.isArray(payload.data.stepSessions)
-              ? payload.data.stepSessions
-              : {};
+      const store = useRoadmapCatalogStore.getState();
+      store.hydrateRoadmapSessionCache();
+      store.markClientHydrated();
 
-          const { completedStepIds: localCompleted, stepSessions: localSessions } =
-            readRoadmapProgressFromLocal(userId);
+      const applyServerData = (data: {
+        completedStepIds: string[];
+        stepSessions: Record<string, number>;
+      }) => {
+        if (isCancelled || controller.signal.aborted) return;
+        const serverCompleted = Array.isArray(data.completedStepIds)
+          ? data.completedStepIds.filter((id): id is string => typeof id === "string")
+          : [];
+        const serverSessions =
+          data.stepSessions &&
+          typeof data.stepSessions === "object" &&
+          !Array.isArray(data.stepSessions)
+            ? data.stepSessions
+            : {};
 
-          const mergedCompletedSet = new Set([...localCompleted, ...serverCompleted]);
-          const mergedSessions: Record<string, number> = { ...localSessions };
-          for (const [k, v] of Object.entries(serverSessions)) {
-            if (typeof k === "string" && Number.isFinite(Number(v))) {
-              mergedSessions[k] = Math.max(mergedSessions[k] || 0, Number(v));
-            }
+        const { completedStepIds: localCompleted, stepSessions: localSessions } =
+          readRoadmapProgressFromLocal(userId);
+
+        const mergedCompletedSet = new Set([...localCompleted, ...serverCompleted]);
+        const mergedSessions: Record<string, number> = { ...localSessions };
+        for (const [k, v] of Object.entries(serverSessions)) {
+          if (typeof k === "string" && Number.isFinite(Number(v))) {
+            mergedSessions[k] = Math.max(mergedSessions[k] || 0, Number(v));
           }
+        }
 
-          const mergedCompletedArr = Array.from(mergedCompletedSet);
-          persistRoadmapProgressToLocal(userId, mergedCompletedArr, mergedSessions);
-          setProgressVersion((v) => v + 1);
+        const mergedCompletedArr = Array.from(mergedCompletedSet);
+        persistRoadmapProgressToLocal(userId, mergedCompletedArr, mergedSessions);
+        setProgressVersion((v) => v + 1);
 
-          const hasLocalAdditions =
-            localCompleted.some((id) => !serverCompleted.includes(id)) ||
-            Object.entries(localSessions).some(([k, v]) => v > (serverSessions[k] || 0));
-          if (hasLocalAdditions) {
-            void persistRoadmapProgressToServer({
-              userId,
-              completedStepIds: mergedCompletedArr,
-              stepSessions: mergedSessions,
-            });
-          }
-        })
-        .catch(() => {});
+        const hasLocalAdditions =
+          localCompleted.some((id) => !serverCompleted.includes(id)) ||
+          Object.entries(localSessions).some(([k, v]) => v > (serverSessions[k] || 0));
+        if (hasLocalAdditions) {
+          void persistRoadmapProgressToServer({
+            userId,
+            completedStepIds: mergedCompletedArr,
+            stepSessions: mergedSessions,
+          });
+        }
+      };
+
+      const snap = store.getCachedRoadmapSnapshot(userId);
+      if (snap) {
+        applyServerData(snap.data);
+      }
+
+      if (!snap || snap.isStale) {
+        void store
+          .fetchRoadmapProgress({
+            userId,
+            forceRefresh: Boolean(snap?.isStale),
+            signal: controller.signal,
+          })
+          .then((result) => applyServerData(result.data))
+          .catch(() => {});
+      }
     }
 
     return () => {
       isCancelled = true;
+      controller.abort();
       window.removeEventListener("storage", handleProgressChanged);
       window.removeEventListener("roadmap_step_advanced", handleProgressChanged);
     };

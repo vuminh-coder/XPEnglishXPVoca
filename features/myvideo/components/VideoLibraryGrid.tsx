@@ -1,12 +1,24 @@
 "use client";
 import React from "react";
-import { Search, Star, Play, Trash2, Video, X, RotateCcw } from "lucide-react";
-import { YouTubeVideoItem } from "@/stores/videoStore";
+import {
+  Search,
+  Star,
+  Play,
+  Trash2,
+  Video,
+  X,
+  RotateCcw,
+  ChevronRight,
+  AlertCircle,
+  RefreshCw,
+} from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import { EDITORIAL_GRID_5_CLASS } from "@/features/listening/components/EditorialMediaCatalog";
+import type { MyVideoCardItem } from "../data/myVideoTaxonomy";
+import { MyVideoLibrarySkeleton } from "./skeletons/MyVideoLibrarySkeleton";
 
 interface VideoLibraryGridProps {
-  videos: YouTubeVideoItem[];
+  videos: MyVideoCardItem[];
   activeVideoId?: string;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
@@ -14,9 +26,17 @@ interface VideoLibraryGridProps {
   setSelectedFilter: (f: "all" | "learning" | "done" | "favorite") => void;
   selectedCategory: string;
   setSelectedCategory: (c: string) => void;
-  onSelectVideo: (video: YouTubeVideoItem) => void;
+  onSelectVideo: (video: MyVideoCardItem) => void;
   onToggleFavorite: (id: string) => void;
   onRemoveVideo: (id: string) => void;
+  isLoadingCards?: boolean;
+  loadError?: string | null;
+  onRetry?: () => void;
+  hasMore?: boolean;
+  isExpanded?: boolean;
+  onToggleExpand?: () => void;
+  totalCount?: number;
+  showPersonalProgress?: boolean;
 }
 
 const CATEGORIES = [
@@ -59,6 +79,14 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
   onSelectVideo,
   onToggleFavorite,
   onRemoveVideo,
+  isLoadingCards = false,
+  loadError = null,
+  onRetry,
+  hasMore = false,
+  isExpanded = false,
+  onToggleExpand,
+  totalCount,
+  showPersonalProgress = true,
 }) => {
   const [fallbackThumbs, setFallbackThumbs] = React.useState<Record<string, boolean>>({});
   const [loadedThumbs, setLoadedThumbs] = React.useState<Record<string, boolean>>({});
@@ -69,9 +97,16 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
       <div className="space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-1 border-b border-slate-200/80 dark:border-slate-800">
           <div className="flex flex-wrap items-center gap-4 min-w-0">
-            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white font-display shrink-0">
-              Thư viện bài học
-            </h2>
+            <div className="flex items-baseline gap-2 shrink-0">
+              <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white font-display">
+                Thư viện bài học
+              </h2>
+              {typeof totalCount === "number" && totalCount > 0 && (
+                <span className="text-xs font-mono font-semibold text-muted-theme tabular-nums">
+                  ({totalCount})
+                </span>
+              )}
+            </div>
 
             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px">
               {[
@@ -135,27 +170,71 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
           </div>
         </div>
 
-        {/* Minimal Pill Category Filter Strip */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          {CATEGORIES.map((cat) => (
+        {/* Minimal Pill Category Filter Strip & Optional View All */}
+        <div className="flex items-center justify-between gap-2 pb-0.5">
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar min-w-0">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`min-h-[2.25rem] sm:min-h-0 px-3 py-1.5 rounded-full text-xs transition-colors whitespace-nowrap cursor-pointer inline-flex items-center ${
+                  selectedCategory === cat
+                    ? "font-bold text-brand-text bg-brand-tint"
+                    : "font-medium text-sub hover:text-main hover:bg-surface-hover"
+                }`}
+              >
+                {CATEGORY_LABELS[cat] || cat}
+              </button>
+            ))}
+          </div>
+
+          {(hasMore || isExpanded) && onToggleExpand && (
             <button
-              key={cat}
               type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`min-h-[2.25rem] sm:min-h-0 px-3 py-1.5 rounded-full text-xs transition-colors whitespace-nowrap cursor-pointer inline-flex items-center ${
-                selectedCategory === cat
-                  ? "font-bold text-brand-text bg-brand-tint"
-                  : "font-medium text-sub hover:text-main hover:bg-surface-hover"
-              }`}
+              data-testid="myvideo-library-view-all"
+              onClick={onToggleExpand}
+              className="text-xs font-bold text-brand-text hover:underline whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-full hover:bg-brand-tint/60 transition-colors shrink-0 cursor-pointer"
             >
-              {CATEGORY_LABELS[cat] || cat}
+              <span>{isExpanded ? "Thu gọn" : "Xem tất cả"}</span>
+              <ChevronRight
+                className={`w-3.5 h-3.5 transition-transform ${isExpanded ? "-rotate-90" : ""}`}
+                aria-hidden="true"
+              />
             </button>
-          ))}
+          )}
         </div>
       </div>
 
-      {/* Unboxed 5-Column Editorial Video Tiles */}
-      {videos.length === 0 ? (
+      {/* Unboxed 5-Column Editorial Video Tiles / Skeleton / Isolated Error */}
+      {isLoadingCards ? (
+        <MyVideoLibrarySkeleton cardsOnly count={5} from={2} />
+      ) : loadError && videos.length === 0 ? (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/30 bg-rose-500/5 px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-start gap-2.5 min-w-0">
+            <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="space-y-0.5 min-w-0">
+              <p className="text-xs sm:text-sm font-bold text-main">
+                Không thể tải danh sách video thư viện
+              </p>
+              <p className="text-xs text-sub truncate">{loadError}</p>
+            </div>
+          </div>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="h-9 px-4 rounded-full bg-surface border border-theme hover:border-brand/50 text-xs font-bold text-main inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center transition-colors"
+            >
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Thử lại</span>
+            </button>
+          )}
+        </div>
+      ) : videos.length === 0 ? (
         <div className="py-12 text-center space-y-3 max-w-md mx-auto">
           <div className="w-11 h-11 rounded-full bg-canvas-subtle text-muted-theme flex items-center justify-center mx-auto">
             <Video className="w-5 h-5" />
@@ -254,7 +333,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                       {video.duration}
                     </span>
 
-                    {video.progressPercent > 0 && (
+                    {showPersonalProgress && video.progressPercent > 0 && (
                       <div className="absolute inset-x-0 bottom-0 h-1 bg-slate-950/40 overflow-hidden">
                         <div
                           className="h-full bg-brand"
@@ -266,20 +345,20 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
 
                   {/* Open Editorial Metadata & Title */}
                   <div className="pt-2.5 space-y-1 w-full min-w-0">
-                    <div className="flex items-center gap-1.5 text-[0.6875rem] sm:text-xs font-medium text-sub min-w-0">
+                    <div className="flex items-center gap-1.5 h-4 text-[0.6875rem] sm:text-xs font-medium text-sub min-w-0">
                       <span className="font-mono font-bold text-brand-text shrink-0">
                         {LEVEL_LABELS_VI[video.level] || video.level}
                       </span>
                       <span className="text-muted-theme">·</span>
                       <span className="truncate">{CATEGORY_LABELS[video.category] || video.category}</span>
-                      {video.progressPercent > 0 && (
+                      {showPersonalProgress && video.progressPercent > 0 && (
                         <span className="ml-auto font-mono font-bold tabular-nums text-brand-text shrink-0">
                           {video.progressPercent}%
                         </span>
                       )}
                     </div>
 
-                    <h3 className="text-xs sm:text-[0.84375rem] font-bold text-main group-hover:text-brand-text font-display line-clamp-2 leading-snug transition-colors">
+                    <h3 className="text-xs sm:text-[0.84375rem] font-bold text-main group-hover:text-brand-text font-display line-clamp-2 leading-snug min-h-[2.75em] transition-colors">
                       {video.title}
                     </h3>
                   </div>
@@ -296,19 +375,24 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                   </span>
 
                   <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => onToggleFavorite(video.id)}
-                      aria-label={video.isFavorite ? "Bỏ yêu thích" : "Đánh dấu yêu thích"}
-                      title={video.isFavorite ? "Bỏ yêu thích" : "Đánh dấu yêu thích"}
-                      className={`w-8 h-8 sm:w-7 sm:h-7 rounded-full inline-flex items-center justify-center hover:bg-surface-hover transition-colors cursor-pointer ${
-                        video.isFavorite
-                          ? "text-amber-500"
-                          : "text-slate-400 hover:text-amber-500"
-                      }`}
-                    >
-                      <Star className={`w-3.5 h-3.5 ${video.isFavorite ? "fill-current" : ""}`} />
-                    </button>
+                    {(() => {
+                      const favActive = showPersonalProgress && video.isFavorite;
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => onToggleFavorite(video.id)}
+                          aria-label={favActive ? "Bỏ yêu thích" : "Đánh dấu yêu thích"}
+                          title={favActive ? "Bỏ yêu thích" : "Đánh dấu yêu thích"}
+                          className={`w-8 h-8 sm:w-7 sm:h-7 rounded-full inline-flex items-center justify-center hover:bg-surface-hover transition-colors cursor-pointer ${
+                            favActive
+                              ? "text-amber-500"
+                              : "text-slate-400 hover:text-amber-500"
+                          }`}
+                        >
+                          <Star className={`w-3.5 h-3.5 ${favActive ? "fill-current" : ""}`} />
+                        </button>
+                      );
+                    })()}
                     <button
                       type="button"
                       onClick={() => onRemoveVideo(video.id)}

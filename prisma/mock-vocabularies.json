@@ -61082,477 +61082,589 @@
   },
   {
     "id": "v_t134_1",
-    "word": "logistics",
-    "phonetic": "/logistics/",
-    "definition": "English vocabulary word: logistics",
-    "definitionVn": "hậu cần",
+    "word": "variable",
+    "phonetic": "/ˈver.i.ə.bəl/",
+    "definition": "A factor, trait, or condition that can exist in differing amounts or types in an experiment.",
+    "definitionVn": "biến số, đại lượng thay đổi trong nghiên cứu",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'logistics' in a sentence?\""
+      "Control every external variable before testing.",
+      "Independent variables influence the measured outcome."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Hãy kiểm soát mọi biến số ngoại lai trước khi thử nghiệm.",
+      "Biến độc lập tác động đến kết quả đo lường."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_2",
-    "word": "supply chain",
-    "phonetic": "/supply chain/",
-    "definition": "English vocabulary word: supply chain",
-    "definitionVn": "chuỗi cung ứng",
+    "word": "control group",
+    "phonetic": "/kənˈtroʊl ɡruːp/",
+    "definition": "A baseline group in an experiment that does not receive the active treatment.",
+    "definitionVn": "nhóm đối chứng (không nhận tác động thử nghiệm)",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'supply chain' in a sentence?\""
+      "The control group received a harmless placebo.",
+      "Researchers compared recovery rates against the control group."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Nhóm đối chứng được dùng giả dược vô hại.",
+      "Các nhà nghiên cứu so sánh tỷ lệ hồi phục với nhóm đối chứng."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_3",
-    "word": "warehouse",
-    "phonetic": "/warehouse/",
-    "definition": "English vocabulary word: warehouse",
-    "definitionVn": "kho hàng",
+    "word": "sampling",
+    "phonetic": "/ˈsæm.plɪŋ/",
+    "definition": "The process of selecting a representative subset of a population for study.",
+    "definitionVn": "lấy mẫu nghiên cứu, chọn mẫu khảo sát",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'warehouse' in a sentence?\""
+      "Random sampling reduces selection bias.",
+      "Stratified sampling ensures every subgroup is represented."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Lấy mẫu ngẫu nhiên giúp giảm sai lệch chọn mẫu.",
+      "Lấy mẫu phân tầng bảo đảm mọi nhóm nhỏ đều có đại diện."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_4",
-    "word": "inventory",
-    "phonetic": "/inventory/",
-    "definition": "English vocabulary word: inventory",
-    "definitionVn": "hàng tồn kho",
+    "word": "longitudinal study",
+    "phonetic": "/ˌlɑːn.dʒəˈtuː.dən.əl ˈstʌd.i/",
+    "definition": "Research that repeatedly observes the same variables over an extended period.",
+    "definitionVn": "nghiên cứu dọc theo thời gian",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'inventory' in a sentence?\""
+      "A ten-year longitudinal study tracked dietary habits.",
+      "Longitudinal studies reveal long-term developmental trends."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Nghiên cứu dọc kéo dài 10 năm theo dõi thói quen ăn uống.",
+      "Các nghiên cứu dọc cho thấy xu hướng phát triển dài hạn."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_5",
-    "word": "shipment",
-    "phonetic": "/shipment/",
-    "definition": "English vocabulary word: shipment",
-    "definitionVn": "lô hàng",
-    "pos": "noun",
+    "word": "qualitative",
+    "phonetic": "/ˈkwɑː.lə.teɪ.t̬ɪv/",
+    "definition": "Relating to non-numerical descriptive data such as interviews or observations.",
+    "definitionVn": "định tính (dữ liệu mô tả, phỏng vấn)",
+    "pos": "adj",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'shipment' in a sentence?\""
+      "Qualitative interviews uncovered user motivations.",
+      "The team combined qualitative and numerical methods."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Phỏng vấn định tính giúp phát hiện động lực người dùng.",
+      "Nhóm kết hợp phương pháp định tính và định lượng."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_6",
-    "word": "delivery",
-    "phonetic": "/delivery/",
-    "definition": "English vocabulary word: delivery",
-    "definitionVn": "giao hàng",
-    "pos": "noun",
+    "word": "quantitative",
+    "phonetic": "/ˈkwɑːn.tə.teɪ.t̬ɪv/",
+    "definition": "Relating to data that can be measured and expressed numerically.",
+    "definitionVn": "định lượng (đo lường bằng con số, thống kê)",
+    "pos": "adj",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'delivery' in a sentence?\""
+      "Quantitative surveys captured responses from 2,000 people.",
+      "Quantitative analysis requires rigorous statistical tests."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Khảo sát định lượng thu thập phản hồi từ 2.000 người.",
+      "Phân tích định lượng đòi hỏi các kiểm định thống kê chặt chẽ."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_7",
-    "word": "transportation",
-    "phonetic": "/transportation/",
-    "definition": "English vocabulary word: transportation",
-    "definitionVn": "vận tải",
+    "word": "questionnaire",
+    "phonetic": "/ˌkwes.tʃəˈner/",
+    "definition": "A set of structured written questions used to gather research information.",
+    "definitionVn": "bảng câu hỏi khảo sát",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'transportation' in a sentence?\""
+      "Participants completed an anonymous online questionnaire.",
+      "Pre-testing the questionnaire prevents confusing wording."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Người tham gia điền bảng câu hỏi trực tuyến ẩn danh.",
+      "Thử nghiệm trước bảng câu hỏi giúp tránh câu chữ gây hiểu nhầm."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_8",
-    "word": "freight",
-    "phonetic": "/freight/",
-    "definition": "English vocabulary word: freight",
-    "definitionVn": "hàng hóa",
+    "word": "statistical significance",
+    "phonetic": "/stəˈtɪs.tɪ.kəl sɪɡˈnɪf.ə.kəns/",
+    "definition": "The likelihood that a relationship between variables is not caused by random chance.",
+    "definitionVn": "ý nghĩa thống kê",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'freight' in a sentence?\""
+      "The clinical results reached high statistical significance.",
+      "Small sample sizes rarely achieve statistical significance."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Kết quả lâm sàng đạt mức ý nghĩa thống kê cao.",
+      "Cỡ mẫu nhỏ hiếm khi đạt được ý nghĩa thống kê."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_9",
-    "word": "cargo",
-    "phonetic": "/cargo/",
-    "definition": "English vocabulary word: cargo",
-    "definitionVn": "hàng hóa",
+    "word": "margin of error",
+    "phonetic": "/ˈmɑːr.dʒɪn əv ˈer.ɚ/",
+    "definition": "A range indicating the degree of uncertainty in survey or sampling results.",
+    "definitionVn": "biên độ sai số",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'cargo' in a sentence?\""
+      "The poll carries a margin of error of three percent.",
+      "Larger sample sizes shrink the margin of error."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Cuộc thăm dò có biên độ sai số là ba phần trăm.",
+      "Cỡ mẫu lớn hơn giúp thu hẹp biên độ sai số."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_10",
-    "word": "shipping",
-    "phonetic": "/shipping/",
-    "definition": "English vocabulary word: shipping",
-    "definitionVn": "vận chuyển",
+    "word": "confounding variable",
+    "phonetic": "/kənˈfaʊn.dɪŋ ˈver.i.ə.bəl/",
+    "definition": "An unmeasured factor that influences both the independent and dependent variables.",
+    "definitionVn": "biến gây nhiễu",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'shipping' in a sentence?\""
+      "Age acted as a confounding variable in the study.",
+      "Careful design isolates confounding variables early."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Tuổi tác đóng vai trò như biến gây nhiễu trong nghiên cứu.",
+      "Thiết kế cẩn thận giúp tách biến gây nhiễu từ sớm."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_11",
-    "word": "distribution",
-    "phonetic": "/distribution/",
-    "definition": "English vocabulary word: distribution",
-    "definitionVn": "phân phối",
+    "word": "validity",
+    "phonetic": "/vəˈlɪd.ə.t̬i/",
+    "definition": "The extent to which a measurement accurately reflects the concept it intends to measure.",
+    "definitionVn": "tính hợp lệ, độ chuẩn xác của phép đo",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'distribution' in a sentence?\""
+      "External validity allows findings to generalize broadly.",
+      "Faulty instruments undermine the test's validity."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Tính hợp lệ ngoại suy cho phép khái quát hóa kết quả rộng rãi.",
+      "Công cụ sai lệch làm suy yếu tính hợp lệ của phép đo."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_12",
-    "word": "supplier",
-    "phonetic": "/supplier/",
-    "definition": "English vocabulary word: supplier",
-    "definitionVn": "nhà cung cấp",
+    "word": "reliability",
+    "phonetic": "/rɪˌlaɪ.əˈbɪl.ə.t̬i/",
+    "definition": "The consistency and repeatability of a research measurement across trials.",
+    "definitionVn": "độ tin cậy, tính nhất quán khi lặp lại đo lường",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'supplier' in a sentence?\""
+      "Consistent scores confirm the test's reliability.",
+      "Inter-rater reliability measures agreement among evaluators."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Điểm số nhất quán khẳng định độ tin cậy của bài kiểm tra.",
+      "Độ tin cậy giữa các người chấm đo mức độ đồng thuận."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_13",
-    "word": "manufacturer",
-    "phonetic": "/manufacturer/",
-    "definition": "English vocabulary word: manufacturer",
-    "definitionVn": "nhà sản xuất",
+    "word": "literature review",
+    "phonetic": "/ˈlɪt̬.ɚ.ə.tʃɚ rɪˈvjuː/",
+    "definition": "A comprehensive survey of previously published scholarly works on a topic.",
+    "definitionVn": "tổng quan tài liệu nghiên cứu",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'manufacturer' in a sentence?\""
+      "Her dissertation begins with a thorough literature review.",
+      "A literature review identifies gaps in current knowledge."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Luận văn của cô ấy mở đầu bằng phần tổng quan tài liệu kỹ lưỡng.",
+      "Tổng quan tài liệu giúp chỉ ra khoảng trống tri thức hiện tại."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_14",
-    "word": "retailer",
-    "phonetic": "/retailer/",
-    "definition": "English vocabulary word: retailer",
-    "definitionVn": "nhà bán lẻ",
+    "word": "informed consent",
+    "phonetic": "/ɪnˈfɔːrmd kənˈsent/",
+    "definition": "Voluntary permission given by a participant after understanding all study risks.",
+    "definitionVn": "sự đồng thuận tự nguyện có đầy đủ thông tin",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'retailer' in a sentence?\""
+      "Every volunteer signed an informed consent form.",
+      "Ethics boards mandate informed consent before trials."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Mọi tình nguyện viên đều ký phiếu đồng thuận tham gia.",
+      "Hội đồng đạo đức bắt buộc có sự đồng thuận trước thử nghiệm."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_15",
-    "word": "wholesaler",
-    "phonetic": "/wholesaler/",
-    "definition": "English vocabulary word: wholesaler",
-    "definitionVn": "nhà bán buôn",
+    "word": "ethics approval",
+    "phonetic": "/ˈeθ.ɪks əˈpruː.vəl/",
+    "definition": "Formal clearance from an institutional review board to conduct human or animal research.",
+    "definitionVn": "phê duyệt đạo đức nghiên cứu",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'wholesaler' in a sentence?\""
+      "The lab waited for ethics approval before recruiting.",
+      "All medical studies require strict ethics approval."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Phòng thí nghiệm chờ phê duyệt đạo đức trước khi tuyển mẫu.",
+      "Mọi nghiên cứu y học đều phải có phê duyệt đạo đức nghiêm ngặt."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_16",
-    "word": "order fulfillment",
-    "phonetic": "/order fulfillment/",
-    "definition": "English vocabulary word: order fulfillment",
-    "definitionVn": "hoàn thành đơn hàng",
+    "word": "case study",
+    "phonetic": "/ˈkeɪs ˌstʌd.i/",
+    "definition": "An in-depth investigation of a single person, organization, or event.",
+    "definitionVn": "nghiên cứu tình huống điển hình",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'order fulfillment' in a sentence?\""
+      "The report examines a hospital as a detailed case study.",
+      "Case studies provide rich context behind raw numbers."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Báo cáo phân tích một bệnh viện như một nghiên cứu tình huống.",
+      "Nghiên cứu tình huống cung cấp bối cảnh sâu sau các con số thô."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_17",
-    "word": "tracking",
-    "phonetic": "/tracking/",
-    "definition": "English vocabulary word: tracking",
-    "definitionVn": "theo dõi",
+    "word": "fieldwork",
+    "phonetic": "/ˈfiːld.wɝːk/",
+    "definition": "Practical research data collection conducted outside a laboratory or office.",
+    "definitionVn": "nghiên cứu thực địa",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'tracking' in a sentence?\""
+      "Anthropologists spent six months doing fieldwork.",
+      "Fieldwork exposed the team to real environmental conditions."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Các nhà nhân học dành sáu tháng làm nghiên cứu thực địa.",
+      "Nghiên cứu thực địa giúp nhóm tiếp xúc điều kiện môi trường thực."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_18",
-    "word": "packaging",
-    "phonetic": "/packaging/",
-    "definition": "English vocabulary word: packaging",
-    "definitionVn": "đóng gói",
+    "word": "citation",
+    "phonetic": "/saɪˈteɪ.ʃən/",
+    "definition": "A formal reference attributing an idea, quote, or dataset to its original source.",
+    "definitionVn": "trích dẫn nguồn tài liệu",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'packaging' in a sentence?\""
+      "Every academic claim requires an accurate citation.",
+      "Follow APA formatting for every journal citation."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Mọi luận điểm học thuật đều cần trích dẫn chính xác.",
+      "Hãy tuân thủ định dạng APA cho mọi trích dẫn tạp chí."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_19",
-    "word": "courier",
-    "phonetic": "/courier/",
-    "definition": "English vocabulary word: courier",
-    "definitionVn": "người giao hàng",
+    "word": "bibliography",
+    "phonetic": "/ˌbɪb.liˈɑː.ɡrə.fi/",
+    "definition": "A complete alphabetical list of books and articles consulted in a scholarly work.",
+    "definitionVn": "danh mục tài liệu tham khảo",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'courier' in a sentence?\""
+      "Check the bibliography at the end of the paper.",
+      "An annotated bibliography summarizes each source's relevance."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Hãy kiểm tra danh mục tài liệu tham khảo ở cuối bài báo.",
+      "Thư mục chú giải tóm tắt mức độ liên quan của từng nguồn."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_20",
-    "word": "customs",
-    "phonetic": "/customs/",
-    "definition": "English vocabulary word: customs",
-    "definitionVn": "hải quan",
+    "word": "abstract",
+    "phonetic": "/ˈæb.strækt/",
+    "definition": "A brief summary presenting a research paper's aims, methods, and main findings.",
+    "definitionVn": "tóm tắt bài báo khoa học",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'customs' in a sentence?\""
+      "Readers scan the abstract before reading the full study.",
+      "Keep the research abstract concise under 250 words."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Người đọc lướt qua phần tóm tắt trước khi đọc toàn bài.",
+      "Hãy giữ phần tóm tắt nghiên cứu súc tích dưới 250 từ."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_21",
-    "word": "global supply chain",
-    "phonetic": "/global supply chain/",
-    "definition": "English vocabulary word: global supply chain",
-    "definitionVn": "chuỗi cung ứng toàn cầu",
+    "word": "dissertation",
+    "phonetic": "/ˌdɪs.ɚˈteɪ.ʃən/",
+    "definition": "An extensive original research treatise submitted for a doctoral degree.",
+    "definitionVn": "luận án tiến sĩ",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'global supply chain' in a sentence?\""
+      "He defended his doctoral dissertation before the committee.",
+      "Writing a dissertation demands years of original inquiry."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Anh ấy bảo vệ luận án tiến sĩ trước hội đồng.",
+      "Viết luận án đòi hỏi nhiều năm nghiên cứu độc lập."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_22",
-    "word": "inventory management",
-    "phonetic": "/inventory management/",
-    "definition": "English vocabulary word: inventory management",
-    "definitionVn": "quản lý hàng tồn kho",
+    "word": "thesis",
+    "phonetic": "/ˈθiː.sɪs/",
+    "definition": "A central proposition or extended research paper written for an advanced degree.",
+    "definitionVn": "luận văn, luận điểm nghiên cứu",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'inventory management' in a sentence?\""
+      "Her master's thesis investigated urban heat islands.",
+      "State your thesis clearly in the opening chapter."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Luận văn thạc sĩ của cô nghiên cứu đảo nhiệt đô thị.",
+      "Hãy nêu rõ luận điểm ngay trong chương mở đầu."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_23",
-    "word": "just-in-time",
-    "phonetic": "/just-in-time/",
-    "definition": "English vocabulary word: just-in-time",
-    "definitionVn": "đúng thời điểm",
-    "pos": "adjective",
+    "word": "cohort",
+    "phonetic": "/ˈkoʊ.hɔːrt/",
+    "definition": "A group of subjects sharing a defining characteristic tracked over time in a study.",
+    "definitionVn": "nhóm đối tượng thuần tập",
+    "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'just-in-time' in a sentence?\""
+      "The birth cohort was followed from childhood to adulthood.",
+      "Comparing two age cohorts revealed shifting reading habits."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Nhóm thuần tập theo năm sinh được theo dõi tới tuổi trưởng thành.",
+      "So sánh hai nhóm tuổi cho thấy thói quen đọc thay đổi."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_24",
-    "word": "lead time",
-    "phonetic": "/lead time/",
-    "definition": "English vocabulary word: lead time",
-    "definitionVn": "thời gian giao hàng",
+    "word": "meta-analysis",
+    "phonetic": "/ˌmet̬.ə.əˈnæl.ə.sɪs/",
+    "definition": "A statistical technique combining results from multiple independent studies.",
+    "definitionVn": "phân tích tổng hợp đa nghiên cứu",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'lead time' in a sentence?\""
+      "A meta-analysis of forty trials confirmed the trend.",
+      "Meta-analysis increases statistical power across smaller studies."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Phân tích tổng hợp 40 thử nghiệm đã xác nhận xu hướng này.",
+      "Phân tích tổng hợp tăng sức mạnh thống kê từ các nghiên cứu nhỏ."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_25",
-    "word": "distribution center",
-    "phonetic": "/distribution center/",
-    "definition": "English vocabulary word: distribution center",
-    "definitionVn": "trung tâm phân phối",
+    "word": "bias",
+    "phonetic": "/ˈbaɪ.əs/",
+    "definition": "Systematic error that distorts research findings away from the true value.",
+    "definitionVn": "thiên lệch, sai số hệ thống",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'distribution center' in a sentence?\""
+      "Double-blind trials minimize observer bias.",
+      "Confirmation bias happens when analysts cherry-pick data."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Thử nghiệm mù đôi giảm thiểu thiên lệch từ người quan sát.",
+      "Thiên lệch xác nhận xảy ra khi người phân tích chọn lọc dữ liệu."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_26",
-    "word": "freight forwarder",
-    "phonetic": "/freight forwarder/",
-    "definition": "English vocabulary word: freight forwarder",
-    "definitionVn": "người giao nhận hàng",
+    "word": "data collection",
+    "phonetic": "/ˈdeɪ.t̬ə kəˈlek.ʃən/",
+    "definition": "The systematic gathering and measuring of information on targeted variables.",
+    "definitionVn": "thu thập dữ liệu",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'freight forwarder' in a sentence?\""
+      "Standardized protocols ensure clean data collection.",
+      "Automated sensors accelerated field data collection."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Quy trình chuẩn hóa bảo đảm thu thập dữ liệu sạch.",
+      "Cảm biến tự động đẩy nhanh quá trình thu thập dữ liệu thực địa."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_27",
-    "word": "supply chain management",
-    "phonetic": "/supply chain management/",
-    "definition": "English vocabulary word: supply chain management",
-    "definitionVn": "quản lý chuỗi cung ứng",
+    "word": "baseline",
+    "phonetic": "/ˈbeɪs.laɪn/",
+    "definition": "An initial measurement point used as a reference for later comparisons.",
+    "definitionVn": "mốc cơ sở ban đầu",
     "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'supply chain management' in a sentence?\""
+      "Record baseline blood pressure before starting therapy.",
+      "Performance gains are measured against the January baseline."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Ghi lại huyết áp mốc ban đầu trước khi điều trị.",
+      "Mức cải thiện hiệu suất được đo so với mốc tháng Một."
+    ],
     "synonyms": [],
     "antonyms": []
   },
   {
     "id": "v_t134_28",
-    "word": "efficient",
-    "phonetic": "/efficient/",
-    "definition": "English vocabulary word: efficient",
-    "definitionVn": "hiệu quả",
-    "pos": "adjective",
+    "word": "protocol",
+    "phonetic": "/ˈproʊ.t̬ə.kɑːl/",
+    "definition": "A detailed written plan specifying exact procedures for conducting a study.",
+    "definitionVn": "đề cương quy trình thực nghiệm",
+    "pos": "noun",
     "difficulty": 3,
     "frequency": 5,
     "themeId": "t134",
     "examples": [
-      "\"How do you use the word 'efficient' in a sentence?\""
+      "Every lab member followed the standardized safety protocol.",
+      "Publishing the study protocol prevents post-hoc changes."
     ],
-    "exampleTranslations": [],
+    "exampleTranslations": [
+      "Mọi thành viên phòng lab đều tuân thủ quy trình chuẩn.",
+      "Công bố đề cương nghiên cứu ngăn việc chỉnh sửa hậu kiểm."
+    ],
     "synonyms": [],
     "antonyms": []
   },

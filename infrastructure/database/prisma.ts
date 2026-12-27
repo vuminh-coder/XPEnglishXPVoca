@@ -1,4 +1,9 @@
 import { PrismaClient, Prisma } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { parseEnv } from '@neon/env';
+import { attachDatabasePool } from '@vercel/functions';
+import { Pool } from 'pg';
+import neonConfig from '@/neon';
 import {
   AuthServiceUnavailableError,
   DB_UNAVAILABLE_MESSAGE,
@@ -55,29 +60,88 @@ export function getOptimizedDatabaseUrl(rawUrl = process.env.DATABASE_URL): stri
   }
 }
 
+function resolveDatabaseUrl(): string | undefined {
+  const rawUrl = process.env.DATABASE_URL;
+  if (!rawUrl) return undefined;
+
+  const neonEnv = process.env.DATABASE_URL_UNPOOLED
+    ? parseEnv(neonConfig)
+    : parseEnv(neonConfig, ['DATABASE_URL']);
+
+  return getOptimizedDatabaseUrl(neonEnv.postgres?.databaseUrl ?? rawUrl);
+}
+
+function buildPgConnectionString(connectionString: string): string {
+  try {
+    const parsed = new URL(connectionString);
+    const isNeonHost =
+      parsed.hostname.includes('neon.tech') || parsed.hostname.includes('-pooler.');
+    if (
+      isNeonHost &&
+      parsed.searchParams.get('sslmode') === 'require' &&
+      !parsed.searchParams.has('uselibpqcompat')
+    ) {
+      // Preserve verified TLS in pg v8+ without triggering libpq sslmode deprecation warnings
+      parsed.searchParams.set('sslmode', 'verify-full');
+    }
+    return parsed.toString();
+  } catch {
+    return connectionString;
+  }
+}
+
 const globalForPrisma = globalThis as unknown as {
   prismaBase: PrismaClient | undefined;
+  prismaPool: Pool | undefined;
   prismaUrl: string | undefined;
 };
 
-const optimizedUrl = getOptimizedDatabaseUrl();
+const optimizedUrl = resolveDatabaseUrl();
 const shouldReuseClient = Boolean(
   globalForPrisma.prismaBase && globalForPrisma.prismaUrl === optimizedUrl
 );
 
-if (!shouldReuseClient && globalForPrisma.prismaBase) {
-  void globalForPrisma.prismaBase.$disconnect().catch(() => {});
+if (!shouldReuseClient) {
+  if (globalForPrisma.prismaBase) {
+    void globalForPrisma.prismaBase.$disconnect().catch(() => {});
+  }
+  if (globalForPrisma.prismaPool) {
+    void globalForPrisma.prismaPool.end().catch(() => {});
+  }
 }
+
+const pool = shouldReuseClient
+  ? globalForPrisma.prismaPool
+  : optimizedUrl
+    ? (() => {
+        const pgPool = new Pool({
+          connectionString: buildPgConnectionString(optimizedUrl),
+          max: process.env.VERCEL ? 5 : 10,
+          idleTimeoutMillis: 5000,
+          connectionTimeoutMillis: 10_000,
+        });
+        pgPool.on('error', (err) => {
+          console.error('[PrismaPool] Idle Postgres client error:', err);
+        });
+        attachDatabasePool(pgPool);
+        return pgPool;
+      })()
+    : undefined;
 
 const basePrisma = shouldReuseClient
   ? globalForPrisma.prismaBase!
-  : new PrismaClient({
-      datasourceUrl: optimizedUrl,
-      log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
-    });
+  : pool
+    ? new PrismaClient({
+        adapter: new PrismaPg(pool),
+        log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
+      })
+    : new PrismaClient({
+        log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
+      });
 
 if (process.env.NODE_ENV !== 'production') {
   globalForPrisma.prismaBase = basePrisma;
+  globalForPrisma.prismaPool = pool;
   globalForPrisma.prismaUrl = optimizedUrl;
 }
 

@@ -242,7 +242,10 @@ export function resolveThemeDeck(
 
   let purePool = rawSource.filter((v) => isPureVocabularyWord(v));
 
-  if (purePool.length < 6 && rawSource.length > 0) {
+  if (purePool.length === 0 && rawSource.length > 0) {
+    // Dedicated phrase/collocation/idiom/phrasal-verb themes keep their full curated deck
+    purePool = [...rawSource];
+  } else if (purePool.length < 6 && rawSource.length > 0) {
     const existingIds = new Set(purePool.map((p) => p.id));
     for (const item of rawSource) {
       if (!existingIds.has(item.id)) {

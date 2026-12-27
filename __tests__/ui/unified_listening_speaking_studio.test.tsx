@@ -290,21 +290,24 @@ describe("Unified Luyện Nghe – Nói (Dictation + Shadowing) Architecture", (
     const completedTab = screen.getByRole("button", { name: /Đã hoàn thành/i });
     expect(completedTab.className).not.toContain("border-theme");
 
-    // Verify all 5 Audio topics appear cleanly balanced (real DB topic counts 17..31, >= 15 and <= 55)
+    // Verify all 8 balanced Audio topics appear cleanly (real curated topic counts 16..24, >= 16 and <= 30)
     const expectedBalancedTopics = [
-      "Giao tiếp & Đời sống",
-      "Du lịch & Khám phá",
-      "Công việc & Kinh doanh",
-      "Công nghệ & Học thuật",
-      "Luyện nghe TOEIC",
+      "Giao tiếp & Sinh hoạt Đời sống",
+      "Mua sắm, Nhà ở & Dịch vụ",
+      "Du lịch, Hàng không & Khách sạn",
+      "TOEIC Kho vận & Chuỗi cung ứng",
+      "Công sở, Nhân sự & Điều hành",
+      "Tài chính, Marketing & Pháp lý",
+      "Công nghệ, AI & Kỹ thuật số",
+      "Y khoa, Năng lượng & Bền vững",
     ];
     const topicScope = within(topicTablist);
     for (const topicName of expectedBalancedTopics) {
       const btn = topicScope.getByRole("button", { name: new RegExp(topicName, "i") });
       const countMatch = btn.textContent?.match(/(\d+)\s*$/);
       const countVal = countMatch ? Number(countMatch[1]) : 0;
-      expect(countVal).toBeGreaterThanOrEqual(15);
-      expect(countVal).toBeLessThanOrEqual(55);
+      expect(countVal).toBeGreaterThanOrEqual(16);
+      expect(countVal).toBeLessThanOrEqual(30);
     }
 
     const dictationTab = screen.getByRole("tab", { name: /Dictation/i });

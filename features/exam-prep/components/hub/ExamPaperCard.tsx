@@ -6,16 +6,23 @@ import {
   BookOpen,
   Mic,
   PenTool,
+  Check,
 } from "lucide-react";
 import { ExamPaper } from "@/features/exam-prep/data/exam-papers/types";
+import { ExamPaperCatalogCard } from "@/features/exam-prep/data/examCatalogTaxonomy";
 import { ExamPaperCover } from "./ExamPaperCover";
 
 export interface ExamPaperCardProps {
-  exam: ExamPaper;
-  onStartExam: (exam: ExamPaper) => void;
+  exam: ExamPaper | ExamPaperCatalogCard;
+  onStartExam: (exam: ExamPaper | ExamPaperCatalogCard) => void;
+  showProgress?: boolean;
 }
 
-export function ExamPaperCard({ exam, onStartExam }: ExamPaperCardProps) {
+export function ExamPaperCard({
+  exam,
+  onStartExam,
+  showProgress = false,
+}: ExamPaperCardProps) {
   const isIelts = exam.type.includes("IELTS");
   const isSpeakingWriting =
     exam.type === "TOEIC_SPEAKING_WRITING" ||
@@ -23,6 +30,8 @@ export function ExamPaperCard({ exam, onStartExam }: ExamPaperCardProps) {
     exam.title.toLowerCase().includes("writing");
   const isMini = exam.type === "TOEIC_MINI";
   const maxScoreLabel = isIelts ? "Band 9.0" : "990 Điểm";
+  const catalogCard = exam as ExamPaperCatalogCard;
+  const isCompleted = Boolean(showProgress && catalogCard.isCompleted);
 
   const brandLabel = isIelts
     ? "IELTS"
@@ -47,9 +56,9 @@ export function ExamPaperCard({ exam, onStartExam }: ExamPaperCardProps) {
       className="w-full text-left flex flex-col gap-2.5 group cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] rounded-[20px]"
     >
       {/* 1. CLEAN ARTWORK THUMBNAIL (Unboxed, zero text clutter on image) */}
-      <ExamPaperCover exam={exam} />
+      <ExamPaperCover exam={exam as ExamPaper} />
 
-      {/* 2. EDITORIAL TYPOGRAPHY (Direct on warm paper, matching Reading / Dictation) */}
+      {/* 2. EDITORIAL TYPOGRAPHY (Direct on warm paper, height-matched to ExamCategorySectionSkeleton) */}
       <div className="space-y-1 px-0.5 min-w-0">
         <div className="flex items-center justify-between gap-2 text-xs font-medium text-sub">
           <div className="flex items-center gap-1.5 min-w-0 truncate">
@@ -76,7 +85,7 @@ export function ExamPaperCard({ exam, onStartExam }: ExamPaperCardProps) {
           </div>
         </div>
 
-        <h3 className="text-[0.90625rem] sm:text-[0.9375rem] font-bold text-main leading-snug line-clamp-2 group-hover:text-brand-text transition-colors font-display">
+        <h3 className="text-[0.90625rem] sm:text-[0.9375rem] font-bold text-main leading-snug line-clamp-2 min-h-[2.75em] group-hover:text-brand-text transition-colors font-display">
           {exam.title}
         </h3>
 
@@ -84,9 +93,20 @@ export function ExamPaperCard({ exam, onStartExam }: ExamPaperCardProps) {
           <span className="truncate">
             {exam.timeLimitMinutes}p · {exam.totalQuestions} câu
           </span>
-          <span className="font-semibold text-amber-700 dark:text-amber-300 shrink-0 group-hover:text-brand-text transition-colors">
-            {maxScoreLabel}
-          </span>
+          {isCompleted ? (
+            <span className="inline-flex items-center gap-0.5 font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
+              <Check className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
+              <span>
+                {typeof catalogCard.bestScore === "number"
+                  ? `${catalogCard.bestScore} đ`
+                  : "Đã thi"}
+              </span>
+            </span>
+          ) : (
+            <span className="font-semibold text-amber-700 dark:text-amber-300 shrink-0 group-hover:text-brand-text transition-colors">
+              {maxScoreLabel}
+            </span>
+          )}
         </div>
       </div>
     </button>

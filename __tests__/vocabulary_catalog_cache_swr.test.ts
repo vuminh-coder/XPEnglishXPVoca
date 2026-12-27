@@ -23,7 +23,7 @@ describe("Vocabulary & Flashcard 3D - SWR In-Memory Caching & Zustand Store Arch
   // 1. Frame-0 Synchronous Cache Probe & Zero-Flash Hydration
   // ==========================================================================
   describe("1. Frame-0 Synchronous Cache Probe & Zero-Flash Hydration", () => {
-    it("synchronously resolves 60 basic themes and 155 advanced themes for Frame 0 instant display (0ms)", () => {
+    it("synchronously resolves 60 basic themes and 159 advanced themes for Frame 0 instant display (0ms)", () => {
       const basic = useVocabularyCatalogStore.getState().basicThemes;
       const advanced = useVocabularyCatalogStore.getState().advancedThemes;
 
@@ -33,7 +33,7 @@ describe("Vocabulary & Flashcard 3D - SWR In-Memory Caching & Zustand Store Arch
 
       expect(advanced).toBeDefined();
       expect(Array.isArray(advanced)).toBe(true);
-      expect(advanced.length).toBe(155);
+      expect(advanced.length).toBe(159);
     });
 
     it("resolves theme detail by canonical ID and numeric shorthand ('1') with 0ms lookup", () => {

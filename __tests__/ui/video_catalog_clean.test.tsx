@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, fireEvent, cleanup, waitFor, act } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, waitFor, act, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
 vi.mock("next/link", () => ({
@@ -103,7 +103,8 @@ function createMockCuratedFetch(options?: {
       const level = url.searchParams.get("level") || "";
       const search = (url.searchParams.get("search") || "").trim().toLowerCase();
       const sort = url.searchParams.get("sort") || "popular";
-      const limit = parseInt(url.searchParams.get("limit") || "8", 10) || 8;
+      const page = parseInt(url.searchParams.get("page") || "1", 10) || 1;
+      const limit = parseInt(url.searchParams.get("limit") || "15", 10) || 15;
 
       if (options?.failCategorySlug && category === options.failCategorySlug) {
         return new Response(JSON.stringify({ success: false, error: "Simulated section error" }), {
@@ -145,7 +146,8 @@ function createMockCuratedFetch(options?: {
       }
 
       const total = pool.length;
-      const sliced = pool.slice(0, limit).map((l) => ({
+      const startIdx = (page - 1) * limit;
+      const sliced = pool.slice(startIdx, startIdx + limit).map((l) => ({
         id: l.id,
         slug: l.slug,
         title: l.title,
@@ -166,19 +168,28 @@ function createMockCuratedFetch(options?: {
         viewCount: l.viewCount,
       }));
 
-      return new Response(JSON.stringify({ success: true, lessons: sliced, total }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({
+          success: true,
+          lessons: sliced,
+          total,
+          hasMore: startIdx + sliced.length < total,
+        }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
     }
 
     return new Response(JSON.stringify({ success: false }), { status: 404 });
   });
 }
 
-describe("Clean Curated Video Catalog (Top-Down Sequential, DB-Paged & View All)", () => {
+describe("Clean Curated Video Catalog (Top-Down Sequential & 15+15 Horizontal Lazy Load)", () => {
   beforeEach(() => {
     useVideoCatalogStore.getState().invalidateCache("all");
+    useVideoCatalogStore.getState().resetFilters();
     window.history.replaceState(null, "", "/study/listening-speaking/video");
     vi.stubGlobal("fetch", createMockCuratedFetch());
     if (typeof globalThis.ResizeObserver === "undefined") {
@@ -315,12 +326,23 @@ describe("Clean Curated Video Catalog (Top-Down Sequential, DB-Paged & View All)
     });
   });
 
-  it("loads Shadowing in strict orderIndex order, caps cinema-shorts at 8, and opens ?category=cinema-shorts on 'Xem tất cả'", async () => {
+  it("loads Shadowing top-down with 15 items in cinema-shorts, zero Xem tất cả, and lazy-loads item #16 on horizontal swipe", async () => {
+    const calledUrls: string[] = [];
+    const baseFetch = createMockCuratedFetch();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        calledUrls.push(String(input));
+        return baseFetch(input, init);
+      })
+    );
+
     const { container } = render(<VideoCatalogBrowseView practiceMode="shadowing" />);
 
     await waitFor(() => {
       expect(container.querySelectorAll('[aria-busy="true"]').length).toBe(0);
-      expect(screen.getByText("Xem tất cả")).toBeInTheDocument();
+      const cinemaSec = container.querySelector('section[data-video-category="cinema-shorts"]');
+      expect(cinemaSec?.querySelectorAll("article").length).toBe(15);
     });
 
     const sectionTitles = Array.from(container.querySelectorAll("section[data-video-category] h2")).map(
@@ -334,18 +356,22 @@ describe("Clean Curated Video Catalog (Top-Down Sequential, DB-Paged & View All)
       "Điện ảnh & Sitcom",
     ]);
 
-    // Shadowing cinema-shorts has 16 total, capped at 8 on initial overview -> only 1 "Xem tất cả" link
-    const cinemaSec = container.querySelector('section[data-video-category="cinema-shorts"]');
-    expect(cinemaSec?.querySelectorAll("article").length).toBe(8);
-    const viewAllLinks = screen.getAllByText("Xem tất cả");
-    expect(viewAllLinks).toHaveLength(1);
+    expect(screen.queryByText(/Xem tất cả/i)).toBeNull();
+    expect(calledUrls.filter((u) => u.includes("page=2"))).toHaveLength(0);
 
-    fireEvent.click(viewAllLinks[0].closest("a")!);
+    const cinemaSec = container.querySelector('section[data-video-category="cinema-shorts"]') as HTMLElement;
+    expect(within(cinemaSec).getByText("1/4")).toBeInTheDocument();
+
+    // Advance 1/4 -> 2/4 silently triggers page=2&limit=15 to prefetch item #16
+    fireEvent.click(within(cinemaSec).getByRole("button", { name: "Lướt phải Điện ảnh & Sitcom" }));
+    expect(within(cinemaSec).getByText("2/4")).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(window.location.search).toContain("category=cinema-shorts");
-      expect(container.querySelectorAll("article").length).toBe(16);
+      expect(cinemaSec.querySelectorAll("article").length).toBe(16);
     });
+    expect(calledUrls.some((u) => u.includes("category=cinema-shorts") && u.includes("page=2"))).toBe(
+      true
+    );
   });
 
   it("isolates errors to the failing category so sibling categories still load top-down", async () => {

@@ -5,6 +5,8 @@
  */
 
 import { useUserStore } from "@/stores/userStore";
+import { useLeaderboardCatalogStore } from "@/stores/leaderboardCatalogStore";
+import { useRoadmapCatalogStore } from "@/stores/roadmapCatalogStore";
 
 const prefetchedEndpoints = new Map<string, number>();
 const PREFETCH_COOLDOWN_MS = 45_000; // 45s cooldown per endpoint
@@ -30,12 +32,10 @@ const ROUTE_API_MAP: Record<string, string[]> = {
   "/study/word-link": ["/api/user/vocab"],
   "/study/sentence-builder": ["/api/user/vocab"],
   "/study/match": ["/api/user/vocab"],
-  "/study/grammar": ["/api/ai/grammar/progress"],
   "/study/games": ["/api/vocabulary?limit=150&random=true"],
   "/study/pvp": ["/api/pvp/match-submit"],
   "/study/rooms": ["/api/study-rooms"],
   "/study/reading": ["/api/user/profile", "/api/reading/progress"],
-  "/study/exam-prep": ["/api/exams?limit=50", "/api/exams/stats"],
   "/analytics": ["/api/user/analytics"],
   "/roadmap": ["/api/roadmap/progress"],
   "/community": [
@@ -63,12 +63,19 @@ export function prefetchRouteData(targetHref: string): void {
 
   let endpointsToWarm: string[] = [];
 
-  for (const [routePrefix, apis] of Object.entries(ROUTE_API_MAP)) {
-    if (cleanHref === routePrefix || cleanHref.startsWith(`${routePrefix}/`)) {
-      if (!hasSession && !PUBLIC_PREFETCH_ROUTES.has(routePrefix)) {
-        continue;
+  const exactApis = ROUTE_API_MAP[cleanHref];
+  if (exactApis) {
+    if (hasSession || PUBLIC_PREFETCH_ROUTES.has(cleanHref)) {
+      endpointsToWarm = endpointsToWarm.concat(exactApis);
+    }
+  } else {
+    for (const [routePrefix, apis] of Object.entries(ROUTE_API_MAP)) {
+      if (cleanHref.startsWith(`${routePrefix}/`)) {
+        if (!hasSession && !PUBLIC_PREFETCH_ROUTES.has(routePrefix)) {
+          continue;
+        }
+        endpointsToWarm = endpointsToWarm.concat(apis);
       }
-      endpointsToWarm = endpointsToWarm.concat(apis);
     }
   }
 
@@ -77,6 +84,42 @@ export function prefetchRouteData(targetHref: string): void {
   const now = Date.now();
 
   endpointsToWarm.forEach((endpoint) => {
+    if (cleanHref === "/community/leaderboard") {
+      const lbStore = useLeaderboardCatalogStore.getState();
+      const currentUser = useUserStore.getState().user;
+      const scope =
+        currentUser && currentUser.id && currentUser.id !== "local_user"
+          ? currentUser.id
+          : null;
+      if (
+        endpoint.startsWith("/api/leaderboard") &&
+        lbStore.getCachedLeaderboardSnapshot({
+          userId: scope,
+          period: "week",
+          criterion: "xp",
+        })?.isFresh
+      ) {
+        return;
+      }
+      if (
+        endpoint.startsWith("/api/season") &&
+        lbStore.getCachedSeasonSnapshot(scope)?.isFresh
+      ) {
+        return;
+      }
+    }
+
+    if (cleanHref === "/roadmap" && endpoint.startsWith("/api/roadmap/progress")) {
+      const currentUser = useUserStore.getState().user;
+      if (
+        useRoadmapCatalogStore
+          .getState()
+          .getCachedRoadmapSnapshot(currentUser?.id)?.isFresh
+      ) {
+        return;
+      }
+    }
+
     const lastPrefetched = prefetchedEndpoints.get(endpoint) || 0;
     if (now - lastPrefetched < PREFETCH_COOLDOWN_MS) {
       return;

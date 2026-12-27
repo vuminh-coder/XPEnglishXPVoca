@@ -5,14 +5,14 @@ import type {
   VocabularyItem,
 } from "../utils/listeningParser";
 
-interface DailySentenceSpec {
+export interface DailySentenceSpec {
   speaker: string;
   text: string;
   vietnamese: string;
   ipa?: string;
 }
 
-interface DailyVocabSpec {
+export interface DailyVocabSpec {
   word: string;
   ipa: string;
   pos: string;
@@ -20,26 +20,27 @@ interface DailyVocabSpec {
   example: string;
 }
 
-interface DailyQuizSpec {
+export interface DailyQuizSpec {
   question: string;
   options: string[];
   correctIndex: number;
   explanation: string;
 }
 
-interface DailyLifeLessonSpec {
+export interface DailyLifeLessonSpec {
   id: string;
   title: string;
   category: string;
   level: "Easy" | "Intermediate" | "Hard";
   accent: "en-US" | "en-GB" | "en-AU";
+  audioUrl?: string;
   tags: string[];
   vocab: DailyVocabSpec[];
   sentences: DailySentenceSpec[];
   quizzes: DailyQuizSpec[];
 }
 
-function buildDailyLifeLesson(spec: DailyLifeLessonSpec): ListeningLesson {
+export function buildDailyLifeLesson(spec: DailyLifeLessonSpec): ListeningLesson {
   let cursorSec = 0;
   const transcript: TranscriptSentence[] = spec.sentences.map((s, idx) => {
     const cleanText = s.text.trim();
@@ -108,6 +109,7 @@ function buildDailyLifeLesson(spec: DailyLifeLessonSpec): ListeningLesson {
     duration,
     category: spec.category,
     accent: spec.accent,
+    audioUrl: spec.audioUrl || `tts://${spec.accent}`,
     tags: spec.tags,
     vocabularyList,
     vocabList: vocabularyList,

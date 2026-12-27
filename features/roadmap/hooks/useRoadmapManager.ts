@@ -1,6 +1,10 @@
 "use client";
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useAuthStore } from "@/stores/authStore";
+import {
+  RoadmapHttpError,
+  useRoadmapCatalogStore,
+} from "@/stores/roadmapCatalogStore";
 import { ZiczacPathStep, ZiczacStepProgress } from "../types";
 import { CURATED_ROADMAP_STEPS } from "../data/curatedRoadmapPathway";
 import {
@@ -10,11 +14,47 @@ import {
   readRoadmapProgressFromLocal,
 } from "../utils/roadmapSessionSync";
 
-export function useRoadmapManager() {
-  // Atomic selector prevents re-renders on unrelated user fields (XP, coins, avatar, etc.)
-  const userId = useAuthStore((s) => s.user?.id);
+function findFirstUnfinishedStep(completedSet: Set<string>): ZiczacPathStep {
+  return (
+    CURATED_ROADMAP_STEPS.find((s) => !completedSet.has(s.id)) ||
+    CURATED_ROADMAP_STEPS[CURATED_ROADMAP_STEPS.length - 1]
+  );
+}
 
-  // 1. Curated Ziczac Roadmap Pathway Management
+function mergeProgressData(
+  localCompleted: string[],
+  localSessions: Record<string, number>,
+  serverCompleted: string[],
+  serverSessions: Record<string, number>
+): {
+  completedSet: Set<string>;
+  completedArr: string[];
+  sessions: Record<string, number>;
+} {
+  const completedSet = new Set([...localCompleted, ...serverCompleted]);
+  const sessions: Record<string, number> = { ...localSessions };
+  for (const [k, v] of Object.entries(serverSessions)) {
+    if (typeof k === "string" && Number.isFinite(Number(v))) {
+      sessions[k] = Math.max(sessions[k] || 0, Number(v));
+    }
+  }
+  return {
+    completedSet,
+    completedArr: Array.from(completedSet),
+    sessions,
+  };
+}
+
+export function useRoadmapManager() {
+  // Atomic selectors keep return memo identity stable across unrelated XP/toast updates (P1)
+  const userId = useAuthStore((s) => s.user?.id);
+  const hasCheckedSession = useAuthStore((s) => s.hasCheckedSession);
+  const isCheckingSession = useAuthStore((s) => s.isCheckingSession);
+
+  const isAuthenticatedUser = isAuthenticatedRoadmapUser(userId);
+  const isAuthPending =
+    Boolean(isCheckingSession) && !Boolean(hasCheckedSession) && !isAuthenticatedUser;
+
   const [ziczacSteps] = useState<ZiczacPathStep[]>(CURATED_ROADMAP_STEPS);
 
   const stepByIdMap = useMemo(() => {
@@ -25,39 +65,143 @@ export function useRoadmapManager() {
     return map;
   }, [ziczacSteps]);
 
-  // Completed steps IDs set (R2: Identical empty initial snapshot on SSR and Client to prevent hydration mismatch)
-  const [completedStepIds, setCompletedStepIds] = useState<Set<string>>(() => new Set());
+  const scopeKey = `${isAuthenticatedUser ? userId : "guest"}:${isAuthPending}`;
+  const [prevScopeKey, setPrevScopeKey] = useState(scopeKey);
 
-  // Multi-session progress state per step (R2: Identical empty initial snapshot on SSR and Client)
-  const [stepSessions, setStepSessions] = useState<Record<string, number>>(() => ({}));
+  // Instant restore from Zustand only after client has hydrated (SSR safe -> R2)
+  const [completedStepIds, setCompletedStepIds] = useState<Set<string>>(() => {
+    const store = useRoadmapCatalogStore.getState();
+    if (store.hasClientHydrated && !isAuthPending && isAuthenticatedUser) {
+      const snap = store.getCachedRoadmapSnapshot(userId);
+      if (snap) {
+        const local = readRoadmapProgressFromLocal(userId);
+        return mergeProgressData(
+          local.completedStepIds,
+          local.stepSessions,
+          snap.data.completedStepIds,
+          snap.data.stepSessions
+        ).completedSet;
+      }
+    }
+    return new Set();
+  });
 
-  // Selected Step for Inspector Companion (R2: Identical initial step on SSR and Client)
-  const [selectedStep, setSelectedStep] = useState<ZiczacPathStep>(
-    () => CURATED_ROADMAP_STEPS[0]
-  );
+  const [stepSessions, setStepSessions] = useState<Record<string, number>>(() => {
+    const store = useRoadmapCatalogStore.getState();
+    if (store.hasClientHydrated && !isAuthPending && isAuthenticatedUser) {
+      const snap = store.getCachedRoadmapSnapshot(userId);
+      if (snap) {
+        const local = readRoadmapProgressFromLocal(userId);
+        return mergeProgressData(
+          local.completedStepIds,
+          local.stepSessions,
+          snap.data.completedStepIds,
+          snap.data.stepSessions
+        ).sessions;
+      }
+    }
+    return {};
+  });
 
-  // Explicit DB error status for fail-closed 503 surface & initial sync indicator
+  const [selectedStep, setSelectedStep] = useState<ZiczacPathStep>(() => {
+    const store = useRoadmapCatalogStore.getState();
+    if (store.hasClientHydrated && !isAuthPending && isAuthenticatedUser) {
+      const snap = store.getCachedRoadmapSnapshot(userId);
+      if (snap) {
+        const local = readRoadmapProgressFromLocal(userId);
+        const merged = mergeProgressData(
+          local.completedStepIds,
+          local.stepSessions,
+          snap.data.completedStepIds,
+          snap.data.stepSessions
+        );
+        return findFirstUnfinishedStep(merged.completedSet);
+      }
+    }
+    return CURATED_ROADMAP_STEPS[0];
+  });
+
   const [roadmapLoadError, setRoadmapLoadError] = useState<string | null>(null);
-  const [isLoadingProgress, setIsLoadingProgress] = useState(false);
+  const [isLoadingProgress, setIsLoadingProgress] = useState<boolean>(() => {
+    const store = useRoadmapCatalogStore.getState();
+    if (isAuthPending) return false;
+    if (store.hasClientHydrated && isAuthenticatedUser) {
+      return !store.getCachedRoadmapSnapshot(userId);
+    }
+    return isAuthenticatedUser;
+  });
+  const [retryNonce, setRetryNonce] = useState(0);
 
-  // Listen for storage (cross-tab), account changes, or same-tab game completion events
+  if (scopeKey !== prevScopeKey) {
+    setPrevScopeKey(scopeKey);
+    setRoadmapLoadError(null);
+    const store = useRoadmapCatalogStore.getState();
+    const snap =
+      store.hasClientHydrated && !isAuthPending && isAuthenticatedUser
+        ? store.getCachedRoadmapSnapshot(userId)
+        : null;
+
+    if (snap && isAuthenticatedUser && !isAuthPending) {
+      const local = readRoadmapProgressFromLocal(userId);
+      const merged = mergeProgressData(
+        local.completedStepIds,
+        local.stepSessions,
+        snap.data.completedStepIds,
+        snap.data.stepSessions
+      );
+      setCompletedStepIds(merged.completedSet);
+      setStepSessions(merged.sessions);
+      setSelectedStep(findFirstUnfinishedStep(merged.completedSet));
+      setIsLoadingProgress(false);
+    } else {
+      setCompletedStepIds(new Set());
+      setStepSessions({});
+      setSelectedStep(CURATED_ROADMAP_STEPS[0]);
+      setIsLoadingProgress(!isAuthPending && isAuthenticatedUser);
+    }
+  }
+
+  const abortRef = useRef<AbortController | null>(null);
+  const reqGenRef = useRef(0);
+
+  const refetchRoadmap = useCallback(() => {
+    setRoadmapLoadError(null);
+    setRetryNonce((n) => n + 1);
+  }, []);
+
   useEffect(() => {
+    const store = useRoadmapCatalogStore.getState();
+    store.hydrateRoadmapSessionCache();
+    store.markClientHydrated();
+
+    if (isAuthPending) {
+      abortRef.current?.abort();
+      setRoadmapLoadError(null);
+      setCompletedStepIds(new Set());
+      setStepSessions({});
+      setSelectedStep(CURATED_ROADMAP_STEPS[0]);
+      setIsLoadingProgress(false);
+      return;
+    }
+
     const reloadSessionsFromStorage = () => {
       try {
-        const currentUserId = useAuthStore.getState().user?.id;
+        const state = useAuthStore.getState();
+        const liveUid = state.user?.id;
+        const liveAuth = isAuthenticatedRoadmapUser(liveUid);
+        const livePending =
+          Boolean(state.isCheckingSession) &&
+          !Boolean(state.hasCheckedSession) &&
+          !liveAuth;
+        if (livePending) return;
+
         const { completedStepIds: localCompleted, stepSessions: localSessions } =
-          readRoadmapProgressFromLocal(currentUserId);
+          readRoadmapProgressFromLocal(liveUid);
 
         setStepSessions(localSessions);
         const safeSet = new Set(localCompleted);
         setCompletedStepIds(safeSet);
-
-        const firstUnfinished =
-          CURATED_ROADMAP_STEPS.find((s) => !safeSet.has(s.id)) ||
-          CURATED_ROADMAP_STEPS[CURATED_ROADMAP_STEPS.length - 1];
-        if (firstUnfinished) {
-          setSelectedStep(firstUnfinished);
-        }
+        setSelectedStep(findFirstUnfinishedStep(safeSet));
       } catch {}
     };
 
@@ -66,87 +210,124 @@ export function useRoadmapManager() {
     window.addEventListener("storage", reloadSessionsFromStorage);
     window.addEventListener("roadmap_step_advanced", reloadSessionsFromStorage);
 
-    // Sync & merge multi-device Roadmap progress from PostgreSQL Neon when authenticated
-    let isCancelled = false;
-    if (isAuthenticatedRoadmapUser(userId)) {
-      setIsLoadingProgress(true);
-      void (async () => {
-        try {
-          const res = await fetch("/api/roadmap/progress");
-          if (isCancelled) return;
-          if (!res.ok) {
-            const errJson = await res.json().catch(() => null);
-            if (res.status === 503 || res.status >= 500) {
-              setRoadmapLoadError(
-                errJson?.error ||
-                  "Máy chủ Lộ trình đang tạm gián đoạn (503). Tiến độ hiển thị từ bộ nhớ cục bộ gần nhất."
-              );
-            }
-            return;
-          }
-          const payload = await res.json();
-          if (isCancelled || !payload?.success || !payload?.data) return;
-          setRoadmapLoadError(null);
-          const serverCompleted: string[] = Array.isArray(payload.data.completedStepIds)
-            ? payload.data.completedStepIds.filter(
-                (id: unknown): id is string => typeof id === "string"
-              )
-            : [];
-          const serverSessions: Record<string, number> =
-            payload.data.stepSessions &&
-            typeof payload.data.stepSessions === "object" &&
-            !Array.isArray(payload.data.stepSessions)
-              ? payload.data.stepSessions
-              : {};
-
-          // R1: STRICTLY READ ONLY FROM SCOPED KEYS, NO FALLBACK TO GUEST KEYS
-          const { completedStepIds: localCompleted, stepSessions: localSessions } =
-            readRoadmapProgressFromLocal(userId);
-
-          const mergedCompletedSet = new Set([...localCompleted, ...serverCompleted]);
-          const mergedSessions: Record<string, number> = { ...localSessions };
-          for (const [k, v] of Object.entries(serverSessions)) {
-            if (typeof k === "string" && Number.isFinite(Number(v))) {
-              mergedSessions[k] = Math.max(mergedSessions[k] || 0, Number(v));
-            }
-          }
-
-          const mergedCompletedArr = Array.from(mergedCompletedSet);
-          setCompletedStepIds(mergedCompletedSet);
-          setStepSessions(mergedSessions);
-          persistRoadmapProgressToLocal(userId, mergedCompletedArr, mergedSessions);
-
-          // If local browser holds steps/sessions not yet saved on Neon DB, upload the union
-          const hasLocalAdditions =
-            localCompleted.some((id) => !serverCompleted.includes(id)) ||
-            Object.entries(localSessions).some(([k, v]) => v > (serverSessions[k] || 0));
-          if (hasLocalAdditions) {
-            void persistRoadmapProgressToServer({
-              userId,
-              completedStepIds: mergedCompletedArr,
-              stepSessions: mergedSessions,
-            });
-          }
-        } catch {
-          // Silent fallback to local cache when offline
-        } finally {
-          if (!isCancelled) {
-            setIsLoadingProgress(false);
-          }
-        }
-      })();
-    } else {
+    if (!isAuthenticatedRoadmapUser(userId)) {
+      abortRef.current?.abort();
       setIsLoadingProgress(false);
+      return () => {
+        window.removeEventListener("storage", reloadSessionsFromStorage);
+        window.removeEventListener("roadmap_step_advanced", reloadSessionsFromStorage);
+      };
     }
 
+    const localInitial = readRoadmapProgressFromLocal(userId);
+    const snap = store.getCachedRoadmapSnapshot(userId);
+    if (snap) {
+      const merged = mergeProgressData(
+        localInitial.completedStepIds,
+        localInitial.stepSessions,
+        snap.data.completedStepIds,
+        snap.data.stepSessions
+      );
+      setCompletedStepIds(merged.completedSet);
+      setStepSessions(merged.sessions);
+      setSelectedStep(findFirstUnfinishedStep(merged.completedSet));
+      persistRoadmapProgressToLocal(userId, merged.completedArr, merged.sessions);
+      setIsLoadingProgress(false);
+
+      if (snap.isFresh && retryNonce === 0) {
+        const hasLocalAdditions =
+          localInitial.completedStepIds.some(
+            (id) => !snap.data.completedStepIds.includes(id)
+          ) ||
+          Object.entries(localInitial.stepSessions).some(
+            ([k, v]) => v > (snap.data.stepSessions[k] || 0)
+          );
+        if (hasLocalAdditions) {
+          void persistRoadmapProgressToServer({
+            userId,
+            completedStepIds: merged.completedArr,
+            stepSessions: merged.sessions,
+          });
+        }
+        return () => {
+          window.removeEventListener("storage", reloadSessionsFromStorage);
+          window.removeEventListener("roadmap_step_advanced", reloadSessionsFromStorage);
+        };
+      }
+    }
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const currentGen = ++reqGenRef.current;
+
+    if (!snap) {
+      setIsLoadingProgress(true);
+    }
+
+    void (async () => {
+      try {
+        const result = await store.fetchRoadmapProgress({
+          userId,
+          forceRefresh: Boolean(snap?.isStale) || retryNonce > 0,
+          signal: controller.signal,
+        });
+
+        if (controller.signal.aborted || reqGenRef.current !== currentGen) return;
+
+        setRoadmapLoadError(null);
+        const latestLocal = readRoadmapProgressFromLocal(userId);
+        const merged = mergeProgressData(
+          latestLocal.completedStepIds,
+          latestLocal.stepSessions,
+          result.data.completedStepIds,
+          result.data.stepSessions
+        );
+
+        setCompletedStepIds(merged.completedSet);
+        setStepSessions(merged.sessions);
+        setSelectedStep(findFirstUnfinishedStep(merged.completedSet));
+        persistRoadmapProgressToLocal(userId, merged.completedArr, merged.sessions);
+
+        const hasLocalAdditions =
+          latestLocal.completedStepIds.some(
+            (id) => !result.data.completedStepIds.includes(id)
+          ) ||
+          Object.entries(latestLocal.stepSessions).some(
+            ([k, v]) => v > (result.data.stepSessions[k] || 0)
+          );
+        if (hasLocalAdditions) {
+          void persistRoadmapProgressToServer({
+            userId,
+            completedStepIds: merged.completedArr,
+            stepSessions: merged.sessions,
+          });
+        }
+      } catch (err) {
+        if (
+          (err as { name?: string })?.name === "AbortError" ||
+          controller.signal.aborted ||
+          reqGenRef.current !== currentGen
+        ) {
+          return;
+        }
+        if (!snap && err instanceof RoadmapHttpError && (err.status === 503 || err.status >= 500)) {
+          setRoadmapLoadError(err.message);
+        }
+      } finally {
+        if (!controller.signal.aborted && reqGenRef.current === currentGen) {
+          setIsLoadingProgress(false);
+        }
+      }
+    })();
+
     return () => {
-      isCancelled = true;
+      controller.abort();
       window.removeEventListener("storage", reloadSessionsFromStorage);
       window.removeEventListener("roadmap_step_advanced", reloadSessionsFromStorage);
     };
-  }, [userId]);
+  }, [userId, isAuthPending, retryNonce]);
 
-  // Compute step session progress in O(1)
   const getStepProgress = useCallback(
     (stepId: string): ZiczacStepProgress => {
       const step = stepByIdMap.get(stepId);
@@ -179,13 +360,11 @@ export function useRoadmapManager() {
     [stepByIdMap, completedStepIds, stepSessions]
   );
 
-  // Computed metrics for Ziczac Pathway
   const totalStepsCount = ziczacSteps.length;
   const completedStepsCount = completedStepIds.size;
   const overallProgress =
     totalStepsCount > 0 ? Math.round((completedStepsCount / totalStepsCount) * 100) : 0;
 
-  // Next active step (R4: Safe type guard against empty steps)
   const nextActiveStep = useMemo(() => {
     if (!ziczacSteps || ziczacSteps.length === 0) return undefined;
     return (
@@ -194,7 +373,6 @@ export function useRoadmapManager() {
     );
   }, [ziczacSteps, completedStepIds]);
 
-  // Steps remaining until next milestone checkpoint
   const nextCheckpointStep = useMemo(() => {
     if (!ziczacSteps || ziczacSteps.length === 0) return undefined;
     return ziczacSteps.find((s) => s.isCheckpoint && !completedStepIds.has(s.id));
@@ -221,6 +399,8 @@ export function useRoadmapManager() {
       stepsUntilNextCheckpoint,
       roadmapLoadError,
       isLoadingProgress,
+      isAuthPending,
+      refetchRoadmap,
       overallProgress,
       totalStepsCount,
       completedStepsCount,
@@ -237,6 +417,8 @@ export function useRoadmapManager() {
       stepsUntilNextCheckpoint,
       roadmapLoadError,
       isLoadingProgress,
+      isAuthPending,
+      refetchRoadmap,
       overallProgress,
       totalStepsCount,
       completedStepsCount,

@@ -2,11 +2,23 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { formatCleanName } from "@/shared/components/feedback/UserAvatar";
+import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 import { useNotificationStore } from "@/stores/notificationStore";
+import { useUserStore } from "@/stores/userStore";
+import {
+  useLeaderboardCatalogStore,
+  type LeaderboardPeriod,
+  type LeaderboardCriterion,
+} from "@/stores/leaderboardCatalogStore";
 import { LeaderboardUser } from "../types";
 
-export type LeaderboardPeriod = "week" | "month" | "all";
-export type LeaderboardCriterion = "xp" | "time";
+export type { LeaderboardPeriod, LeaderboardCriterion };
+
+function isAbortError(err: unknown): boolean {
+  return Boolean(
+    err && typeof err === "object" && (err as { name?: string }).name === "AbortError"
+  );
+}
 
 export function processLeaderboardWithUser(
   leaders: any[],
@@ -102,16 +114,67 @@ export function processLeaderboardWithUser(
 
 export function useLeaderboardData(user: any) {
   const userId = typeof user?.id === "string" ? user.id : undefined;
-  const [leaders, setLeaders] = useState<any[]>([]);
-  const [serverCurrentUser, setServerCurrentUser] = useState<any | null>(null);
+  const effectiveCacheUserId = isAuthenticatedUserId(userId) ? userId! : null;
+
+  const isCheckingSession = useUserStore((s) => Boolean((s as any)?.isCheckingSession));
+  const hasCheckedSession = useUserStore((s) => Boolean((s as any)?.hasCheckedSession));
+  const storeUserId = useUserStore((s) => (s as any)?.user?.id as string | undefined);
+  const storeHasAuthUser = Boolean(storeUserId && isAuthenticatedUserId(storeUserId));
+  const isAuthPending =
+    !effectiveCacheUserId && !storeHasAuthUser && isCheckingSession && !hasCheckedSession;
+
+  const {
+    session: storeSession,
+    hasClientHydrated,
+    setSession: setStoreSession,
+  } = useLeaderboardCatalogStore();
+
+  const period = storeSession.period;
+  const criterion = storeSession.criterion;
+  const searchQuery = storeSession.searchQuery;
+
+  const setPeriod = useCallback(
+    (nextPeriod: LeaderboardPeriod) => {
+      setStoreSession({ period: nextPeriod });
+    },
+    [setStoreSession]
+  );
+
+  const setCriterion = useCallback(
+    (nextCriterion: LeaderboardCriterion) => {
+      setStoreSession({ criterion: nextCriterion });
+    },
+    [setStoreSession]
+  );
+
+  const setSearchQuery = useCallback(
+    (nextQuery: string) => {
+      setStoreSession({ searchQuery: nextQuery });
+    },
+    [setStoreSession]
+  );
+
+  const initialCacheSnapshot = useMemo(() => {
+    if (!hasClientHydrated || isAuthPending) return null;
+    return useLeaderboardCatalogStore.getState().getCachedLeaderboardSnapshot({
+      userId: effectiveCacheUserId,
+      period,
+      criterion,
+    });
+  }, [hasClientHydrated, isAuthPending, effectiveCacheUserId, period, criterion]);
+
+  const [leaders, setLeaders] = useState<any[]>(() => initialCacheSnapshot?.data.leaders ?? []);
+  const [serverCurrentUser, setServerCurrentUser] = useState<any | null>(
+    () => initialCacheSnapshot?.data.currentUser ?? null
+  );
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [period, setPeriod] = useState<LeaderboardPeriod>("week");
-  const [criterion, setCriterion] = useState<LeaderboardCriterion>("xp");
-  const [searchQuery, setSearchQuery] = useState("");
-  const resetKey = `${userId ?? ""}:${period}:${criterion}`;
+  const [loading, setLoading] = useState<boolean>(() => !initialCacheSnapshot);
+
+  const resetKey = `${effectiveCacheUserId ?? "guest"}:${period}:${criterion}:${isAuthPending}`;
   const [prevResetKey, setPrevResetKey] = useState(resetKey);
   const lastToastedErrorRef = useRef<string | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const requestGenRef = useRef(0);
 
   const notifyLoadError = useCallback((message: string) => {
     setLoadError(message);
@@ -125,92 +188,181 @@ export function useLeaderboardData(user: any) {
   }, []);
 
   // Isolate state synchronously on account switch or query change (CM-06)
+  // while surfacing cached SWR items cleanly without skeleton flash
   if (resetKey !== prevResetKey) {
     setPrevResetKey(resetKey);
-    setLeaders([]);
-    setServerCurrentUser(null);
-    setLoadError(null);
-    setLoading(true);
+    const snap =
+      hasClientHydrated && !isAuthPending
+        ? useLeaderboardCatalogStore.getState().getCachedLeaderboardSnapshot({
+            userId: effectiveCacheUserId,
+            period,
+            criterion,
+          })
+        : null;
+    if (snap) {
+      setLeaders(snap.data.leaders);
+      setServerCurrentUser(snap.data.currentUser);
+      setLoadError(null);
+      setLoading(false);
+    } else {
+      setLeaders([]);
+      setServerCurrentUser(null);
+      setLoadError(null);
+      setLoading(true);
+    }
   }
 
-  const requestLeaderboardPayload = useCallback(async () => {
-    const res = await fetch(`/api/leaderboard?period=${period}&criterion=${criterion}`);
-    const data = await res.json().catch(() => ({}));
-    return { ok: res.ok, data };
-  }, [period, criterion]);
+  const fetchLeaderboardData = useCallback(
+    async (opts?: { forceRefresh?: boolean }) => {
+      if (isAuthPending) return;
+      const store = useLeaderboardCatalogStore.getState();
+      const force = opts?.forceRefresh ?? true;
 
-  const fetchLeaderboardData = useCallback(async () => {
-    try {
-      const { ok, data } = await requestLeaderboardPayload();
-      if (!ok) {
-        notifyLoadError(
-          data?.error ||
-            "Không thể tải bảng xếp hạng lúc này do hệ thống dữ liệu đang gián đoạn."
-        );
-        return;
+      abortControllerRef.current?.abort();
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+      const { signal } = controller;
+      const currentGen = ++requestGenRef.current;
+
+      const existingSnap = store.getCachedLeaderboardSnapshot({
+        userId: effectiveCacheUserId,
+        period,
+        criterion,
+      });
+
+      if (!existingSnap) {
+        setLoading(true);
       }
-      if (data.success && Array.isArray(data.data)) {
+
+      try {
+        const res = await store.fetchLeaderboard({
+          userId: effectiveCacheUserId,
+          period,
+          criterion,
+          forceRefresh: force,
+          signal,
+        });
+        if (signal.aborted || requestGenRef.current !== currentGen) return;
         lastToastedErrorRef.current = null;
         setLoadError(null);
-        setLeaders(data.data);
-        setServerCurrentUser(data.currentUser ?? null);
+        setLeaders(res.leaders);
+        setServerCurrentUser(res.currentUser);
+      } catch (err) {
+        if (isAbortError(err) || requestGenRef.current !== currentGen) return;
+        console.error("Error fetching live leaderboard:", err);
+        if (!existingSnap) {
+          notifyLoadError(
+            err instanceof Error
+              ? err.message
+              : "Không thể kết nối máy chủ để tải bảng xếp hạng."
+          );
+        }
+      } finally {
+        if (!signal.aborted && requestGenRef.current === currentGen) {
+          setLoading(false);
+        }
       }
-    } catch (err) {
-      console.error("Error fetching live leaderboard:", err);
-      notifyLoadError("Không thể kết nối máy chủ để tải bảng xếp hạng.");
-    } finally {
-      setLoading(false);
-    }
-  }, [requestLeaderboardPayload, notifyLoadError]);
+    },
+    [isAuthPending, effectiveCacheUserId, period, criterion, notifyLoadError]
+  );
 
   useEffect(() => {
-    let active = true;
+    const store = useLeaderboardCatalogStore.getState();
+    store.hydrateLeaderboardSessionCaches();
+    store.markClientHydrated();
+
+    if (isAuthPending) {
+      return;
+    }
+
     lastToastedErrorRef.current = null;
-    const syncOnce = () => {
-      requestLeaderboardPayload()
-        .then(({ ok, data }) => {
-          if (!active) return;
-          if (!ok) {
-            notifyLoadError(
-              data?.error ||
-                "Không thể tải bảng xếp hạng lúc này do hệ thống dữ liệu đang gián đoạn."
-            );
-            return;
-          }
-          if (data.success && Array.isArray(data.data)) {
-            lastToastedErrorRef.current = null;
-            setLoadError(null);
-            setLeaders(data.data);
-            setServerCurrentUser(data.currentUser ?? null);
-          }
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const { signal } = controller;
+    const currentGen = ++requestGenRef.current;
+
+    const snap = store.getCachedLeaderboardSnapshot({
+      userId: effectiveCacheUserId,
+      period,
+      criterion,
+    });
+
+    if (snap) {
+      setLeaders(snap.data.leaders);
+      setServerCurrentUser(snap.data.currentUser);
+      setLoadError(null);
+      setLoading(false);
+
+      if (snap.isFresh) {
+        return () => {
+          controller.abort();
+        };
+      }
+    } else {
+      setLoading(true);
+    }
+
+    const runSync = (forceRefresh: boolean) => {
+      void store
+        .fetchLeaderboard({
+          userId: effectiveCacheUserId,
+          period,
+          criterion,
+          forceRefresh,
+          signal,
+        })
+        .then((res) => {
+          if (signal.aborted || requestGenRef.current !== currentGen) return;
+          lastToastedErrorRef.current = null;
+          setLoadError(null);
+          setLeaders(res.leaders);
+          setServerCurrentUser(res.currentUser);
         })
         .catch((err) => {
+          if (isAbortError(err) || requestGenRef.current !== currentGen) return;
           console.error("Error fetching live leaderboard:", err);
-          if (active) notifyLoadError("Không thể kết nối máy chủ để tải bảng xếp hạng.");
+          if (!snap) {
+            notifyLoadError(
+              err instanceof Error
+                ? err.message
+                : "Không thể kết nối máy chủ để tải bảng xếp hạng."
+            );
+          }
         })
         .finally(() => {
-          if (active) setLoading(false);
+          if (!signal.aborted && requestGenRef.current === currentGen) {
+            setLoading(false);
+          }
         });
     };
 
-    syncOnce();
+    runSync(Boolean(snap?.isStale));
 
-    const interval = setInterval(() => {
-      if (typeof document === "undefined" || document.visibilityState === "visible") {
-        syncOnce();
+    // Only background-revalidate on interval/focus once the 5-min SWR TTL expires (Rule 3)
+    const revalidateIfStale = () => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") {
+        return;
       }
-    }, 30000);
-    const onFocus = () => {
-      syncOnce();
+      const latestSnap = useLeaderboardCatalogStore.getState().getCachedLeaderboardSnapshot({
+        userId: effectiveCacheUserId,
+        period,
+        criterion,
+      });
+      if (!latestSnap || latestSnap.isStale) {
+        runSync(true);
+      }
     };
-    window.addEventListener("focus", onFocus);
+
+    const interval = setInterval(revalidateIfStale, 60_000);
+    window.addEventListener("focus", revalidateIfStale);
 
     return () => {
-      active = false;
+      controller.abort();
       clearInterval(interval);
-      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("focus", revalidateIfStale);
     };
-  }, [requestLeaderboardPayload, userId, notifyLoadError]);
+  }, [effectiveCacheUserId, period, criterion, isAuthPending, notifyLoadError]);
 
   const processedLeaders = useMemo<LeaderboardUser[]>(() => {
     return processLeaderboardWithUser(leaders, user, criterion, period);
@@ -266,6 +418,8 @@ export function useLeaderboardData(user: any) {
     leaders: processedLeaders,
     totalCount: processedLeaders.length,
     loading,
+    isAuthPending,
+    hasClientHydrated,
     loadError,
     period,
     setPeriod,

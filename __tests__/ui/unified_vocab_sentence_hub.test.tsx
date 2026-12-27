@@ -177,7 +177,7 @@ describe("Unified Luyện Từ & Câu Hub + 100dvh Focus Studio", () => {
     expect(practiceTab).toHaveAttribute("href", "/vocabulary");
   });
 
-  it("2. Opens unified 215-theme Catalog Hub on bare /vocabulary without collapsing Sidebar or hiding BottomNav", async () => {
+  it("2. Opens unified 11-category / 219-theme Catalog Hub on bare /vocabulary without collapsing Sidebar or hiding BottomNav", async () => {
     const [
       { onTestFinished, vi },
       { waitFor },
@@ -224,7 +224,9 @@ describe("Unified Luyện Từ & Câu Hub + 100dvh Focus Studio", () => {
         const category = parsed.searchParams.get("category") || "all";
         const level = parsed.searchParams.get("level") || "all";
         const search = parsed.searchParams.get("search") || "";
-        const limit = Number(parsed.searchParams.get("limit") || "8");
+        const limit = Number(parsed.searchParams.get("limit") || "15");
+        const page = Math.max(1, Number(parsed.searchParams.get("page") || "1"));
+        const skip = (page - 1) * limit;
         let items = catalogBank;
         if (category !== "all" && category !== "started") {
           items = items.filter((t) => t.categorySlug === category);
@@ -237,10 +239,10 @@ describe("Unified Luyện Từ & Câu Hub + 100dvh Focus Studio", () => {
             success: true,
             category,
             total: items.length,
-            page: 1,
+            page,
             limit,
-            hasMore: items.length > limit,
-            themes: items.slice(0, limit),
+            hasMore: skip + limit < items.length,
+            themes: items.slice(skip, skip + limit),
           }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         );
@@ -261,7 +263,8 @@ describe("Unified Luyện Từ & Câu Hub + 100dvh Focus Studio", () => {
     expect(
       screen.getByRole("heading", { name: /Luyện Từ & Câu/i })
     ).toBeInTheDocument();
-    expect(screen.getByText(/215 chủ đề/i)).toBeInTheDocument();
+    expect(screen.getByText(/11 chủ đề · 219 bài/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Xem tất cả/i)).toBeNull();
 
     // Verify 3 Unboxed Underline Macro Tabs
     expect(screen.getByRole("tab", { name: /Ôn từ/i })).toHaveAttribute(

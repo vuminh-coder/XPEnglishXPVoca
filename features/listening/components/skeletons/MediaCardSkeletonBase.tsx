@@ -110,7 +110,7 @@ export function MediaSectionCardsSkeleton({
   includeFooter?: boolean;
   srLabel: string;
 }) {
-  const safeRows = Math.min(Math.max(rows, 1), 8);
+  const safeRows = Math.min(Math.max(rows, 1), 15);
   const isCarouselShape = safeRows > EDITORIAL_PAGE_SIZE;
   const visibleCount = isCarouselShape ? EDITORIAL_PAGE_SIZE : safeRows;
 

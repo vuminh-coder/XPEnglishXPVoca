@@ -4,7 +4,6 @@ import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ThemeCardItemShimmer } from "@/features/vocabulary";
 import { EDITORIAL_PAGE_SIZE } from "@/features/listening/components/EditorialMediaCatalog";
-import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
 
 export const VOCAB_EDITORIAL_GRID_5 =
   "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-3 sm:gap-x-4 xl:gap-x-5 gap-y-5 sm:gap-y-6";
@@ -15,10 +14,10 @@ export const VOCAB_EDITORIAL_GRID_5 =
  * and exact 0px card height parity at both 390px (1 carousel slide) and 1440px (5-col row).
  */
 export function VocabularyThemeGridSkeleton({
-  count = 8,
+  count = 15,
   from = 0,
   layout = "auto",
-  label = "Đang tải danh sách chủ đề",
+  label = "Đang tải danh sách bài học",
 }: {
   count?: number;
   from?: number;
@@ -58,14 +57,15 @@ export function VocabularyThemeGridSkeleton({
 }
 
 /**
- * Unboxed category section skeleton matching real category section header + carousel/grid height.
+ * Unboxed category section skeleton matching real category section header + carousel height
+ * without any "Xem tất cả" button placeholder.
  */
 export function VocabularyCategorySectionSkeleton({
   slug,
   title,
   cefrRange,
   themesCount,
-  rows = 8,
+  rows = 15,
   from = 0,
 }: {
   slug: string;
@@ -91,32 +91,27 @@ export function VocabularyCategorySectionSkeleton({
             {title}
           </h2>
           <span className="text-xs font-medium text-sub tabular-nums shrink-0">
-            ({themesCount} chủ đề)
+            ({themesCount} bài)
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          {themesCount > 8 && (
-            <ShimmerBox className="h-7 w-20 rounded-full shrink-0 opacity-60" />
-          )}
-          {usesCarousel && (
-            <div className="flex items-center gap-1.5 shrink-0 opacity-40" aria-hidden="true">
-              <span className="w-8 h-8 rounded-full border border-theme bg-surface text-sub flex items-center justify-center">
-                <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
-              </span>
-              <span className="w-8 h-8 rounded-full border border-theme bg-surface text-sub flex items-center justify-center">
-                <ChevronRight className="w-4 h-4 stroke-[2.2]" />
-              </span>
-            </div>
-          )}
-        </div>
+        {usesCarousel && (
+          <div className="flex items-center gap-1.5 shrink-0 opacity-40" aria-hidden="true">
+            <span className="w-8 h-8 rounded-full border border-theme bg-surface text-sub flex items-center justify-center">
+              <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
+            </span>
+            <span className="w-8 h-8 rounded-full border border-theme bg-surface text-sub flex items-center justify-center">
+              <ChevronRight className="w-4 h-4 stroke-[2.2]" />
+            </span>
+          </div>
+        )}
       </div>
 
       <VocabularyThemeGridSkeleton
         count={rows}
         from={from}
         layout={usesCarousel ? "carousel" : "grid"}
-        label={`Đang tải mục ${title}`}
+        label={`Đang tải chủ đề ${title}`}
       />
     </section>
   );

@@ -56,14 +56,18 @@ interface ListeningStore {
   ownerUserId: string | null;
   currentLessonId: string;
   completedLessonIds: string[];
+  completedLessonIdsByMode: {
+    dictation: string[];
+    shadowing: string[];
+  };
   completedRoleplayGoalIds: string[];
   userAttempts: SpeakingAttempt[];
   activeMode: "dictation" | "sentence" | "paragraph" | "shadow" | "repeat";
   activePracticeMode: "dictation" | "shadowing";
-  
+
   syncOwnerUser: (userId?: string | null) => void;
   setCurrentLessonId: (id: string) => void;
-  markLessonCompleted: (id: string) => void;
+  markLessonCompleted: (id: string, mode?: "dictation" | "shadowing") => void;
   markGoalCompleted: (goalId: string) => void;
   setActiveMode: (mode: "dictation" | "sentence" | "paragraph" | "shadow" | "repeat") => void;
   setActivePracticeMode: (mode: "dictation" | "shadowing") => void;
@@ -77,6 +81,10 @@ export const useListeningStore = create<ListeningStore>()(
       ownerUserId: null,
       currentLessonId: (Array.isArray(MOCK_LESSONS_DATA) && MOCK_LESSONS_DATA[0]?.id) || "listen_001",
       completedLessonIds: [],
+      completedLessonIdsByMode: {
+        dictation: [],
+        shadowing: [],
+      },
       completedRoleplayGoalIds: [],
       userAttempts: [],
       activeMode: "dictation",
@@ -86,15 +94,19 @@ export const useListeningStore = create<ListeningStore>()(
         const nextOwner = userId || null;
         const currentOwner = get().ownerUserId;
         if (nextOwner === null) {
+          const byMode = get().completedLessonIdsByMode;
           if (
             currentOwner !== null ||
             get().completedLessonIds.length > 0 ||
+            byMode.dictation.length > 0 ||
+            byMode.shadowing.length > 0 ||
             get().completedRoleplayGoalIds.length > 0 ||
             get().userAttempts.length > 0
           ) {
             set({
               ownerUserId: null,
               completedLessonIds: [],
+              completedLessonIdsByMode: { dictation: [], shadowing: [] },
               completedRoleplayGoalIds: [],
               userAttempts: [],
             });
@@ -107,6 +119,7 @@ export const useListeningStore = create<ListeningStore>()(
           set({
             ownerUserId: nextOwner,
             completedLessonIds: [],
+            completedLessonIdsByMode: { dictation: [], shadowing: [] },
             completedRoleplayGoalIds: [],
             userAttempts: [],
           });
@@ -117,12 +130,29 @@ export const useListeningStore = create<ListeningStore>()(
 
       setCurrentLessonId: (id) => set({ currentLessonId: id }),
 
-      markLessonCompleted: (id) => {
-        set((state) => ({
-          completedLessonIds: state.completedLessonIds.includes(id)
+      markLessonCompleted: (id, mode) => {
+        set((state) => {
+          const effectiveMode = mode || state.activePracticeMode || "dictation";
+          const currentByMode = state.completedLessonIdsByMode || {
+            dictation: [],
+            shadowing: [],
+          };
+          const targetList = currentByMode[effectiveMode] || [];
+          const nextTargetList = targetList.includes(id)
+            ? targetList
+            : [...targetList, id];
+          const nextCompleted = state.completedLessonIds.includes(id)
             ? state.completedLessonIds
-            : [...state.completedLessonIds, id],
-        }));
+            : [...state.completedLessonIds, id];
+
+          return {
+            completedLessonIds: nextCompleted,
+            completedLessonIdsByMode: {
+              ...currentByMode,
+              [effectiveMode]: nextTargetList,
+            },
+          };
+        });
       },
 
       markGoalCompleted: (goalId) =>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { invalidateExamServerCaches } from "@/features/exam-prep/utils/examServerCache";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { MOCK_EXAM_PAPERS } from "@/features/exam-prep/data/exam-papers";
 import {
@@ -364,6 +365,7 @@ export async function POST(request: Request) {
     });
 
     invalidateDashboardCache(userId);
+    invalidateExamServerCaches(userId);
 
     return NextResponse.json(
       {

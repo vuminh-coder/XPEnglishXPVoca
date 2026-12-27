@@ -17,9 +17,9 @@ const SEMANTIC_THEME_COVERS: ThemeCoverDef[] = [
     keywords: ["giới thiệu", "introduction", "self-intro", "pronoun", "đại từ"],
     imageUrl: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=700&q=80",
   },
-  // Ẩm thực, Ăn uống, Nấu nướng, Đồ ngọt, Trà sữa, Bếp
+  // Ẩm thực, Ăn uống, Nấu nướng, Đồ ngọt, Trà sữa, Bếp, Hải sản, Cà phê
   {
-    keywords: ["ẩm thực", "ăn uống", "thực phẩm", "món ăn", "food", "dining", "nấu ăn", "bánh", "dessert", "đồ uống", "trà sữa", "beverage", "nhà bếp", "kitchen", "gia vị"],
+    keywords: ["ẩm thực", "ăn uống", "thực phẩm", "món ăn", "food", "dining", "nấu ăn", "bánh", "dessert", "đồ uống", "thức uống", "trà sữa", "beverage", "beverages", "nhà bếp", "kitchen", "gia vị", "cà phê", "coffee", "hải sản", "seafood", "nhà hàng", "restaurant", "trái cây", "rau củ", "đặc sản", "rượu vang", "mixology"],
     imageUrl: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=80",
   },
   // Màu sắc, Hình khối, Mỹ thuật, Hội họa
@@ -37,9 +37,9 @@ const SEMANTIC_THEME_COVERS: ThemeCoverDef[] = [
     keywords: ["động từ hàng ngày", "common verbs", "thói quen", "sinh hoạt", "daily routine"],
     imageUrl: "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=700&q=80",
   },
-  // Thời trang, Trang phục, Phụ kiện, Quần áo
+  // Thời trang, Trang phục, Phụ kiện, Quần áo, Làm đẹp, Mỹ phẩm
   {
-    keywords: ["thời trang", "trang phục", "phụ kiện", "fashion", "clothes", "clothing", "quần áo", "giày", "dép", "outfit", "outfits", "vải", "chất liệu"],
+    keywords: ["thời trang", "trang phục", "phụ kiện", "fashion", "clothes", "clothing", "quần áo", "giày", "dép", "outfit", "outfits", "vải", "chất liệu", "mỹ phẩm", "cosmetics", "skincare", "làm đẹp", "beauty"],
     imageUrl: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=700&q=80",
   },
   // Công nghệ, CNTT, AI, Máy tính, Văn phòng (whole-word guarded for short ASCII tokens)
@@ -52,14 +52,14 @@ const SEMANTIC_THEME_COVERS: ThemeCoverDef[] = [
     keywords: ["y tế", "sức khỏe", "y khoa", "healthcare", "bác sĩ", "doctor", "bệnh", "cơ thể", "body", "cảm giác", "dược", "medical"],
     imageUrl: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=700&q=80",
   },
-  // Tài chính, Tiền tệ, Ngân hàng, Mua sắm, Kinh doanh
+  // Tài chính, Tiền tệ, Ngân hàng, Mua sắm, Kinh doanh, Siêu thị, Chứng khoán
   {
-    keywords: ["tài chính", "tiền tệ", "ngân hàng", "mua sắm", "shopping", "kinh doanh", "business", "finance", "money", "đầu tư", "thương mại"],
+    keywords: ["tài chính", "tiền tệ", "ngân hàng", "mua sắm", "shopping", "kinh doanh", "business", "finance", "money", "đầu tư", "thương mại", "siêu thị", "supermarket", "chợ", "bán lẻ", "thanh toán", "chứng khoán", "kinh tế", "logistics", "khởi nghiệp", "tiêu dùng", "tạp hóa"],
     imageUrl: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=700&q=80",
   },
-  // Du lịch, Nghỉ dưỡng, Khách sạn, Kỳ nghỉ, Sân bay, Vé máy bay
+  // Du lịch, Nghỉ dưỡng, Khách sạn, Kỳ nghỉ, Sân bay, Vé máy bay, Cắm trại
   {
-    keywords: ["du lịch", "kỳ nghỉ", "travel", "vacation", "khách sạn", "hotel", "sân bay", "airport", "chuyến đi", "resort", "hành lý"],
+    keywords: ["du lịch", "kỳ nghỉ", "travel", "vacation", "khách sạn", "hotel", "sân bay", "airport", "chuyến đi", "resort", "hành lý", "cắm trại", "camping", "du thuyền", "cruise", "lưu trú", "lodging", "bãi biển", "beach", "đảo", "island", "thắng cảnh"],
     imageUrl: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=700&q=80",
   },
   // Hàng không, Phương tiện giao thông, Xe cộ, Đường sá
@@ -82,14 +82,14 @@ const SEMANTIC_THEME_COVERS: ThemeCoverDef[] = [
     keywords: ["thể thao", "vận động", "sports", "fitness", "gym", "bóng", "sở thích", "hobby", "hobbies", "running", "bơi"],
     imageUrl: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=700&q=80",
   },
-  // Trường học, Giáo dục, Dụng cụ học tập, Sách vở
+  // Trường học, Giáo dục, Dụng cụ học tập, Sách vở, Collocations, Nghiên cứu
   {
-    keywords: ["trường học", "giáo dục", "học tập", "school", "education", "sách", "book", "học sinh", "sinh viên", "đại học", "dụng cụ"],
+    keywords: ["trường học", "giáo dục", "học tập", "school", "education", "sách", "book", "học sinh", "sinh viên", "đại học", "dụng cụ", "thư viện", "library", "nghiên cứu", "research", "collocations", "phrasal", "thành ngữ", "idioms", "văn học"],
     imageUrl: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=700&q=80",
   },
-  // Âm nhạc, Nhạc cụ, Âm thanh, Giải trí
+  // Âm nhạc, Nhạc cụ, Âm thanh, Giải trí, Rạp phim, Bảo tàng, Di sản
   {
-    keywords: ["âm nhạc", "nhạc cụ", "music", "guitar", "piano", "âm thanh", "sound", "giải trí", "hát"],
+    keywords: ["âm nhạc", "nhạc cụ", "music", "guitar", "piano", "âm thanh", "sound", "giải trí", "hát", "rạp chiếu phim", "cinema", "bảo tàng", "museum", "di sản", "văn hóa", "múa rối", "làng nghề"],
     imageUrl: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=700&q=80",
   },
   // Gia đình, Người thân, Mối quan hệ

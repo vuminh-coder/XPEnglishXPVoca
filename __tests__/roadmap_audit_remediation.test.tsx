@@ -66,6 +66,7 @@ import { buildRoadmapReturnUrl, getStepPracticeUrl } from "@/features/roadmap/ut
 import { getStageMatchedVocab, saveStageMatchedVocab } from "@/features/roadmap/utils/roadmapVocabBridge";
 import { prefetchRouteData } from "@/shared/utils/prefetchEngine";
 import { useAuthStore } from "@/stores/authStore";
+import { useRoadmapCatalogStore } from "@/stores/roadmapCatalogStore";
 import { DEFAULT_LEARNER_USER, useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useStudyPlanStore } from "@/stores/studyPlanStore";
@@ -119,13 +120,21 @@ describe("Roadmap Audit Remediation Regression (__tests__/roadmap_audit_remediat
       }))
     );
 
-    useAuthStore.setState({ user: null });
+    if (typeof window !== "undefined") {
+      window.sessionStorage.clear();
+    }
+    useRoadmapCatalogStore.getState().invalidateCache("all");
+    useAuthStore.setState({ user: null, hasCheckedSession: false, isCheckingSession: false });
     useStudyPlanStore.setState({ plan: null });
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    useAuthStore.setState({ user: null });
+    if (typeof window !== "undefined") {
+      window.sessionStorage.clear();
+    }
+    useRoadmapCatalogStore.getState().invalidateCache("all");
+    useAuthStore.setState({ user: null, hasCheckedSession: false, isCheckingSession: false });
     useStudyPlanStore.setState({ plan: null });
   });
 

@@ -1,6 +1,7 @@
 import { CURATED_ROADMAP_STEPS } from "../data/curatedRoadmapPathway";
 import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
+import { useRoadmapCatalogStore } from "@/stores/roadmapCatalogStore";
 
 export const STORAGE_KEY_COMPLETED_STEPS = "xp_ziczac_completed_steps";
 export const STORAGE_KEY_STEP_SESSIONS = "xp_ziczac_step_sessions";
@@ -157,6 +158,8 @@ export async function persistRoadmapProgressToServer(params: {
     if (!res.ok || !json?.success) {
       return null;
     }
+
+    useRoadmapCatalogStore.getState().markRoadmapProgressStale(params.userId);
 
     if (json.profile && typeof json.profile === "object") {
       useAuthStore.getState().updateUserStats({
@@ -323,6 +326,7 @@ export function syncRoadmapSessionProgress({
     }
 
     persistRoadmapProgressToLocal(userId, completedSteps, sessions);
+    useRoadmapCatalogStore.getState().markRoadmapProgressStale(userId);
 
     // Non-blocking background sync to Neon DB when authenticated
     void persistRoadmapProgressToServer({

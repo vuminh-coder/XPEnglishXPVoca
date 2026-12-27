@@ -111,10 +111,10 @@ export function ThemeCardItem({
             ref={imgRef}
             src={coverUrl}
             alt={theme.name}
-            loading="lazy"
+            decoding="async"
             onLoad={() => setImgLoaded(true)}
             onError={() => setImgError(true)}
-            className={`relative z-10 w-full h-full object-cover transition-[opacity,transform] duration-300 ease-out group-hover:scale-[1.03] ${
+            className={`relative z-10 w-full h-full object-cover transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.03] ${
               imgLoaded ? "opacity-100" : "opacity-0"
             }`}
           />

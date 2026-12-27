@@ -50,7 +50,7 @@ import { GET as getThemes } from "@/app/api/vocabulary/themes/route";
 import { POST as postUserVocab } from "@/app/api/user/vocab/route";
 import { invalidateVocabularyServerCaches } from "@/features/vocabulary/utils/vocabServerCache";
 
-describe("GET /api/vocabulary/categories & /api/vocabulary/themes (DB-first, top-down, cache invalidation)", () => {
+describe("GET /api/vocabulary/categories & /api/vocabulary/themes (11 categories >= 15 themes, 15-item 2D pagination, cache invalidation)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     invalidateVocabularyServerCaches(null);
@@ -68,36 +68,75 @@ describe("GET /api/vocabulary/categories & /api/vocabulary/themes (DB-first, top
     mockPrisma.userVocabulary.findMany.mockResolvedValue([]);
   });
 
-  it("returns 5 categories in strict orderIndex order with 215 curated+DB themes", async () => {
+  it("returns 11 categories in strict orderIndex order with 219 themes and every category >= 10 (>= 15) lessons", async () => {
     const req = new NextRequest("http://localhost:3000/api/vocabulary/categories");
     const res = await getCategories(req);
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(json.success).toBe(true);
     expect(json.categories.map((c: { slug: string }) => c.slug)).toEqual([
-      "basic-daily",
-      "general-advanced",
-      "academic-ielts",
-      "business-toeic",
-      "specialized-mastery",
+      "basic-communication-people",
+      "basic-home-food-shopping",
+      "basic-nature-travel-leisure",
+      "adv-daily-shopping",
+      "adv-food-dining",
+      "adv-travel-nature",
+      "adv-culture-arts-sports",
+      "adv-psychology-career",
+      "adv-business-marketing",
+      "adv-finance-law-ops",
+      "adv-academic-tech-science",
     ]);
-    expect(json.totalThemes).toBe(215);
+    expect(json.totalThemes).toBe(219);
+    for (const cat of json.categories as Array<{ themesCount: number }>) {
+      expect(cat.themesCount).toBeGreaterThanOrEqual(15);
+    }
+
+    // Also verify level filters keep every returned category >= 15
+    const basicRes = await getCategories(
+      new NextRequest("http://localhost:3000/api/vocabulary/categories?level=basic")
+    );
+    const basicJson = await basicRes.json();
+    expect(basicJson.categories).toHaveLength(3);
+    for (const cat of basicJson.categories as Array<{ themesCount: number }>) {
+      expect(cat.themesCount).toBeGreaterThanOrEqual(15);
+    }
+
+    const advRes = await getCategories(
+      new NextRequest("http://localhost:3000/api/vocabulary/categories?level=advanced")
+    );
+    const advJson = await advRes.json();
+    expect(advJson.categories).toHaveLength(8);
+    for (const cat of advJson.categories as Array<{ themesCount: number }>) {
+      expect(cat.themesCount).toBeGreaterThanOrEqual(15);
+    }
   });
 
-  it("filters by category/level/search before slicing take 8 and returns accurate total", async () => {
-    const req = new NextRequest(
-      "http://localhost:3000/api/vocabulary/themes?category=basic-daily&limit=8"
+  it("paginates 15 items per page for horizontal lazy loading and filters by category/search cleanly", async () => {
+    const p1Req = new NextRequest(
+      "http://localhost:3000/api/vocabulary/themes?category=basic-communication-people&page=1&limit=15"
     );
-    const res = await getThemes(req);
-    expect(res.status).toBe(200);
-    const json = await res.json();
-    expect(json.themes).toHaveLength(8);
-    expect(json.total).toBe(60);
-    expect(json.themes[0].id).toBe("t_basic_greetings");
+    const p1Res = await getThemes(p1Req);
+    expect(p1Res.status).toBe(200);
+    const p1Json = await p1Res.json();
+    expect(p1Json.themes).toHaveLength(15);
+    expect(p1Json.total).toBe(19);
+    expect(p1Json.hasMore).toBe(true);
+    expect(p1Json.themes[0].id).toBe("t_basic_greetings");
 
-    // Search filters DB+curated bank before limiting
+    // Page 2 returns remaining 4 items
+    const p2Res = await getThemes(
+      new NextRequest(
+        "http://localhost:3000/api/vocabulary/themes?category=basic-communication-people&page=2&limit=15"
+      )
+    );
+    const p2Json = await p2Res.json();
+    expect(p2Json.themes).toHaveLength(4);
+    expect(p2Json.hasMore).toBe(false);
+
+    // Search filters DB+curated bank before slicing (and works with newly named t31..t136)
     const searchReq = new NextRequest(
-      "http://localhost:3000/api/vocabulary/themes?category=general-advanced&search=Gia%20%C4%91%C3%ACnh&limit=8"
+      "http://localhost:3000/api/vocabulary/themes?category=adv-daily-shopping&search=Gia%20%C4%91%C3%ACnh&limit=15"
     );
     const searchRes = await getThemes(searchReq);
     const searchJson = await searchRes.json();
@@ -110,7 +149,9 @@ describe("GET /api/vocabulary/categories & /api/vocabulary/themes (DB-first, top
       new Error("Simulated SQL syntax error")
     );
     const errRes = await getThemes(
-      new NextRequest("http://localhost:3000/api/vocabulary/themes?category=academic-ielts&limit=8")
+      new NextRequest(
+        "http://localhost:3000/api/vocabulary/themes?category=adv-academic-tech-science&limit=15"
+      )
     );
     expect(errRes.status).toBe(500);
 
@@ -118,13 +159,16 @@ describe("GET /api/vocabulary/categories & /api/vocabulary/themes (DB-first, top
       new Error("Can't reach database server at localhost:5432")
     );
     const fbRes = await getThemes(
-      new NextRequest("http://localhost:3000/api/vocabulary/themes?category=academic-ielts&limit=8")
+      new NextRequest(
+        "http://localhost:3000/api/vocabulary/themes?category=adv-academic-tech-science&limit=15"
+      )
     );
     expect(fbRes.status).toBe(200);
     const fbJson = await fbRes.json();
     expect(fbJson.source).toBe("curated_fallback");
-    expect(fbJson.themes).toHaveLength(8);
-    expect(fbJson.total).toBe(16);
+    expect(fbJson.themes).toHaveLength(15);
+    expect(fbJson.total).toBe(20);
+    expect(fbJson.hasMore).toBe(true);
   });
 
   it("attaches per-user learnedCount & invalidates server memoryCache when POST /api/user/vocab saves progress", async () => {
@@ -134,14 +178,18 @@ describe("GET /api/vocabulary/categories & /api/vocabulary/themes (DB-first, top
     ]);
 
     const firstRes = await getThemes(
-      new NextRequest("http://localhost:3000/api/vocabulary/themes?category=basic-daily&limit=8")
+      new NextRequest(
+        "http://localhost:3000/api/vocabulary/themes?category=basic-communication-people&limit=15"
+      )
     );
     const firstJson = await firstRes.json();
     expect(firstJson.themes[0].learnedCount).toBe(1);
 
     // Next request uses memoryCache -> should NOT re-query Prisma
     const cachedRes = await getThemes(
-      new NextRequest("http://localhost:3000/api/vocabulary/themes?category=basic-daily&limit=8")
+      new NextRequest(
+        "http://localhost:3000/api/vocabulary/themes?category=basic-communication-people&limit=15"
+      )
     );
     const cachedJson = await cachedRes.json();
     expect(cachedJson.source).toBe("cache");
@@ -174,7 +222,9 @@ describe("GET /api/vocabulary/categories & /api/vocabulary/themes (DB-first, top
       { vocabId: "bv_greetings_02", vocabulary: { themeId: "t_basic_greetings" } },
     ]);
     const refreshedRes = await getThemes(
-      new NextRequest("http://localhost:3000/api/vocabulary/themes?category=basic-daily&limit=8")
+      new NextRequest(
+        "http://localhost:3000/api/vocabulary/themes?category=basic-communication-people&limit=15"
+      )
     );
     const refreshedJson = await refreshedRes.json();
     expect(refreshedJson.source).not.toBe("cache");

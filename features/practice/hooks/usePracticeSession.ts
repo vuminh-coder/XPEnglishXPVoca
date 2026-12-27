@@ -405,6 +405,9 @@ export function usePracticeSession() {
       : prevLearned;
 
     useVocabularyStore.setState({ learned: updatedLearned });
+    useVocabularyCatalogStore
+      .getState()
+      .markVocabularyCachesStale(resolvedDeck?.themeId || themeParam || resolvedContext.themeId);
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem(learnedStorageKey, JSON.stringify(updatedLearned));

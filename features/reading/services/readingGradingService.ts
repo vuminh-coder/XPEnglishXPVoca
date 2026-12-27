@@ -5,6 +5,7 @@ import {
 } from "../data/readingMockData";
 import { prisma } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { invalidateReadingServerCaches } from "../utils/readingServerCache";
 import { consumeDailyCounterQuota } from "@/infrastructure/security/telemetryGuard";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { calculateLevelProgression } from "@/shared/utils/xp";
@@ -320,6 +321,7 @@ export async function persistReadingAttemptToDatabase(
   });
 
   invalidateDashboardCache(userId);
+  invalidateReadingServerCaches(userId);
   return {
     persisted: true,
     xpEarned: txResult.effectiveXp,

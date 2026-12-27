@@ -6,7 +6,16 @@ import {
   YouTubeVideoItem,
   extractYouTubeId,
   SubtitleSentence,
+  PRESET_YOUTUBE_VIDEOS,
 } from "@/stores/videoStore";
+import {
+  MYVIDEO_DEFAULT_LIBRARY_LIMIT,
+  MYVIDEO_ALL_LIBRARY_LIMIT,
+  filterMyVideoCards,
+  pickMyVideoCardItem,
+  type MyVideoCardItem,
+} from "@/features/myvideo/data/myVideoTaxonomy";
+import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 import {
   processHighPrecisionSubtitles,
   buildSubtitleArtifactsFromItems,
@@ -14,9 +23,10 @@ import {
 import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
-import { Video, Layers, Play } from "lucide-react";
+import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
+import { Video, Layers, Play, AlertCircle, RefreshCw } from "lucide-react";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
-import { topDown } from "@/shared/lib/topDown";
+import { afterAbove, topDown } from "@/shared/lib/topDown";
 import {
   MyVideoWorkspaceSkeleton,
   MyVideoLibrarySkeleton,
@@ -36,19 +46,34 @@ import {
   useVideoStudySet,
 } from "@/features/myvideo";
 
+function isAbortError(err: unknown): boolean {
+  return Boolean(
+    err && typeof err === "object" && (err as { name?: string }).name === "AbortError"
+  );
+}
+
 export default function MyVideoPage() {
-  const { user, awardXp } = useUserStore();
+  const { user, isAuthenticated, hasCheckedSession, isCheckingSession, awardXp } =
+    useUserStore();
   const { addToast } = useNotificationStore();
   const {
     savedVideos,
     isHydratingVideos,
+    hasClientHydratedSession,
     addVideo,
     removeVideo,
     toggleFavorite,
     updateProgress,
     updateVideoSubtitles,
-    hydrateUserVideos,
+    fetchVideoDetail,
   } = useVideoStore();
+
+  const isAuthenticatedUser = Boolean(
+    user?.id && isAuthenticatedUserId(user.id) && (isAuthenticated || !isCheckingSession)
+  );
+  const cacheUserId = isAuthenticatedUser ? user!.id! : null;
+  const isAuthResolved =
+    hasCheckedSession || Boolean(isAuthenticated && isAuthenticatedUserId(user?.id));
 
   // YouTube Link Import State
   const [youtubeInput, setYoutubeInput] = useState("");
@@ -60,10 +85,26 @@ export default function MyVideoPage() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const playerWorkspaceRef = useRef<HTMLDivElement>(null);
   const isHydratedRef = useRef(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const workspaceAbortRef = useRef<AbortController | null>(null);
+  const workspacePromiseRef = useRef<Promise<unknown>>(Promise.resolve());
+  const sequenceGenRef = useRef(0);
+  const wsGenRef = useRef(0);
+  const hasLoadedCardsOnceRef = useRef(false);
+  const lastCardsUserRef = useRef<string | null | undefined>(cacheUserId);
 
   // Master Video Player State
   const [activeVideo, setActiveVideoState] = useState<YouTubeVideoItem | null>(() => {
     const { session, savedVideos: initialVideos } = useVideoStore.getState();
+    const initAuth = useUserStore.getState();
+    const hasAuthId = Boolean(
+      initAuth.user?.id &&
+        isAuthenticatedUserId(initAuth.user.id) &&
+        (initAuth.isAuthenticated || !initAuth.isCheckingSession)
+    );
+    if (hasAuthId && useVideoStore.getState().activeUserId !== initAuth.user?.id) {
+      return null;
+    }
     if (session.activeVideoId) {
       const found = initialVideos.find((v) => v.id === session.activeVideoId);
       if (found) return found;
@@ -83,6 +124,11 @@ export default function MyVideoPage() {
     },
     []
   );
+
+  const activeVideoIdRef = useRef(activeVideo?.id);
+  useEffect(() => {
+    activeVideoIdRef.current = activeVideo?.id;
+  });
 
   const [rightPanelTab, setRightPanelTabState] = useState<"subtitles" | "dictation" | "study-set">(() => {
     const saved = useVideoStore.getState().session.rightPanelTab;
@@ -135,35 +181,420 @@ export default function MyVideoPage() {
   // Mobile View Mode Switcher state: "player" (focus study) vs "library" (browse & manage)
   const [mobileViewMode, setMobileViewMode] = useState<"player" | "library">("player");
 
-  // Hydrate saved videos scoped by userId & sync PostgreSQL library without clobbering initial session
-  useEffect(() => {
-    let active = true;
-    void hydrateUserVideos(user?.id).then(() => {
-      if (!active) return;
-      isHydratedRef.current = true;
-      const { session, savedVideos: loadedVideos } = useVideoStore.getState();
-      if (loadedVideos.length > 0) {
-        const found = session.activeVideoId
-          ? loadedVideos.find((v) => v.id === session.activeVideoId)
-          : undefined;
-        setActiveVideo(found || loadedVideos[0]);
-      } else {
-        setActiveVideo(null);
-      }
-    });
-    const isColdHydrating = isHydratingVideos && savedVideos.length === 0;
-  const showMyVideoSection = topDown([isColdHydrating, isColdHydrating]);
+  // Top-Down 2-Stage Progressive Loading & SWR States
+  const initialWsCache = cacheUserId
+    ? useVideoStore
+        .getState()
+        .getCachedWorkspaceSnapshot({ userId: cacheUserId, videoId: activeVideo?.id || null }) ||
+      useVideoStore
+        .getState()
+        .getCachedWorkspaceSnapshot({ userId: cacheUserId, videoId: null })
+    : null;
+  const initialCardsCache = cacheUserId
+    ? useVideoStore.getState().getCachedCardsSnapshot({
+        userId: cacheUserId,
+        category: selectedCategory,
+        filter: selectedFilter,
+        search: searchQuery,
+        limit: MYVIDEO_DEFAULT_LIBRARY_LIMIT,
+      })
+    : null;
 
-  return () => {
-      active = false;
+  const isColdExternalHydration = isHydratingVideos && savedVideos.length === 0;
+
+  const [workspaceStatus, setWorkspaceStatus] = useState<"loading" | "ready" | "error">(() => {
+    if (isColdExternalHydration || isCheckingSession) return "loading";
+    if (cacheUserId) return initialWsCache ? "ready" : "loading";
+    return "ready";
+  });
+  const [workspaceError, setWorkspaceError] = useState<string | null>(null);
+  const [totalVideoCount, setTotalVideoCount] = useState<number>(() =>
+    initialWsCache?.data?.totalCount ?? savedVideos.length
+  );
+
+  const [cardsStatus, setCardsStatus] = useState<"loading" | "ready" | "error">(() => {
+    if (isColdExternalHydration || isCheckingSession) return "loading";
+    if (cacheUserId) return initialCardsCache ? "ready" : "loading";
+    return "ready";
+  });
+  const [cardsError, setCardsError] = useState<string | null>(null);
+  const [libraryCards, setLibraryCards] = useState<MyVideoCardItem[]>(() => {
+    if (initialCardsCache?.data?.cards) return initialCardsCache.data.cards;
+    if (cacheUserId) return [];
+    return filterMyVideoCards(
+      savedVideos.map((v) => pickMyVideoCardItem(v)),
+      { category: selectedCategory, filter: selectedFilter, search: searchQuery }
+    ).slice(0, MYVIDEO_DEFAULT_LIBRARY_LIMIT);
+  });
+  const [libraryFilteredTotal, setLibraryFilteredTotal] = useState<number>(() =>
+    initialCardsCache?.data?.total ?? (cacheUserId ? 0 : savedVideos.length)
+  );
+  const [libraryHasMore, setLibraryHasMore] = useState<boolean>(
+    () => initialCardsCache?.data?.hasMore ?? false
+  );
+  const [isExpandedLibrary, setIsExpandedLibrary] = useState(false);
+  const [workspaceRetryNonce, setWorkspaceRetryNonce] = useState(0);
+  const [cardsRetryNonce, setCardsRetryNonce] = useState(0);
+
+  // Sync SSR -> Client mount & hydrate lightweight sessionStorage SWR safely (Rule 2)
+  useEffect(() => {
+    const store = useVideoStore.getState();
+    store.hydrateMyVideoSessionCaches();
+    store.markClientHydrated();
+    return () => {
+      workspaceAbortRef.current?.abort();
+      abortControllerRef.current?.abort();
     };
-  }, [user?.id, hydrateUserVideos, setActiveVideo]);
+  }, []);
+
+  // Stage 1 Effect: Active Video Workspace (runs ONLY on user/auth/retry change, NEVER on library filter/search)
+  useEffect(() => {
+    const store = useVideoStore.getState();
+    store.hydrateMyVideoSessionCaches();
+
+    const liveAuth = useUserStore.getState();
+    const liveAuthUser = Boolean(
+      liveAuth.user?.id &&
+        isAuthenticatedUserId(liveAuth.user.id) &&
+        (liveAuth.isAuthenticated || !liveAuth.isCheckingSession)
+    );
+    const liveCacheUserId = liveAuthUser ? liveAuth.user!.id! : null;
+    const liveResolved = liveAuth.hasCheckedSession || liveAuthUser;
+
+    if (
+      (isCheckingSession && !isAuthResolved) ||
+      (liveAuth.isCheckingSession && !liveResolved) ||
+      liveCacheUserId !== cacheUserId
+    ) {
+      return;
+    }
+
+    let storedUid: string | null = null;
+    try {
+      if (
+        typeof window !== "undefined" &&
+        typeof window.localStorage?.getItem === "function"
+      ) {
+        storedUid = window.localStorage.getItem("xp_voca_active_userId");
+      }
+    } catch {}
+    if (!isAuthResolved && !liveAuthUser && storedUid && isAuthenticatedUserId(storedUid)) {
+      return;
+    }
+
+    if (isHydratingVideos && store.savedVideos.length === 0) {
+      return;
+    }
+
+    workspaceAbortRef.current?.abort();
+    const controller = new AbortController();
+    workspaceAbortRef.current = controller;
+    const { signal } = controller;
+    const currentWsGen = ++wsGenRef.current;
+
+    const preferredId =
+      useVideoStore.getState().session.activeVideoId ||
+      (isHydratedRef.current ? activeVideoIdRef.current : null) ||
+      null;
+
+    const promise = (async () => {
+      await Promise.resolve();
+      if (signal.aborted || wsGenRef.current !== currentWsGen) return;
+
+      if (!cacheUserId) {
+        store.loadSavedVideos("guest");
+        const currentList = useVideoStore.getState().savedVideos;
+        const { session } = useVideoStore.getState();
+        const chosen =
+          (session.activeVideoId
+            ? currentList.find((v) => v.id === session.activeVideoId)
+            : undefined) ||
+          currentList[0] ||
+          null;
+        setActiveVideo(chosen);
+        setTotalVideoCount(currentList.length);
+        setWorkspaceError(null);
+        setWorkspaceStatus("ready");
+        isHydratedRef.current = true;
+        return;
+      }
+
+      const wsSnapshot =
+        store.getCachedWorkspaceSnapshot({ userId: cacheUserId, videoId: preferredId }) ||
+        store.getCachedWorkspaceSnapshot({ userId: cacheUserId, videoId: null });
+
+      if (wsSnapshot && workspaceRetryNonce === 0) {
+        const wsCard = wsSnapshot.data.videoCard;
+        const existingInStore = wsCard
+          ? useVideoStore.getState().videoDetailsById[wsCard.id] ||
+            useVideoStore.getState().savedVideos.find((v) => v.id === wsCard.id) ||
+            PRESET_YOUTUBE_VIDEOS.find((p) => p.id === wsCard.id)
+          : null;
+
+        if (existingInStore && (!wsCard || existingInStore.subtitles.length > 0)) {
+          const mergedActive = wsCard
+            ? { ...existingInStore, ...wsCard, subtitles: existingInStore.subtitles }
+            : existingInStore;
+          setActiveVideo(mergedActive);
+          setTotalVideoCount(wsSnapshot.data.totalCount);
+          setWorkspaceError(null);
+          setWorkspaceStatus("ready");
+          isHydratedRef.current = true;
+        }
+
+        if (wsSnapshot.isFresh && (existingInStore || !wsCard)) {
+          return;
+        }
+
+        if (!existingInStore && wsCard) {
+          setWorkspaceStatus("loading");
+        }
+        try {
+          const res = await store.fetchWorkspaceVideo({
+            userId: cacheUserId,
+            videoId: preferredId,
+            forceRefresh: wsSnapshot.isStale,
+            signal,
+          });
+          if (signal.aborted || wsGenRef.current !== currentWsGen) return;
+          isHydratedRef.current = true;
+          setActiveVideo(res.video);
+          setTotalVideoCount(res.totalCount);
+          setWorkspaceError(null);
+          setWorkspaceStatus("ready");
+        } catch (err) {
+          if (isAbortError(err) || wsGenRef.current !== currentWsGen) return;
+          if (!existingInStore && wsCard === null) {
+            setWorkspaceStatus("ready");
+          } else if (!existingInStore) {
+            setWorkspaceError(
+              err instanceof Error ? err.message : "Không thể tải phòng học video"
+            );
+            setWorkspaceStatus("error");
+          }
+        }
+        return;
+      }
+
+      setActiveVideo(null);
+      setWorkspaceStatus("loading");
+      setWorkspaceError(null);
+      try {
+        const res = await store.fetchWorkspaceVideo({
+          userId: cacheUserId,
+          videoId: preferredId,
+          forceRefresh: workspaceRetryNonce > 0,
+          signal,
+        });
+        if (signal.aborted || wsGenRef.current !== currentWsGen) return;
+        isHydratedRef.current = true;
+        setActiveVideo(res.video);
+        setTotalVideoCount(res.totalCount);
+        setWorkspaceError(null);
+        setWorkspaceStatus("ready");
+      } catch (err) {
+        if (isAbortError(err) || wsGenRef.current !== currentWsGen) return;
+        setWorkspaceError(
+          err instanceof Error ? err.message : "Không thể tải phòng học video"
+        );
+        setWorkspaceStatus("error");
+      }
+    })();
+
+    workspacePromiseRef.current = promise;
+
+    return () => {
+      controller.abort();
+    };
+  }, [
+    cacheUserId,
+    isAuthenticatedUser,
+    isAuthResolved,
+    isCheckingSession,
+    isHydratingVideos,
+    workspaceRetryNonce,
+    setActiveVideo,
+  ]);
+
+  // Stage 2 Effect: Library Cards (strictly afterAbove Stage 1 Workspace, aborts cleanly on filter/search)
+  useEffect(() => {
+    const store = useVideoStore.getState();
+    store.hydrateMyVideoSessionCaches();
+
+    const liveAuth = useUserStore.getState();
+    const liveAuthUser = Boolean(
+      liveAuth.user?.id &&
+        isAuthenticatedUserId(liveAuth.user.id) &&
+        (liveAuth.isAuthenticated || !liveAuth.isCheckingSession)
+    );
+    const liveCacheUserId = liveAuthUser ? liveAuth.user!.id! : null;
+    const liveResolved = liveAuth.hasCheckedSession || liveAuthUser;
+
+    if (
+      (isCheckingSession && !isAuthResolved) ||
+      (liveAuth.isCheckingSession && !liveResolved) ||
+      liveCacheUserId !== cacheUserId
+    ) {
+      return;
+    }
+
+    let storedUid: string | null = null;
+    try {
+      if (
+        typeof window !== "undefined" &&
+        typeof window.localStorage?.getItem === "function"
+      ) {
+        storedUid = window.localStorage.getItem("xp_voca_active_userId");
+      }
+    } catch {}
+    if (!isAuthResolved && !liveAuthUser && storedUid && isAuthenticatedUserId(storedUid)) {
+      return;
+    }
+
+    if (isHydratingVideos && store.savedVideos.length === 0) {
+      return;
+    }
+
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const { signal } = controller;
+    const currentGen = ++sequenceGenRef.current;
+
+    const libraryLimit = isExpandedLibrary
+      ? MYVIDEO_ALL_LIBRARY_LIMIT
+      : MYVIDEO_DEFAULT_LIBRARY_LIMIT;
+
+    if (lastCardsUserRef.current !== cacheUserId) {
+      lastCardsUserRef.current = cacheUserId;
+      hasLoadedCardsOnceRef.current = false;
+    }
+
+    const runLibrary = () => {
+      if (signal.aborted || sequenceGenRef.current !== currentGen) return;
+
+      if (!cacheUserId) {
+        void afterAbove(workspacePromiseRef.current, async () => {
+          if (signal.aborted || sequenceGenRef.current !== currentGen) return;
+          const currentList = useVideoStore.getState().savedVideos;
+          const allCards = currentList.map((v) => pickMyVideoCardItem(v));
+          const filtered = filterMyVideoCards(allCards, {
+            category: selectedCategory,
+            filter: selectedFilter,
+            search: searchQuery,
+          });
+          const sliced = filtered.slice(0, libraryLimit);
+          setLibraryCards(sliced);
+          setLibraryFilteredTotal(filtered.length);
+          setLibraryHasMore(filtered.length > sliced.length);
+          setCardsError(null);
+          setCardsStatus("ready");
+        });
+        return;
+      }
+
+      const cardsSnapshot = store.getCachedCardsSnapshot({
+        userId: cacheUserId,
+        category: selectedCategory,
+        filter: selectedFilter,
+        search: searchQuery,
+        limit: libraryLimit,
+      });
+
+      if (cardsSnapshot && cardsRetryNonce === 0) {
+        setLibraryCards(cardsSnapshot.data.cards);
+        setLibraryFilteredTotal(cardsSnapshot.data.total);
+        setLibraryHasMore(cardsSnapshot.data.hasMore);
+        if (cardsSnapshot.data.allTotal > 0) {
+          setTotalVideoCount(cardsSnapshot.data.allTotal);
+        }
+        hasLoadedCardsOnceRef.current = true;
+        setCardsError(null);
+        setCardsStatus("ready");
+
+        if (cardsSnapshot.isStale) {
+          void afterAbove(workspacePromiseRef.current, () =>
+            useVideoStore.getState().fetchLibraryCards({
+              userId: cacheUserId,
+              category: selectedCategory,
+              filter: selectedFilter,
+              search: searchQuery,
+              limit: libraryLimit,
+              forceRefresh: true,
+              signal,
+            })
+          )
+            .then((res) => {
+              if (signal.aborted || sequenceGenRef.current !== currentGen) return;
+              setLibraryCards(res.cards);
+              setLibraryFilteredTotal(res.total);
+              setLibraryHasMore(res.hasMore);
+              if (res.allTotal > 0) setTotalVideoCount(res.allTotal);
+              setCardsError(null);
+              setCardsStatus("ready");
+            })
+            .catch(() => {
+              // Rule 3: Keep stale library cards intact on background refresh error
+            });
+        }
+        return;
+      }
+
+      if (!hasLoadedCardsOnceRef.current || cardsRetryNonce > 0) {
+        setCardsStatus("loading");
+      }
+      setCardsError(null);
+      void afterAbove(workspacePromiseRef.current, () =>
+        useVideoStore.getState().fetchLibraryCards({
+          userId: cacheUserId,
+          category: selectedCategory,
+          filter: selectedFilter,
+          search: searchQuery,
+          limit: libraryLimit,
+          forceRefresh: cardsRetryNonce > 0,
+          signal,
+        })
+      )
+        .then((res) => {
+          if (signal.aborted || sequenceGenRef.current !== currentGen) return;
+          hasLoadedCardsOnceRef.current = true;
+          setLibraryCards(res.cards);
+          setLibraryFilteredTotal(res.total);
+          setLibraryHasMore(res.hasMore);
+          if (res.allTotal > 0) setTotalVideoCount(res.allTotal);
+          setCardsError(null);
+          setCardsStatus("ready");
+        })
+        .catch((err) => {
+          if (isAbortError(err) || sequenceGenRef.current !== currentGen) return;
+          hasLoadedCardsOnceRef.current = false;
+          setLibraryCards([]);
+          setCardsError(
+            err instanceof Error ? err.message : "Không thể tải danh sách video"
+          );
+          setCardsStatus("error");
+        });
+    };
+
+    void Promise.resolve().then(runLibrary);
+
+    return () => {
+      controller.abort();
+    };
+  }, [
+    cacheUserId,
+    isAuthenticatedUser,
+    isAuthResolved,
+    isCheckingSession,
+    isHydratingVideos,
+    selectedCategory,
+    selectedFilter,
+    searchQuery,
+    isExpandedLibrary,
+    cardsRetryNonce,
+  ]);
 
   // Sync activeVideo with store changes (including subtitle, progress, favorite & AI studySet updates)
-  const activeVideoIdRef = useRef(activeVideo?.id);
-  useEffect(() => {
-    activeVideoIdRef.current = activeVideo?.id;
-  });
   useEffect(() => {
     const currentId = activeVideoIdRef.current;
     if (currentId) {
@@ -363,6 +794,8 @@ export default function MyVideoPage() {
     (id: string) => {
       const nextVideos = savedVideos.filter((v) => v.id !== id);
       removeVideo(id);
+      setLibraryCards((prev) => prev.filter((c) => c.id !== id));
+      setTotalVideoCount((prev) => Math.max(0, prev - 1));
       if (nextVideos.length > 0) {
         selectVideoAndOpenSubtitles(nextVideos[0]);
       } else {
@@ -373,8 +806,22 @@ export default function MyVideoPage() {
   );
 
   const handleSelectVideoWithScroll = useCallback(
-    (video: YouTubeVideoItem) => {
-      selectVideoAndOpenSubtitles(video);
+    (cardOrVideo: MyVideoCardItem | YouTubeVideoItem) => {
+      const store = useVideoStore.getState();
+      const existingFull =
+        store.videoDetailsById[cardOrVideo.id] ||
+        store.savedVideos.find((v) => v.id === cardOrVideo.id && v.subtitles.length > 0) ||
+        PRESET_YOUTUBE_VIDEOS.find((p) => p.id === cardOrVideo.id);
+
+      const optimisticVideo: YouTubeVideoItem = existingFull
+        ? { ...existingFull, ...cardOrVideo, subtitles: existingFull.subtitles }
+        : {
+            ...cardOrVideo,
+            subtitles: "subtitles" in cardOrVideo ? cardOrVideo.subtitles : [],
+            studySet: "studySet" in cardOrVideo ? cardOrVideo.studySet : null,
+          };
+
+      selectVideoAndOpenSubtitles(optimisticVideo);
       setMobileViewMode("player");
       setTimeout(() => {
         if (playerWorkspaceRef.current) {
@@ -383,8 +830,16 @@ export default function MyVideoPage() {
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
       }, 40);
+
+      if (optimisticVideo.subtitles.length === 0) {
+        void fetchVideoDetail(cardOrVideo.id, cacheUserId).then((fullVideo) => {
+          if (fullVideo && activeVideoIdRef.current === cardOrVideo.id) {
+            setActiveVideo(fullVideo);
+          }
+        });
+      }
     },
-    [selectVideoAndOpenSubtitles]
+    [selectVideoAndOpenSubtitles, fetchVideoDetail, cacheUserId, setActiveVideo]
   );
 
   // Keyboard shortcuts listener — ref pattern to mount window listener once
@@ -489,10 +944,7 @@ export default function MyVideoPage() {
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    const isColdHydrating = isHydratingVideos && savedVideos.length === 0;
-  const showMyVideoSection = topDown([isColdHydrating, isColdHydrating]);
-
-  return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [setRightPanelTab]);
 
   // Handle YouTube URL Import (memoized — MED-04 fix)
@@ -532,7 +984,7 @@ export default function MyVideoPage() {
             if (data.title) title = data.title;
             if (data.author_name) authorName = data.author_name;
           }
-        } catch (oembedErr) {}
+        } catch {}
 
         const { storeSubtitles, fullResult, metadata } = await processHighPrecisionSubtitles(
           videoId,
@@ -569,6 +1021,8 @@ export default function MyVideoPage() {
         };
 
         addVideo(newVideo);
+        setLibraryCards((prev) => [pickMyVideoCardItem(newVideo), ...prev]);
+        setTotalVideoCount((c) => c + 1);
         setYoutubeInput("");
         setActiveVideo(newVideo);
         resetPlayerSync();
@@ -649,6 +1103,8 @@ export default function MyVideoPage() {
     };
 
     addVideo(shellVideo);
+    setLibraryCards((prev) => [pickMyVideoCardItem(shellVideo), ...prev]);
+    setTotalVideoCount((c) => c + 1);
     setActiveVideo(shellVideo);
     setYoutubeInput("");
     setImportError(null);
@@ -662,29 +1118,91 @@ export default function MyVideoPage() {
     setActiveVideo,
   ]);
 
-  // Filtered Video List (memoized — MED-02 fix)
-  const filteredVideos = useMemo(() => {
-    return savedVideos.filter((v) => {
-      const query = searchQuery.trim().toLowerCase();
-      const matchesSearch =
-        !query ||
-        v.title.toLowerCase().includes(query) ||
-        v.authorName.toLowerCase().includes(query);
-      const matchesCategory =
-        selectedCategory === "Tất cả" || v.category === selectedCategory;
+  // Synchronize optimistic card mutations (favorite / progress / add / delete) cleanly over SWR cards
+  const displayedLibraryCards = useMemo(() => {
+    if (cardsError && libraryCards.length === 0) return [];
+    const liveMap = new Map(savedVideos.map((v) => [v.id, v]));
+    const limit = isExpandedLibrary
+      ? MYVIDEO_ALL_LIBRARY_LIMIT
+      : MYVIDEO_DEFAULT_LIBRARY_LIMIT;
 
-      if (!matchesSearch || !matchesCategory) return false;
+    if (cacheUserId) {
+      if (libraryCards.length > 0) {
+        const patched = libraryCards.map((card) => {
+          const live = liveMap.get(card.id);
+          return live ? pickMyVideoCardItem({ ...card, ...live }) : card;
+        });
+        return filterMyVideoCards(patched, {
+          category: selectedCategory,
+          filter: selectedFilter,
+          search: searchQuery,
+        });
+      }
 
-      if (selectedFilter === "learning") return v.progressPercent > 0 && v.progressPercent < 100;
-      if (selectedFilter === "done") return v.progressPercent >= 100;
-      if (selectedFilter === "favorite") return v.isFavorite;
+      if (
+        !cardsError &&
+        selectedCategory === "Tất cả" &&
+        selectedFilter === "all" &&
+        !searchQuery.trim()
+      ) {
+        const defaultCached = useVideoStore.getState().getCachedCardsSnapshot({
+          userId: cacheUserId,
+          category: "Tất cả",
+          filter: "all",
+          search: "",
+          limit,
+        });
+        const sourceCards =
+          defaultCached?.data?.cards ??
+          (savedVideos.length > 0 && totalVideoCount === savedVideos.length
+            ? savedVideos.map((v) => pickMyVideoCardItem(v)).slice(0, limit)
+            : []);
+        return sourceCards.map((card) => {
+          const live = liveMap.get(card.id);
+          return live ? pickMyVideoCardItem({ ...card, ...live }) : card;
+        });
+      }
 
-      return true;
-    });
-  }, [savedVideos, searchQuery, selectedCategory, selectedFilter]);
+      return [];
+    }
 
-  const isColdHydrating = isHydratingVideos && savedVideos.length === 0;
-  const showMyVideoSection = topDown([isColdHydrating, isColdHydrating]);
+    return filterMyVideoCards(
+      savedVideos.map((v) => pickMyVideoCardItem(v)),
+      { category: selectedCategory, filter: selectedFilter, search: searchQuery }
+    ).slice(0, limit);
+  }, [
+    cacheUserId,
+    cardsError,
+    libraryCards,
+    savedVideos,
+    totalVideoCount,
+    selectedCategory,
+    selectedFilter,
+    searchQuery,
+    isExpandedLibrary,
+  ]);
+
+  const isAuthGatePending = isCheckingSession && !isAuthResolved;
+  const isWaitingForLibraryData =
+    !hasClientHydratedSession ||
+    isAuthGatePending ||
+    (isHydratingVideos && savedVideos.length === 0);
+
+  const showMyVideoSection = topDown([
+    isWaitingForLibraryData || workspaceStatus === "loading",
+    isWaitingForLibraryData || cardsStatus === "loading",
+  ]);
+  const showWorkspaceSection = showMyVideoSection(0);
+  const showLibrarySection = showMyVideoSection(1);
+  const showPersonalProgress =
+    hasClientHydratedSession && !isCheckingSession && (isAuthResolved || !cacheUserId);
+
+  const displayedTotalCount = Math.max(totalVideoCount, displayedLibraryCards.length);
+  const showHeaderStatsShimmer =
+    !hasClientHydratedSession ||
+    isCheckingSession ||
+    !showWorkspaceSection ||
+    (cacheUserId !== null && !isAuthResolved);
 
   return (
     <div className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none pb-24 md:pb-12">
@@ -710,11 +1228,17 @@ export default function MyVideoPage() {
             <h1 className="text-xl sm:text-2xl font-black tracking-tight text-main font-display">
               Video của tôi
             </h1>
-            <span className="text-xs font-medium text-muted-theme tabular-nums">
-              {savedVideos.length} video cá nhân
-            </span>
+            {showHeaderStatsShimmer ? (
+              <span aria-busy="true" className="inline-flex">
+                <ShimmerText className="h-3.5 w-24 rounded-md" />
+              </span>
+            ) : (
+              <span className="text-xs font-medium text-muted-theme tabular-nums">
+                {displayedTotalCount} video cá nhân
+              </span>
+            )}
           </div>
-          {activeVideo && (
+          {showWorkspaceSection && !showHeaderStatsShimmer && activeVideo && (
             <span className="text-xs font-medium text-sub truncate max-w-md">
               Đang phát: <strong className="font-semibold text-main">{activeVideo.title}</strong>
             </span>
@@ -722,37 +1246,52 @@ export default function MyVideoPage() {
         </header>
 
         {/* MOBILE VIEW MODE UNDERLINE TABS (lg:hidden) */}
-        {activeVideo && (
+        {(showWorkspaceSection ? Boolean(activeVideo) : true) && (
           <div className="lg:hidden border-b border-theme grid grid-cols-2 select-none">
-            <button
-              type="button"
-              onClick={() => setMobileViewMode("player")}
-              className={`py-2.5 px-3 text-xs font-bold font-display transition-colors flex items-center justify-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
-                mobileViewMode === "player"
-                  ? "border-brand text-brand-text"
-                  : "border-transparent text-sub hover:text-main"
-              }`}
-            >
-              <Video className="w-4 h-4" />
-              <span>Phòng Học</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileViewMode("library")}
-              className={`py-2.5 px-3 text-xs font-bold font-display transition-colors flex items-center justify-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
-                mobileViewMode === "library"
-                  ? "border-brand text-brand-text"
-                  : "border-transparent text-sub hover:text-main"
-              }`}
-            >
-              <Layers className="w-4 h-4" />
-              <span>Thư Viện</span>
-            </button>
+            {!hasClientHydratedSession ? (
+              <>
+                <span className="py-2.5 px-3 text-xs font-bold font-display flex items-center justify-center gap-1.5 border-b-2 -mb-px border-brand text-brand-text">
+                  <Video className="w-4 h-4" aria-hidden="true" />
+                  <span>Phòng Học</span>
+                </span>
+                <span className="py-2.5 px-3 text-xs font-bold font-display flex items-center justify-center gap-1.5 border-b-2 -mb-px border-transparent text-sub">
+                  <Layers className="w-4 h-4" aria-hidden="true" />
+                  <span>Thư Viện</span>
+                </span>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setMobileViewMode("player")}
+                  className={`py-2.5 px-3 text-xs font-bold font-display transition-colors flex items-center justify-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
+                    mobileViewMode === "player"
+                      ? "border-brand text-brand-text"
+                      : "border-transparent text-sub hover:text-main"
+                  }`}
+                >
+                  <Video className="w-4 h-4" />
+                  <span>Phòng Học</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileViewMode("library")}
+                  className={`py-2.5 px-3 text-xs font-bold font-display transition-colors flex items-center justify-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
+                    mobileViewMode === "library"
+                      ? "border-brand text-brand-text"
+                      : "border-transparent text-sub hover:text-main"
+                  }`}
+                >
+                  <Layers className="w-4 h-4" />
+                  <span>Thư Viện</span>
+                </button>
+              </>
+            )}
           </div>
         )}
 
         {/* 1. COMPACT INLINE YOUTUBE IMPORT STRIP */}
-        <div className={activeVideo && mobileViewMode === "player" ? "hidden lg:block" : ""}>
+        <div className={showWorkspaceSection && activeVideo && mobileViewMode === "player" ? "hidden lg:block" : ""}>
           <YouTubeImportDeck
             youtubeInput={youtubeInput}
             setYoutubeInput={setYoutubeInput}
@@ -764,14 +1303,39 @@ export default function MyVideoPage() {
             importError={importError}
             setImportError={setImportError}
             onImport={handleImportYouTube}
-            hasActiveVideo={Boolean(activeVideo)}
+            hasActiveVideo={Boolean(showWorkspaceSection && activeVideo)}
             onRescueShellImport={extractYouTubeId(youtubeInput) ? handleRescueShellImport : undefined}
           />
         </div>
 
         {/* 2. MASTER-DETAIL 2-COLUMN SPLIT WORKSPACE */}
-        {!showMyVideoSection(0) ? (
-          <MyVideoWorkspaceSkeleton />
+        {!showWorkspaceSection ? (
+          <div className={mobileViewMode === "library" ? "hidden lg:block" : ""}>
+            <MyVideoWorkspaceSkeleton />
+          </div>
+        ) : workspaceError && !activeVideo ? (
+          <div
+            role="alert"
+            className="rounded-2xl border border-rose-500/30 bg-rose-500/5 px-5 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div className="flex items-start gap-2.5 min-w-0">
+              <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-0.5 min-w-0">
+                <p className="text-sm font-bold text-main">
+                  Chưa tải được phòng học video lúc này
+                </p>
+                <p className="text-xs text-sub">{workspaceError}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setWorkspaceRetryNonce((n) => n + 1)}
+              className="h-9 px-4 rounded-full bg-surface border border-theme hover:border-brand/50 text-xs font-bold text-main inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center transition-colors"
+            >
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Thử lại</span>
+            </button>
+          </div>
         ) : activeVideo && (
           <div
             ref={playerWorkspaceRef}
@@ -836,10 +1400,12 @@ export default function MyVideoPage() {
         )}
 
         {/* 3. SEARCH & VIDEO LIBRARY GRID */}
-        {!showMyVideoSection(1) ? (
-          <MyVideoLibrarySkeleton count={5} />
+        {!showLibrarySection && (!hasClientHydratedSession || workspaceStatus === "loading") ? (
+          <div className={showWorkspaceSection && activeVideo && mobileViewMode === "player" ? "hidden lg:block" : ""}>
+            <MyVideoLibrarySkeleton count={5} from={2} />
+          </div>
         ) : (
-        <div className={activeVideo && mobileViewMode === "player" ? "hidden lg:block" : "space-y-3"}>
+        <div className={showWorkspaceSection && activeVideo && mobileViewMode === "player" ? "hidden lg:block" : "space-y-3"}>
           {activeVideo && mobileViewMode === "library" && (
             <div className="lg:hidden pb-1">
               <button
@@ -859,7 +1425,7 @@ export default function MyVideoPage() {
             </div>
           )}
           <VideoLibraryGrid
-            videos={filteredVideos}
+            videos={displayedLibraryCards}
             activeVideoId={activeVideo?.id}
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
@@ -870,6 +1436,14 @@ export default function MyVideoPage() {
             onSelectVideo={handleSelectVideoWithScroll}
             onToggleFavorite={toggleFavorite}
             onRemoveVideo={handleDeleteVideo}
+            isLoadingCards={!showLibrarySection}
+            loadError={cardsError}
+            onRetry={() => setCardsRetryNonce((n) => n + 1)}
+            hasMore={libraryHasMore}
+            isExpanded={isExpandedLibrary}
+            onToggleExpand={() => setIsExpandedLibrary((prev) => !prev)}
+            totalCount={libraryFilteredTotal}
+            showPersonalProgress={showPersonalProgress}
           />
         </div>
         )}

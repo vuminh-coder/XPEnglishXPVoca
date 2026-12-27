@@ -15,6 +15,8 @@ import { usePracticeCatalogStore } from "./practiceCatalogStore";
 import { useGameCatalogStore } from "./gameCatalogStore";
 import { useAudioCatalogStore } from "./audioCatalogStore";
 import { useVideoCatalogStore } from "./videoCatalogStore";
+import { useLeaderboardCatalogStore } from "./leaderboardCatalogStore";
+import { useRoadmapCatalogStore } from "./roadmapCatalogStore";
 import { useListeningStore } from "./listeningStore";
 import { clearUserStudyRoomLocalStorage, useStudyRoomStore } from "./studyRoomStore";
 import { clearUserMyVideoLocalStorage, useVideoStore } from "./videoStore";
@@ -173,9 +175,13 @@ function purgeClientUserSession(prevUserId: string | null | undefined): void {
   useGameCatalogStore.getState().resetForUser(null);
   useStudyRoomStore.getState().resetForUser(null);
   useAnalyticsCatalogStore.getState().resetCatalog(null);
+  useReadingCatalogStore.getState().invalidateCache("all");
   useReadingCatalogStore.getState().resetForUser(null);
   useAudioCatalogStore.getState().invalidateCache("all");
   useVideoCatalogStore.getState().invalidateCache("all");
+  useLeaderboardCatalogStore.getState().invalidateCache("all");
+  useLeaderboardCatalogStore.getState().resetSession();
+  useRoadmapCatalogStore.getState().invalidateCache("all");
   useListeningStore.getState().syncOwnerUser(null);
   void import("./studyPlanStore")
     .then((m) => m.useStudyPlanStore.getState().resetForUser(null))
@@ -221,10 +227,24 @@ function purgeClientUserSession(prevUserId: string | null | undefined): void {
     }
     void import("./aiChatbotStore").then((m) => m.useAiChatbotStore.getState().initPositionFromStorage()).catch(() => {});
     void import("./aiSessionStore").then((m) => m.useAiSessionStore.setState({ tutorSession: null, conversationSession: null })).catch(() => {});
-    void import("./examCatalogStore").then((m) => m.useExamCatalogStore.getState().resetUserSession(null)).catch(() => {});
+    void import("./examCatalogStore")
+      .then((m) => {
+        const st = m.useExamCatalogStore.getState();
+        st.invalidateCache("all");
+        st.resetUserSession(null);
+      })
+      .catch(() => {});
+    void import("./grammarCatalogStore")
+      .then((m) => {
+        const st = m.useGrammarCatalogStore.getState();
+        st.invalidateCache("all");
+        st.resetUserSession(null);
+      })
+      .catch(() => {});
     void import("./grammarProgressStore").then((m) => m.useGrammarProgressStore.getState().resetProgress()).catch(() => {});
     void import("./dailyChallengeStore").then((m) => m.useDailyChallengeStore.getState().initChallenges()).catch(() => {});
     clearUserMyVideoLocalStorage(prevUserId ?? undefined);
+    useVideoStore.getState().invalidateCache("all");
     useVideoStore.getState().resetForUser(null);
   }
 }
@@ -503,6 +523,7 @@ export const useUserStore = create<UserState>((set, get) => {
       registerUserTelemetryBridge(get);
       enqueueXpTelemetry(user.id, skill || "vocab", amount, 0);
     }
+    useLeaderboardCatalogStore.getState().markLeaderboardCachesStale();
 
     return { levelUp };
   },
@@ -554,6 +575,7 @@ export const useUserStore = create<UserState>((set, get) => {
       registerUserTelemetryBridge(get);
       enqueueXpTelemetry(user.id, englishKey, 0, Math.round(minutes));
     }
+    useLeaderboardCatalogStore.getState().markLeaderboardCachesStale();
   },
   awardCoins: (amount) => {
     const user = get().user;
@@ -598,6 +620,7 @@ export const useUserStore = create<UserState>((set, get) => {
         localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
       } catch {}
     }
+    useLeaderboardCatalogStore.getState().markLeaderboardCachesStale();
     return { levelUp };
   },
   updateProfile: async (fullName, bio, avatarUrl, avatarEmoji, username) => {
@@ -696,6 +719,7 @@ export const useUserStore = create<UserState>((set, get) => {
               }
             }
           }
+          useLeaderboardCatalogStore.getState().markLeaderboardCachesStale();
           return { success: true };
         } catch (err) {
           console.error("Error updating profile in DB:", err);
@@ -844,6 +868,16 @@ export const useUserStore = create<UserState>((set, get) => {
       useVocabularyCatalogStore.getState().invalidateCache("all");
       useAudioCatalogStore.getState().invalidateCache("all");
       useVideoCatalogStore.getState().invalidateCache("all");
+      useReadingCatalogStore.getState().invalidateCache("all");
+      useLeaderboardCatalogStore.getState().invalidateCache("all");
+      useLeaderboardCatalogStore.getState().resetSession();
+      useRoadmapCatalogStore.getState().invalidateCache("all");
+      void import("./examCatalogStore")
+        .then((m) => m.useExamCatalogStore.getState().invalidateCache("all"))
+        .catch(() => {});
+      void import("./grammarCatalogStore")
+        .then((m) => m.useGrammarCatalogStore.getState().invalidateCache("all"))
+        .catch(() => {});
       useListeningStore.getState().syncOwnerUser(mergedUser.id);
       try {
         if (typeof window !== "undefined") {
@@ -865,6 +899,9 @@ export const useUserStore = create<UserState>((set, get) => {
       useReadingCatalogStore.getState().resetForUser(mergedUser.id);
       void import("./examCatalogStore")
         .then((m) => m.useExamCatalogStore.getState().resetUserSession(mergedUser.id))
+        .catch(() => {});
+      void import("./grammarCatalogStore")
+        .then((m) => m.useGrammarCatalogStore.getState().resetUserSession(mergedUser.id))
         .catch(() => {});
       void import("./studyPlanStore")
         .then((m) => m.useStudyPlanStore.getState().resetForUser(mergedUser.id))
@@ -889,8 +926,11 @@ export const useUserStore = create<UserState>((set, get) => {
       }).catch(() => {});
       void import("./dailyChallengeStore").then((m) => m.useDailyChallengeStore.getState().initChallenges()).catch(() => {});
       void import("./readingCatalogStore").then((m) => m.useReadingCatalogStore.getState().fetchReadingProgress({ forceRefresh: true })).catch(() => {});
-      clearUserMyVideoLocalStorage(existingUser?.id);
-      useVideoStore.getState().resetForUser(mergedUser.id);
+      if (!isSameRealAccountF5) {
+        clearUserMyVideoLocalStorage(existingUser?.id);
+        useVideoStore.getState().invalidateCache("all");
+        useVideoStore.getState().resetForUser(mergedUser.id);
+      }
       useVideoStore.getState().loadSavedVideos(mergedUser.id);
     }
     get().syncStreak(false);

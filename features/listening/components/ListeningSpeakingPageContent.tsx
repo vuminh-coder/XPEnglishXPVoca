@@ -238,6 +238,9 @@ export function ListeningSpeakingPageContent({
   const markLessonCompleted = useListeningStore((s) => s.markLessonCompleted);
   const syncListeningOwnerUser = useListeningStore((s) => s.syncOwnerUser);
   const completedLessonIds = useListeningStore((s) => s.completedLessonIds);
+  const completedLessonIdsByMode = useListeningStore(
+    (s) => s.completedLessonIdsByMode
+  );
 
   useEffect(() => {
     syncListeningOwnerUser(user?.id ?? null);
@@ -692,11 +695,98 @@ export function ListeningSpeakingPageContent({
     }
   }, [currentLesson, currentSentenceIndex, currentAccent, mediaDisplayMode]);
 
-  // Fetch Audio Catalog SWR only in Studio/Completion view (Listing Hub fetches top-down by topic)
+  // Lightweight Studio recommendation hydration: reuse Hub SWR topic/category pages
+  // when available, otherwise fetch a single 15-item batch instead of an unpaged 150-lesson dump.
   useEffect(() => {
     if (!selectedLessonId || isLoadingLessonDetail) return;
-    fetchAudioLessons({ userId: user?.id, mode: initialMode });
-  }, [user?.id, initialMode, fetchAudioLessons, selectedLessonId, isLoadingLessonDetail]);
+    if (lessonsList.length >= 6) return;
+
+    let cancelled = false;
+    const isVideoMode = initialMode === "video" || basePath.includes("/video");
+
+    if (isVideoMode) {
+      const videoStore = useVideoCatalogStore.getState();
+      const cachedVideoPages = Object.values(videoStore.categoryLessonsCache || {});
+      const collected: any[] = [];
+      const seen = new Set<string>();
+      for (const entry of cachedVideoPages) {
+        for (const item of entry?.data?.lessons || []) {
+          if (item?.id && !seen.has(item.id)) {
+            seen.add(item.id);
+            collected.push(item);
+          }
+        }
+      }
+      if (collected.length >= 6) {
+        setLessonsList(collected.slice(0, 15));
+        return;
+      }
+      void videoStore
+        .fetchCategoryLessons({
+          category: "daily-conversations",
+          tab: practiceMode,
+          limit: 15,
+          userId: user?.id,
+        })
+        .then((res) => {
+          if (!cancelled && res.lessons.length > 0) {
+            setLessonsList(res.lessons);
+          }
+        })
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const audioStore = useAudioCatalogStore.getState();
+    const cachedAudioPages = Object.values(audioStore.topicLessonsCache || {});
+    const collected: any[] = [];
+    const seen = new Set<string>();
+    for (const entry of cachedAudioPages) {
+      for (const item of entry?.data?.lessons || []) {
+        if (item?.id && !seen.has(item.id)) {
+          seen.add(item.id);
+          collected.push(item);
+        }
+      }
+    }
+    if (collected.length >= 6) {
+      setLessonsList(collected.slice(0, 15));
+      return;
+    }
+
+    void audioStore
+      .fetchAudioTopicLessons({
+        topic: "daily-life-conversations",
+        tab: practiceMode,
+        limit: 15,
+        userId: user?.id,
+      })
+      .then((res) => {
+        if (!cancelled && res.lessons.length > 0) {
+          setLessonsList(res.lessons);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          void fetchAudioLessons({ userId: user?.id, mode: initialMode });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    user?.id,
+    initialMode,
+    basePath,
+    practiceMode,
+    fetchAudioLessons,
+    lessonsList.length,
+    selectedLessonId,
+    isLoadingLessonDetail,
+  ]);
 
   // Shadowing word track refs & auto-advance ref
   const wordTrackContainerRef = useRef<HTMLDivElement>(null);
@@ -1465,9 +1555,9 @@ export function ListeningSpeakingPageContent({
   const notifyRoadmapCompleted = useCallback(
     (lessonId: string | null | undefined, mode: "dictation" | "shadowing") => {
       if (lessonId) {
-        markLessonCompleted(lessonId);
-        useAudioCatalogStore.getState().markAudioCachesStale(lessonId);
-        useVideoCatalogStore.getState().markVideoCachesStale(lessonId);
+        markLessonCompleted(lessonId, mode);
+        useAudioCatalogStore.getState().markAudioCachesStale(lessonId, mode);
+        useVideoCatalogStore.getState().markVideoCachesStale(lessonId, mode);
       }
       const modeSkill: "LISTENING" | "SPEAKING" =
         mode === "shadowing" ? "SPEAKING" : "LISTENING";
@@ -2066,6 +2156,12 @@ export function ListeningSpeakingPageContent({
       .slice(0, 6);
   }, [lessonsList, currentLesson?.id, selectedLessonId, initialMode, basePath]);
 
+  const modeCompletedLessonIds = useMemo(() => {
+    if (!isAuthResolved) return [];
+    const byMode = completedLessonIdsByMode?.[practiceMode];
+    return Array.isArray(byMode) ? byMode : completedLessonIds;
+  }, [isAuthResolved, completedLessonIdsByMode, practiceMode, completedLessonIds]);
+
   const calculatedAccuracy = useMemo<number | null>(() => {
     if (practiceMode === "shadowing") {
       const vals = Object.values(sentenceScores || {}).filter(
@@ -2334,7 +2430,7 @@ export function ListeningSpeakingPageContent({
               lessonsList={lessonsList}
               selectedLessonId={selectedLessonId}
               onSelectLesson={handleSelectLesson}
-              completedLessonIds={isAuthResolved ? completedLessonIds : []}
+              completedLessonIds={modeCompletedLessonIds}
               listingSearch={listingSearch}
               setListingSearch={setListingSearch}
               activeHubMode={initialMode}
@@ -2461,7 +2557,7 @@ export function ListeningSpeakingPageContent({
               onResetProgress={handleResetProgress}
               activeCompletedSentences={activeCompletedSentences}
               secondaryCompletedSentences={secondaryCompletedSentences}
-              completedLessonIds={completedLessonIds}
+              completedLessonIds={modeCompletedLessonIds}
               onDictationSentenceCompleted={handleDictationSentenceCompleted}
               onDictationResetSentence={clearAutoNextTimer}
               onDictationWordMatched={handleDictationWordMatched}

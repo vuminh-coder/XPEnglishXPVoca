@@ -48,10 +48,10 @@ Toàn bộ nội quy cốt lõi (`[luôn đọc]`), vai trò AI Agent, danh mụ
 │   ├── ai/                       # Hội thoại AI hợp nhất, Chatbot toàn cục (Ctrl+/) & 6 Personas CEFR
 │   ├── analytics/ & dashboard/ # Dashboard 12-cột, Check-in Emerald CTA, Heatmap 6 tháng & Waveform SVG
 │   ├── exam-prep/ & reading/   # Thi thử 39 đề TOEIC/IELTS (2.908Q) & 40 bài đọc Master Edition (200Q)
-│   ├── listening/, shadowing/  # Studio Dictation, Shadowing (122 audio / 1.285+ câu, 48 movie clips) & YouTube
-│   ├── practice/ & review/     # Trung tâm Luyện Từ & Câu 2 tầng (215 chủ đề, Nối từ, Ghép câu) & SM-2 (0–5)
+│   ├── listening/, shadowing/  # Studio Dictation, Shadowing (159 audio / 8 chủ đề & 40 curated YouTube videos)
+│   ├── practice/ & review/     # Trung tâm Luyện Từ & Câu 2 tầng (11 chủ đề / 219 bài, Nối từ, Ghép câu) & SM-2 (0–5)
 │   ├── roadmap/ & pvp/         # Lộ trình 24 Unit S-Curve (144 chặng) & Đấu trường 1v1 PvP Live
-│   └── vocabulary/             # 60 chủ đề A1–A2 + 155 chủ đề B1–C2 (`shared/data/deepDictionary` & `vocabSeedRegistry`)
+│   └── vocabulary/             # 60 bài A1–A2 + 159 bài B1–C2 (`shared/data/deepDictionary` & `vocabSeedRegistry`)
 ├── infrastructure/             # Prisma DB Client, Upstash Redis sharedStore, Auth (PBKDF2/JWT), Rate Limiter
 ├── shared/                     # UI Components dùng chung, AppTopHeader, Sidebar, `shared/data/`, `storageKeys.ts`
 ├── stores/                     # Zustand State Stores (auth, user, dashboard, skillChart, vocabulary, video)

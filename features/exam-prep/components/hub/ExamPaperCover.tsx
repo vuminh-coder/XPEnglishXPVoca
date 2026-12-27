@@ -107,7 +107,7 @@ export function ExamPaperCover({ exam, className = "" }: ExamPaperCoverProps) {
           className={`w-full h-full object-cover object-center group-hover:scale-[1.03] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
             isLoaded ? "opacity-100" : "opacity-0"
           }`}
-          loading="lazy"
+          decoding="async"
         />
       )}
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { type CSSProperties } from "react";
 import { Award } from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import { LeaderboardWeeklyRewardsWidget } from "../leaderboard/LeaderboardWeeklyRewardsWidget";
@@ -18,17 +18,17 @@ export function LeaderboardUserStatusSkeleton() {
         </div>
       </div>
 
-      <div aria-busy="true" className="grid grid-cols-2 gap-3 pt-1">
+      <div
+        aria-busy="true"
+        style={{ "--d": "60ms" } as CSSProperties}
+        className="skeleton-row grid grid-cols-2 gap-3 pt-1"
+      >
         <div className="space-y-1.5">
-          <span className="block text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
-            Hạng tuần này
-          </span>
+          <ShimmerBox className="h-4 w-20 rounded opacity-75" />
           <ShimmerBox className="h-7 w-14 rounded" />
         </div>
         <div className="space-y-1.5">
-          <span className="block text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
-            XP tuần này
-          </span>
+          <ShimmerBox className="h-4 w-20 rounded opacity-75" />
           <ShimmerBox className="h-7 w-20 rounded" />
         </div>
       </div>
@@ -41,15 +41,22 @@ export function LeaderboardUserStatusSkeleton() {
  */
 export function LeaderboardSeasonSkeleton() {
   return (
-    <section aria-label="Đang tải mùa giải và hạng" aria-busy="true" className="space-y-4">
+    <section
+      aria-label="Đang tải mùa giải và hạng"
+      aria-busy="true"
+      data-testid="leaderboard-season-skeleton"
+      className="space-y-4"
+    >
       <div className="flex items-baseline justify-between gap-2">
         <h4 className="text-xs font-extrabold uppercase tracking-wider text-sub">
           Mùa giải hiện tại
         </h4>
-        <ShimmerBox className="h-3.5 w-20 rounded shrink-0" />
+        <ShimmerBox className="h-4 w-20 rounded shrink-0" />
       </div>
 
-      <ShimmerBox className="h-10 w-full rounded" />
+      <div style={{ "--d": "120ms" } as CSSProperties} className="skeleton-row">
+        <ShimmerBox className="h-14 w-full rounded" />
+      </div>
 
       <div className="space-y-1.5 pt-1">
         <div className="flex items-center justify-between text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme">
@@ -58,9 +65,13 @@ export function LeaderboardSeasonSkeleton() {
         </div>
         <div className="divide-y divide-[var(--xp-border)] border-t border-theme">
           {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} className="py-2 flex items-center justify-between gap-2">
+            <div
+              key={i}
+              style={{ "--d": `${(3 + i) * 60}ms` } as CSSProperties}
+              className="skeleton-row py-2 flex items-center justify-between gap-2"
+            >
               <ShimmerBox className="h-4 w-24 rounded" />
-              <ShimmerBox className="h-3.5 w-14 rounded" />
+              <ShimmerBox className="h-4 w-14 rounded" />
             </div>
           ))}
         </div>

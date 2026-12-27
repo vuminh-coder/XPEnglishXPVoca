@@ -24,12 +24,12 @@ vi.mock("@/infrastructure/database/prisma", () => ({
 
 import { GET } from "@/app/api/video-catalog/lessons/route";
 
-describe("GET /api/video-catalog/lessons — DB filtering, take 8 & total", () => {
+describe("GET /api/video-catalog/lessons — DB filtering, take 15 & total", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("filters by category, tab, level, search, sort directly in Prisma where/orderBy and takes 8 by default", async () => {
+  it("filters by category, tab, level, search, sort directly in Prisma where/orderBy and takes 15 by default", async () => {
     mockPrisma.videoLessonCount.mockResolvedValueOnce(16);
     mockPrisma.videoLessonFindMany.mockResolvedValueOnce([
       {
@@ -65,12 +65,14 @@ describe("GET /api/video-catalog/lessons — DB filtering, take 8 & total", () =
     expect(res.status).toBe(200);
     expect(json.success).toBe(true);
     expect(json.total).toBe(16);
+    expect(json.hasMore).toBe(true);
     expect(json.pagination.total).toBe(16);
-    expect(json.pagination.limit).toBe(8);
+    expect(json.pagination.limit).toBe(15);
+    expect(json.pagination.hasMore).toBe(true);
     expect(json.lessons).toHaveLength(1);
 
     const findCall = mockPrisma.videoLessonFindMany.mock.calls[0][0];
-    expect(findCall.take).toBe(8);
+    expect(findCall.take).toBe(15);
     expect(findCall.skip).toBe(0);
     expect(findCall.orderBy).toEqual([{ durationSeconds: "asc" }, { id: "asc" }]);
     expect(findCall.where).toEqual({
@@ -117,5 +119,21 @@ describe("GET /api/video-catalog/lessons — DB filtering, take 8 & total", () =
     expect(res.status).toBe(200);
     expect(json.total).toBe(16);
     expect(mockPrisma.videoLessonFindMany.mock.calls[0][0].take).toBe(300);
+  });
+
+  it("supports horizontal page=2&limit=15 pagination and returns hasMore=false on tail page", async () => {
+    mockPrisma.videoLessonCount.mockResolvedValueOnce(16);
+    mockPrisma.videoLessonFindMany.mockResolvedValueOnce([]);
+
+    const req = new NextRequest(
+      "http://localhost:3000/api/video-catalog/lessons?category=cinema-shorts&tab=shadowing&page=2&limit=15"
+    );
+    const res = await GET(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.hasMore).toBe(false);
+    expect(mockPrisma.videoLessonFindMany.mock.calls[0][0].take).toBe(15);
+    expect(mockPrisma.videoLessonFindMany.mock.calls[0][0].skip).toBe(15);
   });
 });

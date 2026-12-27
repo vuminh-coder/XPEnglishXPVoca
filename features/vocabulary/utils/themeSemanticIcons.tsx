@@ -67,7 +67,7 @@ export function getSemanticThemeIcon(
   if (text.includes("y tế") || text.includes("healthcare") || text.includes("bệnh") || text.includes("dược")) {
     return <Stethoscope className={`${sizeClass} text-rose-500 dark:text-rose-400`} />;
   }
-  if (text.includes("tài chính") || text.includes("finance") || text.includes("ngân hàng") || text.includes("tiền")) {
+  if (text.includes("tài chính") || text.includes("finance") || text.includes("ngân hàng") || text.includes("tiền") || text.includes("chứng khoán") || text.includes("đầu tư") || text.includes("thu ngân") || text.includes("siêu thị")) {
     return <Coins className={`${sizeClass} text-emerald-600 dark:text-emerald-400`} />;
   }
   if (text.includes("luật") || text.includes("law") || text.includes("pháp") || text.includes("tư pháp")) {
@@ -97,13 +97,13 @@ export function getSemanticThemeIcon(
   if (text.includes("nhà") || text.includes("house") || text.includes("home") || text.includes("nội thất") || text.includes("phòng")) {
     return <Home className={`${sizeClass} text-emerald-600 dark:text-emerald-400`} />;
   }
-  if (text.includes("thực phẩm") || text.includes("food") || text.includes("ăn uống") || text.includes("ẩm thực") || text.includes("bánh")) {
+  if (text.includes("thực phẩm") || text.includes("food") || text.includes("ăn uống") || text.includes("ẩm thực") || text.includes("bánh") || text.includes("nhà hàng") || text.includes("hải sản") || text.includes("món ngon")) {
     return <Utensils className={`${sizeClass} text-rose-500 dark:text-rose-400`} />;
   }
   if (text.includes("hoa quả") || text.includes("fruit") || text.includes("trái cây") || text.includes("cây cối")) {
     return <Apple className={`${sizeClass} text-pink-600 dark:text-pink-400`} />;
   }
-  if (text.includes("đồ uống") || text.includes("drink") || text.includes("cà phê") || text.includes("trà")) {
+  if (text.includes("đồ uống") || text.includes("thức uống") || text.includes("drink") || text.includes("cà phê") || text.includes("coffee") || text.includes("trà") || text.includes("rượu") || text.includes("bar")) {
     return <Coffee className={`${sizeClass} text-amber-700 dark:text-amber-400`} />;
   }
   if (text.includes("nghề") || text.includes("occupation") || text.includes("công việc") || text.includes("work") || text.includes("văn phòng") || text.includes("kinh doanh")) {
@@ -112,7 +112,7 @@ export function getSemanticThemeIcon(
   if (text.includes("trường") || text.includes("school") || text.includes("giáo dục") || text.includes("education") || text.includes("học tập")) {
     return <GraduationCap className={`${sizeClass} text-indigo-500 dark:text-indigo-400`} />;
   }
-  if (text.includes("quần áo") || text.includes("clothing") || text.includes("thời trang") || text.includes("trang phục") || text.includes("phụ kiện")) {
+  if (text.includes("quần áo") || text.includes("clothing") || text.includes("thời trang") || text.includes("trang phục") || text.includes("phụ kiện") || text.includes("mỹ phẩm") || text.includes("làm đẹp")) {
     return <Shirt className={`${sizeClass} text-pink-500 dark:text-pink-400`} />;
   }
   if (text.includes("thời tiết") || text.includes("weather") || text.includes("khí hậu") || text.includes("thiên tai")) {

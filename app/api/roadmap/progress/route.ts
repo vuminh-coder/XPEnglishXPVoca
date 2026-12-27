@@ -6,6 +6,7 @@ import {
   isDatabaseUnavailableError,
 } from "@/infrastructure/database/dbErrors";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { calculateLevelAndTitle } from "@/shared/utils/xp";
 
@@ -118,6 +119,20 @@ export async function GET(request: Request) {
       });
     }
 
+    const cacheKey = `roadmap_progress:${userId}`;
+    const cached = memoryCache?.get?.<{
+      success: boolean;
+      persisted: boolean;
+      data: {
+        completedStepIds: string[];
+        stepSessions: Record<string, number>;
+        checkpointScores: Record<string, number>;
+      };
+    }>(cacheKey);
+    if (cached) {
+      return jsonNoStore(cached);
+    }
+
     const row = await prisma.roadmapProgress.findUnique({
       where: { userId },
       select: {
@@ -128,7 +143,7 @@ export async function GET(request: Request) {
       },
     });
 
-    return jsonNoStore({
+    const responseBody = {
       success: true,
       persisted: Boolean(row),
       data: {
@@ -136,7 +151,10 @@ export async function GET(request: Request) {
         stepSessions: normalizeNumberMap(row?.stepSessions, 0, 10),
         checkpointScores: normalizeNumberMap(row?.checkpointScores, 0, 100),
       },
-    });
+    };
+    memoryCache?.set?.(cacheKey, responseBody, 30);
+
+    return jsonNoStore(responseBody);
   } catch (error) {
     console.error("GET /api/roadmap/progress error:", error);
     if (isDatabaseUnavailableError(error)) {
@@ -346,6 +364,10 @@ export async function POST(request: Request) {
 
     if ("validationError" in txResult) {
       return jsonNoStore({ success: false, error: txResult.validationError }, 400);
+    }
+
+    if (txResult.saved) {
+      memoryCache?.del?.(`roadmap_progress:${userId}`);
     }
 
     if (txResult.milestoneReward) {

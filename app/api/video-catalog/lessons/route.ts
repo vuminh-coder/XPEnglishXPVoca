@@ -8,8 +8,9 @@ import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { getCuratedLessonsForMode } from "@/features/listening/data/curatedVideoCatalog";
 import { extractYouTubeVideoId, formatDurationSeconds } from "@/features/listening/utils/videoUrlHelper";
+import { evaluateDualModeLessonProgress } from "@/features/listening/utils/listeningProgressHelper";
 
-const DEFAULT_PAGE_SIZE = 8;
+const DEFAULT_PAGE_SIZE = 15;
 const MAX_PAGE_SIZE = 300;
 const VALID_YT_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
 
@@ -298,19 +299,24 @@ export async function GET(req: NextRequest) {
     const cacheControlHeader = userId
       ? "private, no-cache, no-store, must-revalidate"
       : "public, s-maxage=60, stale-while-revalidate=120";
-    const videoCacheKey = `video_catalog_lessons_v1:${tab}:${category || "all"}:${playlist || ""}:${rawLevel || "ALL"}:${search || ""}:${sort}:${page}:${limit}:${userId || "guest"}`;
+    const videoCacheKey = `video_catalog_lessons_v2:${tab}:${category || "all"}:${playlist || ""}:${rawLevel || "ALL"}:${search || ""}:${sort}:${page}:${limit}:${userId || "guest"}`;
     const cachedVideoPage = memoryCache.get<{ lessons: any[]; total: number }>(videoCacheKey);
     if (cachedVideoPage) {
+      const hasMore =
+        cachedVideoPage.lessons.length > 0 &&
+        skip + cachedVideoPage.lessons.length < cachedVideoPage.total;
       return NextResponse.json(
         {
           success: true,
           lessons: cachedVideoPage.lessons,
           total: cachedVideoPage.total,
+          hasMore,
           pagination: {
             total: cachedVideoPage.total,
             page,
             limit,
             totalPages: Math.max(1, Math.ceil(cachedVideoPage.total / limit)),
+            hasMore,
           },
         },
         { headers: { "Cache-Control": cacheControlHeader, "X-Cache": "HIT" } }
@@ -339,13 +345,33 @@ export async function GET(req: NextRequest) {
       }),
     ]);
 
-    const completedSet = new Set<string>();
+    const progressByLessonId = new Map<
+      string,
+      {
+        lessonId: string;
+        status?: string | null;
+        completedSentences?: unknown;
+        inlineAiScores?: unknown;
+      }
+    >();
     const progressDelegate = (prisma as unknown as {
       listeningProgress?: {
         findMany?: (args: {
-          where: { userId: string; lessonId: { in: string[] }; status: string };
-          select: { lessonId: true };
-        }) => Promise<Array<{ lessonId: string }>>;
+          where: { userId: string; lessonId: { in: string[] } };
+          select: {
+            lessonId: true;
+            status?: true;
+            completedSentences?: true;
+            inlineAiScores?: true;
+          };
+        }) => Promise<
+          Array<{
+            lessonId: string;
+            status?: string | null;
+            completedSentences?: unknown;
+            inlineAiScores?: unknown;
+          }>
+        >;
       };
     }).listeningProgress;
 
@@ -355,70 +381,95 @@ export async function GET(req: NextRequest) {
           where: {
             userId,
             lessonId: { in: dbLessons.map((l) => l.id) },
-            status: "COMPLETED",
           },
-          select: { lessonId: true },
+          select: {
+            lessonId: true,
+            status: true,
+            completedSentences: true,
+            inlineAiScores: true,
+          },
         });
         for (const row of progressRows) {
-          if (row?.lessonId) completedSet.add(row.lessonId);
+          if (row?.lessonId) {
+            progressByLessonId.set(row.lessonId, row);
+          }
         }
       } catch {
         // Non-fatal: progress status remains NOT_STARTED if lookup fails
       }
     }
 
-    const lessons = dbLessons.map((l) => ({
-      id: l.id,
-      slug: l.slug,
-      title: l.title,
-      description: l.description,
-      sourceType: l.sourceType,
-      externalId: l.externalId,
-      thumbnailUrl: l.thumbnailUrl,
-      durationSeconds: l.durationSeconds,
-      durationFormatted: l.durationFormatted,
-      cefrLevel: l.cefrLevel,
-      supportedTypes: l.supportedTypes,
-      accent: l.accent,
-      wpmSpeed: l.wpmSpeed,
-      viewCount: l.viewCount,
-      studyCount: l.studyCount,
-      isCommunityCurated: l.isCommunityCurated,
-      hasFullData: l._count.segments > 0,
-      segmentCount: l._count.segments,
-      totalSentences: l._count.segments,
-      userStatus: completedSet.has(l.id) ? "COMPLETED" : "NOT_STARTED",
-      category: l.category
-        ? {
-            id: l.category.id,
-            slug: l.category.slug,
-            name: l.category.name,
-            orderIndex: l.category.orderIndex,
-          }
-        : null,
-      playlist: l.playlist
-        ? {
-            id: l.playlist.id,
-            slug: l.playlist.slug,
-            title: l.playlist.title,
-            channelName: l.playlist.channelName,
-          }
-        : null,
-      createdAt: l.createdAt.toISOString(),
-    }));
+    const lessons = dbLessons.map((l) => {
+      const prog = progressByLessonId.get(l.id);
+      const dual = evaluateDualModeLessonProgress(prog, l._count.segments);
+      const modeStatus =
+        tab === "shadowing"
+          ? dual.shadowingStatus
+          : dual.dictationStatus;
+      const modeCompletedCount =
+        tab === "shadowing"
+          ? dual.shadowingCompleted
+          : dual.dictationCompleted;
+
+      return {
+        id: l.id,
+        slug: l.slug,
+        title: l.title,
+        description: l.description,
+        sourceType: l.sourceType,
+        externalId: l.externalId,
+        thumbnailUrl: l.thumbnailUrl,
+        durationSeconds: l.durationSeconds,
+        durationFormatted: l.durationFormatted,
+        cefrLevel: l.cefrLevel,
+        supportedTypes: l.supportedTypes,
+        accent: l.accent,
+        wpmSpeed: l.wpmSpeed,
+        viewCount: l.viewCount,
+        studyCount: l.studyCount,
+        isCommunityCurated: l.isCommunityCurated,
+        hasFullData: l._count.segments > 0,
+        segmentCount: l._count.segments,
+        totalSentences: l._count.segments,
+        userStatus: modeStatus,
+        dictationStatus: dual.dictationStatus,
+        shadowingStatus: dual.shadowingStatus,
+        completedSentencesCount: modeCompletedCount,
+        category: l.category
+          ? {
+              id: l.category.id,
+              slug: l.category.slug,
+              name: l.category.name,
+              orderIndex: l.category.orderIndex,
+            }
+          : null,
+        playlist: l.playlist
+          ? {
+              id: l.playlist.id,
+              slug: l.playlist.slug,
+              title: l.playlist.title,
+              channelName: l.playlist.channelName,
+            }
+          : null,
+        createdAt: l.createdAt.toISOString(),
+      };
+    });
 
     memoryCache.set(videoCacheKey, { lessons, total }, 60);
+    const hasMore = lessons.length > 0 && skip + lessons.length < total;
 
     return NextResponse.json(
       {
         success: true,
         lessons,
         total,
+        hasMore,
         pagination: {
           total,
           page,
           limit,
           totalPages: Math.max(1, Math.ceil(total / limit)),
+          hasMore,
         },
       },
       { headers: { "Cache-Control": cacheControlHeader, "X-Cache": "MISS" } }
@@ -436,16 +487,19 @@ export async function GET(req: NextRequest) {
         skip,
         limit,
       });
+      const hasMore = skip + fallback.lessons.length < fallback.total;
       return NextResponse.json({
         success: true,
         lessons: fallback.lessons,
         total: fallback.total,
+        hasMore,
         fallback: true,
         pagination: {
           total: fallback.total,
           page,
           limit,
           totalPages: Math.max(1, Math.ceil(fallback.total / limit)),
+          hasMore,
         },
       });
     }

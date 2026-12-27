@@ -48,8 +48,8 @@ export function AudioTopicSectionSkeleton({
 }
 
 /**
- * Unboxed 5-section Audio catalog skeleton for `loading.tsx` / `<Suspense>`:
- * keeps all 5 topic titles visible immediately in strict Dictation/Shadowing order.
+ * Unboxed 8-section Audio catalog skeleton for `loading.tsx` / `<Suspense>`:
+ * keeps all 8 topic titles visible immediately in strict Dictation/Shadowing order.
  */
 export function AudioCatalogSectionsSkeleton({
   practiceMode = "dictation",
@@ -60,7 +60,7 @@ export function AudioCatalogSectionsSkeleton({
   return (
     <div className="space-y-9">
       {topics.map((topic, idx) => {
-        const expectedRows = Math.min(Math.max(topic.lessonsCount || 5, 1), 8);
+        const expectedRows = Math.min(Math.max(topic.lessonsCount || 5, 1), 15);
         const from = idx * 2;
         const usesCarousel = expectedRows > EDITORIAL_PAGE_SIZE;
 

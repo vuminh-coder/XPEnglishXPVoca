@@ -161,8 +161,6 @@ import GrammarTopicDetailPage from "@/app/(dashboard)/study/grammar/[id]/page";
 import FloatingAiChatbot from "@/features/ai/components/FloatingAiChatbot/FloatingAiChatbot";
 import { useAiChatbotStore } from "@/stores/aiChatbotStore";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
-import { useVocabularyCatalogStore } from "@/stores/vocabularyCatalogStore";
-import { useAuthStore } from "@/stores/authStore";
 
 describe("Core UI Components & Navigation (DOM)", () => {
   beforeEach(() => {
@@ -549,22 +547,78 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(container.querySelector(".lucide-bot")).toBeNull();
   });
 
-  it("ReadingCatalogView exposes h1 heading, strict A1-A2 basic carousel, clean cards without boilerplate pills, and CTA in empty completed tab", () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
-      ok: true,
-      json: async () => ({ completedIds: [] }),
-    } as Response);
+  it("ReadingCatalogView exposes h1 heading, strict A1-A2 basic carousel, clean cards without boilerplate pills, and CTA in empty completed tab", async () => {
+    const {
+      buildReadingPassageCards,
+      buildReadingCategorySummaries,
+      filterReadingCatalogPassages,
+    } = await import("@/features/reading/data/readingCatalogTaxonomy");
+    const allCards = buildReadingPassageCards();
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.includes("/api/reading/categories")) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            categories: buildReadingCategorySummaries(allCards),
+            totalPassages: 40,
+            completedPassageIds: [],
+            completedCount: 0,
+            averageScore: 0,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      if (url.includes("/api/reading/passages")) {
+        const parsed = new URL(url, "http://localhost");
+        const category = (parsed.searchParams.get("category") || "all") as any;
+        const level = (parsed.searchParams.get("level") || "all") as any;
+        const search = parsed.searchParams.get("search") || "";
+        const limit = Number(parsed.searchParams.get("limit") || "8");
+        const matched = filterReadingCatalogPassages(allCards, { category, level, search });
+        return new Response(
+          JSON.stringify({
+            success: true,
+            category,
+            level,
+            total: matched.length,
+            page: 1,
+            limit,
+            totalPages: Math.max(1, Math.ceil(matched.length / limit)),
+            hasMore: matched.length > limit,
+            passages: matched.slice(0, limit),
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response(JSON.stringify({ completedIds: [] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+
+    sessionStorage.clear();
+    useUserStore.setState({
+      isAuthenticated: true,
+      hasCheckedSession: true,
+      isCheckingSession: false,
+    });
+    useReadingCatalogStore.getState().invalidateCache("all");
     useReadingCatalogStore.getState().resetFilters();
     useReadingCatalogStore.setState({ completedPassageIds: [] });
 
     render(<ReadingCatalogView />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Đọc hiểu" })).toBeInTheDocument();
-    expect(screen.getByText(/0\/40 bài đã đọc/i)).toBeInTheDocument();
+    expect(await screen.findByText(/0\/40 bài đã đọc/i)).toBeInTheDocument();
     expect(screen.queryByText("Đọc bài")).not.toBeInTheDocument();
 
-    // First section heading ("A1 - A2") groups 5 unboxed cover-image items per row (11 A1-A2 passages / 5 per page = 3)
-    expect(screen.getByText("1/3")).toBeInTheDocument();
+    // First section ("A1 - A2") caps carousel at 8 items (8 / 5 = 2 slides) + shows Xem tất cả (11 > 8)
+    await waitFor(() => {
+      expect(screen.getAllByText("1/2").length).toBeGreaterThanOrEqual(1);
+    });
+    expect(screen.getAllByRole("link", { name: "Xem tất cả" }).length).toBe(2);
     const firstCardThumb = screen.getAllByTestId("reading-card-thumb")[0];
     expect(firstCardThumb.className).toContain("aspect-[16/10]");
     expect(firstCardThumb.className).not.toContain("w-[64px]");
@@ -576,7 +630,9 @@ describe("Core UI Components & Navigation (DOM)", () => {
 
     // Completed empty state exposes recovery CTA
     fireEvent.click(screen.getByRole("button", { name: "Đã hoàn thành" }));
-    expect(screen.getByRole("button", { name: /Khám phá tất cả bài đọc/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: /Khám phá tất cả bài đọc/i })
+    ).toBeInTheDocument();
     fetchSpy.mockRestore();
   });
 
@@ -914,10 +970,50 @@ describe("Core UI Components & Navigation (DOM)", () => {
   });
 
   it("Exam Prep Hub & Focus Workspace use flat 2D styling without 3D ledges, hide bottom nav in test mode, and disambiguate Submit CTA", async () => {
-    const fetchSpy = vi.spyOn(global, "fetch").mockResolvedValue({
-      ok: true,
-      json: async () => ({ success: true, papers: [] }),
-    } as Response);
+    const { getDefaultExamCategories, mergeDbAndCuratedExamPapers, filterExamCatalogCards } =
+      await import("@/features/exam-prep/data/examCatalogTaxonomy");
+    useExamCatalogStore.getState().invalidateCache("all");
+    useExamCatalogStore.setState({ hasClientHydrated: false });
+    const examBank = mergeDbAndCuratedExamPapers([]);
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.includes("/api/exams/categories")) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            categories: getDefaultExamCategories(),
+            totalExams: examBank.length,
+            attemptedExamsCount: 0,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      if (url.includes("/api/exams")) {
+        const parsed = new URL(url, "http://localhost");
+        const category = parsed.searchParams.get("category") || "all";
+        const type = parsed.searchParams.get("type") || "ALL";
+        const search = parsed.searchParams.get("search") || "";
+        const limit = Number(parsed.searchParams.get("limit") || "20");
+        const filtered = filterExamCatalogCards(examBank, { category, type, search });
+        return new Response(
+          JSON.stringify({
+            success: true,
+            category,
+            total: filtered.length,
+            page: 1,
+            limit,
+            totalPages: Math.max(1, Math.ceil(filtered.length / limit)),
+            hasMore: filtered.length > limit,
+            exams: filtered.slice(0, limit),
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response(JSON.stringify({ success: true, papers: [] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
 
     useExamCatalogStore.getState().quitExamToHub();
     useUiStore.setState({ sidebarCollapsed: false, hideBottomNav: false });
@@ -935,7 +1031,9 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(screen.getByRole("heading", { name: /ETS TOEIC Nghe & Đọc/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /IELTS Academic & General Full Test/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Luyện Nói & Viết AI Chuẩn Quốc Tế/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Lướt phải ETS TOEIC Nghe & Đọc/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: /Lướt phải ETS TOEIC Nghe & Đọc/i })
+    ).toBeInTheDocument();
     expect(container.innerHTML).toContain("lg:grid-cols-5");
     expect(container.innerHTML).not.toContain("border-b-[3px]");
     expect(container.innerHTML).not.toContain("border-b-[2px]");
@@ -1298,12 +1396,69 @@ describe("Core UI Components & Navigation (DOM)", () => {
       syncedUserId: "user_ui_1",
     });
 
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
-      ok: true,
-      json: async () => ({ success: true, progress: [] }),
-    } as Response);
+    const {
+      getDefaultGrammarCategories,
+      mergeDbAndCuratedGrammarTopics,
+      filterGrammarCatalogTopics,
+    } = await import("@/features/grammar/data/grammarCatalogTaxonomy");
+    const grammarBank = mergeDbAndCuratedGrammarTopics([], {});
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url.includes("/api/grammar/categories")) {
+        const cats = getDefaultGrammarCategories();
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            categories: cats,
+            totalTopics: grammarBank.length,
+            completedCount: 0,
+            accuracy: 0,
+            progressList: [],
+          }),
+        } as Response;
+      }
+      if (url.includes("/api/grammar/topics")) {
+        const parsed = new URL(url, "http://localhost");
+        const category = parsed.searchParams.get("category") || "all";
+        const level = parsed.searchParams.get("level") || "all";
+        const search = parsed.searchParams.get("search") || "";
+        const limit = Number(parsed.searchParams.get("limit") || "8");
+        const items = filterGrammarCatalogTopics(grammarBank, {
+          category,
+          level,
+          search,
+        });
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            category,
+            level,
+            total: items.length,
+            page: 1,
+            limit,
+            totalPages: Math.max(1, Math.ceil(items.length / limit)),
+            hasMore: items.length > limit,
+            topics: items.slice(0, limit),
+          }),
+        } as Response;
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ success: true, progress: [] }),
+      } as Response;
+    });
 
     const { container, unmount } = render(<GrammarCatalogPage />);
+
+    await screen.findByRole("button", {
+      name: /Lướt phải Nền tảng cốt lõi/i,
+    });
 
     expect(
       screen.getByRole("heading", { level: 1, name: /Cẩm Nang Ngữ Pháp/i })
@@ -1628,7 +1783,9 @@ describe("Core UI Components & Navigation (DOM)", () => {
       if (urlStr.includes("/api/vocabulary/themes")) {
         const parsed = new URL(urlStr, "http://localhost");
         const category = parsed.searchParams.get("category") || "all";
-        const limit = Number(parsed.searchParams.get("limit") || "8");
+        const limit = Number(parsed.searchParams.get("limit") || "15");
+        const page = Math.max(1, Number(parsed.searchParams.get("page") || "1"));
+        const skip = (page - 1) * limit;
         const items =
           category === "all" ? catalogBank : catalogBank.filter((t) => t.categorySlug === category);
         return new Response(
@@ -1636,10 +1793,10 @@ describe("Core UI Components & Navigation (DOM)", () => {
             success: true,
             category,
             total: items.length,
-            page: 1,
+            page,
             limit,
-            hasMore: items.length > limit,
-            themes: items.slice(0, limit),
+            hasMore: skip + limit < items.length,
+            themes: items.slice(skip, skip + limit),
           }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         );

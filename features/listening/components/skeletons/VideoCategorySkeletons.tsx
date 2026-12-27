@@ -65,7 +65,7 @@ export function VideoCatalogSectionsSkeleton({
   return (
     <div className="space-y-9">
       {categories.map((cat, idx) => {
-        const expectedRows = Math.min(Math.max(cat.lessonsCount || 4, 1), 8);
+        const expectedRows = Math.min(Math.max(cat.lessonsCount || 4, 1), 15);
         const from = idx * 2;
         const usesCarousel = expectedRows > EDITORIAL_PAGE_SIZE;
 

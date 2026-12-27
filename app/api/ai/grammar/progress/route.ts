@@ -3,6 +3,7 @@ import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { invalidateGrammarServerCaches } from "@/features/grammar/utils/grammarServerCache";
 import { safeApiErrorMessage, sanitizeInput } from "@/infrastructure/security/validation";
 import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { consumeDailyCounterQuota } from "@/infrastructure/security/telemetryGuard";
@@ -247,8 +248,9 @@ export async function POST(req: Request) {
       return { progressRecord, profile, awardedXp, replayQuotaReached };
     });
 
-    // Invalidate dashboard & analytics cache atomically
+    // Invalidate dashboard, analytics, and grammar catalog caches atomically
     invalidateDashboardCache(userId);
+    invalidateGrammarServerCaches(userId);
 
     return NextResponse.json(
       {

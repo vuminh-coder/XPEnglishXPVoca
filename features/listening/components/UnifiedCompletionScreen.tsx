@@ -339,7 +339,7 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
             onClick={onBackToListing}
             className="text-xs font-semibold text-sub hover:text-main flex items-center gap-1 transition-colors cursor-pointer"
           >
-            <span>Xem tất cả danh mục</span>
+            <span>Quay lại kho bài học</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>

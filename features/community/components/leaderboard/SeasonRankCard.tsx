@@ -1,34 +1,19 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
+import { Check, RefreshCw } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
+import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import {
+  useLeaderboardCatalogStore,
+  type SeasonPayload,
+} from "@/stores/leaderboardCatalogStore";
 import { LeaderboardSeasonSkeleton } from "../skeletons/LeaderboardAsideSkeleton";
 import {
   formatRankXp,
   type RankTier,
-  type SeasonInfo,
-  type TierProgress,
 } from "@/features/gamification/utils/seasonRank";
 import { TierShieldIcon } from "./TierShieldIcon";
-
-interface SeasonPayload {
-  season: SeasonInfo;
-  tiers: RankTier[];
-  me: null | {
-    xp: number;
-    rank: number;
-    progress: TierProgress;
-    previousSeason: {
-      season: SeasonInfo;
-      xp: number;
-      tier: RankTier;
-      rewardCoins: number;
-      claimed: boolean;
-      claimable: boolean;
-    };
-  };
-}
 
 const TIER_TEXT_ACCENT: Record<RankTier["id"], string> = {
   bronze: "text-amber-800 dark:text-amber-400",
@@ -40,67 +25,144 @@ const TIER_TEXT_ACCENT: Record<RankTier["id"], string> = {
 
 interface SeasonRankCardProps {
   paused?: boolean;
+  userId?: string | null;
 }
 
-export const SeasonRankCard: React.FC<SeasonRankCardProps> = ({ paused = false }) => {
-  const [data, setData] = useState<SeasonPayload | null>(null);
-  const [loading, setLoading] = useState(true);
+export const SeasonRankCard: React.FC<SeasonRankCardProps> = ({
+  paused = false,
+  userId: propUserId,
+}) => {
+  const storeUserId = useUserStore((s) => (s as any)?.user?.id as string | undefined);
+  const isCheckingSession = useUserStore((s) => Boolean((s as any)?.isCheckingSession));
+  const hasCheckedSession = useUserStore((s) => Boolean((s as any)?.hasCheckedSession));
+  const updateUserStats = useUserStore((s) => s.updateUserStats);
+
+  const rawUserId = propUserId !== undefined ? propUserId : storeUserId;
+  const effectiveUserScope = isAuthenticatedUserId(rawUserId) ? rawUserId!.trim() : null;
+  const isAuthPending = !effectiveUserScope && isCheckingSession && !hasCheckedSession;
+
+  const hasClientHydrated = useLeaderboardCatalogStore((s) => s.hasClientHydrated);
+
+  const initialSeasonSnap =
+    hasClientHydrated && !isAuthPending
+      ? useLeaderboardCatalogStore.getState().getCachedSeasonSnapshot(effectiveUserScope)
+      : null;
+
+  const [data, setData] = useState<SeasonPayload | null>(() => initialSeasonSnap?.data ?? null);
+  const [loading, setLoading] = useState<boolean>(() => !initialSeasonSnap);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [claiming, setClaiming] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const userId = useUserStore((s) => s.user?.id);
-  const updateUserStats = useUserStore((s) => s.updateUserStats);
-  const [prevUserId, setPrevUserId] = useState(userId);
+  const [retryNonce, setRetryNonce] = useState(0);
+  const [prevUserScope, setPrevUserScope] = useState<string>(
+    `${effectiveUserScope ?? "guest"}:${isAuthPending}`
+  );
 
-  if (userId !== prevUserId) {
-    setPrevUserId(userId);
-    setData(null);
-    setMessage(null);
-    setLoadError(null);
-    setLoading(true);
+  const abortRef = useRef<AbortController | null>(null);
+  const reqGenRef = useRef(0);
+  const attemptedErrorKeyRef = useRef<string | null>(null);
+
+  const currentScopeKey = `${effectiveUserScope ?? "guest"}:${isAuthPending}`;
+  if (currentScopeKey !== prevUserScope) {
+    setPrevUserScope(currentScopeKey);
+    const snap =
+      hasClientHydrated && !isAuthPending
+        ? useLeaderboardCatalogStore.getState().getCachedSeasonSnapshot(effectiveUserScope)
+        : null;
+    if (snap) {
+      setData(snap.data);
+      setMessage(null);
+      setLoadError(null);
+      setLoading(false);
+    } else {
+      setData(null);
+      setMessage(null);
+      setLoadError(null);
+      setLoading(true);
+    }
   }
 
-  const refreshData = async () => {
-    try {
-      const res = await fetch("/api/season", { credentials: "include", cache: "no-store" });
-      const json = await res.json().catch(() => ({}));
-      if (res.ok && json?.success) {
-        setLoadError(null);
-        setData(json.data);
+  const loadSeasonData = useCallback(
+    async (forceRefresh = false, attemptKey?: string) => {
+      if (isAuthPending) return;
+      const store = useLeaderboardCatalogStore.getState();
+
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const { signal } = controller;
+      const currentGen = ++reqGenRef.current;
+
+      const existingSnap = store.getCachedSeasonSnapshot(effectiveUserScope);
+      if (!existingSnap) {
+        setLoading(true);
       }
-    } catch {
-      /* ignore */
-    }
-  };
 
-  useEffect(() => {
-    if (paused) return;
-    let active = true;
-
-    const fetchSeason = async () => {
       try {
-        const res = await fetch("/api/season", { credentials: "include", cache: "no-store" });
-        const json = await res.json().catch(() => ({}));
-        if (!active) return;
-        if (!res.ok) {
-          setLoadError(json?.error || "Không thể tải bảng xếp hạng mùa giải.");
+        const res = await store.fetchSeason({
+          userId: effectiveUserScope,
+          forceRefresh,
+          signal,
+        });
+        if (signal.aborted || reqGenRef.current !== currentGen) return;
+        attemptedErrorKeyRef.current = null;
+        setLoadError(null);
+        setData(res.data);
+      } catch (err) {
+        if ((err as { name?: string })?.name === "AbortError" || reqGenRef.current !== currentGen) {
           return;
         }
-        if (json?.success) {
-          setData(json.data);
+        if (!existingSnap) {
+          if (attemptKey) {
+            attemptedErrorKeyRef.current = attemptKey;
+          }
+          setLoadError(
+            err instanceof Error ? err.message : "Không thể kết nối máy chủ mùa giải."
+          );
         }
-      } catch {
-        if (active) setLoadError("Không thể kết nối máy chủ mùa giải.");
       } finally {
-        if (active) setLoading(false);
+        if (!signal.aborted && reqGenRef.current === currentGen) {
+          setLoading(false);
+        }
       }
-    };
+    },
+    [effectiveUserScope, isAuthPending]
+  );
 
-    void fetchSeason();
+  useEffect(() => {
+    const store = useLeaderboardCatalogStore.getState();
+    store.hydrateLeaderboardSessionCaches();
+    store.markClientHydrated();
+
+    if (isAuthPending) {
+      return;
+    }
+
+    const snap = store.getCachedSeasonSnapshot(effectiveUserScope);
+    if (snap) {
+      attemptedErrorKeyRef.current = null;
+      setData(snap.data);
+      setLoadError(null);
+      setLoading(false);
+      if (snap.isFresh && retryNonce === 0) {
+        return;
+      }
+    }
+
+    // Enforce top-down afterAbove sequence when no cached season exists yet
+    if (paused && !snap) return;
+
+    const attemptKey = `${effectiveUserScope ?? "guest"}:${retryNonce}`;
+    if (attemptedErrorKeyRef.current === attemptKey) {
+      return;
+    }
+
+    void loadSeasonData(Boolean(snap?.isStale) || retryNonce > 0, attemptKey);
+
     return () => {
-      active = false;
+      abortRef.current?.abort();
     };
-  }, [userId, paused]);
+  }, [effectiveUserScope, paused, isAuthPending, retryNonce, loadSeasonData]);
 
   const handleClaim = async () => {
     setClaiming(true);
@@ -110,8 +172,11 @@ export const SeasonRankCard: React.FC<SeasonRankCardProps> = ({ paused = false }
       const json = await res.json();
       if (res.ok && json?.success) {
         setMessage(`Đã nhận +${json.data.coinsAwarded} Coins!`);
-        if (typeof json.data.coins === "number") updateUserStats({ coins: json.data.coins });
-        await refreshData();
+        if (typeof json.data.coins === "number") updateUserStats?.({ coins: json.data.coins });
+        const store = useLeaderboardCatalogStore.getState();
+        store.markSeasonCacheStale();
+        store.markLeaderboardCachesStale();
+        await loadSeasonData(true);
       } else {
         setMessage(json?.error || "Không thể nhận thưởng.");
       }
@@ -122,17 +187,29 @@ export const SeasonRankCard: React.FC<SeasonRankCardProps> = ({ paused = false }
     }
   };
 
-  if (paused || loading) {
+  if (!hasClientHydrated || isAuthPending || (paused && !data && !loadError) || loading) {
     return <LeaderboardSeasonSkeleton />;
   }
 
-  if (loadError) {
+  if (loadError && !data) {
     return (
       <div
         role="alert"
-        className="p-3 rounded-xl bg-amber-tint border border-amber-accent/35 text-xs font-medium text-amber-text"
+        className="p-3 rounded-xl bg-amber-tint border border-amber-accent/35 text-xs font-medium text-amber-text flex items-center justify-between gap-2.5"
       >
-        {loadError}
+        <span className="min-w-0">{loadError}</span>
+        <button
+          type="button"
+          onClick={() => {
+            setLoadError(null);
+            setLoading(true);
+            setRetryNonce((n) => n + 1);
+          }}
+          className="h-7 px-2.5 rounded-full bg-surface border border-theme hover:border-brand/40 text-[0.6875rem] font-semibold text-main inline-flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
+        >
+          <RefreshCw className="w-3 h-3" aria-hidden="true" />
+          <span>Thử lại</span>
+        </button>
       </div>
     );
   }
@@ -299,18 +376,16 @@ export const SeasonRankCard: React.FC<SeasonRankCardProps> = ({ paused = false }
               id="season-claim-reward"
               onClick={handleClaim}
               disabled={claiming}
-              className="w-full h-10 px-4 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700/70 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full h-10 rounded-full bg-brand hover:bg-brand-hover disabled:opacity-60 text-[var(--color-primary-contrast)] text-xs font-bold transition-colors cursor-pointer"
             >
-              {claiming ? "Đang nhận..." : `Nhận ${prev.rewardCoins} Coins thưởng`}
+              {claiming ? "Đang nhận thưởng..." : `Nhận ${prev.rewardCoins} Coins thưởng`}
             </button>
           ) : null}
-
-          {message && (
-            <p role="status" className="text-xs font-semibold text-sub">
-              {message}
-            </p>
-          )}
         </div>
+      )}
+
+      {message && (
+        <p className="text-xs font-semibold text-brand-text">{message}</p>
       )}
     </section>
   );

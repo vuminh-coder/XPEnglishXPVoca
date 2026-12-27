@@ -49,7 +49,7 @@ export function ListeningToolbarSkeleton({ variant }: ListeningToolbarSkeletonPr
         </div>
       </div>
 
-      <ListeningCategoryChipsSkeleton count={isVideo ? 5 : 6} />
+      <ListeningCategoryChipsSkeleton count={isVideo ? 6 : 10} />
     </div>
   );
 }

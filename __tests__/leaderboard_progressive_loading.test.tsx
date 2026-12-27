@@ -52,13 +52,28 @@ import {
   LeaderboardAsideSkeleton,
 } from "@/features/community";
 
+import { useUserStore } from "@/stores/userStore";
+import { useLeaderboardCatalogStore } from "@/stores/leaderboardCatalogStore";
+
 describe("Leaderboard (/community/leaderboard) Framed Skeletons & Top-Down Sync", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.sessionStorage.clear();
+    useLeaderboardCatalogStore.getState().invalidateCache("all");
+    useLeaderboardCatalogStore.getState().resetSession();
+    useUserStore.setState({
+      user: null,
+      isAuthenticated: false,
+      hasCheckedSession: false,
+      isCheckingSession: false,
+    });
   });
 
   afterEach(() => {
     cleanup();
+    window.sessionStorage.clear();
+    useLeaderboardCatalogStore.getState().invalidateCache("all");
+    useLeaderboardCatalogStore.getState().resetSession();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -214,14 +229,24 @@ describe("Leaderboard (/community/leaderboard) Framed Skeletons & Top-Down Sync"
 
     render(<CommunityLeaderboardView user={null} />);
 
-    const alerts = await screen.findAllByRole("alert");
-    expect(alerts.some((el) => el.textContent?.includes("Không thể tải bảng xếp hạng lúc này"))).toBe(true);
+    expect(
+      await screen.findByText(/Không thể tải bảng xếp hạng lúc này/i)
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText(/CSDL mùa giải tạm gián đoạn/i)
+    ).toBeInTheDocument();
 
-    const retryBtn = screen.getByRole("button", { name: "Thử lại" });
-    fireEvent.click(retryBtn);
+    const retryBtns = screen.getAllByRole("button", { name: "Thử lại" });
+    expect(retryBtns.length).toBeGreaterThanOrEqual(2);
+    for (const btn of retryBtns) {
+      fireEvent.click(btn);
+    }
     await waitFor(() => {
       expect(
         fetchMock.mock.calls.filter(([u]) => String(u).includes("/api/leaderboard")).length
+      ).toBeGreaterThanOrEqual(2);
+      expect(
+        fetchMock.mock.calls.filter(([u]) => String(u).includes("/api/season")).length
       ).toBeGreaterThanOrEqual(2);
     });
   });

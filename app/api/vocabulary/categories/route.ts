@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
-import { prisma } from "@/infrastructure/database/prisma";
-import { isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
@@ -9,12 +7,14 @@ import {
   VOCAB_CATEGORY_META,
   VOCAB_CATEGORY_ORDER,
   getDefaultVocabCategoriesForLevel,
-  getStaticVocabToThemeLookup,
   mergeDbAndCuratedVocabularyThemes,
   type VocabCategorySlug,
   type VocabCategorySummary,
 } from "@/features/vocabulary/data/vocabularyCatalogTaxonomy";
-import { buildVocabCategoriesCacheKey } from "@/features/vocabulary/utils/vocabServerCache";
+import {
+  buildVocabCategoriesCacheKey,
+  loadVocabularyBaseDbSnapshot,
+} from "@/features/vocabulary/utils/vocabServerCache";
 
 export async function GET(request: Request) {
   try {
@@ -52,64 +52,18 @@ export async function GET(request: Request) {
       );
     }
 
-    let dbRows: Array<{
-      id: string;
-      name: string;
-      nameVn: string;
-      icon: string | null;
-      orderIndex: number;
-      _count?: { vocabularies?: number };
-    }> = [];
-    let isFallback = false;
-
+    let snapshot;
     try {
-      if (typeof prisma?.vocabularyTheme?.findMany === "function") {
-        dbRows = await prisma.vocabularyTheme.findMany({
-          orderBy: [{ orderIndex: "asc" }, { id: "asc" }],
-          select: {
-            id: true,
-            name: true,
-            nameVn: true,
-            icon: true,
-            orderIndex: true,
-            _count: { select: { vocabularies: true } },
-          },
-        });
-      }
+      snapshot = await loadVocabularyBaseDbSnapshot(authUserId);
     } catch (err) {
-      if (!isDatabaseUnavailableError(err)) {
-        console.error("[API vocabulary/categories] Query error:", err);
-        return NextResponse.json(
-          { success: false, error: safeApiErrorMessage(err) },
-          { status: 500, headers: { "Cache-Control": "no-store" } }
-        );
-      }
-      isFallback = true;
-      console.warn("[API vocabulary/categories] DB unavailable, using curated categories:", err);
+      console.error("[API vocabulary/categories] Query error:", err);
+      return NextResponse.json(
+        { success: false, error: safeApiErrorMessage(err) },
+        { status: 500, headers: { "Cache-Control": "no-store" } }
+      );
     }
 
-    const learnedByTheme: Record<string, number> = {};
-    if (authUserId && !isFallback && typeof prisma?.userVocabulary?.findMany === "function") {
-      try {
-        const progressRows = await prisma.userVocabulary.findMany({
-          where: { userId: authUserId, proficiency: { gt: 0 } },
-          select: {
-            vocabId: true,
-            vocabulary: { select: { themeId: true } },
-          },
-        });
-        const vocabToTheme = getStaticVocabToThemeLookup();
-        for (const row of progressRows) {
-          const tid = row.vocabulary?.themeId || (row.vocabId ? vocabToTheme.get(row.vocabId) : undefined);
-          if (tid) {
-            learnedByTheme[tid] = (learnedByTheme[tid] || 0) + 1;
-          }
-        }
-      } catch {
-        // Non-fatal: continue with 0 learned counts if progress query fails transiently
-      }
-    }
-
+    const { dbRows, learnedByTheme, isFallback } = snapshot;
     const allMerged = mergeDbAndCuratedVocabularyThemes(dbRows, learnedByTheme);
     const totalThemes = allMerged.length;
     const startedThemesCount = authUserId
@@ -130,13 +84,9 @@ export async function GET(request: Request) {
       );
     }
 
-    const counts: Record<VocabCategorySlug, number> = {
-      "basic-daily": 0,
-      "general-advanced": 0,
-      "academic-ielts": 0,
-      "business-toeic": 0,
-      "specialized-mastery": 0,
-    };
+    const counts = Object.fromEntries(
+      VOCAB_CATEGORY_ORDER.map((slug) => [slug, 0])
+    ) as Record<VocabCategorySlug, number>;
 
     for (const item of allMerged) {
       if (level === "basic" && item.tier !== "basic") continue;
@@ -146,8 +96,9 @@ export async function GET(request: Request) {
     }
 
     const categories: VocabCategorySummary[] = VOCAB_CATEGORY_ORDER.filter((slug) => {
-      if (level === "basic") return slug === "basic-daily";
-      if (level === "advanced") return slug !== "basic-daily";
+      const meta = VOCAB_CATEGORY_META[slug];
+      if (level === "basic") return meta.tier === "basic";
+      if (level === "advanced") return meta.tier === "advanced";
       return true;
     }).map((slug) => ({
       slug,

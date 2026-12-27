@@ -1,5 +1,8 @@
 export * from "./data/readingMockData";
-export * from "./components/LoadingSkeletons";
+export {
+  ReadingListingSkeleton,
+  ReadingStudioSkeleton,
+} from "./components/LoadingSkeletons";
 export * from "./components/skeletons";
 export * from "./components/ReadingCatalogView";
 export * from "./components/ReadingPracticeStudio";

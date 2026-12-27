@@ -134,6 +134,28 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
     vi.unstubAllGlobals();
   });
 
+  const TOPICS_DICT = [
+    { slug: "daily-life-conversations" as const, name: "Giao tiếp & Sinh hoạt Đời sống", orderIndex: 0, lessonsCount: 2 },
+    { slug: "shopping-home-services" as const, name: "Mua sắm, Nhà ở & Dịch vụ", orderIndex: 1, lessonsCount: 2 },
+    { slug: "travel-hospitality" as const, name: "Du lịch, Hàng không & Khách sạn", orderIndex: 2, lessonsCount: 2 },
+    { slug: "toeic-logistics-supply-chain" as const, name: "TOEIC Kho vận & Chuỗi cung ứng", orderIndex: 3, lessonsCount: 2 },
+    { slug: "workplace-hr-leadership" as const, name: "Công sở, Nhân sự & Điều hành", orderIndex: 4, lessonsCount: 2 },
+    { slug: "finance-marketing-legal" as const, name: "Tài chính, Marketing & Pháp lý", orderIndex: 5, lessonsCount: 2 },
+    { slug: "tech-ai-software" as const, name: "Công nghệ, AI & Kỹ thuật số", orderIndex: 6, lessonsCount: 2 },
+    { slug: "health-energy-sustainability" as const, name: "Y khoa, Năng lượng & Bền vững", orderIndex: 7, lessonsCount: 2 },
+  ];
+
+  const TOPICS_SHAD = [
+    { slug: "daily-life-conversations" as const, name: "Giao tiếp & Sinh hoạt Đời sống", orderIndex: 0, lessonsCount: 2 },
+    { slug: "travel-hospitality" as const, name: "Du lịch, Hàng không & Khách sạn", orderIndex: 1, lessonsCount: 2 },
+    { slug: "shopping-home-services" as const, name: "Mua sắm, Nhà ở & Dịch vụ", orderIndex: 2, lessonsCount: 2 },
+    { slug: "workplace-hr-leadership" as const, name: "Công sở, Nhân sự & Điều hành", orderIndex: 3, lessonsCount: 2 },
+    { slug: "tech-ai-software" as const, name: "Công nghệ, AI & Kỹ thuật số", orderIndex: 4, lessonsCount: 2 },
+    { slug: "finance-marketing-legal" as const, name: "Tài chính, Marketing & Pháp lý", orderIndex: 5, lessonsCount: 2 },
+    { slug: "health-energy-sustainability" as const, name: "Y khoa, Năng lượng & Bền vững", orderIndex: 6, lessonsCount: 2 },
+    { slug: "toeic-logistics-supply-chain" as const, name: "TOEIC Kho vận & Chuỗi cung ứng", orderIndex: 7, lessonsCount: 2 },
+  ];
+
   it("chains VideoCatalogBrowseView fetches strictly top-down (categories -> orderIndex categories sequentially) via afterAbove", async () => {
     let resolveCategories!: (value: Response) => void;
     const callOrder: string[] = [];
@@ -223,14 +245,8 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
             new Response(
               JSON.stringify({
                 success: true,
-                topics: [
-                  { slug: "daily-life", name: "Giao tiếp & Đời sống", orderIndex: 1, lessonsCount: 2, completedCount: 0 },
-                  { slug: "travel-culture", name: "Du lịch & Khám phá", orderIndex: 2, lessonsCount: 2, completedCount: 0 },
-                  { slug: "business-career", name: "Công việc & Kinh doanh", orderIndex: 3, lessonsCount: 2, completedCount: 0 },
-                  { slug: "tech-academic", name: "Công nghệ & Học thuật", orderIndex: 4, lessonsCount: 2, completedCount: 0 },
-                  { slug: "toeic", name: "Luyện nghe TOEIC", orderIndex: 5, lessonsCount: 2, completedCount: 0 },
-                ],
-                totalLessons: 10,
+                topics: TOPICS_DICT,
+                totalLessons: 16,
                 completedCount: 0,
               }),
               { status: 200, headers: { "Content-Type": "application/json" } }
@@ -240,7 +256,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
         if (url.includes("/api/listening/lessons")) {
           const parsed = new URL(url, "http://localhost");
           const topic = parsed.searchParams.get("topic") || "all";
-          if (topic === "daily-life" && !firstTopicResolved) {
+          if (topic === "daily-life-conversations" && !firstTopicResolved) {
             firstTopicResolved = true;
             return new Promise<Response>((resolve) => {
               resolveLessons = resolve;
@@ -253,7 +269,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
                 lessons: [],
                 data: [],
                 total: 0,
-                pagination: { total: 0, page: 1, limit: 8, totalPages: 0 },
+                pagination: { total: 0, page: 1, limit: 15, totalPages: 0 },
               }),
               { status: 200, headers: { "Content-Type": "application/json" } }
             )
@@ -317,7 +333,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
               },
             ],
             total: 1,
-            pagination: { total: 1, page: 1, limit: 8, totalPages: 1 },
+            pagination: { total: 1, page: 1, limit: 15, totalPages: 1 },
           }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         )
@@ -377,28 +393,16 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
           const parsed = new URL(url, "http://localhost");
           const m = parsed.searchParams.get("mode") || "dictation";
           fetchCalls.push(`categories:${m}`);
-          const orderedTopics =
-            m === "shadowing"
-              ? [
-                  { slug: "daily-life", name: "Giao tiếp & Đời sống", orderIndex: 0, lessonsCount: 5 },
-                  { slug: "travel-culture", name: "Du lịch & Khám phá", orderIndex: 1, lessonsCount: 5 },
-                  { slug: "business-career", name: "Công việc & Kinh doanh", orderIndex: 2, lessonsCount: 5 },
-                  { slug: "tech-academic", name: "Công nghệ & Học thuật", orderIndex: 3, lessonsCount: 5 },
-                  { slug: "toeic", name: "Luyện nghe TOEIC", orderIndex: 4, lessonsCount: 5 },
-                ]
-              : [
-                  { slug: "daily-life", name: "Giao tiếp & Đời sống", orderIndex: 0, lessonsCount: 5 },
-                  { slug: "travel-culture", name: "Du lịch & Khám phá", orderIndex: 1, lessonsCount: 5 },
-                  { slug: "toeic", name: "Luyện nghe TOEIC", orderIndex: 2, lessonsCount: 5 },
-                  { slug: "business-career", name: "Công việc & Kinh doanh", orderIndex: 3, lessonsCount: 5 },
-                  { slug: "tech-academic", name: "Công nghệ & Học thuật", orderIndex: 4, lessonsCount: 5 },
-                ];
+          const orderedTopics = (m === "shadowing" ? TOPICS_SHAD : TOPICS_DICT).map((t) => ({
+            ...t,
+            lessonsCount: 5,
+          }));
           return Promise.resolve(
             new Response(
               JSON.stringify({
                 success: true,
                 topics: orderedTopics,
-                totalLessons: 25,
+                totalLessons: 40,
                 completedCount: 0,
               }),
               { status: 200, headers: { "Content-Type": "application/json" } }
@@ -410,7 +414,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
           const topic = parsed.searchParams.get("topic") || "all";
           const tab = parsed.searchParams.get("tab") || "dictation";
           fetchCalls.push(`lessons:${tab}:${topic}`);
-          if (topic === "daily-life" && tab === "dictation") {
+          if (topic === "daily-life-conversations" && tab === "dictation") {
             return new Promise<Response>((resolve) => {
               resolveFirstTopic = resolve;
             });
@@ -422,7 +426,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
                 lessons: [{ id: `aud_${topic}`, title: `Sample ${topic}`, level: "B1", duration: "01:30" }],
                 data: [{ id: `aud_${topic}`, title: `Sample ${topic}`, level: "B1", duration: "01:30" }],
                 total: 1,
-                pagination: { total: 1, page: 1, limit: 8, totalPages: 1 },
+                pagination: { total: 1, page: 1, limit: 15, totalPages: 1 },
               }),
               { status: 200, headers: { "Content-Type": "application/json" } }
             )
@@ -445,7 +449,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
 
     // Every unboxed Audio section must omit outer container box borders
     const sections = Array.from(container.querySelectorAll("section[data-audio-topic]"));
-    expect(sections).toHaveLength(5);
+    expect(sections).toHaveLength(8);
     for (const sec of sections) {
       expect(sec.className).not.toMatch(/\bborder\b/);
     }
@@ -454,26 +458,22 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
       await new Promise((r) => setTimeout(r, 35));
     });
 
-    // Categories + all 5 topics start concurrently, but topics 2..5 stay held behind daily-life via inOrder
+    // Categories + all 8 topics start concurrently, but topics 2..8 stay held behind daily-life-conversations via inOrder
     expect(fetchCalls).toEqual([
       "categories:dictation",
-      "lessons:dictation:daily-life",
-      "lessons:dictation:travel-culture",
-      "lessons:dictation:toeic",
-      "lessons:dictation:business-career",
-      "lessons:dictation:tech-academic",
+      ...TOPICS_DICT.map((t) => `lessons:dictation:${t.slug}`),
     ]);
-    expect(screen.queryByText("Sample travel-culture")).toBeNull();
+    expect(screen.queryByText("Sample travel-hospitality")).toBeNull();
 
     await act(async () => {
       resolveFirstTopic(
         new Response(
           JSON.stringify({
             success: true,
-            lessons: [{ id: "aud_daily", title: "Sample daily-life", level: "A1", duration: "01:10" }],
-            data: [{ id: "aud_daily", title: "Sample daily-life", level: "A1", duration: "01:10" }],
+            lessons: [{ id: "aud_daily", title: "Sample daily-life-conversations", level: "A1", duration: "01:10" }],
+            data: [{ id: "aud_daily", title: "Sample daily-life-conversations", level: "A1", duration: "01:10" }],
             total: 1,
-            pagination: { total: 1, page: 1, limit: 8, totalPages: 1 },
+            pagination: { total: 1, page: 1, limit: 15, totalPages: 1 },
           }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         )
@@ -481,9 +481,9 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
       await new Promise((r) => setTimeout(r, 50));
     });
 
-    expect(screen.getByText("Sample daily-life")).toBeInTheDocument();
-    expect(screen.getByText("Sample travel-culture")).toBeInTheDocument();
-    expect(screen.getByText("Sample tech-academic")).toBeInTheDocument();
+    expect(screen.getByText("Sample daily-life-conversations")).toBeInTheDocument();
+    expect(screen.getByText("Sample travel-hospitality")).toBeInTheDocument();
+    expect(screen.getByText("Sample tech-ai-software")).toBeInTheDocument();
 
     // Switching Dictation -> Shadowing uses separate `mode` cache key & reorders Shadowing topics;
     // returning Shadowing -> Dictation hits fresh cache with 0 extra requests.
@@ -506,13 +506,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
     const reorderedSlugs = Array.from(
       container.querySelectorAll("section[data-audio-topic]")
     ).map((el) => el.getAttribute("data-audio-topic"));
-    expect(reorderedSlugs).toEqual([
-      "daily-life",
-      "travel-culture",
-      "business-career",
-      "tech-academic",
-      "toeic",
-    ]);
+    expect(reorderedSlugs).toEqual(TOPICS_SHAD.map((t) => t.slug));
 
     fetchCalls.length = 0;
     rerender(
@@ -531,26 +525,40 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
     expect(fetchCalls).toEqual([]);
   });
 
-  it("isolates HTTP 500 error to failing Audio topic with Retry while other topics render, and enforces total > 8 for Xem tất cả", async () => {
+  it("isolates HTTP 500 errors per section with Retry, omits Xem tất cả, and lazy-loads +15 audio items ONLY on horizontal swipe", async () => {
     let travelFailOnce = true;
+    let dailyPage2FailOnce = true;
+    const calledUrls: string[] = [];
+
+    const makeTopicBatch = (slug: string, start: number, count: number) =>
+      Array.from({ length: count }, (_, idx) => ({
+        id: `${slug}_${start + idx}`,
+        title: `${slug} Item ${start + idx}`,
+        level: "B1",
+        duration: "01:40",
+        totalSentences: 10,
+      }));
 
     vi.stubGlobal(
       "fetch",
       vi.fn((input: RequestInfo | URL) => {
         const url = typeof input === "string" ? input : input.toString();
+        calledUrls.push(url);
         if (url.includes("/api/listening/categories")) {
           return Promise.resolve(
             new Response(
               JSON.stringify({
                 success: true,
-                topics: [
-                  { slug: "daily-life", name: "Giao tiếp & Đời sống", orderIndex: 0, lessonsCount: 8 },
-                  { slug: "travel-culture", name: "Du lịch & Khám phá", orderIndex: 1, lessonsCount: 9 },
-                  { slug: "toeic", name: "Luyện nghe TOEIC", orderIndex: 2, lessonsCount: 2 },
-                  { slug: "business-career", name: "Công việc & Kinh doanh", orderIndex: 3, lessonsCount: 0 },
-                  { slug: "tech-academic", name: "Công nghệ & Học thuật", orderIndex: 4, lessonsCount: 0 },
-                ],
-                totalLessons: 19,
+                topics: TOPICS_DICT.map((t) => ({
+                  ...t,
+                  lessonsCount:
+                    t.slug === "daily-life-conversations"
+                      ? 21
+                      : t.slug === "travel-hospitality"
+                        ? 9
+                        : 2,
+                })),
+                totalLessons: 42,
                 completedCount: 0,
               }),
               { status: 200, headers: { "Content-Type": "application/json" } }
@@ -560,7 +568,8 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
         if (url.includes("/api/listening/lessons")) {
           const parsed = new URL(url, "http://localhost");
           const topic = parsed.searchParams.get("topic") || "all";
-          if (topic === "travel-culture" && travelFailOnce) {
+          const page = parseInt(parsed.searchParams.get("page") || "1", 10) || 1;
+          if (topic === "travel-hospitality" && travelFailOnce) {
             return Promise.resolve(
               new Response(JSON.stringify({ success: false, error: "DB boom" }), {
                 status: 500,
@@ -568,7 +577,34 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
               })
             );
           }
-          if (topic === "travel-culture") {
+          if (topic === "daily-life-conversations") {
+            if (page === 2 && dailyPage2FailOnce) {
+              return Promise.resolve(
+                new Response(JSON.stringify({ success: false, error: "Page 2 fail" }), {
+                  status: 500,
+                  headers: { "Content-Type": "application/json" },
+                })
+              );
+            }
+            const items =
+              page === 1
+                ? makeTopicBatch("daily", 1, 15)
+                : makeTopicBatch("daily", 16, 6);
+            return Promise.resolve(
+              new Response(
+                JSON.stringify({
+                  success: true,
+                  lessons: items,
+                  data: items,
+                  total: 21,
+                  hasMore: page === 1,
+                  pagination: { total: 21, page, limit: 15, totalPages: 2, hasMore: page === 1 },
+                }),
+                { status: 200, headers: { "Content-Type": "application/json" } }
+              )
+            );
+          }
+          if (topic === "travel-hospitality") {
             return Promise.resolve(
               new Response(
                 JSON.stringify({
@@ -576,35 +612,8 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
                   lessons: [{ id: "tr_1", title: "Hotel Check-in", level: "A2", duration: "01:40" }],
                   data: [{ id: "tr_1", title: "Hotel Check-in", level: "A2", duration: "01:40" }],
                   total: 9,
-                  pagination: { total: 9, page: 1, limit: 8, totalPages: 2 },
-                }),
-                { status: 200, headers: { "Content-Type": "application/json" } }
-              )
-            );
-          }
-          if (topic === "daily-life") {
-            return Promise.resolve(
-              new Response(
-                JSON.stringify({
-                  success: true,
-                  lessons: [{ id: "dl_1", title: "Morning Tea", level: "A1", duration: "01:10" }],
-                  data: [{ id: "dl_1", title: "Morning Tea", level: "A1", duration: "01:10" }],
-                  total: 8,
-                  pagination: { total: 8, page: 1, limit: 8, totalPages: 1 },
-                }),
-                { status: 200, headers: { "Content-Type": "application/json" } }
-              )
-            );
-          }
-          if (topic === "toeic") {
-            return Promise.resolve(
-              new Response(
-                JSON.stringify({
-                  success: true,
-                  lessons: [{ id: "to_1", title: "Office Announcement", level: "B1", duration: "02:00" }],
-                  data: [{ id: "to_1", title: "Office Announcement", level: "B1", duration: "02:00" }],
-                  total: 2,
-                  pagination: { total: 2, page: 1, limit: 8, totalPages: 1 },
+                  hasMore: false,
+                  pagination: { total: 9, page: 1, limit: 15, totalPages: 1, hasMore: false },
                 }),
                 { status: 200, headers: { "Content-Type": "application/json" } }
               )
@@ -612,7 +621,14 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
           }
           return Promise.resolve(
             new Response(
-              JSON.stringify({ success: true, lessons: [], data: [], total: 0, pagination: { total: 0, page: 1, limit: 8, totalPages: 0 } }),
+              JSON.stringify({
+                success: true,
+                lessons: [{ id: `${topic}_1`, title: `${topic} Intro`, level: "B1", duration: "02:00" }],
+                data: [{ id: `${topic}_1`, title: `${topic} Intro`, level: "B1", duration: "02:00" }],
+                total: 2,
+                hasMore: false,
+                pagination: { total: 2, page: 1, limit: 15, totalPages: 1, hasMore: false },
+              }),
               { status: 200, headers: { "Content-Type": "application/json" } }
             )
           );
@@ -633,34 +649,64 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
     );
 
     await act(async () => {
-      await new Promise((r) => setTimeout(r, 80));
+      await new Promise((r) => setTimeout(r, 90));
     });
 
-    // Only travel-culture shows alert + Retry; daily-life (total=8 -> NO Xem tất cả) & toeic render normally
-    const dailySec = container.querySelector('section[data-audio-topic="daily-life"]') as HTMLElement;
-    const travelSec = container.querySelector('section[data-audio-topic="travel-culture"]') as HTMLElement;
-    const toeicSec = container.querySelector('section[data-audio-topic="toeic"]') as HTMLElement;
+    expect(screen.queryByText(/Xem tất cả/i)).toBeNull();
+    expect(calledUrls.filter((u) => u.includes("page=2"))).toHaveLength(0);
 
-    expect(within(dailySec).getByText("Morning Tea")).toBeInTheDocument();
-    expect(within(dailySec).queryByRole("link", { name: /Xem tất cả/i })).toBeNull();
-    expect(within(toeicSec).getByText("Office Announcement")).toBeInTheDocument();
+    const dailySec = container.querySelector(
+      'section[data-audio-topic="daily-life-conversations"]'
+    ) as HTMLElement;
+    const travelSec = container.querySelector(
+      'section[data-audio-topic="travel-hospitality"]'
+    ) as HTMLElement;
+    const toeicSec = container.querySelector(
+      'section[data-audio-topic="toeic-logistics-supply-chain"]'
+    ) as HTMLElement;
 
-    const alertEl = within(travelSec).getByRole("alert");
-    expect(alertEl).toBeInTheDocument();
+    expect(within(dailySec).getByText("1/5")).toBeInTheDocument();
+    expect(dailySec.querySelectorAll("button[type='button'] h3").length).toBe(15);
+    expect(within(toeicSec).getByText("toeic-logistics-supply-chain Intro")).toBeInTheDocument();
+    expect(within(travelSec).getByRole("alert")).toBeInTheDocument();
 
-    // Retry travel-culture -> succeeds with total=9 -> shows "Xem tất cả"
+    // Retry travel section -> succeeds cleanly without "Xem tất cả"
     travelFailOnce = false;
     fireEvent.click(within(travelSec).getByRole("button", { name: /Thử lại/i }));
     await act(async () => {
       await new Promise((r) => setTimeout(r, 60));
     });
-
     expect(within(travelSec).queryByRole("alert")).toBeNull();
     expect(within(travelSec).getByText("Hotel Check-in")).toBeInTheDocument();
-    expect(within(travelSec).getByRole("link", { name: /Xem tất cả/i })).toHaveAttribute(
-      "href",
-      expect.stringContaining("topic=travel-culture")
+    expect(within(travelSec).queryByText(/Xem tất cả/i)).toBeNull();
+
+    // Click next arrow on daily-life-conversations -> triggers ONLY page=2 for daily-life-conversations
+    fireEvent.click(
+      within(dailySec).getByRole("button", {
+        name: "Giao tiếp & Sinh hoạt Đời sống - trang sau",
+      })
     );
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 60));
+    });
+
+    expect(within(dailySec).getByText("2/5")).toBeInTheDocument();
+    expect(within(dailySec).getByRole("alert")).toBeInTheDocument();
+    // Existing 15 cards remain mounted while page=2 alert shows
+    expect(dailySec.querySelectorAll("button[type='button'] h3").length).toBe(15);
+    expect(
+      calledUrls.filter((u) => u.includes("page=2") && !u.includes("daily-life-conversations"))
+    ).toHaveLength(0);
+
+    // Retry horizontal page=2 -> merges items 16..21 cleanly in place
+    dailyPage2FailOnce = false;
+    fireEvent.click(within(dailySec).getByRole("button", { name: /Thử lại/i }));
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 60));
+    });
+    expect(within(dailySec).queryByRole("alert")).toBeNull();
+    expect(dailySec.querySelectorAll("button[type='button'] h3").length).toBe(21);
+    expect(within(dailySec).getByText("daily Item 21")).toBeInTheDocument();
   });
 
   it("aborts in-flight Audio topic chain on CEFR filter switch and renders unboxed AudioCatalogSectionsSkeleton", async () => {
@@ -676,14 +722,8 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
             new Response(
               JSON.stringify({
                 success: true,
-                topics: [
-                  { slug: "daily-life", name: "Giao tiếp & Đời sống", orderIndex: 0, lessonsCount: 3 },
-                  { slug: "travel-culture", name: "Du lịch & Khám phá", orderIndex: 1, lessonsCount: 3 },
-                  { slug: "toeic", name: "Luyện nghe TOEIC", orderIndex: 2, lessonsCount: 3 },
-                  { slug: "business-career", name: "Công việc & Kinh doanh", orderIndex: 3, lessonsCount: 3 },
-                  { slug: "tech-academic", name: "Công nghệ & Học thuật", orderIndex: 4, lessonsCount: 3 },
-                ],
-                totalLessons: 15,
+                topics: TOPICS_DICT.map((t) => ({ ...t, lessonsCount: 3 })),
+                totalLessons: 24,
                 completedCount: 0,
               }),
               { status: 200, headers: { "Content-Type": "application/json" } }
@@ -745,7 +785,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
       <AudioCatalogSectionsSkeleton practiceMode="shadowing" />
     );
     const skSections = Array.from(skContainer.querySelectorAll("section[data-audio-topic]"));
-    expect(skSections).toHaveLength(5);
+    expect(skSections).toHaveLength(8);
     for (const sec of skSections) {
       expect(sec.className).not.toMatch(/\bborder\b/);
     }
@@ -760,14 +800,8 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
           new Response(
             JSON.stringify({
               success: true,
-              topics: [
-                { slug: "daily-life", name: "Giao tiếp & Đời sống", orderIndex: 0, lessonsCount: 2 },
-                { slug: "travel-culture", name: "Du lịch & Khám phá", orderIndex: 1, lessonsCount: 2 },
-                { slug: "toeic", name: "Luyện nghe TOEIC", orderIndex: 2, lessonsCount: 2 },
-                { slug: "business-career", name: "Công việc & Kinh doanh", orderIndex: 3, lessonsCount: 2 },
-                { slug: "tech-academic", name: "Công nghệ & Học thuật", orderIndex: 4, lessonsCount: 2 },
-              ],
-              totalLessons: 10,
+              topics: TOPICS_DICT,
+              totalLessons: 16,
               completedCount: 0,
             }),
             { status: 200, headers: { "Content-Type": "application/json" } }
@@ -776,7 +810,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
       }
       if (url.includes("/api/listening/lessons")) {
         const parsed = new URL(url, "http://localhost");
-        const topic = parsed.searchParams.get("topic") || "daily-life";
+        const topic = parsed.searchParams.get("topic") || "daily-life-conversations";
         return Promise.resolve(
           new Response(
             JSON.stringify({
@@ -821,8 +855,8 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 40));
     });
-    expect(screen.getByText("Cached Audio daily-life")).toBeInTheDocument();
-    expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(6);
+    expect(screen.getByText("Cached Audio daily-life-conversations")).toBeInTheDocument();
+    expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(9);
 
     first.unmount();
     fetchMock.mockClear();
@@ -840,8 +874,8 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
 
     // Frame 0 on return navigation: 0 skeletons, cached cards rendered immediately
     expect(second.container.querySelectorAll('[aria-busy="true"]')).toHaveLength(0);
-    expect(screen.getByText("Cached Audio daily-life")).toBeInTheDocument();
-    expect(screen.getByText("Cached Audio tech-academic")).toBeInTheDocument();
+    expect(screen.getByText("Cached Audio daily-life-conversations")).toBeInTheDocument();
+    expect(screen.getByText("Cached Audio tech-ai-software")).toBeInTheDocument();
 
     await act(async () => {
       await new Promise((r) => setTimeout(r, 40));
@@ -868,7 +902,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
       />
     );
     expect(third.container.querySelectorAll('[aria-busy="true"]')).toHaveLength(0);
-    expect(screen.getByText("Cached Audio daily-life")).toBeInTheDocument();
+    expect(screen.getByText("Cached Audio daily-life-conversations")).toBeInTheDocument();
 
     await act(async () => {
       await new Promise((r) => setTimeout(r, 40));
@@ -976,13 +1010,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
 
   it("keeps stale cached Audio items visible without skeleton flash and silently refreshes in background", async () => {
     const staleTs = Date.now() - 6 * 60 * 1000;
-    const topics = [
-      { slug: "daily-life" as const, name: "Giao tiếp & Đời sống", orderIndex: 0, lessonsCount: 1 },
-      { slug: "travel-culture" as const, name: "Du lịch & Khám phá", orderIndex: 1, lessonsCount: 1 },
-      { slug: "toeic" as const, name: "Luyện nghe TOEIC", orderIndex: 2, lessonsCount: 1 },
-      { slug: "business-career" as const, name: "Công việc & Kinh doanh", orderIndex: 3, lessonsCount: 1 },
-      { slug: "tech-academic" as const, name: "Công nghệ & Học thuật", orderIndex: 4, lessonsCount: 1 },
-    ];
+    const topics = TOPICS_DICT.map((t) => ({ ...t, lessonsCount: 1 }));
 
     const seedPages: Record<string, any> = {};
     for (const t of topics) {
@@ -992,7 +1020,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
         level: "Tất cả",
         search: "",
         sort: "popular",
-        limit: 8,
+        limit: 15,
         page: 1,
       });
       seedPages[key] = {
@@ -1008,8 +1036,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
             },
           ],
           total: 1,
-          page: 1,
-          totalPages: 1,
+          hasMore: false,
         },
       };
     }
@@ -1020,16 +1047,16 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
       level: "Tất cả",
       search: "",
       sort: "popular",
-      limit: 8,
+      limit: 15,
       page: 1,
     });
     const dailyKey = buildAudioTopicPageCacheKey({
-      topic: "daily-life",
+      topic: "daily-life-conversations",
       tab: "dictation",
       level: "Tất cả",
       search: "",
       sort: "popular",
-      limit: 8,
+      limit: 15,
       page: 1,
     });
 
@@ -1040,7 +1067,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
           timestamp: staleTs,
           userId: null,
           version: AUDIO_CATALOG_CACHE_VERSION,
-          data: { topics, totalLessons: 5, completedCount: 0 },
+          data: { topics, totalLessons: 8, completedCount: 0 },
         },
       },
       topicLessonsCache: {
@@ -1050,7 +1077,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
     });
 
     // Verify completed/completion invalidation marks regular topics stale (ts=0) & drops __completed__
-    useAudioCatalogStore.getState().markAudioCachesStale("stale_daily-life");
+    useAudioCatalogStore.getState().markAudioCachesStale("stale_daily-life-conversations");
     expect(useAudioCatalogStore.getState().topicLessonsCache[completedKey]).toBeUndefined();
     expect(useAudioCatalogStore.getState().topicLessonsCache[dailyKey]?.timestamp).toBe(0);
     expect(useAudioCatalogStore.getState().topicLessonsCache[dailyKey]?.data.lessons[0]?.userStatus).toBe(
@@ -1062,14 +1089,14 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
       if (url.includes("/api/listening/categories")) {
         return Promise.resolve(
           new Response(
-            JSON.stringify({ success: true, topics, totalLessons: 5, completedCount: 0 }),
+            JSON.stringify({ success: true, topics, totalLessons: 8, completedCount: 0 }),
             { status: 200, headers: { "Content-Type": "application/json" } }
           )
         );
       }
       if (url.includes("/api/listening/lessons")) {
         const parsed = new URL(url, "http://localhost");
-        const topic = parsed.searchParams.get("topic") || "daily-life";
+        const topic = parsed.searchParams.get("topic") || "daily-life-conversations";
         return Promise.resolve(
           new Response(
             JSON.stringify({
@@ -1113,15 +1140,15 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
 
     // Frame 0 renders stale items without flashing aria-busy skeletons
     expect(view.container.querySelectorAll('[aria-busy="true"]')).toHaveLength(0);
-    expect(screen.getByText("Stale Lesson daily-life")).toBeInTheDocument();
+    expect(screen.getByText("Stale Lesson daily-life-conversations")).toBeInTheDocument();
 
     await act(async () => {
       await new Promise((r) => setTimeout(r, 60));
     });
 
-    expect(screen.getByText("Fresh Revalidated daily-life")).toBeInTheDocument();
-    expect(screen.getByText("Fresh Revalidated tech-academic")).toBeInTheDocument();
-    expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(6);
+    expect(screen.getByText("Fresh Revalidated daily-life-conversations")).toBeInTheDocument();
+    expect(screen.getByText("Fresh Revalidated tech-ai-software")).toBeInTheDocument();
+    expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(9);
 
     // Also verify stale background error keeps old stale items rendered (never flips to error/skeleton)
     view.unmount();
@@ -1146,7 +1173,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
     });
     expect(staleErrView.container.querySelector('[role="alert"]')).toBeNull();
     expect(staleErrView.container.querySelectorAll('[aria-busy="true"]')).toHaveLength(0);
-    expect(screen.getByText("Fresh Revalidated daily-life")).toBeInTheDocument();
+    expect(screen.getByText("Fresh Revalidated daily-life-conversations")).toBeInTheDocument();
 
     // Hydration flag check
     useAudioCatalogStore.getState().markClientHydrated();
@@ -1155,16 +1182,16 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
     expect(useAudioCatalogStore.getState().hasClientHydrated).toBe(false);
   });
 
-  it("enforces user/mode/filter/version cache keys, hides progress when auth uncertain, and strips transcripts", async () => {
+  it("enforces user/mode/filter/version cache keys, hides progress when auth uncertain, strips transcripts, and isolates completedLessonIdsByMode", async () => {
     const kGuestDict = buildAudioTopicPageCacheKey({
-      topic: "daily-life",
+      topic: "daily-life-conversations",
       tab: "dictation",
       level: "B1-B2",
       search: "Airport",
       sort: "shortest",
     });
     const kUserShad = buildAudioTopicPageCacheKey({
-      topic: "daily-life",
+      topic: "daily-life-conversations",
       tab: "shadowing",
       level: "B1-B2",
       search: "Airport",
@@ -1215,13 +1242,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
           new Response(
             JSON.stringify({
               success: true,
-              topics: [
-                { slug: "daily-life", name: "Giao tiếp & Đời sống", orderIndex: 0, lessonsCount: 1 },
-                { slug: "travel-culture", name: "Du lịch & Khám phá", orderIndex: 1, lessonsCount: 0 },
-                { slug: "toeic", name: "Luyện nghe TOEIC", orderIndex: 2, lessonsCount: 0 },
-                { slug: "business-career", name: "Công việc & Kinh doanh", orderIndex: 3, lessonsCount: 0 },
-                { slug: "tech-academic", name: "Công nghệ & Học thuật", orderIndex: 4, lessonsCount: 0 },
-              ],
+              topics: TOPICS_DICT.map((t, i) => ({ ...t, lessonsCount: i === 0 ? 1 : 0 })),
               totalLessons: 1,
               completedCount: 4,
             }),
@@ -1283,7 +1304,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await useAudioCatalogStore.getState().fetchAudioTopicLessons({
-      topic: "daily-life",
+      topic: "daily-life-conversations",
       tab: "dictation",
       userId: "user_alpha",
     });
@@ -1308,7 +1329,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
         throw new DOMException("QuotaExceededError", "QuotaExceededError");
       });
     const quotaRes = await useAudioCatalogStore.getState().fetchAudioTopicLessons({
-      topic: "toeic",
+      topic: "toeic-logistics-supply-chain",
       tab: "dictation",
       userId: "user_alpha",
     });
@@ -1323,13 +1344,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
           userId: "user_alpha",
           version: AUDIO_CATALOG_CACHE_VERSION,
           data: {
-            topics: [
-              { slug: "daily-life", name: "Giao tiếp & Đời sống", orderIndex: 0, lessonsCount: 1 },
-              { slug: "travel-culture", name: "Du lịch & Khám phá", orderIndex: 1, lessonsCount: 0 },
-              { slug: "toeic", name: "Luyện nghe TOEIC", orderIndex: 2, lessonsCount: 0 },
-              { slug: "business-career", name: "Công việc & Kinh doanh", orderIndex: 3, lessonsCount: 0 },
-              { slug: "tech-academic", name: "Công nghệ & Học thuật", orderIndex: 4, lessonsCount: 0 },
-            ],
+            topics: TOPICS_DICT.map((t, i) => ({ ...t, lessonsCount: i === 0 ? 1 : 0 })),
             totalLessons: 1,
             completedCount: 4,
           },
@@ -1375,7 +1390,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
       searchQuery: "",
       sortBy: "popular",
       mode: "dictation",
-      limit: 8,
+      limit: 15,
       page: 1,
       userId: "user_alpha",
     });
@@ -1440,17 +1455,23 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
     );
     expect(vidView.getAllByText("Đã học").length).toBeGreaterThanOrEqual(1);
     vidView.unmount();
+
+    // Dual-mode progress isolation: finishing in Shadowing does not pollute Dictation list
+    useListeningStore.getState().syncOwnerUser("user_dual_mode");
+    useListeningStore.getState().markLessonCompleted("aud_shadow_1", "shadowing");
+    expect(useListeningStore.getState().completedLessonIdsByMode.shadowing).toContain("aud_shadow_1");
+    expect(useListeningStore.getState().completedLessonIdsByMode.dictation).not.toContain("aud_shadow_1");
   });
 
   it("aborts in-flight requests, clears Zustand & sessionStorage on account switch/logout, preserves same-user F5 cache, and invalidates server caches", async () => {
     // 1. Server memoryCache invalidation on lesson progress completion
-    memoryCache.set("listening_lessons_paged_v1:dictation:daily-life:ALL:ALL::popular:1:8:user_A", { lessons: [], total: 1 }, 60);
-    memoryCache.set("listening_topics_counts_v1:user_A", { counts: {}, totalLessons: 1, completedCount: 0 }, 60);
-    memoryCache.set("video_catalog_lessons_v1:dictation:all::ALL::popular:1:8:user_A", { lessons: [], total: 1 }, 60);
+    memoryCache.set("listening_lessons_paged_v2:dictation:daily-life-conversations:ALL:ALL::popular:1:15:user_A", { lessons: [], total: 1 }, 60);
+    memoryCache.set("listening_topics_counts_v2:dictation:ALL::user_A", { counts: {}, totalLessons: 1, completedCount: 0 }, 60);
+    memoryCache.set("video_catalog_lessons_v1:dictation:all::ALL::popular:1:15:user_A", { lessons: [], total: 1 }, 60);
     invalidateListeningLessonCaches(memoryCache, ["aud_1"], "user_A");
-    expect(memoryCache.get("listening_lessons_paged_v1:dictation:daily-life:ALL:ALL::popular:1:8:user_A")).toBeNull();
-    expect(memoryCache.get("listening_topics_counts_v1:user_A")).toBeNull();
-    expect(memoryCache.get("video_catalog_lessons_v1:dictation:all::ALL::popular:1:8:user_A")).toBeNull();
+    expect(memoryCache.get("listening_lessons_paged_v2:dictation:daily-life-conversations:ALL:ALL::popular:1:15:user_A")).toBeNull();
+    expect(memoryCache.get("listening_topics_counts_v2:dictation:ALL::user_A")).toBeNull();
+    expect(memoryCache.get("video_catalog_lessons_v1:dictation:all::ALL::popular:1:15:user_A")).toBeNull();
 
     // 2. Account A has cached data + an in-flight slow request
     useUserStore.setState({
@@ -1499,7 +1520,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
     const inflightPromise = useAudioCatalogStore
       .getState()
       .fetchAudioTopicLessons({
-        topic: "daily-life",
+        topic: "daily-life-conversations",
         tab: "dictation",
         userId: "user_account_A",
       })
@@ -1509,7 +1530,7 @@ describe("Listening & Video Staged Framed Skeleton & Top-Down Loading", () => {
     useAudioCatalogStore.setState({
       hasSessionHydrated: true,
       topicLessonsCache: {
-        [buildAudioTopicPageCacheKey({ topic: "toeic", tab: "dictation", userId: "user_account_A" })]: {
+        [buildAudioTopicPageCacheKey({ topic: "toeic-logistics-supply-chain", tab: "dictation", userId: "user_account_A" })]: {
           timestamp: Date.now(),
           userId: "user_account_A",
           version: AUDIO_CATALOG_CACHE_VERSION,

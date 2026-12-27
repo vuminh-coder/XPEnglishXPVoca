@@ -37,7 +37,15 @@ import {
   chunkEditorialPages,
 } from "@/features/listening/components/EditorialMediaCatalog";
 import {
+  SMOOTH_CAROUSEL_CARD_WRAPPER_CLASS,
+  SMOOTH_CAROUSEL_NAV_BTN_CLASS,
+  SMOOTH_CAROUSEL_SLIDE_CLASS,
+  SMOOTH_CAROUSEL_TRACK_CLASS,
+  useSmoothHorizontalCarousel,
+} from "@/shared/hooks/useSmoothHorizontalCarousel";
+import {
   ThemeCardItem,
+  ThemeCardItemShimmer,
   AiSavedPhrasesSection,
   countLearnedByTheme,
   dedupeAndFormatAiSavedItems,
@@ -75,16 +83,40 @@ interface CategoryFetchState {
   status: "loading" | "success" | "error";
   items: VocabThemeCatalogItem[];
   total: number;
+  loadedPage: number;
+  isLoadingMore?: boolean;
+  loadMoreError?: string;
   error?: string;
 }
 
-const SECTION_PAGE_SIZE = 8;
+const SECTION_BATCH_SIZE = 15;
 const ALL_CATEGORY_FETCH_LIMIT = 250;
 
 function isAbortError(err: unknown): boolean {
   return Boolean(
     err && typeof err === "object" && (err as { name?: string }).name === "AbortError"
   );
+}
+
+function mergeDedupeThemes(
+  existing: VocabThemeCatalogItem[],
+  incoming: VocabThemeCatalogItem[]
+): VocabThemeCatalogItem[] {
+  const seen = new Set<string>();
+  const out: VocabThemeCatalogItem[] = [];
+  for (const item of existing) {
+    if (item?.id && !seen.has(item.id)) {
+      seen.add(item.id);
+      out.push(item);
+    }
+  }
+  for (const item of incoming) {
+    if (item?.id && !seen.has(item.id)) {
+      seen.add(item.id);
+      out.push(item);
+    }
+  }
+  return out;
 }
 
 function readCategoryFromUrl(): VocabCategorySlug | "all" | null {
@@ -130,8 +162,10 @@ interface VocabCategoryCarouselDeckProps {
   categoryName: string;
   items: VocabThemeCatalogItem[];
   total: number;
-  viewAllHref: string;
-  onViewAllClick: () => void;
+  isLoadingMore?: boolean;
+  loadMoreError?: string;
+  onTriggerLoadMore: () => void;
+  onRetryLoadMore: () => void;
   headerLeft: React.ReactNode;
   showCardProgress: boolean;
   resolveDisplayedLearnedCount: (theme: VocabThemeCatalogItem) => number;
@@ -143,190 +177,170 @@ function VocabCategoryCarouselDeck({
   categoryName,
   items,
   total,
-  viewAllHref,
-  onViewAllClick,
+  isLoadingMore = false,
+  loadMoreError,
+  onTriggerLoadMore,
+  onRetryLoadMore,
   headerLeft,
   showCardProgress,
   resolveDisplayedLearnedCount,
   buildThemeStudioHref,
 }: VocabCategoryCarouselDeckProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const isProgrammaticScrollRef = useRef(false);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
-  const [isMobileView, setIsMobileView] = useState(false);
-
-  const visibleItems = useMemo(
-    () => items.slice(0, SECTION_PAGE_SIZE),
+  const expectedTotal = Math.max(total, items.length);
+  const hasMore = items.length < expectedTotal;
+  const usesCarousel = expectedTotal > EDITORIAL_PAGE_SIZE;
+  const pages = useMemo(
+    () => chunkEditorialPages(items, EDITORIAL_PAGE_SIZE, false),
     [items]
   );
-  const usesCarousel = visibleItems.length > EDITORIAL_PAGE_SIZE;
-  const pages = useMemo(
-    () => chunkEditorialPages(visibleItems, EDITORIAL_PAGE_SIZE, false),
-    [visibleItems]
-  );
-  const totalPages = isMobileView ? visibleItems.length : pages.length;
+  const desktopTotalPages = Math.max(1, Math.ceil(expectedTotal / EDITORIAL_PAGE_SIZE));
 
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-      return;
-    }
-    const mq = window.matchMedia("(max-width: 639px)");
-    const syncMobile = () => setIsMobileView(mq.matches);
-    const raf = window.requestAnimationFrame(syncMobile);
-    mq.addEventListener("change", syncMobile);
-    return () => {
-      window.cancelAnimationFrame(raf);
-      mq.removeEventListener("change", syncMobile);
-    };
-  }, []);
+  const {
+    scrollRef,
+    currentPage,
+    totalPages,
+    canScrollLeft,
+    canScrollRight,
+    newlyAppendedStartIndex,
+    scrollToDirection,
+    handleScroll,
+    handleKeyDown,
+  } = useSmoothHorizontalCarousel({
+    itemsCount: items.length,
+    totalCount: expectedTotal,
+    pagesCount: pages.length,
+    desktopTotalPages,
+    hasMore,
+    pageSize: EDITORIAL_PAGE_SIZE,
+    onTriggerLoadMore,
+    enabled: usesCarousel,
+  });
 
-  const updateScrollBounds = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const mobile = typeof window !== "undefined" && window.innerWidth < 640;
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    setCanScrollLeft(scrollLeft > 8);
-    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 8);
-    if (!isProgrammaticScrollRef.current && clientWidth > 0) {
-      const gap = mobile ? 16 : 20;
-      const maxSteps = mobile ? visibleItems.length : pages.length;
-      const page = Math.round(scrollLeft / (clientWidth + gap));
-      setCurrentPage(Math.max(0, Math.min(maxSteps - 1, page)));
-    }
-  }, [visibleItems.length, pages.length]);
-
-  useEffect(() => {
-    updateScrollBounds();
-    window.addEventListener("resize", updateScrollBounds);
-    return () => window.removeEventListener("resize", updateScrollBounds);
-  }, [updateScrollBounds, visibleItems]);
-
-  const scrollToDirection = (direction: "left" | "right") => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const mobile = typeof window !== "undefined" && window.innerWidth < 640;
-    const maxSteps = mobile ? visibleItems.length : pages.length;
-    const gap = mobile ? 16 : 20;
-    const targetPage = direction === "left" ? currentPage - 1 : currentPage + 1;
-    const clamped = Math.max(0, Math.min(maxSteps - 1, targetPage));
-    setCurrentPage(clamped);
-    setCanScrollLeft(clamped > 0);
-    setCanScrollRight(clamped < maxSteps - 1);
-    isProgrammaticScrollRef.current = true;
-
-    let targetLeft = clamped * (el.clientWidth + gap);
-    if (mobile) {
-      const cardEl =
-        el.querySelectorAll<HTMLElement>("[data-carousel-item='true']")[clamped];
-      if (cardEl) targetLeft = cardEl.offsetLeft;
-    } else {
-      const slideEl = el.children[clamped] as HTMLElement | undefined;
-      if (slideEl) targetLeft = slideEl.offsetLeft;
-    }
-
-    el.scrollTo?.({ left: targetLeft, behavior: "smooth" });
-    window.setTimeout(() => {
-      isProgrammaticScrollRef.current = false;
-      updateScrollBounds();
-    }, 450);
-  };
-
-  const showViewAll = total > SECTION_PAGE_SIZE;
+  const pendingSlotsCount = hasMore
+    ? Math.min(EDITORIAL_PAGE_SIZE, Math.max(1, expectedTotal - items.length))
+    : 0;
 
   return (
     <>
       <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-8">
         <div className="flex items-center gap-2 min-w-0">{headerLeft}</div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {showViewAll && (
-            <Link
-              href={viewAllHref}
-              onClick={(e) => {
-                if (
-                  !e.metaKey &&
-                  !e.ctrlKey &&
-                  !e.shiftKey &&
-                  !e.altKey &&
-                  e.button === 0
-                ) {
-                  e.preventDefault();
-                  onViewAllClick();
-                }
-              }}
-              className="text-xs font-bold text-brand-text hover:underline whitespace-nowrap inline-flex items-center gap-1 px-2 py-1 rounded-full hover:bg-brand-tint/60 transition-colors"
+        {usesCarousel && totalPages > 1 && (
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <span className="text-xs font-mono font-semibold text-muted-theme mx-0.5 tabular-nums">
+              {Math.min(currentPage + 1, totalPages)}/{totalPages}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => scrollToDirection("left")}
+              disabled={!canScrollLeft}
+              aria-label={`${categoryName} - trang trước`}
+              className={SMOOTH_CAROUSEL_NAV_BTN_CLASS}
             >
-              <span>Xem tất cả</span>
-              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </Link>
-          )}
+              <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
+            </button>
 
-          {usesCarousel && totalPages > 1 && (
-            <>
-              <span className="text-xs font-mono font-semibold text-muted-theme mx-0.5 tabular-nums">
-                {Math.min(currentPage + 1, totalPages)}/{totalPages}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => scrollToDirection("left")}
-                disabled={!canScrollLeft}
-                aria-label={`${categoryName} - trang trước`}
-                className="w-8 h-8 rounded-full border border-theme bg-surface text-sub hover:border-brand/50 hover:text-brand-text flex items-center justify-center cursor-pointer transition-colors disabled:opacity-35 disabled:cursor-not-allowed shadow-2xs"
-              >
-                <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => scrollToDirection("right")}
-                disabled={!canScrollRight}
-                aria-label={`${categoryName} - trang sau`}
-                className="w-8 h-8 rounded-full border border-theme bg-surface text-sub hover:border-brand/50 hover:text-brand-text flex items-center justify-center cursor-pointer transition-colors disabled:opacity-35 disabled:cursor-not-allowed shadow-2xs"
-              >
-                <ChevronRight className="w-4 h-4 stroke-[2.2]" />
-              </button>
-            </>
-          )}
-        </div>
+            <button
+              type="button"
+              onClick={() => scrollToDirection("right")}
+              disabled={!canScrollRight}
+              aria-label={`${categoryName} - trang sau`}
+              className={SMOOTH_CAROUSEL_NAV_BTN_CLASS}
+            >
+              <ChevronRight className="w-4 h-4 stroke-[2.2]" />
+            </button>
+          </div>
+        )}
       </div>
 
       {usesCarousel ? (
-        <div className="relative" data-section-layout={categorySlug}>
+        <div
+          className="relative"
+          data-section-layout={categorySlug}
+          aria-roledescription="carousel"
+          onKeyDown={handleKeyDown}
+        >
           <div
             ref={scrollRef}
-            onScroll={updateScrollBounds}
-            className="flex items-start sm:items-stretch gap-4 sm:gap-5 overflow-x-auto scroll-smooth no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1 -my-1 snap-x snap-mandatory"
+            onScroll={handleScroll}
+            className={SMOOTH_CAROUSEL_TRACK_CLASS}
           >
             {pages.map((pageItems, pageIdx) => (
-              <div
-                key={pageIdx}
-                className="contents sm:grid sm:w-full sm:min-w-full sm:shrink-0 sm:snap-start sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 sm:gap-4 xl:gap-5"
-              >
-                {pageItems.map((theme) => (
-                  <div
-                    key={theme.id}
-                    data-carousel-item="true"
-                    className="w-full min-w-full shrink-0 snap-start sm:w-auto sm:min-w-0 sm:shrink"
-                  >
-                    <ThemeCardItem
-                      theme={theme}
-                      learnedCount={resolveDisplayedLearnedCount(theme)}
-                      showProgress={showCardProgress}
-                      href={buildThemeStudioHref(theme)}
-                      cefrLabel={theme.cefrLabel}
-                    />
-                  </div>
-                ))}
+              <div key={pageIdx} className={SMOOTH_CAROUSEL_SLIDE_CLASS}>
+                {pageItems.map((theme, itemIdx) => {
+                  const globalIdx = pageIdx * EDITORIAL_PAGE_SIZE + itemIdx;
+                  const isAppended = globalIdx >= newlyAppendedStartIndex;
+                  return (
+                    <div
+                      key={theme.id}
+                      data-carousel-item="true"
+                      className={`${SMOOTH_CAROUSEL_CARD_WRAPPER_CLASS}${
+                        isAppended ? " animate-carousel-card-in" : ""
+                      }`}
+                      style={
+                        isAppended
+                          ? { animationDelay: `${(itemIdx % EDITORIAL_PAGE_SIZE) * 30}ms` }
+                          : undefined
+                      }
+                    >
+                      <ThemeCardItem
+                        theme={theme}
+                        learnedCount={resolveDisplayedLearnedCount(theme)}
+                        showProgress={showCardProgress}
+                        href={buildThemeStudioHref(theme)}
+                        cefrLabel={theme.cefrLabel}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             ))}
+
+            {hasMore && (
+              <div data-carousel-pending="true" className={SMOOTH_CAROUSEL_SLIDE_CLASS}>
+                {loadMoreError ? (
+                  <div
+                    data-carousel-item="true"
+                    role="alert"
+                    className="w-full min-w-full shrink-0 snap-start sm:col-span-full rounded-xl border border-rose-200/70 dark:border-rose-900/50 bg-rose-50/60 dark:bg-rose-950/20 px-4 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-2.5 text-rose-700 dark:text-rose-300">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <p className="text-xs sm:text-sm font-medium">{loadMoreError}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onRetryLoadMore}
+                      className="h-8 px-3.5 rounded-full border border-rose-300/80 dark:border-rose-800/60 bg-surface text-xs font-semibold text-main hover:border-brand/50 inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Thử lại</span>
+                    </button>
+                  </div>
+                ) : (
+                  Array.from({ length: pendingSlotsCount }, (_, idx) => (
+                    <div
+                      key={`pending-${idx}`}
+                      data-carousel-item="true"
+                      className={`${SMOOTH_CAROUSEL_CARD_WRAPPER_CLASS}${
+                        idx > 0 ? " hidden sm:block" : ""
+                      }`}
+                    >
+                      <ThemeCardItemShimmer
+                        delayMs={idx * 60}
+                        className={isLoadingMore ? "opacity-100" : "opacity-80"}
+                      />
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
           </div>
         </div>
       ) : (
         <div className={VOCAB_EDITORIAL_GRID_5} data-section-layout={categorySlug}>
-          {visibleItems.map((theme) => (
+          {items.map((theme) => (
             <ThemeCardItem
               key={theme.id}
               theme={theme}
@@ -387,7 +401,7 @@ export function VocabSentenceCatalogHub({
     setHasMounted(true);
   }, []);
 
-  // Load learned words ONLY after user identity is resolved (never probe local_user while checking session)
+  // Load learned words ONLY after user identity is resolved
   useEffect(() => {
     if (isCheckingSession || !isAuthResolved) return;
     const targetUid = cacheUserId || "local_user";
@@ -488,7 +502,7 @@ export function VocabSentenceCatalogHub({
     });
     return {
       categories: filteredFallback,
-      totalThemes: allEntry?.data?.totalThemes ?? 215,
+      totalThemes: allEntry?.data?.totalThemes ?? 219,
       startedThemesCount: allEntry?.data?.startedThemesCount ?? 0,
     };
   }, [hasMounted, categoriesByKey, filterTab, activeTab, cacheUserId]);
@@ -502,7 +516,7 @@ export function VocabSentenceCatalogHub({
     orderedCategoriesRef.current = orderedCategories;
   }, [orderedCategories]);
 
-  // Counts for Filter Tabs
+  // Counts for Filter Tabs & Top Header
   const tabCounts = useMemo(() => {
     const allKey = buildVocabCategoriesSwrKey("all", activeTab, cacheUserId);
     const allEntry = hasMounted ? categoriesByKey[allKey] : undefined;
@@ -511,10 +525,11 @@ export function VocabSentenceCatalogHub({
         ? allEntry.data.categories
         : getDefaultVocabCategoriesForLevel("all", activeTab);
 
-    const basicCount =
-      allCats.find((c) => c.slug === "basic-daily")?.themesCount ?? 60;
+    const basicCount = allCats
+      .filter((c) => c.tier === "basic")
+      .reduce((sum, c) => sum + (c.themesCount || 0), 0);
     const advCount = allCats
-      .filter((c) => c.slug !== "basic-daily")
+      .filter((c) => c.tier === "advanced")
       .reduce((sum, c) => sum + (c.themesCount || 0), 0);
 
     const localLearnedCounts = countLearnedByTheme(learnedList);
@@ -524,6 +539,7 @@ export function VocabSentenceCatalogHub({
       : Math.max(allEntry?.data?.startedThemesCount ?? 0, localStartedCount);
 
     return {
+      categoriesTotal: allCats.length || 11,
       all: basicCount + advCount,
       basic: basicCount,
       advanced: advCount,
@@ -536,7 +552,7 @@ export function VocabSentenceCatalogHub({
     [isCheckingSession, learnedList]
   );
 
-  // Active Roadmap Step & Smart Deck Counts (hydrated safely on client)
+  // Active Roadmap Step & Smart Deck Counts
   const activeRoadmapMeta = useMemo(() => {
     const skillForRoadmap =
       activeTab === "word-link"
@@ -591,20 +607,21 @@ export function VocabSentenceCatalogHub({
       const map: Record<string, CategoryFetchState> = {};
       let anyHit = false;
       for (const cat of cats) {
-        const snap = store.getCachedCategoryThemesSnapshot({
+        const snap = store.getCachedCategoryThemesSequenceSnapshot({
           category: cat.slug,
           level: filterTab,
           tab: activeTab,
           search: search.trim(),
-          limit: SECTION_PAGE_SIZE,
+          limit: SECTION_BATCH_SIZE,
           userId: cacheUserId,
         });
         if (snap) {
           anyHit = true;
           map[cat.slug] = {
             status: "success",
-            items: snap.data.themes,
-            total: snap.data.total,
+            items: snap.themes,
+            total: snap.total,
+            loadedPage: snap.loadedPage,
           };
         }
       }
@@ -621,7 +638,12 @@ export function VocabSentenceCatalogHub({
     if (!anyHit) return {};
     const initialMap: Record<string, CategoryFetchState> = {};
     for (const cat of orderedCategories) {
-      initialMap[cat.slug] = map[cat.slug] ?? { status: "loading", items: [], total: 0 };
+      initialMap[cat.slug] = map[cat.slug] ?? {
+        status: "loading",
+        items: [],
+        total: 0,
+        loadedPage: 0,
+      };
     }
     return { [filterSignature]: initialMap };
   });
@@ -647,12 +669,14 @@ export function VocabSentenceCatalogHub({
         status: "success",
         items: snap.data.themes,
         total: snap.data.total,
+        loadedPage: 1,
       },
     };
   });
 
   const sequenceGenRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const inFlightLoadMoreRef = useRef<Set<string>>(new Set());
 
   const commitCategoryState = useCallback(
     (sig: string, slug: string, next: CategoryFetchState) => {
@@ -670,7 +694,7 @@ export function VocabSentenceCatalogHub({
     []
   );
 
-  // Top-down category progressive loader & SWR engine
+  // Top-down category progressive loader & SWR engine (15 items initial per category)
   useEffect(() => {
     const store = useVocabularyCatalogStore.getState();
     store.hydrateVocabularySessionCaches();
@@ -680,6 +704,7 @@ export function VocabSentenceCatalogHub({
     }
 
     abortControllerRef.current?.abort();
+    inFlightLoadMoreRef.current.clear();
     const controller = new AbortController();
     abortControllerRef.current = controller;
     const { signal } = controller;
@@ -691,7 +716,7 @@ export function VocabSentenceCatalogHub({
     if (!isOverview && effectiveCategory === "started" && !isAuthResolved) {
       setSingleCategoryState({
         signature: activeSig,
-        state: { status: "loading", items: [], total: 0 },
+        state: { status: "loading", items: [], total: 0, loadedPage: 0 },
       });
       return () => {
         controller.abort();
@@ -741,13 +766,14 @@ export function VocabSentenceCatalogHub({
               status: "success",
               items: singleSnap.data.themes,
               total: singleSnap.data.total,
+              loadedPage: 1,
             },
           });
           if (singleSnap.isFresh) return;
         } else {
           setSingleCategoryState({
             signature: activeSig,
-            state: { status: "loading", items: [], total: 0 },
+            state: { status: "loading", items: [], total: 0, loadedPage: 0 },
           });
         }
 
@@ -770,6 +796,7 @@ export function VocabSentenceCatalogHub({
                 status: "success",
                 items: res.themes,
                 total: res.total,
+                loadedPage: 1,
               },
             });
           },
@@ -788,7 +815,8 @@ export function VocabSentenceCatalogHub({
                 status: "error",
                 items: [],
                 total: 0,
-                error: "Chưa tải được danh sách chủ đề này. Hãy thử lại.",
+                loadedPage: 0,
+                error: "Chưa tải được danh sách bài học này. Hãy thử lại.",
               },
             });
           }
@@ -796,7 +824,7 @@ export function VocabSentenceCatalogHub({
         return;
       }
 
-      // Overview mode: 5 categories (or 1 / 4 filtered by level), top-down reveal via `inOrder`
+      // Overview mode: top-down reveal of page 1 (15 items per category) via `inOrder`
       const initialCategories = getDefaultVocabCategoriesForLevel(filterTab, activeTab).map(
         (def) => {
           const fromCache = orderedCategoriesRef.current.find((c) => c.slug === def.slug);
@@ -806,30 +834,31 @@ export function VocabSentenceCatalogHub({
 
       const snapsBySlug: Record<
         string,
-        ReturnType<typeof latestStore.getCachedCategoryThemesSnapshot>
+        ReturnType<typeof latestStore.getCachedCategoryThemesSequenceSnapshot>
       > = {};
       const initialMap: Record<string, CategoryFetchState> = {};
       let allFresh = true;
 
       for (const cat of initialCategories) {
-        const snap = latestStore.getCachedCategoryThemesSnapshot({
+        const snap = latestStore.getCachedCategoryThemesSequenceSnapshot({
           category: cat.slug,
           level: filterTab,
           tab: activeTab,
           search: search.trim(),
-          limit: SECTION_PAGE_SIZE,
+          limit: SECTION_BATCH_SIZE,
           userId: cacheUserId,
         });
         snapsBySlug[cat.slug] = snap;
         if (snap) {
           initialMap[cat.slug] = {
             status: "success",
-            items: snap.data.themes,
-            total: snap.data.total,
+            items: snap.themes,
+            total: snap.total,
+            loadedPage: snap.loadedPage,
           };
           if (snap.isStale) allFresh = false;
         } else {
-          initialMap[cat.slug] = { status: "loading", items: [], total: 0 };
+          initialMap[cat.slug] = { status: "loading", items: [], total: 0, loadedPage: 0 };
           allFresh = false;
         }
       }
@@ -847,7 +876,7 @@ export function VocabSentenceCatalogHub({
         if (snap?.isFresh) {
           previousReveal = inOrder(
             previousReveal,
-            Promise.resolve({ ok: true as const, res: snap.data })
+            Promise.resolve({ ok: true as const, res: { themes: snap.themes, total: snap.total } })
           );
           continue;
         }
@@ -858,7 +887,8 @@ export function VocabSentenceCatalogHub({
             level: filterTab,
             tab: activeTab,
             search: search.trim(),
-            limit: SECTION_PAGE_SIZE,
+            page: 1,
+            limit: SECTION_BATCH_SIZE,
             userId: cacheUserId,
           },
           { forceRefresh: Boolean(snap?.isStale), signal }
@@ -870,10 +900,25 @@ export function VocabSentenceCatalogHub({
         previousReveal = inOrder(previousReveal, catPromise).then((outcome) => {
           if (signal.aborted || sequenceGenRef.current !== currentGen) return;
           if (outcome.ok) {
-            commitCategoryState(activeSig, cat.slug, {
-              status: "success",
-              items: outcome.res.themes,
-              total: outcome.res.total,
+            setSectionStatesBySig((prev) => {
+              const currentSigMap = prev[activeSig] || {};
+              const prevCat = currentSigMap[cat.slug];
+              const merged =
+                prevCat && prevCat.loadedPage > 1 && prevCat.items.length > outcome.res.themes.length
+                  ? mergeDedupeThemes(outcome.res.themes, prevCat.items)
+                  : outcome.res.themes;
+              return {
+                ...prev,
+                [activeSig]: {
+                  ...currentSigMap,
+                  [cat.slug]: {
+                    status: "success",
+                    items: merged,
+                    total: outcome.res.total,
+                    loadedPage: Math.max(1, prevCat?.loadedPage || 1),
+                  },
+                },
+              };
             });
           } else {
             if (isAbortError(outcome.err) || snap) return;
@@ -881,6 +926,7 @@ export function VocabSentenceCatalogHub({
               status: "error",
               items: [],
               total: 0,
+              loadedPage: 0,
               error: "Chưa tải được mục này. Hãy thử lại.",
             });
           }
@@ -919,16 +965,21 @@ export function VocabSentenceCatalogHub({
     (slug: VocabCategorySlug | "started") => {
       const targetSig = effectiveCategory === "all" ? filterSignature : singleFilterSignature;
       if (effectiveCategory === "all") {
-        commitCategoryState(targetSig, slug, { status: "loading", items: [], total: 0 });
+        commitCategoryState(targetSig, slug, {
+          status: "loading",
+          items: [],
+          total: 0,
+          loadedPage: 0,
+        });
       } else {
         setSingleCategoryState({
           signature: targetSig,
-          state: { status: "loading", items: [], total: 0 },
+          state: { status: "loading", items: [], total: 0, loadedPage: 0 },
         });
       }
 
       const limit =
-        effectiveCategory === "all" ? SECTION_PAGE_SIZE : ALL_CATEGORY_FETCH_LIMIT;
+        effectiveCategory === "all" ? SECTION_BATCH_SIZE : ALL_CATEGORY_FETCH_LIMIT;
 
       void fetchCategoryThemes(
         {
@@ -936,6 +987,7 @@ export function VocabSentenceCatalogHub({
           level: filterTab,
           tab: activeTab,
           search: search.trim(),
+          page: 1,
           limit,
           userId: cacheUserId,
         },
@@ -947,11 +999,12 @@ export function VocabSentenceCatalogHub({
               status: "success",
               items: res.themes,
               total: res.total,
+              loadedPage: 1,
             });
           } else {
             setSingleCategoryState({
               signature: targetSig,
-              state: { status: "success", items: res.themes, total: res.total },
+              state: { status: "success", items: res.themes, total: res.total, loadedPage: 1 },
             });
           }
         },
@@ -961,6 +1014,7 @@ export function VocabSentenceCatalogHub({
               status: "error",
               items: [],
               total: 0,
+              loadedPage: 0,
               error: "Chưa tải được mục này. Hãy thử lại.",
             });
           } else {
@@ -970,7 +1024,8 @@ export function VocabSentenceCatalogHub({
                 status: "error",
                 items: [],
                 total: 0,
-                error: "Chưa tải được danh sách chủ đề này. Hãy thử lại.",
+                loadedPage: 0,
+                error: "Chưa tải được danh sách bài học này. Hãy thử lại.",
               },
             });
           }
@@ -1000,24 +1055,25 @@ export function VocabSentenceCatalogHub({
         continue;
       }
       if (hasMounted) {
-        const snap = useVocabularyCatalogStore.getState().getCachedCategoryThemesSnapshot({
+        const snap = useVocabularyCatalogStore.getState().getCachedCategoryThemesSequenceSnapshot({
           category: cat.slug,
           level: filterTab,
           tab: activeTab,
           search: search.trim(),
-          limit: SECTION_PAGE_SIZE,
+          limit: SECTION_BATCH_SIZE,
           userId: cacheUserId,
         });
         if (snap) {
           resolved[cat.slug] = {
             status: "success",
-            items: snap.data.themes,
-            total: snap.data.total,
+            items: snap.themes,
+            total: snap.total,
+            loadedPage: snap.loadedPage,
           };
           continue;
         }
       }
-      resolved[cat.slug] = { status: "loading", items: [], total: 0 };
+      resolved[cat.slug] = { status: "loading", items: [], total: 0, loadedPage: 0 };
     }
     return resolved;
   }, [
@@ -1031,6 +1087,113 @@ export function VocabSentenceCatalogHub({
     search,
     cacheUserId,
   ]);
+
+  const activeOverviewStatesRef = useRef(activeOverviewStates);
+  useEffect(() => {
+    activeOverviewStatesRef.current = activeOverviewStates;
+  }, [activeOverviewStates]);
+
+  // Horizontal on-demand silent loader: ONLY triggered when user swipes/clicks right on a category
+  const loadMoreCategoryThemes = useCallback(
+    (slug: VocabCategorySlug, forceRetry = false, snapshot?: CategoryFetchState) => {
+      const current = snapshot ?? activeOverviewStatesRef.current[slug];
+      if (!current || current.status !== "success") return;
+      if (current.items.length >= current.total) return;
+      if (current.isLoadingMore) return;
+      if (current.loadMoreError && !forceRetry) return;
+
+      const nextPage = Math.max(1, current.loadedPage || 1) + 1;
+      const sigSnapshot = filterSignature;
+      const genSnapshot = sequenceGenRef.current;
+      const flightKey = `${sigSnapshot}__${slug}__p:${nextPage}`;
+      if (inFlightLoadMoreRef.current.has(flightKey)) return;
+
+      inFlightLoadMoreRef.current.add(flightKey);
+      const signal = abortControllerRef.current?.signal;
+
+      setSectionStatesBySig((prev) => {
+        const currentSigMap = prev[sigSnapshot] || {};
+        const base = currentSigMap[slug] || current;
+        return {
+          ...prev,
+          [sigSnapshot]: {
+            ...currentSigMap,
+            [slug]: {
+              ...base,
+              isLoadingMore: true,
+              loadMoreError: undefined,
+            },
+          },
+        };
+      });
+
+      void fetchCategoryThemes(
+        {
+          category: slug,
+          level: filterTab,
+          tab: activeTab,
+          search: search.trim(),
+          page: nextPage,
+          limit: SECTION_BATCH_SIZE,
+          userId: cacheUserId,
+        },
+        { forceRefresh: forceRetry, signal }
+      )
+        .then(
+          (res) => {
+            if (signal?.aborted || sequenceGenRef.current !== genSnapshot) return;
+            setSectionStatesBySig((prev) => {
+              const currentSigMap = prev[sigSnapshot] || {};
+              const base = currentSigMap[slug] || current;
+              const merged = mergeDedupeThemes(base.items, res.themes);
+              return {
+                ...prev,
+                [sigSnapshot]: {
+                  ...currentSigMap,
+                  [slug]: {
+                    ...base,
+                    status: "success",
+                    items: merged,
+                    total: Math.max(res.total, merged.length),
+                    loadedPage: nextPage,
+                    isLoadingMore: false,
+                    loadMoreError: undefined,
+                  },
+                },
+              };
+            });
+          },
+          (err) => {
+            if (
+              signal?.aborted ||
+              isAbortError(err) ||
+              sequenceGenRef.current !== genSnapshot
+            ) {
+              return;
+            }
+            setSectionStatesBySig((prev) => {
+              const currentSigMap = prev[sigSnapshot] || {};
+              const base = currentSigMap[slug] || current;
+              return {
+                ...prev,
+                [sigSnapshot]: {
+                  ...currentSigMap,
+                  [slug]: {
+                    ...base,
+                    isLoadingMore: false,
+                    loadMoreError: "Chưa tải thêm được bài học. Hãy thử lại.",
+                  },
+                },
+              };
+            });
+          }
+        )
+        .finally(() => {
+          inFlightLoadMoreRef.current.delete(flightKey);
+        });
+    },
+    [filterSignature, fetchCategoryThemes, filterTab, activeTab, search, cacheUserId]
+  );
 
   const activeSingleState = useMemo<CategoryFetchState>(() => {
     if (singleCategoryState && singleCategoryState.signature === singleFilterSignature) {
@@ -1054,10 +1217,11 @@ export function VocabSentenceCatalogHub({
           status: "success",
           items: snap.data.themes,
           total: snap.data.total,
+          loadedPage: 1,
         };
       }
     }
-    return { status: "loading", items: [], total: 0 };
+    return { status: "loading", items: [], total: 0, loadedPage: 0 };
   }, [
     singleCategoryState,
     singleFilterSignature,
@@ -1130,7 +1294,7 @@ export function VocabSentenceCatalogHub({
     for (const cat of orderedCategories) {
       offsets.push(running);
       const expectedRows = !isSearching
-        ? Math.min(Math.max(cat.themesCount || 5, 1), SECTION_PAGE_SIZE)
+        ? Math.min(Math.max(cat.themesCount || 5, 1), SECTION_BATCH_SIZE)
         : Math.min(Math.max(cat.themesCount || 5, 1), EDITORIAL_PAGE_SIZE);
       running += expectedRows > EDITORIAL_PAGE_SIZE ? EDITORIAL_PAGE_SIZE : expectedRows;
     }
@@ -1146,7 +1310,7 @@ export function VocabSentenceCatalogHub({
         searchProps={{
           value: search,
           onChange: (val) => setSearch(val),
-          placeholder: "Tìm chủ đề từ vựng...",
+          placeholder: "Tìm bài học từ vựng...",
           onClear: () => setSearch(""),
           hideDesktopInput: true,
         }}
@@ -1164,7 +1328,7 @@ export function VocabSentenceCatalogHub({
                 Luyện Từ &amp; Câu
               </h1>
               <span className="text-xs font-medium text-sub tabular-nums">
-                {tabCounts.all} chủ đề (A1–C2)
+                {tabCounts.categoriesTotal} chủ đề · {tabCounts.all} bài (A1–C2)
               </span>
             </div>
             <p className="text-xs sm:text-sm text-sub">
@@ -1446,7 +1610,7 @@ export function VocabSentenceCatalogHub({
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Tìm chủ đề: Du lịch, Công nghệ, IELTS..."
+                placeholder="Tìm bài học: Siêu thị, IELTS, Du lịch..."
                 className={`w-full h-9 pl-10 ${
                   search ? "pr-10" : "pr-4"
                 } text-base sm:text-[0.8125rem] rounded-full bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:bg-surface focus:border-brand transition-colors [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden`}
@@ -1466,7 +1630,7 @@ export function VocabSentenceCatalogHub({
           </div>
         </div>
 
-        {/* D. CATEGORY SECTIONS (TOP-DOWN, UNBOXED, MAX 8/SECTION + VIEW ALL) OR SINGLE CATEGORY */}
+        {/* D. CATEGORY CAROUSELS (TOP-DOWN 15 INITIAL + ON-DEMAND HORIZONTAL 15) OR STARTED/BOOKMARK VIEW */}
         {effectiveCategory !== "all" ? (
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -1480,17 +1644,17 @@ export function VocabSentenceCatalogHub({
                   className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-surface-input border border-theme hover:bg-surface text-xs font-bold text-main cursor-pointer transition-colors shrink-0"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Tất cả mục</span>
+                  <span>Tất cả chủ đề</span>
                 </button>
                 <h2 className="text-base sm:text-lg font-extrabold text-main font-display tracking-tight truncate">
                   {effectiveCategory === "started"
-                    ? "Chủ đề đang học"
+                    ? "Bài học đang tiến hành"
                     : orderedCategories.find((c) => c.slug === effectiveCategory)?.name ||
-                      "Danh sách chủ đề"}
+                      "Danh sách bài học"}
                 </h2>
                 {activeSingleState.status === "success" && (
                   <span className="text-xs font-medium text-sub tabular-nums">
-                    ({activeSingleState.total} chủ đề)
+                    ({activeSingleState.total} bài)
                   </span>
                 )}
               </div>
@@ -1523,12 +1687,12 @@ export function VocabSentenceCatalogHub({
                 <div className="space-y-1">
                   <p className="text-sm font-bold text-main">
                     {effectiveCategory === "started" && !search.trim()
-                      ? "Bạn chưa bắt đầu chủ đề nào"
-                      : `Không tìm thấy chủ đề phù hợp với "${search}"`}
+                      ? "Bạn chưa bắt đầu bài học nào"
+                      : `Không tìm thấy bài học phù hợp với "${search}"`}
                   </p>
                   <p className="text-xs text-sub">
                     {effectiveCategory === "started" && !search.trim()
-                      ? "Hãy chọn bất kỳ chủ đề nào ở tab Tất cả để bắt đầu luyện tập."
+                      ? "Hãy chọn bất kỳ bài học nào ở tab Tất cả để bắt đầu luyện tập."
                       : "Hãy thử từ khóa tiếng Việt hoặc tiếng Anh khác."}
                   </p>
                 </div>
@@ -1541,7 +1705,7 @@ export function VocabSentenceCatalogHub({
                   }}
                   className="h-9 px-5 rounded-full border border-theme bg-surface-input hover:bg-surface hover:border-theme-strong text-xs font-bold text-main cursor-pointer transition-colors"
                 >
-                  Xem tất cả {tabCounts.all} chủ đề
+                  Khám phá {tabCounts.all} bài học
                 </button>
               </div>
             ) : (
@@ -1566,7 +1730,7 @@ export function VocabSentenceCatalogHub({
             </div>
             <div className="space-y-1">
               <p className="text-sm font-bold text-main">
-                Không tìm thấy chủ đề phù hợp với &ldquo;{search}&rdquo;
+                Không tìm thấy bài học phù hợp với &ldquo;{search}&rdquo;
               </p>
               <p className="text-xs text-sub">
                 Hãy thử từ khóa tiếng Việt hoặc tiếng Anh khác.
@@ -1580,7 +1744,7 @@ export function VocabSentenceCatalogHub({
               }}
               className="h-9 px-5 rounded-full border border-theme bg-surface-input hover:bg-surface hover:border-theme-strong text-xs font-bold text-main cursor-pointer transition-colors"
             >
-              Xem tất cả {tabCounts.all} chủ đề
+              Hiện lại toàn bộ {tabCounts.all} bài
             </button>
           </div>
         ) : (
@@ -1590,6 +1754,7 @@ export function VocabSentenceCatalogHub({
                 status: "loading" as const,
                 items: [],
                 total: 0,
+                loadedPage: 0,
               };
               const isRevealed = canShowSection(idx) && st.status !== "loading";
               const isSearching = Boolean(search.trim());
@@ -1597,7 +1762,7 @@ export function VocabSentenceCatalogHub({
                 return null;
               }
               const expectedRows = !isSearching
-                ? Math.min(Math.max(cat.themesCount || 5, 1), SECTION_PAGE_SIZE)
+                ? Math.min(Math.max(cat.themesCount || 5, 1), SECTION_BATCH_SIZE)
                 : Math.min(Math.max(cat.themesCount || 5, 1), EDITORIAL_PAGE_SIZE);
               const usesSkeletonCarousel = expectedRows > EDITORIAL_PAGE_SIZE;
               const fromDelay = staggerOffsets[idx] || 0;
@@ -1612,7 +1777,7 @@ export function VocabSentenceCatalogHub({
                     {cat.name}
                   </h2>
                   <span className="text-xs font-medium text-sub tabular-nums shrink-0">
-                    ({displayedTotal} chủ đề)
+                    ({displayedTotal} bài)
                   </span>
                 </>
               );
@@ -1649,7 +1814,7 @@ export function VocabSentenceCatalogHub({
                         count={expectedRows}
                         from={fromDelay}
                         layout={usesSkeletonCarousel ? "carousel" : "grid"}
-                        label={`Đang tải mục ${cat.name}`}
+                        label={`Đang tải chủ đề ${cat.name}`}
                       />
                     </>
                   ) : st.status === "error" ? (
@@ -1687,18 +1852,20 @@ export function VocabSentenceCatalogHub({
                         </div>
                       </div>
                       <p className="py-4 text-xs sm:text-sm text-sub">
-                        Mục này chưa có chủ đề phù hợp.
+                        Chủ đề này chưa có bài học phù hợp.
                       </p>
                     </>
                   ) : (
                     <VocabCategoryCarouselDeck
-                      key={`${cat.slug}-${st.items.length}`}
+                      key={`${cat.slug}-${filterSignature}`}
                       categorySlug={cat.slug}
                       categoryName={cat.name}
                       items={st.items}
                       total={st.total}
-                      viewAllHref={buildCategoryHref(cat.slug)}
-                      onViewAllClick={() => selectCategory(cat.slug)}
+                      isLoadingMore={st.isLoadingMore}
+                      loadMoreError={st.loadMoreError}
+                      onTriggerLoadMore={() => loadMoreCategoryThemes(cat.slug, false, st)}
+                      onRetryLoadMore={() => loadMoreCategoryThemes(cat.slug, true, st)}
                       headerLeft={headerLeft}
                       showCardProgress={showCardProgress}
                       resolveDisplayedLearnedCount={resolveDisplayedLearnedCount}

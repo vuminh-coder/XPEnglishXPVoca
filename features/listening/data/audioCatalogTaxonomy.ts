@@ -1,11 +1,14 @@
 import type { Prisma } from "@prisma/client";
 
 export type AudioSectionSlug =
-  | "daily-life"
-  | "travel-culture"
-  | "business-career"
-  | "tech-academic"
-  | "toeic";
+  | "daily-life-conversations"
+  | "shopping-home-services"
+  | "travel-hospitality"
+  | "workplace-hr-leadership"
+  | "finance-marketing-legal"
+  | "tech-ai-software"
+  | "health-energy-sustainability"
+  | "toeic-logistics-supply-chain";
 
 export type AudioTopicSlug = "all" | AudioSectionSlug | "completed";
 export type AudioLevelFilter = "Tất cả" | "A1-A2" | "B1-B2" | "C1-C2";
@@ -22,36 +25,313 @@ export const AUDIO_TOPIC_META: Record<
   AudioSectionSlug,
   { slug: AudioSectionSlug; name: string }
 > = {
-  "daily-life": { slug: "daily-life", name: "Giao tiếp & Đời sống" },
-  "travel-culture": { slug: "travel-culture", name: "Du lịch & Khám phá" },
-  "business-career": { slug: "business-career", name: "Công việc & Kinh doanh" },
-  "tech-academic": { slug: "tech-academic", name: "Công nghệ & Học thuật" },
-  toeic: { slug: "toeic", name: "Luyện nghe TOEIC" },
+  "daily-life-conversations": {
+    slug: "daily-life-conversations",
+    name: "Giao tiếp & Sinh hoạt Đời sống",
+  },
+  "shopping-home-services": {
+    slug: "shopping-home-services",
+    name: "Mua sắm, Nhà ở & Dịch vụ",
+  },
+  "travel-hospitality": {
+    slug: "travel-hospitality",
+    name: "Du lịch, Hàng không & Khách sạn",
+  },
+  "workplace-hr-leadership": {
+    slug: "workplace-hr-leadership",
+    name: "Công sở, Nhân sự & Điều hành",
+  },
+  "finance-marketing-legal": {
+    slug: "finance-marketing-legal",
+    name: "Tài chính, Marketing & Pháp lý",
+  },
+  "tech-ai-software": {
+    slug: "tech-ai-software",
+    name: "Công nghệ, AI & Kỹ thuật số",
+  },
+  "health-energy-sustainability": {
+    slug: "health-energy-sustainability",
+    name: "Y khoa, Năng lượng & Bền vững",
+  },
+  "toeic-logistics-supply-chain": {
+    slug: "toeic-logistics-supply-chain",
+    name: "TOEIC Kho vận & Chuỗi cung ứng",
+  },
+};
+
+export const LEGACY_AUDIO_TOPIC_ALIASES: Record<string, AudioSectionSlug> = {
+  "daily-life": "daily-life-conversations",
+  "travel-culture": "travel-hospitality",
+  "business-career": "workplace-hr-leadership",
+  "tech-academic": "tech-ai-software",
+  toeic: "toeic-logistics-supply-chain",
 };
 
 export const DICTATION_AUDIO_TOPIC_ORDER: AudioSectionSlug[] = [
-  "daily-life",
-  "travel-culture",
-  "toeic",
-  "business-career",
-  "tech-academic",
+  "daily-life-conversations",
+  "shopping-home-services",
+  "travel-hospitality",
+  "toeic-logistics-supply-chain",
+  "workplace-hr-leadership",
+  "finance-marketing-legal",
+  "tech-ai-software",
+  "health-energy-sustainability",
 ];
 
 export const SHADOWING_AUDIO_TOPIC_ORDER: AudioSectionSlug[] = [
-  "daily-life",
-  "travel-culture",
-  "business-career",
-  "tech-academic",
-  "toeic",
+  "daily-life-conversations",
+  "travel-hospitality",
+  "shopping-home-services",
+  "workplace-hr-leadership",
+  "tech-ai-software",
+  "finance-marketing-legal",
+  "health-energy-sustainability",
+  "toeic-logistics-supply-chain",
 ];
 
-export const DEFAULT_AUDIO_TOPIC_COUNTS: Record<AudioSectionSlug, number> = {
-  "daily-life": 17,
-  "travel-culture": 19,
-  "business-career": 31,
-  "tech-academic": 27,
-  toeic: 26,
+/**
+ * Deterministic 1:1 mapping for all 179 Audio lessons (16–41 lessons per topic, total = 179).
+ * Prevents cross-category substring contamination (e.g. pharmacy ending up in Tech/Science
+ * or agriculture ending up in Daily Conversations).
+ */
+export const AUDIO_LESSON_TOPIC_MAP: Record<string, AudioSectionSlug> = {
+  // 1. Giao tiếp & Sinh hoạt Đời sống (41)
+  listen_a1_001: "daily-life-conversations",
+  listen_rm_u1_greetings: "daily-life-conversations",
+  listen_rm_u2_intro: "daily-life-conversations",
+  shadow_rm_u2_intro: "daily-life-conversations",
+  listen_rm_u3_numbers: "daily-life-conversations",
+  listen_rm_u4_colors: "daily-life-conversations",
+  shadow_rm_u4_colors: "daily-life-conversations",
+  listen_rm_u5_family: "daily-life-conversations",
+  listen_rm_u6_daily: "daily-life-conversations",
+  shadow_rm_u6_daily: "daily-life-conversations",
+  listen_rm_u10_emotions: "daily-life-conversations",
+  shadow_rm_u10_emotions: "daily-life-conversations",
+  listen_rm_u11_time: "daily-life-conversations",
+  shadow_rm_u12_animals: "daily-life-conversations",
+  listen_rm_u13_body: "daily-life-conversations",
+  listen_rm_u17_weather: "daily-life-conversations",
+  listen_rm_u19_school: "daily-life-conversations",
+  listen_rm_u21_hobbies: "daily-life-conversations",
+  listen_dl_001: "daily-life-conversations",
+  listen_dl_009: "daily-life-conversations",
+  listen_dl_010: "daily-life-conversations",
+  listen_dl_011: "daily-life-conversations",
+  listen_dl_012: "daily-life-conversations",
+  listen_dl_013: "daily-life-conversations",
+  listen_dl_014: "daily-life-conversations",
+  listen_dl_015: "daily-life-conversations",
+  listen_dl_016: "daily-life-conversations",
+  listen_dl_017: "daily-life-conversations",
+  listen_dl_018: "daily-life-conversations",
+  listen_dl_019: "daily-life-conversations",
+  listen_dl_020: "daily-life-conversations",
+  listen_dl_021: "daily-life-conversations",
+  listen_dl_022: "daily-life-conversations",
+  listen_dl_023: "daily-life-conversations",
+  listen_dl_024: "daily-life-conversations",
+  listen_dl_025: "daily-life-conversations",
+  listen_dl_026: "daily-life-conversations",
+  listen_dl_027: "daily-life-conversations",
+  listen_dl_028: "daily-life-conversations",
+  listen_dl_029: "daily-life-conversations",
+  listen_dl_030: "daily-life-conversations",
+
+  // 2. Mua sắm, Nhà ở & Dịch vụ (22)
+  listen_a1_004: "shopping-home-services",
+  listen_a1_005: "shopping-home-services",
+  listen_003: "shopping-home-services",
+  listen_rm_u7_home: "shopping-home-services",
+  listen_rm_u14_clothes: "shopping-home-services",
+  shadow_rm_u14_clothes: "shopping-home-services",
+  shadow_rm_u18_shopping: "shopping-home-services",
+  listen_dl_002: "shopping-home-services",
+  listen_dl_003: "shopping-home-services",
+  listen_dl_004: "shopping-home-services",
+  listen_dl_005: "shopping-home-services",
+  listen_dl_006: "shopping-home-services",
+  listen_dl_007: "shopping-home-services",
+  listen_dl_008: "shopping-home-services",
+  listen_toeic_q3_003: "shopping-home-services",
+  listen_toeic_q3_014: "shopping-home-services",
+  listen_toeic_q3_019: "shopping-home-services",
+  listen_toeic_q3_028: "shopping-home-services",
+  listen_toeic_q3_061: "shopping-home-services",
+  listen_toeic_q3_062: "shopping-home-services",
+  listen_toeic_q3_067: "shopping-home-services",
+  listen_toeic_q3_097: "shopping-home-services",
+
+  // 3. Du lịch, Hàng không & Khách sạn (19)
+  listen_a1_002: "travel-hospitality",
+  listen_a1_003: "travel-hospitality",
+  listen_002: "travel-hospitality",
+  listen_rm_u16_transport: "travel-hospitality",
+  shadow_rm_u16_transport: "travel-hospitality",
+  shadow_rm_u24_airport: "travel-hospitality",
+  shadow_ext_001: "travel-hospitality",
+  shadow_ext_005: "travel-hospitality",
+  listen_toeic_q3_027: "travel-hospitality",
+  listen_toeic_q3_045: "travel-hospitality",
+  listen_toeic_q3_060: "travel-hospitality",
+  listen_toeic_q3_065: "travel-hospitality",
+  listen_toeic_q3_072: "travel-hospitality",
+  listen_toeic_q3_074: "travel-hospitality",
+  listen_toeic_q3_081: "travel-hospitality",
+  listen_toeic_q3_082: "travel-hospitality",
+  listen_toeic_q3_092: "travel-hospitality",
+  listen_toeic_q3_095: "travel-hospitality",
+  listen_toeic_q3_101: "travel-hospitality",
+
+  // 4. Công sở, Nhân sự & Điều hành (19)
+  listen_001: "workplace-hr-leadership",
+  listen_rm_u20_jobs: "workplace-hr-leadership",
+  shadow_rm_u20_jobs: "workplace-hr-leadership",
+  shadow_ext_002: "workplace-hr-leadership",
+  shadow_ext_006: "workplace-hr-leadership",
+  listen_toeic_q3_004: "workplace-hr-leadership",
+  listen_toeic_q3_009: "workplace-hr-leadership",
+  listen_toeic_q3_010: "workplace-hr-leadership",
+  listen_toeic_q3_015: "workplace-hr-leadership",
+  listen_toeic_q3_016: "workplace-hr-leadership",
+  listen_toeic_q3_017: "workplace-hr-leadership",
+  listen_toeic_q3_029: "workplace-hr-leadership",
+  listen_toeic_q3_030: "workplace-hr-leadership",
+  listen_toeic_q3_031: "workplace-hr-leadership",
+  listen_toeic_q3_043: "workplace-hr-leadership",
+  listen_toeic_q3_070: "workplace-hr-leadership",
+  listen_toeic_q3_071: "workplace-hr-leadership",
+  listen_toeic_q3_077: "workplace-hr-leadership",
+  listen_toeic_q3_083: "workplace-hr-leadership",
+
+  // 5. Tài chính, Marketing & Pháp lý (24)
+  listen_c1_002: "finance-marketing-legal",
+  shadow_ext_008: "finance-marketing-legal",
+  shadow_ext_010: "finance-marketing-legal",
+  shadow_ext_012: "finance-marketing-legal",
+  listen_toeic_q3_001: "finance-marketing-legal",
+  listen_toeic_q3_002: "finance-marketing-legal",
+  listen_toeic_q3_005: "finance-marketing-legal",
+  listen_toeic_q3_008: "finance-marketing-legal",
+  listen_toeic_q3_011: "finance-marketing-legal",
+  listen_toeic_q3_020: "finance-marketing-legal",
+  listen_toeic_q3_037: "finance-marketing-legal",
+  listen_toeic_q3_038: "finance-marketing-legal",
+  listen_toeic_q3_039: "finance-marketing-legal",
+  listen_toeic_q3_040: "finance-marketing-legal",
+  listen_toeic_q3_041: "finance-marketing-legal",
+  listen_toeic_q3_047: "finance-marketing-legal",
+  listen_toeic_q3_049: "finance-marketing-legal",
+  listen_toeic_q3_052: "finance-marketing-legal",
+  listen_toeic_q3_066: "finance-marketing-legal",
+  listen_toeic_q3_069: "finance-marketing-legal",
+  listen_toeic_q3_076: "finance-marketing-legal",
+  listen_toeic_q3_080: "finance-marketing-legal",
+  listen_toeic_q3_084: "finance-marketing-legal",
+  listen_toeic_q3_100: "finance-marketing-legal",
+
+  // 6. Công nghệ, AI & Kỹ thuật số (19)
+  listen_c1_001: "tech-ai-software",
+  shadow_ext_004: "tech-ai-software",
+  shadow_ext_009: "tech-ai-software",
+  listen_toeic_q3_006: "tech-ai-software",
+  listen_toeic_q3_012: "tech-ai-software",
+  listen_toeic_q3_018: "tech-ai-software",
+  listen_toeic_q3_021: "tech-ai-software",
+  listen_toeic_q3_022: "tech-ai-software",
+  listen_toeic_q3_023: "tech-ai-software",
+  listen_toeic_q3_024: "tech-ai-software",
+  listen_toeic_q3_025: "tech-ai-software",
+  listen_toeic_q3_026: "tech-ai-software",
+  listen_toeic_q3_055: "tech-ai-software",
+  listen_toeic_q3_073: "tech-ai-software",
+  listen_toeic_q3_075: "tech-ai-software",
+  listen_toeic_q3_079: "tech-ai-software",
+  listen_toeic_q3_087: "tech-ai-software",
+  listen_toeic_q3_090: "tech-ai-software",
+  listen_toeic_q3_096: "tech-ai-software",
+
+  // 7. Y khoa, Năng lượng & Bền vững (16)
+  shadow_ext_003: "health-energy-sustainability",
+  shadow_ext_011: "health-energy-sustainability",
+  listen_toeic_q3_013: "health-energy-sustainability",
+  listen_toeic_q3_042: "health-energy-sustainability",
+  listen_toeic_q3_048: "health-energy-sustainability",
+  listen_toeic_q3_051: "health-energy-sustainability",
+  listen_toeic_q3_058: "health-energy-sustainability",
+  listen_toeic_q3_059: "health-energy-sustainability",
+  listen_toeic_q3_064: "health-energy-sustainability",
+  listen_toeic_q3_085: "health-energy-sustainability",
+  listen_toeic_q3_086: "health-energy-sustainability",
+  listen_toeic_q3_089: "health-energy-sustainability",
+  listen_toeic_q3_091: "health-energy-sustainability",
+  listen_toeic_q3_093: "health-energy-sustainability",
+  listen_toeic_q3_094: "health-energy-sustainability",
+  listen_toeic_q3_098: "health-energy-sustainability",
+
+  // 8. TOEIC Kho vận & Chuỗi cung ứng (19)
+  shadow_ext_007: "toeic-logistics-supply-chain",
+  listen_toeic_q3_007: "toeic-logistics-supply-chain",
+  listen_toeic_q3_032: "toeic-logistics-supply-chain",
+  listen_toeic_q3_033: "toeic-logistics-supply-chain",
+  listen_toeic_q3_034: "toeic-logistics-supply-chain",
+  listen_toeic_q3_035: "toeic-logistics-supply-chain",
+  listen_toeic_q3_036: "toeic-logistics-supply-chain",
+  listen_toeic_q3_044: "toeic-logistics-supply-chain",
+  listen_toeic_q3_046: "toeic-logistics-supply-chain",
+  listen_toeic_q3_050: "toeic-logistics-supply-chain",
+  listen_toeic_q3_053: "toeic-logistics-supply-chain",
+  listen_toeic_q3_054: "toeic-logistics-supply-chain",
+  listen_toeic_q3_056: "toeic-logistics-supply-chain",
+  listen_toeic_q3_057: "toeic-logistics-supply-chain",
+  listen_toeic_q3_063: "toeic-logistics-supply-chain",
+  listen_toeic_q3_068: "toeic-logistics-supply-chain",
+  listen_toeic_q3_078: "toeic-logistics-supply-chain",
+  listen_toeic_q3_088: "toeic-logistics-supply-chain",
+  listen_toeic_q3_099: "toeic-logistics-supply-chain",
 };
+
+export const ALL_MAPPED_AUDIO_LESSON_IDS: string[] = Object.keys(AUDIO_LESSON_TOPIC_MAP);
+
+export function createEmptyAudioTopicCounts(): Record<AudioSectionSlug, number> {
+  return {
+    "daily-life-conversations": 0,
+    "shopping-home-services": 0,
+    "travel-hospitality": 0,
+    "workplace-hr-leadership": 0,
+    "finance-marketing-legal": 0,
+    "tech-ai-software": 0,
+    "health-energy-sustainability": 0,
+    "toeic-logistics-supply-chain": 0,
+  };
+}
+
+export const DEFAULT_AUDIO_TOPIC_COUNTS: Record<AudioSectionSlug, number> = (() => {
+  const counts = createEmptyAudioTopicCounts();
+  for (const slug of Object.values(AUDIO_LESSON_TOPIC_MAP)) {
+    counts[slug] += 1;
+  }
+  return counts;
+})();
+
+export function normalizeAudioSectionSlug(slug?: string | null): AudioSectionSlug | null {
+  if (!slug) return null;
+  const normalized = slug.trim().toLowerCase();
+  if (normalized in AUDIO_TOPIC_META) {
+    return normalized as AudioSectionSlug;
+  }
+  if (normalized in LEGACY_AUDIO_TOPIC_ALIASES) {
+    return LEGACY_AUDIO_TOPIC_ALIASES[normalized];
+  }
+  return null;
+}
+
+export function normalizeAudioTopicSlug(slug?: string | null): AudioTopicSlug {
+  if (!slug) return "all";
+  const trimmed = slug.trim().toLowerCase();
+  if (trimmed === "all" || trimmed === "completed") return trimmed;
+  return normalizeAudioSectionSlug(trimmed) || "all";
+}
 
 export function getAudioTopicOrderForMode(
   practiceMode: "dictation" | "shadowing"
@@ -73,437 +353,155 @@ export function getDefaultAudioTopicsForMode(
 }
 
 export function isValidAudioSectionSlug(slug: string): slug is AudioSectionSlug {
-  return slug in AUDIO_TOPIC_META;
+  return slug in AUDIO_TOPIC_META || slug in LEGACY_AUDIO_TOPIC_ALIASES;
 }
 
-const TRAVEL_KEYWORDS = [
-  "flight",
-  "airport",
-  "runway",
-  "boarding",
-  "airline",
-  "aircraft",
-  "hotel",
-  "housekeeping",
-  "resort",
-  "cruise",
-  "retreat",
-  "venue",
-  "convention",
-  "concierge",
-  "check-in",
-  "directions",
-  "metro",
-  "train ticket",
-  "passport",
-] as const;
-
-const TOEIC_LOGISTICS_KEYWORDS = [
-  "supply chain",
-  "inventory",
-  "warehouse",
-  "customs",
-  "tariff",
-  "bill of lading",
-  "freight",
-  "incoterms",
-  "port congestion",
-  "container",
-  "letter of credit",
-  "assembly line",
-  "courier",
-  "fleet",
-  "fulfillment",
-  "intermodal",
-  "cargo",
-  "safety audit",
-  "safety compliance",
-  "project timeline",
-  "agricultural commodities",
-  "shipping",
-] as const;
-
-const TECH_KEYWORDS = [
-  "cloud",
-  "devops",
-  "cybersecurity",
-  "phishing",
-  "api gateway",
-  "software",
-  "data analytics",
-  "ui/ux",
-  "video game",
-  "edtech",
-  "payment gateway",
-  "fraud",
-  "it security",
-  "it project",
-  "system downtime",
-  "5g",
-  "fiber optic",
-  "artificial intelligence",
-  "neural",
-  "fintech",
-  "solar",
-  "wind turbine",
-  "renewable",
-  "nuclear",
-  "battery",
-  "pharmaceutical",
-  "clinical",
-  "pharma",
-  "doctor",
-  "patent",
-  "trademark",
-  "thesis",
-  "university",
-  "agritech",
-  "smart farming",
-  "sustainability",
-  "radiation",
-] as const;
-
-const BUSINESS_KEYWORDS = [
-  "marketing",
-  "sales",
-  "product launch",
-  "onboarding",
-  "budget",
-  "expense",
-  "financial",
-  "revenue",
-  "performance review",
-  "client meeting",
-  "interview",
-  "recruitment",
-  "upskilling",
-  "leadership",
-  "workplace",
-  "press conference",
-  "crisis",
-  "rebranding",
-  "earnings",
-  "dividend",
-  "mutual fund",
-  "venture capital",
-  "acquisition",
-  "due diligence",
-  "loan",
-  "credit",
-  "tax audit",
-  "insurance",
-  "legal contract",
-  "nondisclosure",
-  "risk assessment",
-  "commercial lease",
-  "commercial property",
-  "office relocation",
-  "office building",
-  "conference keynote",
-  "central bank",
-  "packaging",
-  "supplier",
-  "export",
-] as const;
-
-const DAILY_KEYWORDS = [
-  "bakery",
-  "breakfast",
-  "brunch",
-  "café",
-  "coffee",
-  "grocery",
-  "shopping",
-  "retail store",
-  "apparel",
-  "warranty",
-  "loyalty program",
-  "wellness",
-  "gym",
-  "fitness",
-  "yoga",
-  "pharmacy",
-  "cold medicine",
-  "roommate",
-  "chores",
-  "takeout",
-  "allergy",
-  "apartment hunting",
-  "lease utilities",
-  "internet outage",
-  "minimalist",
-  "digital detox",
-  "etiquette",
-  "hosting guests",
-  "health insurance",
-  "customer support",
-  "customer care",
-  "refund",
-  "restaurant",
-  "menu",
-  "open house",
-  "mortgage",
-  "residential property",
-  "parking",
-  "facility maintenance",
-  "hvac",
-  "family",
-  "morning routine",
-  "evening chores",
-  "apartment",
-  "emotions",
-  "hobbies",
-  "weather",
-  "colors",
-  "numbers",
-  "greetings",
-  "organic agriculture",
-  "cattle",
-  "media production",
-] as const;
-
-function hasAnyKeyword(text: string, keywords: readonly string[]): boolean {
-  return keywords.some((kw) => text.includes(kw));
+export function getAudioTopicLessonIds(topicSlug: AudioSectionSlug): string[] {
+  return Object.entries(AUDIO_LESSON_TOPIC_MAP)
+    .filter(([, slug]) => slug === topicSlug)
+    .map(([id]) => id);
 }
 
 export function resolveAudioTopicSlug(lesson: {
+  id?: string | null;
   category?: string | null;
   title?: string | null;
 }): AudioSectionSlug {
+  const id = String(lesson?.id || "").trim();
+  if (id && id in AUDIO_LESSON_TOPIC_MAP) {
+    return AUDIO_LESSON_TOPIC_MAP[id];
+  }
+
   const cat = String(lesson?.category || "").trim().toLowerCase();
   const title = String(lesson?.title || "").trim().toLowerCase();
   const combined = `${cat} ${title}`;
 
-  if (
-    cat === "travel" ||
-    cat.includes("travel") ||
-    cat.includes("hospitality") ||
-    cat.includes("tourism") ||
-    hasAnyKeyword(combined, TRAVEL_KEYWORDS)
-  ) {
-    return "travel-culture";
+  if (/\b(supply chain|customs|freight|incoterms|warehouse|logistics|shipping|cargo)\b/.test(combined)) {
+    return "toeic-logistics-supply-chain";
   }
-
-  if (
-    cat.includes("logistics") ||
-    hasAnyKeyword(combined, TOEIC_LOGISTICS_KEYWORDS)
-  ) {
-    return "toeic";
+  if (/\b(airport|flight|airline|hotel|resort|cruise|check-in|restaurant|menu|travel|tourism|directions)\b/.test(combined)) {
+    return "travel-hospitality";
   }
-
-  if (
-    cat === "technology" ||
-    cat.includes("tech") ||
-    cat.includes("healthcare") ||
-    cat.includes("software") ||
-    cat.includes("academic") ||
-    cat.includes("ai &") ||
-    cat === "ai" ||
-    cat.includes("energy") ||
-    cat.includes("science") ||
-    hasAnyKeyword(combined, TECH_KEYWORDS)
-  ) {
-    return "tech-academic";
+  if (/\b(clinical|pharma|hospital|renewable|solar|wind|nuclear|sustainability|energy|agriculture)\b/.test(combined)) {
+    return "health-energy-sustainability";
   }
-
-  if (
-    cat.includes("business") ||
-    cat.includes("career") ||
-    cat.includes("work") ||
-    cat.includes("office") ||
-    cat.includes("finance") ||
-    cat.includes("startup") ||
-    cat.includes("investment") ||
-    cat.includes("pr &") ||
-    cat.includes("leadership") ||
-    cat.includes("m&a") ||
-    hasAnyKeyword(combined, BUSINESS_KEYWORDS)
-  ) {
-    return "business-career";
+  if (/\b(software|cloud|devops|cybersecurity|ai|neural|fintech|5g|edtech|api|data analytics|technology)\b/.test(combined)) {
+    return "tech-ai-software";
   }
-
-  if (
-    cat === "daily life" ||
-    cat === "daily conversations" ||
-    cat === "shopping" ||
-    cat === "lifestyle" ||
-    cat === "nature" ||
-    hasAnyKeyword(combined, DAILY_KEYWORDS)
-  ) {
-    return "daily-life";
+  if (/\b(finance|budget|revenue|dividend|venture capital|m&a|acquisition|loan|credit|tax|insurance|legal|contract|marketing|rebranding)\b/.test(combined)) {
+    return "finance-marketing-legal";
   }
-
+  if (/\b(onboarding|interview|recruitment|leadership|relocation|office|meeting|hr|workplace|career)\b/.test(combined)) {
+    return "workplace-hr-leadership";
+  }
+  if (/\b(shopping|grocery|retail|warranty|loyalty|apartment|roommate|pharmacy|fitness|takeout|customer care|refund|clothes)\b/.test(combined)) {
+    return "shopping-home-services";
+  }
   if (cat.includes("toeic") || cat.includes("ielts")) {
-    return "toeic";
+    return "toeic-logistics-supply-chain";
   }
-
-  return "daily-life";
+  return "daily-life-conversations";
 }
 
-function buildCombinedKeywordOr(
-  keywords: readonly string[]
-): Prisma.ListeningLessonWhereInput[] {
-  const out: Prisma.ListeningLessonWhereInput[] = [];
-  for (const kw of keywords) {
-    out.push({ category: { contains: kw, mode: "insensitive" } });
-    out.push({ title: { contains: kw, mode: "insensitive" } });
+function buildFallbackTopicPrismaWhere(topic: AudioSectionSlug): Prisma.ListeningLessonWhereInput {
+  switch (topic) {
+    case "travel-hospitality":
+      return {
+        OR: [
+          { category: { contains: "travel", mode: "insensitive" } },
+          { category: { contains: "hospitality", mode: "insensitive" } },
+          { title: { contains: "airport", mode: "insensitive" } },
+          { title: { contains: "hotel", mode: "insensitive" } },
+          { title: { contains: "flight", mode: "insensitive" } },
+        ],
+      };
+    case "shopping-home-services":
+      return {
+        OR: [
+          { category: { contains: "shopping", mode: "insensitive" } },
+          { title: { contains: "grocery", mode: "insensitive" } },
+          { title: { contains: "retail", mode: "insensitive" } },
+          { title: { contains: "apartment", mode: "insensitive" } },
+          { title: { contains: "customer support", mode: "insensitive" } },
+        ],
+      };
+    case "workplace-hr-leadership":
+      return {
+        OR: [
+          { category: { contains: "career", mode: "insensitive" } },
+          { category: { contains: "leadership", mode: "insensitive" } },
+          { category: { contains: "business", mode: "insensitive" } },
+          { title: { contains: "interview", mode: "insensitive" } },
+          { title: { contains: "office", mode: "insensitive" } },
+        ],
+      };
+    case "finance-marketing-legal":
+      return {
+        OR: [
+          { category: { contains: "finance", mode: "insensitive" } },
+          { category: { contains: "marketing", mode: "insensitive" } },
+          { title: { contains: "budget", mode: "insensitive" } },
+          { title: { contains: "revenue", mode: "insensitive" } },
+          { title: { contains: "insurance", mode: "insensitive" } },
+        ],
+      };
+    case "tech-ai-software":
+      return {
+        OR: [
+          { category: { contains: "tech", mode: "insensitive" } },
+          { category: { contains: "software", mode: "insensitive" } },
+          { category: { equals: "ai", mode: "insensitive" } },
+          { title: { contains: "cloud", mode: "insensitive" } },
+          { title: { contains: "software", mode: "insensitive" } },
+        ],
+      };
+    case "health-energy-sustainability":
+      return {
+        OR: [
+          { category: { contains: "healthcare", mode: "insensitive" } },
+          { category: { contains: "energy", mode: "insensitive" } },
+          { title: { contains: "renewable", mode: "insensitive" } },
+          { title: { contains: "pharma", mode: "insensitive" } },
+        ],
+      };
+    case "toeic-logistics-supply-chain":
+      return {
+        OR: [
+          { category: { contains: "toeic", mode: "insensitive" } },
+          { category: { contains: "logistics", mode: "insensitive" } },
+          { title: { contains: "supply chain", mode: "insensitive" } },
+        ],
+      };
+    case "daily-life-conversations":
+    default:
+      return {
+        OR: [
+          { category: { equals: "daily life", mode: "insensitive" } },
+          { category: { equals: "daily conversations", mode: "insensitive" } },
+          { category: { contains: "lifestyle", mode: "insensitive" } },
+          { category: { contains: "education", mode: "insensitive" } },
+        ],
+      };
   }
-  return out;
 }
-
-const TRAVEL_RAW_WHERE: Prisma.ListeningLessonWhereInput = {
-  OR: [
-    { category: { contains: "travel", mode: "insensitive" } },
-    { category: { contains: "hospitality", mode: "insensitive" } },
-    { category: { contains: "tourism", mode: "insensitive" } },
-    ...buildCombinedKeywordOr(TRAVEL_KEYWORDS),
-  ],
-};
-
-const TOEIC_LOGISTICS_RAW_WHERE: Prisma.ListeningLessonWhereInput = {
-  OR: [
-    { category: { contains: "logistics", mode: "insensitive" } },
-    ...buildCombinedKeywordOr(TOEIC_LOGISTICS_KEYWORDS),
-  ],
-};
-
-const TECH_RAW_WHERE: Prisma.ListeningLessonWhereInput = {
-  OR: [
-    { category: { equals: "technology", mode: "insensitive" } },
-    { category: { contains: "tech", mode: "insensitive" } },
-    { category: { contains: "healthcare", mode: "insensitive" } },
-    { category: { contains: "software", mode: "insensitive" } },
-    { category: { contains: "academic", mode: "insensitive" } },
-    { category: { contains: "ai &", mode: "insensitive" } },
-    { category: { equals: "ai", mode: "insensitive" } },
-    { category: { contains: "energy", mode: "insensitive" } },
-    { category: { contains: "science", mode: "insensitive" } },
-    ...buildCombinedKeywordOr(TECH_KEYWORDS),
-  ],
-};
-
-const BUSINESS_RAW_WHERE: Prisma.ListeningLessonWhereInput = {
-  OR: [
-    { category: { contains: "business", mode: "insensitive" } },
-    { category: { contains: "career", mode: "insensitive" } },
-    { category: { contains: "work", mode: "insensitive" } },
-    { category: { contains: "office", mode: "insensitive" } },
-    { category: { contains: "finance", mode: "insensitive" } },
-    { category: { contains: "startup", mode: "insensitive" } },
-    { category: { contains: "investment", mode: "insensitive" } },
-    { category: { contains: "pr &", mode: "insensitive" } },
-    { category: { contains: "leadership", mode: "insensitive" } },
-    { category: { contains: "m&a", mode: "insensitive" } },
-    ...buildCombinedKeywordOr(BUSINESS_KEYWORDS),
-  ],
-};
-
-const DAILY_EXPLICIT_RAW_WHERE: Prisma.ListeningLessonWhereInput = {
-  OR: [
-    { category: { equals: "daily life", mode: "insensitive" } },
-    { category: { equals: "daily conversations", mode: "insensitive" } },
-    { category: { equals: "shopping", mode: "insensitive" } },
-    { category: { equals: "lifestyle", mode: "insensitive" } },
-    { category: { equals: "nature", mode: "insensitive" } },
-    ...buildCombinedKeywordOr(DAILY_KEYWORDS),
-  ],
-};
-
-const TOEIC_OR_IELTS_CAT_RAW_WHERE: Prisma.ListeningLessonWhereInput = {
-  OR: [
-    { category: { contains: "toeic", mode: "insensitive" } },
-    { category: { contains: "ielts", mode: "insensitive" } },
-  ],
-};
 
 /**
- * Constructs a Prisma `where` clause whose matched set is strictly equivalent
- * to `resolveAudioTopicSlug(lesson) === topic` (priority-ordered cascade).
+ * Constructs a deterministic Prisma `where` clause aligned 1:1 with `AUDIO_LESSON_TOPIC_MAP`
+ * while gracefully classifying any dynamic/admin custom DB rows outside the static map.
  */
 export function buildAudioTopicPrismaWhere(
-  topic: AudioSectionSlug
+  rawTopic: string
 ): Prisma.ListeningLessonWhereInput {
-  if (topic === "travel-culture") {
-    return TRAVEL_RAW_WHERE;
-  }
-
-  if (topic === "tech-academic") {
-    return {
-      AND: [
-        TECH_RAW_WHERE,
-        { NOT: { OR: [TRAVEL_RAW_WHERE, TOEIC_LOGISTICS_RAW_WHERE] } },
-      ],
-    };
-  }
-
-  if (topic === "business-career") {
-    return {
-      AND: [
-        BUSINESS_RAW_WHERE,
-        {
-          NOT: {
-            OR: [TRAVEL_RAW_WHERE, TOEIC_LOGISTICS_RAW_WHERE, TECH_RAW_WHERE],
-          },
-        },
-      ],
-    };
-  }
-
-  if (topic === "toeic") {
-    return {
-      OR: [
-        {
-          AND: [TOEIC_LOGISTICS_RAW_WHERE, { NOT: TRAVEL_RAW_WHERE }],
-        },
-        {
-          AND: [
-            TOEIC_OR_IELTS_CAT_RAW_WHERE,
-            {
-              NOT: {
-                OR: [
-                  TRAVEL_RAW_WHERE,
-                  TOEIC_LOGISTICS_RAW_WHERE,
-                  TECH_RAW_WHERE,
-                  BUSINESS_RAW_WHERE,
-                  DAILY_EXPLICIT_RAW_WHERE,
-                ],
-              },
-            },
-          ],
-        },
-      ],
-    };
-  }
-
-  // `daily-life`: explicit daily branch (excluding earlier branches) OR catch-all fallback
+  const topic = normalizeAudioSectionSlug(rawTopic) || "daily-life-conversations";
+  const mappedIds = getAudioTopicLessonIds(topic);
   return {
     OR: [
+      { id: { in: mappedIds } },
       {
         AND: [
-          DAILY_EXPLICIT_RAW_WHERE,
-          {
-            NOT: {
-              OR: [
-                TRAVEL_RAW_WHERE,
-                TOEIC_LOGISTICS_RAW_WHERE,
-                TECH_RAW_WHERE,
-                BUSINESS_RAW_WHERE,
-              ],
-            },
-          },
+          { id: { notIn: ALL_MAPPED_AUDIO_LESSON_IDS } },
+          buildFallbackTopicPrismaWhere(topic),
         ],
-      },
-      {
-        NOT: {
-          OR: [
-            TRAVEL_RAW_WHERE,
-            TOEIC_LOGISTICS_RAW_WHERE,
-            TECH_RAW_WHERE,
-            BUSINESS_RAW_WHERE,
-            DAILY_EXPLICIT_RAW_WHERE,
-            TOEIC_OR_IELTS_CAT_RAW_WHERE,
-          ],
-        },
       },
     ],
   };
@@ -654,15 +652,18 @@ export function formatAudioCardCategory(
   topicSlug: AudioSectionSlug
 ): string {
   const catLower = String(rawCat || "").toLowerCase();
-  if (catLower.includes("toeic") && topicSlug !== "toeic") {
+  if (catLower.includes("toeic")) {
     const shortTopicMap: Record<AudioSectionSlug, string> = {
-      "daily-life": "Đời sống • TOEIC",
-      "travel-culture": "Du lịch • TOEIC",
-      "business-career": "Kinh doanh • TOEIC",
-      "tech-academic": "Công nghệ • TOEIC",
-      toeic: "TOEIC Nghe",
+      "daily-life-conversations": "Đời sống • TOEIC",
+      "shopping-home-services": "Dịch vụ • TOEIC",
+      "travel-hospitality": "Du lịch • TOEIC",
+      "workplace-hr-leadership": "Công sở • TOEIC",
+      "finance-marketing-legal": "Tài chính • TOEIC",
+      "tech-ai-software": "Công nghệ • TOEIC",
+      "health-energy-sustainability": "Y khoa & Xanh • TOEIC",
+      "toeic-logistics-supply-chain": "Kho vận • TOEIC",
     };
-    return shortTopicMap[topicSlug];
+    return shortTopicMap[topicSlug] || "TOEIC Nghe";
   }
   return translateCategoryLabel(rawCat);
 }
@@ -691,18 +692,29 @@ export function parseDurationToSeconds(duration?: string | number): number {
   return Math.round(num);
 }
 
+/**
+ * Prioritizes full conversational/speech dialogues first (and shadow roleplays ahead in Shadowing),
+ * placing short 4-sentence TOEIC drills behind dialogues so initial slides feel rich and varied.
+ */
 export function prioritizeCuratedLessonsFirst<T extends { id?: string | number }>(
-  items: T[]
+  items: T[],
+  practiceMode: "dictation" | "shadowing" = "dictation"
 ): T[] {
-  const curatedDialogs: T[] = [];
+  const richShadowing: T[] = [];
+  const richDialogs: T[] = [];
   const toeicDrills: T[] = [];
   for (const item of items) {
     const id = String(item?.id || "").toLowerCase();
     if (id.startsWith("listen_toeic_") || id.startsWith("toeic-")) {
       toeicDrills.push(item);
+    } else if (id.startsWith("shadow_")) {
+      richShadowing.push(item);
     } else {
-      curatedDialogs.push(item);
+      richDialogs.push(item);
     }
   }
-  return [...curatedDialogs, ...toeicDrills];
+  if (practiceMode === "shadowing") {
+    return [...richShadowing, ...richDialogs, ...toeicDrills];
+  }
+  return [...richDialogs, ...richShadowing, ...toeicDrills];
 }

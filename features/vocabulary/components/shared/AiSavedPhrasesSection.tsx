@@ -63,7 +63,7 @@ export function AiSavedPhrasesSection({ items }: AiSavedPhrasesSectionProps) {
               onClick={() => setExpanded((prev) => !prev)}
               className="h-9 px-3.5 rounded-full bg-surface-input border border-theme hover:bg-surface text-xs font-semibold font-sans text-main cursor-pointer transition-colors"
             >
-              {expanded ? "Thu gọn" : `Xem tất cả (${items.length})`}
+              {expanded ? "Thu gọn" : `Hiện đủ (${items.length})`}
             </button>
           )}
           <Link

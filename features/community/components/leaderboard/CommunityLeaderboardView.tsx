@@ -21,6 +21,8 @@ export const CommunityLeaderboardView: React.FC<CommunityLeaderboardViewProps> =
   const {
     totalCount,
     loading,
+    isAuthPending,
+    hasClientHydrated,
     loadError,
     period,
     setPeriod,
@@ -39,7 +41,7 @@ export const CommunityLeaderboardView: React.FC<CommunityLeaderboardViewProps> =
 
   const isAuthenticatedUser = Boolean(user && user.id && user.id !== "local_user");
   const isSearching = searchQuery.trim().length > 0;
-  const canShowSection = topDown([loading]);
+  const canShowSection = topDown([!hasClientHydrated || isAuthPending || loading]);
   const showLeaderboardBody = canShowSection(0);
   const showOutageNotice =
     showLeaderboardBody && Boolean(loadError) && !top1 && ranksFiltered.length === 0;
@@ -71,7 +73,7 @@ export const CommunityLeaderboardView: React.FC<CommunityLeaderboardViewProps> =
             <button
               type="button"
               onClick={() => {
-                void refetch();
+                void refetch({ forceRefresh: true });
               }}
               className="h-9 px-4 rounded-full bg-surface border border-theme hover:border-brand/40 text-xs font-semibold text-main inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center transition-colors"
             >
@@ -117,7 +119,10 @@ export const CommunityLeaderboardView: React.FC<CommunityLeaderboardViewProps> =
           />
         )}
 
-        <SeasonRankCard paused={!showLeaderboardBody} />
+        <SeasonRankCard
+          paused={!showLeaderboardBody}
+          userId={isAuthenticatedUser ? user?.id : null}
+        />
 
         <LeaderboardWeeklyRewardsWidget />
       </aside>

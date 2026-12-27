@@ -1,18 +1,18 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
-import { prisma } from "@/infrastructure/database/prisma";
-import { isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 import { matchThemeSearch } from "@/features/vocabulary/utils/vietnameseSearchUtils";
 import {
-  getStaticVocabToThemeLookup,
   mergeDbAndCuratedVocabularyThemes,
   normalizeVocabCategorySlug,
   type VocabThemeCatalogItem,
 } from "@/features/vocabulary/data/vocabularyCatalogTaxonomy";
-import { buildVocabThemesCacheKey } from "@/features/vocabulary/utils/vocabServerCache";
+import {
+  buildVocabThemesCacheKey,
+  loadVocabularyBaseDbSnapshot,
+} from "@/features/vocabulary/utils/vocabServerCache";
 
 export async function GET(request: Request) {
   try {
@@ -27,8 +27,8 @@ export async function GET(request: Request) {
     const search = (searchParams.get("search") || "").trim();
     const sort = (searchParams.get("sort") || "order").trim().toLowerCase();
     const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
-    const rawLimit = parseInt(searchParams.get("limit") || "8", 10);
-    const limit = Math.min(250, Math.max(1, Number.isFinite(rawLimit) ? rawLimit : 8));
+    const rawLimit = parseInt(searchParams.get("limit") || "15", 10);
+    const limit = Math.min(250, Math.max(1, Number.isFinite(rawLimit) ? rawLimit : 15));
     const skip = (page - 1) * limit;
 
     const rawUserId = await getAuthenticatedUserId(request).catch(() => null);
@@ -50,12 +50,14 @@ export async function GET(request: Request) {
       total: number;
     }>(cacheKey);
     if (cached) {
+      const hasMore = skip + cached.themes.length < cached.total;
       return NextResponse.json(
         {
           success: true,
           data: cached.themes,
           themes: cached.themes,
           total: cached.total,
+          hasMore,
           pagination: {
             total: cached.total,
             page,
@@ -74,64 +76,18 @@ export async function GET(request: Request) {
       );
     }
 
-    let dbRows: Array<{
-      id: string;
-      name: string;
-      nameVn: string;
-      icon: string | null;
-      orderIndex: number;
-      _count?: { vocabularies?: number };
-    }> = [];
-    let isFallback = false;
-
+    let snapshot;
     try {
-      if (typeof prisma?.vocabularyTheme?.findMany === "function") {
-        dbRows = await prisma.vocabularyTheme.findMany({
-          orderBy: [{ orderIndex: "asc" }, { id: "asc" }],
-          select: {
-            id: true,
-            name: true,
-            nameVn: true,
-            icon: true,
-            orderIndex: true,
-            _count: { select: { vocabularies: true } },
-          },
-        });
-      }
+      snapshot = await loadVocabularyBaseDbSnapshot(authUserId);
     } catch (err) {
-      if (!isDatabaseUnavailableError(err)) {
-        console.error("[API vocabulary/themes] Query error:", err);
-        return NextResponse.json(
-          { success: false, error: safeApiErrorMessage(err) },
-          { status: 500, headers: { "Cache-Control": "no-store" } }
-        );
-      }
-      isFallback = true;
-      console.warn("[API vocabulary/themes] DB unavailable, using curated fallback:", err);
+      console.error("[API vocabulary/themes] Query error:", err);
+      return NextResponse.json(
+        { success: false, error: safeApiErrorMessage(err) },
+        { status: 500, headers: { "Cache-Control": "no-store" } }
+      );
     }
 
-    const learnedByTheme: Record<string, number> = {};
-    if (authUserId && !isFallback && typeof prisma?.userVocabulary?.findMany === "function") {
-      try {
-        const progressRows = await prisma.userVocabulary.findMany({
-          where: { userId: authUserId, proficiency: { gt: 0 } },
-          select: {
-            vocabId: true,
-            vocabulary: { select: { themeId: true } },
-          },
-        });
-        const vocabToTheme = getStaticVocabToThemeLookup();
-        for (const row of progressRows) {
-          const tid = row.vocabulary?.themeId || (row.vocabId ? vocabToTheme.get(row.vocabId) : undefined);
-          if (tid) {
-            learnedByTheme[tid] = (learnedByTheme[tid] || 0) + 1;
-          }
-        }
-      } catch {
-        // Non-fatal fallback
-      }
-    }
-
+    const { dbRows, learnedByTheme, isFallback } = snapshot;
     let items = mergeDbAndCuratedVocabularyThemes(dbRows, learnedByTheme);
 
     if (category === "started" || level === "started") {
@@ -160,6 +116,7 @@ export async function GET(request: Request) {
 
     const total = items.length;
     const pagedThemes = items.slice(skip, skip + limit);
+    const hasMore = skip + pagedThemes.length < total;
 
     if (!isFallback) {
       memoryCache.set(cacheKey, { themes: pagedThemes, total }, 30);
@@ -171,6 +128,7 @@ export async function GET(request: Request) {
         data: pagedThemes,
         themes: pagedThemes,
         total,
+        hasMore,
         pagination: {
           total,
           page,

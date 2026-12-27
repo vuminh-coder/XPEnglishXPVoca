@@ -206,7 +206,9 @@ describe("Vocabulary Hub Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache
         const category = parsed.searchParams.get("category") || "all";
         const level = parsed.searchParams.get("level") || "all";
         const search = parsed.searchParams.get("search") || "";
-        const limit = Number(parsed.searchParams.get("limit") || "8");
+        const limit = Number(parsed.searchParams.get("limit") || "15");
+        const page = Math.max(1, Number(parsed.searchParams.get("page") || "1"));
+        const skip = (page - 1) * limit;
 
         if (options?.deferredByCategory?.[category]) {
           await options.deferredByCategory[category];
@@ -216,7 +218,10 @@ describe("Vocabulary Hub Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache
           await new Promise((r) => setTimeout(r, delayMs));
         }
 
-        if (options?.failCategories?.has(category)) {
+        if (
+          options?.failCategories?.has(category) ||
+          options?.failCategories?.has(`${category}:${page}`)
+        ) {
           return new Response(
             JSON.stringify({ success: false, error: `Simulated 500 on ${category}` }),
             { status: 500, headers: { "Content-Type": "application/json" } }
@@ -236,7 +241,7 @@ describe("Vocabulary Hub Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache
           items = items.slice(0, ov.itemsCount);
         }
         const resolvedTotal = ov?.total !== undefined ? ov.total : items.length;
-        const mapped = items.slice(0, limit).map((t) => ({
+        const mapped = items.slice(skip, skip + limit).map((t) => ({
           ...t,
           learnedCount: options?.learnedCountMap?.[t.id] ?? 0,
         }));
@@ -246,9 +251,9 @@ describe("Vocabulary Hub Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache
             success: true,
             category,
             total: resolvedTotal,
-            page: 1,
+            page,
             limit,
-            hasMore: resolvedTotal > limit,
+            hasMore: skip + mapped.length < resolvedTotal,
             themes: mapped,
           }),
           { status: 200, headers: { "Content-Type": "application/json" } }
@@ -316,18 +321,18 @@ describe("Vocabulary Hub Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache
     vi.restoreAllMocks();
   });
 
-  it("renders carousel skeleton strip with dimmed arrows & ascending --d stagger matching Listening-Speaking", async () => {
+  it("renders carousel skeleton strip with dimmed arrows, zero Xem tất cả shimmer, & ascending --d stagger", async () => {
     const { render } = await import("@testing-library/react");
     const { VocabularyCategorySectionSkeleton } = await import(
       "@/features/practice/components/skeletons/VocabularyThemeGridSkeleton"
     );
     const { container } = render(
       <VocabularyCategorySectionSkeleton
-        slug="basic-daily"
-        title="Cơ bản & Đời sống"
+        slug="basic-communication-people"
+        title="Giao tiếp, Con người & Sức khỏe"
         cefrRange="A1–A2"
-        themesCount={60}
-        rows={8}
+        themesCount={19}
+        rows={15}
         from={0}
       />
     );
@@ -341,60 +346,82 @@ describe("Vocabulary Hub Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache
     expect(cards[1].className).toContain("hidden sm:block");
   });
 
-  it("renders horizontal carousel controls (1/2, prev/next), View All for total > 8, full grid on <= 5, and ?category=<slug> drilldown", async () => {
+  it("removes Xem tất cả, loads 15 initial items top-down, and silently lazy-loads next 15 items ONLY when scrolling horizontally", async () => {
     const { render, screen, within, fireEvent, waitFor } = await import(
       "@testing-library/react"
     );
     const { VocabSentenceCatalogHub } = await import(
       "@/features/practice/components/VocabSentenceCatalogHub"
     );
-    const fetchSpy = await createCatalogFetchMock({
+    const calledUrls: string[] = [];
+    const failSet = new Set<string>(["basic-communication-people:2"]);
+
+    await createCatalogFetchMock({
+      failCategories: failSet,
+      onCall: (url) => calledUrls.push(url),
       overrideCategoryList: [
-        { slug: "basic-daily", total: 60, itemsCount: 8 },
-        { slug: "business-toeic", total: 4, itemsCount: 4 },
-        { slug: "academic-ielts", total: 0, itemsCount: 0 },
+        { slug: "adv-finance-law-ops", total: 4, itemsCount: 4 },
+        { slug: "adv-academic-tech-science", total: 0, itemsCount: 0 },
       ],
     });
 
     render(<VocabSentenceCatalogHub activeTab="vocab" onTabChange={vi.fn()} />);
 
     await waitFor(() => {
-      const sec = document.querySelector('[data-vocab-category="basic-daily"]')!;
-      expect(within(sec as HTMLElement).getByText("1/2")).toBeInTheDocument();
+      const sec = document.querySelector('[data-vocab-category="basic-communication-people"]')!;
+      expect(within(sec as HTMLElement).getByText("1/4")).toBeInTheDocument();
     });
 
-    const basicSection = document.querySelector('[data-vocab-category="basic-daily"]') as HTMLElement;
-    expect(basicSection.className).toContain("border-0");
-    expect(
-      within(basicSection).getByRole("button", { name: "Cơ bản & Đời sống - trang sau" })
-    ).toBeInTheDocument();
-    expect(
-      within(basicSection).getByRole("link", { name: /Xem tất cả/i })
-    ).toHaveAttribute("href", expect.stringContaining("category=basic-daily"));
-    const nextBtn = within(basicSection).getByRole("button", {
-      name: "Cơ bản & Đời sống - trang sau",
+    expect(screen.queryByText(/Xem tất cả/i)).toBeNull();
+
+    const page2CallsBeforeSwipe = calledUrls.filter(
+      (u) => u.includes("/api/vocabulary/themes") && u.includes("page=2")
+    );
+    expect(page2CallsBeforeSwipe).toHaveLength(0);
+
+    const commSection = document.querySelector(
+      '[data-vocab-category="basic-communication-people"]'
+    ) as HTMLElement;
+    expect(commSection.className).toContain("border-0");
+    expect(commSection.querySelectorAll("a[href*='theme=']").length).toBe(15);
+
+    const finSection = document.querySelector(
+      '[data-vocab-category="adv-finance-law-ops"]'
+    ) as HTMLElement;
+    expect(within(finSection).queryByRole("button", { name: /trang sau/i })).toBeNull();
+    expect(within(finSection).queryByText(/Xem tất cả/i)).toBeNull();
+
+    const acadSection = document.querySelector(
+      '[data-vocab-category="adv-academic-tech-science"]'
+    ) as HTMLElement;
+    expect(within(acadSection).getByText("Chủ đề này chưa có bài học phù hợp.")).toBeInTheDocument();
+
+    const nextBtn = within(commSection).getByRole("button", {
+      name: "Giao tiếp, Con người & Sức khỏe - trang sau",
     });
     fireEvent.click(nextBtn);
-    expect(within(basicSection).getByText("2/2")).toBeInTheDocument();
+    expect(within(commSection).getByText("2/4")).toBeInTheDocument();
 
-    // Category with <= 5 items renders grid row with NO carousel arrows & NO View All
-    const bizSection = document.querySelector('[data-vocab-category="business-toeic"]') as HTMLElement;
-    expect(
-      within(bizSection).queryByRole("button", { name: /trang sau/i })
-    ).toBeNull();
-    expect(within(bizSection).queryByText("Xem tất cả")).toBeNull();
-
-    // Category with 0 items renders empty message cleanly
-    const acadSection = document.querySelector('[data-vocab-category="academic-ielts"]') as HTMLElement;
-    expect(within(acadSection).getByText("Mục này chưa có chủ đề phù hợp.")).toBeInTheDocument();
-
-    // Click Xem tất cả opens full grid view with Back button & URL ?category=basic-daily
-    fireEvent.click(within(basicSection).getByRole("link", { name: /Xem tất cả/i }));
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /Tất cả mục/i })).toBeInTheDocument();
+      expect(within(commSection).getByRole("alert")).toBeInTheDocument();
     });
-    expect(window.location.search).toContain("category=basic-daily");
-    expect(fetchSpy).toHaveBeenCalled();
+    expect(commSection.querySelectorAll("a[href*='theme=']").length).toBe(15);
+
+    const otherPage2Calls = calledUrls.filter(
+      (u) =>
+        u.includes("/api/vocabulary/themes") &&
+        u.includes("page=2") &&
+        !u.includes("category=basic-communication-people")
+    );
+    expect(otherPage2Calls).toHaveLength(0);
+
+    failSet.clear();
+    fireEvent.click(within(commSection).getByRole("button", { name: /Thử lại/i }));
+
+    await waitFor(() => {
+      expect(commSection.querySelectorAll("a[href*='theme=']").length).toBe(19);
+    });
+    expect(within(commSection).getByText("2/4")).toBeInTheDocument();
   });
 
   it("enforces strict top-down reveal order and isolates HTTP 500 error with Retry button", async () => {
@@ -407,40 +434,40 @@ describe("Vocabulary Hub Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache
     const cat1Gate = new Promise<void>((res) => {
       resolveCat1 = res;
     });
-    const failSet = new Set(["general-advanced"]);
+    const failSet = new Set(["basic-home-food-shopping"]);
 
     await createCatalogFetchMock({
-      deferredByCategory: { "basic-daily": cat1Gate },
+      deferredByCategory: { "basic-communication-people": cat1Gate },
       failCategories: failSet,
     });
 
     render(<VocabSentenceCatalogHub activeTab="vocab" onTabChange={vi.fn()} />);
 
     await waitFor(() => {
-      const s2 = document.querySelector('[data-vocab-category="general-advanced"]') as HTMLElement;
+      const s2 = document.querySelector('[data-vocab-category="basic-home-food-shopping"]') as HTMLElement;
       expect(s2.querySelectorAll('[data-testid="vocab-card-skeleton"]').length).toBeGreaterThan(0);
     });
     // Lower section stays skeleton while Category 1 hasn't resolved yet
-    const s3WhileBlocked = document.querySelector('[data-vocab-category="academic-ielts"]') as HTMLElement;
+    const s3WhileBlocked = document.querySelector('[data-vocab-category="basic-nature-travel-leisure"]') as HTMLElement;
     expect(s3WhileBlocked.querySelectorAll('[data-testid="vocab-card-skeleton"]').length).toBeGreaterThan(0);
 
-    // Resolve Category 1 -> Cat 1 reveals, Cat 2 shows isolated alert, Cat 3..5 reveal
+    // Resolve Category 1 -> Cat 1 reveals, Cat 2 shows isolated alert, Cat 3..11 reveal
     resolveCat1();
 
     await waitFor(() => {
-      const s2 = document.querySelector('[data-vocab-category="general-advanced"]') as HTMLElement;
+      const s2 = document.querySelector('[data-vocab-category="basic-home-food-shopping"]') as HTMLElement;
       expect(within(s2).getByRole("alert")).toBeInTheDocument();
-      const s3 = document.querySelector('[data-vocab-category="academic-ielts"]') as HTMLElement;
-      expect(s3.querySelectorAll('[data-section-layout="academic-ielts"]').length).toBe(1);
+      const s3 = document.querySelector('[data-vocab-category="basic-nature-travel-leisure"]') as HTMLElement;
+      expect(s3.querySelectorAll('[data-section-layout="basic-nature-travel-leisure"]').length).toBe(1);
     });
 
     // Clear error on Category 2 and click Thử lại -> Category 2 recovers without disturbing others
     failSet.clear();
-    const s2Err = document.querySelector('[data-vocab-category="general-advanced"]') as HTMLElement;
+    const s2Err = document.querySelector('[data-vocab-category="basic-home-food-shopping"]') as HTMLElement;
     fireEvent.click(within(s2Err).getByRole("button", { name: /Thử lại/i }));
     await waitFor(() => {
-      const s2 = document.querySelector('[data-vocab-category="general-advanced"]') as HTMLElement;
-      expect(s2.querySelector('[data-section-layout="general-advanced"]')).toBeTruthy();
+      const s2 = document.querySelector('[data-vocab-category="basic-home-food-shopping"]') as HTMLElement;
+      expect(s2.querySelector('[data-section-layout="basic-home-food-shopping"]')).toBeTruthy();
     });
   });
 
@@ -470,7 +497,7 @@ describe("Vocabulary Hub Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache
         }
       },
       failCategories: {
-        has: (c: string) => shouldFailNext && c === "basic-daily",
+        has: (c: string) => shouldFailNext && c === "basic-communication-people",
       } as unknown as Set<string>,
     });
 
@@ -528,11 +555,12 @@ describe("Vocabulary Hub Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache
       categoryThemesCache: {},
     });
     const guestSnapKey = buildVocabCategoryPageCacheKey({
-      category: "basic-daily",
+      category: "basic-communication-people",
       level: "all",
       tab: "vocab",
       search: "",
-      limit: 8,
+      page: 1,
+      limit: 15,
       userId: null,
     });
     const guestCategoriesKey = Object.keys(
@@ -543,11 +571,12 @@ describe("Vocabulary Hub Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache
     // Inject cached learnedCount under guest/unresolved key while auth hasn't resolved yet
     const parsedPages = JSON.parse(rawPages);
     const alphaSnapKey = buildVocabCategoryPageCacheKey({
-      category: "basic-daily",
+      category: "basic-communication-people",
       level: "all",
       tab: "vocab",
       search: "",
-      limit: 8,
+      page: 1,
+      limit: 15,
       userId: "user_alpha",
     });
     expect(parsedPages[alphaSnapKey]).toBeDefined();
@@ -597,7 +626,7 @@ describe("Vocabulary Hub Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache
     await waitFor(() => {
       expect(screen.getByText("3/25 từ")).toBeInTheDocument();
     });
-    expect(document.querySelector('[data-vocab-category="basic-daily"] [role="alert"]')).toBeNull();
+    expect(document.querySelector('[data-vocab-category="basic-communication-people"] [role="alert"]')).toBeNull();
     third.unmount();
     shouldFailNext = false;
 
@@ -620,11 +649,12 @@ describe("Vocabulary Hub Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache
       useVocabularyStore.getState().practiceWord("bv_family_02", true);
     });
     const betaSnap = useVocabularyCatalogStore.getState().getCachedCategoryThemesSnapshot({
-      category: "basic-daily",
+      category: "basic-communication-people",
       level: "all",
       tab: "vocab",
       search: "",
-      limit: 8,
+      page: 1,
+      limit: 15,
       userId: "user_beta",
     });
     expect(betaSnap?.isStale).toBe(true);
@@ -640,7 +670,7 @@ describe("Vocabulary Hub Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache
       nameEn: "Test",
       difficulty: 1,
       totalVocabs: 20,
-      category: "general-advanced",
+      categorySlug: "adv-daily-shopping",
       isBasic: false,
       cefrLabel: "B1",
       vocabs: [{ word: "should_be_stripped" }],

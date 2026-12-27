@@ -203,7 +203,7 @@ export async function POST(request: Request) {
                     level: known.level || "Intermediate",
                     duration: known.duration || "03:00",
                     accent: (known as any).accent || "en-US",
-                    audioUrl: (known as any).audioUrl || (known as any).audio_url || "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+                    audioUrl: (known as any).audioUrl || (known as any).audio_url || "tts://en-US",
                     imageUrl: (known as any).imageUrl || "https://images.unsplash.com/photo-1543269865-cbf427effbad?w=800",
                     transcript: (known as any).transcript || [],
                     vocabList: (known as any).vocabList || (known as any).vocabularyList || [],

@@ -3,7 +3,7 @@
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Play, Search, X } from "lucide-react";
+import { Play, RefreshCw, Search, X } from "lucide-react";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { ProgressSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
@@ -32,10 +32,13 @@ function RoadmapContent() {
     nextActiveStep,
     roadmapLoadError,
     isLoadingProgress,
+    isAuthPending,
+    refetchRoadmap,
   } = useRoadmapManager();
 
   const canShowSection = topDown([
-    isLoadingProgress && completedStepIds.size === 0 && !searchQuery.trim(),
+    isAuthPending ||
+      (isLoadingProgress && completedStepIds.size === 0 && !searchQuery.trim()),
   ]);
   const showPathwayContent = canShowSection(0);
 
@@ -125,7 +128,29 @@ function RoadmapContent() {
         </div>
 
         {/* 3. FULL WIDTH DUOLINGO WINDING PATHWAY */}
-        <div className="w-full min-w-0">
+        <div className="w-full min-w-0 space-y-3">
+          {showPathwayContent && roadmapLoadError && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-amber-accent/40 bg-amber-tint px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 animate-section-reveal"
+            >
+              <div className="space-y-0.5 min-w-0">
+                <p className="text-xs sm:text-sm font-bold text-main">
+                  Chưa đồng bộ được lộ trình từ máy chủ
+                </p>
+                <p className="text-xs text-sub">{roadmapLoadError}</p>
+              </div>
+              <button
+                type="button"
+                onClick={refetchRoadmap}
+                className="h-9 px-4 rounded-full bg-surface border border-theme hover:border-brand/40 text-xs font-semibold text-main inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center transition-colors"
+              >
+                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Thử lại</span>
+              </button>
+            </div>
+          )}
+
           {showPathwayContent ? (
             <div className="w-full py-1 sm:py-4">
               <ZiczacRoadmapPathway

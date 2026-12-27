@@ -6,8 +6,6 @@ import { ArrowRight } from "lucide-react";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { AiSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
-import { topDown } from "@/shared/lib/topDown";
-import { useGrammarProgressStore } from "@/stores/grammarProgressStore";
 import {
   useGrammarCatalog,
   GrammarStudioToolbar,
@@ -16,48 +14,29 @@ import {
 
 export default function GrammarCatalogPage() {
   const {
+    hasMounted,
+    showCardProgress,
+    isHeaderStatsLoading,
     activeLevel,
+    selectCategoryView,
+    buildCategoryHref,
     searchQuery,
     setSearchQuery,
-    filteredTopics,
     counts,
     stats,
-    isLoadingProgress,
+    orderedCategories,
+    overviewStates,
+    canShowSection,
+    staggerOffsets,
+    retryCategory,
+    loadMoreGrammarCategory,
+    singleViewState,
+    retrySingleView,
     getTopicStatus,
-    isSwitchingCategory,
     handleSelectLevelTab,
-    allBasicTopics,
-    allIntermediateTopics,
-    allAdvancedTopics,
-    displayedBasicTopics,
-    displayedIntermediateTopics,
-    displayedAdvancedTopics,
-    handleShuffleBasic,
-    handleShuffleIntermediate,
-    handleShuffleAdvanced,
-    isShufflingBasic,
-    isShufflingIntermediate,
-    isShufflingAdvanced,
     nextRecommendedTopic,
+    refreshCatalog,
   } = useGrammarCatalog();
-
-  const quizScores = useGrammarProgressStore((s) => s.quizScores);
-  const canShowSection = topDown([
-    isLoadingProgress &&
-      stats.completed === 0 &&
-      Object.keys(quizScores).length === 0,
-  ]);
-  const isHeaderStatsLoading = !canShowSection(0);
-
-  const getCardStatus = (topicId: string) => {
-    const status = getTopicStatus(topicId);
-    const scoreRecord = quizScores[topicId];
-    return {
-      completed: status === "completed",
-      inProgress: status === "in_progress",
-      score: scoreRecord?.percent,
-    };
-  };
 
   return (
     <div className="min-h-full bg-canvas text-main flex flex-col">
@@ -118,17 +97,20 @@ export default function GrammarCatalogPage() {
           )}
         </header>
 
-        {/* Underline Filter Tabs (5 tabs) + Bordered Inline Search */}
+        {/* Underline Filter Tabs (5 tabs) + Bordered Inline Search + Refresh */}
         <GrammarStudioToolbar
           activeLevel={activeLevel}
           onSelectLevel={handleSelectLevelTab}
           counts={counts}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          onRefresh={refreshCatalog}
         />
 
-        {/* Unboxed 5-Column Editorial Topic Grid */}
+        {/* Top-Down Category Carousels (max 8/section + Xem tất cả) or Filtered Full Grid */}
         <GrammarTopicGrid
+          hasMounted={hasMounted}
+          showCardProgress={showCardProgress}
           activeLevel={activeLevel}
           searchQuery={searchQuery}
           onClearSearch={() => {
@@ -139,25 +121,21 @@ export default function GrammarCatalogPage() {
             setSearchQuery("");
             handleSelectLevelTab("basic");
           }}
-          onSelectLevel={(lvl) => {
+          onSelectAllOverview={() => {
             setSearchQuery("");
-            handleSelectLevelTab(lvl);
+            handleSelectLevelTab("all");
           }}
-          filteredTopics={filteredTopics}
-          displayedBasicTopics={displayedBasicTopics}
-          displayedIntermediateTopics={displayedIntermediateTopics}
-          displayedAdvancedTopics={displayedAdvancedTopics}
-          allBasicCount={allBasicTopics.length}
-          allIntermediateCount={allIntermediateTopics.length}
-          allAdvancedCount={allAdvancedTopics.length}
-          isShufflingBasic={isShufflingBasic}
-          isShufflingIntermediate={isShufflingIntermediate}
-          isShufflingAdvanced={isShufflingAdvanced}
-          onShuffleBasic={handleShuffleBasic}
-          onShuffleIntermediate={handleShuffleIntermediate}
-          onShuffleAdvanced={handleShuffleAdvanced}
-          getTopicStatus={getCardStatus}
-          isSwitchingCategory={isSwitchingCategory}
+          onSelectCategoryView={(slug) => selectCategoryView(slug)}
+          buildCategoryHref={buildCategoryHref}
+          categories={orderedCategories}
+          overviewStates={overviewStates}
+          canShowSection={canShowSection}
+          staggerOffsets={staggerOffsets}
+          onRetryCategory={retryCategory}
+          onLoadMoreCategory={loadMoreGrammarCategory}
+          singleViewState={singleViewState}
+          onRetrySingleView={retrySingleView}
+          getTopicStatus={getTopicStatus}
         />
       </main>
     </div>

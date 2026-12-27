@@ -41,13 +41,13 @@ title: "Test IPA"
     expect(merged?.ipa).toBe("/ɡʊd ˈmɔːrnɪŋ! ˈwelkəm!/");
   });
 
-  it("ensures every curated Audio lesson sentence across all 159 lessons has real /.../ IPA", () => {
-    expect(MOCK_LESSONS_DATA).toHaveLength(159);
+  it("ensures every curated Audio lesson sentence across all 179 lessons has real /.../ IPA", () => {
+    expect(MOCK_LESSONS_DATA).toHaveLength(179);
     const totalSentences = MOCK_LESSONS_DATA.reduce(
       (sum, l) => sum + (l.transcript?.length || 0),
       0
     );
-    expect(totalSentences).toBe(1019);
+    expect(totalSentences).toBe(1207);
 
     for (const lesson of MOCK_LESSONS_DATA) {
       for (const s of lesson.transcript || []) {

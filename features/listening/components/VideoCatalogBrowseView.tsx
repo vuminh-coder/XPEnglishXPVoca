@@ -26,13 +26,22 @@ import { VideoCategoryIcon } from "./VideoCategoryIcon";
 import {
   useVideoCatalogStore,
   buildVideoCategoriesKey,
+  DEFAULT_VIDEO_SECTION_LIMIT,
   VideoCatalogLessonItem,
   VideoCatalogCategory,
 } from "@/stores/videoCatalogStore";
 import { useAuthStore } from "@/stores/authStore";
 import { getCuratedCategoriesForMode } from "@/features/listening/data/curatedVideoCatalog";
 import {
+  SMOOTH_CAROUSEL_CARD_WRAPPER_CLASS,
+  SMOOTH_CAROUSEL_NAV_BTN_CLASS,
+  SMOOTH_CAROUSEL_SLIDE_CLASS,
+  SMOOTH_CAROUSEL_TRACK_CLASS,
+  useSmoothHorizontalCarousel,
+} from "@/shared/hooks/useSmoothHorizontalCarousel";
+import {
   EditorialMediaTile,
+  EditorialTileSkeleton,
   EDITORIAL_GRID_5_CLASS,
   EDITORIAL_PAGE_SIZE,
   chunkEditorialPages,
@@ -40,7 +49,7 @@ import {
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 
 const YT_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
-const SECTION_PAGE_SIZE = 8;
+const SECTION_PAGE_SIZE = DEFAULT_VIDEO_SECTION_LIMIT;
 const ALL_CATEGORY_FETCH_LIMIT = 300;
 
 export interface VideoCatalogBrowseViewProps {
@@ -63,15 +72,42 @@ interface CategoryFetchState {
   status: "loading" | "success" | "error";
   items: VideoCatalogLessonItem[];
   total: number;
+  loadedPage: number;
+  hasMore: boolean;
+  isLoadingMore?: boolean;
+  loadMoreError?: string;
   error?: string;
 }
 
-function readCategoryFromUrl(): string {
-  if (typeof window === "undefined") return "all";
+function mergeDedupeVideos(
+  existing: VideoCatalogLessonItem[],
+  incoming: VideoCatalogLessonItem[]
+): VideoCatalogLessonItem[] {
+  const seen = new Set<string>();
+  const merged: VideoCatalogLessonItem[] = [];
+  for (const item of existing) {
+    const id = item?.id ? String(item.id) : "";
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      merged.push(item);
+    }
+  }
+  for (const item of incoming) {
+    const id = item?.id ? String(item.id) : "";
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      merged.push(item);
+    }
+  }
+  return merged;
+}
+
+function readCategoryFromUrl(): string | null {
+  if (typeof window === "undefined") return null;
   try {
-    return new URLSearchParams(window.location.search).get("category") || "all";
+    return new URLSearchParams(window.location.search).get("category") || null;
   } catch {
-    return "all";
+    return null;
   }
 }
 
@@ -154,7 +190,7 @@ const VideoThumbnail: React.FC<{
           decoding="async"
           onLoad={() => setIsLoaded(true)}
           onError={handleImageError}
-          className={`w-full h-full object-cover transition-all duration-300 lg:group-hover:scale-[1.03] ${
+          className={`w-full h-full object-cover transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.03] ${
             isLoaded ? "opacity-100" : "opacity-0"
           }`}
         />
@@ -164,7 +200,7 @@ const VideoThumbnail: React.FC<{
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-slate-950/0 lg:group-hover:bg-slate-950/20 transition-colors duration-200 flex items-center justify-center"
       >
-        <div className="w-10 h-10 rounded-full bg-surface/95 text-brand-text shadow-md flex items-center justify-center opacity-0 scale-90 lg:group-hover:opacity-100 lg:group-hover:scale-100 transition-all duration-200">
+        <div className="w-10 h-10 rounded-full bg-surface/95 text-brand-text shadow-md flex items-center justify-center opacity-0 scale-90 lg:group-hover:opacity-100 lg:group-hover:scale-100 transition-[transform,opacity] duration-200 ease-out">
           <Play className="w-4 h-4 fill-current ml-0.5" />
         </div>
       </div>
@@ -177,9 +213,13 @@ interface CategorySectionCarouselDeckProps {
   categoryName: string;
   items: VideoCatalogLessonItem[];
   total: number;
-  viewAllHref?: string;
-  onViewAllClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  hasMore: boolean;
+  isLoadingMore?: boolean;
+  loadMoreError?: string;
+  onTriggerLoadMore: () => void;
+  onRetryLoadMore: () => void;
   practiceMode: "dictation" | "shadowing";
+  isAuthResolved: boolean;
   onSelectVideoLesson?: (lesson: VideoCatalogLessonItem) => void;
   isLessonCompleted?: (lesson: VideoCatalogLessonItem) => boolean;
   headerLeft: React.ReactNode;
@@ -190,165 +230,167 @@ const CategorySectionCarouselDeck: React.FC<CategorySectionCarouselDeckProps> = 
   categoryName,
   items,
   total,
-  viewAllHref,
-  onViewAllClick,
+  hasMore: propHasMore,
+  isLoadingMore = false,
+  loadMoreError,
+  onTriggerLoadMore,
+  onRetryLoadMore,
   practiceMode,
+  isAuthResolved,
   onSelectVideoLesson,
   isLessonCompleted,
   headerLeft,
 }) => {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const isProgrammaticScrollRef = useRef(false);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
-  const [isMobileView, setIsMobileView] = useState(false);
-
-  const usesCarousel = items.length > EDITORIAL_PAGE_SIZE;
+  const expectedTotal = Math.max(total, items.length);
+  const hasMore = propHasMore && items.length < expectedTotal;
+  const usesCarousel = expectedTotal > EDITORIAL_PAGE_SIZE;
   const pages = useMemo(
     () => (usesCarousel ? chunkEditorialPages(items, EDITORIAL_PAGE_SIZE, false) : []),
     [items, usesCarousel]
   );
-  const totalPages = isMobileView ? items.length : pages.length;
+  const desktopTotalPages = Math.max(1, Math.ceil(expectedTotal / EDITORIAL_PAGE_SIZE));
 
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia("(max-width: 639px)");
-    const syncMobile = () => setIsMobileView(mq.matches);
-    const raf = window.requestAnimationFrame(syncMobile);
-    mq.addEventListener("change", syncMobile);
-    return () => {
-      window.cancelAnimationFrame(raf);
-      mq.removeEventListener("change", syncMobile);
-    };
-  }, []);
+  const {
+    scrollRef,
+    currentPage,
+    totalPages,
+    canScrollLeft,
+    canScrollRight,
+    newlyAppendedStartIndex,
+    scrollToDirection,
+    handleScroll,
+    handleKeyDown,
+  } = useSmoothHorizontalCarousel({
+    itemsCount: items.length,
+    totalCount: expectedTotal,
+    pagesCount: pages.length,
+    desktopTotalPages,
+    hasMore,
+    pageSize: EDITORIAL_PAGE_SIZE,
+    onTriggerLoadMore,
+    enabled: usesCarousel,
+  });
 
-  const updateScrollBounds = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const mobile = typeof window !== "undefined" && window.innerWidth < 640;
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    setCanScrollLeft(scrollLeft > 8);
-    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 8);
-    if (!isProgrammaticScrollRef.current && clientWidth > 0) {
-      const gap = mobile ? 16 : 20;
-      const maxSteps = mobile ? items.length : pages.length;
-      const page = Math.round(scrollLeft / (clientWidth + gap));
-      setCurrentPage(Math.max(0, Math.min(maxSteps - 1, page)));
-    }
-  }, [items.length, pages.length]);
-
-  useEffect(() => {
-    if (!usesCarousel) return;
-    updateScrollBounds();
-    window.addEventListener("resize", updateScrollBounds);
-    return () => window.removeEventListener("resize", updateScrollBounds);
-  }, [updateScrollBounds, usesCarousel]);
-
-  const scrollToDirection = (direction: "left" | "right") => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const mobile = typeof window !== "undefined" && window.innerWidth < 640;
-    const maxSteps = mobile ? items.length : pages.length;
-    const gap = mobile ? 16 : 20;
-    const targetPage = direction === "left" ? currentPage - 1 : currentPage + 1;
-    const clamped = Math.max(0, Math.min(maxSteps - 1, targetPage));
-    setCurrentPage(clamped);
-    setCanScrollLeft(clamped > 0);
-    setCanScrollRight(clamped < maxSteps - 1);
-    isProgrammaticScrollRef.current = true;
-
-    let targetLeft = clamped * (el.clientWidth + gap);
-    if (mobile) {
-      const cardEl = el.querySelectorAll<HTMLElement>("[data-carousel-item='true']")[clamped];
-      if (cardEl) targetLeft = cardEl.offsetLeft;
-    } else {
-      const slideEl = el.children[clamped] as HTMLElement | undefined;
-      if (slideEl) targetLeft = slideEl.offsetLeft;
-    }
-
-    el.scrollTo({ left: targetLeft, behavior: "smooth" });
-    window.setTimeout(() => {
-      isProgrammaticScrollRef.current = false;
-      updateScrollBounds();
-    }, 450);
-  };
+  const pendingSlotsCount = hasMore
+    ? Math.min(EDITORIAL_PAGE_SIZE, Math.max(1, expectedTotal - items.length))
+    : 0;
 
   return (
     <>
       <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-8">
         <div className="flex items-center gap-2 min-w-0">{headerLeft}</div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          {viewAllHref && total > SECTION_PAGE_SIZE && (
-            <Link
-              href={viewAllHref}
-              onClick={onViewAllClick}
-              aria-label={`Xem tất cả ${categoryName} (${total} bài)`}
-              className="h-8 px-3 rounded-full text-xs font-semibold text-brand-text hover:bg-brand-tint inline-flex items-center gap-1 transition-colors whitespace-nowrap"
+        {usesCarousel && totalPages > 1 && (
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-xs font-mono font-semibold text-muted-theme mx-0.5 tabular-nums">
+              {Math.min(currentPage + 1, totalPages)}/{totalPages}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => scrollToDirection("left")}
+              disabled={!canScrollLeft}
+              aria-label={`Lướt trái ${categoryName}`}
+              className={SMOOTH_CAROUSEL_NAV_BTN_CLASS}
             >
-              <span>Xem tất cả</span>
-            </Link>
-          )}
+              <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
+            </button>
 
-          {usesCarousel && totalPages > 1 && (
-            <>
-              <span className="text-xs font-mono font-semibold text-muted-theme mx-0.5 tabular-nums">
-                {Math.min(currentPage + 1, totalPages)}/{totalPages}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => scrollToDirection("left")}
-                disabled={!canScrollLeft}
-                aria-label={`Lướt trái ${categoryName}`}
-                className="w-8 h-8 rounded-full border border-theme bg-surface text-sub lg:hover:text-brand-text lg:hover:border-brand/50 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
-              >
-                <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => scrollToDirection("right")}
-                disabled={!canScrollRight}
-                aria-label={`Lướt phải ${categoryName}`}
-                className="w-8 h-8 rounded-full border border-theme bg-surface text-sub lg:hover:text-brand-text lg:hover:border-brand/50 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
-              >
-                <ChevronRight className="w-4 h-4 stroke-[2.2]" />
-              </button>
-            </>
-          )}
-        </div>
+            <button
+              type="button"
+              onClick={() => scrollToDirection("right")}
+              disabled={!canScrollRight}
+              aria-label={`Lướt phải ${categoryName}`}
+              className={SMOOTH_CAROUSEL_NAV_BTN_CLASS}
+            >
+              <ChevronRight className="w-4 h-4 stroke-[2.2]" />
+            </button>
+          </div>
+        )}
       </div>
 
       {usesCarousel ? (
-        <div className="relative" data-section-layout={categorySlug}>
+        <div
+          className="relative"
+          data-section-layout={categorySlug}
+          aria-roledescription="carousel"
+          onKeyDown={handleKeyDown}
+        >
           <div
             ref={scrollRef}
-            onScroll={updateScrollBounds}
-            className="flex items-start sm:items-stretch gap-4 sm:gap-5 overflow-x-auto scroll-smooth no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1 -my-1 snap-x snap-mandatory"
+            onScroll={handleScroll}
+            className={SMOOTH_CAROUSEL_TRACK_CLASS}
           >
             {pages.map((pageItems, pageIdx) => (
-              <div
-                key={pageIdx}
-                className="contents sm:grid sm:w-full sm:min-w-full sm:shrink-0 sm:snap-start sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 sm:gap-4 xl:gap-5"
-              >
-                {pageItems.map((video) => (
-                  <div
-                    key={video.id}
-                    data-carousel-item="true"
-                    className="w-full min-w-full shrink-0 snap-start sm:w-auto sm:min-w-0 sm:shrink"
-                  >
-                    <VideoCardItem
-                      lesson={video}
-                      practiceMode={practiceMode}
-                      isCompleted={Boolean(isLessonCompleted?.(video))}
-                      onSelectVideoLesson={onSelectVideoLesson}
-                    />
-                  </div>
-                ))}
+              <div key={pageIdx} className={SMOOTH_CAROUSEL_SLIDE_CLASS}>
+                {pageItems.map((video, itemIdx) => {
+                  const globalIdx = pageIdx * EDITORIAL_PAGE_SIZE + itemIdx;
+                  const isAppended = globalIdx >= newlyAppendedStartIndex;
+                  return (
+                    <div
+                      key={video.id}
+                      data-carousel-item="true"
+                      className={`${SMOOTH_CAROUSEL_CARD_WRAPPER_CLASS}${
+                        isAppended ? " animate-carousel-card-in" : ""
+                      }`}
+                      style={
+                        isAppended
+                          ? { animationDelay: `${(itemIdx % EDITORIAL_PAGE_SIZE) * 30}ms` }
+                          : undefined
+                      }
+                    >
+                      <VideoCardItem
+                        lesson={video}
+                        practiceMode={practiceMode}
+                        isAuthResolved={isAuthResolved}
+                        isCompleted={Boolean(isLessonCompleted?.(video))}
+                        onSelectVideoLesson={onSelectVideoLesson}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             ))}
+
+            {hasMore && (
+              <div data-carousel-pending="true" className={SMOOTH_CAROUSEL_SLIDE_CLASS}>
+                {loadMoreError ? (
+                  <div
+                    data-carousel-item="true"
+                    role="alert"
+                    className="w-full min-w-full shrink-0 snap-start sm:col-span-full rounded-xl border border-rose-200/70 dark:border-rose-900/50 bg-rose-50/60 dark:bg-rose-950/20 px-4 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-2.5 text-rose-700 dark:text-rose-300">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <p className="text-xs sm:text-sm font-medium">{loadMoreError}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onRetryLoadMore}
+                      className="h-8 px-3.5 rounded-full border border-rose-300/80 dark:border-rose-800/60 bg-surface text-xs font-semibold text-main hover:border-brand/50 inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Thử lại</span>
+                    </button>
+                  </div>
+                ) : (
+                  Array.from({ length: pendingSlotsCount }, (_, idx) => (
+                    <div
+                      key={`pending-${idx}`}
+                      data-carousel-item="true"
+                      className={`${SMOOTH_CAROUSEL_CARD_WRAPPER_CLASS}${
+                        idx > 0 ? " hidden sm:block" : ""
+                      }`}
+                    >
+                      <EditorialTileSkeleton
+                        includeActionsRow={true}
+                        className={isLoadingMore ? "opacity-100" : "opacity-80"}
+                      />
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
           </div>
         </div>
       ) : (
@@ -358,6 +400,7 @@ const CategorySectionCarouselDeck: React.FC<CategorySectionCarouselDeckProps> = 
               key={video.id}
               lesson={video}
               practiceMode={practiceMode}
+              isAuthResolved={isAuthResolved}
               isCompleted={Boolean(isLessonCompleted?.(video))}
               onSelectVideoLesson={onSelectVideoLesson}
             />
@@ -382,20 +425,31 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
     fetchCategoryLessons,
   } = useVideoCatalogStore();
 
-  const [selectedCategory, setSelectedCategory] = useState<string>(() => readCategoryFromUrl());
-  const [selectedLevel, setSelectedLevel] = useState<string>("Tất cả");
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [sortBy, setSortBy] = useState<string>("popular");
+  const storeCategory = useVideoCatalogStore((s) => s.filters.selectedCategory ?? "all");
+  const setStoreCategory = useVideoCatalogStore((s) => s.setVideoCategory);
+  const selectedLevel = useVideoCatalogStore((s) => s.filters.selectedLevel ?? "Tất cả");
+  const setSelectedLevel = useVideoCatalogStore((s) => s.setVideoLevel);
+  const searchQuery = useVideoCatalogStore((s) => s.filters.searchQuery ?? "");
+  const setSearchQuery = useVideoCatalogStore((s) => s.setVideoSearchQuery);
+  const sortBy = useVideoCatalogStore((s) => s.filters.sortBy ?? "popular");
+  const setSortBy = useVideoCatalogStore((s) => s.setVideoSortBy);
+
+  const [urlCategoryOverride, setUrlCategoryOverride] = useState<string | null>(() =>
+    readCategoryFromUrl()
+  );
+  const selectedCategory = urlCategoryOverride ?? storeCategory;
 
   // Sync URL `?category=<slug>` on browser Back/Forward
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onPopState = () => {
-      setSelectedCategory(readCategoryFromUrl());
+      const fromUrl = readCategoryFromUrl() || "all";
+      setUrlCategoryOverride(null);
+      setStoreCategory(fromUrl);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+  }, [setStoreCategory]);
 
   const buildCategoryHref = useCallback((slug: string) => {
     if (typeof window === "undefined") {
@@ -415,14 +469,15 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
 
   const selectCategory = useCallback(
     (slug: string) => {
-      setSelectedCategory(slug);
+      setUrlCategoryOverride(null);
+      setStoreCategory(slug);
       if (typeof window !== "undefined") {
         try {
           window.history.pushState(window.history.state, "", buildCategoryHref(slug));
         } catch {}
       }
     },
-    [buildCategoryHref]
+    [setStoreCategory, buildCategoryHref]
   );
 
   // Categories ordered strictly by `orderIndex` (matching `video_categories` table: 0..4)
@@ -486,7 +541,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
       const map: Record<string, CategoryFetchState> = {};
       let anyHit = false;
       for (const cat of catsList) {
-        const snap = store.getCachedCategoryLessonsSnapshot({
+        const snap = store.getCachedCategoryLessonsSequenceSnapshot({
           category: cat.slug,
           tab: practiceMode,
           level: selectedLevel,
@@ -499,8 +554,10 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
           anyHit = true;
           map[cat.slug] = {
             status: "success",
-            items: snap.data.lessons,
-            total: snap.data.total,
+            items: snap.lessons,
+            total: snap.total,
+            loadedPage: snap.loadedPage,
+            hasMore: snap.hasMore,
           };
         }
       }
@@ -518,7 +575,13 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
     if (!anyHit) return {};
     const initialMap: Record<string, CategoryFetchState> = {};
     for (const cat of orderedCategories) {
-      initialMap[cat.slug] = map[cat.slug] ?? { status: "loading", items: [], total: 0 };
+      initialMap[cat.slug] = map[cat.slug] ?? {
+        status: "loading",
+        items: [],
+        total: 0,
+        loadedPage: 1,
+        hasMore: false,
+      };
     }
     return { [filterSignature]: initialMap };
   });
@@ -544,12 +607,15 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
         status: "success",
         items: snap.data.lessons,
         total: snap.data.total,
+        loadedPage: 1,
+        hasMore: false,
       },
     };
   });
 
   const sequenceGenRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const inFlightLoadMoreRef = useRef<Set<string>>(new Set());
 
   // Helper to update a single category's state safely for the active signature
   const commitCategoryState = useCallback(
@@ -578,6 +644,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
     }
 
     abortControllerRef.current?.abort();
+    inFlightLoadMoreRef.current.clear();
     const controller = new AbortController();
     abortControllerRef.current = controller;
     const { signal } = controller;
@@ -617,6 +684,8 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
               status: "success",
               items: singleSnap.data.lessons,
               total: singleSnap.data.total,
+              loadedPage: 1,
+              hasMore: false,
             },
           });
           if (singleSnap.isFresh && catSnapshotIsFresh) {
@@ -625,7 +694,13 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
         } else {
           setSingleCategoryState({
             signature: activeSig,
-            state: { status: "loading", items: [], total: 0 },
+            state: {
+              status: "loading",
+              items: [],
+              total: 0,
+              loadedPage: 1,
+              hasMore: false,
+            },
           });
         }
 
@@ -649,6 +724,8 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                 status: "success",
                 items: res.lessons,
                 total: res.total,
+                loadedPage: 1,
+                hasMore: false,
               },
             });
           },
@@ -663,6 +740,8 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                 status: "error",
                 items: [],
                 total: 0,
+                loadedPage: 1,
+                hasMore: false,
                 error: "Chưa tải được danh sách video của mục này. Hãy thử lại.",
               },
             });
@@ -673,13 +752,13 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
 
       const snapsBySlug: Record<
         string,
-        ReturnType<typeof latestStore.getCachedCategoryLessonsSnapshot>
+        ReturnType<typeof latestStore.getCachedCategoryLessonsSequenceSnapshot>
       > = {};
       const initialMap: Record<string, CategoryFetchState> = {};
       let allFresh = catSnapshotIsFresh;
 
       for (const cat of sortedCats) {
-        const snap = latestStore.getCachedCategoryLessonsSnapshot({
+        const snap = latestStore.getCachedCategoryLessonsSequenceSnapshot({
           category: cat.slug,
           tab: practiceMode,
           level: selectedLevel,
@@ -692,12 +771,20 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
         if (snap) {
           initialMap[cat.slug] = {
             status: "success",
-            items: snap.data.lessons,
-            total: snap.data.total,
+            items: snap.lessons,
+            total: snap.total,
+            loadedPage: snap.loadedPage,
+            hasMore: snap.hasMore,
           };
           if (snap.isStale) allFresh = false;
         } else {
-          initialMap[cat.slug] = { status: "loading", items: [], total: 0 };
+          initialMap[cat.slug] = {
+            status: "loading",
+            items: [],
+            total: 0,
+            loadedPage: 1,
+            hasMore: false,
+          };
           allFresh = false;
         }
       }
@@ -717,7 +804,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
         if (snap?.isFresh) {
           previousReveal = inOrder(
             previousReveal,
-            Promise.resolve({ ok: true as const, res: snap.data })
+            Promise.resolve({ ok: true as const, res: snap })
           );
           continue;
         }
@@ -729,6 +816,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
             level: selectedLevel,
             search: searchQuery.trim(),
             sort: sortBy,
+            page: 1,
             limit: SECTION_PAGE_SIZE,
             userId,
           },
@@ -741,10 +829,35 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
         previousReveal = inOrder(previousReveal, catPromise).then((outcome) => {
           if (signal.aborted || sequenceGenRef.current !== currentGen) return;
           if (outcome.ok) {
-            commitCategoryState(activeSig, cat.slug, {
-              status: "success",
-              items: outcome.res.lessons,
-              total: outcome.res.total,
+            setSectionStatesBySig((prev) => {
+              const prevSigMap = prev[activeSig] || {};
+              const prevCat = prevSigMap[cat.slug];
+              const keepLoadedTail =
+                prevCat &&
+                prevCat.status === "success" &&
+                prevCat.items.length > SECTION_PAGE_SIZE;
+              const merged = keepLoadedTail
+                ? mergeDedupeVideos(outcome.res.lessons, prevCat.items)
+                : outcome.res.lessons;
+              const nextTotal = Math.max(outcome.res.total, merged.length);
+              const nextHasMore =
+                merged.length < nextTotal &&
+                (typeof outcome.res.hasMore === "boolean"
+                  ? outcome.res.hasMore
+                  : merged.length < nextTotal);
+              return {
+                ...prev,
+                [activeSig]: {
+                  ...prevSigMap,
+                  [cat.slug]: {
+                    status: "success",
+                    items: merged,
+                    total: nextTotal,
+                    loadedPage: keepLoadedTail ? prevCat.loadedPage : 1,
+                    hasMore: nextHasMore,
+                  },
+                },
+              };
             });
           } else {
             if (isAbortError(outcome.err) || signal.aborted || snap) return;
@@ -752,6 +865,8 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
               status: "error",
               items: [],
               total: 0,
+              loadedPage: 1,
+              hasMore: false,
               error: "Chưa tải được mục này. Hãy thử lại.",
             });
           }
@@ -829,11 +944,23 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
       const sig = isAll ? filterSignature : singleFilterSignature;
 
       if (isAll) {
-        commitCategoryState(sig, slug, { status: "loading", items: [], total: 0 });
+        commitCategoryState(sig, slug, {
+          status: "loading",
+          items: [],
+          total: 0,
+          loadedPage: 1,
+          hasMore: false,
+        });
       } else {
         setSingleCategoryState({
           signature: sig,
-          state: { status: "loading", items: [], total: 0 },
+          state: {
+            status: "loading",
+            items: [],
+            total: 0,
+            loadedPage: 1,
+            hasMore: false,
+          },
         });
       }
 
@@ -845,16 +972,23 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
             level: selectedLevel,
             search: searchQuery.trim(),
             sort: sortBy,
+            page: 1,
             limit: isAll ? SECTION_PAGE_SIZE : ALL_CATEGORY_FETCH_LIMIT,
             userId,
           },
           { forceRefresh: true, signal }
         );
         if (signal?.aborted || sequenceGenRef.current !== currentGen) return;
+        const nextHasMore =
+          isAll &&
+          res.lessons.length < res.total &&
+          (typeof res.hasMore === "boolean" ? res.hasMore : res.lessons.length < res.total);
         const nextState: CategoryFetchState = {
           status: "success",
           items: res.lessons,
           total: res.total,
+          loadedPage: 1,
+          hasMore: nextHasMore,
         };
         if (isAll) {
           commitCategoryState(sig, slug, nextState);
@@ -869,6 +1003,8 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
           status: "error",
           items: [],
           total: 0,
+          loadedPage: 1,
+          hasMore: false,
           error: "Chưa tải được mục này. Hãy thử lại.",
         };
         if (isAll) {
@@ -920,6 +1056,117 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
     const { map } = readCachedVideoOverviewMap(orderedCategories);
     return map;
   }, [sectionStatesBySig, filterSignature, readCachedVideoOverviewMap, orderedCategories]);
+
+  const currentStatesMapRef = useRef(currentStatesMap);
+  useEffect(() => {
+    currentStatesMapRef.current = currentStatesMap;
+  }, [currentStatesMap]);
+
+  // Horizontal on-demand silent loader: ONLY triggered when user swipes/clicks right on a video category
+  const loadMoreVideoCategory = useCallback(
+    (slug: string, forceRetry = false, snapshot?: CategoryFetchState) => {
+      const current = snapshot ?? currentStatesMapRef.current[slug];
+      if (!current || current.status !== "success") return;
+      if (!current.hasMore || current.items.length >= current.total) return;
+      if (current.isLoadingMore) return;
+      if (current.loadMoreError && !forceRetry) return;
+
+      const nextPage = Math.max(1, current.loadedPage || 1) + 1;
+      const sigSnapshot = filterSignature;
+      const genSnapshot = sequenceGenRef.current;
+      const flightKey = `${sigSnapshot}__${slug}__p:${nextPage}`;
+      if (inFlightLoadMoreRef.current.has(flightKey)) return;
+
+      inFlightLoadMoreRef.current.add(flightKey);
+      const signal = abortControllerRef.current?.signal;
+
+      setSectionStatesBySig((prev) => {
+        const currentSigMap = prev[sigSnapshot] || {};
+        const base = currentSigMap[slug] || current;
+        return {
+          ...prev,
+          [sigSnapshot]: {
+            ...currentSigMap,
+            [slug]: {
+              ...base,
+              isLoadingMore: true,
+              loadMoreError: undefined,
+            },
+          },
+        };
+      });
+
+      void fetchCategoryLessons(
+        {
+          category: slug,
+          tab: practiceMode,
+          level: selectedLevel,
+          search: searchQuery.trim(),
+          sort: sortBy,
+          page: nextPage,
+          limit: SECTION_PAGE_SIZE,
+          userId,
+        },
+        { forceRefresh: forceRetry, signal }
+      )
+        .then(
+          (res) => {
+            if (signal?.aborted || sequenceGenRef.current !== genSnapshot) return;
+            setSectionStatesBySig((prev) => {
+              const currentSigMap = prev[sigSnapshot] || {};
+              const base = currentSigMap[slug] || current;
+              const merged = mergeDedupeVideos(base.items, res.lessons);
+              const nextTotal = Math.max(res.total, merged.length);
+              const nextHasMore =
+                merged.length < nextTotal &&
+                res.lessons.length > 0 &&
+                (typeof res.hasMore === "boolean" ? res.hasMore : merged.length < nextTotal);
+              return {
+                ...prev,
+                [sigSnapshot]: {
+                  ...currentSigMap,
+                  [slug]: {
+                    ...base,
+                    status: "success",
+                    items: merged,
+                    total: nextTotal,
+                    loadedPage: nextPage,
+                    hasMore: nextHasMore,
+                    isLoadingMore: false,
+                    loadMoreError: undefined,
+                  },
+                },
+              };
+            });
+          },
+          (err) => {
+            if (signal?.aborted || isAbortError(err) || sequenceGenRef.current !== genSnapshot) {
+              return;
+            }
+            setSectionStatesBySig((prev) => {
+              const currentSigMap = prev[sigSnapshot] || {};
+              const base = currentSigMap[slug] || current;
+              return {
+                ...prev,
+                [sigSnapshot]: {
+                  ...currentSigMap,
+                  [slug]: {
+                    ...base,
+                    isLoadingMore: false,
+                    loadMoreError: "Chưa tải thêm được video. Hãy thử lại.",
+                  },
+                },
+              };
+            });
+          }
+        )
+        .finally(() => {
+          inFlightLoadMoreRef.current.delete(flightKey);
+        });
+    },
+    [filterSignature, practiceMode, selectedLevel, searchQuery, sortBy, userId, fetchCategoryLessons]
+  );
+
   const loadingFlags = useMemo(
     () =>
       orderedCategories.map((cat) => {
@@ -962,10 +1209,12 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
           status: "success",
           items: snap.data.lessons,
           total: snap.data.total,
+          loadedPage: 1,
+          hasMore: false,
         };
       }
     }
-    return { status: "loading", items: [], total: 0 };
+    return { status: "loading", items: [], total: 0, loadedPage: 1, hasMore: false };
   }, [
     singleCategoryState,
     singleFilterSignature,
@@ -1146,7 +1395,6 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                 selectedLevel === "Tất cả" && !searchQuery.trim()
                   ? Math.min(Math.max(category.lessonsCount || 4, 1), SECTION_PAGE_SIZE)
                   : Math.min(Math.max(category.lessonsCount || 4, 1), EDITORIAL_PAGE_SIZE);
-              const viewAllHref = buildCategoryHref(category.slug);
 
               const headerLeft = (
                 <>
@@ -1229,19 +1477,18 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                     </>
                   ) : (
                     <CategorySectionCarouselDeck
-                      key={`${category.slug}-${catState.items.length}`}
+                      key={`${category.slug}-${filterSignature}`}
                       categorySlug={category.slug}
                       categoryName={category.name}
                       items={catState.items}
                       total={catState.total}
-                      viewAllHref={viewAllHref}
-                      onViewAllClick={(e) => {
-                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
-                          e.preventDefault();
-                          selectCategory(category.slug);
-                        }
-                      }}
+                      hasMore={catState.hasMore}
+                      isLoadingMore={catState.isLoadingMore}
+                      loadMoreError={catState.loadMoreError}
+                      onTriggerLoadMore={() => loadMoreVideoCategory(category.slug, false, catState)}
+                      onRetryLoadMore={() => loadMoreVideoCategory(category.slug, true, catState)}
                       practiceMode={practiceMode}
+                      isAuthResolved={isAuthResolved}
                       isLessonCompleted={isVideoLessonCompleted}
                       onSelectVideoLesson={onSelectVideoLesson}
                       headerLeft={headerLeft}
@@ -1352,6 +1599,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                     key={video.id}
                     lesson={video}
                     practiceMode={practiceMode}
+                    isAuthResolved={isAuthResolved}
                     isCompleted={isVideoLessonCompleted(video)}
                     onSelectVideoLesson={onSelectVideoLesson}
                   />
@@ -1368,14 +1616,30 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
 const VideoCardItem: React.FC<{
   lesson: VideoCatalogLessonItem;
   practiceMode?: "dictation" | "shadowing";
+  isAuthResolved?: boolean;
   isCompleted?: boolean;
   onSelectVideoLesson?: (lesson: VideoCatalogLessonItem) => void;
   className?: string;
-}> = ({ lesson, practiceMode = "dictation", isCompleted = false, onSelectVideoLesson, className = "" }) => {
+}> = ({
+  lesson,
+  practiceMode = "dictation",
+  isAuthResolved = true,
+  isCompleted = false,
+  onSelectVideoLesson,
+  className = "",
+}) => {
   const sentencesCount = lesson.totalSentences ?? 0;
   const modeLabel = practiceMode === "shadowing" ? "Nhại âm" : "Nghe chép";
   const countLabel =
     sentencesCount > 0 ? `${sentencesCount} câu · ${modeLabel}` : modeLabel;
+  const completedCount =
+    typeof lesson?.completedSentencesCount === "number"
+      ? lesson.completedSentencesCount
+      : 0;
+  const inProgressText =
+    isAuthResolved && !isCompleted && completedCount > 0 && sentencesCount > 0
+      ? `${Math.min(completedCount, sentencesCount)}/${sentencesCount}`
+      : null;
 
   return (
     <EditorialMediaTile
@@ -1394,6 +1658,7 @@ const VideoCardItem: React.FC<{
       titleAs="h3"
       countLabel={countLabel}
       isCompleted={isCompleted}
+      inProgressText={inProgressText}
       onSelect={() => onSelectVideoLesson?.(lesson)}
       className={className}
       footerActions={

@@ -8,6 +8,7 @@ import { syncRoadmapSessionProgress, CURATED_ROADMAP_STEPS } from "@/features/ro
 import { usePracticeSession } from "@/features/practice/hooks/usePracticeSession";
 import { usePracticeCatalogStore } from "@/stores/practiceCatalogStore";
 import { useAuthStore } from "@/stores/authStore";
+import { useRoadmapCatalogStore } from "@/stores/roadmapCatalogStore";
 
 let mockSearchParamsValue = new URLSearchParams();
 
@@ -56,6 +57,8 @@ const createMemoryStorage = (): Storage => {
 describe("Dashboard 'Bắt đầu ngay' -> Roadmap Stage -> Study Studio Continuity", () => {
   beforeEach(() => {
     vi.stubGlobal("localStorage", createMemoryStorage());
+    vi.stubGlobal("sessionStorage", createMemoryStorage());
+    useRoadmapCatalogStore.getState().invalidateCache("all");
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({

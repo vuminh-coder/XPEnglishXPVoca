@@ -37,6 +37,9 @@ import { GET as GET_LESSONS } from "@/app/api/listening/lessons/route";
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { isVideoLessonIdentifier } from "@/features/listening/utils/lessonMedia";
 import {
+  AUDIO_TOPIC_META,
+  DICTATION_AUDIO_TOPIC_ORDER,
+  SHADOWING_AUDIO_TOPIC_ORDER,
   buildAudioLevelPrismaWhere,
   buildAudioTopicPrismaWhere,
   matchesAudioLevelFilter,
@@ -87,13 +90,9 @@ describe("GET /api/listening/categories & /api/listening/lessons (Audio DB-first
       expect(jsonDict.success).toBe(true);
       expect(jsonDict.totalLessons).toBe(5);
       expect(jsonDict.completedCount).toBe(2);
-      expect(jsonDict.topics.map((t: { slug: string }) => t.slug)).toEqual([
-        "daily-life",
-        "travel-culture",
-        "toeic",
-        "business-career",
-        "tech-academic",
-      ]);
+      expect(jsonDict.topics.map((t: { slug: string }) => t.slug)).toEqual(
+        DICTATION_AUDIO_TOPIC_ORDER
+      );
 
       const resShad = await GET_CATEGORIES(
         new NextRequest("http://localhost:3000/api/listening/categories?mode=shadowing")
@@ -101,13 +100,9 @@ describe("GET /api/listening/categories & /api/listening/lessons (Audio DB-first
       const jsonShad = await resShad.json();
 
       expect(resShad.status).toBe(200);
-      expect(jsonShad.topics.map((t: { slug: string }) => t.slug)).toEqual([
-        "daily-life",
-        "travel-culture",
-        "business-career",
-        "tech-academic",
-        "toeic",
-      ]);
+      expect(jsonShad.topics.map((t: { slug: string }) => t.slug)).toEqual(
+        SHADOWING_AUDIO_TOPIC_ORDER
+      );
     });
 
     it("returns HTTP 500 on non-transient DB query errors", async () => {
@@ -137,7 +132,7 @@ describe("GET /api/listening/categories & /api/listening/lessons (Audio DB-first
       expect(res.status).toBe(200);
       expect(json.success).toBe(true);
       expect(json.fallback).toBe(true);
-      expect(json.topics).toHaveLength(5);
+      expect(json.topics).toHaveLength(8);
       const expectedTotal = MOCK_LESSONS_DATA.filter(
         (l) => !isVideoLessonIdentifier(l.id, l)
       ).length;
@@ -146,36 +141,38 @@ describe("GET /api/listening/categories & /api/listening/lessons (Audio DB-first
   });
 
   describe("GET /api/listening/lessons (paged=1 / topic=...)", () => {
-    it("filters topic, level group, search, and sort=title_asc in Prisma and defaults to take 8 + total", async () => {
-      mockState.listeningLessonCount.mockResolvedValueOnce(14);
+    it("filters topic, level group, search, and sort=title_asc in Prisma and defaults to take 15 + total", async () => {
+      mockState.listeningLessonCount.mockResolvedValueOnce(21);
       mockState.listeningLessonFindMany.mockResolvedValueOnce([
         makeDbLesson({ id: "listen_a1_001", title: "Alpha Coffee", level: "A1" }),
       ]);
 
       const req = new NextRequest(
-        "http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=daily-life&tab=shadowing&level=A1-A2&search=coffee&sort=title_asc"
+        "http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=daily-life-conversations&tab=shadowing&level=A1-A2&search=coffee&sort=title_asc"
       );
       const res = await GET_LESSONS(req);
       const json = await res.json();
 
       expect(res.status).toBe(200);
       expect(json.success).toBe(true);
-      expect(json.total).toBe(14);
+      expect(json.total).toBe(21);
+      expect(json.hasMore).toBe(true);
       expect(json.pagination).toEqual({
-        total: 14,
+        total: 21,
         page: 1,
-        limit: 8,
+        limit: 15,
         totalPages: 2,
+        hasMore: true,
       });
       expect(json.lessons).toHaveLength(1);
 
       const findCall = mockState.listeningLessonFindMany.mock.calls[0][0];
-      expect(findCall.take).toBe(8);
+      expect(findCall.take).toBe(15);
       expect(findCall.skip).toBe(0);
       expect(findCall.orderBy).toEqual([{ title: "asc" }, { id: "asc" }]);
       expect(findCall.where.AND).toEqual(
         expect.arrayContaining([
-          buildAudioTopicPrismaWhere("daily-life"),
+          buildAudioTopicPrismaWhere("daily-life-conversations"),
           buildAudioLevelPrismaWhere("A1-A2"),
           {
             OR: [
@@ -196,7 +193,7 @@ describe("GET /api/listening/categories & /api/listening/lessons (Audio DB-first
       ]);
 
       const req = new NextRequest(
-        "http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=travel-culture&sort=popular&limit=300"
+        "http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=travel-hospitality&sort=popular&limit=300"
       );
       const res = await GET_LESSONS(req);
       const json = await res.json();
@@ -219,7 +216,7 @@ describe("GET /api/listening/categories & /api/listening/lessons (Audio DB-first
       ]);
 
       const req = new NextRequest(
-        "http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=toeic&sort=shortest"
+        "http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=toeic-logistics-supply-chain&sort=shortest"
       );
       const res = await GET_LESSONS(req);
       const json = await res.json();
@@ -232,7 +229,7 @@ describe("GET /api/listening/categories & /api/listening/lessons (Audio DB-first
       ]);
     });
 
-    it("handles topic=completed safely for guest vs authenticated userId", async () => {
+    it("handles topic=completed safely for guest vs authenticated userId and isolates Dictation vs Shadowing", async () => {
       mockState.userId = null;
       const resGuest = await GET_LESSONS(
         new NextRequest("http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=completed")
@@ -245,27 +242,45 @@ describe("GET /api/listening/categories & /api/listening/lessons (Audio DB-first
       expect(mockState.listeningLessonFindMany).not.toHaveBeenCalled();
 
       mockState.userId = "user_auth_99";
-      mockState.listeningLessonCount.mockResolvedValueOnce(2);
       mockState.listeningLessonFindMany.mockResolvedValueOnce([
         makeDbLesson({
-          id: "listen_done_1",
-          progresses: [{ status: "COMPLETED", completedSentences: [0, 1], bookmarkedSentences: [] }],
+          id: "listen_done_dict",
+          progresses: [
+            {
+              status: "COMPLETED",
+              completedSentences: [0, 1],
+              inlineAiScores: { __dictationDone: true },
+              bookmarkedSentences: [],
+            },
+          ],
+        }),
+        makeDbLesson({
+          id: "listen_done_shadow_only",
+          progresses: [
+            {
+              status: "COMPLETED",
+              completedSentences: [],
+              inlineAiScores: { __shadowingDone: true, "0": { overall: 92 } },
+              bookmarkedSentences: [],
+            },
+          ],
         }),
       ]);
 
       const resAuth = await GET_LESSONS(
         new NextRequest(
-          "http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=completed&userId=attacker_id"
+          "http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=completed&tab=dictation&userId=attacker_id"
         )
       );
       const jsonAuth = await resAuth.json();
 
       expect(resAuth.status).toBe(200);
-      expect(jsonAuth.total).toBe(2);
+      expect(jsonAuth.total).toBe(1);
+      expect(jsonAuth.lessons.map((l: { id: string }) => l.id)).toEqual(["listen_done_dict"]);
       expect(jsonAuth.lessons[0].userStatus).toBe("COMPLETED");
       const findCall = mockState.listeningLessonFindMany.mock.calls[0][0];
       expect(findCall.where.AND).toContainEqual({
-        progresses: { some: { userId: "user_auth_99", status: "COMPLETED" } },
+        progresses: { some: { userId: "user_auth_99" } },
       });
     });
 
@@ -275,7 +290,7 @@ describe("GET /api/listening/categories & /api/listening/lessons (Audio DB-first
       );
 
       const res = await GET_LESSONS(
-        new NextRequest("http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=business-career")
+        new NextRequest("http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=workplace-hr-leadership")
       );
       const json = await res.json();
 
@@ -292,80 +307,83 @@ describe("GET /api/listening/categories & /api/listening/lessons (Audio DB-first
       );
 
       const res = await GET_LESSONS(
-        new NextRequest("http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=daily-life&limit=8")
+        new NextRequest("http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=daily-life-conversations&limit=15")
       );
       const json = await res.json();
 
       expect(res.status).toBe(200);
       expect(json.success).toBe(true);
       expect(json.fallback).toBe(true);
-      expect(json.lessons.length).toBeLessThanOrEqual(8);
+      expect(json.lessons.length).toBeLessThanOrEqual(15);
       expect(json.total).toBeGreaterThanOrEqual(json.lessons.length);
+      for (const item of json.lessons) {
+        expect(String(item.audioUrl || "")).not.toContain("soundhelix.com");
+      }
     });
 
-    it("shares server memoryCache across Dictation and Shadowing tabs for Audio topic pages & counts", async () => {
-      mockState.listeningLessonFindMany.mockResolvedValueOnce([
+    it("caches mode-scoped server memoryCache across repeat Dictation/Shadowing requests without leaking progress", async () => {
+      mockState.listeningLessonFindMany.mockResolvedValue([
         { id: "c1", title: "Coffee Order", category: "Daily Conversations", progresses: [] },
       ]);
-      const catDict = await GET_CATEGORIES(
+      const catDict1 = await GET_CATEGORIES(
         new NextRequest("http://localhost:3000/api/listening/categories?mode=dictation")
       );
-      expect(catDict.headers.get("X-Cache")).toBe("MISS");
+      expect(catDict1.headers.get("X-Cache")).toBe("MISS");
+      const catDict2 = await GET_CATEGORIES(
+        new NextRequest("http://localhost:3000/api/listening/categories?mode=dictation")
+      );
+      expect(catDict2.headers.get("X-Cache")).toBe("HIT");
+
       const catShad = await GET_CATEGORIES(
         new NextRequest("http://localhost:3000/api/listening/categories?mode=shadowing")
       );
-      expect(catShad.headers.get("X-Cache")).toBe("HIT");
+      expect(catShad.headers.get("X-Cache")).toBe("MISS");
       const catShadJson = await catShad.json();
-      expect(catShadJson.topics.map((t: { slug: string }) => t.slug)).toEqual([
-        "daily-life",
-        "travel-culture",
-        "business-career",
-        "tech-academic",
-        "toeic",
-      ]);
+      expect(catShadJson.topics.map((t: { slug: string }) => t.slug)).toEqual(
+        SHADOWING_AUDIO_TOPIC_ORDER
+      );
 
       mockState.listeningLessonCount.mockResolvedValueOnce(1);
       mockState.listeningLessonFindMany.mockResolvedValueOnce([makeDbLesson({ id: "aud_shared_1" })]);
 
-      const lesDict = await GET_LESSONS(
+      const lesDict1 = await GET_LESSONS(
         new NextRequest(
-          "http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=daily-life&tab=dictation"
+          "http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=daily-life-conversations&tab=dictation"
         )
       );
-      expect(lesDict.headers.get("X-Cache")).toBe("MISS");
+      expect(lesDict1.headers.get("X-Cache")).toBe("MISS");
 
-      const lesShad = await GET_LESSONS(
+      const lesDict2 = await GET_LESSONS(
         new NextRequest(
-          "http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=daily-life&tab=shadowing"
+          "http://localhost:3000/api/listening/lessons?mode=audio&paged=1&topic=daily-life-conversations&tab=dictation"
         )
       );
-      expect(lesShad.headers.get("X-Cache")).toBe("HIT");
-      expect(mockState.listeningLessonFindMany).toHaveBeenCalledTimes(2);
+      expect(lesDict2.headers.get("X-Cache")).toBe("HIT");
     });
   });
 
   describe("Audio Taxonomy Helpers", () => {
-    it("categorizes all non-video MOCK_LESSONS_DATA into the 5 valid AudioSectionSlug buckets", () => {
-      const counts: Record<AudioSectionSlug, number> = {
-        "daily-life": 0,
-        "travel-culture": 0,
-        "business-career": 0,
-        "tech-academic": 0,
-        toeic: 0,
-      };
+    it("categorizes all 179 non-video MOCK_LESSONS_DATA into 8 balanced AudioSectionSlug buckets (>= 16 each)", () => {
+      const counts = Object.fromEntries(
+        Object.keys(AUDIO_TOPIC_META).map((slug) => [slug, 0])
+      ) as Record<AudioSectionSlug, number>;
       const audioOnly = MOCK_LESSONS_DATA.filter((l) => !isVideoLessonIdentifier(l.id, l));
       for (const lesson of audioOnly) {
-        const slug = resolveAudioTopicSlug({ category: lesson.category, title: lesson.title });
+        expect(String(lesson.audioUrl || "")).not.toContain("soundhelix.com");
+        const slug = resolveAudioTopicSlug({
+          id: lesson.id,
+          category: lesson.category,
+          title: lesson.title,
+        });
         counts[slug] += 1;
       }
 
       const sum = Object.values(counts).reduce((a, b) => a + b, 0);
       expect(sum).toBe(audioOnly.length);
-      expect(counts["daily-life"]).toBeGreaterThan(0);
-      expect(counts["travel-culture"]).toBeGreaterThan(0);
-      expect(counts["business-career"]).toBeGreaterThan(0);
-      expect(counts["tech-academic"]).toBeGreaterThan(0);
-      expect(counts.toeic).toBeGreaterThan(0);
+      expect(Object.keys(counts)).toHaveLength(8);
+      for (const slug of Object.keys(AUDIO_TOPIC_META) as AudioSectionSlug[]) {
+        expect(counts[slug]).toBeGreaterThanOrEqual(16);
+      }
     });
 
     it("matches CEFR level groups (A1-A2, B1-B2, C1-C2) and duration formatting consistently", () => {
