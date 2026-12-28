@@ -105,17 +105,17 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
 
   return (
     <div className={`relative flex flex-col items-center group select-none z-10 ${isShaking ? "animate-shake" : ""}`}>
-      {/* 1. DUOLINGO FLOATING BUBBLE OVER ACTIVE NODE */}
+      {/* 1. CALM FOLIO FLOATING LABEL OVER ACTIVE NODE */}
       {isCurrent && (
         <Link
           href={targetPracticeUrl}
           onClick={handleNodeClick}
-          className="absolute -top-9 z-20 flex flex-col items-center cursor-pointer animate-bounce motion-reduce:animate-none whitespace-nowrap"
+          className="absolute -top-9 z-20 flex flex-col items-center cursor-pointer whitespace-nowrap group/start"
         >
-          <div className="px-3.5 py-1 rounded-full bg-brand text-white text-xs font-bold font-display uppercase tracking-wider shadow-md shadow-[var(--color-primary-ring)] whitespace-nowrap">
+          <div className="px-3 py-0.5 rounded-full bg-brand text-white text-xs font-semibold font-display shadow-xs group-hover/start:bg-brand-hover transition-colors whitespace-nowrap">
             BẮT ĐẦU!
           </div>
-          <div className="w-0 h-0 border-x-4 border-x-transparent border-t-6 border-t-[var(--color-primary)]" />
+          <div className="w-0 h-0 border-x-4 border-x-transparent border-t-5 border-t-[var(--color-primary)]" />
         </Link>
       )}
 
@@ -162,9 +162,8 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
             aria-disabled="true"
             title={`Chặng ${step.stepNumber} đang khóa — Hoàn thành chặng hiện tại để mở`}
             aria-label={`Chặng ${step.stepNumber}: ${step.title} (Đang khóa)`}
-            className="relative w-16 h-16 min-[360px]:w-18 min-[360px]:h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-not-allowed bg-surface-hover text-muted-theme border-b-[6px] border-theme-strong shadow-xs active:translate-y-[2px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300/60"
+            className="relative w-16 h-16 min-[360px]:w-18 min-[360px]:h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-not-allowed bg-surface text-muted-theme border border-theme border-b-[3px] border-b-theme-strong active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300/60"
           >
-            <div className="absolute inset-x-2.5 sm:inset-x-3 top-1.5 h-6 bg-white/20 rounded-t-full pointer-events-none" />
             <div className="relative z-10 flex items-center justify-center">
               {getSkillIcon()}
             </div>
@@ -177,13 +176,10 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
             aria-label={`Chặng ${step.stepNumber}: ${step.title}`}
             className={`relative w-16 h-16 min-[360px]:w-18 min-[360px]:h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/40 ${
               isCompleted
-                ? "bg-emerald-500 hover:bg-emerald-400 text-white border-b-[6px] border-emerald-700 shadow-md shadow-emerald-600/20 active:translate-y-[4px] active:border-b-[2px]"
-                : "bg-brand hover:bg-brand-hover text-white border-b-[6px] border-brand-lip shadow-lg shadow-[var(--color-primary-ring)] active:translate-y-[4px] active:border-b-[2px] scale-105"
+                ? "bg-emerald-accent hover:opacity-95 text-white border border-emerald-700/20 border-b-[3px] border-b-emerald-700/60 active:translate-y-[2px] active:border-b"
+                : "bg-brand hover:bg-brand-hover text-white border border-brand-lip border-b-[3px] ring-4 ring-brand-tint active:translate-y-[2px] active:border-b"
             }`}
           >
-            {/* Specular 3D Gloss Curve on Top Half */}
-            <div className="absolute inset-x-2.5 sm:inset-x-3 top-1.5 h-6 bg-white/20 rounded-t-full pointer-events-none" />
-
             {/* Icon: Luôn hiển thị biểu tượng kỹ năng tương ứng */}
             <div className="relative z-10 flex items-center justify-center">
               {getSkillIcon()}

@@ -1,10 +1,11 @@
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { prisma } from "@/infrastructure/database/prisma";
-import { isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import {
-  getStaticVocabToThemeLookup,
-  type DbVocabularyThemeRow,
-} from "@/features/vocabulary/data/vocabularyCatalogTaxonomy";
+  isDatabaseUnavailableError,
+  withDbTimeout,
+} from "@/infrastructure/database/dbErrors";
+import { getStaticVocabToThemeLookup } from "@/features/vocabulary/utils/staticVocabLookup";
+import type { DbVocabularyThemeRow } from "@/features/vocabulary/data/vocabularyCatalogTaxonomy";
 
 export interface VocabBaseDbSnapshot {
   dbRows: DbVocabularyThemeRow[];
@@ -62,17 +63,21 @@ export async function loadVocabularyBaseDbSnapshot(
 
     try {
       if (typeof prisma?.vocabularyTheme?.findMany === "function") {
-        dbRows = await prisma.vocabularyTheme.findMany({
-          orderBy: [{ orderIndex: "asc" }, { id: "asc" }],
-          select: {
-            id: true,
-            name: true,
-            nameVn: true,
-            icon: true,
-            orderIndex: true,
-            _count: { select: { vocabularies: true } },
-          },
-        });
+        dbRows = await withDbTimeout(
+          prisma.vocabularyTheme.findMany({
+            orderBy: [{ orderIndex: "asc" }, { id: "asc" }],
+            select: {
+              id: true,
+              name: true,
+              nameVn: true,
+              icon: true,
+              orderIndex: true,
+              _count: { select: { vocabularies: true } },
+            },
+          }),
+          "vocabularyTheme.findMany",
+          3500
+        );
       }
     } catch (err) {
       if (!isDatabaseUnavailableError(err)) {
@@ -85,17 +90,24 @@ export async function loadVocabularyBaseDbSnapshot(
     const learnedByTheme: Record<string, number> = {};
     if (authUserId && !isFallback && typeof prisma?.userVocabulary?.findMany === "function") {
       try {
-        const progressRows = await prisma.userVocabulary.findMany({
-          where: { userId: authUserId, proficiency: { gt: 0 } },
-          select: {
-            vocabId: true,
-            vocabulary: { select: { themeId: true } },
-          },
-        });
-        const vocabToTheme = getStaticVocabToThemeLookup();
+        const progressRows = await withDbTimeout(
+          prisma.userVocabulary.findMany({
+            where: { userId: authUserId, proficiency: { gt: 0 } },
+            select: {
+              vocabId: true,
+              vocabulary: { select: { themeId: true } },
+            },
+          }),
+          "userVocabulary.findMany",
+          3000
+        );
+        let vocabToTheme: Map<string, string> | null = null;
         for (const row of progressRows) {
-          const tid =
-            row.vocabulary?.themeId || (row.vocabId ? vocabToTheme.get(row.vocabId) : undefined);
+          let tid = row.vocabulary?.themeId;
+          if (!tid && row.vocabId) {
+            vocabToTheme ??= getStaticVocabToThemeLookup();
+            tid = vocabToTheme.get(row.vocabId);
+          }
           if (tid) {
             learnedByTheme[tid] = (learnedByTheme[tid] || 0) + 1;
           }

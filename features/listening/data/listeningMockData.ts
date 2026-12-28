@@ -16,14 +16,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "0:45"
 category: "Business"
+accent: "en-US"
 tags: ["Office", "Relocation", "TOEIC"]
 ---
 
 # VOCABULARY
-- relocate /ˌriː.loʊˈkeɪt/ (v): di dời, chuyển chỗ. E.g., The marketing team will relocate next Monday.
-- belonging /bɪˈlɔːŋ.ɪŋ/ (n): đồ dùng cá nhân. E.g., Please pack all your personal belongings.
-- renovation /ˌren.əˈveɪ.ʃən/ (n): sự tu sửa, cải tạo. E.g., The third floor is undergoing major renovation.
-- elevator /ˈel.ə.veɪ.t̬ɚ/ (n): thang máy. E.g., The east side elevators are out of service.
+- relocate /ˌriː.loʊˈkeɪt/ (verb): di dời, chuyển chỗ. E.g., The marketing team will relocate next Monday.
+- belonging /bɪˈlɔːŋ.ɪŋ/ (noun): đồ dùng cá nhân. E.g., Please pack all your personal belongings.
+- renovation /ˌren.əˈveɪ.ʃən/ (noun): sự tu sửa, cải tạo. E.g., The third floor is undergoing major renovation.
+- elevator /ˈel.ə.veɪ.t̬ɚ/ (noun): thang máy. E.g., The east side elevators are out of service.
 
 # TRANSCRIPT
 [00:00.00] Attention all employees. {Attention:0, all:400, employees:850}
@@ -75,43 +76,44 @@ Q3: How long will the elevator service be interrupted?
 const LESSON_2_MD = `---
 id: listen_002
 title: "Flight Captain Announcement"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Easy"
 duration: "0:35"
 category: "Travel"
+accent: "en-GB"
 tags: ["Flight", "Airport", "Captain"]
 ---
 
 # VOCABULARY
-- altitude /ˈæl.tə.tuːd/ (n): độ cao (so với mực nước biển). E.g., The plane is cruising at an altitude of 35,000 feet.
+- altitude /ˈæl.tə.tuːd/ (noun): độ cao (so với mực nước biển). E.g., The plane is cruising at an altitude of 35,000 feet.
 - estimated /ˈes.tə.meɪ.t̬ɪd/ (adj): ước tính. E.g., Our estimated arrival time is 2:15 PM.
-- descent /dɪˈsent/ (n): sự đi xuống, hạ cánh. E.g., We will begin our descent in one hour.
-- fasten /ˈfæs.ən/ (v): thắt chặt, đóng lại. E.g., Please remain seated with your seatbelts fastened.
+- descent /dɪˈsent/ (noun): sự đi xuống, hạ cánh. E.g., We will begin our descent in one hour.
+- fasten /ˈfæs.ən/ (verb): thắt chặt, đóng lại. E.g., Please remain seated with your seatbelts fastened.
 
 # TRANSCRIPT
 [00:00.00] Good morning, passengers. This is your captain speaking. {Good:0, morning:300, passengers:800, This:1500, is:1800, your:2000, captain:2300, speaking:2900}
 :: Việt: Kính chào quý hành khách. Tôi là cơ trưởng chuyến bay xin gửi lời chào đến quý vị.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ, ˈpæsəndʒərz. ðɪs ɪz jɔːr ˈkæptən ˈspiːkɪŋ./
+:: IPA: /ɡʊd ˈmɔːnɪŋ, ˈpæsəndʒəz. ðɪs ɪz jɔː ˈkæptən ˈspiːkɪŋ./
 
 [00:04.50] We are currently cruising at an altitude of thirty-five thousand feet. {We:0, are:250, currently:500, cruising:1000, at:1600, an:1800, altitude:2000, of:2600, thirty-five:2900, thousand:3600, feet:4000}
 :: Việt: Hiện tại chúng ta đang bay ở độ cao ổn định ba mươi lăm nghìn feet.
-:: IPA: /wiː ɑːr ˈkɜːrəntli ˈkruːzɪŋ æt æn ˈæltəˌtuːd ʌv ˈθɜːrdiˌfaɪv ˈθaʊzənd fiːt./
+:: IPA: /wiː ɑː ˈkɜːrəntli ˈkruːzɪŋ æt æn ˈæltəˌtuːd ʌv ˈθɜːdiˌfaɪv ˈθaʊzənd fiːt./
 
 [00:10.50] Our estimated arrival time in Tokyo is two fifteen local time. {Our:0, estimated:300, arrival:900, time:1400, in:1700, Tokyo:1950, is:2500, two:2800, fifteen:3300, local:3900, time:4400}
 :: Việt: Thời gian hạ cánh dự kiến của chúng ta ở Tokyo là hai giờ mười lăm phút theo giờ địa phương.
-:: IPA: /ˈaʊər ˈestəˌmeɪtəd ərˈaɪvəl taɪm ɪn ˈtoʊkiˌoʊ ɪz tuː fɪfˈtiːn ˈloʊkəl taɪm./
+:: IPA: /ˈaʊə ˈestəˌmeɪtəd əˈaɪvəl taɪm ɪn ˈtəʊkiˌəʊ ɪz tuː fɪfˈtiːn ˈləʊkəl taɪm./
 
 [00:17.00] The weather at our destination is partly cloudy with a temperature of twenty-two degrees. {The:0, weather:300, at:700, our:950, destination:1200, is:1950, partly:2200, cloudy:2700, with:3200, a:3400, temperature:3650, of:4300, twenty-two:4550, degrees:5300}
 :: Việt: Thời tiết tại điểm đến đang nhiều mây rải rác với nhiệt độ hai mươi hai độ C.
-:: IPA: /ðə ˈweðər æt ˈaʊər ˌdestəˈneɪʃən ɪz ˈpɑːrtli ˈklaʊdi wɪð ə ˈtemprətʃər ʌv ˈtwentiˌtuː dɪˈɡriːz./
+:: IPA: /ðə ˈweðə æt ˈaʊə ˌdestəˈneɪʃən ɪz ˈpɑːtli ˈklaʊdi wɪð ə ˈtemprətʃə ʌv ˈtwentiˌtuː dɪˈɡriːz./
 
 [00:24.00] We will begin our descent in approximately one hour. {We:0, will:300, begin:550, our:950, descent:1200, in:1750, approximately:2000, one:3000, hour:3450}
 :: Việt: Chúng ta sẽ bắt đầu giảm độ cao để hạ cánh trong khoảng một giờ nữa.
-:: IPA: /wiː wɪl bɪˈɡɪn ˈaʊər dɪˈsent ɪn əˈprɑːksəmətli wʌn ˈaʊər./
+:: IPA: /wiː wɪl bɪˈɡɪn ˈaʊə dɪˈsent ɪn əˈprɒksəmətli wʌn ˈaʊə./
 
 [00:29.00] Please remain seated with your seatbelts fastened. {Please:0, remain:350, seated:850, with:1350, your:1550, seatbelts:1800, fastened:2450}
 :: Việt: Xin vui lòng giữ nguyên vị trí ngồi và thắt chặt dây an toàn.
-:: IPA: /pliːz rɪˈmeɪn ˈsiːtɪd wɪð jɔːr ˈsiːtˌbelts ˈfæsənd./
+:: IPA: /pliːz rɪˈmeɪn ˈsiːtɪd wɪð jɔː ˈsiːtˌbelts ˈfæsənd./
 
 # QUIZ
 Q1: Where is the flight heading?
@@ -138,39 +140,40 @@ Q3: When will the plane begin to descend?
 const LESSON_3_MD = `---
 id: listen_003
 title: "Store Promotions at GreenMart"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Easy"
 duration: "0:30"
 category: "Shopping"
+accent: "en-AU"
 tags: ["Store", "Deals", "Groceries"]
 ---
 
 # VOCABULARY
 - organic /ɔːrˈɡæn.ɪk/ (adj): hữu cơ. E.g., We are offering organic vegetables.
-- loyalty /ˈlɔɪ.əl.t̬i/ (n): sự trung thành (chương trình thành viên). E.g., Members of our loyalty program receive discounts.
-- dairy /ˈder.i/ (n): sản phẩm làm từ sữa. E.g., Get an extra discount on dairy products.
-- available /əˈveɪ.lə.bəl/ (adj): có sẵn, sẵn có. E.g., Freshly baked bread is available every morning.
+- loyalty /ˈlɔɪ.əl.t̬i/ (noun): sự trung thành (chương trình thành viên). E.g., Members of our loyalty program receive discounts.
+- dairy /ˈder.i/ (noun): sản phẩm làm từ sữa. E.g., Get an extra discount on dairy products.
+- bakery /ˈbeɪ.kɚ.i/ (noun): quầy bánh, tiệm bánh. E.g., Check out our new bakery section for freshly baked bread.
 
 # TRANSCRIPT
 [00:00.00] Welcome to GreenMart! This weekend only, we are offering a special deal. {Welcome:0, to:400, GreenMart:700, This:1500, weekend:2000, only:2600, we:3100, are:3300, offering:3550, a:4000, special:4200, deal:4750}
 :: Việt: Chào mừng quý khách đến với GreenMart! Chỉ trong cuối tuần này, chúng tôi mang tới một ưu đãi đặc biệt.
-:: IPA: /ˈwelkəm tuː ˈɡriːnmɑːrt! ðɪs ˈwiːˌkend ˈoʊnli, wiː ɑːr ˈɔːfərɪŋ ə ˈspeʃəl diːl./
+:: IPA: /ˈwelkəm tuː ˈɡriːnmɑːt! ðɪs ˈwiːˌkend ˈəʊnli, wiː ɑː ˈɔːfərɪŋ ə ˈspeʃəl diːl./
 
 [00:06.00] Enjoy a buy one get one free offer on all organic vegetables. {Enjoy:0, a:300, buy:500, one:800, get:1150, one:1400, free:1700, offer:2100, on:2500, all:2750, organic:3100, vegetables:3800}
 :: Việt: Tận hưởng ưu đãi mua một tặng một đối với tất cả các loại rau củ hữu cơ.
-:: IPA: /ˌenˈdʒɔɪ ə baɪ wʌn ɡet wʌn friː ˈɔːfər ɑːn ɔːl ɔːrˈɡænɪk ˈvedʒtəbəlz./
+:: IPA: /ˌenˈdʒɔɪ ə baɪ wʌn ɡet wʌn friː ˈɔːfə ɒn ɔːl ɔːˈɡænɪk ˈvedʒtəbəlz./
 
 [00:11.50] Additionally, loyalty members receive an extra fifteen percent discount on dairy. {Additionally:0, loyalty:900, members:1550, receive:2000, an:2400, extra:2600, fifteen:3100, percent:3700, discount:4200, on:4800, dairy:5100}
 :: Việt: Ngoài ra, các thành viên thân thiết sẽ được giảm giá thêm mười lăm phần trăm cho các sản phẩm sữa.
-:: IPA: /əˈdɪʃəˌnʌli, ˈlɔɪəlti ˈmembərz rəˈsiːv æn ˈekstrə fɪfˈtiːn pərˈsent dɪˈskaʊnt ɑːn ˈderi./
+:: IPA: /əˈdɪʃəˌnʌli, ˈlɔɪəlti ˈmembəz rəˈsiːv æn ˈekstrə fɪfˈtiːn pəˈsent dɪˈskaʊnt ɒn ˈderi./
 
 [00:18.00] Don't forget to check out our new bakery section for freshly baked bread. {Don't:0, forget:250, to:600, check:800, out:1100, our:1300, new:1500, bakery:1800, section:2300, for:2800, freshly:3050, baked:3600, bread:4000}
 :: Việt: Đừng quên ghé thăm khu quầy bánh mới để thưởng thức những ổ bánh mì mới ra lò.
-:: IPA: /doʊnt fərˈɡet tuː tʃek aʊt ˈaʊər nuː ˈbeɪkəri ˈsekʃən fɔːr ˈfreʃli beɪkt bred./
+:: IPA: /dəʊnt fəˈɡet tuː tʃek aʊt ˈaʊə nuː ˈbeɪkəri ˈsekʃən fɔː ˈfreʃli beɪkt bred./
 
 [00:23.00] We look forward to serving you this weekend. {We:0, look:250, forward:500, to:900, serving:1100, you:1500, this:1700, weekend:2000}
 :: Việt: Chúng tôi rất mong được phục vụ quý khách trong cuối tuần này.
-:: IPA: /wiː lʊk ˈfɔːrwərd tuː ˈsɜːrvɪŋ juː ðɪs ˈwiːˌkend./
+:: IPA: /wiː lʊk ˈfɔːwəd tuː ˈsɜːvɪŋ juː ðɪs ˈwiːˌkend./
 
 # QUIZ
 Q1: What is the special deal on organic vegetables?
@@ -197,54 +200,55 @@ Q3: What new store section is mentioned in the announcement?
 export const LESSON_Q3_MD = `---
 id: listen_toeic_q3_001
 title: "Q3 Marketing Strategy & Customer Response Times"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:21"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Business", "Marketing", "Strategy"]
 ---
 
 # VOCABULARY
-- strategy /ˈstræt.ə.dʒi/ (n): chiến lược. E.g., We need a solid Q3 marketing strategy.
-- engagement /ɪnˈɡeɪdʒ.mənt/ (n): sự tương tác, đính ước. E.g., The campaign increased engagement across all platforms.
-- efficiency /ɪˈfɪʃ.ən.si/ (n): hiệu suất, hiệu quả công việc. E.g., Let's brainstorm ways to improve our efficiency.
-- compliance /kəmˈplaɪ.əns/ (n): sự tuân thủ quy chuẩn pháp lý. E.g., All departments must ensure strict regulatory compliance.
+- strategy /ˈstræt.ə.dʒi/ (noun): chiến lược. E.g., We need a solid Q3 marketing strategy.
+- engagement /ɪnˈɡeɪdʒ.mənt/ (noun): sự tương tác, đính ước. E.g., The campaign increased engagement across all platforms.
+- efficiency /ɪˈfɪʃ.ən.si/ (noun): hiệu suất, hiệu quả công việc. E.g., Let's brainstorm ways to improve our efficiency.
+- campaign /kæmˈpeɪn/ (noun): chiến dịch. E.g., The summer promotional campaign was a massive success.
 
 # TRANSCRIPT
 [00:00.00] Good morning, team. We have a lot to cover regarding our Q3 marketing strategy.
 :: Việt: Chào buổi sáng cả đội. Chúng ta có rất nhiều việc cần giải quyết liên quan đến chiến lược marketing Quý 3.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ, tiːm. wiː hæv ə lɑːt tuː ˈkʌvər rɪˈɡɑːrdɪŋ ˈaʊər kjuː θriː ˈmɑːrkətɪŋ ˈstrætədʒi./
+:: IPA: /ɡʊd ˈmɔːnɪŋ, tiːm. wiː hæv ə lɒt tuː ˈkʌvə rɪˈɡɑːdɪŋ ˈaʊə kjuː θriː ˈmɑːkətɪŋ ˈstrætədʒi./
 
 [00:04.20] Our recent campaign saw a fifteen percent increase in engagement across all platforms.
 :: Việt: Chiến dịch gần đây của chúng ta đã ghi nhận mức tăng 15% về lượng tương tác trên tất cả các nền tảng.
-:: IPA: /ˈaʊər ˈriːsənt kæmˈpeɪn sɔː ə fɪfˈtiːn pərˈsent ˌɪnˈkriːs ɪn enˈɡeɪdʒmənt əˈkrɔːs ɔːl ˈplætˌfɔːrmz./
+:: IPA: /ˈaʊə ˈriːsənt kæmˈpeɪn sɔː ə fɪfˈtiːn pəˈsent ˌɪnˈkriːs ɪn enˈɡeɪdʒmənt əˈkrɒs ɔːl ˈplætˌfɔːmz./
 
 [00:09.50] However, we need to address the feedback regarding our customer response times.
 :: Việt: Tuy nhiên, chúng ta cần xử lý các phản hồi liên quan đến thời gian phản hồi khách hàng.
-:: IPA: /ˌhaʊˈevər, wiː niːd tuː ˈæˌdres ðə ˈfiːdˌbæk rɪˈɡɑːrdɪŋ ˈaʊər ˈkʌstəmər rɪˈspɑːns taɪmz./
+:: IPA: /ˌhaʊˈevə, wiː niːd tuː ˈæˌdres ðə ˈfiːdˌbæk rɪˈɡɑːdɪŋ ˈaʊə ˈkʌstəmə rɪˈspɒns taɪmz./
 
 [00:14.30] Let's brainstorm ways to improve our efficiency before the next quarterly review.
 :: Việt: Hãy cùng thảo luận các cách để cải thiện hiệu suất làm việc trước kỳ đánh giá quý tiếp theo.
-:: IPA: /lets ˈbreɪnˌstɔːrm weɪz tuː ˌɪmˈpruːv ˈaʊər ɪˈfɪʃənsi bɪˈfɔːr ðə nekst ˈkwɔːrtərli ˌriːˈvjuː./
+:: IPA: /lets ˈbreɪnˌstɔːm weɪz tuː ˌɪmˈpruːv ˈaʊər ɪˈfɪʃənsi bɪˈfɔː ðə nekst ˈkwɔːtəli ˌriːˈvjuː./
 
 # QUIZ
 Q1: What saw a 15% increase recently?
 * [ ] Customer response times
 * [x] Engagement across platforms
 * [ ] Overall budget
-* [ ] Employee turnover rate
+* [ ] Monthly employee turnover retention rate across offices
 -- Explanation: The speaker mentions "a fifteen percent increase in engagement across all platforms."
 
 Q2: What issue needs to be addressed?
-* [ ] Product pricing
+* [ ] Average product pricing across regional stores
 * [ ] Staff salaries
 * [x] Customer response times
 * [ ] Office renovation
 -- Explanation: The transcript states "we need to address the feedback regarding our customer response times."
 
 Q3: What does the speaker suggest doing?
-* [ ] Cancel all scheduled project activities
-* [ ] Hire external management consultants
+* [ ] Cancel all scheduled cross-departmental project activities immediately
+* [ ] Hire external management consultants for two quarterly cycles
 * [ ] Delay the discussion until next fiscal year
 * [x] Brainstorm ways to improve our efficiency before the next quarterly review
 -- Explanation: The speaker states: "Let's brainstorm ways to improve our efficiency before the next quarterly review.".`;
@@ -254,42 +258,43 @@ export const LESSON_Q3_001_MD = LESSON_Q3_MD;
 export const LESSON_Q3_002_MD = `---
 id: listen_toeic_q3_002
 title: "Product Launch Event & Customer Feedback Analysis"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Business", "Product Launch", "Feedback"]
 ---
 
 # VOCABULARY
-- launch /lɔːntʃ/ (v, n): ra mắt, sự ra mắt sản phẩm. E.g., The official launch event will take place next month.
-- survey /ˈsɜː.veɪ/ (n): cuộc khảo sát. E.g., We collected data through a customer satisfaction survey.
-- feature /ˈfiː.tʃər/ (n): tính năng, đặc điểm. E.g., Users really like the new security feature.
-- protocol /ˈproʊ.t̬ə.kɑːl/ (n): quy trình, nghi thức chuẩn mực. E.g., Emergency safety protocols must be reviewed annually.
+- launch /lɔːntʃ/ (noun / verb): ra mắt, sự ra mắt sản phẩm. E.g., The official launch event will take place next month.
+- results /rɪˈzʌlts/ (noun): kết quả. E.g., Strong quarterly results exceeded initial revenue forecasts.
+- product /ˈprɑː.dʌkt/ (noun): sản phẩm. E.g., Our flagship product earned top reliability ratings this year.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
 
 # TRANSCRIPT
 [00:00.00] Welcome everyone. Today I'd like to review the results from our recent product launch.
 :: Việt: Chào mừng mọi người. Hôm nay tôi muốn điểm lại các kết quả từ đợt ra mắt sản phẩm gần đây của chúng ta.
-:: IPA: /ˈwelkəm ˈevriˌwʌn. təˈdeɪ aɪd laɪk tuː ˌriːˈvjuː ðə rɪˈzʌlts frʌm ˈaʊər ˈriːsənt ˈprɑːdəkt lɔːntʃ./
+:: IPA: /ˈwelkəm ˈevriˌwʌn. təˈdeɪ aɪd laɪk tuː ˌriːˈvjuː ðə rɪˈzʌlts frʌm ˈaʊə ˈriːsənt ˈprɒdəkt lɔːntʃ./
 
 [00:04.50] Overall, initial sales exceeded our expectations by twenty percent in the first week.
 :: Việt: Nhìn chung, doanh số ban đầu đã vượt kỳ vọng của chúng ta 20% trong tuần đầu tiên.
-:: IPA: /ˈoʊvərˌɔːl, ˌɪˈnɪʃəl seɪlz ɪkˈsiːdəd ˈaʊər ˌekspekˈteɪʃənz baɪ ˈtwenti pərˈsent ɪn ðə fɜːrst wiːk./
+:: IPA: /ˈəʊvərˌɔːl, ˌɪˈnɪʃəl seɪlz ɪkˈsiːdəd ˈaʊə ˌekspekˈteɪʃənz baɪ ˈtwenti pəˈsent ɪn ðə fɜːst wiːk./
 
 [00:09.80] However, several customers reported minor bugs in the user interface during setup.
 :: Việt: Tuy nhiên, một số khách hàng đã báo cáo các lỗi nhỏ ở giao diện người dùng trong quá trình cài đặt.
-:: IPA: /ˌhaʊˈevər, ˈsevrəl ˈkʌstəmərz ˌriːˈpɔːrtɪd ˈmaɪnər bʌɡz ɪn ðə ˈjuːzər ˈɪntərˌfeɪs ˈdʊrɪŋ ˈseˌtʌp./
+:: IPA: /ˌhaʊˈevə, ˈsevrəl ˈkʌstəməz ˌriːˈpɔːtɪd ˈmaɪnə bʌɡz ɪn ðə ˈjuːzə ˈɪntəˌfeɪs ˈdʊrɪŋ ˈseˌtʌp./
 
 [00:15.20] Our technical team is currently preparing a software update to resolve these issues promptly.
 :: Việt: Đội ngũ kỹ thuật của chúng ta hiện đang chuẩn bị một bản cập nhật phần mềm để xử lý dứt điểm các vấn đề này nhanh chóng.
-:: IPA: /ˈaʊər ˈteknɪkəl tiːm ɪz ˈkɜːrəntli priˈperɪŋ ə ˈsɔːfˌtwer əpˈdeɪt tuː riˈzɑːlv ðiːz ˈɪʃuz ˈprɑːmptli./
+:: IPA: /ˈaʊə ˈteknɪkəl tiːm ɪz ˈkɜːrəntli priˈperɪŋ ə ˈsɔːfˌtweə əpˈdeɪt tuː riˈzɒlv ðiːz ˈɪʃuz ˈprɒmptli./
 
 # QUIZ
 Q1: How did the initial sales perform compared to expectations?
 * [x] They exceeded expectations by 20%
 * [ ] They dropped by 20%
 * [ ] They remained unchanged
-* [ ] They failed to reach the target
+* [ ] They failed to reach the annual growth target consistently
 -- Explanation: The speaker states that initial sales exceeded expectations by twenty percent in the first week.
 
 Q2: What is the technical team doing to fix the issues?
@@ -309,35 +314,36 @@ Q3: What issue was reported according to the speaker?
 export const LESSON_Q3_003_MD = `---
 id: listen_toeic_q3_003
 title: "Customer Support Training & System Upgrade"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Business", "Customer Support", "IT"]
 ---
 
 # VOCABULARY
-- system upgrade /ˈsɪs.təm ʌp.ɡreɪd/ (n): sự nâng cấp hệ thống. E.g., The scheduled system upgrade will take place this weekend.
-- representative /ˌrep.rɪˈzen.tə.tɪv/ (n): đại diện (chăm sóc khách hàng). E.g., Our customer service representatives are available 24/7.
-- navigate /ˈnæv.ɪ.ɡeɪt/ (v): định hướng, điều hướng (sử dụng phần mềm/website). E.g., The new portal makes it easier for users to navigate.
-- initiative /ɪˈnɪʃ.ə.t̬ɪv/ (n): sáng kiến đổi mới. E.g., Management launched a green initiative to reduce corporate carbon footprints.
+- system upgrade /ˈsɪs.təm ʌp.ɡreɪd/ (noun): sự nâng cấp hệ thống. E.g., The scheduled system upgrade will take place this weekend.
+- representative /ˌrep.rɪˈzen.tə.tɪv/ (noun): đại diện (chăm sóc khách hàng). E.g., Our customer service representatives are available 24/7.
+- navigate /ˈnæv.ɪ.ɡeɪt/ (verb): định hướng, điều hướng (sử dụng phần mềm/website). E.g., The new portal makes it easier for users to navigate.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
 
 # TRANSCRIPT
 [00:00.00] Good afternoon team, I have an important update regarding our support ticketing system.
 :: Việt: Chào buổi chiều cả đội, tôi có một cập nhật quan trọng liên quan đến hệ thống quản lý yêu cầu hỗ trợ của chúng ta.
-:: IPA: /ɡʊd ˌæftərˈnuːn tiːm, aɪ hæv æn ˌɪmˈpɔːrtənt əpˈdeɪt rɪˈɡɑːrdɪŋ ˈaʊər səˈpɔːrt ˈtɪkətɪŋ ˈsɪstəm./
+:: IPA: /ɡʊd ˌæftəˈnuːn tiːm, aɪ hæv æn ˌɪmˈpɔːtənt əpˈdeɪt rɪˈɡɑːdɪŋ ˈaʊə səˈpɔːt ˈtɪkətɪŋ ˈsɪstəm./
 
 [00:04.80] We are launching our new online support portal next Monday morning.
 :: Việt: Chúng ta sẽ chính thức ra mắt cổng hỗ trợ trực tuyến mới vào sáng Thứ Hai tuần tới.
-:: IPA: /wiː ɑːr ˈlɔːntʃɪŋ ˈaʊər nuː ˈɔːnˌlaɪn səˈpɔːrt ˈpɔːrtəl nekst ˈmʌndi ˈmɔːrnɪŋ./
+:: IPA: /wiː ɑː ˈlɔːntʃɪŋ ˈaʊə nuː ˈɔːnˌlaɪn səˈpɔːt ˈpɔːtəl nekst ˈmʌndi ˈmɔːnɪŋ./
 
 [00:09.50] All representatives must attend a mandatory thirty-minute training session tomorrow.
 :: Việt: Tất cả đại diện chăm sóc khách hàng phải tham gia một buổi đào tạo bắt buộc kéo dài 30 phút vào ngày mai.
-:: IPA: /ɔːl ˌreprəˈzentətɪvz mʌst əˈtend ə ˈmændəˌtɔːri ˈθɜːrˌdiː ˈmɪnət ˈtreɪnɪŋ ˈseʃən təˈmɑːˌroʊ./
+:: IPA: /ɔːl ˌreprəˈzentətɪvz mʌst əˈtend ə ˈmændəˌtɔːri ˈθɜːˌdiː ˈmɪnət ˈtreɪnɪŋ ˈseʃən təˈmɒˌrəʊ./
 
 [00:15.10] This will ensure everyone knows how to navigate the updated database efficiently.
 :: Việt: Điều này sẽ đảm bảo mọi người đều biết cách thao tác trên cơ sở dữ liệu mới cập nhật một cách hiệu quả.
-:: IPA: /ðɪs wɪl enˈʃʊr ˈevriˌwʌn noʊz haʊ tuː ˈnævəˌɡeɪt ði əpˈdeɪtɪd ˈdeɪtəˌbeɪs ɪˈfɪʃəntli./
+:: IPA: /ðɪs wɪl enˈʃʊə ˈevriˌwʌn nəʊz haʊ tuː ˈnævəˌɡeɪt ði əpˈdeɪtɪd ˈdeɪtəˌbeɪs ɪˈfɪʃəntli./
 
 # QUIZ
 Q1: When will the new support portal be launched?
@@ -364,46 +370,47 @@ Q3: What is the primary goal of tomorrow's training session?
 export const LESSON_Q3_004_MD = `---
 id: listen_toeic_q3_004
 title: "Annual Company Retreat & Location Announcement"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Business", "HR", "Event"]
 ---
 
 # VOCABULARY
-- retreat /rɪˈtriːt/ (n): chuyến dã ngoại, đợt nghỉ dưỡng công ty. E.g., The annual staff retreat is scheduled for next month.
-- venue /ˈven.juː/ (n): địa điểm tổ chức sự kiện. E.g., We have selected a seaside resort as our event venue.
-- itinerary /aɪˈtɪn.ə.rer.i/ (n): lịch trình chuyến đi. E.g., HR will distribute the detailed itinerary by Thursday.
-- efficiency /ɪˈfɪʃ.ən.si/ (n): tính hiệu quả, năng suất. E.g., Upgraded server hardware enhances internal operational efficiency.
+- retreat /rɪˈtriːt/ (noun): chuyến dã ngoại, đợt nghỉ dưỡng công ty. E.g., The annual staff retreat is scheduled for next month.
+- itinerary /aɪˈtɪn.ə.rer.i/ (noun): lịch trình chuyến đi. E.g., HR will distribute the detailed itinerary by Thursday.
+- announce /əˈnaʊns/ (verb): thông báo chính thức. E.g., Management will announce the updated schedule tomorrow morning.
+- location /loʊˈkeɪ.ʃən/ (noun): địa điểm, vị trí. E.g., The retreat location offers scenic mountain views and conference halls.
 
 # TRANSCRIPT
 [00:00.00] Attention team, I am excited to announce the location for our annual company retreat.
 :: Việt: Xin chú ý cả đội, tôi rất vui mừng được thông báo địa điểm cho chuyến nghỉ dưỡng hàng năm của công ty chúng ta.
-:: IPA: /əˈtenʃən tiːm, aɪ ˌeɪ ˈem ɪkˈsaɪtəd tuː əˈnaʊns ðə loʊˈkeɪʃən fɔːr ˈaʊər ˈænjuəl ˈkʌmpəˌniː riˈtriːt./
+:: IPA: /əˈtenʃən tiːm, aɪ æm ɪkˈsaɪtəd tuː əˈnaʊns ðə ləʊˈkeɪʃən fɔː ˈaʊə ˈænjuəl ˈkʌmpəˌniː riˈtriːt./
 
 [00:04.90] This year, we will be staying at the Grand Beach Resort in Danang for three days.
 :: Việt: Năm nay, chúng ta sẽ ở tại Grand Beach Resort ở Đà Nẵng trong vòng ba ngày.
-:: IPA: /ðɪs jɪr, wiː wɪl biː ˈsteɪɪŋ æt ðə ɡrænd biːtʃ rɪˈzɔːrt ɪn dɑːˈnæŋ fɔːr θriː deɪz./
+:: IPA: /ðɪs jɪə, wiː wɪl biː ˈsteɪɪŋ æt ðə ɡrænd biːtʃ rɪˈzɔːt ɪn dɑːˈnæŋ fɔː θriː deɪz./
 
 [00:09.80] The event is scheduled for the second week of September to promote team building.
 :: Việt: Sự kiện được lên lịch vào tuần thứ hai của tháng 9 nhằm thúc đẩy tinh thần đoàn kết đồng đội.
-:: IPA: /ði ɪˈvent ɪz ˈskedʒʊld fɔːr ðə ˈsekənd wiːk ʌv sepˈtembər tuː prəˈmoʊt tiːm ˈbɪldɪŋ./
+:: IPA: /ði ɪˈvent ɪz ˈskedʒʊld fɔː ðə ˈsekənd wiːk ʌv sepˈtembə tuː prəˈməʊt tiːm ˈbɪldɪŋ./
 
 [00:15.30] Human Resources will send out the detailed itinerary and flight details by Friday.
 :: Việt: Phòng Nhân sự sẽ gửi lịch trình chi tiết và thông tin chuyến bay trước Thứ Sáu.
-:: IPA: /ˈhjuːmən ˈriːsɔːrsɪz wɪl send aʊt ðə dɪˈteɪld aɪˈtɪnərˌeri ənd flaɪt dɪˈteɪlz baɪ ˈfraɪdi./
+:: IPA: /ˈhjuːmən ˈriːsɔːsɪz wɪl send aʊt ðə dɪˈteɪld aɪˈtɪnərˌeri ənd flaɪt dɪˈteɪlz baɪ ˈfraɪdi./
 
 # QUIZ
 Q1: Where will the annual retreat take place this year?
 * [ ] At a mountain resort in Sapa
-* [ ] In a conference center in Hanoi
+* [ ] In an executive conference center in central Hanoi
 * [x] At the Grand Beach Resort in Danang
 * [ ] At the company headquarters
 -- Explanation: The speaker mentions that they will be staying at the Grand Beach Resort in Danang.
 
 Q2: What will Human Resources send by Friday?
-* [ ] The flight tickets only
+* [ ] Only the unconfirmed round-trip flight ticket receipts
 * [ ] The survey forms
 * [ ] The budget report
 * [x] The detailed itinerary and flight details
@@ -419,39 +426,40 @@ Q3: When will the annual company retreat take place?
 export const LESSON_Q3_005_MD = `---
 id: listen_toeic_q3_005
 title: "Quarterly Budget Review & Expense Policy Update"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Finance", "Business", "Policy"]
 ---
 
 # VOCABULARY
-- expenditure /ɪkˈspen.dɪ.tʃər/ (n): chi phí, sự tiêu dùng. E.g., We need to reduce unnecessary travel expenditures.
-- reimbursement /ˌriː.ɪmˈbɜːs.mənt/ (n): sự hoàn tiền, khoản thanh toán lại. E.g., Submit all receipts to claim your reimbursement.
-- policy /ˈpɑː.lə.si/ (n): quy định, chính sách. E.g., The revised travel policy will take effect next month.
-- confidentiality /ˌkɑːn.fə.den.ʃiˈæl.ə.t̬i/ (n): tính bảo mật thông tin. E.g., Staff signed non-disclosure agreements to preserve client confidentiality.
+- reimbursement /ˌriː.ɪmˈbɜːs.mənt/ (noun): sự hoàn tiền, khoản thanh toán lại. E.g., Submit all receipts to claim your reimbursement.
+- policy /ˈpɑː.lə.si/ (noun): quy định, chính sách. E.g., The revised travel policy will take effect next month.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
+- department /dɪˈpɑːrt.mənt/ (noun): phòng ban, bộ phận. E.g., Every department submitted its annual equipment budget.
 
 # TRANSCRIPT
 [00:00.00] Good morning everyone, I have a quick update regarding our department's quarterly budget.
 :: Việt: Chào buổi sáng mọi người, tôi có thông tin cập nhật nhanh liên quan đến ngân sách quý của phòng ban chúng ta.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈevriˌwʌn, aɪ hæv ə kwɪk əpˈdeɪt rɪˈɡɑːrdɪŋ ˈaʊər dɪˈpɑːrtmənts ˈkwɔːrtərli ˈbʌdʒɪt./
+:: IPA: /ɡʊd ˈmɔːnɪŋ ˈevriˌwʌn, aɪ hæv ə kwɪk əpˈdeɪt rɪˈɡɑːdɪŋ ˈaʊə dɪˈpɑːtmənts ˈkwɔːtəli ˈbʌdʒɪt./
 
 [00:04.60] Due to increased operational costs, we are revising our business travel reimbursement policy.
 :: Việt: Do chi phí vận hành tăng lên, chúng ta đang sửa đổi chính sách hoàn trả chi phí công tác.
-:: IPA: /duː tuː ˌɪnˈkriːst ˌɑːpərˈeɪʃənəl kɑːsts, wiː ɑːr rɪˈvaɪzɪŋ ˈaʊər ˈbɪznəs ˈtrævəl ˌriːɪmˈbɜːrsmənt ˈpɑːləsi./
+:: IPA: /duː tuː ˌɪnˈkriːst ˌɒpərˈeɪʃənəl kɒsts, wiː ɑː rɪˈvaɪzɪŋ ˈaʊə ˈbɪznəs ˈtrævəl ˌriːɪmˈbɜːsmənt ˈpɒləsi./
 
 [00:09.90] Starting next month, all expense receipts must be submitted within five business days.
 :: Việt: Bắt đầu từ tháng tới, tất cả hóa đơn chi tiêu phải được nộp trong vòng năm ngày làm việc.
-:: IPA: /ˈstɑːrtɪŋ nekst mʌnθ, ɔːl ɪkˈspens rɪˈsiːts mʌst biː səbˈmɪtɪd wɪˈðɪn faɪv ˈbɪznəs deɪz./
+:: IPA: /ˈstɑːtɪŋ nekst mʌnθ, ɔːl ɪkˈspens rɪˈsiːts mʌst biː səbˈmɪtɪd wɪˈðɪn faɪv ˈbɪznəs deɪz./
 
 [00:15.30] Late submissions will require approval from the regional finance director before processing.
 :: Việt: Các trường hợp nộp trễ sẽ cần sự phê duyệt từ Giám đốc Tài chính khu vực trước khi được xử lý.
-:: IPA: /leɪt səbˈmɪʃənz wɪl ˌriːˈkwaɪər əˈpruːvəl frʌm ðə ˈriːdʒənəl fəˈnæns dərˈektər bɪˈfɔːr ˈprɑːsesɪŋ./
+:: IPA: /leɪt səbˈmɪʃənz wɪl ˌriːˈkwaɪə əˈpruːvəl frʌm ðə ˈriːdʒənəl fəˈnæns dərˈektə bɪˈfɔː ˈprɒsesɪŋ./
 
 # QUIZ
 Q1: Why is the reimbursement policy being revised?
-* [ ] Due to a decrease in sales
+* [ ] Due to a significant seasonal decrease in retail sales
 * [x] Due to increased operational costs
 * [ ] Because of a system error
 * [ ] To hire new employees
@@ -474,35 +482,36 @@ Q3: Whose approval is required according to the speaker?
 export const LESSON_Q3_006_MD = `---
 id: listen_toeic_q3_006
 title: "IT Security Guidelines & Password Policy"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:21"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["IT", "Security", "Policy"]
 ---
 
 # VOCABULARY
-- credential /krɪˈden.ʃəl/ (n): thông tin đăng nhập, chứng chỉ. E.g., Do not share your login credentials with anyone.
-- unauthorized /ʌnˈɑː.θə.raɪzd/ (adj): không được phép, trái phép. E.g., Prevent unauthorized access to company files.
-- mandatory /ˈmæn.də.tɔːr.i/ (adj): bắt buộc. E.g., Completing the security module is mandatory.
-- collaboration /kəˌlæb.əˈreɪ.ʃən/ (n): sự hợp tác làm việc nhóm. E.g., Cross-functional collaboration accelerated the product development cycle.
+- message /ˈmes.ɪdʒ/ (noun): tin nhắn, thông điệp. E.g., Please leave a brief voicemail message after the tone.
+- department /dɪˈpɑːrt.mənt/ (noun): phòng ban, bộ phận. E.g., Every department submitted its annual equipment budget.
+- security /sɪˈkjʊr.ə.t̬i/ (noun): cửa kiểm tra an ninh. E.g., Remove metal coins and laptops before security trays.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
 
 # TRANSCRIPT
 [00:00.00] Attention all employees, this is an important message from the IT department.
 :: Việt: Xin chú ý tới tất cả nhân viên, đây là thông báo quan trọng từ bộ phận CNTT.
-:: IPA: /əˈtenʃən ɔːl emˈplɔɪiz, ðɪs ɪz æn ˌɪmˈpɔːrtənt ˈmesədʒ frʌm ði ɪt dɪˈpɑːrtmənt./
+:: IPA: /əˈtenʃən ɔːl emˈplɔɪiz, ðɪs ɪz æn ˌɪmˈpɔːtənt ˈmesədʒ frʌm ði ˌaɪ ˈtiː dɪˈpɑːtmənt./
 
 [00:04.30] To enhance our network security, all passwords must be updated by the end of this week.
 :: Việt: Để tăng cường bảo mật mạng, tất cả mật khẩu phải được cập nhật trước cuối tuần này.
-:: IPA: /tuː enˈhæns ˈaʊər ˈneˌtwɜːrk sɪˈkjʊrəti, ɔːl ˈpæˌswɜːrdz mʌst biː əpˈdeɪtɪd baɪ ði end ʌv ðɪs wiːk./
+:: IPA: /tuː enˈhæns ˈaʊə ˈneˌtwɜːk sɪˈkjʊrəti, ɔːl ˈpæˌswɜːdz mʌst biː əpˈdeɪtɪd baɪ ði end ʌv ðɪs wiːk./
 
 [00:09.50] Your new password must contain at least eight characters, including numbers and symbols.
 :: Việt: Mật khẩu mới của bạn phải chứa ít nhất tám ký tự, bao gồm chữ số và ký tự đặc biệt.
-:: IPA: /jɔːr nuː ˈpæˌswɜːrd mʌst kənˈteɪn æt liːst eɪt ˈkærəktərz, ˌɪnˈkluːdɪŋ ˈnʌmbərz ənd ˈsɪmbəlz./
+:: IPA: /jɔː nuː ˈpæˌswɜːd mʌst kənˈteɪn æt liːst eɪt ˈkærəktəz, ˌɪnˈkluːdɪŋ ˈnʌmbəz ənd ˈsɪmbəlz./
 
 [00:14.80] Failure to update your account in time will result in a temporary lockout on Monday.
 :: Việt: Việc không cập nhật tài khoản đúng hạn sẽ dẫn đến việc bị khóa tài khoản tạm thời vào Thứ Hai.
-:: IPA: /ˈfeɪljər tuː əpˈdeɪt jɔːr əˈkaʊnt ɪn taɪm wɪl rɪˈzʌlt ɪn ə ˈtempərˌeri ˈlɑːˌkaʊt ɑːn ˈmʌndi./
+:: IPA: /ˈfeɪljə tuː əpˈdeɪt jɔː əˈkaʊnt ɪn taɪm wɪl rɪˈzʌlt ɪn ə ˈtempərˌeri ˈlɒˌkaʊt ɒn ˈmʌndi./
 
 # QUIZ
 Q1: What is the main purpose of updating passwords?
@@ -515,7 +524,7 @@ Q1: What is the main purpose of updating passwords?
 Q2: What will happen if employees do not update their passwords in time?
 * [ ] They will be fined
 * [x] They will face a temporary lockout on Monday
-* [ ] Their account will be permanently deleted
+* [ ] Their employee account will be permanently deleted next Monday
 * [ ] They must contact HR immediately
 -- Explanation: The speaker warns that failure to update in time "will result in a temporary lockout on Monday."
 
@@ -523,46 +532,47 @@ Q3: What must employees include when creating a new password?
 * [ ] Their department code and corporate badge ID
 * [ ] A minimum of twelve uppercase letters only
 * [x] At least eight characters, including numbers and symbols
-* [ ] A verification code generated by their supervisor
+* [ ] A verification code generated automatically by their supervisor
 -- Explanation: The IT notice states: "Your new password must contain at least eight characters, including numbers and symbols."`;
 
 export const LESSON_Q3_007_MD = `---
 id: listen_toeic_q3_007
 title: "Supply Chain Delay & Inventory Update"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Logistics", "Supply Chain", "Business"]
 ---
 
 # VOCABULARY
-- shipment /ˈʃɪp.mənt/ (n): lô hàng, sự giao hàng. E.g., The incoming shipment of raw materials has been delayed.
-- inventory /ˈɪn.vən.tɔːr.i/ (n): hàng tồn kho, sự kiểm kê. E.g., We must check our current inventory levels.
-- alternative /ɑːlˈtɜːr.nə.tɪv/ (adj, n): phương án thay thế. E.g., We are seeking alternative suppliers in the region.
-- productivity /ˌproʊ.dʌkˈtɪv.ə.t̬i/ (n): năng suất lao động. E.g., Flexible work schedules contributed to higher employee productivity.
+- shipment /ˈʃɪp.mənt/ (noun): lô hàng, sự giao hàng. E.g., The incoming shipment of raw materials has been delayed.
+- inventory /ˈɪn.vən.tɔːr.i/ (noun): hàng tồn kho, sự kiểm kê. E.g., We must check our current inventory levels.
+- delivery /dɪˈlɪv.ɚ.i/ (noun): việc giao hàng. E.g., Signature confirmation is required upon package delivery.
+- production /prəˈdʌk.ʃən/ (noun): sự sản xuất, dây chuyền sản xuất. E.g., Automated sensors doubled factory production efficiency.
 
 # TRANSCRIPT
 [00:00.00] Good afternoon team, I want to inform you about a delay with our incoming material shipment.
 :: Việt: Chào buổi chiều cả đội, tôi muốn thông báo tới các bạn về sự chậm trễ của lô nguyên vật liệu đang chuyển đến.
-:: IPA: /ɡʊd ˌæftərˈnuːn tiːm, aɪ wɑːnt tuː ˌɪnˈfɔːrm juː əˈbaʊt ə dɪˈleɪ wɪð ˈaʊər ˈɪnˌkʌmɪŋ məˈtɪriəl ˈʃɪpmənt./
+:: IPA: /ɡʊd ˌæftəˈnuːn tiːm, aɪ wɒnt tuː ˌɪnˈfɔːm juː əˈbaʊt ə dɪˈleɪ wɪð ˈaʊə ˈɪnˌkʌmɪŋ məˈtɪriəl ˈʃɪpmənt./
 
 [00:04.70] Due to unexpected severe weather at the port, the delivery will be delayed by three days.
 :: Việt: Do thời tiết xấu đột xuất tại cảng, việc giao hàng sẽ bị chậm trễ ba ngày.
-:: IPA: /duː tuː ˌʌnɪkˈspektɪd səˈvɪr ˈweðər æt ðə pɔːrt, ðə dɪˈlɪvəri wɪl biː dɪˈleɪd baɪ θriː deɪz./
+:: IPA: /duː tuː ˌʌnɪkˈspektɪd səˈvɪə ˈweðə æt ðə pɔːt, ðə dɪˈlɪvəri wɪl biː dɪˈleɪd baɪ θriː deɪz./
 
 [00:09.90] We are currently adjusting our production schedule to prioritize existing inventory.
 :: Việt: Chúng ta hiện đang điều chỉnh lịch trình sản xuất để ưu tiên lượng hàng tồn kho hiện có.
-:: IPA: /wiː ɑːr ˈkɜːrəntli əˈdʒʌstɪŋ ˈaʊər prəˈdʌkʃən ˈskedʒʊl tuː praɪˈɔːrəˌtaɪz ɪɡˈzɪstɪŋ ˌɪnvənˈtɔːri./
+:: IPA: /wiː ɑː ˈkɜːrəntli əˈdʒʌstɪŋ ˈaʊə prəˈdʌkʃən ˈskedʒʊl tuː praɪˈɔːrəˌtaɪz ɪɡˈzɪstɪŋ ˌɪnvənˈtɔːri./
 
 [00:15.10] Please notify your respective client representatives if any order fulfillments are affected.
 :: Việt: Vui lòng thông báo cho đại diện khách hàng tương ứng nếu việc hoàn thành đơn hàng bị ảnh hưởng.
-:: IPA: /pliːz ˈnoʊtəˌfaɪ jɔːr rɪˈspektɪv ˈklaɪənt ˌreprəˈzentətɪvz ɪf ˈeni ˈɔːrdər fʊlˈfɪlmənts ɑːr əˈfektɪd./
+:: IPA: /pliːz ˈnəʊtəˌfaɪ jɔː rɪˈspektɪv ˈklaɪənt ˌreprəˈzentətɪvz ɪf ˈeni ˈɔːdə fʊlˈfɪlmənts ɑː əˈfektɪd./
 
 # QUIZ
 Q1: What is causing the delivery delay?
 * [ ] Mechanical failure of trucks
-* [ ] Labor strikes at the warehouse
+* [ ] Recurring labor strikes across the central port warehouse
 * [ ] Customs clearance issues
 * [x] Severe weather conditions at the port
 -- Explanation: The supervisor states that the delay is "due to unexpected severe weather at the port."
@@ -575,44 +585,45 @@ Q2: How long will the delivery be delayed?
 -- Explanation: The transcript explicitly mentions that "the delivery will be delayed by three days."
 
 Q3: What are staff advised to do regarding affected customer orders?
-* [ ] Cancel all overseas supplier contracts for the quarter
+* [ ] Cancel all overseas supplier contracts for the upcoming quarter
 * [x] Notify client representatives if any fulfillments are affected
-* [ ] Offer a fifty percent discount on pending shipments
-* [ ] Arrange emergency air freight directly from the factory
+* [ ] Offer a fifty percent discount on pending customer orders
+* [ ] Arrange emergency air freight shipping directly from the factory
 -- Explanation: The speaker instructs: "Please notify your respective client representatives if any order fulfillments are affected."`;
 
 export const LESSON_Q3_008_MD = `---
 id: listen_toeic_q3_008
 title: "Quarterly Sales Meeting & Regional Performance"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Sales", "Business", "Performance"]
 ---
 
 # VOCABULARY
-- surpass /sərˈpæs/ (v): vượt qua, vượt trội. E.g., Sales in the Northern region surpassed our expectations.
-- expansion /ɪkˈspæn.ʃən/ (n): sự mở rộng. E.g., The retail expansion plan will begin next quarter.
-- revenue /ˈrev.ə.nuː/ (n): doanh thu. E.g., Total company revenue saw a steady growth this quarter.
-- optimization /ˌɑːp.tə.məˈzeɪ.ʃən/ (n): sự tối ưu hóa hệ thống. E.g., Code optimization reduced server response times significantly.
+- expansion /ɪkˈspæn.ʃən/ (noun): sự mở rộng. E.g., The retail expansion plan will begin next quarter.
+- revenue /ˈrev.ə.nuː/ (noun): doanh thu. E.g., Total company revenue saw a steady growth this quarter.
+- quarterly /ˈkwɔːr.t̬ɚ.li/ (adj): hàng quý. E.g., The board reviewed our quarterly earnings statement yesterday.
+- encouraging /ɪnˈkɜːr.ɪ.dʒɪŋ/ (adj): đáng khích lệ, tích cực. E.g., Early sales figures look encouraging for the third quarter.
 
 # TRANSCRIPT
 [00:00.00] Welcome everyone to our quarterly sales review. I have some encouraging news to share.
 :: Việt: Chào mừng mọi người đến với buổi đánh giá doanh số hàng quý. Tôi có một vài tin tức rất đáng phấn khởi muốn chia sẻ.
-:: IPA: /ˈwelkəm ˈevriˌwʌn tuː ˈaʊər ˈkwɔːrtərli seɪlz ˌriːˈvjuː. aɪ hæv sʌm enˈkɜːrɪdʒɪŋ nuːz tuː ʃer./
+:: IPA: /ˈwelkəm ˈevriˌwʌn tuː ˈaʊə ˈkwɔːtəli seɪlz ˌriːˈvjuː. aɪ hæv sʌm enˈkɜːrɪdʒɪŋ nuːz tuː ʃeə./
 
 [00:04.90] Overall revenue has increased by twelve percent compared to the previous quarter.
 :: Việt: Tổng doanh thu đã tăng 12% so với quý trước.
-:: IPA: /ˈoʊvərˌɔːl ˈrevəˌnuː hæz ˌɪnˈkriːst baɪ twelv pərˈsent kəmˈperd tuː ðə ˈpriːviəs ˈkwɔːrtər./
+:: IPA: /ˈəʊvərˌɔːl ˈrevəˌnuː hæz ˌɪnˈkriːst baɪ twelv pəˈsent kəmˈpeəd tuː ðə ˈpriːviəs ˈkwɔːtə./
 
 [00:09.60] The Northern region was our top performer, mostly driven by the new product line expansion.
 :: Việt: Khu vực phía Bắc là nơi đạt kết quả tốt nhất, phần lớn nhờ vào việc mở rộng dòng sản phẩm mới.
-:: IPA: /ðə ˈnɔːrðərn ˈriːdʒən wɑːz ˈaʊər tɑːp pərˈfɔːrmər, ˈmoʊstli ˈdrɪvən baɪ ðə nuː ˈprɑːdəkt laɪn ɪkˈspænʃən./
+:: IPA: /ðə ˈnɔːðən ˈriːdʒən wɒz ˈaʊə tɒp pəˈfɔːmə, ˈməʊstli ˈdrɪvən baɪ ðə nuː ˈprɒdəkt laɪn ɪkˈspænʃən./
 
 [00:15.20] Next month, we plan to roll out similar marketing strategies in the Southern region.
 :: Việt: Tháng tới, chúng ta dự định sẽ triển khai các chiến lược marketing tương tự tại khu vực phía Nam.
-:: IPA: /nekst mʌnθ, wiː plæn tuː roʊl aʊt ˈsɪmələr ˈmɑːrkətɪŋ ˈstrætədʒiz ɪn ðə ˈsʌðərn ˈriːdʒən./
+:: IPA: /nekst mʌnθ, wiː plæn tuː rəʊl aʊt ˈsɪmələ ˈmɑːkətɪŋ ˈstrætədʒiz ɪn ðə ˈsʌðən ˈriːdʒən./
 
 # QUIZ
 Q1: By what percentage did total revenue increase compared to last quarter?
@@ -632,56 +643,57 @@ Q2: Which region was the top performer?
 Q3: What do the teams plan to do in the Southern region next month?
 * [x] Roll out similar marketing strategies used in the North
 * [ ] Close three underperforming regional retail outlets
-* [ ] Transfer senior regional directors to headquarters
+* [ ] Transfer senior regional executive directors permanently to headquarters
 * [ ] Discontinue the recently expanded product line
 -- Explanation: The speaker explains: "Next month, we plan to roll out similar marketing strategies in the Southern region."`;
 
 export const LESSON_Q3_009_MD = `---
 id: listen_toeic_q3_009
 title: "Facility Maintenance & Office Air Conditioning"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:21"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Maintenance", "Facility", "Notice"]
 ---
 
 # VOCABULARY
-- maintenance /ˈmeɪn.tən.əns/ (n): sự bảo trì, bảo dưỡng. E.g., Routine maintenance is required for all HVAC systems.
-- temporary /ˈtem.pə.rer.i/ (adj): tạm thời. E.g., There will be a temporary disruption in the cooling system.
-- ventilation /ˌven.tɪˈleɪ.ʃən/ (n): sự thông gió, hệ thống thông gió. E.g., Portable fans will be provided to ensure proper ventilation.
-- allocate /ˈæl.ə.keɪt/ (v): phân bổ nguồn lực, kinh phí. E.g., Finance leaders agreed to allocate additional funding to research.
+- maintenance /ˈmeɪn.tən.əns/ (noun): sự bảo trì, bảo dưỡng. E.g., Routine maintenance is required for all HVAC systems.
+- scheduled /ˈskedʒ.uːld/ (adj): được lên lịch trình. E.g., Maintenance work is scheduled for this Saturday.
+- overtime /ˈoʊ.vɚ.taɪm/ (adv): làm thêm giờ. E.g., Employees working overtime can use quiet rooms on the third floor.
+- designated /ˈdez.ɪɡ.neɪ.t̬ɪd/ (adj): được chỉ định riêng. E.g., Staff should use the designated quiet spaces during upgrades.
 
 # TRANSCRIPT
 [00:00.00] Attention all staff, please be advised of scheduled maintenance work this Saturday.
 :: Việt: Xin chú ý toàn thể nhân viên, xin lưu ý về công việc bảo trì theo kế hoạch vào Thứ Bảy tuần này.
-:: IPA: /əˈtenʃən ɔːl stæf, pliːz biː ædˈvaɪzd ʌv ˈskedʒʊld ˈmeɪntənəns wɜːrk ðɪs ˈsætərdi./
+:: IPA: /əˈtenʃən ɔːl stæf, pliːz biː ædˈvaɪzd ʌv ˈskedʒʊld ˈmeɪntənəns wɜːk ðɪs ˈsætədi./
 
 [00:04.50] The central air conditioning unit on the fourth floor will be serviced from 9 AM to 2 PM.
 :: Việt: Hệ thống điều hòa trung tâm tại tầng 4 sẽ được bảo dưỡng từ 9 giờ sáng đến 2 giờ chiều.
-:: IPA: /ðə ˈsentrəl er kənˈdɪʃənɪŋ ˈjuːnət ɑːn ðə fɔːrθ flɔːr wɪl biː ˈsɜːrvɪst frʌm naɪn ˌeɪ ˈem tuː tuː ˌpiː ˈem./
+:: IPA: /ðə ˈsentrəl eə kənˈdɪʃənɪŋ ˈjuːnət ɒn ðə fɔːθ flɔː wɪl biː ˈsɜːvɪst frʌm naɪn ˌeɪ ˈem tuː tuː ˌpiː ˈem./
 
 [00:09.80] During this window, temperatures in the office may rise higher than usual.
 :: Việt: Trong khoảng thời gian này, nhiệt độ trong văn phòng có thể tăng cao hơn bình thường.
-:: IPA: /ˈdʊrɪŋ ðɪs ˈwɪndoʊ, ˈtemprətʃərz ɪn ði ˈɔːfɪs meɪ raɪz ˈhaɪər ðæn ˈjuːʒəwəl./
+:: IPA: /ˈdʊrɪŋ ðɪs ˈwɪndəʊ, ˈtemprətʃəz ɪn ði ˈɔːfɪs meɪ raɪz ˈhaɪə ðæn ˈjuːʒəwəl./
 
 [00:14.70] We encourage employees working overtime to use the designated quiet spaces on the third floor.
 :: Việt: Chúng tôi khuyến khích những nhân viên làm tăng ca sử dụng các không gian yên tĩnh đã chỉ định tại tầng ba.
-:: IPA: /wiː enˈkɜːrɪdʒ emˈplɔɪiz ˈwɜːrkɪŋ ˈoʊvərˌtaɪm tuː juːs ðə ˈdezɪɡˌneɪtɪd ˈkwaɪət ˈspeɪsəz ɑːn ðə θɜːrd flɔːr./
+:: IPA: /wiː enˈkɜːrɪdʒ emˈplɔɪiz ˈwɜːkɪŋ ˈəʊvəˌtaɪm tuː juːz ðə ˈdezɪɡˌneɪtɪd ˈkwaɪət ˈspeɪsəz ɒn ðə θɜːd flɔː./
 
 # QUIZ
 Q1: When will the maintenance work take place?
-* [ ] Friday evening
+* [ ] Friday late evening
 * [x] Saturday from 9 AM to 2 PM
-* [ ] Sunday afternoon
-* [ ] Next Monday morning
+* [ ] Sunday afternoon hours
+* [ ] Next Monday morning shift
 -- Explanation: The speaker mentions that the unit will be serviced "this Saturday... from 9 AM to 2 PM."
 
 Q2: What are overtime workers advised to do during the maintenance?
 * [ ] Work from home entirely
 * [ ] Turn off their computers
 * [x] Use designated spaces on the third floor
-* [ ] Complete their tasks before 9 AM
+* [ ] Complete all urgent assigned project tasks strictly before 9 AM
 -- Explanation: The transcript explicitly states that employees working overtime are encouraged to "use the designated quiet spaces on the third floor."
 
 Q3: How will the office environment be affected during Saturday's maintenance?
@@ -694,54 +706,55 @@ Q3: How will the office environment be affected during Saturday's maintenance?
 export const LESSON_Q3_010_MD = `---
 id: listen_toeic_q3_010
 title: "New Employee Onboarding & Orientation Schedule"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["HR", "Onboarding", "Training"]
 ---
 
 # VOCABULARY
-- orientation /ˌɔː.ri.enˈteɪ.ʃən/ (n): sự định hướng, buổi hội nhập. E.g., The orientation session begins at 9:00 AM in the main hall.
-- compliance /kəmˈplaɪ.əns/ (n): sự tuân thủ (quy định, chính sách). E.g., New hires must complete the compliance training modules.
-- mentor /ˈmen.tɔːr/ (n): người hướng dẫn, người cố vấn. E.g., Each new employee will be assigned a senior mentor.
-- prioritize /praɪˈɔːr.ə.taɪz/ (v): ưu tiên xử lý trước. E.g., Customer support specialists prioritize high-urgency inquiries.
+- orientation /ˌɔː.ri.enˈteɪ.ʃən/ (noun): sự định hướng, buổi hội nhập. E.g., The orientation session begins at 9:00 AM in the main hall.
+- compliance /kəmˈplaɪ.əns/ (noun): sự tuân thủ (quy định, chính sách). E.g., New hires must complete the compliance training modules.
+- mentor /ˈmen.tɔːr/ (noun): người hướng dẫn, người cố vấn. E.g., Each new employee will be assigned a senior mentor.
+- official /əˈfɪʃ.əl/ (adj): chính thức. E.g., Wait for official confirmation before booking flights.
 
 # TRANSCRIPT
 [00:00.00] Good morning everyone, welcome to the official orientation session for our new team members.
 :: Việt: Chào buổi sáng mọi người, chào mừng các bạn đến với buổi hội nhập chính thức dành cho các thành viên mới.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈevriˌwʌn, ˈwelkəm tuː ði əˈfɪʃəl ˌɔːrienˈteɪʃən ˈseʃən fɔːr ˈaʊər nuː tiːm ˈmembərz./
+:: IPA: /ɡʊd ˈmɔːnɪŋ ˈevriˌwʌn, ˈwelkəm tuː ði əˈfɪʃəl ˌɔːrienˈteɪʃən ˈseʃən fɔː ˈaʊə nuː tiːm ˈmembəz./
 
 [00:04.80] Before we begin, please make sure you have filled out all the required HR compliance forms.
 :: Việt: Trước khi bắt đầu, vui lòng đảm bảo bạn đã điền đầy đủ tất cả các biểu mẫu tuân thủ nhân sự theo yêu cầu.
-:: IPA: /bɪˈfɔːr wiː bɪˈɡɪn, pliːz meɪk ʃʊr juː hæv fɪld aʊt ɔːl ðə riˈkwaɪərd ˈeɪˈtʃɑːr kəmˈplaɪəns fɔːrmz./
+:: IPA: /bɪˈfɔː wiː bɪˈɡɪn, pliːz meɪk ʃʊə juː hæv fɪld aʊt ɔːl ðə riˈkwaɪəd ˌeɪtʃ ˈɑː kəmˈplaɪəns fɔːmz./
 
 [00:09.90] This afternoon, each of you will be paired with a senior mentor from your department.
 :: Việt: Chiều nay, mỗi người trong số các bạn sẽ được ghép cặp với một người hướng dẫn cấp cao từ phòng ban của mình.
-:: IPA: /ðɪs ˌæftərˈnuːn, iːtʃ ʌv juː wɪl biː perd wɪð ə ˈsiːnjər ˈmenˌtɔːr frʌm jɔːr dɪˈpɑːrtmənt./
+:: IPA: /ðɪs ˌæftəˈnuːn, iːtʃ ʌv juː wɪl biː peəd wɪð ə ˈsiːnjə ˈmenˌtɔː frʌm jɔː dɪˈpɑːtmənt./
 
 [00:15.10] They will assist you with setting up your workstation and accessing the internal software systems.
 :: Việt: Họ sẽ hỗ trợ bạn thiết lập vị trí làm việc và truy cập vào các hệ thống phần mềm nội bộ.
-:: IPA: /ðeɪ wɪl əˈsɪst juː wɪð ˈsetɪŋ ʌp jɔːr ˈwɜːrkˌsteɪʃən ənd ˈækˌsesɪŋ ði ˌɪnˈtɜːrnəl ˈsɔːfˌtwer ˈsɪstəmz./
+:: IPA: /ðeɪ wɪl əˈsɪst juː wɪð ˈsetɪŋ ʌp jɔː ˈwɜːkˌsteɪʃən ənd ˈækˌsesɪŋ ði ˌɪnˈtɜːnəl ˈsɔːfˌtweə ˈsɪstəmz./
 
 # QUIZ
 Q1: What must new employees do before the orientation session begins?
 * [x] Fill out all required HR compliance forms
 * [ ] Pick up their company laptops
 * [ ] Meet with the department director
-* [ ] Submit their security badge photos
+* [ ] Submit their newly captured corporate security badge photos
 -- Explanation: The speaker asks everyone to ensure they have "filled out all the required HR compliance forms" before beginning.
 
 Q2: Who will help new employees set up their workstations this afternoon?
 * [ ] The IT helpdesk staff
 * [x] A senior mentor from their department
 * [ ] The HR Manager
-* [ ] External software consultants
+* [ ] External enterprise software implementation consultants
 -- Explanation: The transcript mentions that "each of you will be paired with a senior mentor from your department" who will assist with setting up workstations.
 
 Q3: What will senior mentors assist new employees with this afternoon?
 * [ ] Touring regional branch offices and warehouse facilities
-* [ ] Preparing quarterly budget forecasts for team leads
+* [ ] Preparing detailed quarterly budget forecasts alongside regional team leads
 * [x] Setting up workstations and accessing internal software systems
 * [ ] Conducting initial client onboarding phone interviews
 -- Explanation: The speaker notes: "They will assist you with setting up your workstation and accessing the internal software systems."`;
@@ -753,19 +766,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Finance", "Business", "Earnings"]
 ---
 
 # VOCABULARY
-- profitability /ˌprɑː.fɪ.təˈbɪl.ə.ti/ (n): khả năng sinh lời, lợi nhuận. E.g., The company achieved record profitability this quarter.
-- expansion /ɪkˈspæn.ʃən/ (n): sự mở rộng thị trường/quy mô. E.g., Overseas expansion contributed significantly to sales.
-- shareholder /ˈʃerˌhoʊl.dər/ (n): cổ đông. E.g., The financial report will be presented to all shareholders.
-- streamline /ˈstriːm.laɪn/ (v): tinh giản, tổ chức hợp lý hóa. E.g., The corporate restructure aims to streamline reporting channels.
+- shareholder /ˈʃerˌhoʊl.dər/ (noun): cổ đông. E.g., The financial report will be presented to all shareholders.
+- shareholders /ˈʃerˌhoʊl.dɚz/ (noun): các cổ đông. E.g., The CEO briefed shareholders on annual dividend growth.
+- present /prɪˈzent/ (verb): trình bày, thuyết trình. E.g., Directors will present quarterly revenue targets at nine o clock.
+- revenue /ˈrev.ə.nuː/ (noun): doanh thu. E.g., Total company revenue saw a steady growth this quarter.
 
 # TRANSCRIPT
 [00:00.00] Good morning shareholders, I am pleased to present our financial performance for the third quarter.
 :: Việt: Chào buổi sáng các cổ đông, tôi rất hân hạnh được trình bày kết quả tài chính của chúng ta trong quý ba.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈʃerˌhoʊldərz, aɪ ˌeɪ ˈem pliːzd tuː prɪˈzent ˈaʊər fəˈnænʃəl pərˈfɔːrməns fɔːr ðə θɜːrd ˈkwɔːrtər./
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈʃerˌhoʊldərz, aɪ æm pliːzd tuː prɪˈzent ˈaʊər fəˈnænʃəl pərˈfɔːrməns fɔːr ðə θɜːrd ˈkwɔːrtər./
 
 [00:04.90] Total net revenue reached forty million dollars, representing a fourteen percent increase year-over-year.
 :: Việt: Tổng doanh thu thuần đạt 40 triệu đô la, đại diện cho mức tăng 14% so với cùng kỳ năm ngoái.
@@ -797,42 +811,43 @@ Q2: What was the main driver of the revenue growth?
 Q3: Where can shareholders review detailed financial breakdowns later today?
 * [ ] In the printed quarterly newsletter mailed next week
 * [x] On the company's investor relations website this afternoon
-* [ ] Inside the boardroom during tomorrow's annual assembly
+* [ ] Inside the main boardroom during tomorrow's scheduled annual assembly
 * [ ] Through a dedicated toll-free telephone hotline
 -- Explanation: The speaker announces: "Detailed financial breakdowns will be available on our investor relations website this afternoon."`;
 
 export const LESSON_Q3_012_MD = `---
 id: listen_toeic_q3_012
 title: "Software System Maintenance & Network Downtime"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["IT", "Maintenance", "Announcement"]
 ---
 
 # VOCABULARY
-- downtime /ˈdaʊn.taɪm/ (n): thời gian ngừng hoạt động (hệ thống/máy móc). E.g., The planned downtime will last for approximately two hours.
-- backup /ˈbæk.ʌp/ (n, v): sao lưu dữ liệu. E.g., Please backup all critical files before leaving the office.
-- server /ˈsɜːr.vər/ (n): máy chủ. E.g., The main application server will be restarted tonight.
-- authorization /ˌɑː.θɚ.əˈzeɪ.ʃən/ (n): sự cấp phép chính thức. E.g., Purchase orders require senior management authorization.
+- downtime /ˈdaʊn.taɪm/ (noun): thời gian ngừng hoạt động (hệ thống/máy móc). E.g., The planned downtime will last for approximately two hours.
+- server /ˈsɜːr.vər/ (noun): máy chủ. E.g., The main application server will be restarted tonight.
+- maintenance /ˈmeɪn.tən.əns/ (noun): sự bảo trì, bảo dưỡng. E.g., Routine maintenance is required for all HVAC systems.
+- scheduled /ˈskedʒ.uːld/ (adj): được lên lịch trình. E.g., System maintenance is scheduled between midnight and two o clock.
 
 # TRANSCRIPT
 [00:00.00] Attention all staff, please note that routine network maintenance is scheduled for tonight.
 :: Việt: Xin chú ý toàn thể nhân viên, xin lưu ý rằng việc bảo trì mạng định kỳ được lên lịch vào tối nay.
-:: IPA: /əˈtenʃən ɔːl stæf, pliːz noʊt ðæt ruˈtiːn ˈneˌtwɜːrk ˈmeɪntənəns ɪz ˈskedʒʊld fɔːr təˈnaɪt./
+:: IPA: /əˈtenʃən ɔːl stæf, pliːz nəʊt ðæt ruˈtiːn ˈneˌtwɜːk ˈmeɪntənəns ɪz ˈskedʒʊld fɔː təˈnaɪt./
 
 [00:04.70] Starting at ten PM, our primary servers will experience temporary downtime for security updates.
 :: Việt: Bắt đầu từ 10 giờ tối, các máy chủ chính của chúng ta sẽ tạm dừng hoạt động để cập nhật bảo mật.
-:: IPA: /ˈstɑːrtɪŋ æt ten ˌpiː ˈem, ˈaʊər ˈpraɪˌmeri ˈsɜːrvərz wɪl ɪkˈspɪriəns ˈtempərˌeri ˈdaʊnˌtaɪm fɔːr sɪˈkjʊrəti əpˈdeɪts./
+:: IPA: /ˈstɑːtɪŋ æt ten ˌpiː ˈem, ˈaʊə ˈpraɪˌmeri ˈsɜːvəz wɪl ɪkˈspɪriəns ˈtempərˌeri ˈdaʊnˌtaɪm fɔː sɪˈkjʊrəti əpˈdeɪts./
 
 [00:10.00] All internal databases and email services will be unavailable until six AM tomorrow morning.
 :: Việt: Tất cả cơ sở dữ liệu nội bộ và dịch vụ email sẽ không thể truy cập cho đến 6 giờ sáng mai.
-:: IPA: /ɔːl ˌɪnˈtɜːrnəl ˈdeɪtəˌbeɪsɪz ənd iˈmeɪl ˈsɜːrvəsəz wɪl biː ˌʌnəˈveɪləbəl ənˈtɪl sɪks ˌeɪ ˈem təˈmɑːˌroʊ ˈmɔːrnɪŋ./
+:: IPA: /ɔːl ˌɪnˈtɜːnəl ˈdeɪtəˌbeɪsɪz ənd iˈmeɪl ˈsɜːvəsəz wɪl biː ˌʌnəˈveɪləbəl ənˈtɪl sɪks ˌeɪ ˈem təˈmɒˌrəʊ ˈmɔːnɪŋ./
 
 [00:15.20] We strongly encourage everyone to save their active work and log off before leaving today.
 :: Việt: Chúng tôi rất khuyến khích mọi người lưu lại công việc đang làm và đăng xuất trước khi ra về hôm nay.
-:: IPA: /wiː ˈstrɔːŋli enˈkɜːrɪdʒ ˈevriˌwʌn tuː seɪv ðer ˈæktɪv wɜːrk ənd lɔːɡ ɔːf bɪˈfɔːr ˈliːvɪŋ təˈdeɪ./
+:: IPA: /wiː ˈstrɔːŋli enˈkɜːrɪdʒ ˈevriˌwʌn tuː seɪv ðeə ˈæktɪv wɜːk ənd lɔːɡ ɔːf bɪˈfɔː ˈliːvɪŋ təˈdeɪ./
 
 # QUIZ
 Q1: What time will the system downtime begin tonight?
@@ -859,35 +874,36 @@ Q3: When will internal email and database services resume normal operation?
 export const LESSON_Q3_013_MD = `---
 id: listen_toeic_q3_013
 title: "New Product Packaging & Environmental Sustainability"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Product", "Sustainability", "Marketing"]
 ---
 
 # VOCABULARY
 - eco-friendly /ˌiː.koʊˈfrend.li/ (adj): thân thiện với môi trường. E.g., We are transitioning to 100% eco-friendly materials.
 - recyclable /ˌriːˈsaɪ.klə.bəl/ (adj): có thể tái chế. E.g., The new plastic bottles are fully recyclable.
-- reduction /rɪˈdʌk.ʃən/ (n): sự cắt giảm, giảm thiểu. E.g., This initiative led to a significant reduction in waste.
-- consensus /kənˈsen.səs/ (n): sự đồng thuận chung. E.g., Committee members reached a consensus on the new budget proposal.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
+- flagship /ˈflæɡ.ʃɪp/ (adj): chủ lực, hàng đầu. E.g., Our flagship downtown store will reopen after renovation.
 
 # TRANSCRIPT
 [00:00.00] Good morning team, I want to share an exciting update on our flagship product line redesign.
 :: Việt: Chào buổi sáng cả đội, tôi muốn chia sẻ một cập nhật thú vị về việc thiết kế lại dòng sản phẩm chủ lực của chúng ta.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ tiːm, aɪ wɑːnt tuː ʃer æn ɪkˈsaɪtɪŋ əpˈdeɪt ɑːn ˈaʊər ˈflæɡˌʃɪp ˈprɑːdəkt laɪn ˌriːdɪˈzaɪn./
+:: IPA: /ɡʊd ˈmɔːnɪŋ tiːm, aɪ wɒnt tuː ʃeə æn ɪkˈsaɪtɪŋ əpˈdeɪt ɒn ˈaʊə ˈflæɡˌʃɪp ˈprɒdəkt laɪn ˌriːdɪˈzaɪn./
 
 [00:04.80] Starting next month, all consumer goods will be shipped in one hundred percent recyclable packaging.
 :: Việt: Bắt đầu từ tháng tới, tất cả hàng tiêu dùng sẽ được vận chuyển trong bao bì có thể tái chế 100%.
-:: IPA: /ˈstɑːrtɪŋ nekst mʌnθ, ɔːl kənˈsuːmər ɡʊdz wɪl biː ʃɪpt ɪn wʌn ˈhʌndrəd pərˈsent riˈsaɪkləbəl ˈpækɪdʒɪŋ./
+:: IPA: /ˈstɑːtɪŋ nekst mʌnθ, ɔːl kənˈsuːmə ɡʊdz wɪl biː ʃɪpt ɪn wʌn ˈhʌndrəd pəˈsent riˈsaɪkləbəl ˈpækɪdʒɪŋ./
 
 [00:09.90] This eco-friendly transition is expected to reduce our overall plastic waste by thirty percent this year.
 :: Việt: Sự chuyển đổi thân thiện với môi trường này dự kiến sẽ giảm 30% tổng lượng rác thải nhựa của chúng ta trong năm nay.
-:: IPA: /ðɪs ˈiːkoʊ ˈfrendli trænˈzɪʃən ɪz ɪkˈspektəd tuː rəˈduːs ˈaʊər ˈoʊvərˌɔːl ˈplæstɪk weɪst baɪ ˈθɜːrˌdiː pərˈsent ðɪs jɪr./
+:: IPA: /ðɪs ˈiːkəʊ ˈfrendli trænˈzɪʃən ɪz ɪkˈspektəd tuː rəˈduːs ˈaʊə ˈəʊvərˌɔːl ˈplæstɪk weɪst baɪ ˈθɜːˌdiː pəˈsent ðɪs jɪə./
 
 [00:15.30] A press release highlighting our sustainability efforts will be issued to the media on Friday.
 :: Việt: Thông cáo báo chí nổi bật về những nỗ lực phát triển bền vững của chúng ta sẽ được phát hành tới truyền thông vào Thứ Sáu.
-:: IPA: /ə pres riˈliːs ˈhaɪˌlaɪtɪŋ ˈaʊər səˌsteɪnəˈbɪlɪti ˈefərts wɪl biː ˈɪʃud tuː ðə ˈmiːdiə ɑːn ˈfraɪdi./
+:: IPA: /ə pres riˈliːs ˈhaɪˌlaɪtɪŋ ˈaʊə səˌsteɪnəˈbɪlɪti ˈefəts wɪl biː ˈɪʃud tuː ðə ˈmiːdiə ɒn ˈfraɪdi./
 
 # QUIZ
 Q1: What change will be made to the product packaging starting next month?
@@ -914,35 +930,36 @@ Q3: What is planned for Friday regarding the new packaging initiative?
 export const LESSON_Q3_014_MD = `---
 id: listen_toeic_q3_014
 title: "Employee Wellness Program & Gym Membership Subsidy"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["HR", "Wellness", "Benefits"]
 ---
 
 # VOCABULARY
-- subsidy /ˈsʌb.sə.di/ (n): tiền trợ cấp, sự trợ giá. E.g., The company provides a monthly subsidy for gym memberships.
-- wellness /ˈwel.nəs/ (n): sức khỏe tổng thể, sự sống khỏe. E.g., We are launching a new corporate wellness program next month.
+- subsidy /ˈsʌb.sə.di/ (noun): tiền trợ cấp, sự trợ giá. E.g., The company provides a monthly subsidy for gym memberships.
+- wellness /ˈwel.nəs/ (noun): sức khỏe tổng thể, sự sống khỏe. E.g., We are launching a new corporate wellness program next month.
 - eligible /ˈel.ədʒ.ə.bəl/ (adj): đủ điều kiện, đủ tiêu chuẩn. E.g., All full-time employees are eligible for the benefit.
-- discrepancy /dɪˈskrep.ən.si/ (n): sự sai lệch, khác biệt số liệu. E.g., The internal audit detected an accounting discrepancy in inventory logs.
+- introduce /ˌɪn.trəˈduːs/ (verb): giới thiệu. E.g., Let me introduce myself to the whole group.
 
 # TRANSCRIPT
 [00:00.00] Attention all staff, I am thrilled to introduce our new corporate wellness initiative for this year.
 :: Việt: Xin chú ý toàn thể nhân viên, tôi rất vui mừng được giới thiệu chương trình sức khỏe doanh nghiệp mới của chúng ta trong năm nay.
-:: IPA: /əˈtenʃən ɔːl stæf, aɪ ˌeɪ ˈem θrɪld tuː ˌɪntrəˈduːs ˈaʊər nuː ˈkɔːrpərət ˈwelnəs ˌɪˈnɪʃətɪv fɔːr ðɪs jɪr./
+:: IPA: /əˈtenʃən ɔːl stæf, aɪ æm θrɪld tuː ˌɪntrəˈduːs ˈaʊə nuː ˈkɔːpərət ˈwelnəs ˌɪˈnɪʃətɪv fɔː ðɪs jɪə./
 
 [00:04.90] Starting next month, the company will offer a fifty percent subsidy on local fitness center memberships.
 :: Việt: Bắt đầu từ tháng tới, công ty sẽ hỗ trợ 50% chi phí đăng ký hội viên tại các trung tâm thể hình địa phương.
-:: IPA: /ˈstɑːrtɪŋ nekst mʌnθ, ðə ˈkʌmpəˌniː wɪl ˈɔːfər ə ˈfɪfti pərˈsent ˈsʌbsɪdi ɑːn ˈloʊkəl ˈfɪtnəs ˈsentər ˈmembərˌʃɪps./
+:: IPA: /ˈstɑːtɪŋ nekst mʌnθ, ðə ˈkʌmpəˌniː wɪl ˈɔːfə ə ˈfɪfti pəˈsent ˈsʌbsɪdi ɒn ˈləʊkəl ˈfɪtnəs ˈsentə ˈmembəˌʃɪps./
 
 [00:10.10] All full-time employees who have completed their probationary period are eligible to participate.
 :: Việt: Tất cả nhân viên chính thức đã hoàn thành thời gian thử việc đều đủ điều kiện tham gia.
-:: IPA: /ɔːl ˈfʊlˌtaɪm emˈplɔɪiz huː hæv kəmˈpliːtəd ðer proʊˈbeɪʃəˌneˌriː ˈpɪriəd ɑːr ˈelədʒəbəl tuː pɑːrˈtɪsəˌpeɪt./
+:: IPA: /ɔːl ˈfʊlˌtaɪm emˈplɔɪiz huː hæv kəmˈpliːtəd ðeə prəʊˈbeɪʃəˌneˌriː ˈpɪriəd ɑː ˈelədʒəbəl tuː pɑːˈtɪsəˌpeɪt./
 
 [00:15.20] Please submit your application form through the HR portal before the end of the month.
 :: Việt: Vui lòng nộp mẫu đơn đăng ký của bạn thông qua cổng thông tin HR trước cuối tháng.
-:: IPA: /pliːz səbˈmɪt jɔːr ˌæpləˈkeɪʃən fɔːrm θruː ði ˈeɪˈtʃɑːr ˈpɔːrtəl bɪˈfɔːr ði end ʌv ðə mʌnθ./
+:: IPA: /pliːz səbˈmɪt jɔː ˌæpləˈkeɪʃən fɔːm θruː ði ˌeɪtʃ ˈɑː ˈpɔːtəl bɪˈfɔː ði end ʌv ðə mʌnθ./
 
 # QUIZ
 Q1: What benefit is the company offering starting next month?
@@ -955,7 +972,7 @@ Q1: What benefit is the company offering starting next month?
 Q2: Who is eligible to participate in the wellness program?
 * [ ] Part-time interns only
 * [x] Full-time employees who passed probation
-* [ ] Department directors only
+* [ ] Senior department managing directors only
 * [ ] External contractors
 -- Explanation: The transcript explicitly states: "All full-time employees who have completed their probationary period are eligible."
 
@@ -969,35 +986,36 @@ Q3: How should eligible employees apply for the fitness subsidy?
 export const LESSON_Q3_015_MD = `---
 id: listen_toeic_q3_015
 title: "Upcoming Office Relocation & Packing Guidelines"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Office", "Relocation", "Announcement"]
 ---
 
 # VOCABULARY
-- relocation /ˌriː.loʊˈkeɪ.ʃən/ (n): sự di dời, chuyển văn phòng. E.g., The relocation to the new downtown building is planned for August.
-- label /ˈleɪ.bəl/ (v, n): dán nhãn, nhãn mác. E.g., Please clearly label all personal storage boxes.
-- fragile /ˈfrædʒ.əl/ (adj): dễ vỡ. E.g., Handle fragile equipment with extra care during the move.
-- feasibility /ˌfiː.zəˈbɪl.ə.t̬i/ (n): tính khả thi của dự án. E.g., Engineers conducted a detailed feasibility study before construction.
+- relocation /ˌriː.loʊˈkeɪ.ʃən/ (noun): sự di dời, chuyển văn phòng. E.g., The relocation to the new downtown building is planned for August.
+- label /ˈleɪ.bəl/ (noun / verb): dán nhãn, nhãn mác. E.g., Please clearly label all personal storage boxes.
+- official /əˈfɪʃ.əl/ (adj): chính thức. E.g., Wait for official confirmation before booking flights.
+- packed /pækt/ (adj): đông nghẹt người. E.g., This corner bistro gets packed after eleven on Sundays.
 
 # TRANSCRIPT
 [00:00.00] Good morning everyone, as you know, our official relocation to the new office building is next week.
 :: Việt: Chào buổi sáng mọi người, như các bạn đã biết, việc chính thức chuyển sang tòa nhà văn phòng mới sẽ diễn ra vào tuần tới.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈevriˌwʌn, æz juː noʊ, ˈaʊər əˈfɪʃəl ˌriːˈloʊˈkeɪʃən tuː ðə nuː ˈɔːfɪs ˈbɪldɪŋ ɪz nekst wiːk./
+:: IPA: /ɡʊd ˈmɔːnɪŋ ˈevriˌwʌn, æz juː nəʊ, ˈaʊə əˈfɪʃəl ˌriːˈləʊˈkeɪʃən tuː ðə nuː ˈɔːfɪs ˈbɪldɪŋ ɪz nekst wiːk./
 
 [00:05.10] Professional movers will arrive this Friday at five PM to transport all packed crates and furniture.
 :: Việt: Đơn vị vận chuyển chuyên nghiệp sẽ đến vào 5 giờ chiều Thứ Sáu tuần này để vận chuyển tất cả các thùng hàng đã đóng gói và đồ nội thất.
-:: IPA: /prəˈfeʃənəl ˈmuːvərz wɪl ərˈaɪv ðɪs ˈfraɪdi æt faɪv ˌpiː ˈem tuː trænˈspɔːrt ɔːl pækt kreɪts ənd ˈfɜːrnɪtʃər./
+:: IPA: /prəˈfeʃənəl ˈmuːvəz wɪl əˈaɪv ðɪs ˈfraɪdi æt faɪv ˌpiː ˈem tuː trænˈspɔːt ɔːl pækt kreɪts ənd ˈfɜːnɪtʃə./
 
 [00:10.40] Please ensure all personal items are securely boxed and labeled with your name and department code.
 :: Việt: Vui lòng đảm bảo tất cả đồ dùng cá nhân được đóng hộp an toàn và dán nhãn ghi rõ tên cũng như mã phòng ban của bạn.
-:: IPA: /pliːz enˈʃʊr ɔːl ˈpɜːrsɪnəl ˈaɪtəmz ɑːr sɪˈkjʊrli bɑːkst ənd ˈleɪbəld wɪð jɔːr neɪm ənd dɪˈpɑːrtmənt koʊd./
+:: IPA: /pliːz enˈʃʊə ɔːl ˈpɜːsɪnəl ˈaɪtəmz ɑː sɪˈkjʊəli bɒkst ənd ˈleɪbəld wɪð jɔː neɪm ənd dɪˈpɑːtmənt kəʊd./
 
 [00:15.80] Unlabeled boxes will be placed in the main storage area and may experience delays in delivery.
 :: Việt: Các thùng hàng không dán nhãn sẽ được đưa vào khu vực lưu trữ chính và có thể bị chậm trễ trong việc bàn giao.
-:: IPA: /ənˈleɪbəld ˈbɑːksəz wɪl biː pleɪst ɪn ðə meɪn ˈstɔːrədʒ ˈeriə ənd meɪ ɪkˈspɪriəns dɪˈleɪz ɪn dɪˈlɪvəri./
+:: IPA: /ənˈleɪbəld ˈbɒksəz wɪl biː pleɪst ɪn ðə meɪn ˈstɔːrədʒ ˈeriə ənd meɪ ɪkˈspɪriəns dɪˈleɪz ɪn dɪˈlɪvəri./
 
 # QUIZ
 Q1: When will the professional movers arrive?
@@ -1024,35 +1042,36 @@ Q3: How should employees label their personal moving boxes?
 export const LESSON_Q3_016_MD = `---
 id: listen_toeic_q3_016
 title: "Client Meeting Schedule & Conference Room Reservation"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Office", "Meeting", "Reservation"]
 ---
 
 # VOCABULARY
-- reservation /ˌrez.ərˈveɪ.ʃən/ (n): sự đặt trước (phòng, chỗ). E.g., Please confirm your conference room reservation in advance.
-- executive /ɪɡˈzek.jə.tɪv/ (adj, n): cấp quản lý, điều hành. E.g., The executive board will join the call at 2 PM.
-- conflicting /kənˈflɪk.tɪŋ/ (adj): trùng lặp, xung đột (lịch trình). E.g., We need to resolve the conflicting meeting times.
-- delegation /ˌdel.əˈɡeɪ.ʃən/ (n): sự phân công, ủy thác trách nhiệm. E.g., Effective managerial delegation empowers team leaders.
+- presentation /ˌprez.ənˈteɪ.ʃən/ (noun): bài thuyết trình. E.g., Thank you for attending our annual financial presentation.
+- delegates /ˈdel.ə.ɡeɪts/ (noun): đại biểu tham dự. E.g., Overseas delegates arrived at the hotel before noon.
+- overseas /ˌoʊ.vɚˈsiːz/ (adj): nước ngoài, hải ngoại. E.g., Inspectors checked container seals before overseas transit.
+- conference /ˈkɑːn.fɚ.əns/ (noun): hội nghị, hội thảo. E.g., More than two hundred guests registered for the tech conference.
 
 # TRANSCRIPT
 [00:00.00] Hi Sarah, I'm calling about our upcoming presentation with the delegates from overseas tomorrow.
 :: Việt: Chào Sarah, tôi gọi điện về buổi thuyết trình sắp tới với các đại biểu từ nước ngoài vào ngày mai.
-:: IPA: /haɪ ˈserə, aɪm ˈkɔːlɪŋ əˈbaʊt ˈaʊər ˈʌpˌkʌmɪŋ ˌprezənˈteɪʃən wɪð ðə ˈdeləˌɡeɪts frʌm ˈoʊvərˈsiːz təˈmɑːˌroʊ./
+:: IPA: /haɪ ˈserə, aɪm ˈkɔːlɪŋ əˈbaʊt ˈaʊə ˈʌpˌkʌmɪŋ ˌprezənˈteɪʃən wɪð ðə ˈdeləˌɡeɪts frʌm ˈəʊvəˈsiːz təˈmɒˌrəʊ./
 
 [00:04.80] Due to a double-booking issue, Conference Room B is no longer available at two o'clock.
 :: Việt: Do sự cố trùng lịch đặt phòng, Phòng họp B không còn trống vào lúc hai giờ nữa.
-:: IPA: /duː tuː ə ˈdʌbəl ˈbʊkɪŋ ˈɪʃu, ˈkɑːnfərəns ruːm biː ɪz noʊ ˈlɔːŋɡər əˈveɪləbəl æt tuː əˈklɑːk./
+:: IPA: /duː tuː ə ˈdʌbəl ˈbʊkɪŋ ˈɪʃu, ˈkɒnfərəns ruːm biː ɪz nəʊ ˈlɔːŋɡə əˈveɪləbəl æt tuː əˈklɒk./
 
 [00:09.90] I have rescheduled our session to Conference Room A on the fifth floor for the same time.
 :: Việt: Tôi đã chuyển lịch buổi họp của chúng ta sang Phòng họp A ở tầng 5 vào cùng khung giờ đó.
-:: IPA: /aɪ hæv riˈskedʒuld ˈaʊər ˈseʃən tuː ˈkɑːnfərəns ruːm ə ɑːn ðə fɪfθ flɔːr fɔːr ðə seɪm taɪm./
+:: IPA: /aɪ hæv riˈskedʒuld ˈaʊə ˈseʃən tuː ˈkɒnfərəns ruːm ə ɒn ðə fɪfθ flɔː fɔː ðə seɪm taɪm./
 
 [00:15.10] Could you please update the calendar invite and inform the rest of the team right away?
 :: Việt: Bạn có thể cập nhật lời mời trên lịch và thông báo cho phần còn lại của đội ngay lập tức được không?
-:: IPA: /kʊd juː pliːz əpˈdeɪt ðə ˈkæləndər ˌɪnˈvaɪt ənd ˌɪnˈfɔːrm ðə rest ʌv ðə tiːm raɪt əˈweɪ?/
+:: IPA: /kʊd juː pliːz əpˈdeɪt ðə ˈkæləndə ˌɪnˈvaɪt ənd ˌɪnˈfɔːm ðə rest ʌv ðə tiːm raɪt əˈweɪ?/
 
 # QUIZ
 Q1: Why is Conference Room B no longer available at 2 PM?
@@ -1073,48 +1092,49 @@ Q3: What does the speaker ask Sarah to do immediately?
 * [x] Update the calendar invite and inform the rest of the team
 * [ ] Cancel the catering order for Conference Room B
 * [ ] Arrange airport transportation for the overseas delegates
-* [ ] Print new presentation handouts before two o'clock
+* [ ] Print revised presentation handouts ahead of two o'clock tomorrow afternoon
 -- Explanation: The caller asks: "Could you please update the calendar invite and inform the rest of the team right away?"`;
 
 export const LESSON_Q3_017_MD = `---
 id: listen_toeic_q3_017
 title: "Quarterly Performance Review & Employee Recognition"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["HR", "Management", "Recognition"]
 ---
 
 # VOCABULARY
-- recognition /ˌrek.əɡˈnɪʃ.ən/ (n): sự ghi nhận, sự công nhận. E.g., Outstanding performance deserves proper company recognition.
-- contribution /ˌkɑːn.trəˈbjuː.ʃən/ (n): sự đóng góp. E.g., We appreciate your valuable contribution to the project.
-- evaluation /ɪˌvæl.juˈeɪ.ʃən/ (n): sự đánh giá. E.g., Annual evaluations help track employee progress over time.
-- contingency /kənˈtɪn.dʒən.si/ (n): tình huống dự phòng rủi ro. E.g., The project budget incorporates a ten-percent contingency fund.
+- recognition /ˌrek.əɡˈnɪʃ.ən/ (noun): sự ghi nhận, sự công nhận. E.g., Outstanding performance deserves proper company recognition.
+- evaluation /ɪˌvæl.juˈeɪ.ʃən/ (noun): sự đánh giá. E.g., Annual evaluations help track employee progress over time.
+- schedule /ˈskedʒ.uːl/ (noun): lịch trình, thời gian biểu. E.g., Teams stayed strictly on schedule throughout the building renovation.
+- announce /əˈnaʊns/ (verb): thông báo chính thức. E.g., Management will announce the updated schedule tomorrow morning.
 
 # TRANSCRIPT
 [00:00.00] Good afternoon everyone, I want to take a moment to discuss our upcoming performance review cycle.
 :: Việt: Chào buổi chiều mọi người, tôi muốn dành ít phút để thảo luận về chu kỳ đánh giá hiệu suất sắp tới của chúng ta.
-:: IPA: /ɡʊd ˌæftərˈnuːn ˈevriˌwʌn, aɪ wɑːnt tuː teɪk ə ˈmoʊmənt tuː dɪˈskʌs ˈaʊər ˈʌpˌkʌmɪŋ pərˈfɔːrməns ˌriːˈvjuː ˈsaɪkəl./
+:: IPA: /ɡʊd ˌæftəˈnuːn ˈevriˌwʌn, aɪ wɒnt tuː teɪk ə ˈməʊmənt tuː dɪˈskʌs ˈaʊə ˈʌpˌkʌmɪŋ pəˈfɔːməns ˌriːˈvjuː ˈsaɪkəl./
 
 [00:05.10] Starting next week, managers will schedule individual evaluation meetings with all team members.
 :: Việt: Bắt đầu từ tuần tới, các quản lý sẽ lên lịch các buổi họp đánh giá cá nhân với tất cả các thành viên trong đội.
-:: IPA: /ˈstɑːrtɪŋ nekst wiːk, ˈmænədʒərz wɪl ˈskedʒʊl ˌɪndəˈvɪdʒəwəl ɪˌvæljuˈeɪʃən ˈmiːtɪŋz wɪð ɔːl tiːm ˈmembərz./
+:: IPA: /ˈstɑːtɪŋ nekst wiːk, ˈmænədʒəz wɪl ˈskedʒʊl ˌɪndəˈvɪdʒəwəl ɪˌvæljuˈeɪʃən ˈmiːtɪŋz wɪð ɔːl tiːm ˈmembəz./
 
 [00:10.50] In addition, we will announce the recipients of this quarter's Employee Recognition Award on Friday.
 :: Việt: Ngoài ra, chúng tôi sẽ công bố những người nhận Giải thưởng Ghi nhận Nhân viên của quý này vào Thứ Sáu.
-:: IPA: /ɪn əˈdɪʃən, wiː wɪl əˈnaʊns ðə rɪˈsɪpiənts ʌv ðɪs ˈkwɔːrtərz emˈplɔɪi ˌrekəɡˈnɪʃən əˈwɔːrd ɑːn ˈfraɪdi./
+:: IPA: /ɪn əˈdɪʃən, wiː wɪl əˈnaʊns ðə rɪˈsɪpiənts ʌv ðɪs ˈkwɔːtəz emˈplɔɪi ˌrekəɡˈnɪʃən əˈwɔːd ɒn ˈfraɪdi./
 
 [00:15.90] Recipients will receive a certificate of excellence alongside a performance bonus in their next paycheck.
 :: Việt: Những người nhận giải sẽ nhận được chứng nhận xuất sắc cùng với một khoản tiền thưởng hiệu suất trong kỳ lương tiếp theo.
-:: IPA: /rɪˈsɪpiənts wɪl rəˈsiːv ə sərˈtɪfɪkət ʌv ˈeksələns əˈlɔːŋˈsaɪd ə pərˈfɔːrməns ˈboʊnəs ɪn ðer nekst ˈpeɪˌtʃek./
+:: IPA: /rɪˈsɪpiənts wɪl rəˈsiːv ə səˈtɪfɪkət ʌv ˈeksələns əˈlɔːŋˈsaɪd ə pəˈfɔːməns ˈbəʊnəs ɪn ðeə nekst ˈpeɪˌtʃek./
 
 # QUIZ
 Q1: What will managers begin doing next week?
 * [ ] Organizing team-building events
 * [x] Scheduling individual evaluation meetings
 * [ ] Reviewing new job applications
-* [ ] Updating corporate safety policies
+* [ ] Updating mandatory corporate workplace safety policies
 -- Explanation: The speaker mentions that starting next week, managers will "schedule individual evaluation meetings with all team members."
 
 Q2: What will award recipients receive in their next paycheck?
@@ -1134,42 +1154,43 @@ Q3: When will this quarter's Employee Recognition Award recipients be announced?
 export const LESSON_Q3_018_MD = `---
 id: listen_toeic_q3_018
 title: "New Software Implementation & User Training Session"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["IT", "Training", "Software"]
 ---
 
 # VOCABULARY
-- implementation /ˌɪm.plə.menˈteɪ.ʃən/ (n): sự triển khai, thi hành. E.g., The implementation of the new software will start next month.
-- migration /maɪˈɡreɪ.ʃən/ (n): sự chuyển đổi, di chuyển dữ liệu. E.g., Data migration will be completed over the weekend.
-- portal /ˈpɔːr.təl/ (n): cổng thông tin. E.g., You can access your training materials via the staff portal.
-- milestone /ˈmaɪl.stoʊn/ (n): cột mốc quan trọng. E.g., Completing the beta phase marks a critical project milestone.
+- migration /maɪˈɡreɪ.ʃən/ (noun): sự chuyển đổi, di chuyển dữ liệu. E.g., Data migration will be completed over the weekend.
+- portal /ˈpɔːr.təl/ (noun): cổng thông tin. E.g., You can access your training materials via the staff portal.
+- scheduled /ˈskedʒ.uːld/ (adj): được lên lịch trình. E.g., System maintenance is scheduled between midnight and two o clock.
+- midnight /ˈmɪd.naɪt/ (noun): nửa đêm (12 giờ đêm). E.g., Fireworks lit up the harbor sky right at midnight.
 
 # TRANSCRIPT
 [00:00.00] Good morning team, as announced earlier, we are about to upgrade our primary project management software.
 :: Việt: Chào buổi sáng cả đội, như đã thông báo trước đó, chúng ta sắp sửa nâng cấp phần mềm quản lý dự án chính của mình.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ tiːm, æz əˈnaʊnst ˈɜːrliər, wiː ɑːr əˈbaʊt tuː əpˈɡreɪd ˈaʊər ˈpraɪˌmeri ˈprɑːdʒekt ˈmænədʒmənt ˈsɔːfˌtwer./
+:: IPA: /ɡʊd ˈmɔːnɪŋ tiːm, æz əˈnaʊnst ˈɜːliə, wiː ɑː əˈbaʊt tuː əpˈɡreɪd ˈaʊə ˈpraɪˌmeri ˈprɒdʒekt ˈmænədʒmənt ˈsɔːfˌtweə./
 
 [00:05.10] The full data migration process is scheduled to take place this coming Saturday from midnight.
 :: Việt: Toàn bộ quá trình chuyển đổi dữ liệu được lên lịch diễn ra vào nửa đêm Thứ Bảy tuần này.
-:: IPA: /ðə fʊl ˈdeɪtə maɪˈɡreɪʃən ˈprɑːˌses ɪz ˈskedʒʊld tuː teɪk pleɪs ðɪs ˈkʌmɪŋ ˈsætərdi frʌm ˈmɪdˌnaɪt./
+:: IPA: /ðə fʊl ˈdeɪtə maɪˈɡreɪʃən ˈprɒˌses ɪz ˈskedʒʊld tuː teɪk pleɪs ðɪs ˈkʌmɪŋ ˈsætədi frʌm ˈmɪdˌnaɪt./
 
 [00:10.30] Mandatory training webinars will be held next Monday to help everyone get familiar with the new interface.
 :: Việt: Các buổi hội thảo đào tạo trực tuyến bắt buộc sẽ được tổ chức vào Thứ Hai tuần tới để giúp mọi người làm quen với giao diện mới.
-:: IPA: /ˈmændəˌtɔːri ˈtreɪnɪŋ ˈwebəˌnɑːrz wɪl biː held nekst ˈmʌndi tuː help ˈevriˌwʌn ɡet fəˈmɪljər wɪð ðə nuː ˈɪntərˌfeɪs./
+:: IPA: /ˈmændəˌtɔːri ˈtreɪnɪŋ ˈwebəˌnɑːz wɪl biː held nekst ˈmʌndi tuː help ˈevriˌwʌn ɡet fəˈmɪljə wɪð ðə nuː ˈɪntəˌfeɪs./
 
 [00:15.80] Links to join the sessions and quick-start user guides are now available on the staff portal.
 :: Việt: Đường liên kết tham gia các buổi học và tài liệu hướng dẫn sử dụng nhanh hiện đã có trên cổng thông tin nhân viên.
-:: IPA: /lɪŋks tuː dʒɔɪn ðə ˈseʃənz ənd kwɪk stɑːrt ˈjuːzər ɡaɪdz ɑːr naʊ əˈveɪləbəl ɑːn ðə stæf ˈpɔːrtəl./
+:: IPA: /lɪŋks tuː dʒɔɪn ðə ˈseʃənz ənd kwɪk stɑːt ˈjuːzə ɡaɪdz ɑː naʊ əˈveɪləbəl ɒn ðə stæf ˈpɔːtəl./
 
 # QUIZ
 Q1: When will the data migration process occur?
 * [x] Saturday starting from midnight
-* [ ] Friday afternoon
-* [ ] Sunday morning
-* [ ] Next Monday evening
+* [ ] Early Friday afternoon
+* [ ] Quiet Sunday morning hours
+* [ ] Next Monday evening window
 -- Explanation: The speaker explicitly states that the full data migration "is scheduled to take place this coming Saturday from midnight."
 
 Q2: Where can employees find the training webinar links and user guides?
@@ -1181,7 +1202,7 @@ Q2: Where can employees find the training webinar links and user guides?
 
 Q3: Why are mandatory training webinars scheduled for next Monday?
 * [ ] To finalize quarterly project budgets with team leads
-* [ ] To evaluate vendor proposals for cloud hardware
+* [ ] To evaluate three vendor proposals for enterprise cloud hardware servers
 * [x] To help staff become familiar with the new software interface
 * [ ] To audit legacy project files prior to deletion
 -- Explanation: The speaker explains: "Mandatory training webinars will be held next Monday to help everyone get familiar with the new interface."`;
@@ -1189,35 +1210,36 @@ Q3: Why are mandatory training webinars scheduled for next Monday?
 export const LESSON_Q3_019_MD = `---
 id: listen_toeic_q3_019
 title: "Customer Loyalty Program & Points Redemption System"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Marketing", "Retail", "Customer Service"]
 ---
 
 # VOCABULARY
-- redemption /rɪˈdemp.ʃən/ (n): sự quy đổi, sự chuộc lại. E.g., Points redemption can be done directly through our mobile app.
-- tier /tɪr/ (n): cấp độ, hạng (thành viên). E.g., Gold tier members enjoy exclusive perks and discount codes.
-- accumulate /əˈkjuː.mjə.leɪt/ (v): tích lũy. E.g., Customers accumulate reward points with every eligible purchase.
-- benchmark /ˈbentʃ.mɑːrk/ (n): tiêu chuẩn đánh giá, mốc chuẩn so sánh. E.g., The quarterly report sets a new performance benchmark for the industry.
+- tier /tɪr/ (noun): cấp độ, hạng (thành viên). E.g., Gold tier members enjoy exclusive perks and discount codes.
+- launch /lɔːntʃ/ (noun / verb): ra mắt, sự ra mắt sản phẩm. E.g., The official launch event will take place next month.
+- loyalty /ˈlɔɪ.əl.t̬i/ (noun): sự trung thành (chương trình thành viên). E.g., Members of our loyalty program receive discounts.
+- discount /ˈdɪs.kaʊnt/ (noun): giảm giá. E.g., There is a twenty percent discount on fresh apples.
 
 # TRANSCRIPT
 [00:00.00] Attention valued customers, we are excited to launch our upgraded VIP loyalty rewards program today.
 :: Việt: Xin chú ý tới quý khách hàng thân thiết, chúng tôi rất vui mừng ra mắt chương trình ưu đãi thành viên VIP nâng cấp vào hôm nay.
-:: IPA: /əˈtenʃən ˈvæljud ˈkʌstəmərz, wiː ɑːr ɪkˈsaɪtəd tuː lɔːntʃ ˈaʊər əpˈɡreɪdɪd ˌviːˌaɪˈpiː ˈlɔɪəlti rɪˈwɔːrdz ˈproʊˌɡræm təˈdeɪ./
+:: IPA: /əˈtenʃən ˈvæljud ˈkʌstəməz, wiː ɑː ɪkˈsaɪtəd tuː lɔːntʃ ˈaʊə əpˈɡreɪdɪd ˌviːˌaɪˈpiː ˈlɔɪəlti rɪˈwɔːdz ˈprəʊˌɡræm təˈdeɪ./
 
 [00:05.20] Under the new system, every purchase earns you points that can be redeemed for instant discount vouchers.
 :: Việt: Theo hệ thống mới, mỗi đơn hàng sẽ giúp quý khách tích điểm để quy đổi thành các phiếu giảm giá trực tiếp.
-:: IPA: /ˈʌndər ðə nuː ˈsɪstəm, ˈevəri ˈpɜːrtʃəs ɜːrnz juː pɔɪnts ðæt kæn biː rɪˈdiːmd fɔːr ˈɪnstənt dɪˈskaʊnt ˈvaʊtʃərz./
+:: IPA: /ˈʌndə ðə nuː ˈsɪstəm, ˈevəri ˈpɜːtʃəs ɜːnz juː pɔɪnts ðæt kæn biː rɪˈdiːmd fɔː ˈɪnstənt dɪˈskaʊnt ˈvaʊtʃəz./
 
 [00:10.60] Members who reach the Platinum tier will also enjoy free express shipping on all online orders.
 :: Việt: Các thành viên đạt hạng Platinum cũng sẽ được hưởng dịch vụ giao hàng hỏa tốc miễn phí cho mọi đơn hàng trực tuyến.
-:: IPA: /ˈmembərz huː riːtʃ ðə ˈplætnəm tiːr wɪl ˈɔːlsoʊ ˌenˈdʒɔɪ friː ɪkˈspres ˈʃɪpɪŋ ɑːn ɔːl ˈɔːnˌlaɪn ˈɔːrdərz./
+:: IPA: /ˈmembəz huː riːtʃ ðə ˈplætnəm tiːr wɪl ˈɔːlsəʊ ˌenˈdʒɔɪ friː ɪkˈspres ˈʃɪpɪŋ ɒn ɔːl ˈɔːnˌlaɪn ˈɔːdəz./
 
 [00:15.90] Download our official mobile app now to check your points balance and explore exclusive member rewards.
 :: Việt: Tải ngay ứng dụng di động chính thức của chúng tôi để kiểm tra số dư điểm và khám phá các phần thưởng dành riêng cho thành viên.
-:: IPA: /ˈdaʊnˌloʊd ˈaʊər əˈfɪʃəl ˈmoʊbəl æp naʊ tuː tʃek jɔːr pɔɪnts ˈbæləns ənd ɪkˈsplɔːr ɪkˈskluːsɪv ˈmembər rɪˈwɔːrdz./
+:: IPA: /ˈdaʊnˌləʊd ˈaʊə əˈfɪʃəl ˈməʊbəl æp naʊ tuː tʃek jɔː pɔɪnts ˈbæləns ənd ɪkˈsplɔː ɪkˈskluːsɪv ˈmembə rɪˈwɔːdz./
 
 # QUIZ
 Q1: What can earned points be redeemed for under the new system?
@@ -1231,11 +1253,11 @@ Q2: What benefit do Platinum tier members receive?
 * [x] Free express shipping on online orders
 * [ ] Free product maintenance
 * [ ] Double reward points
-* [ ] Access to VIP lounge areas
+* [ ] Access to premium airport partner VIP lounge waiting areas
 -- Explanation: The transcript explicitly states: "Members who reach the Platinum tier will also enjoy free express shipping on all online orders."
 
 Q3: What action is recommended to listeners?
-* [ ] Visiting an offline branch office in person
+* [ ] Visiting an offline regional customer branch office in person with identification documents and receipts
 * [x] Download our official mobile app now to check your points balance and explore exclusive member rewards
 * [ ] Calling the central switchboard hotline
 * [ ] Mailing a physical registration paper form
@@ -1244,35 +1266,36 @@ Q3: What action is recommended to listeners?
 export const LESSON_Q3_020_MD = `---
 id: listen_toeic_q3_020
 title: "Quarterly Marketing Campaign & Social Media Strategy"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Marketing", "Social Media", "Business"]
 ---
 
 # VOCABULARY
-- outreach /ˈaʊt.riːtʃ/ (n, adj): sự tiếp cận, hoạt động cộng đồng. E.g., Our social media outreach strategy doubled our online engagement.
-- campaign /kæmˈpeɪn/ (n): chiến dịch. E.g., The summer promotional campaign was a massive success.
-- target audience /ˈtɑːr.ɡɪt ˈɑː.di.əns/ (n): khách hàng mục tiêu. E.g., We customized our video ads to appeal to a younger target audience.
-- workflow /ˈwɝːk.floʊ/ (n): quy trình làm việc. E.g., Automating administrative tasks optimizes team workflow.
+- campaign /kæmˈpeɪn/ (noun): chiến dịch. E.g., The summer promotional campaign was a massive success.
+- target audience /ˈtɑːr.ɡɪt ˈɑː.di.əns/ (noun): khách hàng mục tiêu. E.g., We customized our video ads to appeal to a younger target audience.
+- results /rɪˈzʌlts/ (noun): kết quả. E.g., Strong quarterly results exceeded initial revenue forecasts.
+- engagement /ɪnˈɡeɪdʒ.mənt/ (noun): sự tương tác, đính ước. E.g., The campaign increased engagement across all platforms.
 
 # TRANSCRIPT
 [00:00.00] Good morning everyone, today I want to highlight the results of our recent social media campaign.
 :: Việt: Chào buổi sáng mọi người, hôm nay tôi muốn điểm qua kết quả của chiến dịch truyền thông xã hội gần đây của chúng ta.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈevriˌwʌn, təˈdeɪ aɪ wɑːnt tuː ˈhaɪˌlaɪt ðə rɪˈzʌlts ʌv ˈaʊər ˈriːsənt ˈsoʊʃəl ˈmiːdiə kæmˈpeɪn./
+:: IPA: /ɡʊd ˈmɔːnɪŋ ˈevriˌwʌn, təˈdeɪ aɪ wɒnt tuː ˈhaɪˌlaɪt ðə rɪˈzʌlts ʌv ˈaʊə ˈriːsənt ˈsəʊʃəl ˈmiːdiə kæmˈpeɪn./
 
 [00:05.10] By focusing on short video content, we successfully increased our brand engagement by forty percent.
 :: Việt: Bằng cách tập trung vào nội dung video ngắn, chúng ta đã tăng mức độ tương tác thương hiệu lên 40% một cách thành công.
-:: IPA: /baɪ ˈfoʊkəsɪŋ ɑːn ʃɔːrt ˈvɪdioʊ ˈkɑːntent, wiː səkˈsesfəli ˌɪnˈkriːst ˈaʊər brænd enˈɡeɪdʒmənt baɪ ˈfɔːrti pərˈsent./
+:: IPA: /baɪ ˈfəʊkəsɪŋ ɒn ʃɔːt ˈvɪdiəʊ ˈkɒntent, wiː səkˈsesfəli ˌɪnˈkriːst ˈaʊə brænd enˈɡeɪdʒmənt baɪ ˈfɔːti pəˈsent./
 
 [00:10.50] Furthermore, our targeted ad strategy helped us reach over fifty thousand new potential clients this month.
 :: Việt: Hơn nữa, chiến lược quảng cáo nhắm mục tiêu đã giúp chúng ta tiếp cận hơn 50.000 khách hàng tiềm năng mới trong tháng này.
-:: IPA: /ˈfɜːrðərˌmɔːr, ˈaʊər ˈtɑːrɡətɪd æd ˈstrætədʒi helpt ʌs riːtʃ ˈoʊvər ˈfɪfti ˈθaʊzənd nuː pəˈtenʃəl ˈklaɪənts ðɪs mʌnθ./
+:: IPA: /ˈfɜːðəˌmɔː, ˈaʊə ˈtɑːɡətɪd æd ˈstrætədʒi helpt ʌs riːtʃ ˈəʊvə ˈfɪfti ˈθaʊzənd nuː pəˈtenʃəl ˈklaɪənts ðɪs mʌnθ./
 
 [00:15.90] We will double our video production budget next quarter to sustain this rapid digital growth.
 :: Việt: Chúng ta sẽ gấp đôi ngân sách sản xuất video vào quý tới để duy trì sự tăng trưởng kỹ thuật số nhanh chóng này.
-:: IPA: /wiː wɪl ˈdʌbəl ˈaʊər ˈvɪdioʊ prəˈdʌkʃən ˈbʌdʒɪt nekst ˈkwɔːrtər tuː səˈsteɪn ðɪs ˈræpəd ˈdɪdʒətəl ɡroʊθ./
+:: IPA: /wiː wɪl ˈdʌbəl ˈaʊə ˈvɪdiəʊ prəˈdʌkʃən ˈbʌdʒɪt nekst ˈkwɔːtə tuː səˈsteɪn ðɪs ˈræpəd ˈdɪdʒətəl ɡrəʊθ./
 
 # QUIZ
 Q1: What type of content helped increase brand engagement by 40%?
@@ -1299,35 +1322,36 @@ Q3: What additional result did the targeted ad strategy achieve this month?
 export const LESSON_Q3_021_MD = `---
 id: listen_toeic_q3_021
 title: "Cloud DevOps CI/CD Pipeline & Automated Deployment Verification"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "0:38"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Technology", "DevOps", "Cloud", "TOEIC"]
 ---
 
 # VOCABULARY
-- pipeline /ˈpaɪp.laɪn/ (n): quy trình tích hợp, đường ống tự động. E.g., The engineering team updated the continuous deployment pipeline.
-- deployment /dɪˈplɔɪ.mənt/ (n): sự triển khai phần mềm. E.g., Automated deployment reduces human errors in production environments.
-- regression /rɪˈɡreʃ.ən/ (n): sự thoái lui, lỗi phát sinh ngược. E.g., Automated regression test suites ran smoothly across all staging clusters.
-- rollback /ˈroʊl.bæk/ (n): quy trình quay lui phiên bản an toàn. E.g., The system initiates an instant rollback if critical errors are detected.
+- pipeline /ˈpaɪp.laɪn/ (noun): quy trình tích hợp, đường ống tự động. E.g., The engineering team updated the continuous deployment pipeline.
+- deployment /dɪˈplɔɪ.mənt/ (noun): sự triển khai phần mềm. E.g., Automated deployment reduces human errors in production environments.
+- infrastructure /ˈɪn.frəˌstrʌk.tʃər/ (noun): hạ tầng (mạng/máy chủ). E.g., Moving to a cloud infrastructure reduces server maintenance costs.
+- automated /ˈɑː.t̬ə.meɪ.t̬ɪd/ (adj): tự động hóa. E.g., The automated storage and retrieval system increased packing speed.
 
 # TRANSCRIPT
-[00:00.00] Good morning engineers, our cloud infrastructure team has completed the upgrade to our automated CI/CD deployment pipeline. {Good:0, morning:300, engineers:600, our:1100, cloud:1400, infrastructure:1800, team:2600, has:2900, completed:3100, the:3700, upgrade:3900, to:4500, our:4700, automated:5000, continuous:5600, deployment:6200, pipeline:6800}
+[00:00.00] Good morning engineers, our cloud infrastructure team has completed the upgrade to our automated CI-CD deployment pipeline. {Good:0, morning:300, engineers:600, our:1100, cloud:1400, infrastructure:1800, team:2600, has:2900, completed:3100, the:3700, upgrade:3900, to:4500, our:4700, automated:5000, continuous:5600, deployment:6200, pipeline:6800}
 :: Việt: Chào buổi sáng các kỹ sư, đội ngũ cơ sở hạ tầng đám mây của chúng ta đã hoàn tất việc nâng cấp quy trình triển khai tự động CI/CD.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈendʒəˈnɪrz, ˈaʊər klaʊd ˌɪnfrəˈstrʌktʃər tiːm hæz kəmˈpliːtəd ði əpˈɡreɪd tuː ˈaʊər ˈɔːtəˌmeɪtɪd ˌsiː ˈaɪ ˌsiːˈdiː dɪˈplɔɪmənt ˈpaɪˌplaɪn./
+:: IPA: /ɡʊd ˈmɔːnɪŋ ˈendʒəˈnɪəz, ˈaʊə klaʊd ˌɪnfrəˈstrʌktʃə tiːm hæz kəmˈpliːtəd ði əpˈɡreɪd tuː ˈaʊə ˈɔːtəˌmeɪtɪd ˌsiː ˈaɪ ˌsiːˈdiː dɪˈplɔɪmənt ˈpaɪˌplaɪn./
 
 [00:08.50] Initial benchmark testing demonstrates that build execution times have been reduced by thirty-five percent. {Initial:0, benchmark:500, testing:1100, demonstrates:1700, that:2500, build:2700, execution:3100, times:3800, have:4200, been:4400, reduced:4600, by:5200, thirty:5400, five:5700, percent:6100}
 :: Việt: Thử nghiệm tiêu chuẩn ban đầu chứng minh rằng thời gian thực thi bản dựng đã giảm ba mươi lăm phần trăm.
-:: IPA: /ˌɪˈnɪʃəl ˈbentʃˌmɑːrk ˈtestɪŋ ˈdemənˌstreɪts ðæt bɪld ˌeksəˈkjuːʃən taɪmz hæv bɪn rəˈduːst baɪ ˈθɜːrdiˌfaɪv pərˈsent./
+:: IPA: /ˌɪˈnɪʃəl ˈbentʃˌmɑːk ˈtestɪŋ ˈdemənˌstreɪts ðæt bɪld ˌeksəˈkjuːʃən taɪmz hæv bɪn rəˈduːst baɪ ˈθɜːdiˌfaɪv pəˈsent./
 
 [00:16.80] All software development squads must migrate their repository configurations to the new cluster before Thursday evening. {All:0, software:400, development:900, squads:1600, must:2200, migrate:2600, their:3100, repository:3400, configurations:4200, to:5200, the:5400, new:5650, cluster:6000, before:6600, Thursday:7100, evening:7700}
 :: Việt: Tất cả các nhóm phát triển phần mềm phải di chuyển cấu hình kho lưu trữ sang cụm máy chủ mới trước tối Thứ Năm.
-:: IPA: /ɔːl ˈsɔːfˌtwer dɪˈveləpmənt skwɑːdz mʌst ˈmaɪˌɡreɪt ðer riˈpɑːzəˌtɔːri kənˌfɪɡjərˈeɪʃənz tuː ðə nuː ˈklʌstər bɪˈfɔːr ˈθɜːrzˌdeɪ ˈiːvnɪŋ./
+:: IPA: /ɔːl ˈsɔːfˌtweə dɪˈveləpmənt skwɒdz mʌst ˈmaɪˌɡreɪt ðeə riˈpɒzəˌtɔːri kənˌfɪɡjərˈeɪʃənz tuː ðə nuː ˈklʌstə bɪˈfɔː ˈθɜːzˌdeɪ ˈiːvnɪŋ./
 
 [00:26.50] Senior DevOps leads will hold daily virtual office hours to assist any teams encountering staging deployment issues. {Senior:0, DevOps:500, leads:1100, will:1600, hold:1800, daily:2200, virtual:2700, office:3200, hours:3700, to:4200, assist:4500, any:5000, teams:5300, encountering:5800, staging:6600, deployment:7200, issues:7800}
 :: Việt: Các trưởng nhóm DevOps cấp cao sẽ mở giờ trực tuyến hàng ngày để hỗ trợ mọi đội ngũ gặp sự cố triển khai thử nghiệm.
-:: IPA: /ˈsiːnjər ˈdevˌɑːps liːdz wɪl hoʊld ˈdeɪli ˈvɜːrtʃuəl ˈɔːfɪs ˈaʊərz tuː əˈsɪst ˈeni tiːmz enˈkaʊntərɪŋ ˈsteɪdʒɪŋ dɪˈplɔɪmənt ˈɪʃuz./
+:: IPA: /ˈsiːnjə ˈdevˌɒps liːdz wɪl həʊld ˈdeɪli ˈvɜːtʃuəl ˈɔːfɪs ˈaʊəz tuː əˈsɪst ˈeni tiːmz enˈkaʊntərɪŋ ˈsteɪdʒɪŋ dɪˈplɔɪmənt ˈɪʃuz./
 
 # QUIZ
 Q1: What major improvement was observed after upgrading the deployment pipeline?
@@ -1346,7 +1370,7 @@ Q2: By when must squads migrate their repository configurations?
 
 Q3: How will senior DevOps leads support engineering teams?
 * [ ] By reviewing pull requests manually line by line
-* [ ] By conducting mandatory in-person weekend workshops
+* [ ] By conducting mandatory in-person weekend engineering training workshops
 * [ ] By writing all configuration files on their behalf
 * [x] By holding daily virtual office hours for staging issues
 -- Explanation: The speaker announces that "Senior DevOps leads will hold daily virtual office hours to assist any teams encountering staging deployment issues."`;
@@ -1354,46 +1378,47 @@ Q3: How will senior DevOps leads support engineering teams?
 export const LESSON_Q3_022_MD = `---
 id: listen_toeic_q3_022
 title: "Cloud Migration Strategy & Infrastructure Security"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["IT", "Cloud", "Security"]
 ---
 
 # VOCABULARY
-- migration /maɪˈɡreɪ.ʃən/ (n): sự chuyển đổi, di chuyển hệ thống. E.g., Database migration to the cloud will happen overnight.
-- infrastructure /ˈɪn.frəˌstrʌk.tʃər/ (n): hạ tầng (mạng/máy chủ). E.g., Moving to a cloud infrastructure reduces server maintenance costs.
-- encryption /ɪnˈkrɪp.ʃən/ (n): sự mã hóa dữ liệu. E.g., All sensitive customer data must undergo end-to-end encryption.
-- protocol /ˈproʊ.t̬ə.kɑːl/ (n): quy trình, nghi thức chuẩn mực. E.g., Emergency safety protocols must be reviewed annually.
+- migration /maɪˈɡreɪ.ʃən/ (noun): sự chuyển đổi, di chuyển hệ thống. E.g., Database migration to the cloud will happen overnight.
+- infrastructure /ˈɪn.frəˌstrʌk.tʃər/ (noun): hạ tầng (mạng/máy chủ). E.g., Moving to a cloud infrastructure reduces server maintenance costs.
+- encryption /ɪnˈkrɪp.ʃən/ (noun): sự mã hóa dữ liệu. E.g., All sensitive customer data must undergo end-to-end encryption.
+- protocol /ˈproʊ.t̬ə.kɑːl/ (noun): quy trình, nghi thức chuẩn mực. E.g., Emergency safety protocols must be reviewed annually.
 
 # TRANSCRIPT
 [00:00.00] Good morning dev team, I am pleased to update you on our cloud infrastructure migration progress.
 :: Việt: Chào buổi sáng đội phát triển, tôi rất vui được cập nhật cho các bạn về tiến độ di dời hạ tầng đám mây của chúng ta.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ dev tiːm, aɪ ˌeɪ ˈem pliːzd tuː əpˈdeɪt juː ɑːn ˈaʊər klaʊd ˌɪnfrəˈstrʌktʃər maɪˈɡreɪʃən ˈprɑːˌɡres./
+:: IPA: /ɡʊd ˈmɔːnɪŋ dev tiːm, aɪ æm pliːzd tuː əpˈdeɪt juː ɒn ˈaʊə klaʊd ˌɪnfrəˈstrʌktʃə maɪˈɡreɪʃən ˈprɒˌɡres./
 
 [00:04.90] Over seventy percent of our legacy database services have been successfully transferred to AWS.
 :: Việt: Hơn 70% các dịch vụ cơ sở dữ liệu cũ của chúng ta đã được chuyển sang AWS thành công.
-:: IPA: /ˈoʊvər ˈsevənti pərˈsent ʌv ˈaʊər ˈleɡəsi ˈdeɪtəˌbeɪs ˈsɜːrvəsəz hæv bɪn səkˈsesfəli trænˈsfɜːrd tuː ˌeɪ dʌbəljuː ˈes./
+:: IPA: /ˈəʊvə ˈsevənti pəˈsent ʌv ˈaʊə ˈleɡəsi ˈdeɪtəˌbeɪs ˈsɜːvəsəz hæv bɪn səkˈsesfəli trænˈsfɜːd tuː ˌeɪ dʌbəljuː ˈes./
 
 [00:10.20] In addition, end-to-end encryption protocols have been activated to secure all user data in transit.
 :: Việt: Ngoài ra, các giao thức mã hóa đầu-cuối đã được kích hoạt để bảo vệ toàn bộ dữ liệu người dùng đang truyền tải.
-:: IPA: /ɪn əˈdɪʃən, end tuː end enˈkrɪpʃən ˈproʊtəˌkɔːlz hæv bɪn ˈæktəˌveɪtɪd tuː sɪˈkjʊr ɔːl ˈjuːzər ˈdeɪtə ɪn ˈtrænzɪt./
+:: IPA: /ɪn əˈdɪʃən, end tuː end enˈkrɪpʃən ˈprəʊtəˌkɔːlz hæv bɪn ˈæktəˌveɪtɪd tuː sɪˈkjʊə ɔːl ˈjuːzə ˈdeɪtə ɪn ˈtrænzɪt./
 
 [00:15.60] We expect the entire migration process to finish by midnight without interrupting active services.
 :: Việt: Chúng tôi dự kiến toàn bộ quá trình di dời sẽ hoàn tất trước nửa đêm mà không làm gián đoạn các dịch vụ đang hoạt động.
-:: IPA: /wiː ɪkˈspekt ði ɪnˈtaɪər maɪˈɡreɪʃən ˈprɑːˌses tuː ˈfɪnɪʃ baɪ ˈmɪdˌnaɪt wɪˈθaʊt ˌɪntərˈʌptɪŋ ˈæktɪv ˈsɜːrvəsəz./
+:: IPA: /wiː ɪkˈspekt ði ɪnˈtaɪə maɪˈɡreɪʃən ˈprɒˌses tuː ˈfɪnɪʃ baɪ ˈmɪdˌnaɪt wɪˈθaʊt ˌɪntərˈʌptɪŋ ˈæktɪv ˈsɜːvəsəz./
 
 # QUIZ
 Q1: What percentage of legacy database services has been transferred to AWS?
 * [x] Over 70%
-* [ ] 50%
-* [ ] 85%
-* [ ] 100%
+* [ ] About 50%
+* [ ] Nearly 85%
+* [ ] Close to 100%
 -- Explanation: The speaker mentions that "Over seventy percent of our legacy database services have been successfully transferred."
 
 Q2: What feature was activated to secure data in transit?
-* [ ] Multi-factor authentication
+* [ ] Hardware-based multi-factor user authentication
 * [x] End-to-end encryption protocols
 * [ ] Automatic server backup
 * [ ] IP address blocking
@@ -1403,41 +1428,42 @@ Q3: What does the speaker anticipate regarding the rest of the cloud migration?
 * [ ] Minor slowdowns across legacy payment portals
 * [ ] An extended maintenance pause through Sunday morning
 * [x] Full completion by midnight without interrupting active services
-* [ ] Requiring developers to verify backups over the weekend
+* [ ] Requiring backend developers to verify production backups manually over the weekend
 -- Explanation: The speaker notes: "We expect the entire migration process to finish by midnight without interrupting active services."`;
 
 export const LESSON_Q3_023_MD = `---
 id: listen_toeic_q3_023
 title: "Agile Sprint Review & Software Release Schedule"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["IT", "Software Development", "Agile"]
 ---
 
 # VOCABULARY
-- deployment /dɪˈplɔɪ.mənt/ (n): sự triển khai (phần mềm/mã nguồn). E.g., Production deployment is scheduled for Thursday night.
-- backlog /ˈbæk.lɑːɡ/ (n): danh sách công việc tồn đọng/chờ xử lý. E.g., The team prioritized fixing critical bugs from the product backlog.
-- bug fix /ˈbʌɡ fɪks/ (n): sự sửa lỗi phần mềm. E.g., The latest patch contains several key bug fixes for mobile users.
-- initiative /ɪˈnɪʃ.ə.t̬ɪv/ (n): sáng kiến đổi mới. E.g., Management launched a green initiative to reduce corporate carbon footprints.
+- deployment /dɪˈplɔɪ.mənt/ (noun): sự triển khai (phần mềm/mã nguồn). E.g., Production deployment is scheduled for Thursday night.
+- bug fix /ˈbʌɡ fɪks/ (noun): sự sửa lỗi phần mềm. E.g., The latest patch contains several key bug fixes for mobile users.
+- freeze /friːz/ (verb): đứng hình, cứng họng. E.g., Please don't freeze during the interview.
+- automated /ˈɑː.t̬ə.meɪ.t̬ɪd/ (adj): tự động hóa. E.g., The automated storage and retrieval system increased packing speed.
 
 # TRANSCRIPT
 [00:00.00] Hi everyone, welcome to our bi-weekly sprint review meeting for version two point four.
 :: Việt: Chào mọi người, chào mừng đến với buổi họp đánh giá sprint hai tuần một lần cho phiên bản 2.4.
-:: IPA: /haɪ ˈevriˌwʌn, ˈwelkəm tuː ˈaʊər baɪˈwiːkli sprɪnt ˌriːˈvjuː ˈmiːtɪŋ fɔːr ˈvɜːrʒən tuː pɔɪnt fɔːr./
+:: IPA: /haɪ ˈevriˌwʌn, ˈwelkəm tuː ˈaʊə baɪˈwiːkli sprɪnt ˌriːˈvjuː ˈmiːtɪŋ fɔː ˈvɜːʒən tuː pɔɪnt fɔː./
 
 [00:05.10] Our engineering team has completed all user stories and resolved twelve critical bug fixes this sprint.
 :: Việt: Đội ngũ kỹ sư của chúng ta đã hoàn thành tất cả user story và xử lý xong 12 lỗi nghiêm trọng trong sprint này.
-:: IPA: /ˈaʊər ˈendʒəˈnɪrɪŋ tiːm hæz kəmˈpliːtəd ɔːl ˈjuːzər ˈstɔːriz ənd riˈzɑːlvd twelv ˈkrɪtɪkəl bʌɡ ˈfɪksɪz ðɪs sprɪnt./
+:: IPA: /ˈaʊə ˈendʒəˈnɪrɪŋ tiːm hæz kəmˈpliːtəd ɔːl ˈjuːzə ˈstɔːriz ənd riˈzɒlvd twelv ˈkrɪtɪkəl bʌɡ ˈfɪksɪz ðɪs sprɪnt./
 
 [00:10.50] Code freeze will begin tomorrow at 5 PM, followed by automated staging tests over the weekend.
 :: Việt: Việc đóng băng mã nguồn (code freeze) sẽ bắt đầu vào 5 giờ chiều mai, tiếp theo là các bài kiểm tra tự động trên môi trường staging vào cuối tuần.
-:: IPA: /koʊd friːz wɪl bɪˈɡɪn təˈmɑːˌroʊ æt faɪv ˌpiː ˈem, ˈfɑːloʊd baɪ ˈɔːtəˌmeɪtɪd ˈsteɪdʒɪŋ tests ˈoʊvər ðə ˈwiːˌkend./
+:: IPA: /kəʊd friːz wɪl bɪˈɡɪn təˈmɒˌrəʊ æt faɪv ˌpiː ˈem, ˈfɒləʊd baɪ ˈɔːtəˌmeɪtɪd ˈsteɪdʒɪŋ tests ˈəʊvə ðə ˈwiːˌkend./
 
 [00:16.00] If all tests pass, the final production deployment will take place early Monday morning.
 :: Việt: Nếu tất cả bài kiểm tra đều vượt qua, việc triển khai lên môi trường thực tế (production) sẽ diễn ra vào sáng sớm Thứ Hai.
-:: IPA: /ɪf ɔːl tests pæs, ðə ˈfaɪnəl prəˈdʌkʃən dɪˈplɔɪmənt wɪl teɪk pleɪs ˈɜːrli ˈmʌndi ˈmɔːrnɪŋ./
+:: IPA: /ɪf ɔːl tests pæs, ðə ˈfaɪnəl prəˈdʌkʃən dɪˈplɔɪmənt wɪl teɪk pleɪs ˈɜːli ˈmʌndi ˈmɔːnɪŋ./
 
 # QUIZ
 Q1: When will code freeze begin?
@@ -1451,11 +1477,11 @@ Q2: What will happen early Monday morning if all staging tests pass?
 * [x] The final production deployment
 * [ ] A new sprint planning meeting
 * [ ] Data backup creation
-* [ ] Security penetration testing
+* [ ] Quarterly software delivery security penetration testing
 -- Explanation: The transcript states: "the final production deployment will take place early Monday morning."
 
 Q3: What did the engineering team accomplish during this sprint?
-* [ ] Rebuilt the primary mobile app navigation menu
+* [ ] Rebuilt the primary consumer mobile app main navigation menu from scratch
 * [x] Completed all user stories and resolved 12 critical bugs
 * [ ] Migrated all customer databases to backup servers
 * [ ] Hired three senior quality assurance specialists
@@ -1468,14 +1494,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["IT", "Data", "Analytics"]
 ---
 
 # VOCABULARY
-- analytics /ˌæn.əlˈɪt.ɪks/ (n): phân tích dữ liệu. E.g., Real-time analytics help us track user conversion rates.
+- analytics /ˌæn.əlˈɪt.ɪks/ (noun): phân tích dữ liệu. E.g., Real-time analytics help us track user conversion rates.
 - predictive /prɪˈdɪk.tɪv/ (adj): mang tính dự báo. E.g., Predictive models allow us to forecast quarterly churn rates.
-- dashboard /ˈdæʃ.bɔːrd/ (n): bảng điều khiển thông số. E.g., The updated analytics dashboard displays key metric trends.
-- efficiency /ɪˈfɪʃ.ən.si/ (n): tính hiệu quả, năng suất. E.g., Upgraded server hardware enhances internal operational efficiency.
+- dashboard /ˈdæʃ.bɔːrd/ (noun): bảng điều khiển thông số. E.g., The updated analytics dashboard displays key metric trends.
+- customer /ˈkʌs.tə.mɚ/ (noun): khách hàng. E.g., Prompt customer service builds strong brand loyalty.
 
 # TRANSCRIPT
 [00:00.00] Hello team, I'd like to demonstrate the new features of our internal customer analytics platform.
@@ -1496,7 +1523,7 @@ tags: ["IT", "Data", "Analytics"]
 
 # QUIZ
 Q1: What does the updated dashboard aggregate in real time?
-* [ ] Employee attendance records
+* [ ] Employee attendance and leave management records
 * [ ] Social media mentions
 * [x] Purchasing data across all online channels
 * [ ] Server performance logs
@@ -1504,7 +1531,7 @@ Q1: What does the updated dashboard aggregate in real time?
 
 Q2: What is the purpose of the newly integrated machine learning model?
 * [ ] To generate automatic invoices
-* [ ] To block suspicious IP logins
+* [ ] To block unauthorized or suspicious IP login attempts
 * [ ] To compress raw database files
 * [x] To identify potential customer churn early
 -- Explanation: The transcript explicitly mentions that the model was integrated "to identify potential customer churn early."
@@ -1523,14 +1550,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["IT", "Security", "Training"]
 ---
 
 # VOCABULARY
-- phishing /ˈfɪʃ.ɪŋ/ (n): lừa đảo trực tuyến (qua email/tin nhắn). E.g., Be cautious of phishing emails asking for your password.
+- phishing /ˈfɪʃ.ɪŋ/ (noun): lừa đảo trực tuyến (qua email/tin nhắn). E.g., Be cautious of phishing emails asking for your password.
 - suspicious /səˈspɪʃ.əs/ (adj): khả nghi, đáng nghi. E.g., Do not click on unexpected external links or suspicious attachments.
-- protocol /ˈproʊ.tə.kɑːl/ (n): quy trình, giao thức. E.g., Follow company protocols when reporting security threats.
-- confidentiality /ˌkɑːn.fə.den.ʃiˈæl.ə.t̬i/ (n): tính bảo mật thông tin. E.g., Staff signed non-disclosure agreements to preserve client confidentiality.
+- urgent /ˈɜːr.dʒənt/ (adj): khẩn cấp, cấp bách. E.g., Please prioritize this urgent supplier shipment before noon.
+- security /sɪˈkjʊr.ə.t̬i/ (noun): cửa kiểm tra an ninh. E.g., Remove metal coins and laptops before security trays.
 
 # TRANSCRIPT
 [00:00.00] Attention all employees, this is an urgent security reminder regarding recent email phishing attempts.
@@ -1554,19 +1582,19 @@ Q1: What threat has recently been detected in the company network?
 * [ ] Malware inside USB drives
 * [x] Fake phishing emails pretending to be from bank representatives
 * [ ] Unauthorized Wi-Fi connections
-* [ ] Hardware failure on primary storage servers
+* [ ] Unhandled hardware failure occurring on primary storage server arrays
 -- Explanation: The speaker warns about "fake messages pretending to be from bank representatives... detected in our network."
 
 Q2: How should employees report suspicious emails?
-* [ ] Reply directly to the sender asking for verification
+* [ ] Reply directly to the sender email address asking for identity verification
 * [ ] Delete the email and restart their computer
 * [x] Forward it to the security desk using the Report button
 * [ ] Call the HR department manager
 -- Explanation: The transcript explicitly states: "please forward it to the security desk using the Report button immediately."
 
 Q3: What safety or security instruction does the speaker emphasize?
-* [ ] Always share account passwords with project teammates
-* [ ] Bypass security checks during high-priority emergencies
+* [ ] Always share sensitive corporate account passwords openly with project teammates
+* [ ] Bypass mandatory IT security verification checks during urgent high-priority emergencies
 * [ ] Download unverified third-party software updates
 * [x] Never click on unverified links or open external attachments from unknown senders
 -- Explanation: The speaker instructs: "Never click on unverified links or open external attachments from unknown senders.".`;
@@ -1578,14 +1606,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["IT", "Software Development", "API"]
 ---
 
 # VOCABULARY
-- integration /ˌɪn.təˈɡreɪ.ʃən/ (n): sự tích hợp hệ thống. E.g., Third-party payment integration is now fully functional.
-- authentication /ɔːˌθen.tɪˈkeɪ.ʃən/ (n): sự xác thực (danh tính/tài khoản). E.g., Two-factor authentication adds a layer of account security.
-- latency /ˈleɪ.tən.si/ (n): độ trễ (mạng/truy vấn). E.g., The API upgrade significantly reduced network latency.
-- collaboration /kəˌlæb.əˈreɪ.ʃən/ (n): sự hợp tác làm việc nhóm. E.g., Cross-functional collaboration accelerated the product development cycle.
+- integration /ˌɪn.təˈɡreɪ.ʃən/ (noun): sự tích hợp hệ thống. E.g., Third-party payment integration is now fully functional.
+- authentication /ɔːˌθen.tɪˈkeɪ.ʃən/ (noun): sự xác thực (danh tính/tài khoản). E.g., Two-factor authentication adds a layer of account security.
+- latency /ˈleɪ.tən.si/ (noun): độ trễ (mạng/truy vấn). E.g., The API upgrade significantly reduced network latency.
+- results /rɪˈzʌlts/ (noun): kết quả. E.g., Strong quarterly results exceeded initial revenue forecasts.
 
 # TRANSCRIPT
 [00:00.00] Hello engineers, I want to share the performance results of our new API Gateway integration.
@@ -1629,41 +1658,42 @@ Q3: How was security improved across third-party API endpoints?
 export const LESSON_Q3_027_MD = `---
 id: listen_toeic_q3_027
 title: "Hotel Reservation Confirmation & Guest Services"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Hospitality", "Tourism", "Customer Service"]
 ---
 
 # VOCABULARY
 - complimentary /ˌkɑːm.pləˈmen.t̬ɚ.i/ (adj): miễn phí (dịch vụ kèm theo). E.g., All guests enjoy complimentary breakfast at the hotel restaurant.
-- shuttle /ˈʃʌt̬.əl/ (n): xe đưa đón ngắn tuyến. E.g., The airport shuttle operates every thirty minutes.
-- amenity /əˈmen.ə.t̬i/ (n): tiện nghi khách sạn. E.g., The resort offers modern amenities including a spa and fitness center.
-- productivity /ˌproʊ.dʌkˈtɪv.ə.t̬i/ (n): năng suất lao động. E.g., Flexible work schedules contributed to higher employee productivity.
+- shuttle /ˈʃʌt̬.əl/ (noun): xe đưa đón ngắn tuyến. E.g., The airport shuttle operates every thirty minutes.
+- reservation /ˌrez.ɚˈveɪ.ʃən/ (noun): sự đặt phòng, đặt chỗ. E.g., I have a hotel reservation under my name.
+- deluxe /dɪˈlʌks/ (adj): hạng sang, cao cấp. E.g., We have booked a deluxe double room for three nights.
 
 # TRANSCRIPT
 [00:00.00] Good morning Mr. Miller, I am calling to confirm your reservation at the Ocean View Resort.
 :: Việt: Chào buổi sáng ông Miller, tôi gọi điện để xác nhận thông tin đặt phòng của ông tại Ocean View Resort.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈmɪstər. ˈmɪlər, aɪ ˌeɪ ˈem ˈkɔːlɪŋ tuː kənˈfɜːrm jɔːr ˌrezərˈveɪʃən æt ði ˈoʊʃən vjuː rɪˈzɔːrt./
+:: IPA: /ɡʊd ˈmɔːnɪŋ ˈmɪstə ˈmɪlə, aɪ æm ˈkɔːlɪŋ tuː kənˈfɜːm jɔː ˌrezəˈveɪʃən æt ði ˈəʊʃən vjuː rɪˈzɔːt./
 
 [00:05.10] Your deluxe suite is booked for three nights starting this Thursday, including complimentary breakfast.
 :: Việt: Phòng suite cao cấp của ông đã được đặt trong ba đêm bắt đầu từ Thứ Năm tuần này, bao gồm cả bữa sáng miễn phí.
-:: IPA: /jɔːr dəˈlʌks swiːt ɪz bʊkt fɔːr θriː naɪts ˈstɑːrtɪŋ ðɪs ˈθɜːrzˌdeɪ, ˌɪnˈkluːdɪŋ ˌkɑːmpləˈmentəri ˈbrekfəst./
+:: IPA: /jɔː dəˈlʌks swiːt ɪz bʊkt fɔː θriː naɪts ˈstɑːtɪŋ ðɪs ˈθɜːzˌdeɪ, ˌɪnˈkluːdɪŋ ˌkɒmpləˈmentəri ˈbrekfəst./
 
 [00:10.50] Please note that our airport shuttle bus departs from Terminal 2 every thirty minutes.
 :: Việt: Xin lưu ý rằng xe đưa đón sân bay của chúng tôi khởi hành từ Nhà ga 2 mỗi 30 phút một chuyến.
-:: IPA: /pliːz noʊt ðæt ˈaʊər ˈerˌpɔːrt ˈʃʌtəl bʌs dɪˈpɑːrts frʌm ˈtɜːrmənəl tuː ˈevəri ˈθɜːrˌdiː ˈmɪnəts./
+:: IPA: /pliːz nəʊt ðæt ˈaʊə ˈeəˌpɔːt ˈʃʌtəl bʌs dɪˈpɑːts frʌm ˈtɜːmənəl tuː ˈevəri ˈθɜːˌdiː ˈmɪnəts./
 
 [00:15.80] Should you require any special room arrangements, please notify our front desk team prior to arrival.
 :: Việt: Nếu ông cần bất kỳ sự sắp xếp phòng đặc biệt nào, vui lòng thông báo cho đội ngũ lễ tân của chúng tôi trước khi đến.
-:: IPA: /ʃʊd juː ˌriːˈkwaɪər ˈeni ˈspeʃəl ruːm ərˈeɪndʒmənts, pliːz ˈnoʊtəˌfaɪ ˈaʊər frʌnt desk tiːm ˈpraɪər tuː ərˈaɪvəl./
+:: IPA: /ʃʊd juː ˌriːˈkwaɪə ˈeni ˈspeʃəl ruːm ərˈeɪndʒmənts, pliːz ˈnəʊtəˌfaɪ ˈaʊə frʌnt desk tiːm ˈpraɪə tuː əˈaɪvəl./
 
 # QUIZ
 Q1: What is included with Mr. Miller's reservation?
 * [ ] Free spa vouchers
 * [ ] Free laundry service
-* [ ] Guided city tours
+* [ ] Evening guided city bus sightseeing tours
 * [x] Complimentary breakfast
 -- Explanation: The speaker specifies that the deluxe suite is booked "including complimentary breakfast."
 
@@ -1684,35 +1714,36 @@ Q3: What should Mr. Miller do if he requires any special room arrangements?
 export const LESSON_Q3_028_MD = `---
 id: listen_toeic_q3_028
 title: "Retail Store Grand Opening & Promotional Discount"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Retail", "Sales", "Event"]
 ---
 
 # VOCABULARY
-- promotion /prəˈmoʊ.ʃən/ (n): chương trình khuyến mãi. E.g., Our special opening promotion offers huge discounts across all departments.
-- voucher /ˈvaʊ.tʃɚ/ (n): phiếu quà tặng, mã giảm giá. E.g., The first fifty shoppers will receive a twenty-dollar store voucher.
-- clearance /ˈklɪr.əns/ (n): sự xả kho, bán hạ giá. E.g., Check out the seasonal clearance section on the second floor.
-- optimization /ˌɑːp.tə.məˈzeɪ.ʃən/ (n): sự tối ưu hóa hệ thống. E.g., Code optimization reduced server response times significantly.
+- opening /ˈoʊ.pən.ɪŋ/ (noun): lễ khai trương / vị trí trống. E.g., We celebrated the grand opening of our fourth branch.
+- flagship /ˈflæɡ.ʃɪp/ (adj): chủ lực, hàng đầu. E.g., Our flagship downtown store will reopen after renovation.
+- complimentary /ˌkɑːm.pləˈmen.t̬ɚ.i/ (adj): miễn phí. E.g., Complimentary hot breakfast is served daily.
+- loyalty /ˈlɔɪ.əl.t̬i/ (noun): sự trung thành (chương trình thành viên). E.g., Members of our loyalty program receive discounts.
 
 # TRANSCRIPT
 [00:00.00] Attention shoppers, welcome to the grand opening of our flagship electronics store in the city center!
 :: Việt: Xin chú ý quý khách hàng, chào mừng quý khách đến với lễ khai trương cửa hàng thiết bị điện tử chủ lực của chúng tôi tại trung tâm thành phố!
-:: IPA: /əˈtenʃən ˈʃɑːpərz, ˈwelkəm tuː ðə ɡrænd ˈoʊpənɪŋ ʌv ˈaʊər ˈflæɡˌʃɪp ˌɪˌlekˈtrɑːnɪks stɔːr ɪn ðə ˈsɪti ˈsentər!/
+:: IPA: /əˈtenʃən ˈʃɒpəz, ˈwelkəm tuː ðə ɡrænd ˈəʊpənɪŋ ʌv ˈaʊə ˈflæɡˌʃɪp ˌɪˌlekˈtrɒnɪks stɔː ɪn ðə ˈsɪti ˈsentə!/
 
 [00:05.20] To celebrate our opening, all home appliances are discounted by twenty percent today only.
 :: Việt: Để chào mừng ngày khai trương, tất cả các thiết bị gia dụng đều được giảm giá 20% duy nhất trong hôm nay.
-:: IPA: /tuː ˈseləˌbreɪt ˈaʊər ˈoʊpənɪŋ, ɔːl hoʊm əˈplaɪənsəz ɑːr ˈdɪˌskaʊntɪd baɪ ˈtwenti pərˈsent təˈdeɪ ˈoʊnli./
+:: IPA: /tuː ˈseləˌbreɪt ˈaʊə ˈəʊpənɪŋ, ɔːl həʊm əˈplaɪənsəz ɑː ˈdɪˌskaʊntɪd baɪ ˈtwenti pəˈsent təˈdeɪ ˈəʊnli./
 
 [00:10.40] In addition, the first fifty customers at the checkout counter will receive a complimentary gift bag.
 :: Việt: Ngoài ra, 50 khách hàng đầu tiên tại quầy thanh toán sẽ nhận được một túi quà tặng miễn phí.
-:: IPA: /ɪn əˈdɪʃən, ðə fɜːrst ˈfɪfti ˈkʌstəmərz æt ðə ˈtʃeˌkaʊt ˈkaʊntər wɪl rəˈsiːv ə ˌkɑːmpləˈmentəri ɡɪft bæɡ./
+:: IPA: /ɪn əˈdɪʃən, ðə fɜːst ˈfɪfti ˈkʌstəməz æt ðə ˈtʃeˌkaʊt ˈkaʊntə wɪl rəˈsiːv ə ˌkɒmpləˈmentəri ɡɪft bæɡ./
 
 [00:15.70] Don't forget to sign up for our free loyalty membership to earn points on future purchases.
 :: Việt: Đừng quên đăng ký tài khoản thành viên thân thiết miễn phí để tích điểm cho các lần mua sắm trong tương lai.
-:: IPA: /doʊnt fərˈɡet tuː saɪn ʌp fɔːr ˈaʊər friː ˈlɔɪəlti ˈmembərˌʃɪp tuː ɜːrn pɔɪnts ɑːn ˈfjuːtʃər ˈpɜːrtʃəsəz./
+:: IPA: /dəʊnt fəˈɡet tuː saɪn ʌp fɔː ˈaʊə friː ˈlɔɪəlti ˈmembəˌʃɪp tuː ɜːn pɔɪnts ɒn ˈfjuːtʃə ˈpɜːtʃəsəz./
 
 # QUIZ
 Q1: What discount is offered on home appliances today?
@@ -1725,14 +1756,14 @@ Q1: What discount is offered on home appliances today?
 Q2: What will the first 50 customers at the checkout counter receive?
 * [ ] A cash refund
 * [ ] A free smartphone
-* [ ] A 50% discount voucher
+* [ ] A verified store credit 50% discount voucher
 * [x] A complimentary gift bag
 -- Explanation: The transcript explicitly states: "the first fifty customers at the checkout counter will receive a complimentary gift bag."
 
 Q3: What are listeners reminded to do?
 * [x] Sign up for our free loyalty membership to earn points on future purchases
 * [ ] Contact the municipal licensing board
-* [ ] Submit a formal reimbursement invoice
+* [ ] Submit a formal corporate expense reimbursement invoice directly to regional accounting leadership
 * [ ] Cancel their current company membership
 -- Explanation: The speaker reminds: "Don't forget to sign up for our free loyalty membership to earn points on future purchases.".`;
 
@@ -1743,14 +1774,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["HR", "Recruitment", "Interview"]
 ---
 
 # VOCABULARY
-- candidate /ˈkæn.də.deɪt/ (n): ứng viên. E.g., Shortlisted candidates will be invited for a second-round interview.
-- qualification /ˌkwɑː.lə.fəˈkeɪ.ʃən/ (n): trình độ chuyên môn, bằng cấp. E.g., Applicants must meet all technical qualifications for the role.
-- portfolio /pɔːrtˈfoʊ.li.oʊ/ (n): hồ sơ năng lực, các sản phẩm đã làm. E.g., Designers should submit a link to their online portfolio.
-- allocate /ˈæl.ə.keɪt/ (v): phân bổ nguồn lực, kinh phí. E.g., Finance leaders agreed to allocate additional funding to research.
+- portfolio /pɔːrtˈfoʊ.li.oʊ/ (noun): hồ sơ năng lực, các sản phẩm đã làm. E.g., Designers should submit a link to their online portfolio.
+- applying /əˈplaɪ.ɪŋ/ (verb): nộp đơn ứng tuyển / áp dụng. E.g., Candidates applying for the manager position need five years of experience.
+- senior /ˈsiː.njɚ/ (adj): cấp cao, thâm niên. E.g., Senior engineers mentor newly hired developers weekly.
+- graphic /ˈɡræf.ɪk/ (adj): thuộc đồ họa. E.g., The graphic designer updated our corporate presentation templates.
 
 # TRANSCRIPT
 [00:00.00] Hello David, thank you for applying for the Senior Graphic Designer position at our agency.
@@ -1773,15 +1805,15 @@ tags: ["HR", "Recruitment", "Interview"]
 Q1: What position did David apply for?
 * [ ] Marketing Manager
 * [x] Senior Graphic Designer
-* [ ] Software Engineer
-* [ ] HR Coordinator
+* [ ] Enterprise Software Engineer
+* [ ] Human Resources Coordinator
 -- Explanation: The speaker mentions that David applied for the "Senior Graphic Designer position."
 
 Q2: What is David requested to do by tomorrow evening?
 * [ ] Visit the office in person
 * [ ] Complete an online test
 * [x] Confirm availability and submit an updated portfolio
-* [ ] Contact the department director
+* [ ] Contact the senior hiring department director by phone next week
 -- Explanation: The transcript explicitly states: "Please reply to this email by tomorrow evening to confirm your availability and submit your updated portfolio."
 
 Q3: When is David's virtual interview scheduled to take place?
@@ -1798,19 +1830,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Real Estate", "Business", "Property"]
 ---
 
 # VOCABULARY
-- lease /liːs/ (n, v): hợp đồng cho thuê, thuê tài sản. E.g., The commercial lease agreement covers a minimum duration of two years.
-- occupant /ˈɑː.kjə.pənt/ (n): người ở, người thuê/sử dụng. E.g., The building offers dedicated parking spaces for all occupants.
-- square feet /skwer fiːt/ (n): feet vuông (đơn vị đo diện tích). E.g., The open-plan office space spans three thousand square feet.
-- prioritize /praɪˈɔːr.ə.taɪz/ (v): ưu tiên xử lý trước. E.g., Customer support specialists prioritize high-urgency inquiries.
+- square feet /skwer fiːt/ (noun): feet vuông (đơn vị đo diện tích). E.g., The open-plan office space spans three thousand square feet.
+- realty /ˈriː.əl.ti/ (noun): bất động sản, địa ốc. E.g., Horizon Realty manages residential properties across the metro area.
+- commercial /kəˈmɜːr.ʃəl/ (adj): thuộc thương mại, kinh doanh. E.g., The bank approved a commercial loan for warehouse expansion.
+- square /skwer/ (noun): hình vuông. E.g., We bought two square frames for our family photos.
 
 # TRANSCRIPT
 [00:00.00] Hello Ms. Jenkins, this is Mark from City Realty regarding the commercial space on Fifth Avenue.
 :: Việt: Xin chào bà Jenkins, đây là Mark từ City Realty liên quan đến mặt bằng thương mại trên Đại lộ Số 5.
-:: IPA: /həˈloʊ mɪz. ˈdʒeŋkənz, ðɪs ɪz mɑːrk frʌm ˈsɪti ˈriːəlˌtiː rɪˈɡɑːrdɪŋ ðə kəˈmɜːrʃəl speɪs ɑːn fɪfθ ˈævəˌnuː./
+:: IPA: /həˈloʊ mɪz ˈdʒeŋkənz, ðɪs ɪz mɑːrk frʌm ˈsɪti ˈriːəlˌtiː rɪˈɡɑːrdɪŋ ðə kəˈmɜːrʃəl speɪs ɑːn fɪfθ ˈævəˌnuː./
 
 [00:05.20] The office space spans approximately two thousand square feet and features three private meeting rooms.
 :: Việt: Văn phòng có diện tích khoảng 2.000 feet vuông và có sẵn ba phòng họp riêng.
@@ -1829,13 +1862,13 @@ Q1: What is included in the monthly rent?
 * [x] High-speed internet and daily cleaning services
 * [ ] Parking passes for twenty cars
 * [ ] Free office furniture supplies
-* [ ] Electricity and water utilities only
+* [ ] Standard electricity and municipal water utilities only
 -- Explanation: The agent explains that "The monthly rent includes high-speed internet access and daily janitorial cleaning services."
 
 Q2: What option does the agent propose for this Friday?
 * [ ] Signing the lease contract
 * [x] Arranging a site walkthrough with the owner
-* [ ] Making a security deposit payment
+* [ ] Making an advance refundable security deposit payment
 * [ ] Negotiating the rental price
 -- Explanation: The transcript explicitly states: "Let me know if you would like to arrange a site walkthrough with the property owner this Friday."
 
@@ -1843,7 +1876,7 @@ Q3: What are the size and layout of the Fifth Avenue office space?
 * [ ] Approximately 1,200 square feet with two offices
 * [ ] Roughly 3,500 square feet across two floors
 * [x] About 2,000 square feet with three private meeting rooms
-* [ ] Nearly 5,000 square feet with an open rooftop terrace
+* [ ] Nearly 5,000 usable square feet featuring an open landscaped rooftop terrace
 -- Explanation: The realtor explains: "The office space spans approximately two thousand square feet and features three private meeting rooms."`;
 
 export const LESSON_Q3_031_MD = `---
@@ -1853,14 +1886,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Event", "Conference", "Business"]
 ---
 
 # VOCABULARY
-- keynote /ˈkiː.noʊt/ (n): bài phát biểu chủ đạo/chính. E.g., The keynote address will be delivered by the industry CEO.
-- auditorium /ˌɑː.dəˈtɔːr.i.əm/ (n): khán phòng, hội trường lớn. E.g., Attendees are requested to gather in the main auditorium.
-- badge /bædʒ/ (n): thẻ đeo, huy hiệu sự kiện. E.g., Please wear your conference identification badge at all times.
-- streamline /ˈstriːm.laɪn/ (v): tinh giản, tổ chức hợp lý hóa. E.g., The corporate restructure aims to streamline reporting channels.
+- keynote /ˈkiː.noʊt/ (noun): bài phát biểu chủ đạo/chính. E.g., The keynote address will be delivered by the industry CEO.
+- auditorium /ˌɑː.dəˈtɔːr.i.əm/ (noun): khán phòng, hội trường lớn. E.g., Attendees are requested to gather in the main auditorium.
+- badge /bædʒ/ (noun): thẻ đeo, huy hiệu sự kiện. E.g., Please wear your conference identification badge at all times.
+- attendees /əˌtenˈdiːz/ (noun): người tham dự (hội thảo, sự kiện). E.g., All conference attendees must wear their visitor badges.
 
 # TRANSCRIPT
 [00:00.00] Good morning attendees, welcome to the opening day of the Global Tech Leadership Summit.
@@ -1873,7 +1907,7 @@ tags: ["Event", "Conference", "Business"]
 
 [00:10.50] Our keynote speech on AI innovation will begin promptly at nine AM in the central auditorium.
 :: Việt: Bài phát biểu chủ đạo của chúng ta về đổi mới AI sẽ bắt đầu đúng 9 giờ sáng tại khán phòng trung tâm.
-:: IPA: /ˈaʊər ˈkiːˌnoʊt spiːtʃ ɑːn aɪ ˌɪnəˈveɪʃən wɪl bɪˈɡɪn ˈprɑːmptli æt naɪn ˌeɪ ˈem ɪn ðə ˈsentrəl ˌɔːdəˈtɔːriəm./
+:: IPA: /ˈaʊər ˈkiːˌnoʊt spiːtʃ ɑːn ˌeɪ ˈaɪ ˌɪnəˈveɪʃən wɪl bɪˈɡɪn ˈprɑːmptli æt naɪn ˌeɪ ˈem ɪn ðə ˈsentrəl ˌɔːdəˈtɔːriəm./
 
 [00:15.90] Complementary refreshments and networking sessions will follow immediately after the speech in Hall B.
 :: Việt: Đồ ăn nhẹ miễn phí và các phiên kết nối giao lưu sẽ diễn ra ngay sau bài phát biểu tại Hội trường B.
@@ -1883,13 +1917,13 @@ tags: ["Event", "Conference", "Business"]
 Q1: Where should attendees collect their identification badges?
 * [ ] In the central auditorium
 * [ ] In Hall B
-* [ ] Outside the building entrance
+* [ ] Directly outside the main conference building street entrance
 * [x] At the registration desk in the main lobby
 -- Explanation: The speaker states: "Please remember to collect your identification badge at the registration desk in the main lobby."
 
 Q2: What will happen in Hall B after the keynote speech?
 * [x] Complementary refreshments and networking sessions
-* [ ] A panel discussion on cybersecurity
+* [ ] Interactive executive panel discussion focusing on enterprise cybersecurity
 * [ ] Product demonstration workshops
 * [ ] The closing award ceremony
 -- Explanation: The transcript explicitly mentions: "Complementary refreshments and networking sessions will follow immediately after the speech in Hall B."
@@ -1904,47 +1938,48 @@ Q3: When and where will the keynote speech on AI innovation begin?
 export const LESSON_Q3_032_MD = `---
 id: listen_toeic_q3_032
 title: "Customs Clearance Delay & Tariff Compliance"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Customs", "Trade", "Logistics"]
 ---
 
 # VOCABULARY
-- customs clearance /ˈkʌs.təmz ˈklɪr.əns/ (n): sự thông quan hải quan. E.g., The shipment is held up pending customs clearance.
-- tariff /ˈtær.ɪf/ (n): thuế xuất nhập khẩu, biểu thuế. E.g., New tariffs were applied to imported electronic components.
-- documentation /ˌdɑː.kjə.menˈteɪ.ʃən/ (n): bộ chứng từ, tài liệu. E.g., Ensure all shipping documentation is complete and accurate.
-- authorization /ˌɑː.θɚ.əˈzeɪ.ʃən/ (n): sự cấp phép chính thức. E.g., Purchase orders require senior management authorization.
+- customs clearance /ˈkʌs.təmz ˈklɪr.əns/ (noun): sự thông quan hải quan. E.g., The shipment is held up pending customs clearance.
+- tariff /ˈtær.ɪf/ (noun): thuế xuất nhập khẩu, biểu thuế. E.g., New tariffs were applied to imported electronic components.
+- cargo /ˈkɑːr.ɡoʊ/ (noun): hàng hóa vận chuyển. E.g., Intermodal cargo trains carry goods across continental trade routes.
+- shipment /ˈʃɪp.mənt/ (noun): lô hàng, sự giao hàng. E.g., The incoming shipment of raw materials has been delayed.
 
 # TRANSCRIPT
 [00:00.00] Good morning Mr. Vance, this is Clara from Apex Customs Brokerage regarding your inbound cargo container.
 :: Việt: Chào buổi sáng ông Vance, đây là Clara từ Công ty Khai thuê Hải quan Apex liên quan đến thùng hàng nhập khẩu của ông.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈmɪstər. væns, ðɪs ɪz ˈklærə frʌm ˈeɪˌpeks ˈkʌstəmz ˈbroʊkərɪdʒ rɪˈɡɑːrdɪŋ jɔːr ˌɪnˈbaʊnd ˈkɑːrˌɡoʊ kənˈteɪnər./
+:: IPA: /ɡʊd ˈmɔːnɪŋ ˈmɪstə væns, ðɪs ɪz ˈklærə frʌm ˈeɪˌpeks ˈkʌstəmz ˈbrəʊkərɪdʒ rɪˈɡɑːdɪŋ jɔː ˌɪnˈbaʊnd ˈkɑːˌɡəʊ kənˈteɪnə./
 
 [00:05.20] Your shipment from South Korea is currently held up at the port pending customs clearance inspection.
 :: Việt: Lô hàng của ông từ Hàn Quốc hiện đang bị giữ lại tại cảng để chờ kiểm tra thông quan hải quan.
-:: IPA: /jɔːr ˈʃɪpmənt frʌm saʊθ ˌkɔːˈriːə ɪz ˈkɜːrəntli held ʌp æt ðə pɔːrt ˈpendɪŋ ˈkʌstəmz ˈklɪrəns ˌɪnˈspekʃən./
+:: IPA: /jɔː ˈʃɪpmənt frʌm saʊθ ˌkɔːˈriːə ɪz ˈkɜːrəntli held ʌp æt ðə pɔːt ˈpendɪŋ ˈkʌstəmz ˈklɪrəns ˌɪnˈspekʃən./
 
 [00:10.50] Customs officials require an updated Certificate of Origin to verify the applicable tariff rates.
 :: Việt: Cán bộ hải quan yêu cầu Giấy chứng nhận xuất xứ (C/O) cập nhật để xác minh mức thuế suất áp dụng.
-:: IPA: /ˈkʌstəmz əˈfɪʃəlz ˌriːˈkwaɪər æn əpˈdeɪtɪd sərˈtɪfɪkət ʌv ˈɔːrədʒən tuː ˈverəˌfaɪ ði ˈæpləkəbəl ˈterəf reɪts./
+:: IPA: /ˈkʌstəmz əˈfɪʃəlz ˌriːˈkwaɪə æn əpˈdeɪtɪd səˈtɪfɪkət ʌv ˈɔːrədʒən tuː ˈverəˌfaɪ ði ˈæpləkəbəl ˈterəf reɪts./
 
 [00:15.90] Please email the signed document to our office today so we can release the goods without penalty.
 :: Việt: Vui lòng gửi email tài liệu đã ký cho văn phòng chúng tôi trong hôm nay để chúng tôi có thể giải phóng hàng mà không bị phạt.
-:: IPA: /pliːz iˈmeɪl ðə saɪnd ˈdɑːkjəment tuː ˈaʊər ˈɔːfɪs təˈdeɪ soʊ wiː kæn riˈliːs ðə ɡʊdz wɪˈθaʊt ˈpenəlti./
+:: IPA: /pliːz iˈmeɪl ðə saɪnd ˈdɒkjəment tuː ˈaʊə ˈɔːfɪs təˈdeɪ səʊ wiː kæn riˈliːs ðə ɡʊdz wɪˈθaʊt ˈpenəlti./
 
 # QUIZ
 Q1: Why is the cargo container currently held up at the port?
 * [ ] Bad weather conditions
-* [ ] Damage to the container seal
+* [ ] Minor external damage discovered to the shipping container seal
 * [x] Pending customs clearance inspection
 * [ ] Unpaid freight charges
 -- Explanation: The broker mentions that the shipment is "currently held up at the port pending customs clearance inspection."
 
 Q2: What document do customs officials require?
 * [ ] A bill of lading
-* [ ] A commercial packing list
+* [ ] A signed original commercial freight packing list
 * [ ] A marine insurance policy
 * [x] An updated Certificate of Origin
 -- Explanation: The transcript explicitly states: "Customs officials require an updated Certificate of Origin."
@@ -1959,35 +1994,36 @@ Q3: Why does Clara ask Mr. Vance to email the signed Certificate of Origin today
 export const LESSON_Q3_033_MD = `---
 id: listen_toeic_q3_033
 title: "Bill of Lading & Freight Forwarding Instructions"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Logistics", "Trade", "Shipping"]
 ---
 
 # VOCABULARY
-- bill of lading /bɪl əv ˈleɪ.dɪŋ/ (n): vận đơn đường biển (B/L). E.g., The bill of lading acts as a receipt of goods shipped.
-- freight forwarder /freɪt ˈfɔːr.wɚ.dɚ/ (n): công ty giao nhận vận tải. E.g., Our freight forwarder arranged the sea transport.
-- consignee /ˌkɑːn.saɪˈniː/ (n): người nhận hàng. E.g., The consignee's contact details must match the invoice exactly.
-- consensus /kənˈsen.səs/ (n): sự đồng thuận chung. E.g., Committee members reached a consensus on the new budget proposal.
+- bill of lading /bɪl əv ˈleɪ.dɪŋ/ (noun): vận đơn đường biển (B/L). E.g., The bill of lading acts as a receipt of goods shipped.
+- freight forwarder /freɪt ˈfɔːr.wɚ.dɚ/ (noun): công ty giao nhận vận tải. E.g., Our freight forwarder arranged the sea transport.
+- shipping /ˈʃɪp.ɪŋ/ (noun): vận chuyển hàng hóa. E.g., Please double-check customs invoices before international shipping.
+- discrepancy /dɪˈskrep.ən.si/ (noun): sự sai lệch, khác biệt số liệu. E.g., The internal audit detected an accounting discrepancy in inventory logs.
 
 # TRANSCRIPT
 [00:00.00] Hello Jason, I am reviewing the draft shipping documents for our upcoming export to Germany.
 :: Việt: Chào Jason, tôi đang rà soát bản thảo chứng từ vận chuyển cho lô hàng xuất khẩu sắp tới sang Đức.
-:: IPA: /həˈloʊ ˈdʒeɪsən, aɪ ˌeɪ ˈem riˈvjuːɪŋ ðə dræft ˈʃɪpɪŋ ˈdɑːkjəmənts fɔːr ˈaʊər ˈʌpˌkʌmɪŋ ˈekspɔːrt tuː ˈdʒɜːrməni./
+:: IPA: /həˈləʊ ˈdʒeɪsən, aɪ æm riˈvjuːɪŋ ðə dræft ˈʃɪpɪŋ ˈdɒkjəmənts fɔː ˈaʊə ˈʌpˌkʌmɪŋ ˈekspɔːt tuː ˈdʒɜːməni./
 
 [00:05.10] I noticed a discrepancy in the weight listed on the draft bill of lading compared to our packing list.
 :: Việt: Tôi nhận thấy có sự sai lệch về trọng lượng ghi trên vận đơn bản thảo so với phiếu đóng gói (packing list) của chúng ta.
-:: IPA: /aɪ ˈnoʊtəst ə dɪˈskrepənsi ɪn ðə weɪt ˈlɪstəd ɑːn ðə dræft bɪl ʌv ˈleɪdɪŋ kəmˈperd tuː ˈaʊər ˈpækɪŋ lɪst./
+:: IPA: /aɪ ˈnəʊtəst ə dɪˈskrepənsi ɪn ðə weɪt ˈlɪstəd ɒn ðə dræft bɪl ʌv ˈleɪdɪŋ kəmˈpeəd tuː ˈaʊə ˈpækɪŋ lɪst./
 
 [00:10.40] The bill of lading states twelve metric tons, whereas our actual net weight is fourteen metric tons.
 :: Việt: Vận đơn ghi 12 tấn, trong khi trọng lượng tịnh thực tế của chúng ta là 14 tấn.
-:: IPA: /ðə bɪl ʌv ˈleɪdɪŋ steɪts twelv ˈmetrɪk tʌnz, weˈræz ˈaʊər ˈæktʃəwəl net weɪt ɪz ˈfɔːrˈtiːn ˈmetrɪk tʌnz./
+:: IPA: /ðə bɪl ʌv ˈleɪdɪŋ steɪts twelv ˈmetrɪk tʌnz, weˈræz ˈaʊə ˈæktʃəwəl net weɪt ɪz ˈfɔːˈtiːn ˈmetrɪk tʌnz./
 
 [00:15.80] Please contact the freight forwarder immediately to correct this error before the vessel departs on Friday.
 :: Việt: Vui lòng liên hệ với bên giao nhận vận tải ngay lập tức để sửa lỗi này trước khi tàu khởi hành vào Thứ Sáu.
-:: IPA: /pliːz ˈkɑːnˌtækt ðə freɪt ˈfɔːrwərdər ˌɪˈmiːˌdiːətli tuː kərˈekt ðɪs ˈerər bɪˈfɔːr ðə ˈvesəl dɪˈpɑːrts ɑːn ˈfraɪdi./
+:: IPA: /pliːz ˈkɒnˌtækt ðə freɪt ˈfɔːwədə ˌɪˈmiːˌdiːətli tuː kərˈekt ðɪs ˈerə bɪˈfɔː ðə ˈvesəl dɪˈpɑːts ɒn ˈfraɪdi./
 
 # QUIZ
 Q1: What discrepancy was found in the draft shipping documents?
@@ -2014,35 +2050,36 @@ Q3: By when must the freight forwarder correct the shipping document discrepancy
 export const LESSON_Q3_034_MD = `---
 id: listen_toeic_q3_034
 title: "Incoterms Negotiation & CIF vs. FOB Terms"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Trade", "Incoterms", "Contract"]
 ---
 
 # VOCABULARY
-- Incoterms /ˈɪn.koʊ.tɜːrmz/ (n): điều khoản thương mại quốc tế. E.g., Choosing the right Incoterms determines who pays for ocean freight.
-- premium /ˈpriː.mi.əm/ (n): phí bảo hiểm. E.g., Under CIF terms, the seller pays the insurance premium.
-- liability /ˌlaɪ.əˈbɪl.ə.ti/ (n): trách nhiệm pháp lý, rủi ro. E.g., Liability transfers to the buyer once goods are loaded onto the vessel.
-- discrepancy /dɪˈskrep.ən.si/ (n): sự sai lệch, khác biệt số liệu. E.g., The internal audit detected an accounting discrepancy in inventory logs.
+- premium /ˈpriː.mi.əm/ (noun): phí bảo hiểm. E.g., Under CIF terms, the seller pays the insurance premium.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
+- contract /ˈkɑːn.trækt/ (noun): hợp đồng. E.g., Legal counsel reviewed the vendor contract before signing.
+- insurance /ɪnˈʃʊr.əns/ (noun): bảo hiểm. E.g., Please bring your health insurance card.
 
 # TRANSCRIPT
 [00:00.00] Good afternoon team, I want to update you on the contract negotiations with our distributor in Japan.
 :: Việt: Chào buổi chiều cả đội, tôi muốn cập nhật về cuộc đàm phán hợp đồng với nhà phân phối của chúng ta tại Nhật Bản.
-:: IPA: /ɡʊd ˌæftərˈnuːn tiːm, aɪ wɑːnt tuː əpˈdeɪt juː ɑːn ðə ˈkɑːnˌtrækt nəˌɡoʊʃiˈeɪʃənz wɪð ˈaʊər dɪˈstrɪbjətər ɪn dʒəˈpæn./
+:: IPA: /ɡʊd ˌæftəˈnuːn tiːm, aɪ wɒnt tuː əpˈdeɪt juː ɒn ðə ˈkɒnˌtrækt nəˌɡəʊʃiˈeɪʃənz wɪð ˈaʊə dɪˈstrɪbjətə ɪn dʒəˈpæn./
 
 [00:05.20] They originally requested FOB terms, meaning they would handle ocean freight and marine insurance arrangements.
 :: Việt: Ban đầu họ yêu cầu điều khoản FOB, nghĩa là họ sẽ tự thu xếp vận tải đường biển và bảo hiểm hàng hải.
-:: IPA: /ðeɪ ərˈɪdʒənəli rɪˈkwestɪd fɔːb tɜːrmz, ˈmiːnɪŋ ðeɪ wʊd ˈhændəl ˈoʊʃən freɪt ənd mərˈiːn ˌɪnˈʃʊrəns ərˈeɪndʒmənts./
+:: IPA: /ðeɪ ərˈɪdʒənəli rɪˈkwestɪd fɔːb tɜːmz, ˈmiːnɪŋ ðeɪ wʊd ˈhændəl ˈəʊʃən freɪt ənd mərˈiːn ˌɪnˈʃʊrəns ərˈeɪndʒmənts./
 
 [00:10.60] However, we agreed to switch to CIF terms so that our logistics team can maintain control over shipping schedules.
 :: Việt: Tuy nhiên, chúng ta đã đồng ý chuyển sang điều khoản CIF để đội ngũ logistics của chúng ta có thể kiểm soát lịch trình vận chuyển.
-:: IPA: /ˌhaʊˈevər, wiː əˈɡriːd tuː swɪtʃ tuː ˌsiː aɪ ˈef tɜːrmz soʊ ðæt ˈaʊər ləˈdʒɪstɪks tiːm kæn meɪnˈteɪn kənˈtroʊl ˈoʊvər ˈʃɪpɪŋ ˈskedʒʊlz./
+:: IPA: /ˌhaʊˈevə, wiː əˈɡriːd tuː swɪtʃ tuː ˌsiː aɪ ˈef tɜːmz səʊ ðæt ˈaʊə ləˈdʒɪstɪks tiːm kæn meɪnˈteɪn kənˈtrəʊl ˈəʊvə ˈʃɪpɪŋ ˈskedʒʊlz./
 
 [00:16.00] We will include the insurance premium and ocean freight costs directly into the final commercial invoice.
 :: Việt: Chúng ta sẽ tính phí bảo hiểm và cước phí vận tải biển trực tiếp vào hóa đơn thương mại cuối cùng.
-:: IPA: /wiː wɪl ˌɪnˈkluːd ði ˌɪnˈʃʊrəns ˈpriːmiəm ənd ˈoʊʃən freɪt kɑːsts dərˈektli ˈɪntu ðə ˈfaɪnəl kəˈmɜːrʃəl ˈɪnvɔɪs./
+:: IPA: /wiː wɪl ˌɪnˈkluːd ði ˌɪnˈʃʊrəns ˈpriːmiəm ənd ˈəʊʃən freɪt kɒsts dərˈektli ˈɪntu ðə ˈfaɪnəl kəˈmɜːʃəl ˈɪnvɔɪs./
 
 # QUIZ
 Q1: What Incoterms did the Japanese distributor originally request?
@@ -2056,12 +2093,12 @@ Q2: Why did the company agree to switch to CIF terms?
 * [ ] To reduce the total sale price
 * [x] To maintain control over shipping schedules
 * [ ] To avoid paying export taxes
-* [ ] Because the buyer lacked an import license
+* [ ] Because the overseas buyer lacked a valid municipal import trading license
 -- Explanation: The transcript explicitly states: "we agreed to switch to CIF terms so that our logistics team can maintain control over shipping schedules."
 
 Q3: How will marine insurance and ocean freight costs be billed under CIF terms?
 * [ ] They will be waived as a first-order promotion
-* [ ] The Japanese distributor will pay the carrier directly
+* [ ] The Japanese regional distributor will pay the maritime freight carrier directly
 * [x] They will be included directly in the final commercial invoice
 * [ ] They will be split equally at the destination port
 -- Explanation: The speaker notes: "We will include the insurance premium and ocean freight costs directly into the final commercial invoice."`;
@@ -2073,14 +2110,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:22"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Shipping", "Logistics", "Port"]
 ---
 
 # VOCABULARY
-- congestion /kənˈdʒes.tʃən/ (n): sự ùn tắc, tắc nghẽn (cảng/giao thông). E.g., Heavy port congestion delayed vessel unloading by four days.
-- surcharge /ˈsɜːr.tʃɑːrdʒ/ (n): phụ phí. E.g., A peak season surcharge will be added to ocean freight rates.
-- demurrage /dɪˈmɜːr.ɪdʒ/ (n): phí lưu container tại cảng (quá hạn). E.g., Avoid demurrage charges by picking up containers within three days.
-- feasibility /ˌfiː.zəˈbɪl.ə.t̬i/ (n): tính khả thi của dự án. E.g., Engineers conducted a detailed feasibility study before construction.
+- congestion /kənˈdʒes.tʃən/ (noun): sự ùn tắc, tắc nghẽn (cảng/giao thông). E.g., Heavy port congestion delayed vessel unloading by four days.
+- surcharge /ˈsɜːr.tʃɑːrdʒ/ (noun): phụ phí. E.g., A peak season surcharge will be added to ocean freight rates.
+- regional /ˈriː.dʒən.əl/ (adj): thuộc khu vực, vùng. E.g., Our regional distribution warehouse supplies twelve nearby stores.
+- clients /ˈklaɪ.ənts/ (noun): khách hàng (dịch vụ chuyên nghiệp). E.g., Our consulting team meets international clients every Tuesday.
 
 # TRANSCRIPT
 [00:00.00] Attention all regional clients, this is an official advisory notice from Pacific Cargo Lines.
@@ -2102,7 +2140,7 @@ tags: ["Shipping", "Logistics", "Port"]
 # QUIZ
 Q1: What is causing increased vessel wait times on the West Coast?
 * [ ] Labor strikes by dock workers
-* [ ] Severe tropical storms in the Pacific
+* [ ] Severe tropical ocean storms developing across the Pacific freight lane
 * [ ] Fuel shortages for cargo ships
 * [x] Severe port congestion at the terminal
 -- Explanation: The notice cites "severe port congestion at the West Coast terminal" as the reason for wait times.
@@ -2124,40 +2162,41 @@ Q3: What are shippers encouraged to do to avoid West Coast terminal delays?
 export const LESSON_Q3_036_MD = `---
 id: listen_toeic_q3_036
 title: "Letter of Credit Verification & Payment Guarantee"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Finance", "Trade", "Banking"]
 ---
 
 # VOCABULARY
-- Letter of Credit /ˈlet.ɚ əv ˈkred.ɪt/ (n): thư tín dụng (L/C). E.g., Payment will be released upon presentation of valid documents under the Letter of Credit.
-- beneficiary /ˌben.əˈfɪʃ.i.er.i/ (n): người thụ hưởng (tiền/L/C). E.g., The exporter is named as the beneficiary in the L/C agreement.
-- discrepancy /dɪˈskrep.ən.si/ (n): sự bất đồng, sai lệch trong chứng từ. E.g., Any discrepancy in document dates can cause payment delays.
-- delegation /ˌdel.əˈɡeɪ.ʃən/ (n): sự phân công, ủy thác trách nhiệm. E.g., Effective managerial delegation empowers team leaders.
+- Letter of Credit /ˈlet.ɚ əv ˈkred.ɪt/ (noun): thư tín dụng (L/C). E.g., Payment will be released upon presentation of valid documents under the Letter of Credit.
+- discrepancy /dɪˈskrep.ən.si/ (noun): sự bất đồng, sai lệch trong chứng từ. E.g., Any discrepancy in document dates can cause payment delays.
+- international /ˌɪn.t̬ɚˈnæʃ.ən.əl/ (adj): quốc tế. E.g., We handle international customs clearance for export shipments.
+- shipping /ˈʃɪp.ɪŋ/ (noun): vận chuyển hàng hóa. E.g., Please double-check customs invoices before international shipping.
 
 # TRANSCRIPT
 [00:00.00] Good morning Ms. Chen, I am calling from International Trade Operations regarding your irrevocable Letter of Credit.
 :: Việt: Chào buổi sáng bà Chen, tôi gọi từ Bộ phận Nghiệp vụ Thương mại Quốc tế liên quan đến Thư tín dụng không thể hủy ngang của bà.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ mɪz. tʃen, aɪ ˌeɪ ˈem ˈkɔːlɪŋ frʌm ˌɪntərˈnæʃənəl treɪd ˌɑːpərˈeɪʃənz rɪˈɡɑːrdɪŋ jɔːr ˌɪˈrevəkəbəl ˈletər ʌv ˈkredət./
+:: IPA: /ɡʊd ˈmɔːnɪŋ mɪz tʃen, aɪ æm ˈkɔːlɪŋ frʌm ˌɪntəˈnæʃənəl treɪd ˌɒpərˈeɪʃənz rɪˈɡɑːdɪŋ jɔː ˌɪˈrevəkəbəl ˈletə ʌv ˈkredət./
 
 [00:05.30] We received the shipping documents submitted by your seller, but our audit revealed two minor discrepancies.
 :: Việt: Chúng tôi đã nhận được bộ chứng từ vận chuyển do bên bán của bà nộp, nhưng kiểm toán của chúng tôi phát hiện hai điểm sai lệch nhỏ.
-:: IPA: /wiː rəˈsiːvd ðə ˈʃɪpɪŋ ˈdɑːkjəmənts səbˈmɪtɪd baɪ jɔːr ˈselər, bʌt ˈaʊər ˈɔːdɪt rɪˈviːld tuː ˈmaɪnər dɪˈskrepənsiz./
+:: IPA: /wiː rəˈsiːvd ðə ˈʃɪpɪŋ ˈdɒkjəmənts səbˈmɪtɪd baɪ jɔː ˈselə, bʌt ˈaʊə ˈɔːdɪt rɪˈviːld tuː ˈmaɪnə dɪˈskrepənsiz./
 
-[00:10.70] Specifically, the bill of lading shipment date is two days past the latest shipment date specified in the L/C.
+[00:10.70] Specifically, the bill of lading shipment date is two days past the latest shipment date specified in the letter of credit.
 :: Việt: Cụ thể, ngày xếp hàng trên vận đơn trễ hai ngày so với ngày xếp hàng muộn nhất được quy định trong L/C.
 :: IPA: /spəˈsɪfɪkli, ðə bɪl ʌv ˈleɪdɪŋ ˈʃɪpmənt deɪt ɪz tuː deɪz pæst ðə ˈleɪtəst ˈʃɪpmənt deɪt ˈspesəˌfaɪd ɪn ðə el siː./
 
 [00:16.10] To process the payment, we require an official waiver authorization from your company by 3 PM today.
 :: Việt: Để tiến hành thanh toán, chúng tôi cần văn bản xác nhận chấp nhận sai lệch chính thức từ công ty bà trước 3 giờ chiều nay.
-:: IPA: /tuː ˈprɑːˌses ðə ˈpeɪmənt, wiː ˌriːˈkwaɪər æn əˈfɪʃəl ˈweɪvər ˌɔːθərəˈzeɪʃən frʌm jɔːr ˈkʌmpəˌniː baɪ θriː ˌpiː ˈem təˈdeɪ./
+:: IPA: /tuː ˈprɒˌses ðə ˈpeɪmənt, wiː ˌriːˈkwaɪə æn əˈfɪʃəl ˈweɪvə ˌɔːθərəˈzeɪʃən frʌm jɔː ˈkʌmpəˌniː baɪ θriː ˌpiː ˈem təˈdeɪ./
 
 # QUIZ
 Q1: What issue did the bank's audit reveal in the submitted documents?
 * [ ] The total invoice amount was incorrect
-* [ ] The seller's bank account was closed
+* [ ] The overseas seller's commercial corporate bank clearing account was suddenly closed without advance notice
 * [x] Two minor discrepancies, including a late shipment date on the bill of lading
 * [ ] Missing marine insurance coverage
 -- Explanation: The banker explains that "our audit revealed two minor discrepancies... the bill of lading shipment date is two days past."
@@ -2165,55 +2204,56 @@ Q1: What issue did the bank's audit reveal in the submitted documents?
 Q2: What is required from Ms. Chen's company to process the payment?
 * [ ] A cash deposit of 10%
 * [ ] A new commercial invoice
-* [ ] Cancellation of the purchase contract
+* [ ] Immediate formal cancellation of the underlying international purchase contract
 * [x] An official waiver authorization by 3 PM today
 -- Explanation: The transcript explicitly states: "we require an official waiver authorization from your company by 3 PM today."
 
 Q3: What specific timing discrepancy was flagged on the bill of lading?
-* [x] The shipment date was two days past the latest L/C date
+* [x] The shipment date was two days past the latest letter of credit date
 * [ ] The vessel arrived three days ahead of the customs window
 * [ ] The seller omitted the port of discharge on the form
 * [ ] The insurance policy expired one day before loading
--- Explanation: The speaker specifies: "the bill of lading shipment date is two days past the latest shipment date specified in the L/C."`;
+-- Explanation: The speaker specifies: "the bill of lading shipment date is two days past the latest shipment date specified in the letter of credit."`;
 
 export const LESSON_Q3_037_MD = `---
 id: listen_toeic_q3_037
 title: "Commercial Loan Application & Credit Risk Assessment"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Banking", "Finance", "Credit"]
 ---
 
 # VOCABULARY
-- collateral /kəˈlæt̬.ɚ.əl/ (n): tài sản thế chấp. E.g., Real estate properties are frequently used as loan collateral.
-- creditworthiness /ˈkred.ɪtˌwɝː.ði.nəs/ (n): mức độ uy tín tín dụng. E.g., The bank evaluates corporate creditworthiness before approval.
-- amortization /əˌmɔːr.t̬əˈzeɪ.ʃən/ (n): sự trả góp (gốc và lãi theo kỳ). E.g., The loan features a fixed monthly amortization schedule over five years.
-- contingency /kənˈtɪn.dʒən.si/ (n): tình huống dự phòng rủi ro. E.g., The project budget incorporates a ten-percent contingency fund.
+- collateral /kəˈlæt̬.ɚ.əl/ (noun): tài sản thế chấp. E.g., Real estate properties are frequently used as loan collateral.
+- commercial /kəˈmɜːr.ʃəl/ (adj): thuộc thương mại, kinh doanh. E.g., The bank approved a commercial loan for warehouse expansion.
+- underwriting /ˈʌn.dɚˌraɪ.tɪŋ/ (noun): thẩm định bảo hiểm / bảo lãnh phát hành. E.g., Automated underwriting tools speed up insurance claim reviews.
+- expansion /ɪkˈspæn.ʃən/ (noun): sự mở rộng. E.g., The retail expansion plan will begin next quarter.
 
 # TRANSCRIPT
 [00:00.00] Good morning Mr. Harrison, this is Corporate Lending Services following up on your commercial loan request.
 :: Việt: Chào buổi sáng ông Harrison, đây là Bộ phận Dịch vụ Cho vay Doanh nghiệp theo dõi yêu cầu vay thương mại của ông.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈmɪstər. ˈherɪsən, ðɪs ɪz ˈkɔːrpərət ˈlendɪŋ ˈsɜːrvəsəz ˈfɑːloʊɪŋ ʌp ɑːn jɔːr kəˈmɜːrʃəl loʊn rɪˈkwest./
+:: IPA: /ɡʊd ˈmɔːnɪŋ ˈmɪstə ˈherɪsən, ðɪs ɪz ˈkɔːpərət ˈlendɪŋ ˈsɜːvəsəz ˈfɒləʊɪŋ ʌp ɒn jɔː kəˈmɜːʃəl ləʊn rɪˈkwest./
 
 [00:05.20] Our underwriting committee has reviewed your business expansion plan and preliminary financial statements.
 :: Việt: Ủy ban thẩm định của chúng tôi đã xem xét kế hoạch mở rộng kinh doanh và báo cáo tài chính sơ bộ của ông.
-:: IPA: /ˈaʊər ˈʌndərˈraɪtɪŋ kəˈmɪti hæz riˈvjuːd jɔːr ˈbɪznəs ɪkˈspænʃən plæn ənd prɪˈlɪməˌneri fəˈnænʃəl ˈsteɪtmənts./
+:: IPA: /ˈaʊə ˈʌndəˈraɪtɪŋ kəˈmɪti hæz riˈvjuːd jɔː ˈbɪznəs ɪkˈspænʃən plæn ənd prɪˈlɪməˌneri fəˈnænʃəl ˈsteɪtmənts./
 
 [00:10.60] While your cash flow projections look strong, final approval is subject to an independent appraisal of the collateral.
 :: Việt: Mặc dù dự báo dòng tiền của ông rất khả quan, việc phê duyệt cuối cùng vẫn phụ thuộc vào kết quả thẩm định tài sản thế chấp độc lập.
-:: IPA: /waɪl jɔːr kæʃ floʊ prəˈdʒekʃənz lʊk strɔːŋ, ˈfaɪnəl əˈpruːvəl ɪz səbˈdʒekt tuː æn ˌɪndɪˈpendənt əˈpreɪzəl ʌv ðə kəˈlætərəl./
+:: IPA: /waɪl jɔː kæʃ fləʊ prəˈdʒekʃənz lʊk strɔːŋ, ˈfaɪnəl əˈpruːvəl ɪz səbˈdʒekt tuː æn ˌɪndɪˈpendənt əˈpreɪzəl ʌv ðə kəˈlætərəl./
 
 [00:16.00] Please submit the property title deeds to our branch office by Thursday to complete the credit assessment.
 :: Việt: Vui lòng nộp giấy chứng nhận quyền sở hữu tài sản cho văn phòng chi nhánh của chúng tôi trước Thứ Năm để hoàn tất đánh giá tín dụng.
-:: IPA: /pliːz səbˈmɪt ðə ˈprɑːpərti ˈtaɪtəl diːdz tuː ˈaʊər bræntʃ ˈɔːfɪs baɪ ˈθɜːrzˌdeɪ tuː kəmˈpliːt ðə ˈkredət əˈsesmənt./
+:: IPA: /pliːz səbˈmɪt ðə ˈprɒpəti ˈtaɪtəl diːdz tuː ˈaʊə bræntʃ ˈɔːfɪs baɪ ˈθɜːzˌdeɪ tuː kəmˈpliːt ðə ˈkredət əˈsesmənt./
 
 # QUIZ
 Q1: What is final approval of the loan subject to?
 * [ ] A higher interest rate agreement
 * [x] An independent appraisal of the collateral
-* [ ] A personal guarantee from shareholders
+* [ ] A formal written personal financial guarantee from majority shareholders
 * [ ] An extension of the business plan
 -- Explanation: The speaker notes that "final approval is subject to an independent appraisal of the collateral."
 
@@ -2238,19 +2278,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Investment", "Corporate Finance", "Stocks"]
 ---
 
 # VOCABULARY
-- dividend /ˈdɪv.ə.dend/ (n): cổ tức (tiền chia cho cổ đông). E.g., Board members approved a quarterly dividend payout to common shareholders.
-- payout /ˈpeɪ.aʊt/ (n): khoản tiền chi trả. E.g., The dividend payout ratio remains consistent with last year's guidance.
-- portfolio /ˌpɔːrtˈfoʊ.li.oʊ/ (n): danh mục đầu tư. E.g., Diversifying your asset portfolio helps mitigate equity market volatility.
-- milestone /ˈmaɪl.stoʊn/ (n): cột mốc quan trọng. E.g., Completing the beta phase marks a critical project milestone.
+- dividend /ˈdɪv.ə.dend/ (noun): cổ tức (tiền chia cho cổ đông). E.g., Board members approved a quarterly dividend payout to common shareholders.
+- payout /ˈpeɪ.aʊt/ (noun): khoản tiền chi trả. E.g., The dividend payout ratio remains consistent with last year's guidance.
+- shareholders /ˈʃerˌhoʊl.dɚz/ (noun): các cổ đông. E.g., The CEO briefed shareholders on annual dividend growth.
+- present /prɪˈzent/ (verb): trình bày, thuyết trình. E.g., Directors will present quarterly revenue targets at nine o clock.
 
 # TRANSCRIPT
 [00:00.00] Welcome shareholders, I am pleased to present the strategic highlights from our Q2 financial results webcast.
 :: Việt: Chào mừng quý cổ đông, tôi rất hân hạnh được trình bày các điểm sáng chiến lược từ buổi phát trực tuyến kết quả tài chính Quý 2.
-:: IPA: /ˈwelkəm ˈʃerˌhoʊldərz, aɪ ˌeɪ ˈem pliːzd tuː prɪˈzent ðə strəˈtiːdʒɪk ˈhaɪˌlaɪts frʌm ˈaʊər kjuː tuː fəˈnænʃəl rɪˈzʌlts ˈwebˌkæst./
+:: IPA: /ˈwelkəm ˈʃerˌhoʊldərz, aɪ æm pliːzd tuː prɪˈzent ðə strəˈtiːdʒɪk ˈhaɪˌlaɪts frʌm ˈaʊər kjuː tuː fəˈnænʃəl rɪˈzʌlts ˈwebˌkæst./
 
 [00:05.30] Driven by strong profit margins, the board of directors has declared a cash dividend of fifty cents per share.
 :: Việt: Nhờ tỷ suất lợi nhuận đạt mức cao, Hội đồng quản trị đã tuyên bố chia cổ tức bằng tiền mặt 50 cent cho mỗi cổ phiếu.
@@ -2281,7 +2322,7 @@ Q2: When is the record date for registered shareholders to qualify for the divid
 
 Q3: How does the newly declared cash dividend compare to the previous quarter?
 * [ ] It remains unchanged at forty cents per share
-* [ ] It reflects a five percent special annual bonus
+* [ ] It reflects an additional five percent special annual dividend distribution bonus
 * [x] It represents a ten percent increase over last quarter
 * [ ] It is payable exclusively in new common stock
 -- Explanation: The presenter notes: "This payout represents a ten percent increase compared to the dividend distributed during the previous quarter."`;
@@ -2293,19 +2334,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Investment", "Wealth", "Portfolio"]
 ---
 
 # VOCABULARY
-- asset allocation /ˈæs.et ˌæl.əˈkeɪ.ʃən/ (n): sự phân bổ tài sản đầu tư. E.g., Proper asset allocation balances equity growth with fixed-income security.
-- yield /jiːld/ (n, v): lợi suất, sinh lời. E.g., High-yield corporate bonds offer attractive interest rates but carry higher credit risk.
-- volatility /ˌvɑː.ləˈtɪl.ə.ti/ (n): biến động giá (thị trường). E.g., Government securities shield capital during periods of equity market volatility.
-- benchmark /ˈbentʃ.mɑːrk/ (n): tiêu chuẩn đánh giá, mốc chuẩn so sánh. E.g., The quarterly report sets a new performance benchmark for the industry.
+- yield /jiːld/ (noun / verb): lợi suất, sinh lời. E.g., High-yield corporate bonds offer attractive interest rates but carry higher credit risk.
+- volatility /ˌvɑː.ləˈtɪl.ə.ti/ (noun): biến động giá (thị trường). E.g., Government securities shield capital during periods of equity market volatility.
+- portfolio /pɔːrtˈfoʊ.li.oʊ/ (noun): hồ sơ năng lực, các sản phẩm đã làm. E.g., Designers should submit a link to their online portfolio.
+- strategy /ˈstræt.ə.dʒi/ (noun): chiến lược. E.g., We need a solid Q3 marketing strategy.
 
 # TRANSCRIPT
 [00:00.00] Hello Ms. Gable, thank you for coming in today for your annual portfolio review session.
 :: Việt: Xin chào bà Gable, cảm ơn bà đã đến tham dự buổi đánh giá danh mục đầu tư hàng năm hôm nay.
-:: IPA: /həˈloʊ mɪz. ˈɡeɪbəl, θæŋk juː fɔːr ˈkʌmɪŋ ɪn təˈdeɪ fɔːr jɔːr ˈænjuəl pɔːrtˈfoʊliˌoʊ ˌriːˈvjuː ˈseʃən./
+:: IPA: /həˈloʊ mɪz ˈɡeɪbəl, θæŋk juː fɔːr ˈkʌmɪŋ ɪn təˈdeɪ fɔːr jɔːr ˈænjuəl pɔːrtˈfoʊliˌoʊ ˌriːˈvjuː ˈseʃən./
 
 [00:05.10] Given recent interest rate adjustments, I recommend rebalancing your current mutual fund holdings.
 :: Việt: Dựa trên những điều chỉnh lãi suất gần đây, tôi đề xuất tái cơ cấu các khoản nắm giữ quỹ tương hỗ hiện tại của bà.
@@ -2322,7 +2364,7 @@ tags: ["Investment", "Wealth", "Portfolio"]
 # QUIZ
 Q1: What recommendation does the advisor make regarding Ms. Gable's portfolio?
 * [ ] Sell all equity holdings immediately
-* [ ] Invest exclusively in foreign real estate
+* [ ] Invest allocated client retirement savings exclusively in diversified foreign commercial real estate holdings
 * [ ] Close the mutual fund account
 * [x] Rebalance funds by shifting 15% from growth equities into fixed-income bonds
 -- Explanation: The advisor explicitly recommends "rebalancing your current mutual fund holdings... Shifting fifteen percent of your capital... into fixed-income bonds."
@@ -2330,7 +2372,7 @@ Q1: What recommendation does the advisor make regarding Ms. Gable's portfolio?
 Q2: What is the primary benefit of the suggested rebalancing strategy?
 * [x] Reducing portfolio volatility while preserving principal capital
 * [ ] Eliminating income taxes completely
-* [ ] Guaranteeing double-digit annual capital growth
+* [ ] Guaranteeing consistent double-digit annual equity capital portfolio growth
 * [ ] Avoiding account maintenance fees
 -- Explanation: The transcript states that the shift "will reduce overall portfolio volatility... while preserving your principal investment."
 
@@ -2348,19 +2390,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Investment", "Startup", "Finance"]
 ---
 
 # VOCABULARY
-- valuation /ˌvæl.juˈeɪ.ʃən/ (n): định giá công ty/tài sản. E.g., The startup achieved a hundred-million-dollar valuation after Series B.
-- equity stake /ˈek.wə.t̬i steɪk/ (n): tỷ lệ cổ phần sở hữu. E.g., Investors acquired a fifteen percent equity stake in exchange for venture capital.
-- capital injection /ˈkæp.ə.t̬əl ɪnˈdʒek.ʃən/ (n): nguồn vốn bơm bổ sung. E.g., The capital injection will accelerate international market expansion.
-- workflow /ˈwɝːk.floʊ/ (n): quy trình làm việc. E.g., Automating administrative tasks optimizes team workflow.
+- valuation /ˌvæl.juˈeɪ.ʃən/ (noun): định giá công ty/tài sản. E.g., The startup achieved a hundred-million-dollar valuation after Series B.
+- capital injection /ˈkæp.ə.t̬əl ɪnˈdʒek.ʃən/ (noun): nguồn vốn bơm bổ sung. E.g., The capital injection will accelerate international market expansion.
+- announce /əˈnaʊns/ (verb): thông báo chính thức. E.g., Management will announce the updated schedule tomorrow morning.
+- horizon /həˈraɪ.zən/ (noun): tầm nhìn, chân trời. E.g., New renewable projects are on our investment horizon.
 
 # TRANSCRIPT
 [00:00.00] Good morning investors, I am thrilled to announce the successful closing of our Series B funding round.
 :: Việt: Chào buổi sáng các nhà đầu tư, tôi rất vui mừng thông báo việc đóng thành công vòng gọi vốn Series B của chúng tôi.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˌɪnˈvestərz, aɪ ˌeɪ ˈem θrɪld tuː əˈnaʊns ðə səkˈsesfəl ˈkloʊzɪŋ ʌv ˈaʊər ˈsɪriz biː ˈfʌndɪŋ raʊnd./
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˌɪnˈvestərz, aɪ æm θrɪld tuː əˈnaʊns ðə səkˈsesfəl ˈkloʊzɪŋ ʌv ˈaʊər ˈsɪriz biː ˈfʌndɪŋ raʊnd./
 
 [00:05.20] We raised twenty-five million dollars led by Horizon Venture Partners at a pre-money valuation of eighty million.
 :: Việt: Chúng tôi đã huy động được 25 triệu đô la do Horizon Venture Partners dẫn đầu với mức định giá trước khi gọi vốn là 80 triệu.
@@ -2385,7 +2428,7 @@ Q1: How much capital was raised in the Series B funding round?
 Q2: What will the new capital injection primarily fund?
 * [ ] Executive salary increases
 * [ ] Acquiring a local competitor
-* [ ] Constructing a new corporate headquarters
+* [ ] Constructing a modernized regional corporate administrative headquarters complex
 * [x] Research and development for autonomous software algorithms
 -- Explanation: The transcript explicitly states: "This capital injection will primarily fund research and development for our autonomous software algorithms."
 
@@ -2393,7 +2436,7 @@ Q3: What geographic expansion is planned over the next eighteen months?
 * [x] Expanding the company's sales presence across Europe
 * [ ] Opening two hardware manufacturing plants in Asia
 * [ ] Acquiring competing analytics startups in Canada
-* [ ] Listing company shares on a European stock exchange
+* [ ] Listing newly issued corporate shares publicly on a major European stock exchange
 -- Explanation: The speaker states: "We also plan to expand our sales presence across the European market over the next eighteen months."`;
 
 export const LESSON_Q3_041_MD = `---
@@ -2403,14 +2446,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Corporate Finance", "M&A", "Audit"]
 ---
 
 # VOCABULARY
-- due diligence /duː ˈdɪl.ə.dʒəns/ (n): thẩm định toàn diện (pháp lý/tài chính). E.g., Conducting thorough due diligence minimizes post-acquisition risks.
-- liability /ˌlaɪ.əˈbɪl.ə.ti/ (n): khoản nợ phải trả, nghĩa vụ tài chính. E.g., The audit uncovered undisclosed tax liabilities on the balance sheet.
-- synergy /ˈsɪn.ɚ.dʒi/ (n): hiệu ứng cộng hưởng (sau sáp nhập). E.g., Merging operational teams will create significant cost synergies.
-- compliance /kəmˈplaɪ.əns/ (n): sự tuân thủ quy chuẩn pháp lý. E.g., All departments must ensure strict regulatory compliance.
+- due diligence /duː ˈdɪl.ə.dʒəns/ (noun): thẩm định toàn diện (pháp lý/tài chính). E.g., Conducting thorough due diligence minimizes post-acquisition risks.
+- liability /ˌlaɪ.əˈbɪl.ə.ti/ (noun): khoản nợ phải trả, nghĩa vụ tài chính. E.g., Please review the term "liability" before the next business update.
+- executive /ɪɡˈzek.jə.tɪv/ (adj / noun): cấp quản lý, điều hành. E.g., The executive board will join the call at 2 PM.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
 
 # TRANSCRIPT
 [00:00.00] Hello executive team, this is an update regarding the ongoing financial due diligence for Project Titan.
@@ -2433,20 +2477,20 @@ tags: ["Corporate Finance", "M&A", "Audit"]
 Q1: What did the audit team uncover during due diligence?
 * [ ] Falsified customer contracts
 * [x] $2 million in undisclosed contingent liabilities
-* [ ] Unapproved patent applications
+* [ ] Unapproved international patent protection filings and design applications
 * [ ] Overvalued real estate assets
 -- Explanation: The advisory lead states: "we uncovered two million dollars in undisclosed contingent liabilities."
 
 Q2: What action does the lead strongly advise the executive team to take?
 * [ ] Cancel the acquisition immediately
-* [ ] Pay the full purchase price in cash upfront
+* [ ] Pay the complete remaining acquisition purchase price in physical cash immediately upfront
 * [x] Renegotiate the final purchase price or include an indemnity clause
 * [ ] Replace the target firm's management team
 -- Explanation: The transcript explicitly states: "We strongly advise renegotiating the final purchase price or including an indemnity clause."
 
 Q3: Apart from discovering contingent liabilities, what did the audit verify about the target firm?
 * [ ] The target firm carries zero long-term bank debt
-* [ ] Employee turnover rates stayed below three percent
+* [ ] Monthly employee turnover retention rate across officess stayed below three percent
 * [ ] Patent approvals were finalized ahead of schedule
 * [x] Overall revenue growth is verified
 -- Explanation: The speaker reports: "While overall revenue growth is verified, we uncovered two million dollars in undisclosed contingent liabilities."`;
@@ -2454,35 +2498,36 @@ Q3: Apart from discovering contingent liabilities, what did the audit verify abo
 export const LESSON_Q3_042_MD = `---
 id: listen_toeic_q3_042
 title: "Pharmaceutical Clinical Trial & Regulatory Approval"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Healthcare", "Pharma", "Research"]
 ---
 
 # VOCABULARY
-- clinical trial /ˈklɪn.ɪ.kəl traɪəl/ (n): thử nghiệm lâm sàng. E.g., The drug entered Phase 3 clinical trials last month.
-- efficacy /ˈef.ə.kə.si/ (n): hiệu quả (của thuốc/phương pháp điều trị). E.g., Preliminary data demonstrated high treatment efficacy.
-- compliance /kəmˈplaɪ.əns/ (n): sự tuân thủ (quy định y tế). E.g., Strict compliance with safety standards is mandatory.
-- protocol /ˈproʊ.t̬ə.kɑːl/ (n): quy trình, nghi thức chuẩn mực. E.g., Emergency safety protocols must be reviewed annually.
+- clinical trial /ˈklɪn.ɪ.kəl traɪəl/ (noun): thử nghiệm lâm sàng. E.g., The drug entered Phase 3 clinical trials last month.
+- efficacy /ˈef.ə.kə.si/ (noun): hiệu quả (của thuốc/phương pháp điều trị). E.g., Preliminary data demonstrated high treatment efficacy.
+- milestone /ˈmaɪl.stoʊn/ (noun): cột mốc quan trọng. E.g., Completing the beta phase marks a critical project milestone.
+- documentation /ˌdɑː.kjə.menˈteɪ.ʃən/ (noun): bộ chứng từ, tài liệu. E.g., Ensure all shipping documentation is complete and accurate.
 
 # TRANSCRIPT
 [00:00.00] Good morning research team, I have a significant milestone to report regarding our new cardiovascular medication.
 :: Việt: Chào buổi sáng đội ngũ nghiên cứu, tôi có một cột mốc quan trọng cần báo cáo liên quan đến loại thuốc tim mạch mới của chúng ta.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ riˈsɜːrtʃ tiːm, aɪ hæv ə səɡˈnɪfɪkənt ˈmaɪlˌstoʊn tuː riˈpɔːrt rɪˈɡɑːrdɪŋ ˈaʊər nuː ˌkɑːrdioʊˈvæskjələr ˌmedəˈkeɪʃən./
+:: IPA: /ɡʊd ˈmɔːnɪŋ riˈsɜːtʃ tiːm, aɪ hæv ə səɡˈnɪfɪkənt ˈmaɪlˌstəʊn tuː riˈpɔːt rɪˈɡɑːdɪŋ ˈaʊə nuː ˌkɑːdiəʊˈvæskjələ ˌmedəˈkeɪʃən./
 
 [00:05.30] Phase three clinical trials have officially concluded with a ninety-two percent efficacy rate among participants.
 :: Việt: Các cuộc thử nghiệm lâm sàng Giai đoạn 3 đã chính thức kết thúc với tỷ lệ hiệu quả 92% trong số những người tham gia.
-:: IPA: /feɪz θriː ˈklɪnəkəl ˈtraɪəlz hæv əˈfɪʃəli kənˈkluːdəd wɪð ə ˈnaɪnti tuː pərˈsent ˈefɪˌkæsi reɪt əˈmʌŋ pɑːrˈtɪsəpənts./
+:: IPA: /feɪz θriː ˈklɪnəkəl ˈtraɪəlz hæv əˈfɪʃəli kənˈkluːdəd wɪð ə ˈnaɪnti tuː pəˈsent ˈefɪˌkæsi reɪt əˈmʌŋ pɑːˈtɪsəpənts./
 
 [00:10.80] Our regulatory affairs team is currently assembling the documentation for health authority approval next month.
 :: Việt: Đội ngũ phụ trách pháp lý của chúng ta hiện đang hoàn thiện bộ hồ sơ để xin phê duyệt từ cơ quan y tế vào tháng tới.
-:: IPA: /ˈaʊər ˈreɡjələˌtɔːri əˈferz tiːm ɪz ˈkɜːrəntli əˈsembəlɪŋ ðə ˌdɑːkjəmenˈteɪʃən fɔːr helθ əˈθɔːrəti əˈpruːvəl nekst mʌnθ./
+:: IPA: /ˈaʊə ˈreɡjələˌtɔːri əˈfeəz tiːm ɪz ˈkɜːrəntli əˈsembəlɪŋ ðə ˌdɒkjəmenˈteɪʃən fɔː helθ əˈθɔːrəti əˈpruːvəl nekst mʌnθ./
 
 [00:16.10] Pending authorization, commercial manufacturing is scheduled to commence at our main facility in November.
 :: Việt: Trong lúc chờ cấp phép, việc sản xuất thương mại được lên lịch bắt đầu tại nhà máy chính của chúng ta vào tháng 11.
-:: IPA: /ˈpendɪŋ ˌɔːθərəˈzeɪʃən, kəˈmɜːrʃəl ˌmænjəˈfæktʃərɪŋ ɪz ˈskedʒʊld tuː kəˈmens æt ˈaʊər meɪn fəˈsɪlɪti ɪn noʊˈvembər./
+:: IPA: /ˈpendɪŋ ˌɔːθərəˈzeɪʃən, kəˈmɜːʃəl ˌmænjəˈfæktʃərɪŋ ɪz ˈskedʒʊld tuː kəˈmens æt ˈaʊə meɪn fəˈsɪlɪti ɪn nəʊˈvembə./
 
 # QUIZ
 Q1: What efficacy rate was achieved in the Phase 3 clinical trials?
@@ -2513,19 +2558,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Real Estate", "Business", "Lease"]
 ---
 
 # VOCABULARY
-- tenant /ˈten.ənt/ (n): người/đơn vị thuê bất động sản. E.g., Prospective tenants must provide commercial credit references.
-- renovation /ˌren.əˈveɪ.ʃən/ (n): sự cải tạo, sửa chữa. E.g., The landlord agreed to cover partial office renovation costs.
-- square footage /skwer ˈfʊt.ɪdʒ/ (n): diện tích tính theo foot vuông. E.g., The total available square footage includes ten private offices.
-- initiative /ɪˈnɪʃ.ə.t̬ɪv/ (n): sáng kiến đổi mới. E.g., Management launched a green initiative to reduce corporate carbon footprints.
+- square footage /skwer ˈfʊt.ɪdʒ/ (noun): diện tích tính theo foot vuông. E.g., The total available square footage includes ten private offices.
+- inquiry /ˈɪn.kwɚ.i/ (noun): yêu cầu hỏi thông tin. E.g., Customer support responded to your pricing inquiry within two hours.
+- leasing /ˈliː.sɪŋ/ (noun): việc cho thuê (mặt bằng/thiết bị). E.g., Commercial leasing rates in the downtown district rose slightly.
+- square /skwer/ (noun): hình vuông. E.g., We bought two square frames for our family photos.
 
 # TRANSCRIPT
 [00:00.00] Hello Mr. Zhao, I am following up on your inquiry about leasing the sixth floor of Commerce Tower.
 :: Việt: Xin chào ông Zhao, tôi gọi điện theo dõi yêu cầu của ông về việc thuê tầng 6 của Tòa nhà Commerce Tower.
-:: IPA: /həˈloʊ ˈmɪstər. ʒaʊ, aɪ ˌeɪ ˈem ˈfɑːloʊɪŋ ʌp ɑːn jɔːr ˌɪnˈkwaɪˌriː əˈbaʊt ˈliːsɪŋ ðə sɪksθ flɔːr ʌv ˈkɑːmərs ˈtaʊər./
+:: IPA: /həˈloʊ ˈmɪstər ʒaʊ, aɪ æm ˈfɑːloʊɪŋ ʌp ɑːn jɔːr ˌɪnˈkwaɪˌriː əˈbaʊt ˈliːsɪŋ ðə sɪksθ flɔːr ʌv ˈkɑːmərs ˈtaʊər./
 
 [00:05.20] The property owner has reviewed your proposed counter-offer regarding the monthly rental rate per square foot.
 :: Việt: Chủ sở hữu bất động sản đã xem xét đề xuất thương lượng lại của ông về giá thuê hàng tháng trên mỗi foot vuông.
@@ -2564,42 +2610,43 @@ Q3: Which floor of Commerce Tower is Mr. Zhao inquiring about leasing?
 export const LESSON_Q3_044_MD = `---
 id: listen_toeic_q3_044
 title: "Assembly Line Inspection & Defect Rate Reduction"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Manufacturing", "Quality", "Operations"]
 ---
 
 # VOCABULARY
-- defect /ˈdiː.fekt/ (n): lỗi, khuyết tật sản phẩm. E.g., Automated sensors help detect surface defects on the assembly line.
-- calibration /ˌkæl.əˈbreɪ.ʃən/ (n): sự hiệu chỉnh (máy móc/thiết bị). E.g., Monthly machine calibration maintains high manufacturing precision.
-- output /ˈaʊt.pʊt/ (n): sản lượng, đầu ra. E.g., Plant output increased by fifteen percent after upgrading machinery.
-- efficiency /ɪˈfɪʃ.ən.si/ (n): tính hiệu quả, năng suất. E.g., Upgraded server hardware enhances internal operational efficiency.
+- defect /ˈdiː.fekt/ (noun): lỗi, khuyết tật sản phẩm. E.g., Automated sensors help detect surface defects on the assembly line.
+- calibration /ˌkæl.əˈbreɪ.ʃən/ (noun): sự hiệu chỉnh (máy móc/thiết bị). E.g., Monthly machine calibration maintains high manufacturing precision.
+- supervisors /ˈsuː.pɚ.vaɪ.zɚz/ (noun): người giám sát, quản lý trực tiếp. E.g., Floor supervisors collect shift inspection checklists every evening.
+- production /prəˈdʌk.ʃən/ (noun): sự sản xuất, dây chuyền sản xuất. E.g., Automated sensors doubled factory production efficiency.
 
 # TRANSCRIPT
 [00:00.00] Attention plant supervisors, this is a report from the quality assurance team regarding Production Line B.
 :: Việt: Xin chú ý các giám sát nhà máy, đây là báo cáo từ đội ngũ đảm bảo chất lượng liên quan đến Dây chuyền Sản xuất B.
-:: IPA: /əˈtenʃən plænt ˌsuːpərˈvaɪzərz, ðɪs ɪz ə riˈpɔːrt frʌm ðə ˈkwɑːləti əˈʃʊrəns tiːm rɪˈɡɑːrdɪŋ prəˈdʌkʃən laɪn biː./
+:: IPA: /əˈtenʃən plænt ˌsuːpəˈvaɪzəz, ðɪs ɪz ə riˈpɔːt frʌm ðə ˈkwɒləti əˈʃʊrəns tiːm rɪˈɡɑːdɪŋ prəˈdʌkʃən laɪn biː./
 
 [00:05.30] During our morning audit, we detected a slight increase in the component defect rate above our acceptable threshold.
 :: Việt: Trong buổi kiểm tra sáng nay, chúng tôi đã phát hiện tỷ lệ lỗi linh kiện tăng nhẹ vượt quá ngưỡng cho phép.
-:: IPA: /ˈdʊrɪŋ ˈaʊər ˈmɔːrnɪŋ ˈɔːdɪt, wiː dɪˈtektəd ə slaɪt ˌɪnˈkriːs ɪn ðə kəmˈpoʊnənt ˈdiːfekt reɪt əˈbʌv ˈaʊər ækˈseptəbəl ˈθreˌʃoʊld./
+:: IPA: /ˈdʊrɪŋ ˈaʊə ˈmɔːnɪŋ ˈɔːdɪt, wiː dɪˈtektəd ə slaɪt ˌɪnˈkriːs ɪn ðə kəmˈpəʊnənt ˈdiːfekt reɪt əˈbʌv ˈaʊə ækˈseptəbəl ˈθreˌʃəʊld./
 
 [00:10.80] Preliminary investigation indicates that robotic arm number three requires recalibration to restore precision alignment.
 :: Việt: Điều tra sơ bộ chỉ ra rằng cánh tay robot số 3 cần được hiệu chỉnh lại để khôi phục độ căn chỉnh chính xác.
-:: IPA: /prɪˈlɪməˌneri ˌɪnˌvestəˈɡeɪʃən ˈɪndɪˌkeɪts ðæt ˌroʊˈbɑːtɪk ɑːrm ˈnʌmbər θriː riˈkwaɪərz ˌriːˌkælɪˈbreɪʃən tuː rɪˈstɔːr priˈsɪʒən əˈlaɪnmənt./
+:: IPA: /prɪˈlɪməˌneri ˌɪnˌvestəˈɡeɪʃən ˈɪndɪˌkeɪts ðæt ˌrəʊˈbɒtɪk ɑːm ˈnʌmbə θriː riˈkwaɪəz ˌriːˌkælɪˈbreɪʃən tuː rɪˈstɔː priˈsɪʒən əˈlaɪnmənt./
 
 [00:16.10] Line B will be paused for two hours starting at 1 PM to allow technicians to complete the service.
 :: Việt: Dây chuyền B sẽ tạm dừng trong 2 tiếng bắt đầu từ 1 giờ chiều để các kỹ thuật viên hoàn tất việc bảo trì.
-:: IPA: /laɪn biː wɪl biː pɔːzd fɔːr tuː ˈaʊərz ˈstɑːrtɪŋ æt wʌn ˌpiː ˈem tuː əˈlaʊ tekˈnɪʃənz tuː kəmˈpliːt ðə ˈsɜːrvəs./
+:: IPA: /laɪn biː wɪl biː pɔːzd fɔː tuː ˈaʊəz ˈstɑːtɪŋ æt wʌn ˌpiː ˈem tuː əˈlaʊ tekˈnɪʃənz tuː kəmˈpliːt ðə ˈsɜːvəs./
 
 # QUIZ
 Q1: What problem was detected during the morning audit on Production Line B?
 * [ ] A power outage in the warehouse
 * [ ] A shortage of raw materials
 * [x] An increase in the component defect rate above the threshold
-* [ ] Injured workers on the assembly line
+* [ ] Several injured floor workers recovering from minor accidents on the assembly line
 -- Explanation: The quality inspector reports: "we detected a slight increase in the component defect rate above our acceptable threshold."
 
 Q2: How long will Line B be paused starting at 1 PM?
@@ -2623,14 +2670,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Aviation", "Travel", "Customer Service"]
 ---
 
 # VOCABULARY
-- compensation /ˌkɑːm.penˈseɪ.ʃən/ (n): khoản bồi thường, đền bù. E.g., Passengers are entitled to financial compensation for overnight delays.
-- rebook /ˌriːˈbʊk/ (v): đặt lại vé/chuyến bay. E.g., Gate agents will assist passengers to rebook on alternative flights.
-- voucher /ˈvaʊ.tʃər/ (n): phiếu dịch vụ (ăn uống/khách sạn). E.g., The airline provided meal vouchers to all affected passengers.
-- confidentiality /ˌkɑːn.fə.den.ʃiˈæl.ə.t̬i/ (n): tính bảo mật thông tin. E.g., Staff signed non-disclosure agreements to preserve client confidentiality.
+- rebook /ˌriːˈbʊk/ (verb): đặt lại vé/chuyến bay. E.g., Gate agents will assist passengers to rebook on alternative flights.
+- voucher /ˈvaʊ.tʃər/ (noun): phiếu dịch vụ (ăn uống/khách sạn). E.g., The airline provided meal vouchers to all affected passengers.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
+- safety /ˈseɪf.ti/ (noun): sự an toàn. E.g., Routine inspections enforce strict workplace safety guidelines.
 
 # TRANSCRIPT
 [00:00.00] Attention passengers on Skylink Flight 402 bound for Chicago, we have an important gate update.
@@ -2654,7 +2702,7 @@ Q1: Why was Skylink Flight 402 canceled?
 * [ ] Mechanical issues with the engine
 * [x] Severe thunderstorms along the flight path
 * [ ] Lack of flight crew availability
-* [ ] Airport runway maintenance
+* [ ] Routine scheduled primary airport runway resurfacing and lighting maintenance
 -- Explanation: The manager announces that the flight was canceled "Due to severe thunderstorms along our flight path."
 
 Q2: Where should passengers go to collect their hotel accommodation vouchers?
@@ -2678,14 +2726,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["E-Commerce", "Logistics", "Retail"]
 ---
 
 # VOCABULARY
-- fulfillment center /fʊlˈfɪl.mənt ˌsen.t̬ɚ/ (n): trung tâm xử lý và hoàn tất đơn hàng. E.g., Our new automated fulfillment center processes ten thousand orders daily.
-- dispatch /dɪˈspætʃ/ (v, n): gửi đi, xuất kho. E.g., Orders placed before noon are dispatched on the same day.
-- courier /ˈkʊr.i.ɚ/ (n): đơn vị/nhân viên chuyển phát nhanh. E.g., The local courier guarantees next-day delivery within urban areas.
-- collaboration /kəˌlæb.əˈreɪ.ʃən/ (n): sự hợp tác làm việc nhóm. E.g., Cross-functional collaboration accelerated the product development cycle.
+- fulfillment center /fʊlˈfɪl.mənt ˌsen.t̬ɚ/ (noun): trung tâm xử lý và hoàn tất đơn hàng. E.g., Our new automated fulfillment center processes ten thousand orders daily.
+- dispatch /dɪˈspætʃ/ (noun / verb): gửi đi, xuất kho. E.g., Orders placed before noon are dispatched on the same day.
+- automated /ˈɑː.t̬ə.meɪ.t̬ɪd/ (adj): tự động hóa. E.g., The automated storage and retrieval system increased packing speed.
+- regional /ˈriː.dʒən.əl/ (adj): thuộc khu vực, vùng. E.g., Our regional distribution warehouse supplies twelve nearby stores.
 
 # TRANSCRIPT
 [00:00.00] Good morning operations team, I want to review our performance metrics for the holiday shopping weekend.
@@ -2707,9 +2756,9 @@ tags: ["E-Commerce", "Logistics", "Retail"]
 # QUIZ
 Q1: How many orders were processed by regional fulfillment centers over the weekend?
 * [x] Over 50,000
-* [ ] 10,000
-* [ ] 25,000
-* [ ] 100,000
+* [ ] Approximately 10,000
+* [ ] Around 25,000
+* [ ] Roughly 100,000
 -- Explanation: The director states that centers "processed over fifty thousand orders."
 
 Q2: What percentage of express delivery orders were dispatched within 3 hours?
@@ -2733,14 +2782,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Media", "PR", "Communications"]
 ---
 
 # VOCABULARY
-- press release /pres rɪˈliːs/ (n): thông cáo báo chí. E.g., The PR department issued an official press release this morning.
-- spokesperson /ˈspoʊksˌpɜːr.sən/ (n): người phát ngôn. E.g., Our corporate spokesperson will address media inquiries at 2 PM.
-- statement /ˈsteɪt.mənt/ (n): tuyên bố chính thức. E.g., The CEO issued a formal statement regarding the product recall.
-- productivity /ˌproʊ.dʌkˈtɪv.ə.t̬i/ (n): năng suất lao động. E.g., Flexible work schedules contributed to higher employee productivity.
+- press release /pres rɪˈliːs/ (noun): thông cáo báo chí. E.g., The PR department issued an official press release this morning.
+- spokesperson /ˈspoʊksˌpɜːr.sən/ (noun): người phát ngôn. E.g., Our corporate spokesperson will address media inquiries at 2 PM.
+- statement /ˈsteɪt.mənt/ (noun): tuyên bố chính thức. E.g., The CEO issued a formal statement regarding the product recall.
+- official /əˈfɪʃ.əl/ (adj): chính thức. E.g., Wait for official confirmation before booking flights.
 
 # TRANSCRIPT
 [00:00.00] Good afternoon members of the press, thank you for attending this emergency briefing today.
@@ -2762,7 +2812,7 @@ tags: ["Media", "PR", "Communications"]
 # QUIZ
 Q1: What is the main purpose of the emergency briefing?
 * [ ] To announce a new product release
-* [ ] To introduce the new Chief Executive Officer
+* [ ] To introduce the newly appointed Chief Executive Officer to enterprise customers
 * [ ] To publish quarterly financial earnings
 * [x] To address a temporary service disruption that occurred yesterday
 -- Explanation: The speaker explains that the briefing is regarding "the temporary service disruption experienced yesterday."
@@ -2770,7 +2820,7 @@ Q1: What is the main purpose of the emergency briefing?
 Q2: What will happen after the press statement?
 * [x] The spokesperson will answer questions from accredited journalists
 * [ ] A product demonstration
-* [ ] A guided tour of the technical facility
+* [ ] A comprehensive guided walk-through tour of the main server technical facility
 * [ ] A networking lunch for investors
 -- Explanation: The transcript explicitly states: "Our corporate spokesperson will now open the floor to answer questions from accredited journalists."
 
@@ -2778,41 +2828,42 @@ Q3: What have the company's technical teams done following yesterday's disruptio
 * [ ] Issued automatic account rebates to every enterprise client
 * [x] Restored network operations and added secondary security safeguards
 * [ ] Migrated legacy data centers to a third-party cloud provider
-* [ ] Published a training schedule for external system administrators
+* [ ] Published a comprehensive security training schedule designed for external system administrators
 -- Explanation: The briefing notes: "Our technical teams have fully restored all network operations and implemented secondary security safeguards."`;
 
 export const LESSON_Q3_048_MD = `---
 id: listen_toeic_q3_048
 title: "Renewable Energy Transition & Solar Panel Installation"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Energy", "Environment", "Sustainability"]
 ---
 
 # VOCABULARY
-- renewable energy /rɪˈnuː.ə.bəl ˈen.ɚ.dʒi/ (n): năng lượng tái tạo. E.g., The factory plans to transition entirely to renewable energy by 2030.
-- footprint /ˈfʊt.prɪnt/ (n): dấu chân (môi trường/carbon). E.g., Rooftop solar panels significantly reduce our corporate carbon footprint.
-- grid /ɡrɪd/ (n): mạng lưới điện quốc gia/khu vực. E.g., Excess solar power will be fed back into the regional electricity grid.
-- optimization /ˌɑːp.tə.məˈzeɪ.ʃən/ (n): sự tối ưu hóa hệ thống. E.g., Code optimization reduced server response times significantly.
+- renewable energy /rɪˈnuː.ə.bəl ˈen.ɚ.dʒi/ (noun): năng lượng tái tạo. E.g., The factory plans to transition entirely to renewable energy by 2030.
+- grid /ɡrɪd/ (noun): mạng lưới điện quốc gia/khu vực. E.g., Excess solar power will be fed back into the regional electricity grid.
+- colleagues /ˈkɑː.liːɡz/ (noun): đồng nghiệp. E.g., Share the quarterly slide deck with your department colleagues.
+- announce /əˈnaʊns/ (verb): thông báo chính thức. E.g., Management will announce the updated schedule tomorrow morning.
 
 # TRANSCRIPT
 [00:00.00] Good morning colleagues, I am excited to announce our new green energy initiative for the manufacturing plant.
 :: Việt: Chào buổi sáng các đồng nghiệp, tôi rất vui mừng được thông báo về sáng kiến năng lượng xanh mới cho nhà máy sản xuất của chúng ta.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈkɑːliɡz, aɪ ˌeɪ ˈem ɪkˈsaɪtəd tuː əˈnaʊns ˈaʊər nuː ɡriːn ˈenərdʒi ˌɪˈnɪʃətɪv fɔːr ðə ˌmænjəˈfæktʃərɪŋ plænt./
+:: IPA: /ɡʊd ˈmɔːnɪŋ ˈkɒliɡz, aɪ æm ɪkˈsaɪtəd tuː əˈnaʊns ˈaʊə nuː ɡriːn ˈenədʒi ˌɪˈnɪʃətɪv fɔː ðə ˌmænjəˈfæktʃərɪŋ plænt./
 
 [00:05.30] Next month, we will begin installing commercial solar panels across the entire rooftop of Facility A.
 :: Việt: Tháng tới, chúng ta sẽ bắt đầu lắp đặt các tấm pin năng lượng mặt trời thương mại trên toàn bộ mái nhà của Cơ sở A.
-:: IPA: /nekst mʌnθ, wiː wɪl bɪˈɡɪn ˌɪnˈstɔːlɪŋ kəˈmɜːrʃəl ˈsoʊlər ˈpænəlz əˈkrɔːs ði ɪnˈtaɪər ˈruːfˌtɑːp ʌv fəˈsɪlɪti ə./
+:: IPA: /nekst mʌnθ, wiː wɪl bɪˈɡɪn ˌɪnˈstɔːlɪŋ kəˈmɜːʃəl ˈsəʊlə ˈpænəlz əˈkrɔːs ði ɪnˈtaɪə ˈruːfˌtɒp ʌv fəˈsɪlɪti ə./
 
 [00:10.80] This renewable system is expected to generate thirty percent of our daily electricity requirements.
 :: Việt: Hệ thống năng lượng tái tạo này dự kiến sẽ tạo ra 30% nhu cầu điện hàng ngày của chúng ta.
-:: IPA: /ðɪs riˈnuːəbəl ˈsɪstəm ɪz ɪkˈspektəd tuː ˈdʒenərˌeɪt ˈθɜːrˌdiː pərˈsent ʌv ˈaʊər ˈdeɪli ɪˌlekˈtrɪsəti rɪˈkwaɪrmənts./
+:: IPA: /ðɪs riˈnuːəbəl ˈsɪstəm ɪz ɪkˈspektəd tuː ˈdʒenərˌeɪt ˈθɜːˌdiː pəˈsent ʌv ˈaʊə ˈdeɪli ɪˌlekˈtrɪsəti rɪˈkwaɪəmənts./
 
 [00:16.00] By reducing our dependence on traditional power grids, we will lower carbon emissions and operational costs.
 :: Việt: Bằng cách giảm sự phụ thuộc vào lưới điện truyền thống, chúng ta sẽ giảm lượng khí thải carbon và chi phí vận hành.
-:: IPA: /baɪ rəˈduːsɪŋ ˈaʊər dɪˈpendəns ɑːn trəˈdɪʃənəl ˈpaʊər ɡrɪdz, wiː wɪl ˈloʊər ˈkɑːrbən ɪˈmɪʃənz ənd ˌɑːpərˈeɪʃənəl kɑːsts./
+:: IPA: /baɪ rəˈduːsɪŋ ˈaʊə dɪˈpendəns ɒn trəˈdɪʃənəl ˈpaʊə ɡrɪdz, wiː wɪl ˈləʊə ˈkɑːbən ɪˈmɪʃənz ənd ˌɒpərˈeɪʃənəl kɒsts./
 
 # QUIZ
 Q1: Where will the commercial solar panels be installed next month?
@@ -2831,7 +2882,7 @@ Q2: What percentage of daily electricity requirements is the solar system expect
 
 Q3: What combined benefits will reducing grid dependence bring to the plant?
 * [x] Lower carbon emissions and reduced operational costs
-* [ ] Exemption from municipal industrial property taxes
+* [ ] Full statutory exemption from municipal industrial real estate property taxes
 * [ ] Doubled production capacity on assembly lines
 * [ ] Surplus energy revenue sold to neighboring towns
 -- Explanation: The speaker explains: "By reducing our dependence on traditional power grids, we will lower carbon emissions and operational costs."`;
@@ -2843,19 +2894,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Insurance", "Finance", "Business"]
 ---
 
 # VOCABULARY
-- policyholder /ˈpɑː.lə.siˌhoʊl.dɚ/ (n): chủ hợp đồng bảo hiểm. E.g., The policyholder filed a claim following the heavy storm damage.
-- deductible /dɪˈdʌk.tə.bəl/ (n): mức miễn thường. E.g., The claim payment will be issued after subtracting the insurance deductible.
-- premium /ˈpriː.mi.əm/ (n): phí bảo hiểm đóng theo kỳ. E.g., Paying annual premiums on time ensures continuous policy coverage.
-- allocate /ˈæl.ə.keɪt/ (v): phân bổ nguồn lực, kinh phí. E.g., Finance leaders agreed to allocate additional funding to research.
+- deductible /dɪˈdʌk.tə.bəl/ (noun): mức miễn thường. E.g., The claim payment will be issued after subtracting the insurance deductible.
+- commercial /kəˈmɜːr.ʃəl/ (adj): thuộc thương mại, kinh doanh. E.g., The bank approved a commercial loan for warehouse expansion.
+- insurance /ɪnˈʃʊr.əns/ (noun): bảo hiểm. E.g., Please bring your health insurance card.
+- warehouse /ˈwer.haʊs/ (noun): nhà kho, kho hàng. E.g., Barcodes track every pallet entering the central warehouse.
 
 # TRANSCRIPT
 [00:00.00] Hello Mr. Gallagher, this is Brenda from Commercial Claims Insurance following up on claim number 408.
 :: Việt: Xin chào ông Gallagher, đây là Brenda từ Công ty Bảo hiểm Bồi thường Thương mại theo dõi hồ sơ bồi thường số 408.
-:: IPA: /həˈloʊ ˈmɪstər. ˈɡæləɡər, ðɪs ɪz ˈbrendə frʌm kəˈmɜːrʃəl kleɪmz ˌɪnˈʃʊrəns ˈfɑːloʊɪŋ ʌp ɑːn kleɪm ˈnʌmbər fɔːr oʊ eɪt./
+:: IPA: /həˈloʊ ˈmɪstər ˈɡæləɡər, ðɪs ɪz ˈbrendə frʌm kəˈmɜːrʃəl kleɪmz ˌɪnˈʃʊrəns ˈfɑːloʊɪŋ ʌp ɑːn kleɪm ˈnʌmbər fɔːr oʊ eɪt./
 
 [00:05.20] Our field adjuster has completed the assessment of the water damage at your warehouse location.
 :: Việt: Giám định viên hiện trường của chúng tôi đã hoàn thành việc đánh giá thiệt hại do nước tại khu vực kho hàng của ông.
@@ -2898,14 +2950,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Logistics", "Warehouse", "Automation"]
 ---
 
 # VOCABULARY
 - automated /ˈɑː.t̬ə.meɪ.t̬ɪd/ (adj): tự động hóa. E.g., The automated storage and retrieval system increased packing speed.
-- barcode /ˈbɑːr.koʊd/ (n): mã vạch. E.g., Workers scan item barcodes to update stock levels in real time.
-- inventory audit /ˈɪn.vən.tɔːr.i ˈɑː.dɪt/ (n): việc kiểm kê hàng tồn kho. E.g., The annual inventory audit will begin this Saturday.
-- prioritize /praɪˈɔːr.ə.taɪz/ (v): ưu tiên xử lý trước. E.g., Customer support specialists prioritize high-urgency inquiries.
+- barcode /ˈbɑːr.koʊd/ (noun): mã vạch. E.g., Workers scan item barcodes to update stock levels in real time.
+- inventory audit /ˈɪn.vən.tɔːr.i ˈɑː.dɪt/ (noun): việc kiểm kê hàng tồn kho. E.g., The annual inventory audit will begin this Saturday.
+- warehouse /ˈwer.haʊs/ (noun): nhà kho, kho hàng. E.g., Barcodes track every pallet entering the central warehouse.
 
 # TRANSCRIPT
 [00:00.00] Good morning warehouse staff, please pay attention to this brief update regarding our inventory management system.
@@ -2927,7 +2980,7 @@ tags: ["Logistics", "Warehouse", "Automation"]
 # QUIZ
 Q1: What system is being introduced in Sector 4 next Monday?
 * [x] A fully automated barcode scanning system
-* [ ] Manual paper logging
+* [ ] Handwritten manual paper barcode inventory logging sheets
 * [ ] RFID tracking wristbands
 * [ ] Robotic forklifts
 -- Explanation: The manager announces transitioning to "a fully automated barcode scanning system in Sector 4."
@@ -2949,35 +3002,36 @@ Q3: How will incoming pallets update stock counts starting next Monday?
 export const LESSON_Q3_051_MD = `---
 id: listen_toeic_q3_051
 title: "Agritech Smart Farming & Automated Irrigation"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Agritech", "Agriculture", "Technology"]
 ---
 
 # VOCABULARY
-- irrigation /ˌɪr.əˈɡeɪ.ʃən/ (n): sự tưới tiêu. E.g., Automated drip irrigation conserves water while maximizing crop yield.
-- moisture /ˈmɔɪs.tʃɚ/ (n): độ ẩm. E.g., Soil moisture sensors send real-time data to the farmer's tablet.
-- yield /jiːld/ (n): năng suất thu hoạch. E.g., Smart farming techniques boosted overall crop yield by twenty percent.
-- streamline /ˈstriːm.laɪn/ (v): tinh giản, tổ chức hợp lý hóa. E.g., The corporate restructure aims to streamline reporting channels.
+- irrigation /ˌɪr.əˈɡeɪ.ʃən/ (noun): sự tưới tiêu. E.g., Automated drip irrigation conserves water while maximizing crop yield.
+- moisture /ˈmɔɪs.tʃɚ/ (noun): độ ẩm. E.g., Soil moisture sensors send real-time data to the farmer's tablet.
+- yield /jiːld/ (noun): năng suất thu hoạch. E.g., Smart farming techniques boosted overall crop yield by twenty percent.
+- demonstration /ˌdem.ənˈstreɪ.ʃən/ (noun): buổi trình diễn sản phẩm, demo. E.g., Join our live software demonstration in conference room B.
 
 # TRANSCRIPT
 [00:00.00] Welcome everyone to our demonstration of the Smart Farm Precision Irrigation System.
 :: Việt: Chào mừng mọi người đến với buổi trình diễn Hệ thống Tưới tiêu Chính xác Nông nghiệp Thông minh của chúng tôi.
-:: IPA: /ˈwelkəm ˈevriˌwʌn tuː ˈaʊər ˌdemənˈstreɪʃən ʌv ðə smɑːrt fɑːrm priˈsɪʒən ˌɪrəˈɡeɪʃən ˈsɪstəm./
+:: IPA: /ˈwelkəm ˈevriˌwʌn tuː ˈaʊə ˌdemənˈstreɪʃən ʌv ðə smɑːt fɑːm priˈsɪʒən ˌɪrəˈɡeɪʃən ˈsɪstəm./
 
 [00:05.20] Soil moisture sensors embedded throughout the field analyze ground conditions every fifteen minutes.
 :: Việt: Các cảm biến độ ẩm đất được gắn khắp cánh đồng sẽ phân tích điều kiện lòng đất mỗi 15 phút một lần.
-:: IPA: /sɔɪl ˈmɔɪstʃər ˈsensərz emˈbedɪd θruˈaʊt ðə fiːld ˈænəˌlaɪz ɡraʊnd kənˈdɪʃənz ˈevəri fɪfˈtiːn ˈmɪnəts./
+:: IPA: /sɔɪl ˈmɔɪstʃə ˈsensəz emˈbedɪd θruˈaʊt ðə fiːld ˈænəˌlaɪz ɡraʊnd kənˈdɪʃənz ˈevəri fɪfˈtiːn ˈmɪnəts./
 
 [00:10.60] When moisture levels drop below optimum thresholds, the system triggers targeted drip irrigation automatically.
 :: Việt: Khi mức độ ẩm giảm xuống dưới ngưỡng tối ưu, hệ thống sẽ tự động kích hoạt tưới nhỏ giọt theo mục tiêu.
-:: IPA: /wen ˈmɔɪstʃər ˈlevəlz drɑːp bɪˈloʊ ˈɑːptəməm ˈθreˌʃoʊldz, ðə ˈsɪstəm ˈtrɪɡərz ˈtɑːrɡətɪd drɪp ˌɪrəˈɡeɪʃən ˌɔːtəˈmætɪkli./
+:: IPA: /wen ˈmɔɪstʃə ˈlevəlz drɒp bɪˈləʊ ˈɒptəməm ˈθreˌʃəʊldz, ðə ˈsɪstəm ˈtrɪɡəz ˈtɑːɡətɪd drɪp ˌɪrəˈɡeɪʃən ˌɔːtəˈmætɪkli./
 
 [00:16.10] This smart technology reduces water consumption by thirty-five percent while improving crop yield.
 :: Việt: Công nghệ thông minh này giúp giảm 35% lượng nước tiêu thụ đồng thời nâng cao năng suất cây trồng.
-:: IPA: /ðɪs smɑːrt tekˈnɑːlədʒi rəˈduːsəz ˈwɔːtər kənˈsʌmpʃən baɪ ˈθɜːrdiˌfaɪv pərˈsent waɪl ˌɪmˈpruːvɪŋ krɑːp jiːld./
+:: IPA: /ðɪs smɑːt tekˈnɒlədʒi rəˈduːsəz ˈwɔːtə kənˈsʌmpʃən baɪ ˈθɜːdiˌfaɪv pəˈsent waɪl ˌɪmˈpruːvɪŋ krɒp jiːld./
 
 # QUIZ
 Q1: How often do the soil moisture sensors analyze ground conditions?
@@ -3008,19 +3062,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Insurance", "Health", "Benefits"]
 ---
 
 # VOCABULARY
-- coverage /ˈkʌv.ɚ.ɪdʒ/ (n): phạm vi bảo hiểm. E.g., Comprehensive health coverage includes dental and vision care.
-- premium /ˈpriː.mi.əm/ (n): phí bảo hiểm. E.g., Policyholders can lower their monthly premiums by participating in wellness programs.
-- beneficiary /ˌben.əˈfɪʃ.i.er.i/ (n): người thụ hưởng bảo hiểm. E.g., Please ensure your primary beneficiary details are updated.
-- authorization /ˌɑː.θɚ.əˈzeɪ.ʃən/ (n): sự cấp phép chính thức. E.g., Purchase orders require senior management authorization.
+- coverage /ˈkʌv.ɚ.ɪdʒ/ (noun): phạm vi bảo hiểm. E.g., Comprehensive health coverage includes dental and vision care.
+- premium /ˈpriː.mi.əm/ (noun): phí bảo hiểm. E.g., Policyholders can lower their monthly premiums by participating in wellness programs.
+- insurance /ɪnˈʃʊr.əns/ (noun): bảo hiểm. E.g., Please bring your health insurance card.
+- policy /ˈpɑː.lə.si/ (noun): quy định, chính sách. E.g., The revised travel policy will take effect next month.
 
 # TRANSCRIPT
 [00:00.00] Hello Ms. Vance, this is Apex Mutual Insurance calling regarding your annual health coverage renewal.
 :: Việt: Xin chào bà Vance, đây là Bảo hiểm Apex Mutual gọi điện liên quan đến việc gia hạn hợp đồng bảo hiểm sức khỏe hàng năm của bà.
-:: IPA: /həˈloʊ mɪz. væns, ðɪs ɪz ˈeɪˌpeks ˈmjuːtʃuəl ˌɪnˈʃʊrəns ˈkɔːlɪŋ rɪˈɡɑːrdɪŋ jɔːr ˈænjuəl helθ ˈkʌvərədʒ rɪˈnuːəl./
+:: IPA: /həˈloʊ mɪz væns, ðɪs ɪz ˈeɪˌpeks ˈmjuːtʃuəl ˌɪnˈʃʊrəns ˈkɔːlɪŋ rɪˈɡɑːrdɪŋ jɔːr ˈænjuəl helθ ˈkʌvərədʒ rɪˈnuːəl./
 
 [00:05.20] Your current group health policy is set to expire at the end of next month on November 30th.
 :: Việt: Hợp đồng bảo hiểm sức khỏe nhóm hiện tại của bà dự kiến sẽ hết hạn vào cuối tháng tới, ngày 30 tháng 11.
@@ -3063,14 +3118,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Transport", "Logistics", "Rail"]
 ---
 
 # VOCABULARY
-- cargo /ˈkɑːr.ɡoʊ/ (n): hàng hóa vận chuyển. E.g., Intermodal cargo trains carry goods across continental trade routes.
-- departure /dɪˈpɑːr.tʃɚ/ (n): sự khởi hành. E.g., The scheduled departure was delayed due to track maintenance.
-- consignment /kənˈsaɪn.mənt/ (n): lô hàng gửi. E.g., You can track the real-time location of your consignment online.
-- consensus /kənˈsen.səs/ (n): sự đồng thuận chung. E.g., Committee members reached a consensus on the new budget proposal.
+- cargo /ˈkɑːr.ɡoʊ/ (noun): hàng hóa vận chuyển. E.g., Intermodal cargo trains carry goods across continental trade routes.
+- shipping /ˈʃɪp.ɪŋ/ (noun): vận chuyển hàng hóa. E.g., Please double-check customs invoices before international shipping.
+- clients /ˈklaɪ.ənts/ (noun): khách hàng (dịch vụ chuyên nghiệp). E.g., Our consulting team meets international clients every Tuesday.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
 
 # TRANSCRIPT
 [00:00.00] Attention shipping clients, this is an update from Trans-Continental Freight Services regarding Train 801.
@@ -3118,14 +3174,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Supply Chain", "Global", "Compliance"]
 ---
 
 # VOCABULARY
-- vendor /ˈven.dɚ/ (n): nhà cung ứng. E.g., All overseas vendors must comply with international labor regulations.
-- audit /ˈɑː.dɪt/ (n, v): việc kiểm tra đánh giá. E.g., Annual vendor audits ensure ethical sourcing standards.
-- procurement /prəˈkjʊr.mənt/ (n): sự thu mua, cung ứng vật tư. E.g., The procurement department negotiated better bulk material pricing.
-- discrepancy /dɪˈskrep.ən.si/ (n): sự sai lệch, khác biệt số liệu. E.g., The internal audit detected an accounting discrepancy in inventory logs.
+- vendor /ˈven.dɚ/ (noun): nhà cung ứng. E.g., All overseas vendors must comply with international labor regulations.
+- audit /ˈɑː.dɪt/ (noun / verb): việc kiểm tra đánh giá. E.g., Annual vendor audits ensure ethical sourcing standards.
+- procurement /prəˈkjʊr.mənt/ (noun): sự thu mua, cung ứng vật tư. E.g., The procurement department negotiated better bulk material pricing.
+- overseas /ˌoʊ.vɚˈsiːz/ (adj): nước ngoài, hải ngoại. E.g., Inspectors checked container seals before overseas transit.
 
 # TRANSCRIPT
 [00:00.00] Good morning management team, I would like to review our global supply chain sustainability goals for next year.
@@ -3173,19 +3230,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Telecom", "Technology", "Infrastructure"]
 ---
 
 # VOCABULARY
-- bandwidth /ˈbænd.wɪdθ/ (n): băng thông mạng. E.g., Upgrading fiber optic lines increases network bandwidth significantly.
-- coverage /ˈkʌv.ɚ.ɪdʒ/ (n): vùng phủ sóng. E.g., The expansion project aims to broaden 5G coverage across rural districts.
-- infrastructure /ˈɪn.frəˌstrʌk.tʃɚ/ (n): hạ tầng kỹ thuật. E.g., Investing in modern telecom infrastructure enhances data connection stability.
-- feasibility /ˌfiː.zəˈbɪl.ə.t̬i/ (n): tính khả thi của dự án. E.g., Engineers conducted a detailed feasibility study before construction.
+- bandwidth /ˈbænd.wɪdθ/ (noun): băng thông mạng. E.g., Upgrading fiber optic lines increases network bandwidth significantly.
+- coverage /ˈkʌv.ɚ.ɪdʒ/ (noun): vùng phủ sóng. E.g., The expansion project aims to broaden 5G coverage across rural districts.
+- infrastructure /ˈɪn.frəˌstrʌk.tʃɚ/ (noun): hạ tầng kỹ thuật. E.g., Investing in modern telecom infrastructure enhances data connection stability.
+- shareholders /ˈʃerˌhoʊl.dɚz/ (noun): các cổ đông. E.g., The CEO briefed shareholders on annual dividend growth.
 
 # TRANSCRIPT
 [00:00.00] Good afternoon shareholders, I am pleased to share an update on our regional telecommunications network upgrade.
 :: Việt: Chào buổi chiều các cổ đông, tôi rất hân hạnh được chia sẻ thông tin cập nhật về việc nâng cấp mạng viễn thông khu vực của chúng ta.
-:: IPA: /ɡʊd ˌæftərˈnuːn ˈʃerˌhoʊldərz, aɪ ˌeɪ ˈem pliːzd tuː ʃer æn əpˈdeɪt ɑːn ˈaʊər ˈriːdʒənəl ˌteləkəˌmjuːnəˈkeɪʃənz ˈneˌtwɜːrk əpˈɡreɪd./
+:: IPA: /ɡʊd ˌæftərˈnuːn ˈʃerˌhoʊldərz, aɪ æm pliːzd tuː ʃer æn əpˈdeɪt ɑːn ˈaʊər ˈriːdʒənəl ˌteləkəˌmjuːnəˈkeɪʃənz ˈneˌtwɜːrk əpˈɡreɪd./
 
 [00:05.30] Over the past quarter, our engineering team installed two hundred new 5G cellular towers across the metro area.
 :: Việt: Trong quý qua, đội ngũ kỹ thuật của chúng tôi đã lắp đặt 200 trạm phát sóng 5G mới trên khắp khu vực đô thị.
@@ -3228,14 +3286,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Commodities", "Trade", "Agriculture"]
 ---
 
 # VOCABULARY
-- commodity /kəˈmɑː.də.t̬i/ (n): hàng hóa thương phẩm. E.g., Wheat and soybeans are key agricultural commodities traded globally.
-- quota /ˈkwoʊ.t̬ə/ (n): hạn ngạch xuất nhập khẩu. E.g., The government imposed a seasonal export quota on grain shipments.
-- fluctuation /ˌflʌk.tʃuˈeɪ.ʃən/ (n): sự biến động giá cả. E.g., Severe droughts caused dramatic fluctuations in crop market prices.
-- delegation /ˌdel.əˈɡeɪ.ʃən/ (n): sự phân công, ủy thác trách nhiệm. E.g., Effective managerial delegation empowers team leaders.
+- commodity /kəˈmɑː.də.t̬i/ (noun): hàng hóa thương phẩm. E.g., Please review the term "commodity" before the next business update.
+- quota /ˈkwoʊ.t̬ə/ (noun): hạn ngạch xuất nhập khẩu. E.g., The government imposed a seasonal export quota on grain shipments.
+- market /ˈmɑːr.kɪt/ (noun): thị trường. E.g., Research analysts identified strong growth in the regional market.
+- international /ˌɪn.t̬ɚˈnæʃ.ən.əl/ (adj): quốc tế. E.g., We handle international customs clearance for export shipments.
 
 # TRANSCRIPT
 [00:00.00] Hello commodity traders, here is your daily market report on international agricultural grain futures.
@@ -3283,14 +3342,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Retail", "Supermarket", "Logistics"]
 ---
 
 # VOCABULARY
 - perishable /ˈper.ɪ.ʃə.bəl/ (adj): dễ hư hỏng. E.g., Perishable goods must be stored in refrigerated units immediately.
-- replenishment /rɪˈplen.ɪʃ.mənt/ (n): sự bổ sung hàng hóa. E.g., Overnight shelf replenishment ensures full availability for morning shoppers.
-- automated tracking /ˌɑː.t̬ə.meɪ.t̬ɪd ˈtræk.ɪŋ/ (n): theo dõi tự động. E.g., Automated tracking alerts staff when product inventory runs low.
-- contingency /kənˈtɪn.dʒən.si/ (n): tình huống dự phòng rủi ro. E.g., The project budget incorporates a ten-percent contingency fund.
+- replenishment /rɪˈplen.ɪʃ.mənt/ (noun): sự bổ sung hàng hóa. E.g., Overnight shelf replenishment ensures full availability for morning shoppers.
+- automated tracking /ˌɑː.t̬ə.meɪ.t̬ɪd ˈtræk.ɪŋ/ (noun): theo dõi tự động. E.g., Automated tracking alerts staff when product inventory runs low.
+- supervisors /ˈsuː.pɚ.vaɪ.zɚz/ (noun): người giám sát, quản lý trực tiếp. E.g., Floor supervisors collect shift inspection checklists every evening.
 
 # TRANSCRIPT
 [00:00.00] Attention all floor supervisors, here is a quick operational update regarding our fresh produce section.
@@ -3334,35 +3394,36 @@ Q3: What must floor staff do whenever restocking produce display shelves?
 export const LESSON_Q3_058_MD = `---
 id: listen_toeic_q3_058
 title: "Workplace Safety Audit & Personal Protective Equipment"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Safety", "Manufacturing", "Compliance"]
 ---
 
 # VOCABULARY
-- Personal Protective Equipment (PPE) /ˈpɜːr.sən.əl prəˈtek.tɪv ɪˈkwɪp.mənt/ (n): thiết bị bảo hộ cá nhân. E.g., Wearing required PPE is mandatory inside the chemical processing zone.
-- compliance /kəmˈplaɪ.əns/ (n): sự tuân thủ quy định. E.g., Regular safety audits guarantee full compliance with government regulations.
-- hazard /ˈhæz.ɚd/ (n): mối nguy hiểm. E.g., Report any potential tripping hazards to the maintenance team immediately.
-- milestone /ˈmaɪl.stoʊn/ (n): cột mốc quan trọng. E.g., Completing the beta phase marks a critical project milestone.
+- personnel /ˌpɜːr.səˈnel/ (noun): nhân sự, cán bộ nhân viên. E.g., Authorized personnel must scan ID cards at the security gate.
+- urgent /ˈɜːr.dʒənt/ (adj): khẩn cấp, cấp bách. E.g., Please prioritize this urgent supplier shipment before noon.
+- announcement /əˈnaʊns.mənt/ (noun): thông báo. E.g., Everyone listened carefully to the safety announcement.
+- safety /ˈseɪf.ti/ (noun): sự an toàn. E.g., Routine inspections enforce strict workplace safety guidelines.
 
 # TRANSCRIPT
 [00:00.00] Attention all plant personnel, this is an urgent announcement from the Environment and Safety Department.
 :: Việt: Xin chú ý toàn thể nhân viên nhà máy, đây là thông báo khẩn cấp từ Bộ phận Môi trường và An toàn Lao động.
-:: IPA: /əˈtenʃən ɔːl plænt ˌpɜːrsəˈnel, ðɪs ɪz æn ˈɜːrdʒənt əˈnaʊnsmənt frʌm ði ɪnˈvaɪrənmənt ənd ˈseɪfti dɪˈpɑːrtmənt./
+:: IPA: /əˈtenʃən ɔːl plænt ˌpɜːsəˈnel, ðɪs ɪz æn ˈɜːdʒənt əˈnaʊnsmənt frʌm ði ɪnˈvaɪrənmənt ənd ˈseɪfti dɪˈpɑːtmənt./
 
 [00:05.30] Following an unannounced safety inspection, all workers are reminded that high-visibility vests and steel-toe boots are mandatory.
 :: Việt: Sau một buổi kiểm tra an toàn đột xuất, tất cả công nhân được nhắc nhở rằng áo phản quang và giày bảo hộ mũi thép là bắt buộc.
-:: IPA: /ˈfɑːloʊɪŋ æn ˌʌnəˈnaʊnst ˈseɪfti ˌɪnˈspekʃən, ɔːl ˈwɜːrkərz ɑːr riˈmaɪndɪd ðæt haɪ ˌvɪzəˈbɪlɪti vests ənd stiːl toʊ buːts ɑːr ˈmændəˌtɔːri./
+:: IPA: /ˈfɒləʊɪŋ æn ˌʌnəˈnaʊnst ˈseɪfti ˌɪnˈspekʃən, ɔːl ˈwɜːkəz ɑː riˈmaɪndɪd ðæt haɪ ˌvɪzəˈbɪlɪti vests ənd stiːl təʊ buːts ɑː ˈmændəˌtɔːri./
 
 [00:10.80] These regulations apply everywhere inside the active loading dock and machinery manufacturing zones without exception.
 :: Việt: Các quy định này áp dụng tại mọi nơi bên trong khu vực bốc dỡ hàng và khu vực sản xuất máy móc mà không có ngoại lệ.
-:: IPA: /ðiːz ˌreɡjəˈleɪʃənz əˈplaɪ ˈevriˌwer ˌɪnˈsaɪd ði ˈæktɪv ˈloʊdɪŋ dɑːk ənd məˈʃiːnəri ˌmænjəˈfæktʃərɪŋ zoʊnz wɪˈθaʊt ɪkˈsepʃən./
+:: IPA: /ðiːz ˌreɡjəˈleɪʃənz əˈplaɪ ˈevriˌweə ˌɪnˈsaɪd ði ˈæktɪv ˈləʊdɪŋ dɒk ənd məˈʃiːnəri ˌmænjəˈfæktʃərɪŋ zəʊnz wɪˈθaʊt ɪkˈsepʃən./
 
 [00:16.00] Anyone found without required protective gear will be temporarily suspended from the floor pending safety review.
 :: Việt: Bất kỳ ai bị phát hiện không mang thiết bị bảo hộ theo quy định sẽ bị tạm thời đình chỉ làm việc để chờ xem xét an toàn.
-:: IPA: /ˈeniˌwʌn faʊnd wɪˈθaʊt riˈkwaɪərd prəˈtektɪv ɡɪr wɪl biː ˌtempərˈerəli səˈspendɪd frʌm ðə flɔːr ˈpendɪŋ ˈseɪfti ˌriːˈvjuː./
+:: IPA: /ˈeniˌwʌn faʊnd wɪˈθaʊt riˈkwaɪəd prəˈtektɪv ɡɪə wɪl biː ˌtempərˈerəli səˈspendɪd frʌm ðə flɔː ˈpendɪŋ ˈseɪfti ˌriːˈvjuː./
 
 # QUIZ
 Q1: What prompted this safety announcement?
@@ -3389,35 +3450,36 @@ Q3: Where are high-visibility vests and steel-toe boots mandatory without except
 export const LESSON_Q3_059_MD = `---
 id: listen_toeic_q3_059
 title: "Electric Vehicle Battery Manufacturing & Assembly Line"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Automotive", "EV", "Manufacturing"]
 ---
 
 # VOCABULARY
-- lithium-ion /ˌlɪθ.i.əm ˈaɪ.ɑːn/ (n, adj): pin lithium-ion. E.g., The facility specializes in assembling high-density lithium-ion battery packs.
-- throughput /ˈθruː.pʊt/ (n): năng suất sản xuất. E.g., Upgrading robotic arms increased daily battery pack throughput by twenty percent.
-- quality control /ˈkwɑː.lə.t̬i kənˈtroʊl/ (n): kiểm soát chất lượng. E.g., Every battery module undergoes rigorous quality control testing.
-- benchmark /ˈbentʃ.mɑːrk/ (n): tiêu chuẩn đánh giá, mốc chuẩn so sánh. E.g., The quarterly report sets a new performance benchmark for the industry.
+- lithium-ion /ˌlɪθ.i.əm ˈaɪ.ɑːn/ (adj / noun): pin lithium-ion. E.g., The facility specializes in assembling high-density lithium-ion battery packs.
+- throughput /ˈθruː.pʊt/ (noun): năng suất sản xuất. E.g., Upgrading robotic arms increased daily battery pack throughput by twenty percent.
+- major /ˈmeɪ.dʒɚ/ (noun): chuyên ngành học. E.g., My university major is international tourism.
+- milestone /ˈmaɪl.stoʊn/ (noun): cột mốc quan trọng. E.g., Completing the beta phase marks a critical project milestone.
 
 # TRANSCRIPT
 [00:00.00] Good morning engineers, I am pleased to share a major milestone achieved at our electric vehicle battery plant.
 :: Việt: Chào buổi sáng các kỹ sư, tôi rất vui mừng được chia sẻ một cột mốc quan trọng đạt được tại nhà máy sản xuất pin xe điện của chúng ta.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈendʒəˈnɪrz, aɪ ˌeɪ ˈem pliːzd tuː ʃer ə ˈmeɪdʒər ˈmaɪlˌstoʊn əˈtʃiːvd æt ˈaʊər ɪˈlektrɪk ˈviːhɪkəl ˈbætəri plænt./
+:: IPA: /ɡʊd ˈmɔːnɪŋ ˈendʒəˈnɪəz, aɪ æm pliːzd tuː ʃeə ə ˈmeɪdʒə ˈmaɪlˌstəʊn əˈtʃiːvd æt ˈaʊə ɪˈlektrɪk ˈviːhɪkəl ˈbætəri plænt./
 
 [00:05.30] By integrating advanced robotic assembly cells, we have increased our daily lithium-ion pack throughput by twenty-five percent.
 :: Việt: Bằng cách tích hợp các ô lắp ráp robot tiên tiến, chúng ta đã tăng năng suất bộ pin lithium-ion hàng ngày lên 25%.
-:: IPA: /baɪ ˈɪntəˌɡreɪtɪŋ ədˈvænst ˌroʊˈbɑːtɪk əˈsembli selz, wiː hæv ˌɪnˈkriːst ˈaʊər ˈdeɪli ˈlɪθiəm ˈaɪən pæk ˈθruːˌpʊt baɪ ˈtwentiˌfaɪv pərˈsent./
+:: IPA: /baɪ ˈɪntəˌɡreɪtɪŋ ədˈvænst ˌrəʊˈbɒtɪk əˈsembli selz, wiː hæv ˌɪnˈkriːst ˈaʊə ˈdeɪli ˈlɪθiəm ˈaɪən pæk ˈθruːˌpʊt baɪ ˈtwentiˌfaɪv pəˈsent./
 
 [00:10.80] Furthermore, our defect testing failure rate dropped to an all-time low of point zero two percent this quarter.
 :: Việt: Hơn nữa, tỷ lệ lỗi trong kiểm tra sản phẩm của chúng ta đã giảm xuống mức thấp kỷ lục là 0,02% trong quý này.
-:: IPA: /ˈfɜːrðərˌmɔːr, ˈaʊər ˈdiːfekt ˈtestɪŋ ˈfeɪljər reɪt drɑːpt tuː æn ˌɔːlˈtaɪm loʊ ʌv pɔɪnt ˈzɪroʊ tuː pərˈsent ðɪs ˈkwɔːrtər./
+:: IPA: /ˈfɜːðəˌmɔː, ˈaʊə ˈdiːfekt ˈtestɪŋ ˈfeɪljə reɪt drɒpt tuː æn ˌɔːlˈtaɪm ləʊ ʌv pɔɪnt ˈzɪrəʊ tuː pəˈsent ðɪs ˈkwɔːtə./
 
 [00:16.10] We will launch a second production shift starting next month to fulfill contract orders for two major automotive manufacturers.
 :: Việt: Chúng ta sẽ triển khai ca sản xuất thứ hai bắt đầu từ tháng tới để hoàn tất các đơn đặt hàng theo hợp đồng cho hai nhà sản xuất ô tô lớn.
-:: IPA: /wiː wɪl lɔːntʃ ə ˈsekənd prəˈdʌkʃən ʃɪft ˈstɑːrtɪŋ nekst mʌnθ tuː fʊlˈfɪl ˈkɑːnˌtrækt ˈɔːrdərz fɔːr tuː ˈmeɪdʒər ˌɔːtəˈmoʊtɪv ˌmænjəˈfæktʃərərz./
+:: IPA: /wiː wɪl lɔːntʃ ə ˈsekənd prəˈdʌkʃən ʃɪft ˈstɑːtɪŋ nekst mʌnθ tuː fʊlˈfɪl ˈkɒnˌtrækt ˈɔːdəz fɔː tuː ˈmeɪdʒə ˌɔːtəˈməʊtɪv ˌmænjəˈfæktʃərəz./
 
 # QUIZ
 Q1: By what percentage did daily battery pack throughput increase?
@@ -3444,35 +3506,36 @@ Q3: What quality-control milestone did the battery plant record this quarter?
 export const LESSON_Q3_060_MD = `---
 id: listen_toeic_q3_060
 title: "Cruise Ship Itinerary Modification & Shore Excursions"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Hospitality", "Tourism", "Maritime"]
 ---
 
 # VOCABULARY
-- itinerary /aɪˈtɪn.ə.rer.i/ (n): hành trình, lịch trình chuyến đi. E.g., Severe sea conditions forced the captain to alter our sailing itinerary.
-- excursion /ɪkˈskɝː.ʒən/ (n): chuyến tham quan ngắn. E.g., Passengers can book shore excursions at the guest services desk.
-- port of call /pɔːrt əv kɑːl/ (n): cảng ghé chân. E.g., Our next port of call will be the island of Cozumel.
-- workflow /ˈwɝːk.floʊ/ (n): quy trình làm việc. E.g., Automating administrative tasks optimizes team workflow.
+- itinerary /aɪˈtɪn.ə.rer.i/ (noun): hành trình, lịch trình chuyến đi. E.g., Severe sea conditions forced the captain to alter our sailing itinerary.
+- excursion /ɪkˈskɝː.ʒən/ (noun): chuyến tham quan ngắn. E.g., Passengers can book shore excursions at the guest services desk.
+- port of call /pɔːrt əv kɑːl/ (noun): cảng ghé chân. E.g., Our next port of call will be the island of Cozumel.
+- announcement /əˈnaʊns.mənt/ (noun): thông báo. E.g., Everyone listened carefully to the safety announcement.
 
 # TRANSCRIPT
 [00:00.00] Good morning valued guests, this is your Cruise Director with an important announcement regarding our sailing itinerary.
 :: Việt: Chào buổi sáng quý khách hàng thân thiết, đây là Giám đốc Chuyến hải trình với thông báo quan trọng liên quan đến lịch trình di chuyển của chúng ta.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈvæljud ɡests, ðɪs ɪz jɔːr kruːz dərˈektər wɪð æn ˌɪmˈpɔːrtənt əˈnaʊnsmənt rɪˈɡɑːrdɪŋ ˈaʊər ˈseɪlɪŋ aɪˈtɪnərˌeri./
+:: IPA: /ɡʊd ˈmɔːnɪŋ ˈvæljud ɡests, ðɪs ɪz jɔː kruːz dərˈektə wɪð æn ˌɪmˈpɔːtənt əˈnaʊnsmənt rɪˈɡɑːdɪŋ ˈaʊə ˈseɪlɪŋ aɪˈtɪnərˌeri./
 
 [00:05.30] Due to unfavorable weather conditions in the region, our planned stop at St. Thomas tomorrow has been canceled for safety.
 :: Việt: Do điều kiện thời tiết không thuận lợi trong khu vực, điểm dừng chân dự kiến tại St. Thomas vào ngày mai đã bị hủy vì lý do an toàn.
-:: IPA: /duː tuː ˌʌnˈfeɪvərəbəl ˈweðər kənˈdɪʃənz ɪn ðə ˈriːdʒən, ˈaʊər plænd stɑːp æt seɪnt. ˈtɑːməs təˈmɑːˌroʊ hæz bɪn ˈkænsəld fɔːr ˈseɪfti./
+:: IPA: /duː tuː ˌʌnˈfeɪvərəbəl ˈweðə kənˈdɪʃənz ɪn ðə ˈriːdʒən, ˈaʊə plænd stɒp æt seɪnt. ˈtɒməs təˈmɒˌrəʊ hæz bɪn ˈkænsəld fɔː ˈseɪfti./
 
 [00:10.80] Instead, we will spend an extended day at sea before arriving at our final port of call in San Juan on Friday.
 :: Việt: Thay vào đó, chúng ta sẽ dành thêm một ngày trên biển trước khi đến cảng dừng chân cuối cùng ở San Juan vào Thứ Sáu.
-:: IPA: /ˌɪnˈsted, wiː wɪl spend æn ɪkˈstendəd deɪ æt siː bɪˈfɔːr ərˈaɪvɪŋ æt ˈaʊər ˈfaɪnəl pɔːrt ʌv kɔːl ɪn sæn wɑːn ɑːn ˈfraɪdi./
+:: IPA: /ˌɪnˈsted, wiː wɪl spend æn ɪkˈstendəd deɪ æt siː bɪˈfɔː əˈaɪvɪŋ æt ˈaʊə ˈfaɪnəl pɔːt ʌv kɔːl ɪn sæn wɒn ɒn ˈfraɪdi./
 
 [00:16.10] All pre-booked shore excursion fees for St. Thomas will be automatically credited to your onboard accounts today.
 :: Việt: Tất cả chi phí chuyến tham quan bờ biển đã đặt trước cho St. Thomas sẽ được tự động hoàn lại vào tài khoản trên tàu của quý vị trong hôm nay.
-:: IPA: /ɔːl priː bʊkt ʃɔːr ɪkˈskɜːrʒən fiːz fɔːr seɪnt. ˈtɑːməs wɪl biː ˌɔːtəˈmætɪkli ˈkredətəd tuː jɔːr ˈɑːnˌbɔːrd əˈkaʊnts təˈdeɪ./
+:: IPA: /ɔːl priː bʊkt ʃɔː ɪkˈskɜːʒən fiːz fɔː seɪnt. ˈtɒməs wɪl biː ˌɔːtəˈmætɪkli ˈkredətəd tuː jɔː ˈɒnˌbɔːd əˈkaʊnts təˈdeɪ./
 
 # QUIZ
 Q1: Why was the planned stop at St. Thomas canceled?
@@ -3503,19 +3566,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Customer Service", "Retail", "Refund"]
 ---
 
 # VOCABULARY
-- resolution /ˌrez.əˈluː.ʃən/ (n): sự giải quyết khiếu nại. E.g., Our goal is to achieve swift resolution for all customer inquiries.
-- discrepancy /dɪˈskrep.ən.si/ (n): sự sai sót trong đơn hàng. E.g., We apologize for the billing discrepancy on your monthly statement.
-- store credit /stɔːr ˈkred.ɪt/ (n): tiền tín dụng mua hàng. E.g., Customers can choose between a full refund or store credit.
-- compliance /kəmˈplaɪ.əns/ (n): sự tuân thủ quy chuẩn pháp lý. E.g., All departments must ensure strict regulatory compliance.
+- discrepancy /dɪˈskrep.ən.si/ (noun): sự sai sót trong đơn hàng. E.g., We apologize for the billing discrepancy on your monthly statement.
+- store credit /stɔːr ˈkred.ɪt/ (noun): tiền tín dụng mua hàng. E.g., Customers can choose between a full refund or store credit.
+- shipping /ˈʃɪp.ɪŋ/ (noun): vận chuyển hàng hóa. E.g., Please double-check customs invoices before international shipping.
+- replacement /rɪˈpleɪs.mənt/ (noun): sản phẩm thay thế. E.g., Unrepairable devices qualify for an immediate store replacement.
 
 # TRANSCRIPT
 [00:00.00] Hello Ms. Adams, this is Eric from Client Support following up on ticket number 8902 regarding your order.
 :: Việt: Xin chào bà Adams, đây là Eric từ Bộ phận Hỗ trợ Khách hàng theo dõi mã yêu cầu số 8902 liên quan đến đơn hàng của bà.
-:: IPA: /həˈloʊ mɪz. ˈædəmz, ðɪs ɪz ˈerɪk frʌm ˈklaɪənt səˈpɔːrt ˈfɑːloʊɪŋ ʌp ɑːn ˈtɪkət ˈnʌmbər eɪt naɪn oʊ tuː rɪˈɡɑːrdɪŋ jɔːr ˈɔːrdər./
+:: IPA: /həˈloʊ mɪz ˈædəmz, ðɪs ɪz ˈerɪk frʌm ˈklaɪənt səˈpɔːrt ˈfɑːloʊɪŋ ʌp ɑːn ˈtɪkət ˈnʌmbər eɪt naɪn oʊ tuː rɪˈɡɑːrdɪŋ jɔːr ˈɔːrdər./
 
 [00:05.20] We sincerely apologize for the shipping discrepancy where an incorrect item size was delivered to your address last week.
 :: Việt: Chúng tôi chân thành xin lỗi vì sự sai sót trong vận chuyển khi một sản phẩm sai kích thước đã được giao đến địa chỉ của bà tuần trước.
@@ -3554,35 +3618,36 @@ Q3: How was the replacement item sent?
 export const LESSON_Q3_062_MD = `---
 id: listen_toeic_q3_062
 title: "Residential Property Open House & Mortgage Options"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Real Estate", "Residential", "Mortgage"]
 ---
 
 # VOCABULARY
-- open house /ˈoʊ.pən haʊs/ (n): sự kiện mở cửa cho khách tham quan nhà. E.g., The real estate agency is holding an open house this Sunday.
-- mortgage /ˈmɔːr.ɡɪdʒ/ (n): khoản vay thế chấp mua nhà. E.g., Buyers can choose between fixed-rate and adjustable-rate mortgages.
-- renovation /ˌren.əˈveɪ.ʃən/ (n): sự cải tạo, nâng cấp. E.g., The kitchen recently underwent a complete modern renovation.
-- protocol /ˈproʊ.t̬ə.kɑːl/ (n): quy trình, nghi thức chuẩn mực. E.g., Emergency safety protocols must be reviewed annually.
+- open house /ˈoʊ.pən haʊs/ (noun): sự kiện mở cửa cho khách tham quan nhà. E.g., The real estate agency is holding an open house this Sunday.
+- mortgage /ˈmɔːr.ɡɪdʒ/ (noun): khoản vay thế chấp mua nhà. E.g., Buyers can choose between fixed-rate and adjustable-rate mortgages.
+- prospective /prəˈspek.tɪv/ (adj): tiềm năng (khách hàng/ứng viên). E.g., Sales brochures help prospective buyers compare floor plans.
+- buyers /ˈbaɪ.ɚz/ (noun): người mua, khách hàng doanh nghiệp. E.g., First-time home buyers can apply for lower mortgage rates.
 
 # TRANSCRIPT
 [00:00.00] Good morning prospective buyers, welcome to the open house showcase for Mapleside Estates.
 :: Việt: Chào buổi sáng các người mua tiềm năng, chào mừng đến với buổi tham quan căn hộ mẫu tại Mapleside Estates.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ prəˈspektɪv ˈbaɪərz, ˈwelkəm tuː ði ˈoʊpən haʊs ˈʃoʊˌkeɪs fɔːr ˈmeɪpəlsaɪd ɪˈsteɪts./
+:: IPA: /ɡʊd ˈmɔːnɪŋ prəˈspektɪv ˈbaɪəz, ˈwelkəm tuː ði ˈəʊpən haʊs ˈʃəʊˌkeɪs fɔː ˈmeɪpəlsaɪd ɪˈsteɪts./
 
 [00:05.30] This newly constructed two-story home features four spacious bedrooms, energy-efficient appliances, and a private backyard.
 :: Việt: Căn nhà hai tầng mới xây này có bốn phòng ngủ rộng rãi, các thiết bị tiết kiệm năng lượng và sân sau riêng tư.
-:: IPA: /ðɪs ˈnuːli kənˈstrʌktəd tuː ˈstɔːri hoʊm ˈfiːtʃərz fɔːr ˈspeɪʃəs ˈbeˌdruːmz, ˈenərdʒi ɪˈfɪʃənt əˈplaɪənsəz, ənd ə ˈpraɪvət ˈbæˌkjɑːrd./
+:: IPA: /ðɪs ˈnuːli kənˈstrʌktəd tuː ˈstɔːri həʊm ˈfiːtʃəz fɔː ˈspeɪʃəs ˈbeˌdruːmz, ˈenədʒi ɪˈfɪʃənt əˈplaɪənsəz, ənd ə ˈpraɪvət ˈbæˌkjɑːd./
 
 [00:10.80] Our preferred lending partners are stationed in the living room today to offer free mortgage consultations.
 :: Việt: Các đối tác cho vay ưu tiên của chúng tôi đang có mặt tại phòng khách hôm nay để tư vấn khoản vay thế chấp miễn phí.
-:: IPA: /ˈaʊər prəˈfɜːrd ˈlendɪŋ ˈpɑːrtnərz ɑːr ˈsteɪʃənd ɪn ðə ˈlɪvɪŋ ruːm təˈdeɪ tuː ˈɔːfər friː ˈmɔːrɡədʒ ˌkɑːnsəlˈteɪʃənz./
+:: IPA: /ˈaʊə prəˈfɜːd ˈlendɪŋ ˈpɑːtnəz ɑː ˈsteɪʃənd ɪn ðə ˈlɪvɪŋ ruːm təˈdeɪ tuː ˈɔːfə friː ˈmɔːɡədʒ ˌkɒnsəlˈteɪʃənz./
 
 [00:16.10] If you submit a purchase offer before 5 PM today, the developer will cover all closing costs.
 :: Việt: Nếu quý vị nộp đề nghị mua trước 5 giờ chiều nay, nhà phát triển sẽ chi trả toàn bộ chi phí hoàn tất thủ tục.
-:: IPA: /ɪf juː səbˈmɪt ə ˈpɜːrtʃəs ˈɔːfər bɪˈfɔːr faɪv ˌpiː ˈem təˈdeɪ, ðə dɪˈveləpər wɪl ˈkʌvər ɔːl ˈkloʊzɪŋ kɑːsts./
+:: IPA: /ɪf juː səbˈmɪt ə ˈpɜːtʃəs ˈɔːfə bɪˈfɔː faɪv ˌpiː ˈem təˈdeɪ, ðə dɪˈveləpə wɪl ˈkʌvə ɔːl ˈkləʊzɪŋ kɒsts./
 
 # QUIZ
 Q1: What feature is highlighted about the Mapleside Estates property?
@@ -3613,14 +3678,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Aviation", "Logistics", "Freight"]
 ---
 
 # VOCABULARY
 - temperature-controlled /ˈtem.pɚ.ə.tʃɚ kənˈtroʊld/ (adj): kiểm soát nhiệt độ. E.g., Pharmaceutical products require temperature-controlled air freight containers.
-- perishables /ˈper.ɪ.ʃə.bəlz/ (n): hàng hóa dễ hư hỏng. E.g., Cold storage units keep perishables fresh during long-haul flights.
-- customs inspection /ˈkʌs.təmz ɪnˈspek.ʃən/ (n): sự kiểm tra hải quan. E.g., Express air cargo undergoes expedited customs inspection.
-- initiative /ɪˈnɪʃ.ə.t̬ɪv/ (n): sáng kiến đổi mới. E.g., Management launched a green initiative to reduce corporate carbon footprints.
+- logistics /ləˈdʒɪs.tɪks/ (noun): hậu cần, kho vận. E.g., Real-time tracking streamlines our global logistics operations.
+- operational /ˌɑː.pəˈreɪ.ʃən.əl/ (adj): thuộc vận hành, đang hoạt động. E.g., All safety procedures remain strictly operational during maintenance.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
 
 # TRANSCRIPT
 [00:00.00] Hello logistics team, this is an operational update regarding Express Flight 704 to London.
@@ -3668,14 +3734,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Construction", "Project Management", "Safety"]
 ---
 
 # VOCABULARY
-- contractor /ˈkɑːn.træk.tɚ/ (n): nhà thầu. E.g., Sub-contractors must follow site electrical safety protocols.
-- scaffolding /ˈskæf.əl.dɪŋ/ (n): giàn giáo. E.g., Inspect all scaffolding structures before allowing workers on upper levels.
-- milestone /ˈmaɪl.stoʊn/ (n): cột mốc dự án. E.g., Completing the concrete foundation represents a key project milestone.
-- efficiency /ɪˈfɪʃ.ən.si/ (n): tính hiệu quả, năng suất. E.g., Upgraded server hardware enhances internal operational efficiency.
+- scaffolding /ˈskæf.əl.dɪŋ/ (noun): giàn giáo. E.g., Inspect all scaffolding structures before allowing workers on upper levels.
+- supervisors /ˈsuː.pɚ.vaɪ.zɚz/ (noun): người giám sát, quản lý trực tiếp. E.g., Floor supervisors collect shift inspection checklists every evening.
+- weekly /ˈwiːk.li/ (adj): hàng tuần. E.g., Operations leads attend a brief weekly status call on Mondays.
+- safety /ˈseɪf.ti/ (noun): sự an toàn. E.g., Routine inspections enforce strict workplace safety guidelines.
 
 # TRANSCRIPT
 [00:00.00] Attention all site supervisors, here is our weekly progress and safety brief for the Plaza Tower construction site.
@@ -3719,35 +3786,36 @@ Q3: What indoor tasks should the ground crew focus on tomorrow?
 export const LESSON_Q3_065_MD = `---
 id: listen_toeic_q3_065
 title: "Restaurant Menu Redesign & Food Safety Standards"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Restaurant", "Hospitality", "Food Safety"]
 ---
 
 # VOCABULARY
-- seasonal ingredients /ˈsiː.zən.əl ɪnˈɡriː.di.ənts/ (n): nguyên liệu theo mùa. E.g., Our autumn menu features locally sourced seasonal ingredients.
-- cross-contamination /krɑːs kənˌtæm.əˈneɪ.ʃən/ (n): sự nhiễm khuẩn chéo. E.g., Separate cutting boards prevent cross-contamination between raw meat and vegetables.
-- dietary restriction /ˈdaɪ.ə.ter.i rɪˈstrɪk.ʃən/ (n): chế độ ăn kiêng. E.g., Inform the waiter if you have any severe gluten dietary restrictions.
-- confidentiality /ˌkɑːn.fə.den.ʃiˈæl.ə.t̬i/ (n): tính bảo mật thông tin. E.g., Staff signed non-disclosure agreements to preserve client confidentiality.
+- seasonal ingredients /ˈsiː.zən.əl ɪnˈɡriː.di.ənts/ (noun): nguyên liệu theo mùa. E.g., Our autumn menu features locally sourced seasonal ingredients.
+- cross-contamination /krɑːs kənˌtæm.əˈneɪ.ʃən/ (noun): sự nhiễm khuẩn chéo. E.g., Separate cutting boards prevent cross-contamination between raw meat and vegetables.
+- dietary restriction /ˈdaɪ.ə.ter.i rɪˈstrɪk.ʃən/ (noun): chế độ ăn kiêng. E.g., Inform the waiter if you have any severe gluten dietary restrictions.
+- launch /lɔːntʃ/ (noun / verb): ra mắt, sự ra mắt sản phẩm. E.g., The official launch event will take place next month.
 
 # TRANSCRIPT
 [00:00.00] Good afternoon kitchen staff, I want to briefly go over the launch of our new autumn dinner menu starting tonight.
 :: Việt: Chào buổi chiều nhân viên bếp, tôi muốn điểm qua nhanh việc ra mắt thực đơn tối mùa thu mới của chúng ta bắt đầu từ tối nay.
-:: IPA: /ɡʊd ˌæftərˈnuːn ˈkɪtʃən stæf, aɪ wɑːnt tuː ˈbriːfli ɡoʊ ˈoʊvər ðə lɔːntʃ ʌv ˈaʊər nuː ˈɔːtəm ˈdɪnər ˈmenju ˈstɑːrtɪŋ təˈnaɪt./
+:: IPA: /ɡʊd ˌæftəˈnuːn ˈkɪtʃən stæf, aɪ wɒnt tuː ˈbriːfli ɡəʊ ˈəʊvə ðə lɔːntʃ ʌv ˈaʊə nuː ˈɔːtəm ˈdɪnə ˈmenju ˈstɑːtɪŋ təˈnaɪt./
 
 [00:05.30] We have introduced five seasonal seafood dishes, all prepared using organic ingredients from local suppliers.
 :: Việt: Chúng ta đã đưa vào 5 món hải sản theo mùa, tất cả đều được chế biến từ các nguyên liệu hữu cơ từ các nhà cung cấp địa phương.
-:: IPA: /wiː hæv ˌɪntrəˈduːst faɪv ˈsiːzənəl ˈsiːˌfuːd ˈdɪʃəz, ɔːl priˈperd ˈjuːzɪŋ ɔːrˈɡænɪk ˌɪnˈɡriːdiənts frʌm ˈloʊkəl səˈplaɪərz./
+:: IPA: /wiː hæv ˌɪntrəˈduːst faɪv ˈsiːzənəl ˈsiːˌfuːd ˈdɪʃəz, ɔːl priˈpeəd ˈjuːzɪŋ ɔːˈɡænɪk ˌɪnˈɡriːdiənts frʌm ˈləʊkəl səˈplaɪəz./
 
 [00:10.80] To accommodate guests with dietary restrictions, clear allergen labels have been added to our printed menus.
 :: Việt: Để đáp ứng những khách hàng có chế độ ăn kiêng đặc biệt, các nhãn cảnh báo chất gây dị ứng rõ ràng đã được thêm vào thực đơn in.
-:: IPA: /tuː əˈkɑːməˌdeɪt ɡests wɪð ˈdaɪəˌteri riˈstrɪkʃənz, klɪr ˈælərdʒən ˈleɪbəlz hæv bɪn ˈædəd tuː ˈaʊər ˈprɪntɪd ˈmenjuz./
+:: IPA: /tuː əˈkɒməˌdeɪt ɡests wɪð ˈdaɪəˌteri riˈstrɪkʃənz, klɪə ˈælədʒən ˈleɪbəlz hæv bɪn ˈædəd tuː ˈaʊə ˈprɪntɪd ˈmenjuz./
 
 [00:16.10] Please remember that color-coded prep stations must be used strictly to avoid raw ingredient cross-contamination.
 :: Việt: Xin nhớ rằng các trạm sơ chế phân màu phải được sử dụng nghiêm ngặt để tránh nhiễm khuẩn chéo nguyên liệu sống.
-:: IPA: /pliːz rɪˈmembər ðæt ˈkʌlər ˈkoʊdɪd prep ˈsteɪʃənz mʌst biː juːzd ˈstrɪktli tuː əˈvɔɪd rɑː ˌɪnˈɡriːdiənt krɔːs kənˌtæməˈneɪʃən./
+:: IPA: /pliːz rɪˈmembə ðæt ˈkʌlə ˈkəʊdɪd prep ˈsteɪʃənz mʌst biː juːzd ˈstrɪktli tuː əˈvɔɪd rɔː ˌɪnˈɡriːdiənt krɔːs kənˌtæməˈneɪʃən./
 
 # QUIZ
 Q1: How many new seasonal seafood dishes are being introduced tonight?
@@ -3778,19 +3846,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Risk Management", "Business", "Management"]
 ---
 
 # VOCABULARY
-- business continuity /ˈbɪz.nɪs kən.təˈnuː.ə.t̬i/ (n): duy trì hoạt động kinh doanh liên tục. E.g., A robust business continuity plan protects operations during power outages.
-- mitigation /ˌmɪt̬.əˈɡeɪ.ʃən/ (n): sự giảm thiểu rủi ro. E.g., Risk mitigation strategies reduce potential financial losses.
-- vulnerability /ˌvʌl.nɚ.əˈbɪl.ə.t̬i/ (n): điểm yếu trước rủi ro. E.g., Cybersecurity audits identify system vulnerabilities before breaches occur.
-- collaboration /kəˌlæb.əˈreɪ.ʃən/ (n): sự hợp tác làm việc nhóm. E.g., Cross-functional collaboration accelerated the product development cycle.
+- business continuity /ˈbɪz.nɪs kən.təˈnuː.ə.t̬i/ (noun): duy trì hoạt động kinh doanh liên tục. E.g., A robust business continuity plan protects operations during power outages.
+- mitigation /ˌmɪt̬.əˈɡeɪ.ʃən/ (noun): sự giảm thiểu rủi ro. E.g., Risk mitigation strategies reduce potential financial losses.
+- executive /ɪɡˈzek.jə.tɪv/ (adj / noun): cấp quản lý, điều hành. E.g., The executive board will join the call at 2 PM.
+- backup /ˈbæk.ʌp/ (noun / verb): sao lưu dữ liệu. E.g., Please backup all critical files before leaving the office.
 
 # TRANSCRIPT
 [00:00.00] Good morning executive committee, I am presenting our annual enterprise risk management review for this year.
 :: Việt: Chào buổi sáng ủy ban điều hành, tôi xin trình bày bản đánh giá quản lý rủi ro doanh nghiệp hàng năm của chúng ta cho năm nay.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ɪɡˈzekjətɪv kəˈmɪti, aɪ ˌeɪ ˈem prɪˈzentɪŋ ˈaʊər ˈænjuəl ˈentərˌpraɪz rɪsk ˈmænədʒmənt ˌriːˈvjuː fɔːr ðɪs jɪr./
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ɪɡˈzekjətɪv kəˈmɪti, aɪ æm prɪˈzentɪŋ ˈaʊər ˈænjuəl ˈentərˌpraɪz rɪsk ˈmænədʒmənt ˌriːˈvjuː fɔːr ðɪs jɪr./
 
 [00:05.30] Recent simulation tests confirmed that our offsite data backup systems can restore full operational capability within fifteen minutes.
 :: Việt: Các bài kiểm tra mô phỏng gần đây đã xác nhận rằng hệ thống sao lưu dữ liệu bên ngoài của chúng ta có thể khôi phục hoàn toàn khả năng vận hành trong vòng 15 phút.
@@ -3829,35 +3898,36 @@ Q3: How is the enterprise further strengthening business continuity across branc
 export const LESSON_Q3_067_MD = `---
 id: listen_toeic_q3_067
 title: "Seasonal Apparel Launch & Store Display Guidelines"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Retail", "Fashion", "Merchandising"]
 ---
 
 # VOCABULARY
-- apparel /əˈpær.əl/ (n): trang phục, quần áo. E.g., The new winter apparel line will arrive in stores next week.
-- merchandise /ˈmɝː.tʃən.daɪz/ (v, n): hàng hóa, kế hoạch trưng bày. E.g., Store staff should merchandise window displays according to visual guidelines.
-- inventory count /ˈɪn.vən.tɔːr.i kaʊnt/ (n): kiểm kê hàng tồn kho. E.g., Perform a daily inventory count to prevent stock shortages.
-- productivity /ˌproʊ.dʌkˈtɪv.ə.t̬i/ (n): năng suất lao động. E.g., Flexible work schedules contributed to higher employee productivity.
+- apparel /əˈpær.əl/ (noun): trang phục, quần áo. E.g., The new winter apparel line will arrive in stores next week.
+- merchandise /ˈmɝː.tʃən.daɪz/ (noun / verb): hàng hóa, kế hoạch trưng bày. E.g., Store staff should merchandise window displays according to visual guidelines.
+- jacket /ˈdʒæk.ɪt/ (noun): áo khoác ngắn. E.g., This lightweight denim jacket fits my shoulders nicely.
+- regional /ˈriː.dʒən.əl/ (adj): thuộc khu vực, vùng. E.g., Our regional distribution warehouse supplies twelve nearby stores.
 
 # TRANSCRIPT
 [00:00.00] Attention all store managers, this is a briefing on the upcoming release of our winter apparel collection.
 :: Việt: Xin chú ý toàn thể các quản lý cửa hàng, đây là buổi phổ biến thông tin về đợt ra mắt bộ sưu tập trang phục mùa đông sắp tới.
-:: IPA: /əˈtenʃən ɔːl stɔːr ˈmænədʒərz, ðɪs ɪz ə ˈbriːfɪŋ ɑːn ði ˈʌpˌkʌmɪŋ riˈliːs ʌv ˈaʊər ˈwɪntər əˈpærəl kəˈlekʃən./
+:: IPA: /əˈtenʃən ɔːl stɔː ˈmænədʒəz, ðɪs ɪz ə ˈbriːfɪŋ ɒn ði ˈʌpˌkʌmɪŋ riˈliːs ʌv ˈaʊə ˈwɪntə əˈpærəl kəˈlekʃən./
 
 [00:05.30] Shipments of the new jacket line will arrive at regional retail outlets by Wednesday afternoon.
 :: Việt: Các chuyến hàng thuộc dòng áo khoác mới sẽ đến các đại lý bán lẻ trong khu vực trước chiều Thứ Tư.
-:: IPA: /ˈʃɪpmənts ʌv ðə nuː ˈdʒækət laɪn wɪl ərˈaɪv æt ˈriːdʒənəl ˈriːˌteɪl ˈaʊtˌlets baɪ ˈwenzdi ˌæftərˈnuːn./
+:: IPA: /ˈʃɪpmənts ʌv ðə nuː ˈdʒækət laɪn wɪl əˈaɪv æt ˈriːdʒənəl ˈriːˌteɪl ˈaʊtˌlets baɪ ˈwenzdi ˌæftəˈnuːn./
 
 [00:10.80] All front display windows must be updated according to the new visual merchandising guide before doors open on Thursday.
 :: Việt: Tất cả các cửa kính trưng bày phía trước phải được cập nhật theo hướng dẫn trưng bày hình ảnh mới trước khi mở cửa vào Thứ Năm.
-:: IPA: /ɔːl frʌnt dɪˈspleɪ ˈwɪndoʊz mʌst biː əpˈdeɪtɪd əˈkɔːrdɪŋ tuː ðə nuː ˈvɪʒəwəl ˈmɜːrtʃənˌdaɪzɪŋ ɡaɪd bɪˈfɔːr dɔːrz ˈoʊpən ɑːn ˈθɜːrzˌdeɪ./
+:: IPA: /ɔːl frʌnt dɪˈspleɪ ˈwɪndəʊz mʌst biː əpˈdeɪtɪd əˈkɔːdɪŋ tuː ðə nuː ˈvɪʒəwəl ˈmɜːtʃənˌdaɪzɪŋ ɡaɪd bɪˈfɔː dɔːz ˈəʊpən ɒn ˈθɜːzˌdeɪ./
 
 [00:16.10] Promotional discount signs should remain hidden in storage until the official campaign launches on Friday morning.
 :: Việt: Biển quảng cáo giảm giá nên được cất giấu trong kho cho đến khi chiến dịch chính thức bắt đầu vào sáng Thứ Sáu.
-:: IPA: /prəˈmoʊʃənəl dɪˈskaʊnt saɪnz ʃʊd rɪˈmeɪn ˈhɪdən ɪn ˈstɔːrədʒ ənˈtɪl ði əˈfɪʃəl kæmˈpeɪn ˈlɔːntʃəz ɑːn ˈfraɪdi ˈmɔːrnɪŋ./
+:: IPA: /prəˈməʊʃənəl dɪˈskaʊnt saɪnz ʃʊd rɪˈmeɪn ˈhɪdən ɪn ˈstɔːrədʒ ənˈtɪl ði əˈfɪʃəl kæmˈpeɪn ˈlɔːntʃəz ɒn ˈfraɪdi ˈmɔːnɪŋ./
 
 # QUIZ
 Q1: When will shipments of the new jacket line arrive at retail outlets?
@@ -3888,14 +3958,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Logistics", "Courier", "Transportation"]
 ---
 
 # VOCABULARY
-- courier /ˈkʊr.i.ɚ/ (n): nhân viên/ đơn vị chuyển phát nhanh. E.g., Express couriers handle urgent medical package deliveries.
-- dispatch /dɪˈspætʃ/ (v, n): sự điều phối xe/hàng. E.g., The central dispatch unit assigns routes to drivers automatically.
-- fleet /fliːt/ (n): đội xe giao hàng. E.g., Transitioning our delivery fleet to electric vehicles cuts operational costs.
-- optimization /ˌɑːp.tə.məˈzeɪ.ʃən/ (n): sự tối ưu hóa hệ thống. E.g., Code optimization reduced server response times significantly.
+- dispatch /dɪˈspætʃ/ (noun / verb): sự điều phối xe/hàng. E.g., The central dispatch unit assigns routes to drivers automatically.
+- same-day /ˈseɪm.deɪ/ (adj): giao nhận ngay trong ngày. E.g., Metro customers qualify for same-day courier delivery.
+- delivery /dɪˈlɪv.ɚ.i/ (noun): việc giao hàng. E.g., Signature confirmation is required upon package delivery.
+- service /ˈsɜːr.vɪs/ (noun): dịch vụ. E.g., Maintenance crews will restore elevator service before noon.
 
 # TRANSCRIPT
 [00:00.00] Good morning dispatch team, I want to go over our new same-day delivery service protocols.
@@ -3943,14 +4014,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Finance", "Accounting", "Tax"]
 ---
 
 # VOCABULARY
-- deductible /dɪˈdʌk.tə.bəl/ (adj, n): khoản chi phí được khấu trừ thuế. E.g., Business travel expenses are tax deductible if backed by receipts.
-- audit /ˈɑː.dɪt/ (n, v): việc thanh tra thuế. E.g., The tax authority requested financial records for an upcoming audit.
-- reconciliation /ˌrek.ənˌsɪl.iˈeɪ.ʃən/ (n): sự đối chiếu sổ sách. E.g., Monthly bank reconciliation prevents accounting discrepancies.
-- allocate /ˈæl.ə.keɪt/ (v): phân bổ nguồn lực, kinh phí. E.g., Finance leaders agreed to allocate additional funding to research.
+- finance /ˈfaɪ.næns/ (noun): tài chính. E.g., The finance office processes travel reimbursements every Friday.
+- department /dɪˈpɑːrt.mənt/ (noun): phòng ban, bộ phận. E.g., Every department submitted its annual equipment budget.
+- eligible /ˈel.ədʒ.ə.bəl/ (adj): đủ điều kiện, đủ tiêu chuẩn. E.g., All full-time employees are eligible for the benefit.
+- budget /ˈbʌdʒ.ɪt/ (noun): ngân sách. E.g., Finance approved our expanded marketing budget for next quarter.
 
 # TRANSCRIPT
 [00:00.00] Hello finance staff, this is an important reminder regarding our upcoming fiscal year-end tax filings.
@@ -3998,19 +4070,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["HR", "Training", "Development"]
 ---
 
 # VOCABULARY
-- upskilling /ˈʌpˌskɪl.ɪŋ/ (n): nâng cao kỹ năng cho nhân viên. E.g., Investing in employee upskilling boosts company productivity and retention.
-- curriculum /kəˈrɪk.jə.ləm/ (n): chương trình đào tạo. E.g., The leadership curriculum includes project management workshops.
-- certification /ˌsɝː.t̬ə.fəˈkeɪ.ʃən/ (n): chứng chỉ chuyên môn. E.g., Participants receive an accredited project management certification upon completion.
-- prioritize /praɪˈɔːr.ə.taɪz/ (v): ưu tiên xử lý trước. E.g., Customer support specialists prioritize high-urgency inquiries.
+- upskilling /ˈʌpˌskɪl.ɪŋ/ (noun): nâng cao kỹ năng cho nhân viên. E.g., Investing in employee upskilling boosts company productivity and retention.
+- curriculum /kəˈrɪk.jə.ləm/ (noun): chương trình đào tạo. E.g., The leadership curriculum includes project management workshops.
+- announce /əˈnaʊns/ (verb): thông báo chính thức. E.g., Management will announce the updated schedule tomorrow morning.
+- executive /ɪɡˈzek.jə.tɪv/ (adj / noun): cấp quản lý, điều hành. E.g., The executive board will join the call at 2 PM.
 
 # TRANSCRIPT
 [00:00.00] Good morning team, I am excited to announce our new executive leadership upskilling program for junior managers.
 :: Việt: Chào buổi sáng cả đội, tôi rất vui mừng được thông báo về chương trình nâng cao kỹ năng lãnh đạo điều hành mới dành cho các quản lý cấp trung.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ tiːm, aɪ ˌeɪ ˈem ɪkˈsaɪtəd tuː əˈnaʊns ˈaʊər nuː ɪɡˈzekjətɪv ˈliːdərˌʃɪp ʌpˈskɪlɪŋ ˈproʊˌɡræm fɔːr ˈdʒuːnjər ˈmænədʒərz./
+:: IPA: /ɡʊd ˈmɔːrnɪŋ tiːm, aɪ æm ɪkˈsaɪtəd tuː əˈnaʊns ˈaʊər nuː ɪɡˈzekjətɪv ˈliːdərˌʃɪp ʌpˈskɪlɪŋ ˈproʊˌɡræm fɔːr ˈdʒuːnjər ˈmænədʒərz./
 
 [00:05.30] The four-week online curriculum covers strategic decision-making, financial forecasting, and team conflict resolution.
 :: Việt: Chương trình học trực tuyến 4 tuần bao gồm ra quyết định chiến lược, dự báo tài chính và giải quyết xung đột trong đội ngũ.
@@ -4053,14 +4126,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Facility", "Maintenance", "Office"]
 ---
 
 # VOCABULARY
-- HVAC /ˌeɪtʃ.væk/ (n): hệ thống sưởi, thông gió và điều hòa không khí. E.g., Routine HVAC filter replacements improve indoor air quality.
-- maintenance window /ˈmeɪn.tən.əns ˈwɪn.doʊ/ (n): khung thời gian bảo trì. E.g., System updates will take place during the weekend maintenance window.
-- thermostat /ˈθɝː.mə.stæt/ (n): bộ điều chỉnh nhiệt độ. E.g., Centralized digital thermostats help optimize building energy consumption.
-- streamline /ˈstriːm.laɪn/ (v): tinh giản, tổ chức hợp lý hóa. E.g., The corporate restructure aims to streamline reporting channels.
+- HVAC /ˌeɪtʃ.væk/ (noun): hệ thống sưởi, thông gió và điều hòa không khí. E.g., Routine HVAC filter replacements improve indoor air quality.
+- maintenance window /ˈmeɪn.tən.əns ˈwɪn.doʊ/ (noun): khung thời gian bảo trì. E.g., System updates will take place during the weekend maintenance window.
+- announcement /əˈnaʊns.mənt/ (noun): thông báo. E.g., Everyone listened carefully to the safety announcement.
+- maintenance /ˈmeɪn.tən.əns/ (noun): sự bảo trì, bảo dưỡng. E.g., Routine maintenance is required for all HVAC systems.
 
 # TRANSCRIPT
 [00:00.00] Attention all office tenants, this is an announcement from the Facilities Management Office regarding Building B.
@@ -4104,35 +4178,36 @@ Q3: What advice does Facilities Management give to staff working this Saturday?
 export const LESSON_Q3_072_MD = `---
 id: listen_toeic_q3_072
 title: "Airline Premium Lounge & Boarding Gate Announcement"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Aviation", "Passenger Services", "Airport"]
 ---
 
 # VOCABULARY
-- priority boarding /ˈpraɪ.ɔːr.ə.t̬i ˈbɔːr.dɪŋ/ (n): việc lên máy bay ưu tiên. E.g., Business class passengers enjoy priority boarding at Gate 12.
-- complimentary amenity /ˌkɑːm.pləˈmen.t̬ɚ.i əˈmen.ə.t̬i/ (n): tiện ích miễn phí. E.g., The lounge offers complimentary amenities including Wi-Fi and hot meals.
-- connection /kəˈnek.ʃən/ (n): chuyến bay chuyển tiếp. E.g., Passengers with tight flight connections should contact gate staff immediately.
-- authorization /ˌɑː.θɚ.əˈzeɪ.ʃən/ (n): sự cấp phép chính thức. E.g., Purchase orders require senior management authorization.
+- priority boarding /ˈpraɪ.ɔːr.ə.t̬i ˈbɔːr.dɪŋ/ (noun): việc lên máy bay ưu tiên. E.g., Business class passengers enjoy priority boarding at Gate 12.
+- loyalty /ˈlɔɪ.əl.ti/ (noun): chương trình khách hàng thân thiết. E.g., Active loyalty club members may board via the priority lane.
+- passport /ˈpæs.pɔːrt/ (noun): hộ chiếu. E.g., Please have your valid passport ready before reaching Gate 15.
+- assistance /əˈsɪs.təns/ (noun): sự hỗ trợ, giúp đỡ. E.g., Passengers requiring special assistance may board at this time.
 
 # TRANSCRIPT
 [00:00.00] Attention passengers on Horizon Airways Flight 308 to Tokyo, we are ready to begin boarding at Gate 15.
 :: Việt: Xin chú ý các hành khách trên Chuyến bay 308 của Horizon Airways đi Tokyo, chúng tôi đã sẵn sàng bắt đầu cho lên máy bay tại Cửa 15.
-:: IPA: /əˈtenʃən ˈpæsəndʒərz ɑːn hərˈaɪzən ˈerˌweɪz flaɪt θriː oʊ eɪt tuː ˈtoʊkiˌoʊ, wiː ɑːr ˈredi tuː bɪˈɡɪn ˈbɔːrdɪŋ æt ɡeɪt fɪfˈtiːn./
+:: IPA: /əˈtenʃən ˈpæsəndʒəz ɒn həˈaɪzən ˈeəˌweɪz flaɪt θriː əʊ eɪt tuː ˈtəʊkiˌəʊ, wiː ɑː ˈredi tuː bɪˈɡɪn ˈbɔːdɪŋ æt ɡeɪt fɪfˈtiːn./
 
 [00:05.30] We now invite first-class passengers and active loyalty club members to proceed to the priority lane.
 :: Việt: Bây giờ chúng tôi mời các hành khách hạng nhất và hội viên câu lạc bộ khách hàng thân thiết di chuyển đến làn ưu tiên.
-:: IPA: /wiː naʊ ˌɪnˈvaɪt ˌfɜːrstˈklæs ˈpæsəndʒərz ənd ˈæktɪv ˈlɔɪəlti klʌb ˈmembərz tuː prəˈsiːd tuː ðə praɪˈɔːrəti leɪn./
+:: IPA: /wiː naʊ ˌɪnˈvaɪt ˌfɜːstˈklæs ˈpæsəndʒəz ənd ˈæktɪv ˈlɔɪəlti klʌb ˈmembəz tuː prəˈsiːd tuː ðə praɪˈɔːrəti leɪn./
 
 [00:10.80] Please have your passport and digital boarding pass open on your smartphone to ensure a smooth boarding process.
 :: Việt: Vui lòng mở sẵn hộ chiếu và thẻ lên máy bay điện tử trên điện thoại thông minh của quý vị để đảm bảo quá trình lên máy bay diễn ra suôn sẻ.
-:: IPA: /pliːz hæv jɔːr ˈpæˌspɔːrt ənd ˈdɪdʒətəl ˈbɔːrdɪŋ pæs ˈoʊpən ɑːn jɔːr ˈsmɑːrtˌfoʊn tuː enˈʃʊr ə smuːð ˈbɔːrdɪŋ ˈprɑːˌses./
+:: IPA: /pliːz hæv jɔː ˈpæˌspɔːt ənd ˈdɪdʒətəl ˈbɔːdɪŋ pæs ˈəʊpən ɒn jɔː ˈsmɑːtˌfəʊn tuː enˈʃʊə ə smuːð ˈbɔːdɪŋ ˈprɒˌses./
 
 [00:16.10] Passengers requiring special assistance or traveling with young children may also board at this time.
 :: Việt: Hành khách cần sự trợ giúp đặc biệt hoặc đi cùng trẻ nhỏ cũng có thể lên máy bay vào lúc này.
-:: IPA: /ˈpæsəndʒərz riˈkwaɪərɪŋ ˈspeʃəl əˈsɪstəns ɔːr ˈtrævəlɪŋ wɪð jʌŋ ˈtʃɪldrən meɪ ˈɔːlsoʊ bɔːrd æt ðɪs taɪm./
+:: IPA: /ˈpæsəndʒəz riˈkwaɪərɪŋ ˈspeʃəl əˈsɪstəns ɔː ˈtrævəlɪŋ wɪð jʌŋ ˈtʃɪldrən meɪ ˈɔːlsəʊ bɔːd æt ðɪs taɪm./
 
 # QUIZ
 Q1: Which flight is preparing for boarding at Gate 15?
@@ -4163,14 +4238,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["UI/UX", "Software", "Product Design"]
 ---
 
 # VOCABULARY
-- accessibility /əkˌses.əˈbɪl.ə.t̬i/ (n): khả năng truy cập/sử dụng. E.g., App accessibility standards ensure visually impaired users can navigate easily.
-- wireframe /ˈwaɪər.freɪm/ (n): bản phác thảo giao diện. E.g., The UX designer created interactive wireframes for testing.
-- usability testing /juː.zəˈbɪl.ə.t̬i ˈtest.ɪŋ/ (n): việc kiểm thử khả năng sử dụng. E.g., Usability testing revealed navigation confusion among elderly users.
-- consensus /kənˈsen.səs/ (n): sự đồng thuận chung. E.g., Committee members reached a consensus on the new budget proposal.
+- accessibility /əkˌses.əˈbɪl.ə.t̬i/ (noun): khả năng truy cập/sử dụng. E.g., App accessibility standards ensure visually impaired users can navigate easily.
+- wireframe /ˈwaɪər.freɪm/ (noun): bản phác thảo giao diện. E.g., The UX designer created interactive wireframes for testing.
+- product /ˈprɑː.dʌkt/ (noun): sản phẩm. E.g., Our flagship product earned top reliability ratings this year.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
 
 # TRANSCRIPT
 [00:00.00] Good morning product team, I want to share the user testing feedback from our mobile app redesign sprint.
@@ -4214,35 +4290,36 @@ Q3: What will the UI team deliver by tomorrow afternoon?
 export const LESSON_Q3_074_MD = `---
 id: listen_toeic_q3_074
 title: "Hotel Dynamic Pricing & Overbooking Strategy"
-audio_url: "tts://en-US"
+audio_url: "tts://en-GB"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-GB"
 tags: ["Hospitality", "Revenue", "Management"]
 ---
 
 # VOCABULARY
-- dynamic pricing /daɪˈnæm.ɪk ˈpraɪ.sɪŋ/ (n): định giá linh hoạt. E.g., Dynamic pricing algorithms adjust room rates during peak holiday seasons.
-- occupancy rate /ˈɑː.kjə.pən.si reɪt/ (n): tỷ lệ lấp đầy phòng. E.g., Our weekend occupancy rate reached ninety-eight percent.
-- revenue per available room (RevPAR) /ˈrev.ə.nuː pɚ əˈveɪ.lə.bəl ruːm/ (n): doanh thu trên mỗi phòng hiện có. E.g., RevPAR increased by twelve percent following rate optimization.
-- discrepancy /dɪˈskrep.ən.si/ (n): sự sai lệch, khác biệt số liệu. E.g., The internal audit detected an accounting discrepancy in inventory logs.
+- dynamic pricing /daɪˈnæm.ɪk ˈpraɪ.sɪŋ/ (noun): định giá linh hoạt. E.g., Dynamic pricing algorithms adjust room rates during peak holiday seasons.
+- occupancy rate /ˈɑː.kjə.pən.si reɪt/ (noun): tỷ lệ lấp đầy phòng. E.g., Our weekend occupancy rate reached ninety-eight percent.
+- revenue per available room (RevPAR) /ˈrev.ə.nuː pɚ əˈveɪ.lə.bəl ruːm/ (noun): doanh thu trên mỗi phòng hiện có. E.g., Please review the term "revenue per available room (RevPAR)" before the next business update.
+- executive /ɪɡˈzek.jə.tɪv/ (adj / noun): cấp quản lý, điều hành. E.g., The executive board will join the call at 2 PM.
 
 # TRANSCRIPT
 [00:00.00] Good afternoon executive committee, here is our revenue management report for the third quarter.
 :: Việt: Chào buổi chiều ban điều hành, đây là báo cáo quản lý doanh thu của chúng ta trong quý 3.
-:: IPA: /ɡʊd ˌæftərˈnuːn ɪɡˈzekjətɪv kəˈmɪti, hiːr ɪz ˈaʊər ˈrevəˌnuː ˈmænədʒmənt riˈpɔːrt fɔːr ðə θɜːrd ˈkwɔːrtər./
+:: IPA: /ɡʊd ˌæftəˈnuːn ɪɡˈzekjətɪv kəˈmɪti, hiːr ɪz ˈaʊə ˈrevəˌnuː ˈmænədʒmənt riˈpɔːt fɔː ðə θɜːd ˈkwɔːtə./
 
 [00:05.30] By implementing automated dynamic pricing algorithms, our average daily room rate increased by fourteen percent.
 :: Việt: Nhờ triển khai các thuật toán định giá linh hoạt tự động, giá phòng trung bình hàng ngày của chúng ta đã tăng 14%.
-:: IPA: /baɪ ˈɪmpləˌmentɪŋ ˈɔːtəˌmeɪtɪd daɪˈnæmɪk ˈpraɪsɪŋ ˈælɡərˌɪðəmz, ˈaʊər ˈævərɪdʒ ˈdeɪli ruːm reɪt ˌɪnˈkriːst baɪ ˈfɔːrˈtiːn pərˈsent./
+:: IPA: /baɪ ˈɪmpləˌmentɪŋ ˈɔːtəˌmeɪtɪd daɪˈnæmɪk ˈpraɪsɪŋ ˈælɡərˌɪðəmz, ˈaʊə ˈævərɪdʒ ˈdeɪli ruːm reɪt ˌɪnˈkriːst baɪ ˈfɔːˈtiːn pəˈsent./
 
 [00:10.80] Furthermore, overall hotel occupancy maintained an impressive ninety-one percent throughout the summer season.
 :: Việt: Hơn nữa, tỷ lệ lấp đầy phòng tổng thể của khách sạn đã duy trì ở mức ấn tượng 91% trong suốt mùa hè.
-:: IPA: /ˈfɜːrðərˌmɔːr, ˈoʊvərˌɔːl hoʊˈtel ˈɑːkjəpənsi meɪnˈteɪnd æn ˌɪmˈpresɪv ˈnaɪnti wʌn pərˈsent θruˈaʊt ðə ˈsʌmər ˈsiːzən./
+:: IPA: /ˈfɜːðəˌmɔː, ˈəʊvərˌɔːl həʊˈtel ˈɒkjəpənsi meɪnˈteɪnd æn ˌɪmˈpresɪv ˈnaɪnti wʌn pəˈsent θruˈaʊt ðə ˈsʌmə ˈsiːzən./
 
 [00:16.10] We will adjust our autumn pricing strategy next week to capture corporate travel bookings for upcoming conferences.
 :: Việt: Chúng ta sẽ điều chỉnh chiến lược giá mùa thu vào tuần tới để thu hút các đơn đặt phòng du lịch công tác cho các hội nghị sắp tới.
-:: IPA: /wiː wɪl əˈdʒʌst ˈaʊər ˈɔːtəm ˈpraɪsɪŋ ˈstrætədʒi nekst wiːk tuː ˈkæptʃər ˈkɔːrpərət ˈtrævəl ˈbʊkɪŋz fɔːr ˈʌpˌkʌmɪŋ ˈkɑːnfərənsəz./
+:: IPA: /wiː wɪl əˈdʒʌst ˈaʊə ˈɔːtəm ˈpraɪsɪŋ ˈstrætədʒi nekst wiːk tuː ˈkæptʃə ˈkɔːpərət ˈtrævəl ˈbʊkɪŋz fɔː ˈʌpˌkʌmɪŋ ˈkɒnfərənsəz./
 
 # QUIZ
 Q1: By what percentage did the average daily room rate increase in Q3?
@@ -4273,14 +4350,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["E-Commerce", "Fintech", "Security"]
 ---
 
 # VOCABULARY
-- payment gateway /ˈpeɪ.mənt ˈɡeɪt.weɪ/ (n): cổng thanh toán trực tuyến. E.g., Integrating a new payment gateway allows customers to pay via digital wallets.
-- fraud detection /frɑːd dɪˈtek.ʃən/ (n): việc phát hiện gian lận. E.g., AI-powered fraud detection flags suspicious credit card transactions.
-- chargeback /ˈtʃɑːrdʒ.bæk/ (n): sự hoàn tiền do tranh chấp. E.g., Reducing merchant chargeback rates improves payment processor standing.
-- feasibility /ˌfiː.zəˈbɪl.ə.t̬i/ (n): tính khả thi của dự án. E.g., Engineers conducted a detailed feasibility study before construction.
+- payment gateway /ˈpeɪ.mənt ˈɡeɪt.weɪ/ (noun): cổng thanh toán trực tuyến. E.g., Integrating a new payment gateway allows customers to pay via digital wallets.
+- fraud detection /frɑːd dɪˈtek.ʃən/ (noun): việc phát hiện gian lận. E.g., AI-powered fraud detection flags suspicious credit card transactions.
+- chargeback /ˈtʃɑːrdʒ.bæk/ (noun): sự hoàn tiền do tranh chấp. E.g., Reducing merchant chargeback rates improves payment processor standing.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
 
 # TRANSCRIPT
 [00:00.00] Hello e-commerce development team, I have an important update regarding our online payment processing infrastructure.
@@ -4289,7 +4367,7 @@ tags: ["E-Commerce", "Fintech", "Security"]
 
 [00:05.30] We have successfully integrated a new AI-driven fraud detection tool into our main checkout payment gateway.
 :: Việt: Chúng ta đã tích hợp thành công một công cụ phát hiện gian lận dựa trên AI mới vào cổng thanh toán khi đặt hàng chính.
-:: IPA: /wiː hæv səkˈsesfəli ˈɪntəˌɡreɪtəd ə nuː aɪ ˈdrɪvən frɔːd dɪˈtekʃən tuːl ˈɪntu ˈaʊər meɪn ˈtʃeˌkaʊt ˈpeɪmənt ˈɡeɪˌtweɪ./
+:: IPA: /wiː hæv səkˈsesfəli ˈɪntəˌɡreɪtəd ə nuː ˌeɪ ˈaɪ ˈdrɪvən frɔːd dɪˈtekʃən tuːl ˈɪntu ˈaʊər meɪn ˈtʃeˌkaʊt ˈpeɪmənt ˈɡeɪˌtweɪ./
 
 [00:10.80] This system analyzes buyer location and card authorization patterns in real time to block fraudulent transactions.
 :: Việt: Hệ thống này phân tích vị trí người mua và các mẫu xác thực thẻ theo thời gian thực để ngăn chặn các giao dịch gian lận.
@@ -4328,14 +4406,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Branding", "PR", "Marketing"]
 ---
 
 # VOCABULARY
-- rebranding /ˌriːˈbræn.dɪŋ/ (n): sự tái định vị thương hiệu. E.g., The corporate rebranding includes a new logo and modern website redesign.
-- media kit /ˈmiː.di.ə kɪt/ (n): bộ tài liệu truyền thông. E.g., The media kit contains high-resolution brand logos and executive bios.
-- brand identity /brænd aɪˈden.t̬ə.t̬i/ (n): nhận diện thương hiệu. E.g., Establishing a strong brand identity helps stand out in competitive markets.
-- delegation /ˌdel.əˈɡeɪ.ʃən/ (n): sự phân công, ủy thác trách nhiệm. E.g., Effective managerial delegation empowers team leaders.
+- rebranding /ˌriːˈbræn.dɪŋ/ (noun): sự tái định vị thương hiệu. E.g., The corporate rebranding includes a new logo and modern website redesign.
+- media kit /ˈmiː.di.ə kɪt/ (noun): bộ tài liệu truyền thông. E.g., The media kit contains high-resolution brand logos and executive bios.
+- brand identity /brænd aɪˈden.t̬ə.t̬i/ (noun): nhận diện thương hiệu. E.g., Establishing a strong brand identity helps stand out in competitive markets.
+- official /əˈfɪʃ.əl/ (adj): chính thức. E.g., Wait for official confirmation before booking flights.
 
 # TRANSCRIPT
 [00:00.00] Good morning marketing staff, today marks the official launch of our global corporate rebranding initiative.
@@ -4383,19 +4462,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Real Estate", "Commercial", "Facility"]
 ---
 
 # VOCABULARY
-- expansion /ɪkˈspæn.ʃən/ (n): sự mở rộng. E.g., The commercial office building expansion will double available desk capacity.
-- underground parking /ˌʌn.dɚˈɡraʊnd ˈpɑːr.kɪŋ/ (n): bãi đỗ xe ngầm. E.g., The multi-level underground parking facility accommodates five hundred vehicles.
-- occupancy /ˈɑː.kjə.pən.si/ (n): sự sử dụng/lấp đầy diện tích. E.g., The building reached maximum occupancy within six months of opening.
-- contingency /kənˈtɪn.dʒən.si/ (n): tình huống dự phòng rủi ro. E.g., The project budget incorporates a ten-percent contingency fund.
+- expansion /ɪkˈspæn.ʃən/ (noun): sự mở rộng. E.g., The commercial office building expansion will double available desk capacity.
+- underground parking /ˌʌn.dɚˈɡraʊnd ˈpɑːr.kɪŋ/ (noun): bãi đỗ xe ngầm. E.g., The multi-level underground parking facility accommodates five hundred vehicles.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
+- commercial /kəˈmɜːr.ʃəl/ (adj): thuộc thương mại, kinh doanh. E.g., The bank approved a commercial loan for warehouse expansion.
 
 # TRANSCRIPT
 [00:00.00] Good morning tenants, I am pleased to share an important update regarding our commercial property development.
 :: Việt: Chào buổi sáng các đơn vị thuê, tôi rất vui mừng được chia sẻ một thông báo cập nhật quan trọng liên quan đến việc phát triển bất động sản thương mại của chúng ta.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈtenənts, aɪ ˌeɪ ˈem pliːzd tuː ʃer æn ˌɪmˈpɔːrtənt əpˈdeɪt rɪˈɡɑːrdɪŋ ˈaʊər kəˈmɜːrʃəl ˈprɑːpərti dɪˈveləpmənt./
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈtenənts, aɪ æm pliːzd tuː ʃer æn ˌɪmˈpɔːrtənt əpˈdeɪt rɪˈɡɑːrdɪŋ ˈaʊər kəˈmɜːrʃəl ˈprɑːpərti dɪˈveləpmənt./
 
 [00:05.30] Construction on the new West Wing expansion is progressing smoothly and remains on schedule for completion in November.
 :: Việt: Việc xây dựng khu mở rộng Cánh Tây mới đang diễn ra thuận lợi và vẫn đúng tiến độ để hoàn thành vào tháng 11.
@@ -4438,14 +4518,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Maritime", "Logistics", "Port"]
 ---
 
 # VOCABULARY
-- vessel /ˈves.əl/ (n): tàu biển chở hàng lớn. E.g., The container vessel docked at Berth 4 early this morning.
-- unloading /ʌnˈloʊ.dɪŋ/ (n): việc dỡ hàng. E.g., High-speed cranes accelerated container unloading operations.
-- terminal /ˈtɝː.mə.nəl/ (n): bến/ga cảng biển. E.g., The international container terminal handles thousands of TEUs daily.
-- milestone /ˈmaɪl.stoʊn/ (n): cột mốc quan trọng. E.g., Completing the beta phase marks a critical project milestone.
+- terminal /ˈtɝː.mə.nəl/ (noun): bến/ga cảng biển. E.g., The international container terminal handles thousands of TEUs daily.
+- safety /ˈseɪf.ti/ (noun): sự an toàn. E.g., Routine inspections enforce strict workplace safety guidelines.
+- announcement /əˈnaʊns.mənt/ (noun): thông báo. E.g., Everyone listened carefully to the safety announcement.
+- shipping /ˈʃɪp.ɪŋ/ (noun): vận chuyển hàng hóa. E.g., Please double-check customs invoices before international shipping.
 
 # TRANSCRIPT
 [00:00.00] Attention terminal workers, this is a safety announcement from the Port Authority Operations Center.
@@ -4493,19 +4574,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["IT", "Project Management", "Software"]
 ---
 
 # VOCABULARY
-- downtime /ˈdaʊn.taɪm/ (n): thời gian hệ thống ngừng hoạt động. E.g., Scheduled server maintenance downtime will last two hours.
-- migration /maɪˈɡreɪ.ʃən/ (n): sự chuyển đổi hệ thống. E.g., The cloud database migration was completed with zero data loss.
-- backup /ˈbæk.ʌp/ (n, v): sao lưu dữ liệu. E.g., Always perform a full system backup before updating software.
-- benchmark /ˈbentʃ.mɑːrk/ (n): tiêu chuẩn đánh giá, mốc chuẩn so sánh. E.g., The quarterly report sets a new performance benchmark for the industry.
+- downtime /ˈdaʊn.taɪm/ (noun): thời gian hệ thống ngừng hoạt động. E.g., Scheduled server maintenance downtime will last two hours.
+- migration /maɪˈɡreɪ.ʃən/ (noun): sự chuyển đổi hệ thống. E.g., The cloud database migration was completed with zero data loss.
+- infrastructure /ˈɪn.frəˌstrʌk.tʃər/ (noun): hạ tầng (mạng/máy chủ). E.g., Moving to a cloud infrastructure reduces server maintenance costs.
+- department /dɪˈpɑːrt.mənt/ (noun): phòng ban, bộ phận. E.g., Every department submitted its annual equipment budget.
 
 # TRANSCRIPT
 [00:00.00] Good afternoon employees, this is an important technical alert from the IT Infrastructure Department.
 :: Việt: Chào buổi chiều toàn thể nhân viên, đây là thông báo kỹ thuật quan trọng từ Bộ phận Hạ tầng CNTT.
-:: IPA: /ɡʊd ˌæftərˈnuːn emˈplɔɪiz, ðɪs ɪz æn ˌɪmˈpɔːrtənt ˈteknɪkəl əˈlɜːrt frʌm ði ɪt ˌɪnfrəˈstrʌktʃər dɪˈpɑːrtmənt./
+:: IPA: /ɡʊd ˌæftərˈnuːn emˈplɔɪiz, ðɪs ɪz æn ˌɪmˈpɔːrtənt ˈteknɪkəl əˈlɜːrt frʌm ði ˌaɪ ˈtiː ˌɪnfrəˈstrʌktʃər dɪˈpɑːrtmənt./
 
 [00:05.30] Our scheduled cloud database migration is set to take place this Saturday from 10 PM until 2 AM.
 :: Việt: Việc di dời cơ sở dữ liệu đám mây theo kế hoạch của chúng ta dự kiến diễn ra vào Thứ Bảy tuần này từ 10 giờ đêm đến 2 giờ sáng.
@@ -4548,23 +4630,24 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Banking", "Finance", "Credit"]
 ---
 
 # VOCABULARY
-- line of credit /laɪn əv ˈkred.ɪt/ (n): hạn mức tín dụng. E.g., The bank approved an extension on the company's revolving line of credit.
-- interest rate /ˈɪn.trɪst reɪt/ (n): lãi suất. E.g., Negotiating a lower interest rate reduces corporate borrowing costs.
-- covenant /ˈkʌv.ə.nənt/ (n): điều khoản cam kết tài chính. E.g., Maintaining a healthy debt-to-equity ratio satisfies loan covenants.
-- workflow /ˈwɝːk.floʊ/ (n): quy trình làm việc. E.g., Automating administrative tasks optimizes team workflow.
+- line of credit /laɪn əv ˈkred.ɪt/ (noun): hạn mức tín dụng. E.g., The bank approved an extension on the company's revolving line of credit.
+- interest rate /ˈɪn.trɪst reɪt/ (noun): lãi suất. E.g., Negotiating a lower interest rate reduces corporate borrowing costs.
+- commercial /kəˈmɜːr.ʃəl/ (adj): thuộc thương mại, kinh doanh. E.g., The bank approved a commercial loan for warehouse expansion.
+- banking /ˈbæŋ.kɪŋ/ (noun): ngành ngân hàng, nghiệp vụ ngân hàng. E.g., Online banking makes international wire transfers much faster.
 
 # TRANSCRIPT
 [00:00.00] Hello Mr. Sterling, this is Evelyn from Commercial Banking Relationship Services following up on your account.
 :: Việt: Xin chào ông Sterling, đây là Evelyn từ Bộ phận Dịch vụ Quan hệ Khách hàng Doanh nghiệp gọi điện theo dõi tài khoản của ông.
-:: IPA: /həˈloʊ ˈmɪstər. ˈstɜːrlɪŋ, ðɪs ɪz ˈevələn frʌm kəˈmɜːrʃəl ˈbæŋkɪŋ riˈleɪʃənˌʃɪp ˈsɜːrvəsəz ˈfɑːloʊɪŋ ʌp ɑːn jɔːr əˈkaʊnt./
+:: IPA: /həˈloʊ ˈmɪstər ˈstɜːrlɪŋ, ðɪs ɪz ˈevələn frʌm kəˈmɜːrʃəl ˈbæŋkɪŋ riˈleɪʃənˌʃɪp ˈsɜːrvəsəz ˈfɑːloʊɪŋ ʌp ɑːn jɔːr əˈkaʊnt./
 
 [00:05.30] I am pleased to inform you that our credit committee has approved the annual renewal of your ten-million-dollar line of credit.
 :: Việt: Tôi rất vui được thông báo với ông rằng ủy ban tín dụng của chúng tôi đã phê duyệt việc gia hạn hàng năm cho hạn mức tín dụng 10 triệu đô la của ông.
-:: IPA: /aɪ ˌeɪ ˈem pliːzd tuː ˌɪnˈfɔːrm juː ðæt ˈaʊər ˈkredət kəˈmɪti hæz əˈpruːvd ði ˈænjuəl rɪˈnuːəl ʌv jɔːr ten ˈmɪljən ˈdɑːlər laɪn ʌv ˈkredət./
+:: IPA: /aɪ æm pliːzd tuː ˌɪnˈfɔːrm juː ðæt ˈaʊər ˈkredət kəˈmɪti hæz əˈpruːvd ði ˈænjuəl rɪˈnuːəl ʌv jɔːr ten ˈmɪljən ˈdɑːlər laɪn ʌv ˈkredət./
 
 [00:10.80] Based on your company's strong credit score, we lowered your floating interest rate by twenty-five basis points.
 :: Việt: Dựa trên điểm tín dụng tốt của công ty ông, chúng tôi đã giảm lãi suất thả nổi của ông xuống 25 điểm cơ bản.
@@ -4599,35 +4682,36 @@ Q3: What must Mr. Sterling do before the end of the month to complete the renewa
 export const LESSON_Q3_081_MD = `---
 id: listen_toeic_q3_081
 title: "MICE International Convention & Catering Setup"
-audio_url: "tts://en-US"
+audio_url: "tts://en-AU"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-AU"
 tags: ["Hospitality", "Event", "MICE"]
 ---
 
 # VOCABULARY
-- convention /kənˈven.ʃən/ (n): hội nghị/hội thảo lớn. E.g., The annual medical convention attracted two thousand delegates.
-- catering setup /ˈkeɪ.t̬ɚ.ɪŋ ˈset.ʌp/ (n): việc sắp xếp dịch vụ ăn uống. E.g., Banquet staff prepared the catering setup in Grand Ballroom A.
-- delegate /ˈdel.ə.ɡət/ (n): đại biểu tham dự hội nghị. E.g., Registered delegates receive conference badges and program materials.
-- compliance /kəmˈplaɪ.əns/ (n): sự tuân thủ quy chuẩn pháp lý. E.g., All departments must ensure strict regulatory compliance.
+- delegate /ˈdel.ə.ɡət/ (noun): đại biểu tham dự hội nghị. E.g., Registered delegates receive conference badges and program materials.
+- operational /ˌɑː.pəˈreɪ.ʃən.əl/ (adj): thuộc vận hành, đang hoạt động. E.g., All safety procedures remain strictly operational during maintenance.
+- international /ˌɪn.t̬ɚˈnæʃ.ən.əl/ (adj): quốc tế. E.g., We handle international customs clearance for export shipments.
+- opening /ˈoʊ.pən.ɪŋ/ (noun): lễ khai trương / vị trí trống. E.g., We celebrated the grand opening of our fourth branch.
 
 # TRANSCRIPT
 [00:00.00] Good morning event staff, here is our operational brief for the International Tech Summit opening today.
 :: Việt: Chào buổi sáng nhân viên sự kiện, đây là điểm tin vận hành cho buổi khai mạc Hội nghị Tượng đỉnh Công nghệ Quốc tế hôm nay.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ɪˈvent stæf, hiːr ɪz ˈaʊər ˌɑːpərˈeɪʃənəl briːf fɔːr ði ˌɪntərˈnæʃənəl tek ˈsʌmət ˈoʊpənɪŋ təˈdeɪ./
+:: IPA: /ɡʊd ˈmɔːnɪŋ ɪˈvent stæf, hiːr ɪz ˈaʊə ˌɒpərˈeɪʃənəl briːf fɔː ði ˌɪntəˈnæʃənəl tek ˈsʌmət ˈəʊpənɪŋ təˈdeɪ./
 
 [00:05.30] We are expecting over eight hundred delegates in the Grand Ballroom for the morning opening ceremony at 9 AM.
 :: Việt: Chúng ta đang đón tiếp hơn 800 đại biểu tại Phòng đại tiệc cho lễ khai mạc buổi sáng vào lúc 9 giờ sáng.
-:: IPA: /wiː ɑːr ɪkˈspektɪŋ ˈoʊvər eɪt ˈhʌndrəd ˈdeləˌɡeɪts ɪn ðə ɡrænd ˈbɔːlˌruːm fɔːr ðə ˈmɔːrnɪŋ ˈoʊpənɪŋ ˈserəˌmoʊni æt naɪn ˌeɪ ˈem./
+:: IPA: /wiː ɑː ɪkˈspektɪŋ ˈəʊvə eɪt ˈhʌndrəd ˈdeləˌɡeɪts ɪn ðə ɡrænd ˈbɔːlˌruːm fɔː ðə ˈmɔːnɪŋ ˈəʊpənɪŋ ˈserəˌməʊni æt naɪn ˌeɪ ˈem./
 
 [00:10.80] Following the keynote address, a catered buffet lunch will be served in the adjoining Exhibition Hall from noon.
 :: Việt: Sau bài phát biểu chính, tiệc buffet phục vụ tận nơi sẽ được cung cấp tại Nhà Triển lãm kế bên bắt đầu từ giữa trưa.
-:: IPA: /ˈfɑːloʊɪŋ ðə ˈkiːˌnoʊt ˈæˌdres, ə ˈkeɪtərd ˈbʌfət lʌntʃ wɪl biː sɜːrvd ɪn ði əˈdʒɔɪnɪŋ ˌeksəˈbɪʃən hɔːl frʌm nuːn./
+:: IPA: /ˈfɒləʊɪŋ ðə ˈkiːˌnəʊt ˈæˌdres, ə ˈkeɪtəd ˈbʌfət lʌntʃ wɪl biː sɜːvd ɪn ði əˈdʒɔɪnɪŋ ˌeksəˈbɪʃən hɔːl frʌm nuːn./
 
 [00:16.10] Banqueting staff must ensure all coffee refresh stations are fully restocked during the 10:30 AM mid-morning break.
 :: Việt: Nhân viên tiệc phải đảm bảo tất cả các trạm cà phê phục vụ lại được nạp đầy hoàn toàn trong giờ nghỉ giải lao giữa buổi sáng lúc 10:30.
-:: IPA: /ˈbæŋkwətɪŋ stæf mʌst enˈʃʊr ɔːl ˈkɑːfi rɪˈfreʃ ˈsteɪʃənz ɑːr ˈfʊli riˈstɑːkt ˈdʊrɪŋ ðə ten ˈθɜːrˌdiː ˌeɪ ˈem mɪd ˈmɔːrnɪŋ breɪk./
+:: IPA: /ˈbæŋkwətɪŋ stæf mʌst enˈʃʊə ɔːl ˈkɒfi rɪˈfreʃ ˈsteɪʃənz ɑː ˈfʊli riˈstɒkt ˈdʊrɪŋ ðə ten ˈθɜːˌdiː ˌeɪ ˈem mɪd ˈmɔːnɪŋ breɪk./
 
 # QUIZ
 Q1: How many delegates are expected for the opening ceremony in the Grand Ballroom?
@@ -4658,14 +4742,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Aviation", "Maintenance", "Safety"]
 ---
 
 # VOCABULARY
-- maintenance /ˈmeɪn.tən.əns/ (n): sự bảo dưỡng, bảo trì. E.g., Scheduled aircraft maintenance prevents technical delays.
 - hydraulic /haɪˈdrɑː.lɪk/ (adj): thuộc thủy lực. E.g., Mechanics inspected the aircraft's hydraulic fluid levels.
-- clearance /ˈklɪr.əns/ (n): sự cấp phép cất cánh. E.g., The plane received maintenance clearance for departure.
-- protocol /ˈproʊ.t̬ə.kɑːl/ (n): quy trình, nghi thức chuẩn mực. E.g., Emergency safety protocols must be reviewed annually.
+- clearance /ˈklɪr.əns/ (noun): sự cấp phép cất cánh. E.g., The plane received maintenance clearance for departure.
+- sensor /ˈsen.sɚ/ (noun): cảm biến. E.g., Wireless sensors record temperature fluctuations during transit.
+- replacement /rɪˈpleɪs.mənt/ (noun): sản phẩm thay thế. E.g., Unrepairable devices qualify for an immediate store replacement.
 
 # TRANSCRIPT
 [00:00.00] Good morning hangar mechanics, here is our briefing on the routine servicing for Boeing Flight 602.
@@ -4713,14 +4798,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Media", "Production", "Entertainment"]
 ---
 
 # VOCABULARY
-- permit /ˈpɝː.mɪt/ (n): giấy phép quay phim. E.g., The crew secured municipal permits for shooting in the historic district.
-- schedule /ˈskedʒ.uːl/ (n, v): lịch trình. E.g., Weather disruptions forced us to adjust our filming schedule.
-- crew /kruː/ (n): đoàn làm phim. E.g., The camera crew prepared equipment for the morning scene.
-- initiative /ɪˈnɪʃ.ə.t̬ɪv/ (n): sáng kiến đổi mới. E.g., Management launched a green initiative to reduce corporate carbon footprints.
+- permit /ˈpɝː.mɪt/ (noun): giấy phép quay phim. E.g., The crew secured municipal permits for shooting in the historic district.
+- schedule /ˈskedʒ.uːl/ (noun / verb): lịch trình. E.g., Weather disruptions forced us to adjust our filming schedule.
+- crew /kruː/ (noun): đoàn làm phim. E.g., The camera crew prepared equipment for the morning scene.
+- production /prəˈdʌk.ʃən/ (noun): sự sản xuất, dây chuyền sản xuất. E.g., Automated sensors doubled factory production efficiency.
 
 # TRANSCRIPT
 [00:00.00] Attention production crew, here is our filming schedule update for scene twelve at City Hall Park.
@@ -4768,14 +4854,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Banking", "Finance", "Risk Management"]
 ---
 
 # VOCABULARY
-- appraisal /əˈpreɪ.zəl/ (n): sự thẩm định giá trị. E.g., Independent real estate appraisal verified the collateral's market value.
-- default /dɪˈfɑːlt/ (n, v): sự vỡ nợ. E.g., Assessing borrower financial ratios reduces loan default rates.
-- liquidity /lɪˈkwɪd.ə.t̬i/ (n): tính thanh khoản. E.g., The company maintained high liquidity to cover short-term debt obligations.
-- efficiency /ɪˈfɪʃ.ən.si/ (n): tính hiệu quả, năng suất. E.g., Upgraded server hardware enhances internal operational efficiency.
+- appraisal /əˈpreɪ.zəl/ (noun): sự thẩm định giá trị. E.g., Independent real estate appraisal verified the collateral's market value.
+- liquidity /lɪˈkwɪd.ə.t̬i/ (noun): tính thanh khoản. E.g., The company maintained high liquidity to cover short-term debt obligations.
+- underwriting /ˈʌn.dɚˌraɪ.tɪŋ/ (noun): thẩm định bảo hiểm / bảo lãnh phát hành. E.g., Automated underwriting tools speed up insurance claim reviews.
+- logistics /ləˈdʒɪs.tɪks/ (noun): hậu cần, kho vận. E.g., Real-time tracking streamlines our global logistics operations.
 
 # TRANSCRIPT
 [00:00.00] Good morning underwriting committee, I want to review the credit risk assessment for the Apex Logistics loan application.
@@ -4823,19 +4910,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Energy", "Renewable", "Engineering"]
 ---
 
 # VOCABULARY
-- turbine /ˈtɝː.baɪn/ (n): tua-bin điện gió. E.g., Modern offshore wind turbines generate clean electricity efficiently.
-- capacity /kəˈpæs.ə.t̬i/ (n): công suất. E.g., The wind farm expanded its total power generation capacity.
-- grid integration /ɡrɪd ˌɪn.t̬əˈɡreɪ.ʃən/ (n): sự hòa mạng lưới điện. E.g., Successful grid integration guarantees stable power distribution to urban centers.
-- confidentiality /ˌkɑːn.fə.den.ʃiˈæl.ə.t̬i/ (n): tính bảo mật thông tin. E.g., Staff signed non-disclosure agreements to preserve client confidentiality.
+- turbine /ˈtɝː.baɪn/ (noun): tua-bin điện gió. E.g., Modern offshore wind turbines generate clean electricity efficiently.
+- grid integration /ɡrɪd ˌɪn.t̬əˈɡreɪ.ʃən/ (noun): sự hòa mạng lưới điện. E.g., Successful grid integration guarantees stable power distribution to urban centers.
+- stakeholders /ˈsteɪkˌhoʊl.dɚz/ (noun): các bên liên quan. E.g., Key stakeholders approved the sustainable energy roadmap.
+- output /ˈaʊt.pʊt/ (noun): sản lượng, đầu ra. E.g., Plant output increased by fifteen percent after upgrading machinery.
 
 # TRANSCRIPT
 [00:00.00] Good afternoon stakeholders, I am pleased to report on Phase Two of our offshore wind farm installation project.
 :: Việt: Chào buổi chiều các bên liên quan, tôi rất vui mừng được báo cáo về Giai đoạn 2 của dự án lắp đặt trang trại điện gió ngoài khơi của chúng ta.
-:: IPA: /ɡʊd ˌæftərˈnuːn ˈsteɪkˌhoʊldərz, aɪ ˌeɪ ˈem pliːzd tuː riˈpɔːrt ɑːn feɪz tuː ʌv ˈaʊər ˈɔːfˈʃɔːr waɪnd fɑːrm ˌɪnstəˈleɪʃən ˈprɑːdʒekt./
+:: IPA: /ɡʊd ˌæftərˈnuːn ˈsteɪkˌhoʊldərz, aɪ æm pliːzd tuː riˈpɔːrt ɑːn feɪz tuː ʌv ˈaʊər ˈɔːfˈʃɔːr waɪnd fɑːrm ˌɪnstəˈleɪʃən ˈprɑːdʒekt./
 
 [00:05.30] Mechanics successfully erected fifteen new heavy-duty wind turbines off the northern coastline this past month.
 :: Việt: Các thợ cơ khí đã dựng thành công 15 tua-bin gió hạng nặng mới ngoài khơi bờ biển phía bắc trong tháng qua.
@@ -4878,14 +4966,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Pharma", "Logistics", "Cold Chain"]
 ---
 
 # VOCABULARY
-- cold chain /koʊld tʃeɪn/ (n): chuỗi cung ứng lạnh. E.g., Vaccine delivery requires an unbroken cold chain.
-- sensor /ˈsen.sɚ/ (n): cảm biến. E.g., Wireless sensors record temperature fluctuations during transit.
-- regulatory compliance /ˈreɡ.jə.lə.tɔːr.i kəmˈplaɪ.əns/ (n): sự tuân thủ quy định pháp lý. E.g., Strict cold chain tracking maintains regulatory compliance.
-- collaboration /kəˌlæb.əˈreɪ.ʃən/ (n): sự hợp tác làm việc nhóm. E.g., Cross-functional collaboration accelerated the product development cycle.
+- cold chain /koʊld tʃeɪn/ (noun): chuỗi cung ứng lạnh. E.g., Vaccine delivery requires an unbroken cold chain.
+- sensor /ˈsen.sɚ/ (noun): cảm biến. E.g., Wireless sensors record temperature fluctuations during transit.
+- warehouse /ˈwer.haʊs/ (noun): nhà kho, kho hàng. E.g., Barcodes track every pallet entering the central warehouse.
+- logistics /ləˈdʒɪs.tɪks/ (noun): hậu cần, kho vận. E.g., Real-time tracking streamlines our global logistics operations.
 
 # TRANSCRIPT
 [00:00.00] Attention warehouse logistics operators, here is an urgent reminder regarding our pharmaceutical cold chain transport shipments.
@@ -4933,14 +5022,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Legal", "Intellectual Property", "Patent"]
 ---
 
 # VOCABULARY
-- patent /ˈpæt.ənt/ (n): bằng sáng chế. E.g., Filing an international patent application protects corporate technological innovations.
-- trademark /ˈtreɪd.mɑːrk/ (n): thương hiệu, nhãn hiệu đăng ký. E.g., Registering our brand trademark prevents counterfeit market imitation.
-- infringement /ɪnˈfrɪndʒ.mənt/ (n): sự vi phạm bản quyền. E.g., The legal team issued a cease-and-desist letter regarding copyright infringement.
-- productivity /ˌproʊ.dʌkˈtɪv.ə.t̬i/ (n): năng suất lao động. E.g., Flexible work schedules contributed to higher employee productivity.
+- patent /ˈpæt.ənt/ (noun): bằng sáng chế. E.g., Filing an international patent application protects corporate technological innovations.
+- trademark /ˈtreɪd.mɑːrk/ (noun): thương hiệu, nhãn hiệu đăng ký. E.g., Registering our brand trademark prevents counterfeit market imitation.
+- executive /ɪɡˈzek.jə.tɪv/ (adj / noun): cấp quản lý, điều hành. E.g., The executive board will join the call at 2 PM.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
 
 # TRANSCRIPT
 [00:00.00] Good morning executive board, I have an important update regarding our international intellectual property portfolio.
@@ -4988,14 +5078,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["E-Commerce", "Customs", "Trade"]
 ---
 
 # VOCABULARY
 - cross-border /krɑːs ˈbɔːr.dɚ/ (adj): xuyên biên giới. E.g., Cross-border e-commerce sales expanded rapidly across Asian markets.
-- customs duty /ˈkʌs.təmz ˈduː.ti/ (n): thuế hải quan. E.g., Calculating accurate customs duty upfront speeds up package clearance.
-- fulfillment /fʊlˈfɪl.mənt/ (n): sự hoàn tất và giao đơn hàng. E.g., Overseas fulfillment hubs reduce delivery lead times for global buyers.
-- optimization /ˌɑːp.tə.məˈzeɪ.ʃən/ (n): sự tối ưu hóa hệ thống. E.g., Code optimization reduced server response times significantly.
+- customs duty /ˈkʌs.təmz ˈduː.ti/ (noun): thuế hải quan. E.g., Calculating accurate customs duty upfront speeds up package clearance.
+- international /ˌɪn.t̬ɚˈnæʃ.ən.əl/ (adj): quốc tế. E.g., We handle international customs clearance for export shipments.
+- shipping /ˈʃɪp.ɪŋ/ (noun): vận chuyển hàng hóa. E.g., Please double-check customs invoices before international shipping.
 
 # TRANSCRIPT
 [00:00.00] Attention international operations team, here is a briefing on our cross-border retail shipping integration.
@@ -5043,14 +5134,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Energy", "Safety", "Nuclear"]
 ---
 
 # VOCABULARY
-- radiation /ˌreɪ.diˈeɪ.ʃən/ (n): bức xạ, phóng xạ. E.g., Automated sensors continuously monitor background radiation levels.
-- containment vessel /kənˈteɪn.mənt ˈves.əl/ (n): lò/vỏ bọc an toàn hạt nhân. E.g., Engineers inspected the integrity of the concrete containment vessel.
-- protocol /ˈproʊ.tə.kɑːl/ (n): quy trình an toàn. E.g., Adhering to nuclear safety protocols protects plant operators.
-- allocate /ˈæl.ə.keɪt/ (v): phân bổ nguồn lực, kinh phí. E.g., Finance leaders agreed to allocate additional funding to research.
+- radiation /ˌreɪ.diˈeɪ.ʃən/ (noun): bức xạ, phóng xạ. E.g., Automated sensors continuously monitor background radiation levels.
+- containment vessel /kənˈteɪn.mənt ˈves.əl/ (noun): lò/vỏ bọc an toàn hạt nhân. E.g., Engineers inspected the integrity of the concrete containment vessel.
+- personnel /ˌpɜːr.səˈnel/ (noun): nhân sự, cán bộ nhân viên. E.g., Authorized personnel must scan ID cards at the security gate.
+- safety /ˈseɪf.ti/ (noun): sự an toàn. E.g., Routine inspections enforce strict workplace safety guidelines.
 
 # TRANSCRIPT
 [00:00.00] Attention all plant personnel, this is a safety announcement from the Health Physics and Safety Office.
@@ -5098,14 +5190,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["EdTech", "Education", "Software"]
 ---
 
 # VOCABULARY
-- Learning Management System (LMS) /ˈlɝː.nɪŋ ˈmæn.ədʒ.mənt ˈsɪs.təm/ (n): hệ thống quản lý học tập. E.g., Teachers track student progress using the online LMS portal.
+- Learning Management System (LMS) /ˈlɝː.nɪŋ ˈmæn.ədʒ.mənt ˈsɪs.təm/ (noun): hệ thống quản lý học tập. E.g., Please review the term "Learning Management System (LMS)" before the next business update.
 - interactive /ˌɪn.t̬ɚˈæk.tɪv/ (adj): tương tác. E.g., Interactive video quizzes improve course completion rates.
-- analytics /ˌæn.əlˈɪt.ɪks/ (n): dữ liệu phân tích. E.g., Course analytics show where students spend the most study time.
-- prioritize /praɪˈɔːr.ə.taɪz/ (v): ưu tiên xử lý trước. E.g., Customer support specialists prioritize high-urgency inquiries.
+- results /rɪˈzʌlts/ (noun): kết quả. E.g., Strong quarterly results exceeded initial revenue forecasts.
+- platform /ˈplæt.fɔːrm/ (noun): sân ga (đường tàu). E.g., The express train departs smoothly from platform four.
 
 # TRANSCRIPT
 [00:00.00] Hello instructional designers, I want to highlight the performance results of our upgraded learning platform.
@@ -5118,7 +5211,7 @@ tags: ["EdTech", "Education", "Software"]
 
 [00:10.80] Furthermore, our new AI dashboard allows instructors to identify struggling students early and send automated study reminders.
 :: Việt: Hơn nữa, bảng điều khiển AI mới của chúng ta cho phép các giảng viên phát hiện sớm học viên gặp khó khăn và gửi nhắc nhở học tập tự động.
-:: IPA: /ˈfɜːrðərˌmɔːr, ˈaʊər nuː aɪ ˈdæʃˌbɔːrd əˈlaʊz ˌɪnˈstrʌktərz tuː aɪˈdentəˌfaɪ ˈstrʌɡəlɪŋ ˈstuːdənts ˈɜːrli ənd send ˈɔːtəˌmeɪtɪd ˈstʌdi riˈmaɪndərz./
+:: IPA: /ˈfɜːrðərˌmɔːr, ˈaʊər nuː ˌeɪ ˈaɪ ˈdæʃˌbɔːrd əˈlaʊz ˌɪnˈstrʌktərz tuː aɪˈdentəˌfaɪ ˈstrʌɡəlɪŋ ˈstuːdənts ˈɜːrli ənd send ˈɔːtəˌmeɪtɪd ˈstʌdi riˈmaɪndərz./
 
 [00:16.10] We will deploy the new mobile offline learning feature across all iOS and Android devices by the end of July.
 :: Việt: Chúng ta sẽ triển khai tính năng học ngoại tuyến trên di động mới trên tất cả thiết bị iOS và Android trước cuối tháng 7.
@@ -5153,14 +5246,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Food Safety", "Supply Chain", "Logistics"]
 ---
 
 # VOCABULARY
-- traceability /ˌtreɪ.səˈbɪl.ə.t̬i/ (n): khả năng truy xuất nguồn gốc. E.g., QR codes provide complete farm-to-table food supply chain traceability.
-- recall /rɪˈkɑːl/ (v, n): sự thu hồi sản phẩm. E.g., Rapid lot identification minimizes the scope of food safety recalls.
-- distribution center /ˌdɪs.trɪˈbjuː.ʃən ˈsen.t̬ɚ/ (n): trung tâm phân phối. E.g., Produce shipments are inspected before leaving the distribution center.
-- streamline /ˈstriːm.laɪn/ (v): tinh giản, tổ chức hợp lý hóa. E.g., The corporate restructure aims to streamline reporting channels.
+- traceability /ˌtreɪ.səˈbɪl.ə.t̬i/ (noun): khả năng truy xuất nguồn gốc. E.g., QR codes provide complete farm-to-table food supply chain traceability.
+- distribution center /ˌdɪs.trɪˈbjuː.ʃən ˈsen.t̬ɚ/ (noun): trung tâm phân phối. E.g., Produce shipments are inspected before leaving the distribution center.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
+- safety /ˈseɪf.ti/ (noun): sự an toàn. E.g., Routine inspections enforce strict workplace safety guidelines.
 
 # TRANSCRIPT
 [00:00.00] Attention retail operations partners, here is an update on our farm-to-table food safety tracking initiative.
@@ -5208,19 +5302,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Hospitality", "Real Estate", "Tourism"]
 ---
 
 # VOCABULARY
-- beachfront /ˈbiːtʃ.frʌnt/ (adj, n): bờ biển, sát biển. E.g., The resort features fifty luxury beachfront villas with private pools.
-- hospitality /ˌhɑː.spɪˈtæl.ə.t̬i/ (n): ngành dịch vụ khách sạn - nhà hàng. E.g., Delivering world-class hospitality is our resort's primary mission.
-- reservation /ˌrez.ɚˈveɪ.ʃən/ (n): sự đặt phòng, việc giữ chỗ. E.g., VIP guests can manage their resort reservations via our mobile app.
-- authorization /ˌɑː.θɚ.əˈzeɪ.ʃən/ (n): sự cấp phép chính thức. E.g., Purchase orders require senior management authorization.
+- present /prɪˈzent/ (verb): trình bày, thuyết trình. E.g., Directors will present quarterly revenue targets at nine o clock.
+- luxury /ˈlʌk.ʃɚ.i/ (adj): sang trọng, cao cấp. E.g., Guests enjoy oceanfront balconies at the luxury resort.
+- official /əˈfɪʃ.əl/ (adj): chính thức. E.g., Wait for official confirmation before booking flights.
+- opening /ˈoʊ.pən.ɪŋ/ (noun): lễ khai trương / vị trí trống. E.g., We celebrated the grand opening of our fourth branch.
 
 # TRANSCRIPT
 [00:00.00] Good morning travel partners, I am thrilled to present our newest luxury property, the Azure Beach Resort.
 :: Việt: Chào buổi sáng các đối tác du lịch, tôi rất vui mừng được giới thiệu bất động sản nghỉ dưỡng cao cấp mới nhất của chúng tôi, Azure Beach Resort.
-:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈtrævəl ˈpɑːrtnərz, aɪ ˌeɪ ˈem θrɪld tuː prɪˈzent ˈaʊər ˈnuːəst ˈlʌɡʒəri ˈprɑːpərti, ði ˈæʒər biːtʃ rɪˈzɔːrt./
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈtrævəl ˈpɑːrtnərz, aɪ æm θrɪld tuː prɪˈzent ˈaʊər ˈnuːəst ˈlʌɡʒəri ˈprɑːpərti, ði ˈæʒər biːtʃ rɪˈzɔːrt./
 
 [00:05.30] Situated on fifty acres of coastline, the resort features sixty private villas, an infinity pool, and a world-class spa.
 :: Việt: Nằm trên 50 mẫu Anh bờ biển, khu nghỉ dưỡng có 60 biệt thự riêng tư, một hồ bơi vô cực và một spa đẳng cấp thế giới.
@@ -5263,14 +5358,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Agritech", "Agriculture", "IoT"]
 ---
 
 # VOCABULARY
-- livestock /ˈlaɪv.stɑːk/ (n): vật nuôi, gia súc. E.g., Wearable IoT sensors monitor livestock vital signs around the clock.
-- sensor /ˈsen.sɚ/ (n): cảm biến. E.g., Smart collars contain biometric sensors that record body temperature.
-- herd /hɝːd/ (n): đàn gia súc. E.g., The software tracks the daily movement patterns of the entire herd.
-- consensus /kənˈsen.səs/ (n): sự đồng thuận chung. E.g., Committee members reached a consensus on the new budget proposal.
+- livestock /ˈlaɪv.stɑːk/ (noun): vật nuôi, gia súc. E.g., Wearable IoT sensors monitor livestock vital signs around the clock.
+- sensor /ˈsen.sɚ/ (noun): cảm biến. E.g., Smart collars contain biometric sensors that record body temperature.
+- herd /hɝːd/ (noun): đàn gia súc. E.g., The software tracks the daily movement patterns of the entire herd.
+- demonstration /ˌdem.ənˈstreɪ.ʃən/ (noun): buổi trình diễn sản phẩm, demo. E.g., Join our live software demonstration in conference room B.
 
 # TRANSCRIPT
 [00:00.00] Hello agricultural tech representatives, welcome to our demonstration of the Smart Farm Livestock Collar.
@@ -5318,14 +5414,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Insurance", "Safety", "Real Estate"]
 ---
 
 # VOCABULARY
-- sprinkler system /ˈsprɪŋ.klɚ ˈsɪs.təm/ (n): hệ thống chữa cháy tự động. E.g., Building inspection verified that all emergency sprinkler systems are operational.
-- compliance /kəmˈplaɪ.əns/ (n): sự tuân thủ quy định. E.g., Maintaining fire safety compliance qualifies property owners for lower premiums.
-- hazard /ˈhæz.ɚd/ (n): mối nguy hiểm cháy nổ. E.g., Chemical storage areas must be cleared of flammable hazards.
-- discrepancy /dɪˈskrep.ən.si/ (n): sự sai lệch, khác biệt số liệu. E.g., The internal audit detected an accounting discrepancy in inventory logs.
+- sprinkler system /ˈsprɪŋ.klɚ ˈsɪs.təm/ (noun): hệ thống chữa cháy tự động. E.g., Building inspection verified that all emergency sprinkler systems are operational.
+- compliance /kəmˈplaɪ.əns/ (noun): sự tuân thủ quy định. E.g., Maintaining fire safety compliance qualifies property owners for lower premiums.
+- commercial /kəˈmɜːr.ʃəl/ (adj): thuộc thương mại, kinh doanh. E.g., The bank approved a commercial loan for warehouse expansion.
+- notice /ˈnoʊtəs/ (verb): nhận ra. E.g., Did you notice the change?
 
 # TRANSCRIPT
 [00:00.00] Attention commercial building owners, this is an advisory notice from National Fire and Property Insurance.
@@ -5347,7 +5444,7 @@ tags: ["Insurance", "Safety", "Real Estate"]
 # QUIZ
 Q1: What will fire safety inspectors verify during the annual audit?
 * [x] Water sprinklers, smoke detectors, and emergency exit doors
-* [ ] Employee attendance records
+* [ ] Employee attendance and leave management records
 * [ ] Computer server network wiring
 * [ ] Parking lot paving conditions
 -- Explanation: The inspector specifies that they will verify "automated water sprinklers, smoke detectors, and emergency exit doors."
@@ -5373,14 +5470,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Aviation", "Airport", "Operations"]
 ---
 
 # VOCABULARY
-- runway /ˈrʌn.weɪ/ (n): đường băng cất/hạ cánh. E.g., Runway 2 North is temporarily closed for surface resurfacing.
-- gate reassignment /ɡeɪt ˌriː.əˈsaɪn.mənt/ (n): sự phân công lại cửa khởi hành. E.g., Gate reassignments will be displayed on flight information monitors.
-- tarmac /ˈtɑːr.mæk/ (n): đường lăn, khu vực bãi đỗ máy bay. E.g., Ground vehicles must observe strict speed limits on the tarmac.
-- feasibility /ˌfiː.zəˈbɪl.ə.t̬i/ (n): tính khả thi của dự án. E.g., Engineers conducted a detailed feasibility study before construction.
+- runway /ˈrʌn.weɪ/ (noun): đường băng cất/hạ cánh. E.g., Runway 2 North is temporarily closed for surface resurfacing.
+- gate reassignment /ɡeɪt ˌriː.əˈsaɪn.mənt/ (noun): sự phân công lại cửa khởi hành. E.g., Gate reassignments will be displayed on flight information monitors.
+- personnel /ˌpɜːr.səˈnel/ (noun): nhân sự, cán bộ nhân viên. E.g., Authorized personnel must scan ID cards at the security gate.
+- operational /ˌɑː.pəˈreɪ.ʃən.əl/ (adj): thuộc vận hành, đang hoạt động. E.g., All safety procedures remain strictly operational during maintenance.
 
 # TRANSCRIPT
 [00:00.00] Attention airport passengers and airline personnel, this is an operational announcement from Terminal Administration.
@@ -5428,19 +5526,20 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Software", "Gaming", "Beta Testing"]
 ---
 
 # VOCABULARY
-- beta testing /ˈbeɪ.t̬ə ˈtest.ɪŋ/ (n): việc thử nghiệm bản Beta. E.g., Closed beta testing helps developers identify gameplay bugs before official release.
-- frame rate /freɪm reɪt/ (n): tốc độ khung hình (fps). E.g., Optimization tweaks improved frame rate performance on mobile devices.
-- server capacity /ˈsɝː.vɚ kəˈpæs.ə.t̬i/ (n): sức chứa/sức chịu tải của máy chủ. E.g., Scaling server capacity prevents crash issues during peak player logins.
-- delegation /ˌdel.əˈɡeɪ.ʃən/ (n): sự phân công, ủy thác trách nhiệm. E.g., Effective managerial delegation empowers team leaders.
+- beta testing /ˈbeɪ.t̬ə ˈtest.ɪŋ/ (noun): việc thử nghiệm bản Beta. E.g., Closed beta testing helps developers identify gameplay bugs before official release.
+- server capacity /ˈsɝː.vɚ kəˈpæs.ə.t̬i/ (noun): sức chứa/sức chịu tải của máy chủ. E.g., Scaling server capacity prevents crash issues during peak player logins.
+- announce /əˈnaʊns/ (verb): thông báo chính thức. E.g., Management will announce the updated schedule tomorrow morning.
+- update /ˈʌp.deɪt/ (noun): bản cập nhật mới. E.g., Software engineers rolled out a critical security update.
 
 # TRANSCRIPT
 [00:00.00] Hello gaming community, I am thrilled to announce an exciting update regarding our upcoming multiplayer title, Cyber Realm.
 :: Việt: Xin chào cộng đồng game thủ, tôi rất vui mừng được thông báo một thông tin cập nhật thú vị liên quan đến tựa game nhiều người chơi sắp tới của chúng tôi, Cyber Realm.
-:: IPA: /həˈloʊ ˈɡeɪmɪŋ kəˈmjuːnəti, aɪ ˌeɪ ˈem θrɪld tuː əˈnaʊns æn ɪkˈsaɪtɪŋ əpˈdeɪt rɪˈɡɑːrdɪŋ ˈaʊər ˈʌpˌkʌmɪŋ ˈmʌltiˌpleɪər ˈtaɪtəl, ˈsaɪbər relm./
+:: IPA: /həˈloʊ ˈɡeɪmɪŋ kəˈmjuːnəti, aɪ æm θrɪld tuː əˈnaʊns æn ɪkˈsaɪtɪŋ əpˈdeɪt rɪˈɡɑːrdɪŋ ˈaʊər ˈʌpˌkʌmɪŋ ˈmʌltiˌpleɪər ˈtaɪtəl, ˈsaɪbər relm./
 
 [00:05.30] Registration for our closed beta testing phase is now officially open on our community web portal starting today.
 :: Việt: Việc đăng ký cho giai đoạn thử nghiệm closed beta của chúng tôi hiện đã chính thức mở trên cổng thông tin điện tử cộng đồng bắt đầu từ hôm nay.
@@ -5483,14 +5582,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Retail", "Electronics", "Warranty"]
 ---
 
 # VOCABULARY
-- coverage /ˈkʌv.ɚ.ɪdʒ/ (n): phạm vi bảo hành. E.g., The extended warranty coverage includes accidental screen damage.
-- replacement /rɪˈpleɪs.mənt/ (n): sản phẩm thay thế. E.g., Unrepairable devices qualify for an immediate store replacement.
-- malfunction /ˌmælˈfʌŋk.ʃən/ (n, v): sự trục trặc, hỏng hóc. E.g., Technical malfunctions will be repaired free of charge under warranty.
-- contingency /kənˈtɪn.dʒən.si/ (n): tình huống dự phòng rủi ro. E.g., The project budget incorporates a ten-percent contingency fund.
+- replacement /rɪˈpleɪs.mənt/ (noun): sản phẩm thay thế. E.g., Unrepairable devices qualify for an immediate store replacement.
+- customer /ˈkʌs.tə.mɚ/ (noun): khách hàng. E.g., Prompt customer service builds strong brand loyalty.
+- service /ˈsɜːr.vɪs/ (noun): dịch vụ. E.g., Maintenance crews will restore elevator service before noon.
+- introduce /ˌɪn.trəˈduːs/ (verb): giới thiệu. E.g., Let me introduce myself to the whole group.
 
 # TRANSCRIPT
 [00:00.00] Attention shoppers, welcome to the customer service counter at Megatech Electronics.
@@ -5538,14 +5638,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Agriculture", "Organic", "Certification"]
 ---
 
 # VOCABULARY
-- pesticide /ˈpes.tə.saɪd/ (n): thuốc trừ sâu. E.g., Organic farming standards prohibit synthetic chemical pesticides.
-- compliance /kəmˈplaɪ.əns/ (n): sự tuân thủ tiêu chuẩn. E.g., Soil testing verified full compliance with national organic criteria.
-- certification /ˌsɝː.t̬ə.fəˈkeɪ.ʃən/ (n): sự chứng nhận. E.g., Receiving official organic certification opens access to premium export markets.
-- milestone /ˈmaɪl.stoʊn/ (n): cột mốc quan trọng. E.g., Completing the beta phase marks a critical project milestone.
+- compliance /kəmˈplaɪ.əns/ (noun): sự tuân thủ tiêu chuẩn. E.g., Soil testing verified full compliance with national organic criteria.
+- regional /ˈriː.dʒən.əl/ (adj): thuộc khu vực, vùng. E.g., Our regional distribution warehouse supplies twelve nearby stores.
+- announcement /əˈnaʊns.mənt/ (noun): thông báo. E.g., Everyone listened carefully to the safety announcement.
+- department /dɪˈpɑːrt.mənt/ (noun): phòng ban, bộ phận. E.g., Every department submitted its annual equipment budget.
 
 # TRANSCRIPT
 [00:00.00] Good morning regional growers, this is an announcement from the Department of Organic Standards and Compliance.
@@ -5593,14 +5694,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Logistics", "Transport", "Freight"]
 ---
 
 # VOCABULARY
 - intermodal /ˌɪn.t̬ɚˈmoʊ.dəl/ (adj): vận tải đa phương thức. E.g., Intermodal freight shipping reduces overall transport costs and transit time.
-- transfer /trænsˈfɝː/ (v, n): sự trung chuyển hàng hóa. E.g., Container transfer from ship to rail takes approximately two hours.
-- yard /jɑːrd/ (n): bãi chứa/ga đỗ container. E.g., Containers are organized by destination in the central railway yard.
-- benchmark /ˈbentʃ.mɑːrk/ (n): tiêu chuẩn đánh giá, mốc chuẩn so sánh. E.g., The quarterly report sets a new performance benchmark for the industry.
+- transfer /trænsˈfɝː/ (noun / verb): sự trung chuyển hàng hóa. E.g., Container transfer from ship to rail takes approximately two hours.
+- shipping /ˈʃɪp.ɪŋ/ (noun): vận chuyển hàng hóa. E.g., Please double-check customs invoices before international shipping.
+- clients /ˈklaɪ.ənts/ (noun): khách hàng (dịch vụ chuyên nghiệp). E.g., Our consulting team meets international clients every Tuesday.
 
 # TRANSCRIPT
 [00:00.00] Attention shipping clients, this is an update from Pacific Rail and Intermodal Logistics Services.
@@ -5648,14 +5750,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Legal", "Corporate", "Contract"]
 ---
 
 # VOCABULARY
-- Nondisclosure Agreement (NDA) /ˌnɑːn.dɪˈskloʊ.ʒɚ əˈɡriː.mənt/ (n): thỏa thuận bảo mật thông tin. E.g., External contractors must sign a binding nondisclosure agreement before starting work.
-- confidentiality /ˌkɑːn.fə.den.ʃiˈæl.ə.t̬i/ (n): tính bảo mật. E.g., Maintaining client confidentiality is mandatory for all legal counsel.
-- clause /klɑːz/ (n): điều khoản hợp đồng. E.g., The legal team inserted a dispute resolution clause into the agreement.
-- workflow /ˈwɝːk.floʊ/ (n): quy trình làm việc. E.g., Automating administrative tasks optimizes team workflow.
+- Nondisclosure Agreement (NDA) /ˌnɑːn.dɪˈskloʊ.ʒɚ əˈɡriː.mənt/ (noun): thỏa thuận bảo mật thông tin. E.g., External contractors must sign a binding nondisclosure agreement before starting work.
+- department /dɪˈpɑːrt.mənt/ (noun): phòng ban, bộ phận. E.g., Every department submitted its annual equipment budget.
+- compliance /kəmˈplaɪ.əns/ (noun): sự tuân thủ quy định. E.g., Annual audits confirm strict compliance with safety regulations.
+- portal /ˈpɔːr.təl/ (noun): cổng thông tin. E.g., You can access your training materials via the staff portal.
 
 # TRANSCRIPT
 [00:00.00] Good morning department managers, this is a legal compliance reminder regarding corporate partnership contracts.
@@ -5703,14 +5806,15 @@ audio_url: "tts://en-US"
 level: "Intermediate"
 duration: "00:23"
 category: "TOEIC Part 4"
+accent: "en-US"
 tags: ["Hospitality", "Hotel", "Housekeeping"]
 ---
 
 # VOCABULARY
-- housekeeping /ˈhaʊsˌkiː.pɪŋ/ (n): bộ phận buồng phòng. E.g., The housekeeping team cleans and inspects over two hundred guest rooms daily.
-- turn-down service /ˈtɝːn.daʊn ˈsɝː.vɪs/ (n): dịch vụ dọn dẹp phòng buổi tối. E.g., VIP suites receive complimentary evening turn-down service.
-- sanitation /ˌsæn.əˈteɪ.ʃən/ (n): sự vệ sinh, khử trùng. E.g., High-touch bathroom surfaces undergo strict sanitation procedures.
-- compliance /kəmˈplaɪ.əns/ (n): sự tuân thủ quy chuẩn pháp lý. E.g., All departments must ensure strict regulatory compliance.
+- housekeeping /ˈhaʊsˌkiː.pɪŋ/ (noun): bộ phận buồng phòng. E.g., The housekeeping team cleans and inspects over two hundred guest rooms daily.
+- operational /ˌɑː.pəˈreɪ.ʃən.əl/ (adj): thuộc vận hành, đang hoạt động. E.g., All safety procedures remain strictly operational during maintenance.
+- schedule /ˈskedʒ.uːl/ (noun): lịch trình, thời gian biểu. E.g., Teams stayed strictly on schedule throughout the building renovation.
+- scheduled /ˈskedʒ.uːld/ (adj): được lên lịch trình. E.g., System maintenance is scheduled between midnight and two o clock.
 
 # TRANSCRIPT
 [00:00.00] Good morning housekeeping staff, here is our operational brief for today's high-occupancy checkout schedule.

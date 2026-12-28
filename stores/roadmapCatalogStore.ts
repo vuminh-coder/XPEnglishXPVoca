@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { registerSessionStoreHooks } from "./sessionStoreRegistry";
 import {
   readSessionSwr,
   removeSessionSwr,
@@ -365,3 +366,14 @@ export const useRoadmapCatalogStore = create<RoadmapCatalogStoreState>((set, get
     });
   },
 }));
+
+registerSessionStoreHooks("roadmapCatalogStore", {
+  onPurgeSession: () => {
+    useRoadmapCatalogStore.getState().invalidateCache("all");
+  },
+  onAccountChanged: ({ isSameAccount, isSameRealAccountF5 }) => {
+    if (!isSameAccount && !isSameRealAccountF5) {
+      useRoadmapCatalogStore.getState().invalidateCache("all");
+    }
+  },
+});

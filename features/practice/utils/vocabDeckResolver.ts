@@ -10,8 +10,13 @@ import { isPureVocabularyWord } from "./cleanText";
 import { seededShuffle } from "./shuffle";
 import { getBookmarkedWords } from "./bookmark";
 import type { LearnedVocabulary } from "@/shared/types";
+import {
+  getCefrLabelForTheme,
+  type PracticeMacroTab,
+} from "@/features/vocabulary/utils/cefrLevel";
 
-export type PracticeMacroTab = "vocab" | "word-link" | "sentence";
+export type { PracticeMacroTab };
+export { getCefrLabelForTheme };
 export type SmartDeckId = "mistakes" | "bookmarks" | "random";
 
 export interface ResolvedPracticeDeck {
@@ -67,19 +72,6 @@ export function isStudioSessionActive(
     modeVal === "focus-review" ||
     Boolean(searchParams.get("wordId"));
   return hasTheme || hasUnit || hasDeck || isCheckpoint || isReviewQuery;
-}
-
-export function getCefrLabelForTheme(
-  difficulty: number,
-  tier: "basic" | "advanced"
-): string {
-  if (tier === "basic") {
-    return difficulty <= 1 ? "A1" : "A2";
-  }
-  if (difficulty <= 2) return "B1";
-  if (difficulty === 3) return "B2";
-  if (difficulty === 4) return "C1";
-  return "C2";
 }
 
 let cachedAllPureVocabs: (BasicVocabularyItem & { level?: string; themeNameVn?: string })[] | null =

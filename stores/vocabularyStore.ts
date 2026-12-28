@@ -2,19 +2,46 @@ import { create } from "zustand";
 import { Vocabulary, LearnedVocabulary } from "@/shared/types";
 import { useUserStore } from "./userStore";
 import { useDailyChallengeStore } from "./dailyChallengeStore";
-import { useVocabularyCatalogStore } from "./vocabularyCatalogStore";
+import { notifyMarkVocabCachesStale } from "./sessionStoreRegistry";
 import { calculateSM2 } from "@/shared/utils/sm2";
+import {
+  readSessionSwr,
+  removeSessionSwr,
+  trimSessionSwrMap,
+  writeSessionSwr,
+} from "@/shared/lib/sessionSwr";
+
+export const VOCAB_SWR_VERSION = "v1";
+export const VOCAB_SWR_STALE_TIME_MS = 5 * 60 * 1000; // 5 minutes
+export const VOCAB_SESSION_SWR_KEY = "xp_swr_user_vocab_v1";
+const MAX_VOCAB_SESSION_USERS = 4;
+
+export interface CachedUserVocabEntry {
+  data: LearnedVocabulary[];
+  timestamp: number;
+  userId: string;
+  version: string;
+}
+
+export function buildUserVocabSwrKey(userId: string): string {
+  return `${VOCAB_SWR_VERSION}__${userId}__learned`;
+}
 
 interface VocabularyState {
   vocabularies: Vocabulary[];
   learned: LearnedVocabulary[];
+  hasClientHydrated: boolean;
+  vocabCacheTimestamp: number;
   isVocabLoading: boolean;
+  vocabOwnerUserId: string | null;
   vocabSyncError: string | null;
+  markClientHydrated: () => void;
+  hydrateVocabSessionCache: (userId?: string | null) => boolean;
   clearVocabSyncError: () => void;
   resetForUser: (nextUserId?: string | null) => void;
   toggleFavorite: (vocabId: string) => void;
   practiceWord: (vocabId: string, isCorrect: boolean) => void;
-  loadLearnedWords: (userId: string) => Promise<void>;
+  loadLearnedWords: (userId: string, options?: { forceRefresh?: boolean }) => Promise<void>;
   submitReview: (vocabId: string, quality: number) => Promise<boolean>;
   invalidateVocabCache: () => void;
   recordSavedVocabItem: (item: Partial<LearnedVocabulary> & { vocabId: string }) => void;
@@ -38,11 +65,137 @@ const safeFetchWithStatus = async (url: string, options?: RequestInit): Promise<
 };
 
 const isLocalOrGuestId = (userId?: string | null): boolean =>
-  !userId || userId === "local_user" || userId.startsWith("local_user") || userId === "guest_user";
+  !userId ||
+  userId === "local_user" ||
+  userId.startsWith("local_user") ||
+  userId === "guest_user" ||
+  userId.startsWith("guest");
+
+function normalizeProficiencyValue(raw: unknown): number {
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return 0;
+  if (num > 5) return Math.min(5, Math.max(1, Math.round(num / 20)));
+  return Math.min(5, Math.max(0, num));
+}
+
+function sanitizeLearnedItem(raw: unknown, fallbackUserId: string): LearnedVocabulary | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const c = raw as Record<string, unknown>;
+  const vocabId = typeof c.vocabId === "string" ? c.vocabId.trim() : "";
+  if (!vocabId) return null;
+
+  const userId = typeof c.userId === "string" && c.userId.trim() ? c.userId.trim() : fallbackUserId;
+  const proficiency = normalizeProficiencyValue(c.proficiency);
+  const examples = Array.isArray(c.examples)
+    ? c.examples.filter((x): x is string => typeof x === "string").slice(0, 2)
+    : undefined;
+  const synonyms = Array.isArray(c.synonyms)
+    ? c.synonyms.filter((x): x is string => typeof x === "string").slice(0, 5)
+    : undefined;
+  const antonyms = Array.isArray(c.antonyms)
+    ? c.antonyms.filter((x): x is string => typeof x === "string").slice(0, 5)
+    : undefined;
+
+  return {
+    userId,
+    vocabId,
+    proficiency,
+    isLearned: typeof c.isLearned === "boolean" ? c.isLearned : proficiency > 0,
+    lastPracticed: typeof c.lastPracticed === "string" ? c.lastPracticed : null,
+    nextReview: typeof c.nextReview === "string" ? c.nextReview : null,
+    isFavorite: Boolean(c.isFavorite),
+    ...(typeof c.word === "string" ? { word: c.word } : {}),
+    ...(typeof c.phonetic === "string" ? { phonetic: c.phonetic } : {}),
+    ...(typeof c.definition === "string" ? { definition: c.definition } : {}),
+    ...(typeof c.definitionVn === "string" ? { definitionVn: c.definitionVn } : {}),
+    ...(typeof c.pos === "string" ? { pos: c.pos } : {}),
+    ...(typeof c.difficulty === "number" ? { difficulty: c.difficulty } : {}),
+    ...(typeof c.frequency === "number" ? { frequency: c.frequency } : {}),
+    ...(typeof c.themeId === "string" ? { themeId: c.themeId } : {}),
+    ...(examples ? { examples } : {}),
+    ...(synonyms ? { synonyms } : {}),
+    ...(antonyms ? { antonyms } : {}),
+  };
+}
+
+function sanitizeLearnedList(raw: unknown, fallbackUserId: string): LearnedVocabulary[] {
+  if (!Array.isArray(raw)) return [];
+  const clean: LearnedVocabulary[] = [];
+  for (const item of raw) {
+    const parsed = sanitizeLearnedItem(item, fallbackUserId);
+    if (parsed) clean.push(parsed);
+  }
+  return clean;
+}
+
+function sanitizeVocabSessionMap(
+  raw: Record<string, CachedUserVocabEntry> | null
+): Record<string, CachedUserVocabEntry> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const clean: Record<string, CachedUserVocabEntry> = {};
+  for (const [key, entry] of Object.entries(raw)) {
+    if (!entry || typeof entry !== "object") continue;
+    if (entry.version !== VOCAB_SWR_VERSION) continue;
+    if (typeof entry.userId !== "string" || isLocalOrGuestId(entry.userId)) continue;
+    if (key !== buildUserVocabSwrKey(entry.userId)) continue;
+    const list = sanitizeLearnedList(entry.data, entry.userId);
+    clean[key] = {
+      data: list,
+      timestamp: Number(entry.timestamp) || 0,
+      userId: entry.userId,
+      version: VOCAB_SWR_VERSION,
+    };
+  }
+  return trimSessionSwrMap(clean, MAX_VOCAB_SESSION_USERS);
+}
+
+function writeVocabSessionEntry(userId: string, list: LearnedVocabulary[], timestamp: number): void {
+  if (typeof window === "undefined" || isLocalOrGuestId(userId)) return;
+  const existing = sanitizeVocabSessionMap(
+    readSessionSwr<Record<string, CachedUserVocabEntry>>(VOCAB_SESSION_SWR_KEY)
+  );
+  const key = buildUserVocabSwrKey(userId);
+  const nextMap = trimSessionSwrMap(
+    {
+      ...existing,
+      [key]: {
+        data: sanitizeLearnedList(list, userId),
+        timestamp,
+        userId,
+        version: VOCAB_SWR_VERSION,
+      },
+    },
+    MAX_VOCAB_SESSION_USERS
+  );
+  writeSessionSwr(VOCAB_SESSION_SWR_KEY, nextMap);
+}
+
+function markVocabSessionEntryStale(userId?: string | null): void {
+  if (typeof window === "undefined") return;
+  const existing = sanitizeVocabSessionMap(
+    readSessionSwr<Record<string, CachedUserVocabEntry>>(VOCAB_SESSION_SWR_KEY)
+  );
+  if (Object.keys(existing).length === 0) return;
+
+  let changed = false;
+  const nextMap: Record<string, CachedUserVocabEntry> = {};
+  for (const [k, entry] of Object.entries(existing)) {
+    if (!userId || entry.userId === userId) {
+      nextMap[k] = { ...entry, timestamp: 0 };
+      changed = true;
+    } else {
+      nextMap[k] = entry;
+    }
+  }
+  if (changed) {
+    writeSessionSwr(VOCAB_SESSION_SWR_KEY, nextMap);
+  }
+}
 
 function persistLearnedSnapshot(
   updatedList: LearnedVocabulary[],
-  reqUserId: string
+  reqUserId: string,
+  timestamp?: number
 ): void {
   const activeUser = useUserStore.getState().user;
   if (activeUser && activeUser.id === reqUserId) {
@@ -64,6 +217,13 @@ function persistLearnedSnapshot(
     try {
       localStorage.setItem(`xp_voca_learned_${reqUserId}`, JSON.stringify(updatedList));
     } catch {}
+    if (!isLocalOrGuestId(reqUserId)) {
+      writeVocabSessionEntry(
+        reqUserId,
+        updatedList,
+        typeof timestamp === "number" ? timestamp : Date.now()
+      );
+    }
   }
 }
 
@@ -88,8 +248,39 @@ let vocabSessionEpoch = 0;
 export const useVocabularyStore = create<VocabularyState>((set, get) => ({
   vocabularies: [],
   learned: [],
+  hasClientHydrated: false,
+  vocabCacheTimestamp: 0,
   isVocabLoading: false,
+  vocabOwnerUserId: null,
   vocabSyncError: null,
+  markClientHydrated: () => {
+    if (!get().hasClientHydrated) {
+      set({ hasClientHydrated: true });
+    }
+  },
+  hydrateVocabSessionCache: (userId) => {
+    if (typeof window === "undefined" || !userId || isLocalOrGuestId(userId)) {
+      return false;
+    }
+    const map = sanitizeVocabSessionMap(
+      readSessionSwr<Record<string, CachedUserVocabEntry>>(VOCAB_SESSION_SWR_KEY)
+    );
+    const entry = map[buildUserVocabSwrKey(userId)];
+    if (!entry) return false;
+
+    const current = get().learned;
+    const isSameLoaded = lastLoadedUserId === userId && current.length > 0;
+    if (!isSameLoaded) {
+      set({
+        learned: entry.data,
+        vocabCacheTimestamp: entry.timestamp,
+        vocabOwnerUserId: userId,
+      });
+      lastLoadedUserId = userId;
+      lastLoadedVocabTime = entry.timestamp;
+    }
+    return true;
+  },
   clearVocabSyncError: () => set({ vocabSyncError: null }),
   resetForUser: (nextUserId = null) => {
     void nextUserId;
@@ -102,24 +293,30 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
     activeFetchUserId = "";
     lastLoadedVocabTime = 0;
     lastLoadedUserId = "";
-    set({ learned: [], isVocabLoading: false, vocabSyncError: null });
+    if (typeof window !== "undefined") {
+      removeSessionSwr(VOCAB_SESSION_SWR_KEY);
+    }
+    set({
+      learned: [],
+      vocabCacheTimestamp: 0,
+      hasClientHydrated: false,
+      isVocabLoading: false,
+      vocabOwnerUserId: null,
+      vocabSyncError: null,
+    });
   },
-  loadLearnedWords: async (userId) => {
+  loadLearnedWords: async (userId, options = {}) => {
     if (!userId || typeof window === "undefined") return;
 
-    const isSameUser = userId === lastLoadedUserId;
-    // Fast-path: If user data is already loaded in store within last 30s for the same user, avoid redundant network fetch
-    if (
-      isSameUser &&
-      get().learned.length > 0 &&
-      Date.now() - lastLoadedVocabTime < 30_000
-    ) {
-      return;
+    const forceRefresh = Boolean(options.forceRefresh);
+    if (!get().hasClientHydrated) {
+      set({ hasClientHydrated: true });
     }
 
+    const isSameUser = userId === lastLoadedUserId;
     const existingLearned = get().learned;
     const hasForeignItems = existingLearned.some(
-      (item) => item.userId && item.userId !== userId,
+      (item) => item.userId && item.userId !== userId
     );
     const shouldClearBeforeLoad =
       (lastLoadedUserId !== "" && !isSameUser) || hasForeignItems;
@@ -128,37 +325,68 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
       inFlightVocabPromise = null;
       activeFetchUserId = "";
       if (shouldClearBeforeLoad) {
-        set({ learned: [], vocabSyncError: null });
+        set({
+          learned: [],
+          vocabCacheTimestamp: 0,
+          vocabOwnerUserId: null,
+          vocabSyncError: null,
+        });
       } else {
-        set({ vocabSyncError: null });
+        set({ vocabOwnerUserId: null, vocabSyncError: null });
       }
     }
 
-    try {
-      const localData = localStorage.getItem(`xp_voca_learned_${userId}`);
-      if (localData) {
-        const parsed = JSON.parse(localData);
-        if (Array.isArray(parsed) && (!isSameUser || get().learned.length === 0)) {
-          set({ learned: parsed });
-        }
-      } else if (shouldClearBeforeLoad) {
-        set({ learned: [] });
+    // Attempt SWR sessionStorage hydration on same/new user before localStorage fallback
+    if (!forceRefresh && !isLocalOrGuestId(userId)) {
+      get().hydrateVocabSessionCache(userId);
+    }
+
+    // SWR Freshness Check (5-minute TTL = VOCAB_SWR_STALE_TIME_MS)
+    const effectiveTs = get().vocabCacheTimestamp || lastLoadedVocabTime;
+    const isFresh =
+      !forceRefresh &&
+      userId === lastLoadedUserId &&
+      get().learned.length > 0 &&
+      effectiveTs > 0 &&
+      Date.now() - effectiveTs < VOCAB_SWR_STALE_TIME_MS;
+
+    if (isFresh) {
+      if (get().vocabOwnerUserId !== userId) {
+        set({ vocabOwnerUserId: userId });
       }
-    } catch (e) {
-      console.error("Error loading local vocab progress:", e);
-      if (shouldClearBeforeLoad) {
-        set({ learned: [] });
+      return;
+    }
+
+    // LocalStorage fallback if store still empty after sessionStorage check
+    if (get().learned.length === 0) {
+      try {
+        const localData = localStorage.getItem(`xp_voca_learned_${userId}`);
+        if (localData) {
+          const parsed = JSON.parse(localData);
+          if (Array.isArray(parsed)) {
+            const cleanLocal = sanitizeLearnedList(parsed, userId);
+            set({ learned: cleanLocal });
+          }
+        } else if (shouldClearBeforeLoad) {
+          set({ learned: [] });
+        }
+      } catch (e) {
+        console.error("Error loading local vocab progress:", e);
+        if (shouldClearBeforeLoad) {
+          set({ learned: [] });
+        }
       }
     }
 
     lastLoadedUserId = userId;
 
     if (isLocalOrGuestId(userId)) {
+      set({ isVocabLoading: false, vocabOwnerUserId: userId });
       return;
     }
 
     // Deduplicate in-flight requests for the same active user
-    if (inFlightVocabPromise && activeFetchUserId === userId) {
+    if (inFlightVocabPromise && activeFetchUserId === userId && !forceRefresh) {
       return inFlightVocabPromise;
     }
 
@@ -170,15 +398,18 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
     } catch {}
     const controller = new AbortController();
     activeVocabAbortController = controller;
-    set({ isVocabLoading: true });
 
-    // Sync with secure vocab API endpoint
+    // Only enter skeleton loading when no cached data is currently visible on screen (Rule 3)
+    const hadVisibleDataBeforeFetch = get().learned.length > 0;
+    if (!hadVisibleDataBeforeFetch) {
+      set({ isVocabLoading: true });
+    }
+
     inFlightVocabPromise = (async () => {
       try {
         const result = await safeFetchWithStatus("/api/user/vocab", {
           signal: controller.signal,
         });
-        // Discard stale response if user switched accounts or logged out mid-flight (VR-03)
         if (
           controller.signal.aborted ||
           startEpoch !== vocabSessionEpoch ||
@@ -189,39 +420,30 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
         }
 
         if (result.ok && result.json?.success && Array.isArray(result.json.data)) {
-          const mappedList = result.json.data.map((c: any) => ({
-            userId: c.userId,
-            vocabId: c.vocabId,
-            proficiency:
-              typeof c.proficiency === "number" && c.proficiency > 5
-                ? Math.min(5, Math.max(1, Math.round(c.proficiency / 20)))
-                : Math.min(5, Math.max(0, Number(c.proficiency) || 0)),
-            lastPracticed: c.lastPracticed,
-            nextReview: c.nextReview,
-            isFavorite: c.isFavorite,
-            word: c.word,
-            phonetic: c.phonetic,
-            definition: c.definition,
-            definitionVn: c.definitionVn,
-            pos: c.pos,
-            difficulty: c.difficulty,
-            frequency: c.frequency,
-            themeId: c.themeId,
-            examples: c.examples,
-            synonyms: c.synonyms,
-            antonyms: c.antonyms,
-          }));
-          set({ learned: mappedList, vocabSyncError: null });
-          lastLoadedVocabTime = Date.now();
-          lastLoadedUserId = requestedUserId;
-          localStorage.setItem(`xp_voca_learned_${requestedUserId}`, JSON.stringify(mappedList));
-        } else if (result.status === 503 || result.status === 429 || result.status >= 500) {
+          const mappedList = sanitizeLearnedList(result.json.data, requestedUserId);
+          const nowTs = Date.now();
           set({
-            vocabSyncError:
-              result.status === 429
-                ? "Bạn thao tác quá nhanh (429). Vui lòng thử lại sau giây lát."
-                : "Máy chủ kho từ vựng đang tạm gián đoạn (503). Đang hiển thị dữ liệu cục bộ gần nhất.",
+            learned: mappedList,
+            vocabCacheTimestamp: nowTs,
+            vocabOwnerUserId: requestedUserId,
+            vocabSyncError: null,
           });
+          lastLoadedVocabTime = nowTs;
+          lastLoadedUserId = requestedUserId;
+          try {
+            localStorage.setItem(`xp_voca_learned_${requestedUserId}`, JSON.stringify(mappedList));
+          } catch {}
+          writeVocabSessionEntry(requestedUserId, mappedList, nowTs);
+        } else if (result.status === 503 || result.status === 429 || result.status >= 500 || result.status === 0) {
+          // On cold outage or explicit Retry, surface sync error; during quiet background refresh keep stale items cleanly
+          if (!hadVisibleDataBeforeFetch || forceRefresh) {
+            set({
+              vocabSyncError:
+                result.status === 429
+                  ? "Bạn thao tác quá nhanh (429). Vui lòng thử lại sau giây lát."
+                  : "Máy chủ kho từ vựng đang tạm gián đoạn (503). Đang hiển thị dữ liệu cục bộ gần nhất.",
+            });
+          }
         }
       } finally {
         if (activeFetchUserId === requestedUserId) {
@@ -256,8 +478,8 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
             },
           ];
     set({ learned: updatedList, vocabSyncError: null });
-    persistLearnedSnapshot(updatedList, userId);
-    useVocabularyCatalogStore.getState().markVocabularyCachesStale();
+    persistLearnedSnapshot(updatedList, userId, get().vocabCacheTimestamp || Date.now());
+    notifyMarkVocabCachesStale();
 
     const activeItem = updatedList.find((l) => l.vocabId === vocabId && l.userId === userId);
     if (activeItem && !isGuestUser) {
@@ -288,7 +510,7 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
           learned: rollbackList,
           vocabSyncError: buildVocabSyncErrorMessage(res.status, "trạng thái yêu thích"),
         });
-        persistLearnedSnapshot(rollbackList, userId);
+        persistLearnedSnapshot(rollbackList, userId, get().vocabCacheTimestamp || Date.now());
       });
     }
   },
@@ -342,11 +564,10 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
       }
     }
     set({ learned: updatedList, vocabSyncError: null });
-    persistLearnedSnapshot(updatedList, userId);
-    useVocabularyCatalogStore.getState().markVocabularyCachesStale();
+    persistLearnedSnapshot(updatedList, userId, get().vocabCacheTimestamp || Date.now());
+    notifyMarkVocabCachesStale();
 
     if (!isGuestUser) {
-      // Delegate authoritative SM-2 progression exclusively to POST /api/user/vocab/review-submit (VR-02 / VR2-03)
       void safeFetchWithStatus("/api/user/vocab/review-submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -375,7 +596,7 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
                 : l
             );
             set({ learned: reconciled, vocabSyncError: null });
-            persistLearnedSnapshot(reconciled, userId);
+            persistLearnedSnapshot(reconciled, userId, get().vocabCacheTimestamp || Date.now());
           }
           return;
         }
@@ -391,7 +612,7 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
           learned: rollbackList,
           vocabSyncError: buildVocabSyncErrorMessage(res.status, "tiến độ ôn tập"),
         });
-        persistLearnedSnapshot(rollbackList, userId);
+        persistLearnedSnapshot(rollbackList, userId, get().vocabCacheTimestamp || Date.now());
       });
     }
   },
@@ -433,9 +654,11 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
       useDailyChallengeStore.getState().incrementProgress("review_cards");
       set({ learned: updatedList, vocabSyncError: null });
       if (typeof window !== "undefined") {
-        localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
+        try {
+          localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
+        } catch {}
       }
-      useVocabularyCatalogStore.getState().markVocabularyCachesStale();
+      notifyMarkVocabCachesStale();
       return true;
     }
 
@@ -473,11 +696,16 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
         updatedList.push(newLearnedItem);
       }
 
-      set({ learned: updatedList, vocabSyncError: null });
+      const nowTs = Date.now();
+      set({ learned: updatedList, vocabCacheTimestamp: nowTs, vocabSyncError: null });
+      lastLoadedVocabTime = nowTs;
       if (typeof window !== "undefined") {
-        localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
+        try {
+          localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
+        } catch {}
       }
-      useVocabularyCatalogStore.getState().markVocabularyCachesStale();
+      writeVocabSessionEntry(userId, updatedList, nowTs);
+      notifyMarkVocabCachesStale();
       return true;
     }
 
@@ -493,6 +721,8 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
   },
   invalidateVocabCache: () => {
     lastLoadedVocabTime = 0;
+    set({ vocabCacheTimestamp: 0 });
+    markVocabSessionEntryStale(lastLoadedUserId || null);
   },
   recordSavedVocabItem: (item) => {
     const user = useUserStore.getState().user;
@@ -525,12 +755,13 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
         : [merged, ...list];
 
     lastLoadedVocabTime = 0;
-    set({ learned: updatedList });
-    useVocabularyCatalogStore.getState().markVocabularyCachesStale();
+    set({ learned: updatedList, vocabCacheTimestamp: 0 });
+    notifyMarkVocabCachesStale();
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
       } catch {}
     }
+    markVocabSessionEntryStale(userId);
   },
 }));

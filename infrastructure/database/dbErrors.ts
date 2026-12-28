@@ -96,6 +96,35 @@ export function resolveApiErrorStatus(error: unknown, fallbackStatus = 500): num
   return isDatabaseUnavailableError(error) ? 503 : fallbackStatus;
 }
 
+/**
+ * Bounds a Prisma/database query so slow or hung cold starts reject with a
+ * transient timeout error (recognized by `isDatabaseUnavailableError`) instead
+ * of exhausting serverless invocation timeouts.
+ */
+export async function withDbTimeout<T>(
+  operation: Promise<T>,
+  label: string,
+  timeoutMs = 3500
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`Database query timed out (${timeoutMs}ms): ${label}`));
+    }, timeoutMs);
+    if (typeof (timer as { unref?: () => void }).unref === "function") {
+      (timer as { unref: () => void }).unref();
+    }
+  });
+
+  try {
+    return await Promise.race([operation, timeoutPromise]);
+  } finally {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
+  }
+}
+
 const DOT3_PROFILE_COLUMN_FRAGMENTS = [
   "age_confirmed_at",
   "email_verified_at",

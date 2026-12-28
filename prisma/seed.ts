@@ -8,6 +8,7 @@ import { BUSINESS_COLLOCATIONS } from "@/features/vocabulary/data/businessColloc
 import { ESSENTIAL_PHRASAL_VERBS } from "@/features/vocabulary/data/phrasalVerbs";
 import { ESSENTIAL_IDIOMS } from "@/features/vocabulary/data/idioms";
 import { seedListeningLessons } from "./seedListeningData";
+import { syncCuratedListeningLessons } from "@/features/listening/utils/canonicalListeningDbSync";
 import { seedExamsData } from "./seedExamsData";
 import { seedPlanCatalog } from "./seedPlans";
 
@@ -86,10 +87,13 @@ async function main() {
   }
   console.log("✅ Vocabularies seeded successfully.");
 
-  // 4. Seed Listening Lessons
+  // 4. Seed Listening Lessons & synchronize canonical 179 curated Audio/Shadowing lessons
   console.log("🎧 Seeding Listening Lessons from seedListeningData...");
   await seedListeningLessons(prisma);
-  console.log("✅ Listening Lessons seeded successfully.");
+  const canonicalSummary = await syncCuratedListeningLessons(prisma, {
+    pruneUnusedLegacyDuplicates: true,
+  });
+  console.log("✅ Canonical Listening Lessons synced:", canonicalSummary);
 
   // 5. Seed Standardized Exam Bank
   console.log("📝 Seeding Standardized Exam Bank from seedExamsData...");

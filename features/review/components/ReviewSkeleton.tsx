@@ -207,4 +207,48 @@ export function ReviewSkeleton() {
   );
 }
 
+export function ReviewWordCardsSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Đang tải danh sách từ cần ôn"
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3.5"
+    >
+      <span className="sr-only">Đang tải danh sách từ cần ôn...</span>
+      {Array.from({ length: count }, (_, i) => (
+        <div
+          key={i}
+          data-testid="review-word-skeleton-row"
+          style={{ "--d": `${Math.min(i, 10) * 60}ms` } as import("react").CSSProperties}
+          className="skeleton-row p-4 rounded-2xl bg-surface border border-theme shadow-2xs space-y-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <ShimmerBox className="h-4 w-8 rounded-md" />
+            <ShimmerBox className="w-7 h-7 rounded-lg" />
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <ShimmerText className="h-5 w-32 sm:w-36" />
+              <ShimmerBox className="w-7 h-7 rounded-lg shrink-0" />
+            </div>
+            <ShimmerText className="h-3 w-20" />
+          </div>
+
+          <div className="space-y-1">
+            <ShimmerText className="h-4 w-4/5" />
+            <ShimmerText className="h-3 w-3/5 opacity-70" />
+          </div>
+
+          <div className="pt-2.5 border-t border-theme flex items-center justify-between">
+            <ShimmerBox className="h-3 w-16" />
+            <ShimmerBox className="h-7 w-20 rounded-lg" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default ReviewSkeleton;

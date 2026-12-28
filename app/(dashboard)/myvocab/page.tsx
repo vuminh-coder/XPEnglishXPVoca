@@ -21,9 +21,11 @@ import {
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { VocabSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
+import { MyVocabCardsSkeleton } from "@/features/vocabulary/components/MyVocabSkeletons";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useUserStore } from "@/stores/userStore";
+import { isAuthenticatedStorageUser } from "@/shared/utils/storageKeys";
 import { hasVocabXpRewardClaimed, markVocabXpRewardClaimed } from "@/shared/utils/vocabXpGuards";
 import { useNotificationStore } from "@/stores/notificationStore";
 import {
@@ -93,13 +95,30 @@ export default function MyVocabularyPage() {
 
   const {
     learned,
+    isVocabLoading,
+    hasClientHydrated,
+    vocabOwnerUserId,
     vocabSyncError,
     clearVocabSyncError,
     toggleFavorite,
     submitReview,
     loadLearnedWords,
+    markClientHydrated,
+    hydrateVocabSessionCache,
   } = useVocabularyStore();
   const user = useUserStore((s) => s.user);
+  const isCheckingSession = useUserStore((s) =>
+    Boolean((s as { isCheckingSession?: boolean })?.isCheckingSession)
+  );
+  const hasCheckedSessionFlag = useUserStore(
+    (s) => (s as { hasCheckedSession?: boolean })?.hasCheckedSession
+  );
+  const hasCheckedSession = Boolean(hasCheckedSessionFlag);
+  const isAuthenticatedUser = isAuthenticatedStorageUser(user?.id);
+  const isAuthPending =
+    !isAuthenticatedUser &&
+    user == null &&
+    (hasCheckedSessionFlag === false || (isCheckingSession && !hasCheckedSession));
   const awardXp = useUserStore((s) => s.awardXp);
   const { addToast } = useNotificationStore();
 
@@ -108,8 +127,13 @@ export default function MyVocabularyPage() {
 
   // Load learned words consistently for both authenticated users and Guest ("local_user") (VR-03)
   useEffect(() => {
+    markClientHydrated();
+    if (isAuthPending) return;
+    if (user?.id) {
+      hydrateVocabSessionCache(user.id);
+    }
     loadLearnedWords(user?.id || "local_user");
-  }, [user?.id, loadLearnedWords]);
+  }, [isAuthPending, user?.id, markClientHydrated, hydrateVocabSessionCache, loadLearnedWords]);
 
   // Clear in-memory XP guard when switching user accounts
   useEffect(() => {
@@ -489,7 +513,7 @@ export default function MyVocabularyPage() {
               type="button"
               onClick={() => {
                 useVocabularyStore.getState().invalidateVocabCache();
-                loadLearnedWords(user?.id || "local_user");
+                loadLearnedWords(user?.id || "local_user", { forceRefresh: true });
               }}
               aria-label="Làm mới danh sách từ vựng"
               className="h-9 w-9 rounded-xl border border-theme bg-surface text-sub hover:text-main hover:bg-surface-hover text-xs font-semibold flex items-center justify-center cursor-pointer transition-colors shadow-2xs shrink-0 select-none"
@@ -501,7 +525,45 @@ export default function MyVocabularyPage() {
         </div>
 
         {/* ─── 3. VOCABULARY CARDS GRID ─── */}
-        {filteredList.length === 0 ? (
+        {!vocabSyncError &&
+        enrichedLearned.length === 0 &&
+        (isAuthPending ||
+          !hasClientHydrated ||
+          isVocabLoading ||
+          (isAuthenticatedUser && vocabOwnerUserId !== user?.id)) ? (
+          <MyVocabCardsSkeleton />
+        ) : !isAuthPending &&
+          !isVocabLoading &&
+          Boolean(vocabSyncError) &&
+          enrichedLearned.length === 0 ? (
+          <div
+            data-testid="myvocab-error-retry"
+            className="p-10 sm:p-14 rounded-3xl bg-surface border border-rose-200 dark:border-rose-900/60 text-center space-y-4 shadow-2xs"
+          >
+            <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/40 flex items-center justify-center mx-auto text-rose-500">
+              <AlertTriangle className="w-7 h-7 stroke-[1.75]" />
+            </div>
+            <div className="max-w-md mx-auto space-y-1.5">
+              <h3 className="text-lg font-extrabold text-main font-display">
+                Chưa thể tải kho từ vựng cá nhân
+              </h3>
+              <p className="text-xs sm:text-sm text-sub leading-relaxed">
+                {vocabSyncError}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                clearVocabSyncError();
+                loadLearnedWords(user?.id || "local_user", { forceRefresh: true });
+              }}
+              className="h-10 px-5 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold inline-flex items-center gap-2 transition-all cursor-pointer font-display"
+            >
+              <RefreshCw className="w-4 h-4 stroke-[2]" />
+              <span>Tải lại ngay</span>
+            </button>
+          </div>
+        ) : filteredList.length === 0 ? (
           <div className="p-12 sm:p-16 rounded-3xl bg-surface border border-theme text-center space-y-4 shadow-2xs">
             <div className="w-14 h-14 rounded-2xl bg-brand-tint border border-brand-subtle text-brand-text flex items-center justify-center mx-auto shadow-2xs">
               <Inbox className="w-7 h-7 stroke-[1.8]" />

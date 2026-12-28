@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { registerSessionStoreHooks } from "./sessionStoreRegistry";
 import { PracticeWord, SubMode } from "@/features/practice/types";
 import {
   stripParentheses,
@@ -355,3 +356,14 @@ export const usePracticeCatalogStore = create<PracticeCatalogStoreState>((set, g
       filters: { ...DEFAULT_PRACTICE_FILTERS },
     }),
 }));
+
+registerSessionStoreHooks("practiceCatalogStore", {
+  onPurgeSession: () => {
+    usePracticeCatalogStore.getState().resetForUser(null);
+  },
+  onAccountChanged: ({ nextUserId, isSameAccount }) => {
+    if (!isSameAccount) {
+      usePracticeCatalogStore.getState().resetForUser(nextUserId);
+    }
+  },
+});

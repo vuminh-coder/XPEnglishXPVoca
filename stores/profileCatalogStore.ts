@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { registerSessionStoreHooks } from "./sessionStoreRegistry";
 import {
   readSessionSwr,
   removeSessionSwr,
@@ -457,3 +458,17 @@ export const useProfileCatalogStore = create<ProfileCatalogStoreState>((set, get
     }));
   },
 }));
+
+registerSessionStoreHooks("profileCatalogStore", {
+  onPurgeSession: () => {
+    useProfileCatalogStore.getState().invalidateCache("session");
+  },
+  onAccountChanged: ({ isSameAccount, isSameRealAccountF5 }) => {
+    if (!isSameAccount && !isSameRealAccountF5) {
+      useProfileCatalogStore.getState().invalidateCache("session");
+    }
+  },
+  onActivityStale: (userId) => {
+    useProfileCatalogStore.getState().markProfileOverviewStale(userId);
+  },
+});

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { registerSessionStoreHooks } from "./sessionStoreRegistry";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 import {
   readSessionSwr,
@@ -673,3 +674,23 @@ export const useLeaderboardCatalogStore = create<LeaderboardCatalogStoreState>((
     });
   },
 }));
+
+registerSessionStoreHooks("leaderboardCatalogStore", {
+  onPurgeSession: () => {
+    const store = useLeaderboardCatalogStore.getState();
+    store.invalidateCache("all");
+    store.resetSession();
+  },
+  onAccountChanged: ({ isSameAccount, isSameRealAccountF5 }) => {
+    if (!isSameAccount && !isSameRealAccountF5) {
+      const store = useLeaderboardCatalogStore.getState();
+      store.invalidateCache("all");
+      store.resetSession();
+    }
+  },
+  onActivityStale: (_userId, scope) => {
+    if (scope === "xp" || scope === "time" || scope === "profile") {
+      useLeaderboardCatalogStore.getState().markLeaderboardCachesStale();
+    }
+  },
+});

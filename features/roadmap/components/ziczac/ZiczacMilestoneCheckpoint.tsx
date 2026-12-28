@@ -45,17 +45,17 @@ const ZiczacMilestoneCheckpointComponent: React.FC<ZiczacMilestoneCheckpointProp
 
   return (
     <div className={`relative flex flex-col items-center group select-none z-10 ${isShaking ? "animate-shake" : ""}`}>
-      {/* 1. DUOLINGO FLOATING BUBBLE OVER ACTIVE CHECKPOINT */}
+      {/* 1. CALM FOLIO FLOATING LABEL OVER ACTIVE CHECKPOINT */}
       {isCurrent && (
         <Link
           href={targetPracticeUrl}
           onClick={handleNodeClick}
-          className="absolute -top-9 z-20 flex flex-col items-center cursor-pointer animate-bounce motion-reduce:animate-none whitespace-nowrap"
+          className="absolute -top-9 z-20 flex flex-col items-center cursor-pointer whitespace-nowrap"
         >
-          <div className="px-4 py-1 rounded-full bg-amber-500 text-white text-xs font-bold font-display uppercase tracking-wider shadow-md shadow-amber-500/30 whitespace-nowrap">
+          <div className="px-3.5 py-0.5 rounded-full bg-amber-accent text-white text-xs font-semibold font-display shadow-xs whitespace-nowrap">
             THI THỬ TỔNG HỢP!
           </div>
-          <div className="w-0 h-0 border-x-4 border-x-transparent border-t-6 border-t-amber-500" />
+          <div className="w-0 h-0 border-x-4 border-x-transparent border-t-5 border-t-amber-accent" />
         </Link>
       )}
 
@@ -102,9 +102,8 @@ const ZiczacMilestoneCheckpointComponent: React.FC<ZiczacMilestoneCheckpointProp
             aria-disabled="true"
             title={`Cột Mốc ${step.stepNumber} đang khóa — Hoàn thành các chặng trước đó để mở khóa`}
             aria-label={`Chặng ${step.stepNumber}: ${step.title} (Đang khóa)`}
-            className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-not-allowed bg-surface-hover text-muted-theme border-b-[6px] border-theme-strong shadow-xs active:translate-y-[2px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300/60"
+            className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-not-allowed bg-surface text-muted-theme border border-theme border-b-[3px] border-b-theme-strong active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300/60"
           >
-            <div className="absolute inset-x-3 top-1.5 h-6 bg-white/20 rounded-t-full pointer-events-none" />
             <div className="relative z-10 flex items-center justify-center">
               {step.stepNumber === 144 ? (
                 <Crown className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.4] text-muted-theme fill-transparent" />
@@ -121,13 +120,10 @@ const ZiczacMilestoneCheckpointComponent: React.FC<ZiczacMilestoneCheckpointProp
             aria-label={`Chặng ${step.stepNumber}: ${step.title}`}
             className={`relative w-18 h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-500/40 ${
               isCompleted
-                ? "bg-emerald-500 hover:bg-emerald-400 text-white border-b-[6px] border-emerald-700 shadow-md shadow-emerald-600/20 active:translate-y-[4px] active:border-b-[2px]"
-                : "bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-white border-b-[6px] border-amber-700 shadow-lg shadow-amber-500/30 active:translate-y-[4px] active:border-b-[2px] scale-105"
+                ? "bg-emerald-accent hover:opacity-95 text-white border border-emerald-700/20 border-b-[3px] border-b-emerald-700/60 active:translate-y-[2px] active:border-b"
+                : "bg-amber-accent hover:opacity-95 text-white border border-amber-700/20 border-b-[3px] border-b-amber-700/70 ring-4 ring-amber-tint active:translate-y-[2px] active:border-b"
             }`}
           >
-            {/* Specular Gloss Curve */}
-            <div className="absolute inset-x-3 top-1.5 h-6 bg-white/20 rounded-t-full pointer-events-none" />
-
             {/* Icon: Luôn hiển thị Trophy/Crown; kích thước w-7 h-7 đồng bộ nút thường */}
             <div className="relative z-10 flex items-center justify-center">
               {step.stepNumber === 144 ? (

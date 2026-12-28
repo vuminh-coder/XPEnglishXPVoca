@@ -542,6 +542,7 @@ function UnifiedListeningSpeakingStudioComponent({
               keyVocabularies={
                 currentLesson?.vocabulary ||
                 currentLesson?.vocabList ||
+                currentLesson?.vocabularyList ||
                 currentLesson?.vocab ||
                 []
               }

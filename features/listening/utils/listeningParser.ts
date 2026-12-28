@@ -18,14 +18,58 @@ export interface TranscriptSentence {
   wordTimings?: { word: string; start: number; end: number }[];
 }
 
+export interface GrammarNote {
+  title: string;
+  explanation: string;
+  example: string;
+  sentenceId?: string;
+}
+
 export interface VocabularyItem {
   word: string;
   ipa?: string;
   pos?: string;
   vietnamese: string;
   meaning?: string;
+  detailMeaning?: string;
+  collocations?: string[];
   englishDef?: string;
   example?: string;
+}
+
+export const CANONICAL_VOCAB_POS = new Set<string>([
+  "noun",
+  "verb",
+  "adj",
+  "adv",
+  "prep",
+  "phrasal verb",
+  "idiom",
+  "phrase",
+  "noun / verb",
+  "adj / noun",
+]);
+
+/**
+ * Maps heterogeneous POS labels ("n", "adjective", "v, n", etc.) into a compact canonical set.
+ */
+export function normalizeVocabularyPos(rawPos?: string): string {
+  const key = String(rawPos || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+  if (!key) return "noun";
+  if (key === "n" || key === "noun") return "noun";
+  if (key === "v" || key === "verb") return "verb";
+  if (key === "adj" || key === "adjective") return "adj";
+  if (key === "adv" || key === "adverb" || key === "n/adv") return "adv";
+  if (key === "prep" || key === "preposition" || key === "prep/v") return "prep";
+  if (key === "phrasal verb") return "phrasal verb";
+  if (key === "idiom") return "idiom";
+  if (key === "phrase" || key === "noun phrase" || key === "verb phrase") return "phrase";
+  if (key === "v, n" || key === "n, v" || key === "noun / verb") return "noun / verb";
+  if (key === "adj, n" || key === "n, adj" || key === "adj / noun") return "adj / noun";
+  return CANONICAL_VOCAB_POS.has(key) ? key : "phrase";
 }
 
 export interface ListeningQuiz {
@@ -52,6 +96,7 @@ export interface ListeningLesson {
   vocabularyList?: VocabularyItem[];
   vocabList?: VocabularyItem[];
   vocabulary?: VocabularyItem[];
+  grammarNotes?: GrammarNote[];
   transcript?: TranscriptSentence[];
   quizzes?: ListeningQuiz[];
   quizList?: ListeningQuiz[];
@@ -90,12 +135,14 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
     id: "unknown",
     title: "Untitled Lesson",
     vocabularyList: [],
+    grammarNotes: [],
     transcript: [],
     quizzes: []
   };
 
   const transcript = lesson.transcript!;
   const vocabularyList = lesson.vocabularyList!;
+  const grammarNotes = lesson.grammarNotes!;
   const quizzes = lesson.quizzes!;
 
   let currentSection = "";
@@ -104,6 +151,7 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
   
   let currentSentence: Partial<TranscriptSentence> | null = null;
   let currentQuiz: Partial<ListeningQuiz> | null = null;
+  let currentGrammar: Partial<GrammarNote> | null = null;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
@@ -161,8 +209,22 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
       const secName = line.replace(/^#+\s*/, "").toUpperCase();
       if (secName.includes("VOCABULARY")) {
         currentSection = "VOCABULARY";
+      } else if (secName.includes("GRAMMAR")) {
+        currentSection = "GRAMMAR";
+        if (currentSentence) {
+          transcript.push(currentSentence as TranscriptSentence);
+          currentSentence = null;
+        }
+        if (currentQuiz) {
+          quizzes.push(currentQuiz as ListeningQuiz);
+          currentQuiz = null;
+        }
       } else if (secName.includes("TRANSCRIPT")) {
         currentSection = "TRANSCRIPT";
+        if (currentGrammar) {
+          grammarNotes.push(currentGrammar as GrammarNote);
+          currentGrammar = null;
+        }
         // finalize any trailing sentence
         if (currentSentence) {
           transcript.push(currentSentence as TranscriptSentence);
@@ -170,6 +232,10 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
         }
       } else if (secName.includes("QUIZ")) {
         currentSection = "QUIZ";
+        if (currentGrammar) {
+          grammarNotes.push(currentGrammar as GrammarNote);
+          currentGrammar = null;
+        }
         // finalize any trailing sentence
         if (currentSentence) {
           transcript.push(currentSentence as TranscriptSentence);
@@ -183,7 +249,7 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
 
     // 3. Parse Vocabulary
     if (currentSection === "VOCABULARY") {
-      if (line.startsWith("-")) {
+      if (line.startsWith("- ")) {
         // Regex fits: - relocate /ˌriː.loʊˈkeɪt/ (v): chuyển chỗ, di dời. E.g., The staff...
         const vocReg = /^-\s*(.*?)(?:\s+\/([^/]+)\/)?(?:\s+\(([^)]+)\))?\s*:\s*(.*?)(?:\s*E\.g\.,?\s*(.*))?$/;
         const match = line.match(vocReg);
@@ -191,11 +257,46 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
           vocabularyList.push({
             word: match[1].trim(),
             ipa: match[2]?.trim(),
-            pos: match[3]?.trim(),
+            pos: normalizeVocabularyPos(match[3]?.trim()),
             vietnamese: match[4]?.trim().replace(/\.$/, ""), // strip trailing period
             example: match[5]?.trim()
           });
         }
+      } else if (line.startsWith("--") && vocabularyList.length > 0) {
+        const lastVocab = vocabularyList[vocabularyList.length - 1];
+        const detailMatch = line.match(/^--\s*(?:Detail|DetailMeaning):\s*(.*)$/i);
+        const collocMatch = line.match(/^--\s*(?:Collocations|Colloc):\s*(.*)$/i);
+        if (detailMatch) {
+          lastVocab.detailMeaning = detailMatch[1].trim();
+        } else if (collocMatch) {
+          lastVocab.collocations = collocMatch[1]
+            .split("|")
+            .map((item) => item.trim())
+            .filter(Boolean);
+        }
+      }
+    }
+
+    // 3b. Parse Grammar Notes
+    else if (currentSection === "GRAMMAR") {
+      if (line.startsWith("-")) {
+        if (currentGrammar && currentGrammar.title) {
+          grammarNotes.push({
+            title: currentGrammar.title,
+            explanation: currentGrammar.explanation || "",
+            example: currentGrammar.example || "",
+            ...(currentGrammar.sentenceId ? { sentenceId: currentGrammar.sentenceId } : {}),
+          });
+        }
+        const titleText = line.replace(/^-\s*(?:Title:\s*)?/i, "").trim();
+        currentGrammar = { title: titleText, explanation: "", example: "" };
+      } else if (line.startsWith("--") && currentGrammar) {
+        const expMatch = line.match(/^--\s*(?:Explanation|Giải thích):\s*(.*)$/i);
+        const exMatch = line.match(/^--\s*(?:Example|Ví dụ):\s*(.*)$/i);
+        const sidMatch = line.match(/^--\s*(?:SentenceId|Sentence):\s*(.*)$/i);
+        if (expMatch) currentGrammar.explanation = expMatch[1].trim();
+        else if (exMatch) currentGrammar.example = exMatch[1].trim();
+        else if (sidMatch) currentGrammar.sentenceId = sidMatch[1].trim();
       }
     }
 
@@ -306,6 +407,14 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
   }
 
   // Push final items
+  if (currentGrammar && currentGrammar.title) {
+    grammarNotes.push({
+      title: currentGrammar.title,
+      explanation: currentGrammar.explanation || "",
+      example: currentGrammar.example || "",
+      ...(currentGrammar.sentenceId ? { sentenceId: currentGrammar.sentenceId } : {}),
+    });
+  }
   if (currentSentence) {
     transcript.push(currentSentence as TranscriptSentence);
   }
@@ -320,7 +429,13 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
       currentSent.endTime = transcript[idx + 1].startTime;
     } else {
       const wordCount = currentSent.text.split(/\s+/).length;
-      currentSent.endTime = currentSent.startTime + Math.max(2.5, wordCount * 0.35 + 1.2);
+      const lastWordOffsetSec =
+        currentSent.words && currentSent.words.length > 0
+          ? currentSent.words[currentSent.words.length - 1].offset / 1000 + 0.85
+          : 0;
+      currentSent.endTime =
+        currentSent.startTime +
+        Math.max(2.5, wordCount * 0.35 + 1.2, lastWordOffsetSec);
     }
     currentSent.duration = Number((currentSent.endTime - currentSent.startTime).toFixed(2));
     if (!currentSent.translation) {
@@ -340,13 +455,17 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
         });
       } else {
         const wordsList = currentSent.text.trim().split(/\s+/).filter(Boolean);
-        const totalMs = Math.round((currentSent.duration || 3) * 1000);
-        const msPerWord = wordsList.length > 0 ? Math.floor(totalMs / wordsList.length) : 300;
-        currentSent.wordTimings = wordsList.map((w, wIdx) => ({
-          word: w,
-          start: wIdx * msPerWord,
-          end: wIdx === wordsList.length - 1 ? totalMs : (wIdx + 1) * msPerWord
-        }));
+        const totalMs = Math.max(2400, Math.round((currentSent.duration || 3) * 1000));
+        const weights = wordsList.map((w) => Math.max(2, w.replace(/[^a-zA-Z0-9]/g, "").length) + 2);
+        const weightSum = weights.reduce((a, b) => a + b, 0) || 1;
+        let wtCursor = 0;
+        currentSent.wordTimings = wordsList.map((w, wIdx) => {
+          const share = Math.max(160, Math.round((weights[wIdx] / weightSum) * (totalMs - 150)));
+          const start = wtCursor;
+          const end = wIdx === wordsList.length - 1 ? Math.max(start + 160, Math.min(totalMs, start + share)) : start + share;
+          wtCursor = end + 15;
+          return { word: w, start, end };
+        });
       }
     }
   }

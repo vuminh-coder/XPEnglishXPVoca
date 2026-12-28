@@ -46,6 +46,8 @@ export interface UseSmoothHorizontalCarouselOptions {
   onTriggerLoadMore?: () => void;
   /** Optional override for whether the carousel is active (defaults to `totalCount > pageSize`). */
   enabled?: boolean;
+  /** Resets horizontal position & page back to slide 0 when filter criteria change without unmounting. */
+  resetKey?: string | number;
 }
 
 export interface UseSmoothHorizontalCarouselResult {
@@ -74,15 +76,17 @@ export function useSmoothHorizontalCarousel({
   pageSize = 5,
   onTriggerLoadMore,
   enabled,
+  resetKey,
 }: UseSmoothHorizontalCarouselOptions): UseSmoothHorizontalCarouselResult {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const tweenRafIdRef = useRef<number | null>(null);
   const scrollRafIdRef = useRef<number | null>(null);
   const isAnimatingRef = useRef(false);
   const programmaticTargetPageRef = useRef(0);
-  const [initialMountedCount] = useState(itemsCount);
+  const [initialMountedCount, setInitialMountedCount] = useState(itemsCount);
 
   const [currentPage, setCurrentPage] = useState(0);
+  const prevResetKeyRef = useRef(resetKey);
   const currentPageRef = useRef(0);
   useEffect(() => {
     currentPageRef.current = currentPage;
@@ -190,6 +194,21 @@ export function useSmoothHorizontalCarousel({
   useEffect(() => {
     updateScrollBoundsRef.current = updateScrollBounds;
   }, [updateScrollBounds]);
+
+  useEffect(() => {
+    if (prevResetKeyRef.current === resetKey) return;
+    prevResetKeyRef.current = resetKey;
+    stopActiveTween();
+    programmaticTargetPageRef.current = 0;
+    setCurrentPage(0);
+    setInitialMountedCount(itemsCount);
+    const el = scrollRef.current;
+    if (el) {
+      el.scrollTo?.({ left: 0, behavior: "auto" });
+      el.scrollLeft = 0;
+    }
+    updateScrollBoundsRef.current();
+  }, [resetKey, itemsCount, stopActiveTween]);
 
   const handleScroll = useCallback(() => {
     if (isAnimatingRef.current) return;

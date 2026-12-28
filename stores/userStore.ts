@@ -1,7 +1,12 @@
 import { create } from "zustand";
 import { User } from "@/shared/types";
 import { useVocabularyStore } from "./vocabularyStore";
-import { useVocabularyCatalogStore } from "./vocabularyCatalogStore";
+import {
+  notifyPurgeRegisteredStores,
+  notifyAccountChangedRegisteredStores,
+  notifySyncOwnerRegisteredStores,
+  notifyActivityStaleRegisteredStores,
+} from "./sessionStoreRegistry";
 import {
   addSkillPracticeMinutes,
   addSkillPracticeSession,
@@ -9,22 +14,13 @@ import {
   SKILL_CONFIGS,
   SkillType,
 } from "./skillChartStore";
-import { useAnalyticsCatalogStore } from "./analyticsCatalogStore";
-import { useReadingCatalogStore } from "./readingCatalogStore";
-import { usePracticeCatalogStore } from "./practiceCatalogStore";
-import { useGameCatalogStore } from "./gameCatalogStore";
-import { useAudioCatalogStore } from "./audioCatalogStore";
-import { useVideoCatalogStore } from "./videoCatalogStore";
-import { useLeaderboardCatalogStore } from "./leaderboardCatalogStore";
-import { useProfileCatalogStore } from "./profileCatalogStore";
-import { useCommunityCatalogStore } from "./communityCatalogStore";
-import { useRoadmapCatalogStore } from "./roadmapCatalogStore";
-import { useListeningStore } from "./listeningStore";
-import { clearUserStudyRoomLocalStorage, useStudyRoomStore } from "./studyRoomStore";
-import { clearUserMyVideoLocalStorage, useVideoStore } from "./videoStore";
 import { clearUserGameRecordsLocalStorage } from "@/features/games/utils/gameRecords";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
-import { clearUserRoadmapLocalStorage } from "@/shared/utils/storageKeys";
+import {
+  clearUserMyVideoLocalStorageKeys,
+  clearUserRoadmapLocalStorage,
+  clearUserStudyRoomLocalStorageKeys,
+} from "@/shared/utils/storageKeys";
 import { resetVocabXpRewardGuards } from "@/shared/utils/vocabXpGuards";
 import { calculateLevelFromXp, calculateLevelProgression } from "@/shared/utils/xp";
 import { useNotificationStore } from "./notificationStore";
@@ -171,22 +167,7 @@ function purgeClientUserSession(prevUserId: string | null | undefined): void {
   resetVocabXpRewardGuards();
   clearUserRoadmapLocalStorage(prevUserId ?? undefined);
   useVocabularyStore.getState().resetForUser(null);
-  useVocabularyCatalogStore.getState().invalidateCache("all");
-  useVocabularyCatalogStore.getState().resetUserSessions();
-  usePracticeCatalogStore.getState().resetForUser(null);
-  useGameCatalogStore.getState().resetForUser(null);
-  useStudyRoomStore.getState().resetForUser(null);
-  useAnalyticsCatalogStore.getState().resetCatalog(null);
-  useReadingCatalogStore.getState().invalidateCache("all");
-  useReadingCatalogStore.getState().resetForUser(null);
-  useAudioCatalogStore.getState().invalidateCache("all");
-  useVideoCatalogStore.getState().invalidateCache("all");
-  useLeaderboardCatalogStore.getState().invalidateCache("all");
-  useLeaderboardCatalogStore.getState().resetSession();
-  useProfileCatalogStore.getState().invalidateCache("session");
-  useCommunityCatalogStore.getState().invalidateCache("all");
-  useRoadmapCatalogStore.getState().invalidateCache("all");
-  useListeningStore.getState().syncOwnerUser(null);
+  notifyPurgeRegisteredStores(prevUserId);
   void import("./studyPlanStore")
     .then((m) => m.useStudyPlanStore.getState().resetForUser(null))
     .catch(() => {});
@@ -200,7 +181,7 @@ function purgeClientUserSession(prevUserId: string | null | undefined): void {
       localStorage.removeItem(`xp_voca_subscription_${prevUserId}`);
       clearUserAnalyticsLocalStorage(prevUserId);
       clearUserGameRecordsLocalStorage(prevUserId);
-      clearUserStudyRoomLocalStorage(prevUserId);
+      clearUserStudyRoomLocalStorageKeys(prevUserId);
       localStorage.removeItem(`xp_reading_completed_passages_${prevUserId}`);
       localStorage.removeItem(`xp_voca_custom_notebook_${prevUserId}`);
       localStorage.removeItem(`xp_voca_learned_${prevUserId}`);
@@ -247,9 +228,7 @@ function purgeClientUserSession(prevUserId: string | null | undefined): void {
       .catch(() => {});
     void import("./grammarProgressStore").then((m) => m.useGrammarProgressStore.getState().resetProgress()).catch(() => {});
     void import("./dailyChallengeStore").then((m) => m.useDailyChallengeStore.getState().initChallenges()).catch(() => {});
-    clearUserMyVideoLocalStorage(prevUserId ?? undefined);
-    useVideoStore.getState().invalidateCache("all");
-    useVideoStore.getState().resetForUser(null);
+    clearUserMyVideoLocalStorageKeys(prevUserId ?? undefined);
   }
 }
 
@@ -527,9 +506,7 @@ export const useUserStore = create<UserState>((set, get) => {
       registerUserTelemetryBridge(get);
       enqueueXpTelemetry(user.id, skill || "vocab", amount, 0);
     }
-    useLeaderboardCatalogStore.getState().markLeaderboardCachesStale();
-    useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
-    useCommunityCatalogStore.getState().markFriendsStale(user.id);
+    notifyActivityStaleRegisteredStores(user.id, "xp");
 
     return { levelUp };
   },
@@ -581,8 +558,7 @@ export const useUserStore = create<UserState>((set, get) => {
       registerUserTelemetryBridge(get);
       enqueueXpTelemetry(user.id, englishKey, 0, Math.round(minutes));
     }
-    useLeaderboardCatalogStore.getState().markLeaderboardCachesStale();
-    useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
+    notifyActivityStaleRegisteredStores(user.id, "time");
   },
   awardCoins: (amount) => {
     const user = get().user;
@@ -627,9 +603,7 @@ export const useUserStore = create<UserState>((set, get) => {
         localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
       } catch {}
     }
-    useLeaderboardCatalogStore.getState().markLeaderboardCachesStale();
-    useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
-    useCommunityCatalogStore.getState().markFriendsStale(user.id);
+    notifyActivityStaleRegisteredStores(user.id, "xp");
     return { levelUp };
   },
   updateProfile: async (fullName, bio, avatarUrl, avatarEmoji, username) => {
@@ -728,10 +702,7 @@ export const useUserStore = create<UserState>((set, get) => {
               }
             }
           }
-          useLeaderboardCatalogStore.getState().markLeaderboardCachesStale();
-          useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
-          useCommunityCatalogStore.getState().markFeedStale(user.id);
-          useCommunityCatalogStore.getState().markFriendsStale(user.id);
+          notifyActivityStaleRegisteredStores(user.id, "profile");
           return { success: true };
         } catch (err) {
           console.error("Error updating profile in DB:", err);
@@ -877,40 +848,23 @@ export const useUserStore = create<UserState>((set, get) => {
       }
     }
     if (!isSameAccount && !isSameRealAccountF5) {
-      useVocabularyCatalogStore.getState().invalidateCache("all");
-      useAudioCatalogStore.getState().invalidateCache("all");
-      useVideoCatalogStore.getState().invalidateCache("all");
-      useReadingCatalogStore.getState().invalidateCache("all");
-      useLeaderboardCatalogStore.getState().invalidateCache("all");
-      useLeaderboardCatalogStore.getState().resetSession();
-      useProfileCatalogStore.getState().invalidateCache("session");
-      useCommunityCatalogStore.getState().invalidateCache("session");
-      useRoadmapCatalogStore.getState().invalidateCache("all");
-      void import("./examCatalogStore")
-        .then((m) => m.useExamCatalogStore.getState().invalidateCache("all"))
-        .catch(() => {});
-      void import("./grammarCatalogStore")
-        .then((m) => m.useGrammarCatalogStore.getState().invalidateCache("all"))
-        .catch(() => {});
-      useListeningStore.getState().syncOwnerUser(mergedUser.id);
       try {
         if (typeof window !== "undefined") {
           localStorage.removeItem("xp_voca_listening_store");
         }
       } catch {}
-    } else {
-      useListeningStore.getState().syncOwnerUser(mergedUser.id);
     }
+    notifySyncOwnerRegisteredStores(mergedUser.id);
+    notifyAccountChangedRegisteredStores({
+      nextUserId: mergedUser.id,
+      isSameAccount,
+      isSameRealAccountF5,
+      existingUserId: existingUser?.id,
+    });
     if (!isSameAccount) {
       resetVocabXpRewardGuards();
       clearUserRoadmapLocalStorage(existingUser?.id);
       useVocabularyStore.getState().resetForUser(mergedUser.id);
-      useVocabularyCatalogStore.getState().resetUserSessions();
-      usePracticeCatalogStore.getState().resetForUser(mergedUser.id);
-      useGameCatalogStore.getState().resetForUser(mergedUser.id);
-      useStudyRoomStore.getState().resetForUser(mergedUser.id);
-      useAnalyticsCatalogStore.getState().resetCatalog(mergedUser.id);
-      useReadingCatalogStore.getState().resetForUser(mergedUser.id);
       void import("./examCatalogStore")
         .then((m) => m.useExamCatalogStore.getState().resetUserSession(mergedUser.id))
         .catch(() => {});
@@ -919,6 +873,17 @@ export const useUserStore = create<UserState>((set, get) => {
         .catch(() => {});
       void import("./studyPlanStore")
         .then((m) => m.useStudyPlanStore.getState().resetForUser(mergedUser.id))
+        .catch(() => {});
+      if (!isSameRealAccountF5 && typeof window !== "undefined") {
+        clearUserMyVideoLocalStorageKeys(existingUser?.id);
+      }
+    }
+    if (!isSameAccount && !isSameRealAccountF5) {
+      void import("./examCatalogStore")
+        .then((m) => m.useExamCatalogStore.getState().invalidateCache("all"))
+        .catch(() => {});
+      void import("./grammarCatalogStore")
+        .then((m) => m.useGrammarCatalogStore.getState().invalidateCache("all"))
         .catch(() => {});
     }
     useVocabularyStore.getState().loadLearnedWords(mergedUser.id);
@@ -939,13 +904,6 @@ export const useUserStore = create<UserState>((set, get) => {
         }
       }).catch(() => {});
       void import("./dailyChallengeStore").then((m) => m.useDailyChallengeStore.getState().initChallenges()).catch(() => {});
-      void import("./readingCatalogStore").then((m) => m.useReadingCatalogStore.getState().fetchReadingProgress({ forceRefresh: true })).catch(() => {});
-      if (!isSameRealAccountF5) {
-        clearUserMyVideoLocalStorage(existingUser?.id);
-        useVideoStore.getState().invalidateCache("all");
-        useVideoStore.getState().resetForUser(mergedUser.id);
-      }
-      useVideoStore.getState().loadSavedVideos(mergedUser.id);
     }
     get().syncStreak(false);
   },
@@ -1144,7 +1102,7 @@ export const useUserStore = create<UserState>((set, get) => {
         if (typeof window !== "undefined") {
           localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
         }
-        useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
+        notifyActivityStaleRegisteredStores(user.id, "shop");
         return true;
       }
     } catch (e) {
@@ -1184,7 +1142,7 @@ export const useUserStore = create<UserState>((set, get) => {
         if (typeof window !== "undefined") {
           localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
         }
-        useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
+        notifyActivityStaleRegisteredStores(user.id, "shop");
         return true;
       }
     } catch (e) {
@@ -1243,7 +1201,7 @@ export const useUserStore = create<UserState>((set, get) => {
         // Ignore storage quota or restricted storage errors cleanly
       }
     }
-    useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
+    notifyActivityStaleRegisteredStores(user.id, "shop");
     return true;
   },
   deleteAccount: async (payload) => {

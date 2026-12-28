@@ -2,6 +2,8 @@ import { create } from "zustand";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 import { useNotificationStore } from "@/stores/notificationStore";
+import { registerSessionStoreHooks } from "./sessionStoreRegistry";
+import { clearUserMyVideoLocalStorageKeys } from "@/shared/utils/storageKeys";
 import { VideoStudySetResponse } from "@/shared/types";
 import {
   CachedMultiPageChainResult,
@@ -266,35 +268,7 @@ function getDeletedVideosStorageKey(userId?: string | null): string {
 }
 
 export function clearUserMyVideoLocalStorage(userId?: string | null): void {
-  const uid = userId?.trim();
-  if (typeof window !== "undefined") {
-    removeSessionSwr(MYVIDEO_WORKSPACE_SESSION_KEY);
-    removeSessionSwr(MYVIDEO_CARDS_SESSION_KEY);
-    if (uid) {
-      const keysToRemove = [
-        getMyVideosStorageKey(uid),
-        getDeletedVideosStorageKey(uid),
-        `xp_voca_video_dict_rewards_${uid}`,
-        `xp_voca_video_shadow_rewards_${uid}`,
-        `xp_voca_video_dict_done_${uid}`,
-        `xp_voca_video_quiz_done_${uid}`,
-      ];
-      for (const key of keysToRemove) {
-        try {
-          localStorage.removeItem(key);
-        } catch {}
-      }
-      try {
-        const studySetSuffix = `_${uid}`;
-        for (let i = sessionStorage.length - 1; i >= 0; i--) {
-          const sKey = sessionStorage.key(i);
-          if (sKey && sKey.startsWith("xp_video_study_set_") && sKey.endsWith(studySetSuffix)) {
-            sessionStorage.removeItem(sKey);
-          }
-        }
-      } catch {}
-    }
-  }
+  clearUserMyVideoLocalStorageKeys(userId);
 }
 
 /**
@@ -1518,3 +1492,21 @@ export function extractYouTubeStartTimestamp(url: string): number {
   if (sMatch) seconds += parseInt(sMatch[1], 10);
   return seconds;
 }
+
+registerSessionStoreHooks("videoStore", {
+  onPurgeSession: () => {
+    const store = useVideoStore.getState();
+    store.invalidateCache("all");
+    store.resetForUser(null);
+  },
+  onAccountChanged: ({ nextUserId, isSameAccount, isSameRealAccountF5 }) => {
+    if (!isSameAccount && typeof window !== "undefined") {
+      const store = useVideoStore.getState();
+      if (!isSameRealAccountF5) {
+        store.invalidateCache("all");
+        store.resetForUser(nextUserId);
+      }
+      store.loadSavedVideos(nextUserId);
+    }
+  },
+});

@@ -24,7 +24,11 @@ export interface ThemeCardItemProps {
   href?: string;
   cefrLabel?: string;
   showProgress?: boolean;
+  imageLoading?: "eager" | "lazy";
+  imageFetchPriority?: "high" | "low" | "auto";
 }
+
+const EMPTY_LEARNED_LIST: never[] = [];
 
 const DIFFICULTY_COVER_CONFIG: Record<
   number,
@@ -53,8 +57,12 @@ export function ThemeCardItem({
   href,
   cefrLabel,
   showProgress = true,
+  imageLoading,
+  imageFetchPriority,
 }: ThemeCardItemProps) {
-  const learnedList = useVocabularyStore((s) => s.learned);
+  const learnedList = useVocabularyStore((s) =>
+    !showProgress || typeof propLearnedCount === "number" ? EMPTY_LEARNED_LIST : s.learned
+  );
   const [imgError, setImgError] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -113,7 +121,9 @@ export function ThemeCardItem({
             alt={theme.name}
             width={640}
             height={400}
+            loading={imageLoading}
             decoding="async"
+            fetchPriority={imageFetchPriority}
             onLoad={() => setImgLoaded(true)}
             onError={() => setImgError(true)}
             className={`relative z-10 w-full h-full object-cover transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.03] ${

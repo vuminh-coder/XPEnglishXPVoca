@@ -14,7 +14,7 @@
 ---
 
 ## 2. Lộ Trình S-Curve (`/roadmap`) & Trợ Lý AI Toàn Cầu (`FloatingAiChatbot`)
-- **Lộ trình AI (`features/roadmap/`):** Chế độ *Đường cong Duolingo S-Curve* **24 Units / 144 Steps** với `ZiczacUnitHeader` (`position: sticky`), thanh tóm tắt `StudyPlan` & nhảy nhanh cấp độ, cập nhật URL `?unit=N` có kiểm soát (`unitScrollSpy.ts`), modal Sổ Tay Hướng Dẫn `useDialogA11y` Portal `z-[500]`, đồng bộ tiến độ chỉ trong ngữ cảnh lộ trình/chặng hiện tại, và trao thưởng Milestone Checkpoint idempotent phía server.
+- **Lộ trình AI (`features/roadmap/`):** Đồng bộ bố cục **Unboxed Desk + Folio** chuẩn Dashboard (`RoadmapFrame` 12 cột: `7/12` đường dẫn S-Curve **24 Units / 144 Steps** bên trái + `5/12` Sticky Focus & Insights bên phải gồm `RoadmapFocusDeck` duy nhất 1 Primary CTA, `RoadmapMilestoneInsight`, `RoadmapSelectedStepInsight`), dải `RoadmapHeroStrip` 4 chỉ số ngăn hairline, `ZiczacUnitHeader` giấy sáng viền mảnh Folio (`position: sticky`), cập nhật URL `?unit=N` có kiểm soát (`unitScrollSpy.ts`), modal Sổ Tay Hướng Dẫn Portal `z-[9000]`, đồng bộ tiến độ SWR 7 quy tắc + `loading.tsx` 1:1 `0px CLS`, và trao thưởng Milestone Checkpoint idempotent phía server.
 - **Messenger AI Mentor (`features/ai/components/FloatingAiChatbot/`):** Nhúng tại Root Layout (tự động ẩn trong phòng thi `/study/exam-prep`), vật lý kéo thả `snap-to-edge` 60fps, phím tắt **`Ctrl + /`** (`Cmd + /`, `Alt + C`), Markdown parser sạch, 4 nút thao tác nhanh, Dual-mode STT (`EN`/`VI`) và thẻ gợi ý từ Neon DB (`/api/ai/chatbot/recommendations`).
 
 ---

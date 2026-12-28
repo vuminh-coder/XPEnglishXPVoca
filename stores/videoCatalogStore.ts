@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { registerSessionStoreHooks } from "./sessionStoreRegistry";
 import {
   CURATED_VIDEO_CATEGORIES,
   findVideoLessonByKey,
@@ -1349,3 +1350,14 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
     }
   },
 }));
+
+registerSessionStoreHooks("videoCatalogStore", {
+  onPurgeSession: () => {
+    useVideoCatalogStore.getState().invalidateCache("all");
+  },
+  onAccountChanged: ({ isSameAccount, isSameRealAccountF5 }) => {
+    if (!isSameAccount && !isSameRealAccountF5) {
+      useVideoCatalogStore.getState().invalidateCache("all");
+    }
+  },
+});

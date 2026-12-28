@@ -13,11 +13,11 @@ tags: ["Café", "Breakfast", "Food", "Beginner"]
 ---
 
 # VOCABULARY
-- croissant /kwɑːˈsɑːŋ/ (n): bánh sừng bò. E.g., I would like a warm butter croissant.
-- beverage /ˈbev.ɚ.ɪdʒ/ (n): đồ uống. E.g., Hot tea is my favorite morning beverage.
-- receipt /rɪˈsiːt/ (n): hóa đơn. E.g., Would you like your printed receipt in the bag?
-- takeout /ˈteɪk.aʊt/ (adj): mang đi. E.g., Is this coffee for here or takeout?
-- pastry /ˈpeɪ.stri/ (n): bánh nướng ngọt. E.g., The bakery offers a wide variety of fresh French pastries.
+- croissant /kwɑːˈsɑːŋ/ (noun): bánh sừng bò. E.g., I would like a warm butter croissant.
+- honey /ˈhʌn.i/ (noun): mật ong. E.g., Could I have a little honey on the side with my coffee?
+- receipt /rɪˈsiːt/ (noun): hóa đơn. E.g., Would you like your printed receipt in the bag?
+- barista /bəˈriː.stə/ (noun): nhân viên pha chế cà phê. E.g., The barista will call your order number in two minutes.
+- pastry /ˈpeɪ.stri/ (noun): bánh nướng ngọt. E.g., The bakery offers a wide variety of fresh French pastry.
 
 # TRANSCRIPT
 [00:00.00] [[Barista]] Good morning! Welcome to Sunrise Bakery. {Good:0, morning:400, Welcome:800, to:1200, Sunrise:1400, Bakery:1900}
@@ -63,7 +63,7 @@ tags: ["Café", "Breakfast", "Food", "Beginner"]
 # QUIZ
 Q1: What breakfast items did the customer order?
 * [x] Hot black coffee and a fresh butter croissant
-* [ ] Iced cappuccino and a chocolate muffin
+* [ ] Iced cappuccino with extra foam and a chocolate muffin
 * [ ] Green tea and a toasted bagel
 * [ ] Orange juice and a bowl of oatmeal
 -- Explanation: The customer states: "I would like a cup of hot black coffee and a fresh butter croissant, please."
@@ -83,8 +83,8 @@ Q3: How much does the order cost in total?
 -- Explanation: The cashier confirms: "That will be five dollars and fifty cents in total."
 
 Q4: Where should the customer collect their finished food and drink?
-* [ ] At the store entrance
-* [ ] By the outdoor patio seating
+* [ ] At the main store entrance near the street
+* [ ] By the outdoor patio seating area
 * [ ] From the drive-through window
 * [x] At the pickup counter on the left
 -- Explanation: The staff member instructs: "Please wait by the pickup counter on the left; the barista will call your number in two minutes."
@@ -101,11 +101,11 @@ tags: ["Directions", "Street", "Travel", "Beginner"]
 ---
 
 # VOCABULARY
-- intersection /ˌɪn.t̬ɚˈsek.ʃən/ (n): ngã tư, giao lộ. E.g., Turn left at the next busy intersection.
-- pedestrian /pəˈdes.tri.ən/ (n): người đi bộ. E.g., Use the pedestrian crosswalk for safety.
-- block /blɑːk/ (n): dãy nhà, tòa nhà. E.g., Walk two blocks straight ahead.
+- traffic light /ˈtræf.ɪk laɪt/ (noun): đèn giao thông. E.g., Walk straight down this street until you reach the traffic light.
+- post office /ˈpoʊst ˌɔː.fɪs/ (noun): bưu điện. E.g., The central library stands right opposite the post office.
+- block /blɑːk/ (noun): dãy nhà, tòa nhà. E.g., Walk two blocks straight ahead.
 - opposite /ˈɑː.pə.zɪt/ (prep): đối diện. E.g., The bookstore is right opposite the bank.
-- courtyard /ˈkɔːrt.jɑːrd/ (n): sân trong, khoảng sân. E.g., People enjoy relaxing in the sunny library courtyard.
+- courtyard /ˈkɔːrt.jɑːrd/ (noun): sân trong, khoảng sân. E.g., People enjoy relaxing in the sunny library courtyard.
 
 # TRANSCRIPT
 [00:00.00] [[Traveler]] Excuse me, could you tell me where the nearest central library is? {Excuse:0, me:400, could:800, you:1000, tell:1200, me:1400, where:1600, the:1900, nearest:2100, central:2600, library:3100, is:3700}
@@ -165,8 +165,8 @@ Q2: What direction should the traveler follow at the traffic light?
 
 Q3: Where is Central Rose Park situated?
 * [ ] Across the street from the bank
-* [ ] Next to the city council hall
-* [ ] Beside the bus terminal
+* [ ] Next to the city council administrative hall
+* [ ] Beside the downtown regional bus terminal
 * [x] Right behind the library courtyard
 -- Explanation: The guide explains: "Central Rose Park is located right behind the library courtyard."
 
@@ -189,59 +189,59 @@ tags: ["Hotel", "Reception", "Travel", "Beginner"]
 ---
 
 # VOCABULARY
-- reservation /ˌrez.ɚˈveɪ.ʃən/ (n): sự đặt phòng, đặt chỗ. E.g., I have a hotel reservation under my name.
-- keycard /ˈkiː.kɑːrd/ (n): thẻ từ mở khóa phòng. E.g., Touch your electronic keycard against the reader.
-- elevator /ˈel.ə.veɪ.t̬ɚ/ (n): thang máy. E.g., Take the elevator up to the fourth floor.
+- reservation /ˌrez.ɚˈveɪ.ʃən/ (noun): sự đặt phòng, đặt chỗ. E.g., I have a hotel reservation under my name.
+- keycard /ˈkiː.kɑːrd/ (noun): thẻ từ mở khóa phòng. E.g., Touch your electronic keycard against the reader.
+- elevator /ˈel.ə.veɪ.t̬ɚ/ (noun): thang máy. E.g., Take the elevator up to the fourth floor.
 - complimentary /ˌkɑːm.pləˈmen.t̬ɚ.i/ (adj): miễn phí. E.g., Complimentary hot breakfast is served daily.
-- amenities /əˈmen.ə.t̬iz/ (n): tiện nghi phòng. E.g., The hotel offers premium amenities including a heated pool and fitness center.
+- deluxe /dɪˈlʌks/ (adj): hạng sang, cao cấp. E.g., We have booked a deluxe double room for three nights.
 
 # TRANSCRIPT
 [00:00.00] [[Receptionist]] Good afternoon, sir. Welcome to the Royal Garden Hotel. {Good:0, afternoon:400, sir:1000, Welcome:1400, to:1800, the:2000, Royal:2200, Garden:2600, Hotel:3100}
 :: Việt: Kính chào quý khách. Chào mừng quý khách đến với Khách sạn Royal Garden.
-:: IPA: /ɡʊd ˌæftərˈnuːn, sɜːr. ˈwelkəm tuː ðə ˈrɔɪəl ˈɡɑːrdən hoʊˈtel./
+:: IPA: /ɡʊd ˌɑːftəˈnuːn, sɜː. ˈwelkəm tuː ðə ˈrɔɪəl ˈɡɑːdən həʊˈtel./
 
 [00:04.20] [[Mr. Miller]] Hello! I have a room reservation under the name David Miller. {Hello:0, I:500, have:700, a:900, room:1100, reservation:1400, under:2200, the:2500, name:2700, David:3000, Miller:3400}
 :: Việt: Xin chào! Tôi có một phòng đã đặt trước dưới tên David Miller.
-:: IPA: /həˈloʊ! aɪ hæv ə ruːm ˌrezərˈveɪʃən ˈʌndər ðə neɪm ˈdeɪvɪd ˈmɪlər./
+:: IPA: /həˈləʊ! aɪ hæv ə ruːm ˌrezəˈveɪʃən ˈʌndə ðə neɪm ˈdeɪvɪd ˈmɪlə./
 
 [00:08.50] [[Receptionist]] Yes, Mr. Miller, we have you booked in a deluxe double room for three nights. {Yes:0, Mr:400, Miller:700, we:1200, have:1400, you:1600, booked:1800, in:2200, a:2400, deluxe:2600, double:3100, room:3500, for:3900, three:4100, nights:4500}
 :: Việt: Vâng thưa ông Miller, chúng tôi đã xếp cho ông một phòng đôi cao cấp trong ba đêm.
-:: IPA: /jes, ˈmɪstər. ˈmɪlər, wiː hæv juː bʊkt ɪn ə dəˈlʌks ˈdʌbəl ruːm fɔːr θriː naɪts./
+:: IPA: /jes, ˈmɪstə. ˈmɪlə, wiː hæv juː bʊkt ɪn ə dəˈlʌks ˈdʌbəl ruːm fɔː θriː naɪts./
 
 [00:14.00] [[Receptionist]] Here are your keycards for room 408 on the fourth floor. {Here:0, are:300, your:500, keycards:700, for:1300, room:1500, four-zero-eight:1800, on:2700, the:2900, fourth:3100, floor:3500}
 :: Việt: Đây là thẻ phòng của ông cho phòng 408 ở tầng bốn ạ.
-:: IPA: /hiːr ɑːr jɔːr ˈkiːˌkɑːrdz fɔːr ruːm fɔːr oʊ eɪt ɑːn ðə fɔːrθ flɔːr./
+:: IPA: /hɪə ɑː jɔː ˈkiːkɑːdz fɔː ruːm fɔː əʊ eɪt ɒn ðə fɔːθ flɔː./
 
 [00:18.50] [[Receptionist]] The elevators are just past the lounge on your right. {The:0, elevators:300, are:900, just:1100, past:1400, the:1700, lounge:1900, on:2400, your:2600, right:2800}
 :: Việt: Thang máy ở ngay qua khỏi sảnh chờ phía bên tay phải của ông.
-:: IPA: /ði ˈeləˌveɪtərz ɑːr dʒʌst pæst ðə laʊndʒ ɑːn jɔːr raɪt./
+:: IPA: /ði ˈeləˌveɪtəz ɑː dʒʌst pɑːst ðə laʊndʒ ɒn jɔː raɪt./
 
 [00:22.50] [[Receptionist]] Breakfast is served from seven to ten in the morning on the ground floor. {Breakfast:0, is:600, served:800, from:1300, seven:1600, to:2000, ten:2200, in:2600, the:2800, morning:3000, on:3500, the:3700, ground:3900, floor:4300}
 :: Việt: Bữa sáng được phục vụ từ bảy đến mười giờ sáng tại tầng trệt.
-:: IPA: /ˈbrekfəst ɪz sɜːrvd frʌm ˈsevən tuː ten ɪn ðə ˈmɔːrnɪŋ ɑːn ðə ɡraʊnd flɔːr./
+:: IPA: /ˈbrekfəst ɪz sɜːvd frʌm ˈsevən tuː ten ɪn ðə ˈmɔːnɪŋ ɒn ðə ɡraʊnd flɔː./
 
 [00:28.00] [[Mr. Miller]] Thank you very much. Is high-speed wireless internet included with the room? {Thank:0, you:300, very:500, much:800, Is:1300, high-speed:1600, wireless:2200, internet:2700, included:3300, with:3800, the:4000, room:4200}
 :: Việt: Cảm ơn bạn rất nhiều. Phòng có bao gồm mạng internet không dây tốc độ cao không?
-:: IPA: /θæŋk juː ˈveri mʌtʃ. ɪz ˈhaɪˌspiːd ˈwaɪrlɪs ˈɪntərˌnet ˌɪnˈkluːdəd wɪð ðə ruːm?/
+:: IPA: /θæŋk juː ˈveri mʌtʃ. ɪz haɪ spiːd ˈwaɪəlɪs ˈɪntəˌnet ˌɪnˈkluːdəd wɪð ðə ruːm?/
 
 [00:33.50] [[Receptionist]] Yes, complimentary Wi-Fi is available everywhere; the password is printed on your keycard sleeve. {Yes:0, complimentary:600, Wi-Fi:1500, is:2000, available:2200, everywhere:2800, the:3500, password:3800, is:4300, printed:4500, on:5000, your:5200, keycard:5400, sleeve:6000}
 :: Việt: Vâng, Wi-Fi miễn phí có ở khắp nơi; mật khẩu được in ngay trên bao đựng thẻ từ của quý khách.
-:: IPA: /jes, ˌkɑːmpləˈmentəri ˈwaɪˌfaɪ ɪz əˈveɪləbəl ˈevriˌwer; ðə ˈpæˌswɜːrd ɪz ˈprɪntɪd ɑːn jɔːr ˈkiːˌkɑːrd sliːv./
+:: IPA: /jes, ˌkɑːmpləˈmentəri waɪ faɪ ɪz əˈveɪləbəl ˈevriˌweə ðə ˈpæˌswɜːd ɪz ˈprɪntɪd ɒn jɔː ˈkiːkɑːd sliːv./
 
 [00:40.00] [[Mr. Miller]] Excellent. Could you also arrange a wake-up call for six-thirty tomorrow morning? {Excellent:0, Could:800, you:1000, also:1200, arrange:1500, a:1800, wake-up:2000, call:2400, for:2700, six-thirty:3000, tomorrow:3600, morning:4100}
 :: Việt: Tuyệt vời. Bạn có thể sắp xếp một cuộc gọi báo thức lúc 6 giờ 30 sáng mai giúp tôi được không?
-:: IPA: /ˈeksələnt. kʊd juː ˈɔːlsoʊ ərˈeɪndʒ ə ˈweɪˌkʌp kɔːl fɔːr sɪks ˈθɜːrˌdiː təˈmɑːˌroʊ ˈmɔːrnɪŋ?/
+:: IPA: /ˈeksələnt. kʊd juː ˈɔːlsəʊ ərˈeɪndʒ ə weɪk ʌp kɔːl fɔː sɪks ˈθɜːˌdiː təˈmɒˌrəʊ ˈmɔːnɪŋ?/
 
 [00:46.50] [[Receptionist]] Absolutely, Mr. Miller, I have scheduled your wake-up call; enjoy your pleasant stay with us! {Absolutely:0, Mr:800, Miller:1100, I:1600, have:1800, scheduled:2000, your:2400, wake-up:2600, call:3000, enjoy:3400, your:3800, pleasant:4000, stay:4500, with:4800, us:5100}
 :: Việt: Chắc chắn rồi, thưa ông Miller, tôi đã lên lịch cuộc gọi báo thức cho ông; chúc ông có một kỳ nghỉ thật dễ chịu!
-:: IPA: /ˌæbsəˈluːtli, ˈmɪstər. ˈmɪlər, aɪ hæv ˈskedʒʊld jɔːr ˈweɪˌkʌp kɔːl; ˌenˈdʒɔɪ jɔːr ˈplezənt steɪ wɪð ʌs!/
+:: IPA: /ˌæbsəˈluːtli, ˈmɪstə. ˈmɪlə, aɪ hæv ˈskedʒʊld jɔː weɪk ʌp kɔːl ˌenˈdʒɔɪ jɔː ˈplezənt steɪ wɪð ʌs!/
 
 # QUIZ
 Q1: How long is Mr. David Miller scheduled to stay at the hotel?
 * [ ] For one single night
 * [ ] For a full two-week business trip
 * [x] For three nights in a deluxe double room
-* [ ] For five days with weekend extension
+* [ ] For five days with an extended weekend package
 -- Explanation: The receptionist confirms: "...booked in a deluxe double room for three nights."
 
 Q2: Which room number was assigned to Mr. Miller?
@@ -278,10 +278,10 @@ tags: ["Shopping", "Grocery", "Vegetables", "Beginner"]
 
 # VOCABULARY
 - organic /ɔːrˈɡæn.ɪk/ (adj): hữu cơ. E.g., We buy certified organic tomatoes every week.
-- aisle /aɪl/ (n): lối đi giữa các kệ hàng. E.g., The olive oil is in aisle four.
-- discount /ˈdɪs.kaʊnt/ (n): giảm giá. E.g., There is a twenty percent discount on fresh apples.
-- produce /ˈprɑː.duːs/ (n): nông sản, rau củ quả tươi. E.g., Our grocery store receives fresh local produce every morning.
-- cash /kæʃ/ (n): tiền mặt. E.g., Will you pay with cash or credit card?
+- aisle /aɪl/ (noun): lối đi giữa các kệ hàng. E.g., The olive oil is in aisle four.
+- discount /ˈdɪs.kaʊnt/ (noun): giảm giá. E.g., There is a twenty percent discount on fresh apples.
+- produce /ˈprɑː.duːs/ (noun): nông sản, rau củ quả tươi. E.g., Our grocery store receives fresh local produce every morning.
+- cash /kæʃ/ (noun): tiền mặt. E.g., Will you pay with cash or credit card?
 
 # TRANSCRIPT
 [00:00.00] [[Customer]] Hi there! Could you help me find the fresh organic tomatoes? {Hi:0, there:300, Could:800, you:1000, help:1200, me:1400, find:1600, the:1900, fresh:2100, organic:2500, tomatoes:3100}
@@ -328,7 +328,7 @@ tags: ["Shopping", "Grocery", "Vegetables", "Beginner"]
 Q1: Where can the shopper locate the fresh organic tomatoes?
 * [ ] In the dairy freezer section
 * [ ] Near the bakery corner
-* [ ] Next to the customer service counter
+* [ ] Next to the busy customer service information counter
 * [x] In the produce section right in aisle two
 -- Explanation: The clerk states: "They are in the produce section right in aisle two."
 
@@ -342,13 +342,13 @@ Q2: What special promotional offer is available in the store today?
 Q3: Where are the eco-friendly reusable shopping bags situated?
 * [ ] In the outdoor cart corral
 * [x] Hanging by register three for two dollars each
-* [ ] Inside the store manager's office
-* [ ] At the store exit dispenser
+* [ ] Stored inside the store manager's back office counter
+* [ ] At the checkout exit wall bag dispenser
 -- Explanation: The employee replies: "eco-friendly shopping bags are hanging by register three for two dollars each."
 
 Q4: What payment methods are accepted at the store's checkout registers?
 * [ ] Cash and personal checks only
-* [ ] Store gift vouchers exclusively
+* [ ] Accepted with store gift cards or gift vouchers exclusively
 * [x] Mobile wallets, credit cards, and cash
 * [ ] Cryptocurrency transactions only
 -- Explanation: The staff confirms: "Yes, all registers accept mobile wallets, credit cards, and cash."
@@ -365,11 +365,11 @@ tags: ["Doctor", "Healthcare", "Appointment", "Beginner"]
 ---
 
 # VOCABULARY
-- appointment /əˈpɔɪnt.mənt/ (n): cuộc hẹn. E.g., I have a medical appointment on Wednesday morning.
-- symptom /ˈsɪmp.təm/ (n): triệu chứng. E.g., Do you have any fever or headache symptoms?
-- insurance /ɪnˈʃʊr.əns/ (n): bảo hiểm. E.g., Please bring your health insurance card.
-- prescription /prɪˈskrɪp.ʃən/ (n): đơn thuốc. E.g., The doctor wrote a prescription for the pain.
-- fasting /ˈfæst.ɪŋ/ (n): việc nhịn ăn (trước xét nghiệm y tế). E.g., Fasting is required for eight hours before cholesterol blood tests.
+- appointment /əˈpɔɪnt.mənt/ (noun): cuộc hẹn. E.g., I have a medical appointment on Wednesday morning.
+- clinic /ˈklɪn.ɪk/ (noun): phòng khám. E.g., Welcome to City Health Clinic on Maple Avenue.
+- insurance /ɪnˈʃʊr.əns/ (noun): bảo hiểm. E.g., Please bring your health insurance card.
+- check-up /ˈtʃek.ʌp/ (noun): buổi khám sức khỏe tổng quát. E.g., I would like to schedule a routine health check-up with Dr. Watson.
+- refrain /rɪˈfreɪn/ (verb): kiêng, nhịn, tránh làm gì. E.g., Please refrain from eating solid food for eight hours before your test.
 
 # TRANSCRIPT
 [00:00.00] [[Receptionist]] Good morning, City Health Clinic. How may I help you today? {Good:0, morning:400, City:800, Health:1100, Clinic:1400, How:1900, may:2100, I:2300, help:2500, you:2700, today:2900}
@@ -378,11 +378,11 @@ tags: ["Doctor", "Healthcare", "Appointment", "Beginner"]
 
 [00:04.20] [[Patient]] Hello, I would like to schedule a routine health check-up with Dr. Watson. {Hello:0, I:500, would:700, like:900, to:1100, schedule:1300, a:1700, routine:1900, health:2300, check-up:2600, with:3200, Dr:3400, Watson:3700}
 :: Việt: Xin chào, tôi muốn đặt lịch khám sức khỏe định kỳ với Bác sĩ Watson.
-:: IPA: /həˈloʊ, aɪ wʊd laɪk tuː ˈskedʒʊl ə ruˈtiːn helθ ˈtʃeˌkʌp wɪð ˈdɑːktər. ˈwɑːtsən./
+:: IPA: /həˈloʊ, aɪ wʊd laɪk tuː ˈskedʒʊl ə ruˈtiːn helθ ˈtʃeˌkʌp wɪð ˈdɑːktər ˈwɑːtsən./
 
 [00:09.00] [[Receptionist]] Dr. Watson has an open slot this Thursday at ten o'clock in the morning. {Dr:0, Watson:300, has:700, an:900, open:1100, slot:1400, this:1800, Thursday:2100, at:2600, ten:2800, o'clock:3100, in:3600, the:3800, morning:4000}
 :: Việt: Bác sĩ Watson có một khung giờ trống vào Thứ Năm tuần này lúc mười giờ sáng.
-:: IPA: /ˈdɑːktər. ˈwɑːtsən hæz æn ˈoʊpən slɑːt ðɪs ˈθɜːrzˌdeɪ æt ten əˈklɑːk ɪn ðə ˈmɔːrnɪŋ./
+:: IPA: /ˈdɑːktər ˈwɑːtsən hæz æn ˈoʊpən slɑːt ðɪs ˈθɜːrzˌdeɪ æt ten əˈklɑːk ɪn ðə ˈmɔːrnɪŋ./
 
 [00:14.20] [[Patient]] That time works perfectly for me. What documents should I bring? {That:0, time:300, works:600, perfectly:1000, for:1500, me:1700, What:2100, documents:2400, should:2900, I:3100, bring:3300}
 :: Việt: Giờ đó hoàn toàn phù hợp với tôi. Tôi nên mang theo những giấy tờ gì ạ?
@@ -415,13 +415,13 @@ tags: ["Doctor", "Healthcare", "Appointment", "Beginner"]
 # QUIZ
 Q1: Which healthcare professional is the patient scheduling an appointment with?
 * [x] Dr. Watson at City Health Clinic
-* [ ] Dr. Johnson at General Surgery
+* [ ] Dr. Johnson at General Surgery Department
 * [ ] Dr. Peterson at Dental Care
 * [ ] Dr. Davis at Pediatric Care
 -- Explanation: The patient says: "I would like to schedule a routine health check-up with Dr. Watson."
 
 Q2: When is the confirmed consultation time slot?
-* [ ] Tuesday afternoon at two o'clock
+* [ ] Tuesday afternoon right after two o'clock
 * [x] This Thursday at ten o'clock in the morning
 * [ ] Friday morning at eight o'clock
 * [ ] Saturday evening at five o'clock
@@ -455,11 +455,11 @@ tags: ["AI", "Technology", "Ethics", "Advanced", "C1"]
 ---
 
 # VOCABULARY
-- accountability /əˌkaʊn.t̬əˈbɪl.ə.t̬i/ (n): trách nhiệm giải trình. E.g., Algorithmic accountability is essential in public deployments.
-- hallucination /həˌluː.səˈneɪ.ʃən/ (n): ảo giác (khi mô hình AI bịa đặt thông tin). E.g., Mitigating factual hallucinations remains a paramount challenge.
-- telemetry /təˈlem.ə.tri/ (n): dữ liệu đo đạc từ xa. E.g., Real-time telemetry detects inference latency spikes.
-- alignment /əˈlaɪn.mənt/ (n): sự căn chỉnh (phù hợp giá trị con người). E.g., Value alignment ensures artificial systems respect human dignity.
-- red-teaming /ˈredˌtiː.mɪŋ/ (n): kiểm thử tấn công giả lập (tìm lỗ hổng bảo mật/đạo đức AI). E.g., Rigorous red-teaming identifies jailbreak vulnerabilities before release.
+- accountability /əˌkaʊn.t̬əˈbɪl.ə.t̬i/ (noun): trách nhiệm giải trình. E.g., Algorithmic accountability is essential in public deployments.
+- hallucination /həˌluː.səˈneɪ.ʃən/ (noun): ảo giác (khi mô hình AI bịa đặt thông tin). E.g., Mitigating factual hallucinations remains a paramount challenge.
+- proliferation /prəˌlɪf.əˈreɪ.ʃən/ (noun): sự bùng nổ, gia tăng nhanh chóng. E.g., Rapid proliferation of generative intelligence demands strict algorithmic accountability.
+- alignment /əˈlaɪn.mənt/ (noun): sự căn chỉnh (phù hợp giá trị con người). E.g., Value alignment ensures artificial systems respect human dignity.
+- red-teaming /ˈredˌtiː.mɪŋ/ (noun): kiểm thử tấn công giả lập (tìm lỗ hổng bảo mật/đạo đức AI). E.g., Rigorous red-teaming identifies jailbreak vulnerabilities before release.
 
 # TRANSCRIPT
 [00:00.00] Rapid proliferation of generative intelligence demands unprecedented scrutiny over algorithmic accountability. {Rapid:0, proliferation:400, of:1200, generative:1400, intelligence:2000, demands:2700, unprecedented:3200, scrutiny:4000, over:4600, algorithmic:4900, accountability:5700}
@@ -506,7 +506,7 @@ tags: ["AI", "Technology", "Ethics", "Advanced", "C1"]
 Q1: What does the speaker argue about neural architecture interpretability?
 * [ ] It is completely trivial for practical enterprise software
 * [x] It cannot remain an afterthought in mission-critical decision making
-* [ ] It should only be evaluated after complete product failure
+* [ ] It should only be evaluated retrospectively after total product deployment failure
 * [ ] It emerges spontaneously without human intervention
 -- Explanation: The speaker emphasizes: "When autonomous neural architectures generate mission-critical decisions, interpretability cannot remain an afterthought."
 
@@ -518,7 +518,7 @@ Q2: Which mechanism significantly reinforces robust model alignment according to
 -- Explanation: The transcript explicitly states: "Comprehensive empirical evaluation demonstrates that continuous adversarial auditing significantly reinforces robust alignment."
 
 Q3: What risk arises if training corpora lack standardized lineage tracking?
-* [ ] Compute costs will double every consecutive week
+* [ ] Uncontrolled compute server expenses will double every consecutive financial week
 * [ ] Neural weights will spontaneously erase themselves
 * [ ] Hardware cooling systems suffer critical overheating
 * [x] Proprietary architectures remain opaque black-box systems
@@ -528,7 +528,7 @@ Q4: What does responsible artificial intelligence development ultimately seek to
 * [x] Relentless technical innovation with societal welfare safeguards
 * [ ] Maximum enterprise profitability with minimal public taxation
 * [ ] Unlimited computational capacity with proprietary secrecy
-* [ ] Rapid product iteration with elimination of legal compliance
+* [ ] Rapid product release schedules with total elimination of compliance audits
 -- Explanation: The conclusion states: "Ultimately, responsible artificial intelligence development balances relentless technical innovation with societal welfare safeguards."
 `;
 
@@ -543,52 +543,52 @@ tags: ["Finance", "Economics", "Monetary Policy", "Advanced", "C1"]
 ---
 
 # VOCABULARY
-- hawkish /ˈhɔː.kɪʃ/ (adj): chủ trương thắt chặt tiền tệ, tăng lãi suất. E.g., The central bank signaled a hawkish stance to curb inflation.
-- liquidity /lɪˈkwɪd.ə.t̬i/ (n): tính thanh khoản. E.g., Quantitative tightening drains excess liquidity from capital markets.
-- stagflation /stæɡˈfleɪ.ʃən/ (n): lạm phát đình đốn. E.g., Policymakers dread the specter of persistent stagflation.
-- yields /jiːldz/ (n): lợi suất trái phiếu. E.g., Treasury bond yields climbed sharply across all maturities.
-- inversion /ɪnˈvɝː.ʒən/ (n): sự đảo ngược (đường cong lợi suất). E.g., Yield curve inversion is historically a harbinger of economic recession.
+- inflationary /ɪnˈfleɪ.ʃən.er.i/ (adj): mang tính lạm phát, gây lạm phát. E.g., Persistent inflationary pressures prompted tighter central bank policy.
+- liquidity /lɪˈkwɪd.ə.t̬i/ (noun): tính thanh khoản. E.g., Quantitative tightening drains excess liquidity from capital markets.
+- volatility /ˌvɑːl.əˈtɪl.ə.t̬i/ (noun): sự biến động mạnh (tài chính/tỷ giá). E.g., Higher interest rates are intended to stabilize foreign exchange volatility.
+- yields /jiːldz/ (noun): lợi suất trái phiếu. E.g., Treasury bond yields climbed sharply across all maturities.
+- contraction /kənˈtræk.ʃən/ (noun): sự thu hẹp kinh tế. E.g., Excessive global contraction risks capital flight from emerging markets.
 
 # TRANSCRIPT
 [00:00.00] Persistent inflationary pressures have prompted central monetary authorities to execute quantitative tightening measures. {Persistent:0, inflationary:700, pressures:1600, have:2200, prompted:2400, central:2900, monetary:3400, authorities:4000, to:4700, execute:4900, quantitative:5500, tightening:6300, measures:6900}
 :: Việt: Áp lực lạm phát kéo dài đã thôi thúc các cơ quan điều hành tiền tệ trung ương thực thi các biện pháp thắt chặt định lượng.
-:: IPA: /pərˈsɪstənt ˌɪnˈfleɪʃəˌneri ˈpreʃərz hæv ˈprɑːmptɪd ˈsentrəl ˈmɑːnəˌteri əˈθɔːrətiz tuː ˈeksəˌkjuːt ˈkwɑːntɪˌteɪtɪv ˈtaɪtənɪŋ ˈmeʒərz./
+:: IPA: /pəˈsɪstənt ˌɪnˈfleɪʃəˌneri ˈpreʃəz hæv ˈprɒmptɪd ˈsentrəl ˈmʌnɪtəri əˈθɔːrətiz tuː ˈeksɪkjuːt ˈkwɒntɪˌteɪtɪv ˈtaɪtənɪŋ ˈmeʒəz./
 
 [00:07.80] Aggressive interest rate hikes intend to compress aggregate consumer demand and stabilize foreign exchange volatilities. {Aggressive:0, interest:700, rate:1200, hikes:1500, intend:2000, to:2400, compress:2600, aggregate:3200, consumer:3800, demand:4400, and:4900, stabilize:5100, foreign:5700, exchange:6200, volatilities:6800}
 :: Việt: Các đợt tăng lãi suất quyết liệt nhằm mục đích kiềm chế tổng cầu tiêu dùng và ổn định biến động tỷ giá ngoại hối.
-:: IPA: /əˈɡresɪv ˈɪntrəst reɪt haɪks ˌɪnˈtend tuː ˈkɑːmpres ˈæɡrəɡət kənˈsuːmər dɪˈmænd ənd ˈsteɪbəˌlaɪz ˈfɔːrən ɪksˈtʃeɪndʒ ˌvɑːləˈtɪlɪtiz./
+:: IPA: /əˈɡresɪv ˈɪntrəst reɪt haɪks ˌɪnˈtend tuː ˈkɒmpres ˈæɡrəɡət kənˈsjuːmə dɪˈmɑːnd ənd ˈsteɪbəˌlaɪz ˈfɒrən ɪksˈtʃeɪndʒ ˌvɒləˈtɪlɪtiz./
 
 [00:15.50] However, excessively synchronized global contraction risks precipitating capital flight from emerging sovereign debt markets. {However:0, excessively:600, synchronized:1400, global:2200, contraction:2700, risks:3500, precipitating:3900, capital:4700, flight:5200, from:5600, emerging:5800, sovereign:6300, debt:6900, markets:7200}
 :: Việt: Tuy nhiên, việc đồng loạt thắt chặt tiền tệ trên quy mô toàn cầu tiềm ẩn nguy cơ kích hoạt làn sóng tháo chạy vốn khỏi các thị trường nợ công mới nổi.
-:: IPA: /ˌhaʊˈevər, ɪkˈsesɪvli ˈsɪŋkrəˌnaɪzd ˈɡloʊbəl kənˈtrækʃən rɪsks prɪˈsɪpəˌteɪtɪŋ ˈkæpətəl flaɪt frʌm ɪˈmɜːrdʒɪŋ ˈsɑːvrən det ˈmɑːrkəts./
+:: IPA: /ˌhaʊˈevə, ɪkˈsesɪvli ˈsɪŋkrəˌnaɪzd ˈɡləʊbəl kənˈtrækʃən rɪsks prɪˈsɪpəˌteɪtɪŋ ˈkæpətəl flaɪt frʌm ɪˈmɜːdʒɪŋ ˈsɒvrɪn det ˈmɑːkəts./
 
 [00:23.50] Commercial banking institutions are proactively fortifying liquidity reserves to withstand deteriorating credit quality. {Commercial:0, banking:700, institutions:1200, are:2000, proactively:2200, fortifying:2900, liquidity:3600, reserves:4200, to:4800, withstand:5000, deteriorating:5600, credit:6400, quality:6900}
 :: Việt: Các định chế ngân hàng thương mại đang chủ động gia cố nguồn dự trữ thanh khoản để chống chịu trước sự suy giảm chất lượng tín dụng.
-:: IPA: /kəˈmɜːrʃəl ˈbæŋkɪŋ ˌɪnstɪˈtuːʃənz ɑːr ˌproʊˈæktɪvˌliː ˈfɔːrtɪˌfaɪɪŋ lɪˈkwɪdəti rɪˈzɜːrvz tuː wɪθˈstænd dɪˈtɪriərˌeɪtɪŋ ˈkredət ˈkwɑːləti./
+:: IPA: /kəˈmɜːʃəl ˈbæŋkɪŋ ˌɪnstɪˈtjuːʃənz ɑː ˌprəʊˈæktɪvˌliː ˈfɔːtɪˌfaɪɪŋ lɪˈkwɪdəti rɪˈzɜːvz tuː wɪθˈstænd dɪˈtɪəriəreɪtɪŋ ˈkredət ˈkwɒləti./
 
 [00:31.20] Fiscal policymakers must coordinate judiciously with monetary governors to avert prolonged economic stagnation. {Fiscal:0, policymakers:600, must:1400, coordinate:1700, judiciously:2400, with:3100, monetary:3300, governors:3900, to:4500, avert:4700, prolonged:5200, economic:5800, stagnation:6400}
 :: Việt: Các nhà hoạch định chính sách tài khóa cần phối hợp thận trọng với các thống đốc tiền tệ để ngăn chặn suy thoái kinh tế kéo dài.
-:: IPA: /ˈfɪskəl ˈpɑːləsiˌmeɪkərz mʌst koʊˈɔːrdənət dʒuˈdɪʃɪsli wɪð ˈmɑːnəˌteri ˈɡʌvərnərz tuː əˈvɜːrt prəˈlɔːŋd ˌekəˈnɑːmɪk stæɡˈneɪʃən./
+:: IPA: /ˈfɪskəl ˈpɑːləsiˌmeɪkəz mʌst kəʊˈɔːdənət dʒuˈdɪʃɪsli wɪð ˈmʌnɪtəri ˈɡʌvənəz tuː əˈvɜːt prəˈlɔːŋd ˌekəˈnɒmɪk stæɡˈneɪʃən./
 
 [00:39.00] Sovereign bond yield curves have inverted, signaling deep apprehensions about impending recessionary headwinds. {Sovereign:0, bond:700, yield:1100, curves:1500, have:2000, inverted:2300, signaling:3000, deep:3600, apprehensions:4000, about:4800, impending:5300, recessionary:6000, headwinds:6800}
 :: Việt: Đường cong lợi suất trái phiếu chính phủ đã đảo ngược, báo hiệu những lo ngại sâu sắc về các cơn gió ngược suy thoái sắp tới.
-:: IPA: /ˈsɑːvrən bɑːnd jiːld kɜːrvz hæv ˌɪnˈvɜːrtɪd, ˈsɪɡnəlɪŋ diːp ˌæprɪˈhenʃənz əˈbaʊt ˌɪmˈpendɪŋ riˈseʃəˌneri ˈheˌdwɪndz./
+:: IPA: /ˈsɒvrɪn bɒnd jiːld kɜːvz hæv ˌɪnˈvɜːtɪd, ˈsɪɡnəlɪŋ diːp ˌæprɪˈhenʃənz əˈbaʊt ˌɪmˈpendɪŋ riˈseʃəˌneri ˈheˌdwɪndz./
 
 [00:46.80] Institutional asset managers are recalibrating portfolio allocations toward defensive fixed-income instruments. {Institutional:0, asset:900, managers:1300, are:1900, recalibrating:2100, portfolio:2900, allocations:3500, toward:4200, defensive:4600, fixed-income:5300, instruments:6200}
 :: Việt: Các nhà quản lý tài sản tổ chức đang tái cơ cấu phân bổ danh mục đầu tư sang các công cụ thu nhập cố định mang tính phòng thủ.
-:: IPA: /ˌɪnstɪˈtuːʃənəl ˈæˌset ˈmænədʒərz ɑːr ˌriːˈkælɪbreɪtɪŋ pɔːrtˈfoʊliˌoʊ ˌæləˈkeɪʃənz təˈwɔːrd dɪˈfensɪv fɪkst ˈɪnˌkʌm ˈɪnstrəmənts./
+:: IPA: /ˌɪnstɪˈtuːʃənəl ˈæˌset ˈmænədʒəz ɑː ˌriːˈkælɪˌbreɪtɪŋ pɔːtˈfəʊliˌəʊ ˌæləˈkeɪʃənz təˈwɔːd dɪˈfensɪv fɪkst ˈɪnˌkʌm ˈɪnstrəmənts./
 
 [00:54.50] Currency depreciations against the benchmark reserve asset exacerbate imported inflation for developing trade partners. {Currency:0, depreciations:600, against:1400, the:1800, benchmark:2000, reserve:2600, asset:3100, exacerbate:3600, imported:4300, inflation:4800, for:5400, developing:5700, trade:6300, partners:6700}
 :: Việt: Đồng nội tệ mất giá so với tài sản dự trữ chuẩn làm trầm trọng thêm tình trạng lạm phát nhập khẩu đối với các đối tác thương mại đang phát triển.
-:: IPA: /ˈkɜːrənsi dɪˌpriːʃiˈeɪʃənz əˈɡenst ðə ˈbentʃˌmɑːrk rɪˈzɜːrv ˈæˌset ɪɡˈzæsərˌbeɪt ˌɪmˈpɔːrtɪd ˌɪnˈfleɪʃən fɔːr dɪˈveləpɪŋ treɪd ˈpɑːrtnərz./
+:: IPA: /ˈkʌrənsi dɪˌpriːʃiˈeɪʃənz əˈɡenst ðə ˈbentʃˌmɑːk rɪˈzɜːv ˈæˌset ɪɡˈzæsəˌbeɪt ˌɪmˈpɔːtɪd ˌɪnˈfleɪʃən fɔː dɪˈveləpɪŋ treɪd ˈpɑːtnəz./
 
 [01:02.20] Financial stability oversight councils are vigilantly monitoring systemic vulnerabilities across non-bank shadow lenders. {Financial:0, stability:600, oversight:1200, councils:1700, are:2200, vigilantly:2500, monitoring:3200, systemic:3800, vulnerabilities:4400, across:5200, non-bank:5600, shadow:6300, lenders:6800}
 :: Việt: Các hội đồng giám sát ổn định tài chính đang cảnh giác theo dõi các lỗ hổng mang tính hệ thống trong các tổ chức tín dụng đen phi ngân hàng.
-:: IPA: /fəˈnænʃəl stəˈbɪlɪti ˈoʊvərˌsaɪt ˈkaʊnsəlz ɑːr ˈvɪdʒɪləntli ˈmɑːnətərɪŋ sɪˈstemɪk ˌvʌlnərəˈbɪlɪtiz əˈkrɔːs ˈnɑːnˈbæŋk ˈʃæˌdoʊ ˈlendərz./
+:: IPA: /fəˈnænʃəl stəˈbɪlɪti ˈəʊvəˌsaɪt ˈkaʊnsəlz ɑː ˈvɪdʒələntli ˈmɒnətərɪŋ sɪˈstemɪk ˌvʌlnərəˈbɪlɪtiz əˈkrɒs nɑːn bæŋk ˈʃæˌdəʊ ˈlendəz./
 
 [01:10.00] Achieving a resilient soft landing demands delicate calibration between inflation containment and sustainable employment growth. {Achieving:0, a:600, resilient:800, soft:1400, landing:1800, demands:2400, delicate:3000, calibration:3600, between:4300, inflation:4800, containment:5400, and:6200, sustainable:6400, employment:7100, growth:7800}
 :: Việt: Để đạt được cú hạ cánh mềm vững chắc đòi hỏi sự cân chỉnh tinh tế giữa việc kiềm chế lạm phát và duy trì tăng trưởng việc làm bền vững.
-:: IPA: /əˈtʃiːvɪŋ ə rɪˈzɪljənt sɑːft ˈlændɪŋ dɪˈmændz ˈdeləkət ˌkælɪˈbreɪʃən bɪˈtwiːn ˌɪnˈfleɪʃən kənˈteɪnmənt ənd səˈsteɪnəbəl emˈplɔɪmənt ɡroʊθ./
+:: IPA: /əˈtʃiːvɪŋ ə rɪˈzɪljənt sɒft ˈlændɪŋ dɪˈmændz ˈdeləkət ˌkæləˈbreɪʃən bɪˈtwiːn ˌɪnˈfleɪʃən kənˈteɪnmənt ənd səˈsteɪnəbəl emˈplɔɪmənt ɡrəʊθ./
 
 # QUIZ
 Q1: What is the main objective of central banks implementing aggressive interest rate hikes?

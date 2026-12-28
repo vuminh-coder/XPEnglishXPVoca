@@ -1,7 +1,6 @@
 import { BASIC_VOCABULARY_THEMES } from "./themes";
-import { BASIC_VOCABULARIES } from "./basicVocabularies";
-import { ADVANCED_VOCABULARIES, ADVANCED_VOCABULARY_THEMES } from "./advancedVocabularies";
-import { getCefrLabelForTheme, type PracticeMacroTab } from "@/features/practice/utils/vocabDeckResolver";
+import { ADVANCED_VOCABULARY_THEMES } from "./advancedVocabularies";
+import { getCefrLabelForTheme, type PracticeMacroTab } from "@/features/vocabulary/utils/cefrLevel";
 
 export type VocabCategorySlug =
   | "basic-communication-people"
@@ -422,21 +421,6 @@ export function mergeDbAndCuratedVocabularyThemes(
   }
 
   return merged;
-}
-
-let cachedVocabIdToThemeMap: Map<string, string> | null = null;
-
-export function getStaticVocabToThemeLookup(): Map<string, string> {
-  if (cachedVocabIdToThemeMap) return cachedVocabIdToThemeMap;
-  const map = new Map<string, string>();
-  for (const v of BASIC_VOCABULARIES) {
-    if (v.id && v.themeId) map.set(v.id, v.themeId);
-  }
-  for (const v of ADVANCED_VOCABULARIES) {
-    if (v.id && v.themeId) map.set(v.id, v.themeId);
-  }
-  cachedVocabIdToThemeMap = map;
-  return map;
 }
 
 export function getCuratedThemeById(themeId: string): VocabThemeCatalogItem | undefined {

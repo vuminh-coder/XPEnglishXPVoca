@@ -217,4 +217,30 @@ describe("Roadmap (/roadmap) Framed Skeletons & Top-Down Sync", () => {
       expect(callCount).toBe(2);
     });
   });
+
+  it("renders Dashboard-aligned Unboxed Desk layout, 4-metric hairline strip, single Focal Card, Folio unit headers, and live node insights", () => {
+    const { container } = render(<RoadmapPage />);
+
+    // Unboxed Desk 12-column container matching DashboardFrame geometry
+    expect(container.querySelector(".lg\\:grid-cols-12")).not.toBeNull();
+    expect(container.querySelector("#roadmap-hero-strip")).not.toBeNull();
+    expect(container.querySelector("#roadmap-focus-deck")).not.toBeNull();
+
+    // 4-column hairline metrics + Sticky right insights
+    expect(screen.getByText(/0\/144/i)).toBeInTheDocument();
+    expect(screen.getByText(/Unit 1\/24/i)).toBeInTheDocument();
+    expect(screen.getByLabelText("Tiến độ toàn lộ trình")).toBeInTheDocument();
+    expect(screen.getByText("Cột mốc đánh giá kế tiếp")).toBeInTheDocument();
+    expect(screen.getByText("Chi tiết chặng đang chọn")).toBeInTheDocument();
+
+    // Folio Unit Headers replace heavy 3D border-b-4 + shadow-lg slabs
+    expect(container.innerHTML).not.toContain("border-b-4 border-brand-lip");
+    expect(container.innerHTML).not.toContain("bg-amber-300 text-amber-950");
+    expect(container.innerHTML).toContain("bg-surface");
+
+    // Clicking step 2 updates "Chi tiết chặng đang chọn" dynamically without extra Primary CTAs
+    const step2Btn = screen.getByRole("button", { name: /Chặng 2:/i });
+    fireEvent.click(step2Btn);
+    expect(screen.getByText(/Chặng 2 · Unit 1 · Nối cặp từ/i)).toBeInTheDocument();
+  });
 });

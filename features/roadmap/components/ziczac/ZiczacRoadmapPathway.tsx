@@ -338,6 +338,14 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
           </div>
         ) : (
           units.map((unit) => {
+            const completedInUnit = unit.steps.reduce(
+              (acc, s) => acc + (completedStepIds.has(s.id) ? 1 : 0),
+              0
+            );
+            const activeStepObj =
+              firstUnfinishedIndex >= 0 ? steps[firstUnfinishedIndex] : undefined;
+            const isActiveUnit = activeStepObj?.unitNumber === unit.unitNumber;
+
             return (
               <section
                 key={`unit-${unit.unitNumber}`}
@@ -350,12 +358,16 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
                 aria-label={unit.unitTitle}
                 className="relative scroll-mt-[56px] lg:scroll-mt-4"
               >
-                {/* 1. STICKY DUOLINGO UNIT HEADER BANNER */}
-                <ZiczacUnitHeader unit={unit} />
+                {/* 1. STICKY FOLIO UNIT HEADER BANNER */}
+                <ZiczacUnitHeader
+                  unit={unit}
+                  isActiveUnit={isActiveUnit}
+                  completedInUnitCount={completedInUnit}
+                />
 
                 {/* 2. DUOLINGO S-CURVE PATHWAY STEPS */}
-                <div className="relative w-full max-w-sm sm:max-w-md mx-auto min-h-[27.5rem] sm:min-h-[28.75rem] pt-11 sm:pt-12 pb-6 sm:pb-10">
-                  <div className="space-y-9 sm:space-y-12 relative z-10">
+                <div className="relative w-full max-w-sm sm:max-w-md mx-auto min-h-[26rem] sm:min-h-[27.5rem] pt-9 sm:pt-10 pb-5 sm:pb-8">
+                  <div className="space-y-8 sm:space-y-10 relative z-10">
                     {unit.steps.map((step) => {
                       const stepIndex = stepIndexMap.get(step.id) ?? 0;
                       const state = getStepState(step.id, stepIndex);
@@ -417,11 +429,11 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
 
       {/* Finishing Line Monument (hidden when filtering/searching or 0 matches — RM-05) */}
       {!searchQuery?.trim() && units.length > 0 && (
-        <div className="mt-8 sm:mt-14 mb-4 sm:mb-8 pb-24 lg:pb-28 text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 text-xs font-bold font-display shadow-2xs">
-            <Trophy className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+        <div className="mt-6 sm:mt-10 mb-2 sm:mb-4 pb-16 lg:pb-8 text-center space-y-2 border-t border-theme pt-6">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-tint border border-amber-accent/35 text-amber-text text-xs font-semibold font-display">
+            <Trophy className="w-3.5 h-3.5 text-amber-text" aria-hidden="true" />
             <span>ĐÍCH ĐẾN: HOÀN THÀNH TOÀN DIỆN {steps.length} CHẶNG HỌC TẬP</span>
-            <Sparkles className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+            <Sparkles className="w-3.5 h-3.5 text-amber-text" aria-hidden="true" />
           </div>
           <p className="hidden sm:block text-xs text-sub font-sans">
             Bạn sẽ sẵn sàng bước vào kỳ thi chuẩn hóa quốc tế hoặc giao tiếp công sở tự tin.

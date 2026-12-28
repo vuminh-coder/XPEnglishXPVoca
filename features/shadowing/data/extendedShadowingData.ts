@@ -4,10 +4,10 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
   {
     "id": "shadow_ext_001",
     "title": "International Airport Flight Disruption & Rebooking",
-    "audio_url": "tts://en-US",
-    "audioUrl": "tts://en-US",
+    "audio_url": "tts://en-GB",
+    "audioUrl": "tts://en-GB",
     "level": "Intermediate",
-    "duration": "2:45",
+    "duration": "1:37",
     "category": "Travel & Business",
     "tags": [
       "Flight",
@@ -17,13 +17,13 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
     ],
     "vocabularyList": [
       {
-        "word": "disruption",
-        "ipa": "/dɪsˈrʌp.ʃən/",
-        "pos": "n",
-        "vietnamese": "sự gián đoạn",
-        "meaning": "sự gián đoạn",
-        "englishDef": "An interruption to a regular process or activity.",
-        "example": "Severe weather caused major flight disruptions."
+        "word": "rebooking",
+        "ipa": "/ˌriːˈbʊk.ɪŋ/",
+        "pos": "noun",
+        "vietnamese": "việc đặt lại chuyến bay",
+        "meaning": "việc đặt lại chuyến bay",
+        "englishDef": "Arranging a new reservation or replacement flight after a delay.",
+        "example": "We are actively arranging rebooking options for connecting passengers."
       },
       {
         "word": "unforeseen",
@@ -35,29 +35,29 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "example": "Unforeseen technical issues delayed our departure."
       },
       {
-        "word": "compensation",
-        "ipa": "/ˌkɑːm.pənˈseɪ.ʃən/",
-        "pos": "n",
-        "vietnamese": "sự bồi thường",
-        "meaning": "sự bồi thường",
-        "englishDef": "Money awarded to someone as recompense for loss.",
-        "example": "Passengers received meal vouchers as compensation."
+        "word": "vouchers",
+        "ipa": "/ˈvaʊ.tʃɚz/",
+        "pos": "noun",
+        "vietnamese": "phiếu hỗ trợ khách sạn / ăn uống",
+        "meaning": "phiếu hỗ trợ khách sạn / ăn uống",
+        "englishDef": "Printed or digital certificates redeemable for meals or hotel stays.",
+        "example": "Complimentary hotel vouchers will be provided for long delays."
       },
       {
-        "word": "itinerary",
-        "ipa": "/aɪˈtɪn.ə.rer.i/",
-        "pos": "n",
-        "vietnamese": "hành trình, lịch trình",
-        "meaning": "hành trình, lịch trình",
-        "example": "Check your updated flight itinerary online."
+        "word": "alternative",
+        "ipa": "/ɔːlˈtɜːr.nə.t̬ɪv/",
+        "pos": "adj",
+        "vietnamese": "thay thế",
+        "meaning": "thay thế",
+        "example": "We can rebook you on an alternative route through Munich."
       },
       {
-        "word": "accommodate",
-        "ipa": "/əˈkɑː.mə.deɪt/",
-        "pos": "v",
-        "vietnamese": "sắp xếp chỗ ở / hỗ trợ",
-        "meaning": "sắp xếp chỗ ở / hỗ trợ",
-        "example": "We will accommodate all affected passengers in local hotels."
+        "word": "complimentary",
+        "ipa": "/ˌkɑːm.pləˈmen.t̬ɚ.i/",
+        "pos": "adj",
+        "vietnamese": "miễn phí (dịch vụ tặng kèm)",
+        "meaning": "miễn phí (dịch vụ tặng kèm)",
+        "example": "Guests received complimentary dinner vouchers at the gate."
       }
     ],
     "transcript": [
@@ -67,75 +67,75 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Good afternoon, passengers. May I have your attention for an urgent flight update?",
         "vietnamese": "Xin chào quý hành khách. Xin quý vị vui lòng chú ý lắng nghe thông báo khẩn cấp về chuyến bay.",
         "translation": "Xin chào quý hành khách. Xin quý vị vui lòng chú ý lắng nghe thông báo khẩn cấp về chuyến bay.",
-        "ipa": "/ɡʊd ˌæftərˈnuːn, ˈpæsəndʒərz. meɪ aɪ hæv jɔːr əˈtenʃən fɔːr æn ˈɜːrdʒənt flaɪt əpˈdeɪt?/",
+        "ipa": "/ɡʊd ˌæftəˈnuːn, ˈpæsəndʒəz. meɪ aɪ hæv jɔː əˈtenʃən fɔː æn ˈɜːdʒənt flaɪt əpˈdeɪt?/",
         "startTime": 0,
-        "endTime": 4.5,
-        "duration": 4.5,
+        "endTime": 4.9,
+        "duration": 4.9,
         "wordTimings": [
           {
             "word": "Good",
             "start": 0,
-            "end": 400
+            "end": 287
           },
           {
             "word": "afternoon,",
-            "start": 450,
-            "end": 1100
+            "start": 305,
+            "end": 782
           },
           {
             "word": "passengers.",
-            "start": 1200,
-            "end": 1800
+            "start": 800,
+            "end": 1315
           },
           {
             "word": "May",
-            "start": 2200,
-            "end": 2500
+            "start": 1333,
+            "end": 1582
           },
           {
             "word": "I",
-            "start": 2550,
-            "end": 2700
+            "start": 1600,
+            "end": 1811
           },
           {
             "word": "have",
-            "start": 2750,
-            "end": 3000
+            "start": 1829,
+            "end": 2116
           },
           {
             "word": "your",
-            "start": 3050,
-            "end": 3200
+            "start": 2134,
+            "end": 2421
           },
           {
             "word": "attention",
-            "start": 3250,
-            "end": 3800
+            "start": 2439,
+            "end": 2916
           },
           {
             "word": "for",
-            "start": 3850,
-            "end": 4000
+            "start": 2934,
+            "end": 3183
           },
           {
             "word": "an",
-            "start": 4050,
-            "end": 4150
+            "start": 3201,
+            "end": 3412
           },
           {
             "word": "urgent",
-            "start": 4200,
-            "end": 4600
+            "start": 3430,
+            "end": 3793
           },
           {
             "word": "flight",
-            "start": 4650,
-            "end": 5000
+            "start": 3811,
+            "end": 4174
           },
           {
             "word": "update?",
-            "start": 5050,
-            "end": 5500
+            "start": 4192,
+            "end": 4555
           }
         ]
       },
@@ -145,7 +145,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Due to unforeseen thunderstorm activity over the eastern corridor, Flight 842 has been delayed.",
         "vietnamese": "Do hoạt động dông bão không lường trước được ở hành lang phía đông, Chuyến bay 842 đã bị hoãn.",
         "translation": "Do hoạt động dông bão không lường trước được ở hành lang phía đông, Chuyến bay 842 đã bị hoãn.",
-        "ipa": "/duː tuː ˌʌnfɔːrˈsiːn ˈθʌndərˌstɔːrm ækˈtɪvəti ˈoʊvər ði ˈiːstərn ˈkɔːrədər, flaɪt eɪt fɔːr tuː hæz bɪn dɪˈleɪd./",
+        "ipa": "/duː tuː ˌʌnfɔːˈsiːn ˈθʌndəˌstɔːm ækˈtɪvəti ˈəʊvə ði ˈiːstən ˈkɔːrədə, flaɪt eɪt fɔː tuː hæz bɪn dɪˈleɪd./",
         "startTime": 5.5,
         "endTime": 12,
         "duration": 6.5,
@@ -153,72 +153,72 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Due",
             "start": 0,
-            "end": 300
+            "end": 249
           },
           {
             "word": "to",
-            "start": 350,
-            "end": 500
+            "start": 267,
+            "end": 478
           },
           {
             "word": "unforeseen",
-            "start": 550,
-            "end": 1400
+            "start": 496,
+            "end": 1011
           },
           {
             "word": "thunderstorm",
-            "start": 1450,
-            "end": 2400
+            "start": 1029,
+            "end": 1620
           },
           {
             "word": "activity",
-            "start": 2450,
-            "end": 3100
+            "start": 1638,
+            "end": 2077
           },
           {
             "word": "over",
-            "start": 3150,
-            "end": 3500
+            "start": 2095,
+            "end": 2382
           },
           {
             "word": "the",
-            "start": 3550,
-            "end": 3700
+            "start": 2400,
+            "end": 2649
           },
           {
             "word": "eastern",
-            "start": 3750,
-            "end": 4300
+            "start": 2667,
+            "end": 3068
           },
           {
             "word": "corridor,",
-            "start": 4350,
-            "end": 5100
+            "start": 3086,
+            "end": 3525
           },
           {
             "word": "Flight",
-            "start": 5500,
-            "end": 5900
+            "start": 3543,
+            "end": 3906
           },
           {
             "word": "842",
-            "start": 5950,
-            "end": 6600
+            "start": 3924,
+            "end": 4173
           },
           {
             "word": "has",
-            "start": 6650,
-            "end": 6850
+            "start": 4191,
+            "end": 4440
           },
           {
             "word": "been",
-            "start": 6900,
-            "end": 7150
+            "start": 4458,
+            "end": 4745
           },
           {
             "word": "delayed.",
-            "start": 7200,
-            "end": 7800
+            "start": 4763,
+            "end": 5164
           }
         ]
       },
@@ -228,7 +228,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Excuse me, officer. I have a connecting flight in Frankfurt that departs in two hours.",
         "vietnamese": "Xin lỗi nhân viên. Tôi có một chuyến bay nối chuyến ở Frankfurt sẽ khởi hành trong hai giờ nữa.",
         "translation": "Xin lỗi nhân viên. Tôi có một chuyến bay nối chuyến ở Frankfurt sẽ khởi hành trong hai giờ nữa.",
-        "ipa": "/ɪkˈskjuːs miː, ˈɔːfəsər. aɪ hæv ə kəˈnektɪŋ flaɪt ɪn ˈfræŋkfərt ðæt dɪˈpɑːrts ɪn tuː ˈaʊərz./",
+        "ipa": "/ɪkˈskjuːs miː, ˈɔːfəsə. aɪ hæv ə kəˈnektɪŋ flaɪt ɪn ˈfræŋkfət ðæt dɪˈpɑːts ɪn tuː ˈaʊəz./",
         "startTime": 13,
         "endTime": 19.5,
         "duration": 6.5,
@@ -236,77 +236,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Excuse",
             "start": 0,
-            "end": 500
+            "end": 363
           },
           {
             "word": "me,",
-            "start": 550,
-            "end": 850
+            "start": 381,
+            "end": 592
           },
           {
             "word": "officer.",
-            "start": 900,
-            "end": 1500
+            "start": 610,
+            "end": 1011
           },
           {
             "word": "I",
-            "start": 1800,
-            "end": 2000
+            "start": 1029,
+            "end": 1240
           },
           {
             "word": "have",
-            "start": 2050,
-            "end": 2300
+            "start": 1258,
+            "end": 1545
           },
           {
             "word": "a",
-            "start": 2350,
-            "end": 2450
+            "start": 1563,
+            "end": 1774
           },
           {
             "word": "connecting",
-            "start": 2500,
-            "end": 3200
+            "start": 1792,
+            "end": 2307
           },
           {
             "word": "flight",
-            "start": 3250,
-            "end": 3700
+            "start": 2325,
+            "end": 2688
           },
           {
             "word": "in",
-            "start": 3750,
-            "end": 3900
+            "start": 2706,
+            "end": 2917
           },
           {
             "word": "Frankfurt",
-            "start": 3950,
-            "end": 4700
+            "start": 2935,
+            "end": 3412
           },
           {
             "word": "that",
-            "start": 4750,
-            "end": 4950
+            "start": 3430,
+            "end": 3717
           },
           {
             "word": "departs",
-            "start": 5000,
-            "end": 5600
+            "start": 3735,
+            "end": 4136
           },
           {
             "word": "in",
-            "start": 5650,
-            "end": 5800
+            "start": 4154,
+            "end": 4365
           },
           {
             "word": "two",
-            "start": 5850,
-            "end": 6200
+            "start": 4383,
+            "end": 4632
           },
           {
             "word": "hours.",
-            "start": 6250,
-            "end": 6800
+            "start": 4650,
+            "end": 4975
           }
         ]
       },
@@ -316,7 +316,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Will the airline be able to rebook me on an alternative route if I miss it?",
         "vietnamese": "Liệu hãng hàng không có thể đặt lại cho tôi một tuyến đường thay thế nếu tôi bị lỡ chuyến không?",
         "translation": "Liệu hãng hàng không có thể đặt lại cho tôi một tuyến đường thay thế nếu tôi bị lỡ chuyến không?",
-        "ipa": "/wɪl ði ˈerˌlaɪn biː ˈeɪbəl tuː ˌriːˈbʊk miː ɑːn æn ɔːlˈtɜːrnətɪv ruːt ɪf aɪ mɪs ɪt?/",
+        "ipa": "/wɪl ði ˈeəˌlaɪn biː ˈeɪbəl tuː ˌriːˈbʊk miː ɒn æn ɔːlˈtɜːnətɪv ruːt ɪf aɪ mɪs ɪt?/",
         "startTime": 20.5,
         "endTime": 26,
         "duration": 5.5,
@@ -324,82 +324,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Will",
             "start": 0,
-            "end": 300
+            "end": 287
           },
           {
             "word": "the",
-            "start": 350,
-            "end": 500
+            "start": 305,
+            "end": 554
           },
           {
             "word": "airline",
-            "start": 550,
-            "end": 1100
+            "start": 572,
+            "end": 973
           },
           {
             "word": "be",
-            "start": 1150,
-            "end": 1300
+            "start": 991,
+            "end": 1202
           },
           {
             "word": "able",
-            "start": 1350,
-            "end": 1650
+            "start": 1220,
+            "end": 1507
           },
           {
             "word": "to",
-            "start": 1700,
-            "end": 1850
+            "start": 1525,
+            "end": 1736
           },
           {
             "word": "rebook",
-            "start": 1900,
-            "end": 2400
+            "start": 1754,
+            "end": 2117
           },
           {
             "word": "me",
-            "start": 2450,
-            "end": 2650
+            "start": 2135,
+            "end": 2346
           },
           {
             "word": "on",
-            "start": 2700,
-            "end": 2850
+            "start": 2364,
+            "end": 2575
           },
           {
             "word": "an",
-            "start": 2900,
-            "end": 3000
+            "start": 2593,
+            "end": 2804
           },
           {
             "word": "alternative",
-            "start": 3050,
-            "end": 3800
+            "start": 2822,
+            "end": 3375
           },
           {
             "word": "route",
-            "start": 3850,
-            "end": 4300
+            "start": 3393,
+            "end": 3718
           },
           {
             "word": "if",
-            "start": 4350,
-            "end": 4500
+            "start": 3736,
+            "end": 3947
           },
           {
             "word": "I",
-            "start": 4550,
-            "end": 4700
+            "start": 3965,
+            "end": 4176
           },
           {
             "word": "miss",
-            "start": 4750,
-            "end": 5100
+            "start": 4194,
+            "end": 4481
           },
           {
             "word": "it?",
-            "start": 5150,
-            "end": 5500
+            "start": 4499,
+            "end": 4710
           }
         ]
       },
@@ -409,7 +409,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Don't worry, sir. We are actively arranging rebooking options for all connecting passengers.",
         "vietnamese": "Xin đừng lo lắng, thưa ông. Chúng tôi đang tích cực sắp xếp các tùy chọn đặt lại vé cho tất cả hành khách nối chuyến.",
         "translation": "Xin đừng lo lắng, thưa ông. Chúng tôi đang tích cực sắp xếp các tùy chọn đặt lại vé cho tất cả hành khách nối chuyến.",
-        "ipa": "/doʊnt ˈwɜːri, sɜːr. wiː ɑːr ˈæktɪvli ərˈeɪndʒɪŋ ˌriːˈbʊkɪŋ ˈɑːpʃənz fɔːr ɔːl kəˈnektɪŋ ˈpæsəndʒərz./",
+        "ipa": "/dəʊnt ˈwɜːri, sɜː. wiː ɑː ˈæktɪvli ərˈeɪndʒɪŋ ˌriːˈbʊkɪŋ ˈɒpʃənz fɔː ɔːl kəˈnektɪŋ ˈpæsəndʒəz./",
         "startTime": 27,
         "endTime": 33.5,
         "duration": 6.5,
@@ -417,67 +417,67 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Don't",
             "start": 0,
-            "end": 400
+            "end": 287
           },
           {
             "word": "worry,",
-            "start": 450,
-            "end": 900
+            "start": 305,
+            "end": 630
           },
           {
             "word": "sir.",
-            "start": 950,
-            "end": 1300
+            "start": 648,
+            "end": 897
           },
           {
             "word": "We",
-            "start": 1600,
-            "end": 1800
+            "start": 915,
+            "end": 1126
           },
           {
             "word": "are",
-            "start": 1850,
-            "end": 2000
+            "start": 1144,
+            "end": 1393
           },
           {
             "word": "actively",
-            "start": 2050,
-            "end": 2650
+            "start": 1411,
+            "end": 1850
           },
           {
             "word": "arranging",
-            "start": 2700,
-            "end": 3350
+            "start": 1868,
+            "end": 2345
           },
           {
             "word": "rebooking",
-            "start": 3400,
-            "end": 4100
+            "start": 2363,
+            "end": 2840
           },
           {
             "word": "options",
-            "start": 4150,
-            "end": 4700
+            "start": 2858,
+            "end": 3259
           },
           {
             "word": "for",
-            "start": 4750,
-            "end": 4900
+            "start": 3277,
+            "end": 3526
           },
           {
             "word": "all",
-            "start": 4950,
-            "end": 5200
+            "start": 3544,
+            "end": 3793
           },
           {
             "word": "connecting",
-            "start": 5250,
-            "end": 5900
+            "start": 3811,
+            "end": 4326
           },
           {
             "word": "passengers.",
-            "start": 5950,
-            "end": 6600
+            "start": 4344,
+            "end": 4859
           }
         ]
       },
@@ -487,7 +487,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "If your flight is delayed for more than three hours, complimentary hotel vouchers will be provided.",
         "vietnamese": "Nếu chuyến bay của bạn bị hoãn quá ba giờ, phiếu lưu trú khách sạn miễn phí sẽ được cung cấp.",
         "translation": "Nếu chuyến bay của bạn bị hoãn quá ba giờ, phiếu lưu trú khách sạn miễn phí sẽ được cung cấp.",
-        "ipa": "/ɪf jɔːr flaɪt ɪz dɪˈleɪd fɔːr mɔːr ðæn θriː ˈaʊərz, ˌkɑːmpləˈmentəri hoʊˈtel ˈvaʊtʃərz wɪl biː prəˈvaɪdɪd./",
+        "ipa": "/ɪf jɔː flaɪt ɪz dɪˈleɪd fɔː mɔː ðæn θriː ˈaʊəz, ˌkɒmpləˈmentəri həʊˈtel ˈvaʊtʃəz wɪl biː prəˈvaɪdɪd./",
         "startTime": 34.5,
         "endTime": 41.5,
         "duration": 7,
@@ -495,82 +495,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "If",
             "start": 0,
-            "end": 250
+            "end": 211
           },
           {
             "word": "your",
-            "start": 300,
-            "end": 500
+            "start": 229,
+            "end": 516
           },
           {
             "word": "flight",
-            "start": 550,
-            "end": 950
+            "start": 534,
+            "end": 897
           },
           {
             "word": "is",
-            "start": 1000,
-            "end": 1150
+            "start": 915,
+            "end": 1126
           },
           {
             "word": "delayed",
-            "start": 1200,
-            "end": 1750
+            "start": 1144,
+            "end": 1545
           },
           {
             "word": "for",
-            "start": 1800,
-            "end": 1950
+            "start": 1563,
+            "end": 1812
           },
           {
             "word": "more",
-            "start": 2000,
-            "end": 2300
+            "start": 1830,
+            "end": 2117
           },
           {
             "word": "than",
-            "start": 2350,
-            "end": 2550
+            "start": 2135,
+            "end": 2422
           },
           {
             "word": "three",
-            "start": 2600,
-            "end": 3000
+            "start": 2440,
+            "end": 2765
           },
           {
             "word": "hours,",
-            "start": 3050,
-            "end": 3600
+            "start": 2783,
+            "end": 3108
           },
           {
             "word": "complimentary",
-            "start": 3900,
-            "end": 4800
+            "start": 3126,
+            "end": 3755
           },
           {
             "word": "hotel",
-            "start": 4850,
-            "end": 5300
+            "start": 3773,
+            "end": 4098
           },
           {
             "word": "vouchers",
-            "start": 5350,
-            "end": 6000
+            "start": 4116,
+            "end": 4555
           },
           {
             "word": "will",
-            "start": 6050,
-            "end": 6250
+            "start": 4573,
+            "end": 4860
           },
           {
             "word": "be",
-            "start": 6300,
-            "end": 6450
+            "start": 4878,
+            "end": 5089
           },
           {
             "word": "provided.",
-            "start": 6500,
-            "end": 7100
+            "start": 5107,
+            "end": 5546
           }
         ]
       },
@@ -580,7 +580,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "That sounds reassuring. Should I head to Customer Service Desk 4 right now?",
         "vietnamese": "Nghe vậy tôi cũng yên tâm phần nào. Tôi có nên đến Quầy Phục vụ Khách hàng số 4 ngay bây giờ không?",
         "translation": "Nghe vậy tôi cũng yên tâm phần nào. Tôi có nên đến Quầy Phục vụ Khách hàng số 4 ngay bây giờ không?",
-        "ipa": "/ðæt saʊndz ˌriːəˈʃʊrɪŋ. ʃʊd aɪ hed tuː ˈkʌstəmər ˈsɜːrvəs desk fɔːr raɪt naʊ?/",
+        "ipa": "/ðæt saʊndz ˌriːəˈʃʊrɪŋ. ʃʊd aɪ hed tuː ˈkʌstəmə ˈsɜːvəs desk fɔː raɪt naʊ?/",
         "startTime": 42.5,
         "endTime": 48,
         "duration": 5.5,
@@ -588,67 +588,67 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "That",
             "start": 0,
-            "end": 300
+            "end": 287
           },
           {
             "word": "sounds",
-            "start": 350,
-            "end": 800
+            "start": 305,
+            "end": 668
           },
           {
             "word": "reassuring.",
-            "start": 850,
-            "end": 1600
+            "start": 686,
+            "end": 1201
           },
           {
             "word": "Should",
-            "start": 1900,
-            "end": 2200
+            "start": 1219,
+            "end": 1582
           },
           {
             "word": "I",
-            "start": 2250,
-            "end": 2400
+            "start": 1600,
+            "end": 1811
           },
           {
             "word": "head",
-            "start": 2450,
-            "end": 2750
+            "start": 1829,
+            "end": 2116
           },
           {
             "word": "to",
-            "start": 2800,
-            "end": 2950
+            "start": 2134,
+            "end": 2345
           },
           {
             "word": "Customer",
-            "start": 3000,
-            "end": 3500
+            "start": 2363,
+            "end": 2802
           },
           {
             "word": "Service",
-            "start": 3550,
-            "end": 4000
+            "start": 2820,
+            "end": 3221
           },
           {
             "word": "Desk",
-            "start": 4050,
-            "end": 4400
+            "start": 3239,
+            "end": 3526
           },
           {
             "word": "4",
-            "start": 4450,
-            "end": 4750
+            "start": 3544,
+            "end": 3755
           },
           {
             "word": "right",
-            "start": 4800,
-            "end": 5100
+            "start": 3773,
+            "end": 4098
           },
           {
             "word": "now?",
-            "start": 5150,
-            "end": 5500
+            "start": 4116,
+            "end": 4365
           }
         ]
       },
@@ -658,7 +658,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Yes, please present your boarding pass and passport to the agent at Desk 4.",
         "vietnamese": "Vâng, xin vui lòng xuất trình thẻ lên máy bay và hộ chiếu của bạn cho nhân viên tại Quầy 4.",
         "translation": "Vâng, xin vui lòng xuất trình thẻ lên máy bay và hộ chiếu của bạn cho nhân viên tại Quầy 4.",
-        "ipa": "/jes, pliːz prɪˈzent jɔːr ˈbɔːrdɪŋ pæs ənd ˈpæˌspɔːrt tuː ði ˈeɪdʒənt æt desk fɔːr./",
+        "ipa": "/jes, pliːz prɪˈzent jɔː ˈbɔːdɪŋ pæs ənd ˈpæˌspɔːt tuː ði ˈeɪdʒənt æt desk fɔː./",
         "startTime": 49,
         "endTime": 55,
         "duration": 6,
@@ -666,72 +666,72 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Yes,",
             "start": 0,
-            "end": 500
+            "end": 249
           },
           {
             "word": "please",
-            "start": 600,
-            "end": 1000
+            "start": 267,
+            "end": 630
           },
           {
             "word": "present",
-            "start": 1050,
-            "end": 1600
+            "start": 648,
+            "end": 1049
           },
           {
             "word": "your",
-            "start": 1650,
-            "end": 1850
+            "start": 1067,
+            "end": 1354
           },
           {
             "word": "boarding",
-            "start": 1900,
-            "end": 2450
+            "start": 1372,
+            "end": 1811
           },
           {
             "word": "pass",
-            "start": 2500,
-            "end": 2900
+            "start": 1829,
+            "end": 2116
           },
           {
             "word": "and",
-            "start": 2950,
-            "end": 3150
+            "start": 2134,
+            "end": 2383
           },
           {
             "word": "passport",
-            "start": 3200,
-            "end": 3850
+            "start": 2401,
+            "end": 2840
           },
           {
             "word": "to",
-            "start": 3900,
-            "end": 4050
+            "start": 2858,
+            "end": 3069
           },
           {
             "word": "the",
-            "start": 4100,
-            "end": 4250
+            "start": 3087,
+            "end": 3336
           },
           {
             "word": "agent",
-            "start": 4300,
-            "end": 4750
+            "start": 3354,
+            "end": 3679
           },
           {
             "word": "at",
-            "start": 4800,
-            "end": 4950
+            "start": 3697,
+            "end": 3908
           },
           {
             "word": "Desk",
-            "start": 5000,
-            "end": 5350
+            "start": 3926,
+            "end": 4213
           },
           {
             "word": "4.",
-            "start": 5400,
-            "end": 5800
+            "start": 4231,
+            "end": 4442
           }
         ]
       },
@@ -741,7 +741,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Thank you for your prompt assistance. I appreciate your clear guidance.",
         "vietnamese": "Cảm ơn bạn vì sự hỗ trợ kịp thời. Tôi rất trân trọng sự hướng dẫn rõ ràng của bạn.",
         "translation": "Cảm ơn bạn vì sự hỗ trợ kịp thời. Tôi rất trân trọng sự hướng dẫn rõ ràng của bạn.",
-        "ipa": "/θæŋk juː fɔːr jɔːr prɑːmpt əˈsɪstəns. aɪ əˈpriːʃiˌeɪt jɔːr klɪr ˈɡaɪdəns./",
+        "ipa": "/θæŋk juː fɔː jɔː prɒmpt əˈsɪstəns. aɪ əˈpriːʃiˌeɪt jɔː klɪə ˈɡaɪdəns./",
         "startTime": 56,
         "endTime": 61.5,
         "duration": 5.5,
@@ -749,57 +749,57 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Thank",
             "start": 0,
-            "end": 350
+            "end": 325
           },
           {
             "word": "you",
-            "start": 400,
-            "end": 600
+            "start": 343,
+            "end": 592
           },
           {
             "word": "for",
-            "start": 650,
-            "end": 800
+            "start": 610,
+            "end": 859
           },
           {
             "word": "your",
-            "start": 850,
-            "end": 1050
+            "start": 877,
+            "end": 1164
           },
           {
             "word": "prompt",
-            "start": 1100,
-            "end": 1600
+            "start": 1182,
+            "end": 1545
           },
           {
             "word": "assistance.",
-            "start": 1650,
-            "end": 2500
+            "start": 1563,
+            "end": 2078
           },
           {
             "word": "I",
-            "start": 2800,
-            "end": 3000
+            "start": 2096,
+            "end": 2307
           },
           {
             "word": "appreciate",
-            "start": 3050,
-            "end": 3750
+            "start": 2325,
+            "end": 2840
           },
           {
             "word": "your",
-            "start": 3800,
-            "end": 4000
+            "start": 2858,
+            "end": 3145
           },
           {
             "word": "clear",
-            "start": 4050,
-            "end": 4450
+            "start": 3163,
+            "end": 3488
           },
           {
             "word": "guidance.",
-            "start": 4500,
-            "end": 5200
+            "start": 3506,
+            "end": 3945
           }
         ]
       },
@@ -809,7 +809,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "You're very welcome. Have a safe journey, and we wish you a pleasant flight once rebooked.",
         "vietnamese": "Không có gì thưa ông. Chúc ông có một hành trình an toàn và chuyến bay tốt đẹp sau khi được đặt lại vé.",
         "translation": "Không có gì thưa ông. Chúc ông có một hành trình an toàn và chuyến bay tốt đẹp sau khi được đặt lại vé.",
-        "ipa": "/jʊr ˈveri ˈwelkəm. hæv ə seɪf ˈdʒɜːrni, ənd wiː wɪʃ juː ə ˈplezənt flaɪt wʌns riˈbʊkt./",
+        "ipa": "/jʊə ˈveri ˈwelkəm. hæv ə seɪf ˈdʒɜːni, ənd wiː wɪʃ juː ə ˈplezənt flaɪt wʌns riˈbʊkt./",
         "startTime": 62.5,
         "endTime": 69.5,
         "duration": 7,
@@ -817,82 +817,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "You're",
             "start": 0,
-            "end": 350
+            "end": 325
           },
           {
             "word": "very",
-            "start": 400,
-            "end": 700
+            "start": 343,
+            "end": 630
           },
           {
             "word": "welcome.",
-            "start": 750,
-            "end": 1400
+            "start": 648,
+            "end": 1049
           },
           {
             "word": "Have",
-            "start": 1700,
-            "end": 1950
+            "start": 1067,
+            "end": 1354
           },
           {
             "word": "a",
-            "start": 2000,
-            "end": 2100
+            "start": 1372,
+            "end": 1583
           },
           {
             "word": "safe",
-            "start": 2150,
-            "end": 2550
+            "start": 1601,
+            "end": 1888
           },
           {
             "word": "journey,",
-            "start": 2600,
-            "end": 3200
+            "start": 1906,
+            "end": 2307
           },
           {
             "word": "and",
-            "start": 3400,
-            "end": 3600
+            "start": 2325,
+            "end": 2574
           },
           {
             "word": "we",
-            "start": 3650,
-            "end": 3850
+            "start": 2592,
+            "end": 2803
           },
           {
             "word": "wish",
-            "start": 3900,
-            "end": 4200
+            "start": 2821,
+            "end": 3108
           },
           {
             "word": "you",
-            "start": 4250,
-            "end": 4450
+            "start": 3126,
+            "end": 3375
           },
           {
             "word": "a",
-            "start": 4500,
-            "end": 4600
+            "start": 3393,
+            "end": 3604
           },
           {
             "word": "pleasant",
-            "start": 4650,
-            "end": 5150
+            "start": 3622,
+            "end": 4061
           },
           {
             "word": "flight",
-            "start": 5200,
-            "end": 5650
+            "start": 4079,
+            "end": 4442
           },
           {
             "word": "once",
-            "start": 5700,
-            "end": 5950
+            "start": 4460,
+            "end": 4747
           },
           {
             "word": "rebooked.",
-            "start": 6000,
-            "end": 6700
+            "start": 4765,
+            "end": 5204
           }
         ]
       },
@@ -902,7 +902,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Will my luggage be automatically transferred to the new aircraft?",
         "vietnamese": "Hành lý của tôi có tự động được chuyển sang máy bay mới không?",
         "translation": "Hành lý của tôi có tự động được chuyển sang máy bay mới không?",
-        "ipa": "/wɪl maɪ ˈlʌɡədʒ biː ˌɔːtəˈmætɪkli trænˈsfɜːrd tuː ðə nuː ˈerˌkræft?/",
+        "ipa": "/wɪl maɪ ˈlʌɡədʒ biː ˌɔːtəˈmætɪkli trænˈsfɜːd tuː ðə nuː ˈeəˌkræft?/",
         "startTime": 70.5,
         "endTime": 75.5,
         "duration": 5,
@@ -910,52 +910,52 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Will",
             "start": 0,
-            "end": 300
+            "end": 287
           },
           {
             "word": "my",
-            "start": 350,
-            "end": 550
+            "start": 305,
+            "end": 516
           },
           {
             "word": "luggage",
-            "start": 600,
-            "end": 1100
+            "start": 534,
+            "end": 935
           },
           {
             "word": "be",
-            "start": 1150,
-            "end": 1300
+            "start": 953,
+            "end": 1164
           },
           {
             "word": "automatically",
-            "start": 1350,
-            "end": 2200
+            "start": 1182,
+            "end": 1811
           },
           {
             "word": "transferred",
-            "start": 2250,
-            "end": 2950
+            "start": 1829,
+            "end": 2382
           },
           {
             "word": "to",
-            "start": 3000,
-            "end": 3150
+            "start": 2400,
+            "end": 2611
           },
           {
             "word": "the",
-            "start": 3200,
-            "end": 3350
+            "start": 2629,
+            "end": 2878
           },
           {
             "word": "new",
-            "start": 3400,
-            "end": 3700
+            "start": 2896,
+            "end": 3145
           },
           {
             "word": "aircraft?",
-            "start": 3750,
-            "end": 4400
+            "start": 3163,
+            "end": 3602
           }
         ]
       },
@@ -965,7 +965,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Yes, our ground crew will handle your checked bags directly without requiring you to re-check them.",
         "vietnamese": "Vâng, đội ngũ nhân viên mặt đất của chúng tôi sẽ xử lý hành lý ký gửi của bạn trực tiếp mà không cần bạn phải làm thủ tục lại.",
         "translation": "Vâng, đội ngũ nhân viên mặt đất của chúng tôi sẽ xử lý hành lý ký gửi của bạn trực tiếp mà không cần bạn phải làm thủ tục lại.",
-        "ipa": "/jes, ˈaʊər ɡraʊnd kruː wɪl ˈhændəl jɔːr tʃekt bæɡz dərˈektli wɪˈθaʊt riˈkwaɪərɪŋ juː tuː reɪ tʃek ðem./",
+        "ipa": "/jes, ˈaʊə ɡraʊnd kruː wɪl ˈhændəl jɔː tʃekt bæɡz dərˈektli wɪˈθaʊt riˈkwaɪərɪŋ juː tuː reɪ tʃek ðem./",
         "startTime": 76.5,
         "endTime": 83.5,
         "duration": 7,
@@ -973,82 +973,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Yes,",
             "start": 0,
-            "end": 400
+            "end": 249
           },
           {
             "word": "our",
-            "start": 500,
-            "end": 700
+            "start": 267,
+            "end": 516
           },
           {
             "word": "ground",
-            "start": 750,
-            "end": 1200
+            "start": 534,
+            "end": 897
           },
           {
             "word": "crew",
-            "start": 1250,
-            "end": 1600
+            "start": 915,
+            "end": 1202
           },
           {
             "word": "will",
-            "start": 1650,
-            "end": 1850
+            "start": 1220,
+            "end": 1507
           },
           {
             "word": "handle",
-            "start": 1900,
-            "end": 2350
+            "start": 1525,
+            "end": 1888
           },
           {
             "word": "your",
-            "start": 2400,
-            "end": 2600
+            "start": 1906,
+            "end": 2193
           },
           {
             "word": "checked",
-            "start": 2650,
-            "end": 3150
+            "start": 2211,
+            "end": 2612
           },
           {
             "word": "bags",
-            "start": 3200,
-            "end": 3600
+            "start": 2630,
+            "end": 2917
           },
           {
             "word": "directly",
-            "start": 3650,
-            "end": 4300
+            "start": 2935,
+            "end": 3374
           },
           {
             "word": "without",
-            "start": 4350,
-            "end": 4750
+            "start": 3392,
+            "end": 3793
           },
           {
             "word": "requiring",
-            "start": 4800,
-            "end": 5400
+            "start": 3811,
+            "end": 4288
           },
           {
             "word": "you",
-            "start": 5450,
-            "end": 5650
+            "start": 4306,
+            "end": 4555
           },
           {
             "word": "to",
-            "start": 5700,
-            "end": 5850
+            "start": 4573,
+            "end": 4784
           },
           {
             "word": "re-check",
-            "start": 5900,
-            "end": 6450
+            "start": 4802,
+            "end": 5203
           },
           {
             "word": "them.",
-            "start": 6500,
-            "end": 6900
+            "start": 5221,
+            "end": 5508
           }
         ]
       },
@@ -1058,7 +1058,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "That is wonderful news. Thank you again for your outstanding service.",
         "vietnamese": "Đó là một tin tuyệt vời. Cảm ơn bạn một lần nữa vì sự phục vụ tuyệt vời.",
         "translation": "Đó là một tin tuyệt vời. Cảm ơn bạn một lần nữa vì sự phục vụ tuyệt vời.",
-        "ipa": "/ðæt ɪz ˈwʌndərfəl nuːz. θæŋk juː əˈɡen fɔːr jɔːr ˌaʊtˈstændɪŋ ˈsɜːrvəs./",
+        "ipa": "/ðæt ɪz ˈwʌndəfəl nuːz. θæŋk juː əˈɡen fɔː jɔː ˌaʊtˈstændɪŋ ˈsɜːvəs./",
         "startTime": 84.5,
         "endTime": 89.5,
         "duration": 5,
@@ -1066,57 +1066,57 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "That",
             "start": 0,
-            "end": 300
+            "end": 287
           },
           {
             "word": "is",
-            "start": 350,
-            "end": 500
+            "start": 305,
+            "end": 516
           },
           {
             "word": "wonderful",
-            "start": 550,
-            "end": 1200
+            "start": 534,
+            "end": 1011
           },
           {
             "word": "news.",
-            "start": 1250,
-            "end": 1700
+            "start": 1029,
+            "end": 1316
           },
           {
             "word": "Thank",
-            "start": 2000,
-            "end": 2350
+            "start": 1334,
+            "end": 1659
           },
           {
             "word": "you",
-            "start": 2400,
-            "end": 2600
+            "start": 1677,
+            "end": 1926
           },
           {
             "word": "again",
-            "start": 2650,
-            "end": 3000
+            "start": 1944,
+            "end": 2269
           },
           {
             "word": "for",
-            "start": 3050,
-            "end": 3200
+            "start": 2287,
+            "end": 2536
           },
           {
             "word": "your",
-            "start": 3250,
-            "end": 3450
+            "start": 2554,
+            "end": 2841
           },
           {
             "word": "outstanding",
-            "start": 3500,
-            "end": 4250
+            "start": 2859,
+            "end": 3412
           },
           {
             "word": "service.",
-            "start": 4300,
-            "end": 4900
+            "start": 3430,
+            "end": 3831
           }
         ]
       },
@@ -1126,7 +1126,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "It is our absolute pleasure. Enjoy your flight and stay safe!",
         "vietnamese": "Đó hoàn toàn là niềm vinh hạnh của chúng tôi. Chúc bạn có một chuyến bay vui vẻ và an toàn!",
         "translation": "Đó hoàn toàn là niềm vinh hạnh của chúng tôi. Chúc bạn có một chuyến bay vui vẻ và an toàn!",
-        "ipa": "/ɪt ɪz ˈaʊər ˈæbsəˌluːt ˈpleʒər. ˌenˈdʒɔɪ jɔːr flaɪt ənd steɪ seɪf!/",
+        "ipa": "/ɪt ɪz ˈaʊə ˈæbsəˌluːt ˈpleʒə. ˌenˈdʒɔɪ jɔː flaɪt ənd steɪ seɪf!/",
         "startTime": 90.5,
         "endTime": 95.5,
         "duration": 5,
@@ -1134,57 +1134,57 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "It",
             "start": 0,
-            "end": 200
+            "end": 211
           },
           {
             "word": "is",
-            "start": 250,
-            "end": 400
+            "start": 229,
+            "end": 440
           },
           {
             "word": "our",
-            "start": 450,
-            "end": 650
+            "start": 458,
+            "end": 707
           },
           {
             "word": "absolute",
-            "start": 700,
-            "end": 1300
+            "start": 725,
+            "end": 1164
           },
           {
             "word": "pleasure.",
-            "start": 1350,
-            "end": 1950
+            "start": 1182,
+            "end": 1621
           },
           {
             "word": "Enjoy",
-            "start": 2200,
-            "end": 2600
+            "start": 1639,
+            "end": 1964
           },
           {
             "word": "your",
-            "start": 2650,
-            "end": 2850
+            "start": 1982,
+            "end": 2269
           },
           {
             "word": "flight",
-            "start": 2900,
-            "end": 3300
+            "start": 2287,
+            "end": 2650
           },
           {
             "word": "and",
-            "start": 3350,
-            "end": 3500
+            "start": 2668,
+            "end": 2917
           },
           {
             "word": "stay",
-            "start": 3550,
-            "end": 3900
+            "start": 2935,
+            "end": 3222
           },
           {
             "word": "safe!",
-            "start": 3950,
-            "end": 4400
+            "start": 3240,
+            "end": 3527
           }
         ]
       }
@@ -1206,7 +1206,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "A confirmed morning flight, four-star hotel lodging, meal vouchers, and shuttles",
           "A nominal cash reimbursement voucher with zero overnight accommodations",
-          "An immediate downgrade to standby seating on an evening freight flight",
+          "An immediate downgrade to standby cargo-class seating on an evening regional flight",
           "Complimentary lounge access for one hour without hotel or breakfast support"
         ],
         "correctIndex": 0,
@@ -1216,7 +1216,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "In this commercial airport context, what does the term 'compensation' specifically mean?",
         "options": [
           "The standard salary increment awarded to commercial flight captains",
-          "The customs declaration fee charged for excess imported souvenirs",
+          "The annual customs declaration and tariff fee charged for excess imported luxury souvenirs",
           "Vouchers, meals, and accommodations provided to recompense travelers for carrier disruption",
           "The government tax calculated on international aviation jet fuel"
         ],
@@ -1252,7 +1252,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "A confirmed morning flight, four-star hotel lodging, meal vouchers, and shuttles",
           "A nominal cash reimbursement voucher with zero overnight accommodations",
-          "An immediate downgrade to standby seating on an evening freight flight",
+          "An immediate downgrade to standby cargo-class seating on an evening regional flight",
           "Complimentary lounge access for one hour without hotel or breakfast support"
         ],
         "correctIndex": 0,
@@ -1262,7 +1262,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "In this commercial airport context, what does the term 'compensation' specifically mean?",
         "options": [
           "The standard salary increment awarded to commercial flight captains",
-          "The customs declaration fee charged for excess imported souvenirs",
+          "The annual customs declaration and tariff fee charged for excess imported luxury souvenirs",
           "Vouchers, meals, and accommodations provided to recompense travelers for carrier disruption",
           "The government tax calculated on international aviation jet fuel"
         ],
@@ -1280,7 +1280,8 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "correctIndex": 3,
         "explanation": "The agent instructs: 'Please proceed to customer service desk B4 to collect your printed lodging and meal vouchers before boarding the shuttle.'"
       }
-    ]
+    ],
+    "accent": "en-GB"
   },
   {
     "id": "shadow_ext_002",
@@ -1288,7 +1289,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
     "audio_url": "tts://en-US",
     "audioUrl": "tts://en-US",
     "level": "Hard",
-    "duration": "3:15",
+    "duration": "1:47",
     "category": "Business Leadership",
     "tags": [
       "Strategy",
@@ -1300,23 +1301,23 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "alignment",
         "ipa": "/əˈlaɪn.mənt/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "sự đồng nhất, căn chỉnh",
         "meaning": "sự đồng nhất, căn chỉnh",
         "example": "We need complete strategic alignment across departments."
       },
       {
-        "word": "scalability",
-        "ipa": "/ˌskeɪ.ləˈbɪl.ə.t̬i/",
-        "pos": "n",
-        "vietnamese": "khả năng mở rộng",
-        "meaning": "khả năng mở rộng",
-        "example": "Our software architecture ensures high scalability."
+        "word": "expenditure",
+        "ipa": "/ɪkˈspen.dɪ.tʃɚ/",
+        "pos": "noun",
+        "vietnamese": "chi phí vận hành, khoản chi tiêu",
+        "meaning": "chi phí vận hành, khoản chi tiêu",
+        "example": "Automated load balancing reduced operational expenditure by eighteen percent."
       },
       {
         "word": "milestone",
         "ipa": "/ˈmaɪl.stoʊn/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "cột mốc quan trọng",
         "meaning": "cột mốc quan trọng",
         "example": "Reaching 100,000 active users is a key milestone."
@@ -1324,7 +1325,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "benchmark",
         "ipa": "/ˈbentʃ.mɑːrk/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "tiêu chuẩn so sánh",
         "meaning": "tiêu chuẩn so sánh",
         "example": "Our performance benchmarks exceed industry standards."
@@ -1345,67 +1346,67 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Good",
             "start": 0,
-            "end": 225
+            "end": 287
           },
           {
             "word": "morning",
-            "start": 423,
-            "end": 817
+            "start": 305,
+            "end": 706
           },
           {
             "word": "team,",
-            "start": 846,
-            "end": 1128
+            "start": 724,
+            "end": 1011
           },
           {
             "word": "and",
-            "start": 1269,
-            "end": 1438
+            "start": 1029,
+            "end": 1278
           },
           {
             "word": "welcome",
-            "start": 1692,
-            "end": 2086
+            "start": 1296,
+            "end": 1697
           },
           {
             "word": "to",
-            "start": 2115,
-            "end": 2265
+            "start": 1715,
+            "end": 1926
           },
           {
             "word": "our",
-            "start": 2538,
-            "end": 2707
+            "start": 1944,
+            "end": 2193
           },
           {
             "word": "third",
-            "start": 2962,
-            "end": 3244
+            "start": 2211,
+            "end": 2536
           },
           {
             "word": "quarter",
-            "start": 3385,
-            "end": 3779
+            "start": 2554,
+            "end": 2955
           },
           {
             "word": "executive",
-            "start": 3808,
-            "end": 4315
+            "start": 2973,
+            "end": 3450
           },
           {
             "word": "strategic",
-            "start": 4231,
-            "end": 4738
+            "start": 3468,
+            "end": 3945
           },
           {
             "word": "alignment",
-            "start": 4654,
-            "end": 5161
+            "start": 3963,
+            "end": 4440
           },
           {
             "word": "presentation.",
-            "start": 5077,
-            "end": 5500
+            "start": 4458,
+            "end": 5049
           }
         ]
       },
@@ -1417,98 +1418,98 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "translation": "Trong ba tháng qua, đội ngũ đổi mới sản phẩm của chúng ta đã đạt được những cột mốc đáng chú ý trong việc mở rộng hạ tầng điện toán đám mây.",
         "ipa": "/ˈoʊvər ðə pæst θriː mʌnθs, ˈaʊər ˈprɑːdəkt ˌɪnəˈveɪʃən tiːm hæz əˈtʃiːvd rɪˈmɑːrkəbəl ˈmaɪlˌstoʊnz ɪn ˈskeɪlɪŋ ˈaʊər klaʊd ˌɪnfrəˈstrʌktʃər./",
         "startTime": 6.5,
-        "endTime": 13.5,
-        "duration": 7,
+        "endTime": 13.7,
+        "duration": 7.2,
         "wordTimings": [
           {
             "word": "Over",
             "start": 0,
-            "end": 216
+            "end": 287
           },
           {
             "word": "the",
-            "start": 389,
-            "end": 551
+            "start": 305,
+            "end": 554
           },
           {
             "word": "past",
-            "start": 778,
-            "end": 994
+            "start": 572,
+            "end": 859
           },
           {
             "word": "three",
-            "start": 1167,
-            "end": 1437
+            "start": 877,
+            "end": 1202
           },
           {
             "word": "months,",
-            "start": 1556,
-            "end": 1935
+            "start": 1220,
+            "end": 1583
           },
           {
             "word": "our",
-            "start": 1944,
-            "end": 2106
+            "start": 1601,
+            "end": 1850
           },
           {
             "word": "product",
-            "start": 2333,
-            "end": 2712
+            "start": 1868,
+            "end": 2269
           },
           {
             "word": "innovation",
-            "start": 2722,
-            "end": 3263
+            "start": 2287,
+            "end": 2802
           },
           {
             "word": "team",
-            "start": 3111,
-            "end": 3327
+            "start": 2820,
+            "end": 3107
           },
           {
             "word": "has",
-            "start": 3500,
-            "end": 3662
+            "start": 3125,
+            "end": 3374
           },
           {
             "word": "achieved",
-            "start": 3889,
-            "end": 4322
+            "start": 3392,
+            "end": 3831
           },
           {
             "word": "remarkable",
-            "start": 4278,
-            "end": 4819
+            "start": 3849,
+            "end": 4364
           },
           {
             "word": "milestones",
-            "start": 4667,
-            "end": 5208
+            "start": 4382,
+            "end": 4897
           },
           {
             "word": "in",
-            "start": 5056,
-            "end": 5206
+            "start": 4915,
+            "end": 5126
           },
           {
             "word": "scaling",
-            "start": 5444,
-            "end": 5823
+            "start": 5144,
+            "end": 5545
           },
           {
             "word": "our",
-            "start": 5833,
-            "end": 5995
+            "start": 5563,
+            "end": 5812
           },
           {
             "word": "cloud",
-            "start": 6222,
-            "end": 6492
+            "start": 5830,
+            "end": 6155
           },
           {
             "word": "infrastructure.",
-            "start": 6611,
-            "end": 7000
+            "start": 6173,
+            "end": 6840
           }
         ]
       },
@@ -1526,82 +1527,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "That",
             "start": 0,
-            "end": 263
+            "end": 287
           },
           {
             "word": "is",
-            "start": 406,
-            "end": 556
+            "start": 305,
+            "end": 516
           },
           {
             "word": "impressive",
-            "start": 813,
-            "end": 1471
+            "start": 534,
+            "end": 1049
           },
           {
             "word": "progress.",
-            "start": 1219,
-            "end": 1811
+            "start": 1067,
+            "end": 1506
           },
           {
             "word": "Could",
-            "start": 1625,
-            "end": 1954
+            "start": 1524,
+            "end": 1849
           },
           {
             "word": "you",
-            "start": 2031,
-            "end": 2228
+            "start": 1867,
+            "end": 2116
           },
           {
             "word": "elaborate",
-            "start": 2438,
-            "end": 3030
+            "start": 2134,
+            "end": 2611
           },
           {
             "word": "on",
-            "start": 2844,
-            "end": 2994
+            "start": 2629,
+            "end": 2840
           },
           {
             "word": "how",
-            "start": 3250,
-            "end": 3447
+            "start": 2858,
+            "end": 3107
           },
           {
             "word": "this",
-            "start": 3656,
-            "end": 3919
+            "start": 3125,
+            "end": 3412
           },
           {
             "word": "impacts",
-            "start": 4063,
-            "end": 4523
+            "start": 3430,
+            "end": 3831
           },
           {
             "word": "our",
-            "start": 4469,
-            "end": 4666
+            "start": 3849,
+            "end": 4098
           },
           {
             "word": "operational",
-            "start": 4875,
-            "end": 5599
+            "start": 4116,
+            "end": 4669
           },
           {
             "word": "budget",
-            "start": 5281,
-            "end": 5676
+            "start": 4687,
+            "end": 5050
           },
           {
             "word": "for",
-            "start": 5688,
-            "end": 5885
+            "start": 5068,
+            "end": 5317
           },
           {
             "word": "Q4?",
-            "start": 6094,
-            "end": 6291
+            "start": 5335,
+            "end": 5546
           }
         ]
       },
@@ -1619,77 +1620,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "By",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "optimizing",
-            "start": 500,
-            "end": 1113
+            "start": 229,
+            "end": 744
           },
           {
             "word": "server",
-            "start": 1000,
-            "end": 1368
+            "start": 762,
+            "end": 1125
           },
           {
             "word": "utilization",
-            "start": 1500,
-            "end": 2174
+            "start": 1143,
+            "end": 1696
           },
           {
             "word": "and",
-            "start": 2000,
-            "end": 2184
+            "start": 1714,
+            "end": 1963
           },
           {
             "word": "automated",
-            "start": 2500,
-            "end": 3052
+            "start": 1981,
+            "end": 2458
           },
           {
             "word": "load",
-            "start": 3000,
-            "end": 3245
+            "start": 2476,
+            "end": 2763
           },
           {
             "word": "balancing,",
-            "start": 3500,
-            "end": 4113
+            "start": 2781,
+            "end": 3258
           },
           {
             "word": "we",
-            "start": 4000,
-            "end": 4150
+            "start": 3276,
+            "end": 3487
           },
           {
             "word": "reduced",
-            "start": 4500,
-            "end": 4929
+            "start": 3505,
+            "end": 3906
           },
           {
             "word": "operational",
-            "start": 5000,
-            "end": 5674
+            "start": 3924,
+            "end": 4477
           },
           {
             "word": "expenditure",
-            "start": 5500,
-            "end": 6174
+            "start": 4495,
+            "end": 5048
           },
           {
             "word": "by",
-            "start": 6000,
-            "end": 6150
+            "start": 5066,
+            "end": 5277
           },
           {
             "word": "eighteen",
-            "start": 6500,
-            "end": 6990
+            "start": 5295,
+            "end": 5734
           },
           {
             "word": "percent.",
-            "start": 7000,
-            "end": 7490
+            "start": 5752,
+            "end": 6153
           }
         ]
       },
@@ -1707,77 +1708,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "That",
             "start": 0,
-            "end": 225
+            "end": 287
           },
           {
             "word": "provides",
-            "start": 467,
-            "end": 916
+            "start": 305,
+            "end": 744
           },
           {
             "word": "significant",
-            "start": 933,
-            "end": 1550
+            "start": 762,
+            "end": 1315
           },
           {
             "word": "financial",
-            "start": 1400,
-            "end": 1905
+            "start": 1333,
+            "end": 1810
           },
           {
             "word": "flexibility",
-            "start": 1867,
-            "end": 2484
+            "start": 1828,
+            "end": 2381
           },
           {
             "word": "to",
-            "start": 2333,
-            "end": 2483
+            "start": 2399,
+            "end": 2610
           },
           {
             "word": "invest",
-            "start": 2800,
-            "end": 3137
+            "start": 2628,
+            "end": 2991
           },
           {
             "word": "more",
-            "start": 3267,
-            "end": 3492
+            "start": 3009,
+            "end": 3296
           },
           {
             "word": "heavily",
-            "start": 3733,
-            "end": 4126
+            "start": 3314,
+            "end": 3715
           },
           {
             "word": "in",
-            "start": 4200,
-            "end": 4350
+            "start": 3733,
+            "end": 3944
           },
           {
             "word": "our",
-            "start": 4667,
-            "end": 4835
+            "start": 3962,
+            "end": 4211
           },
           {
             "word": "artificial",
-            "start": 5133,
-            "end": 5694
+            "start": 4229,
+            "end": 4744
           },
           {
             "word": "intelligence",
-            "start": 5600,
-            "end": 6274
+            "start": 4762,
+            "end": 5353
           },
           {
             "word": "research",
-            "start": 6067,
-            "end": 6516
+            "start": 5371,
+            "end": 5810
           },
           {
             "word": "division.",
-            "start": 6533,
-            "end": 7000
+            "start": 5828,
+            "end": 6267
           }
         ]
       },
@@ -1787,7 +1788,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Precisely. Our primary objective for the upcoming quarter is to launch our personalized AI learning engine.",
         "vietnamese": "Chính xác là như vậy. Mục tiêu hàng đầu của chúng ta trong quý tới là công bố công cụ học tập AI cá nhân hóa.",
         "translation": "Chính xác là như vậy. Mục tiêu hàng đầu của chúng ta trong quý tới là công bố công cụ học tập AI cá nhân hóa.",
-        "ipa": "/prɪˈsaɪsli. ˈaʊər ˈpraɪˌmeri əbˈdʒektɪv fɔːr ði ˈʌpˌkʌmɪŋ ˈkwɔːrtər ɪz tuː lɔːntʃ ˈaʊər ˈpɜːrsənəˌlaɪzd aɪ ˈlɜːrnɪŋ ˈendʒən./",
+        "ipa": "/prɪˈsaɪsli. ˈaʊər ˈpraɪˌmeri əbˈdʒektɪv fɔːr ði ˈʌpˌkʌmɪŋ ˈkwɔːrtər ɪz tuː lɔːntʃ ˈaʊər ˈpɜːrsənəˌlaɪzd ˌeɪ ˈaɪ ˈlɜːrnɪŋ ˈendʒən./",
         "startTime": 38.5,
         "endTime": 45,
         "duration": 6.5,
@@ -1795,82 +1796,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Precisely.",
             "start": 0,
-            "end": 601
+            "end": 477
           },
           {
             "word": "Our",
-            "start": 406,
-            "end": 586
+            "start": 495,
+            "end": 744
           },
           {
             "word": "primary",
-            "start": 813,
-            "end": 1233
+            "start": 762,
+            "end": 1163
           },
           {
             "word": "objective",
-            "start": 1219,
-            "end": 1759
+            "start": 1181,
+            "end": 1658
           },
           {
             "word": "for",
-            "start": 1625,
-            "end": 1805
+            "start": 1676,
+            "end": 1925
           },
           {
             "word": "the",
-            "start": 2031,
-            "end": 2211
+            "start": 1943,
+            "end": 2192
           },
           {
             "word": "upcoming",
-            "start": 2438,
-            "end": 2918
+            "start": 2210,
+            "end": 2649
           },
           {
             "word": "quarter",
-            "start": 2844,
-            "end": 3264
+            "start": 2667,
+            "end": 3068
           },
           {
             "word": "is",
-            "start": 3250,
-            "end": 3400
+            "start": 3086,
+            "end": 3297
           },
           {
             "word": "to",
-            "start": 3656,
-            "end": 3806
+            "start": 3315,
+            "end": 3526
           },
           {
             "word": "launch",
-            "start": 4063,
-            "end": 4423
+            "start": 3544,
+            "end": 3907
           },
           {
             "word": "our",
-            "start": 4469,
-            "end": 4649
+            "start": 3925,
+            "end": 4174
           },
           {
             "word": "personalized",
-            "start": 4875,
-            "end": 5596
+            "start": 4192,
+            "end": 4783
           },
           {
             "word": "AI",
-            "start": 5281,
-            "end": 5431
+            "start": 4801,
+            "end": 5012
           },
           {
             "word": "learning",
-            "start": 5688,
-            "end": 6168
+            "start": 5030,
+            "end": 5469
           },
           {
             "word": "engine.",
-            "start": 6094,
-            "end": 6500
+            "start": 5487,
+            "end": 5850
           }
         ]
       },
@@ -1888,77 +1889,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "What",
             "start": 0,
-            "end": 259
+            "end": 287
           },
           {
             "word": "steps",
-            "start": 467,
-            "end": 790
+            "start": 305,
+            "end": 630
           },
           {
             "word": "are",
-            "start": 933,
-            "end": 1127
+            "start": 648,
+            "end": 897
           },
           {
             "word": "we",
-            "start": 1400,
-            "end": 1550
+            "start": 915,
+            "end": 1126
           },
           {
             "word": "taking",
-            "start": 1867,
-            "end": 2255
+            "start": 1144,
+            "end": 1507
           },
           {
             "word": "to",
-            "start": 2333,
-            "end": 2483
+            "start": 1525,
+            "end": 1736
           },
           {
             "word": "guarantee",
-            "start": 2800,
-            "end": 3382
+            "start": 1754,
+            "end": 2231
           },
           {
             "word": "data",
-            "start": 3267,
-            "end": 3526
+            "start": 2249,
+            "end": 2536
           },
           {
             "word": "privacy",
-            "start": 3733,
-            "end": 4186
+            "start": 2554,
+            "end": 2955
           },
           {
             "word": "and",
-            "start": 4200,
-            "end": 4394
+            "start": 2973,
+            "end": 3222
           },
           {
             "word": "compliance",
-            "start": 4667,
-            "end": 5314
+            "start": 3240,
+            "end": 3755
           },
           {
             "word": "with",
-            "start": 5133,
-            "end": 5392
+            "start": 3773,
+            "end": 4060
           },
           {
             "word": "international",
-            "start": 5600,
-            "end": 6441
+            "start": 4078,
+            "end": 4707
           },
           {
             "word": "regulatory",
-            "start": 6067,
-            "end": 6714
+            "start": 4725,
+            "end": 5240
           },
           {
             "word": "standards?",
-            "start": 6533,
-            "end": 7000
+            "start": 5258,
+            "end": 5735
           }
         ]
       },
@@ -1976,62 +1977,62 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "have",
-            "start": 625,
-            "end": 875
+            "start": 229,
+            "end": 516
           },
           {
             "word": "conducted",
-            "start": 1250,
-            "end": 1813
+            "start": 534,
+            "end": 1011
           },
           {
             "word": "comprehensive",
-            "start": 1875,
-            "end": 2687
+            "start": 1029,
+            "end": 1658
           },
           {
             "word": "third-party",
-            "start": 2500,
-            "end": 3188
+            "start": 1676,
+            "end": 2191
           },
           {
             "word": "cybersecurity",
-            "start": 3125,
-            "end": 3937
+            "start": 2209,
+            "end": 2838
           },
           {
             "word": "audits",
-            "start": 3750,
-            "end": 4125
+            "start": 2856,
+            "end": 3219
           },
           {
             "word": "and",
-            "start": 4375,
-            "end": 4563
+            "start": 3237,
+            "end": 3486
           },
           {
             "word": "implemented",
-            "start": 5000,
-            "end": 5688
+            "start": 3504,
+            "end": 4057
           },
           {
             "word": "end-to-end",
-            "start": 5625,
-            "end": 6250
+            "start": 4075,
+            "end": 4514
           },
           {
             "word": "encryption",
-            "start": 6250,
-            "end": 6875
+            "start": 4532,
+            "end": 5047
           },
           {
             "word": "protocols.",
-            "start": 6875,
-            "end": 7500
+            "start": 5065,
+            "end": 5542
           }
         ]
       },
@@ -2049,77 +2050,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Excellent.",
             "start": 0,
-            "end": 626
+            "end": 477
           },
           {
             "word": "I",
-            "start": 467,
-            "end": 617
+            "start": 495,
+            "end": 706
           },
           {
             "word": "will",
-            "start": 933,
-            "end": 1184
+            "start": 724,
+            "end": 1011
           },
           {
             "word": "coordinate",
-            "start": 1400,
-            "end": 2026
+            "start": 1029,
+            "end": 1544
           },
           {
             "word": "with",
-            "start": 1867,
-            "end": 2118
+            "start": 1562,
+            "end": 1849
           },
           {
             "word": "the",
-            "start": 2333,
-            "end": 2521
+            "start": 1867,
+            "end": 2116
           },
           {
             "word": "legal",
-            "start": 2800,
-            "end": 3113
+            "start": 2134,
+            "end": 2459
           },
           {
             "word": "department",
-            "start": 3267,
-            "end": 3893
+            "start": 2477,
+            "end": 2992
           },
           {
             "word": "to",
-            "start": 3733,
-            "end": 3883
+            "start": 3010,
+            "end": 3221
           },
           {
             "word": "ensure",
-            "start": 4200,
-            "end": 4576
+            "start": 3239,
+            "end": 3602
           },
           {
             "word": "seamless",
-            "start": 4667,
-            "end": 5168
+            "start": 3620,
+            "end": 4059
           },
           {
             "word": "global",
-            "start": 5133,
-            "end": 5509
+            "start": 4077,
+            "end": 4440
           },
           {
             "word": "certification",
-            "start": 5600,
-            "end": 6414
+            "start": 4458,
+            "end": 5087
           },
           {
             "word": "before",
-            "start": 6067,
-            "end": 6443
+            "start": 5105,
+            "end": 5468
           },
           {
             "word": "launch.",
-            "start": 6533,
-            "end": 6971
+            "start": 5486,
+            "end": 5849
           }
         ]
       },
@@ -2137,82 +2138,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Thank",
             "start": 0,
-            "end": 339
+            "end": 325
           },
           {
             "word": "you",
-            "start": 469,
-            "end": 672
+            "start": 343,
+            "end": 592
           },
           {
             "word": "all",
-            "start": 938,
-            "end": 1141
+            "start": 610,
+            "end": 859
           },
           {
             "word": "for",
-            "start": 1406,
-            "end": 1609
+            "start": 877,
+            "end": 1126
           },
           {
             "word": "your",
-            "start": 1875,
-            "end": 2146
+            "start": 1144,
+            "end": 1431
           },
           {
             "word": "unwavering",
-            "start": 2344,
-            "end": 3022
+            "start": 1449,
+            "end": 1964
           },
           {
             "word": "dedication.",
-            "start": 2813,
-            "end": 3559
+            "start": 1982,
+            "end": 2497
           },
           {
             "word": "Let",
-            "start": 3281,
-            "end": 3484
+            "start": 2515,
+            "end": 2764
           },
           {
             "word": "us",
-            "start": 3750,
-            "end": 3900
+            "start": 2782,
+            "end": 2993
           },
           {
             "word": "continue",
-            "start": 4219,
-            "end": 4762
+            "start": 3011,
+            "end": 3450
           },
           {
             "word": "setting",
-            "start": 4688,
-            "end": 5163
+            "start": 3468,
+            "end": 3869
           },
           {
             "word": "new",
-            "start": 5156,
-            "end": 5359
+            "start": 3887,
+            "end": 4136
           },
           {
             "word": "benchmarks",
-            "start": 5625,
-            "end": 6303
+            "start": 4154,
+            "end": 4669
           },
           {
             "word": "for",
-            "start": 6094,
-            "end": 6297
+            "start": 4687,
+            "end": 4936
           },
           {
             "word": "industry",
-            "start": 6563,
-            "end": 7106
+            "start": 4954,
+            "end": 5393
           },
           {
             "word": "excellence.",
-            "start": 7031,
-            "end": 7500
+            "start": 5411,
+            "end": 5926
           }
         ]
       },
@@ -2230,67 +2231,67 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Agreed.",
             "start": 0,
-            "end": 541
+            "end": 363
           },
           {
             "word": "Our",
-            "start": 462,
-            "end": 694
+            "start": 381,
+            "end": 630
           },
           {
             "word": "team",
-            "start": 923,
-            "end": 1232
+            "start": 648,
+            "end": 935
           },
           {
             "word": "is",
-            "start": 1385,
-            "end": 1540
+            "start": 953,
+            "end": 1164
           },
           {
             "word": "fully",
-            "start": 1846,
-            "end": 2232
+            "start": 1182,
+            "end": 1507
           },
           {
             "word": "aligned",
-            "start": 2308,
-            "end": 2849
+            "start": 1525,
+            "end": 1926
           },
           {
             "word": "and",
-            "start": 2769,
-            "end": 3001
+            "start": 1944,
+            "end": 2193
           },
           {
             "word": "ready",
-            "start": 3231,
-            "end": 3617
+            "start": 2211,
+            "end": 2536
           },
           {
             "word": "to",
-            "start": 3692,
-            "end": 3847
+            "start": 2554,
+            "end": 2765
           },
           {
             "word": "execute",
-            "start": 4154,
-            "end": 4695
+            "start": 2783,
+            "end": 3184
           },
           {
             "word": "this",
-            "start": 4615,
-            "end": 4924
+            "start": 3202,
+            "end": 3489
           },
           {
             "word": "vision",
-            "start": 5077,
-            "end": 5541
+            "start": 3507,
+            "end": 3870
           },
           {
             "word": "flawlessly.",
-            "start": 5538,
-            "end": 6000
+            "start": 3888,
+            "end": 4403
           }
         ]
       },
@@ -2308,72 +2309,72 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Let",
             "start": 0,
-            "end": 207
+            "end": 249
           },
           {
             "word": "us",
-            "start": 464,
-            "end": 614
+            "start": 267,
+            "end": 478
           },
           {
             "word": "schedule",
-            "start": 929,
-            "end": 1482
+            "start": 496,
+            "end": 935
           },
           {
             "word": "weekly",
-            "start": 1393,
-            "end": 1807
+            "start": 953,
+            "end": 1316
           },
           {
             "word": "progress",
-            "start": 1857,
-            "end": 2410
+            "start": 1334,
+            "end": 1773
           },
           {
             "word": "syncs",
-            "start": 2321,
-            "end": 2666
+            "start": 1791,
+            "end": 2116
           },
           {
             "word": "every",
-            "start": 2786,
-            "end": 3131
+            "start": 2134,
+            "end": 2459
           },
           {
             "word": "Tuesday",
-            "start": 3250,
-            "end": 3733
+            "start": 2477,
+            "end": 2878
           },
           {
             "word": "morning",
-            "start": 3714,
-            "end": 4197
+            "start": 2896,
+            "end": 3297
           },
           {
             "word": "to",
-            "start": 4179,
-            "end": 4329
+            "start": 3315,
+            "end": 3526
           },
           {
             "word": "track",
-            "start": 4643,
-            "end": 4988
+            "start": 3544,
+            "end": 3869
           },
           {
             "word": "key",
-            "start": 5107,
-            "end": 5314
+            "start": 3887,
+            "end": 4136
           },
           {
             "word": "performance",
-            "start": 5571,
-            "end": 6331
+            "start": 4154,
+            "end": 4707
           },
           {
             "word": "metrics.",
-            "start": 6036,
-            "end": 6500
+            "start": 4725,
+            "end": 5126
           }
         ]
       },
@@ -2391,82 +2392,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "I",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "will",
-            "start": 406,
-            "end": 657
+            "start": 229,
+            "end": 516
           },
           {
             "word": "distribute",
-            "start": 813,
-            "end": 1441
+            "start": 534,
+            "end": 1049
           },
           {
             "word": "the",
-            "start": 1219,
-            "end": 1407
+            "start": 1067,
+            "end": 1316
           },
           {
             "word": "agenda",
-            "start": 1625,
-            "end": 2002
+            "start": 1334,
+            "end": 1697
           },
           {
             "word": "and",
-            "start": 2031,
-            "end": 2219
+            "start": 1715,
+            "end": 1964
           },
           {
             "word": "updated",
-            "start": 2438,
-            "end": 2877
+            "start": 1982,
+            "end": 2383
           },
           {
             "word": "dashboard",
-            "start": 2844,
-            "end": 3409
+            "start": 2401,
+            "end": 2878
           },
           {
             "word": "metrics",
-            "start": 3250,
-            "end": 3689
+            "start": 2896,
+            "end": 3297
           },
           {
             "word": "to",
-            "start": 3656,
-            "end": 3806
+            "start": 3315,
+            "end": 3526
           },
           {
             "word": "all",
-            "start": 4063,
-            "end": 4251
+            "start": 3544,
+            "end": 3793
           },
           {
             "word": "regional",
-            "start": 4469,
-            "end": 4971
+            "start": 3811,
+            "end": 4250
           },
           {
             "word": "leads",
-            "start": 4875,
-            "end": 5189
+            "start": 4268,
+            "end": 4593
           },
           {
             "word": "by",
-            "start": 5281,
-            "end": 5431
+            "start": 4611,
+            "end": 4822
           },
           {
             "word": "tomorrow",
-            "start": 5688,
-            "end": 6190
+            "start": 4840,
+            "end": 5279
           },
           {
             "word": "afternoon.",
-            "start": 6094,
-            "end": 6500
+            "start": 5297,
+            "end": 5774
           }
         ]
       },
@@ -2484,42 +2485,42 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Perfect.",
             "start": 0,
-            "end": 642
+            "end": 401
           },
           {
             "word": "Meeting",
-            "start": 625,
-            "end": 1186
+            "start": 419,
+            "end": 820
           },
           {
             "word": "adjourned.",
-            "start": 1250,
-            "end": 2052
+            "start": 838,
+            "end": 1315
           },
           {
             "word": "Have",
-            "start": 1875,
-            "end": 2196
+            "start": 1333,
+            "end": 1620
           },
           {
             "word": "a",
-            "start": 2500,
-            "end": 2650
+            "start": 1638,
+            "end": 1849
           },
           {
             "word": "productive",
-            "start": 3125,
-            "end": 3927
+            "start": 1867,
+            "end": 2382
           },
           {
             "word": "week",
-            "start": 3750,
-            "end": 4071
+            "start": 2400,
+            "end": 2687
           },
           {
             "word": "everyone!",
-            "start": 4375,
-            "end": 5000
+            "start": 2705,
+            "end": 3144
           }
         ]
       }
@@ -2528,7 +2529,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "question": "What core operational challenge was highlighted during the quarterly executive review?",
         "options": [
-          "A severe catastrophic server outage that wiped out company source code",
+          "A sudden catastrophic cloud server outage that permanently wiped out company source code repositories",
           "Cross-functional friction between product specification and distributed engineering execution",
           "A total breakdown in international customer subscription payment gateways",
           "An unexpected mass resignation of the entire enterprise sales department"
@@ -2550,7 +2551,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "question": "In organizational management, what does the term 'synergy' represent?",
         "options": [
-          "The administrative hierarchy where every decision requires board approval",
+          "A rigid administrative executive hierarchy where every operational decision requires full board of directors approval",
           "The financial penalty levied on software engineers for missing sprint deadlines",
           "The collaborative interaction of distinct teams producing a greater combined result than individual efforts",
           "A software monitoring script deployed to track employee keyboard activity"
@@ -2574,7 +2575,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "question": "What core operational challenge was highlighted during the quarterly executive review?",
         "options": [
-          "A severe catastrophic server outage that wiped out company source code",
+          "A sudden catastrophic cloud server outage that permanently wiped out company source code repositories",
           "Cross-functional friction between product specification and distributed engineering execution",
           "A total breakdown in international customer subscription payment gateways",
           "An unexpected mass resignation of the entire enterprise sales department"
@@ -2596,7 +2597,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "question": "In organizational management, what does the term 'synergy' represent?",
         "options": [
-          "The administrative hierarchy where every decision requires board approval",
+          "A rigid administrative executive hierarchy where every operational decision requires full board of directors approval",
           "The financial penalty levied on software engineers for missing sprint deadlines",
           "The collaborative interaction of distinct teams producing a greater combined result than individual efforts",
           "A software monitoring script deployed to track employee keyboard activity"
@@ -2615,15 +2616,16 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "correctIndex": 3,
         "explanation": "The executive team concludes: 'We will monitor sprint velocity metrics and customer retention indicators in ninety days to validate our operational improvements.'"
       }
-    ]
+    ],
+    "accent": "en-US"
   },
   {
     "id": "shadow_ext_003",
     "title": "Hospital Emergency Admission & Clinical Triage",
-    "audio_url": "tts://en-US",
-    "audioUrl": "tts://en-US",
+    "audio_url": "tts://en-GB",
+    "audioUrl": "tts://en-GB",
     "level": "Intermediate",
-    "duration": "3:15",
+    "duration": "1:52",
     "category": "Healthcare & Medicine",
     "tags": [
       "Medical",
@@ -2635,18 +2637,18 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "triage",
         "ipa": "/ˈtriː.ɑːʒ/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "sự phân loại bệnh nhân cấp cứu",
         "meaning": "sự phân loại bệnh nhân cấp cứu",
         "example": "The triage nurse evaluated patient vitals immediately."
       },
       {
-        "word": "respiratory",
-        "ipa": "/ˈres.pə.rə.tɔːr.i/",
-        "pos": "adj",
-        "vietnamese": "thuộc hệ hô hấp",
-        "meaning": "thuộc hệ hô hấp",
-        "example": "He showed signs of acute respiratory distress."
+        "word": "electrocardiogram",
+        "ipa": "/ɪˌlek.troʊˈkɑːr.di.ə.ɡræm/",
+        "pos": "noun",
+        "vietnamese": "điện tâm đồ",
+        "meaning": "điện tâm đồ",
+        "example": "Let's check the twelve-lead electrocardiogram immediately."
       },
       {
         "word": "intravenous",
@@ -2657,17 +2659,17 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "example": "The paramedic administered intravenous fluids."
       },
       {
-        "word": "stabilize",
-        "ipa": "/ˈsteɪ.bə.laɪz/",
-        "pos": "v",
-        "vietnamese": "ổn định chỉ số sinh tồn",
-        "meaning": "ổn định chỉ số sinh tồn",
-        "example": "Blood pressure began to stabilize after medication."
+        "word": "saturation",
+        "ipa": "/ˌsætʃ.əˈreɪ.ʃən/",
+        "pos": "noun",
+        "vietnamese": "độ bão hòa oxy trong máu",
+        "meaning": "độ bão hòa oxy trong máu",
+        "example": "Blood oxygen saturation remained steady at ninety-four percent."
       },
       {
         "word": "infarction",
         "ipa": "/ɪnˈfɑːrk.ʃən/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "sự nhồi máu",
         "meaning": "sự nhồi máu",
         "example": "The ECG confirmed an acute myocardial infarction."
@@ -2680,7 +2682,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Good evening nurse, what do we have incoming from ambulance bay two?",
         "vietnamese": "Chào y tá, chúng ta đang tiếp nhận ca cấp cứu nào từ xe cứu thương số 2 vậy?",
         "translation": "Chào y tá, chúng ta đang tiếp nhận ca cấp cứu nào từ xe cứu thương số 2 vậy?",
-        "ipa": "/ɡʊd ˈiːvnɪŋ nɜːrs, wʌt duː wiː hæv ˈɪnˌkʌmɪŋ frʌm ˈæmbjələns beɪ tuː?/",
+        "ipa": "/ɡʊd ˈiːvnɪŋ nɜːs, wʌt duː wiː hæv ˈɪnˌkʌmɪŋ frʌm ˈæmbjələns beɪ tuː?/",
         "startTime": 0,
         "endTime": 4.5,
         "duration": 4.5,
@@ -2688,62 +2690,62 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Good",
             "start": 0,
-            "end": 268
+            "end": 287
           },
           {
             "word": "evening",
-            "start": 375,
-            "end": 845
+            "start": 305,
+            "end": 706
           },
           {
             "word": "nurse,",
-            "start": 750,
-            "end": 1153
+            "start": 724,
+            "end": 1049
           },
           {
             "word": "what",
-            "start": 1125,
-            "end": 1393
+            "start": 1067,
+            "end": 1354
           },
           {
             "word": "do",
-            "start": 1500,
-            "end": 1650
+            "start": 1372,
+            "end": 1583
           },
           {
             "word": "we",
-            "start": 1875,
-            "end": 2025
+            "start": 1601,
+            "end": 1812
           },
           {
             "word": "have",
-            "start": 2250,
-            "end": 2518
+            "start": 1830,
+            "end": 2117
           },
           {
             "word": "incoming",
-            "start": 2625,
-            "end": 3162
+            "start": 2135,
+            "end": 2574
           },
           {
             "word": "from",
-            "start": 3000,
-            "end": 3268
+            "start": 2592,
+            "end": 2879
           },
           {
             "word": "ambulance",
-            "start": 3375,
-            "end": 3979
+            "start": 2897,
+            "end": 3374
           },
           {
             "word": "bay",
-            "start": 3750,
-            "end": 3951
+            "start": 3392,
+            "end": 3641
           },
           {
             "word": "two?",
-            "start": 4125,
-            "end": 4393
+            "start": 3659,
+            "end": 3908
           }
         ]
       },
@@ -2753,80 +2755,80 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We have a forty-five-year-old male presenting with acute chest discomfort and shortness of breath.",
         "vietnamese": "Chúng ta có một bệnh nhân nam 45 tuổi nhập viện với triệu chứng đau tức ngực dữ dội và khó thở.",
         "translation": "Chúng ta có một bệnh nhân nam 45 tuổi nhập viện với triệu chứng đau tức ngực dữ dội và khó thở.",
-        "ipa": "/wiː hæv ə ˈfɔːrti faɪv jɪr oʊld meɪl prɪˈzentɪŋ wɪð əˈkjuːt tʃest dɪˈskʌmfərt ənd ˈʃɔːrtnəs ʌv breθ./",
-        "startTime": 5,
-        "endTime": 11.2,
+        "ipa": "/wiː hæv ə ˈfɔːti faɪv jɪə əʊld meɪl prɪˈzentɪŋ wɪð əˈkjuːt tʃest dɪˈskʌmfət ənd ˈʃɔːtnəs ʌv breθ./",
+        "startTime": 5.1,
+        "endTime": 11.3,
         "duration": 6.2,
         "wordTimings": [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "have",
-            "start": 443,
-            "end": 691
+            "start": 229,
+            "end": 516
           },
           {
             "word": "a",
-            "start": 886,
-            "end": 1036
+            "start": 534,
+            "end": 745
           },
           {
             "word": "forty-five-year-old",
-            "start": 1329,
-            "end": 2507
+            "start": 763,
+            "end": 1443
           },
           {
             "word": "male",
-            "start": 1771,
-            "end": 2019
+            "start": 1461,
+            "end": 1748
           },
           {
             "word": "presenting",
-            "start": 2214,
-            "end": 2834
+            "start": 1766,
+            "end": 2281
           },
           {
             "word": "with",
-            "start": 2657,
-            "end": 2905
+            "start": 2299,
+            "end": 2586
           },
           {
             "word": "acute",
-            "start": 3100,
-            "end": 3410
+            "start": 2604,
+            "end": 2929
           },
           {
             "word": "chest",
-            "start": 3543,
-            "end": 3853
+            "start": 2947,
+            "end": 3272
           },
           {
             "word": "discomfort",
-            "start": 3986,
-            "end": 4606
+            "start": 3290,
+            "end": 3805
           },
           {
             "word": "and",
-            "start": 4429,
-            "end": 4615
+            "start": 3823,
+            "end": 4072
           },
           {
             "word": "shortness",
-            "start": 4871,
-            "end": 5429
+            "start": 4090,
+            "end": 4567
           },
           {
             "word": "of",
-            "start": 5314,
-            "end": 5464
+            "start": 4585,
+            "end": 4796
           },
           {
             "word": "breath.",
-            "start": 5757,
-            "end": 6191
+            "start": 4814,
+            "end": 5177
           }
         ]
       },
@@ -2836,7 +2838,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Let's hook him up to the twelve-lead electrocardiogram immediately and start supplemental oxygen.",
         "vietnamese": "Hãy kết nối máy đo điện tim 12 chuyển đạo ngay lập tức và cho thở oxy hỗ trợ.",
         "translation": "Hãy kết nối máy đo điện tim 12 chuyển đạo ngay lập tức và cho thở oxy hỗ trợ.",
-        "ipa": "/lets hʊk hɪm ʌp tuː ðə twelv liːd ˌɪˌlektroʊˈkɑːrdiəˌɡræm ˌɪˈmiːˌdiːətli ənd stɑːrt ˌsʌpləˈmentəl ˈɑːksədʒən./",
+        "ipa": "/lets hʊk hɪm ʌp tuː ðə twelv liːd ˌɪˌlektrəʊˈkɑːdiəˌɡræm ˌɪˈmiːˌdiːətli ənd stɑːt ˌsʌpləˈmentəl ˈɒksədʒən./",
         "startTime": 12,
         "endTime": 17.8,
         "duration": 5.8,
@@ -2844,67 +2846,67 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Let's",
             "start": 0,
-            "end": 290
+            "end": 287
           },
           {
             "word": "hook",
-            "start": 446,
-            "end": 678
+            "start": 305,
+            "end": 592
           },
           {
             "word": "him",
-            "start": 892,
-            "end": 1066
+            "start": 610,
+            "end": 859
           },
           {
             "word": "up",
-            "start": 1338,
-            "end": 1488
+            "start": 877,
+            "end": 1088
           },
           {
             "word": "to",
-            "start": 1785,
-            "end": 1935
+            "start": 1106,
+            "end": 1317
           },
           {
             "word": "the",
-            "start": 2231,
-            "end": 2405
+            "start": 1335,
+            "end": 1584
           },
           {
             "word": "twelve-lead",
-            "start": 2677,
-            "end": 3315
+            "start": 1602,
+            "end": 2117
           },
           {
             "word": "electrocardiogram",
-            "start": 3123,
-            "end": 4109
+            "start": 2135,
+            "end": 2815
           },
           {
             "word": "immediately",
-            "start": 3569,
-            "end": 4207
+            "start": 2833,
+            "end": 3386
           },
           {
             "word": "and",
-            "start": 4015,
-            "end": 4189
+            "start": 3404,
+            "end": 3653
           },
           {
             "word": "start",
-            "start": 4462,
-            "end": 4752
+            "start": 3671,
+            "end": 3996
           },
           {
             "word": "supplemental",
-            "start": 4908,
-            "end": 5604
+            "start": 4014,
+            "end": 4605
           },
           {
             "word": "oxygen.",
-            "start": 5354,
-            "end": 5760
+            "start": 4623,
+            "end": 4986
           }
         ]
       },
@@ -2914,7 +2916,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Blood pressure is 150 over 95, heart rate is 110 beats per minute, and oxygen saturation is at 94 percent.",
         "vietnamese": "Huyết áp là 150/95, nhịp tim 110 lần/phút, và độ bão hòa oxy SpO2 ở mức 94%.",
         "translation": "Huyết áp là 150/95, nhịp tim 110 lần/phút, và độ bão hòa oxy SpO2 ở mức 94%.",
-        "ipa": "/blʌd ˈpreʃər ɪz wʌn ˈfɪfti ˈoʊvər ˈnaɪnti faɪv, hɑːrt reɪt ɪz wʌn ten biːts pɜːr ˈmɪnət, ənd ˈɑːksədʒən ˌsætʃərˈeɪʃən ɪz æt ˈnaɪnti fɔːr pərˈsent./",
+        "ipa": "/blʌd ˈpreʃə ɪz wʌn ˈfɪfti ˈəʊvə ˈnaɪnti faɪv, hɑːt reɪt ɪz wʌn ten biːts pɜː ˈmɪnət, ənd ˈɒksədʒən ˌsætʃərˈeɪʃən ɪz æt ˈnaɪnti fɔː pəˈsent./",
         "startTime": 18.5,
         "endTime": 26,
         "duration": 7.5,
@@ -2922,102 +2924,102 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Blood",
             "start": 0,
-            "end": 366
+            "end": 325
           },
           {
             "word": "pressure",
-            "start": 375,
-            "end": 961
+            "start": 343,
+            "end": 782
           },
           {
             "word": "is",
-            "start": 750,
-            "end": 900
+            "start": 800,
+            "end": 1011
           },
           {
             "word": "150",
-            "start": 1125,
-            "end": 1345
+            "start": 1029,
+            "end": 1278
           },
           {
             "word": "over",
-            "start": 1500,
-            "end": 1793
+            "start": 1296,
+            "end": 1583
           },
           {
             "word": "95,",
-            "start": 1875,
-            "end": 2095
+            "start": 1601,
+            "end": 1812
           },
           {
             "word": "heart",
-            "start": 2250,
-            "end": 2616
+            "start": 1830,
+            "end": 2155
           },
           {
             "word": "rate",
-            "start": 2625,
-            "end": 2918
+            "start": 2173,
+            "end": 2460
           },
           {
             "word": "is",
-            "start": 3000,
-            "end": 3150
+            "start": 2478,
+            "end": 2689
           },
           {
             "word": "110",
-            "start": 3375,
-            "end": 3595
+            "start": 2707,
+            "end": 2956
           },
           {
             "word": "beats",
-            "start": 3750,
-            "end": 4116
+            "start": 2974,
+            "end": 3299
           },
           {
             "word": "per",
-            "start": 4125,
-            "end": 4345
+            "start": 3317,
+            "end": 3566
           },
           {
             "word": "minute,",
-            "start": 4500,
-            "end": 5013
+            "start": 3584,
+            "end": 3947
           },
           {
             "word": "and",
-            "start": 4875,
-            "end": 5095
+            "start": 3965,
+            "end": 4214
           },
           {
             "word": "oxygen",
-            "start": 5250,
-            "end": 5690
+            "start": 4232,
+            "end": 4595
           },
           {
             "word": "saturation",
-            "start": 5625,
-            "end": 6358
+            "start": 4613,
+            "end": 5128
           },
           {
             "word": "is",
-            "start": 6000,
-            "end": 6150
+            "start": 5146,
+            "end": 5357
           },
           {
             "word": "at",
-            "start": 6375,
-            "end": 6525
+            "start": 5375,
+            "end": 5586
           },
           {
             "word": "94",
-            "start": 6750,
-            "end": 6900
+            "start": 5604,
+            "end": 5815
           },
           {
             "word": "percent.",
-            "start": 7125,
-            "end": 7500
+            "start": 5833,
+            "end": 6234
           }
         ]
       },
@@ -3027,7 +3029,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Understood. Administer three hundred milligrams of chewable aspirin and draw stat cardiac troponin markers.",
         "vietnamese": "Rõ rồi. Hãy cho uống 300 miligram aspirin nhai và lấy máu xét nghiệm khẩn cấp chỉ số men tim troponin.",
         "translation": "Rõ rồi. Hãy cho uống 300 miligram aspirin nhai và lấy máu xét nghiệm khẩn cấp chỉ số men tim troponin.",
-        "ipa": "/ˌʌndərˈstʊd. ədˈmɪnəstər θriː ˈhʌndrəd ˈmɪləˌɡræmz ʌv ˈtʃuːəbəl ˈæsprɪn ənd drɔː stæt ˈkɑːrdiˌæk trəˈpoʊnɪn ˈmɑːrkərz./",
+        "ipa": "/ˌʌndəˈstʊd. ədˈmɪnəstə θriː ˈhʌndrəd ˈmɪləˌɡræmz ʌv ˈtʃuːəbəl ˈæsprɪn ənd drɔː stæt ˈkɑːdiˌæk trəˈpəʊnɪn ˈmɑːkəz./",
         "startTime": 27,
         "endTime": 33.5,
         "duration": 6.5,
@@ -3035,72 +3037,72 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Understood.",
             "start": 0,
-            "end": 647
+            "end": 515
           },
           {
             "word": "Administer",
-            "start": 464,
-            "end": 1052
+            "start": 533,
+            "end": 1048
           },
           {
             "word": "three",
-            "start": 929,
-            "end": 1223
+            "start": 1066,
+            "end": 1391
           },
           {
             "word": "hundred",
-            "start": 1393,
-            "end": 1804
+            "start": 1409,
+            "end": 1810
           },
           {
             "word": "milligrams",
-            "start": 1857,
-            "end": 2445
+            "start": 1828,
+            "end": 2343
           },
           {
             "word": "of",
-            "start": 2321,
-            "end": 2471
+            "start": 2361,
+            "end": 2572
           },
           {
             "word": "chewable",
-            "start": 2786,
-            "end": 3256
+            "start": 2590,
+            "end": 3029
           },
           {
             "word": "aspirin",
-            "start": 3250,
-            "end": 3661
+            "start": 3047,
+            "end": 3448
           },
           {
             "word": "and",
-            "start": 3714,
-            "end": 3890
+            "start": 3466,
+            "end": 3715
           },
           {
             "word": "draw",
-            "start": 4179,
-            "end": 4414
+            "start": 3733,
+            "end": 4020
           },
           {
             "word": "stat",
-            "start": 4643,
-            "end": 4878
+            "start": 4038,
+            "end": 4325
           },
           {
             "word": "cardiac",
-            "start": 5107,
-            "end": 5518
+            "start": 4343,
+            "end": 4744
           },
           {
             "word": "troponin",
-            "start": 5571,
-            "end": 6041
+            "start": 4762,
+            "end": 5201
           },
           {
             "word": "markers.",
-            "start": 6036,
-            "end": 6500
+            "start": 5219,
+            "end": 5620
           }
         ]
       },
@@ -3110,7 +3112,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "The twelve-lead ECG tracing reveals ST-segment elevation in leads V2 through V5, confirming an acute anterior myocardial infarction.",
         "vietnamese": "Bản ghi điện tim 12 chuyển đạo cho thấy đoạn ST chênh lên ở các chuyển đạo V2 đến V5, xác nhận nhồi máu cơ tim cấp thành trước.",
         "translation": "Bản ghi điện tim 12 chuyển đạo cho thấy đoạn ST chênh lên ở các chuyển đạo V2 đến V5, xác nhận nhồi máu cơ tim cấp thành trước.",
-        "ipa": "/ðə twelv liːd ˌiː siː ˈdʒiː ˈtreɪsɪŋ rɪˈviːlz ˌes ˈtiː ˈseɡmənt ˌeləˈveɪʃən ɪn liːdz viː tuː θruː viː faɪv, kənˈfɜːrmɪŋ æn əˈkjuːt ænˈtɪriər ˌmaɪəˈkɑːrdiəl ˌɪnˈfɑːrkʃən./",
+        "ipa": "/ðə twelv liːd ˌiː siː ˈdʒiː ˈtreɪsɪŋ rɪˈviːlz ˌes ˈtiː ˈseɡmənt ˌeləˈveɪʃən ɪn liːdz viː tuː θruː viː faɪv, kənˈfɜːmɪŋ æn əˈkjuːt ænˈtɪriə ˌmaɪəˈkɑːdiəl ˌɪnˈfɑːkʃən./",
         "startTime": 34.5,
         "endTime": 42.8,
         "duration": 8.3,
@@ -3118,92 +3120,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "The",
             "start": 0,
-            "end": 184
+            "end": 249
           },
           {
             "word": "twelve-lead",
-            "start": 461,
-            "end": 1136
+            "start": 267,
+            "end": 782
           },
           {
             "word": "ECG",
-            "start": 922,
-            "end": 1106
+            "start": 800,
+            "end": 1049
           },
           {
             "word": "tracing",
-            "start": 1383,
-            "end": 1812
+            "start": 1067,
+            "end": 1468
           },
           {
             "word": "reveals",
-            "start": 1844,
-            "end": 2273
+            "start": 1486,
+            "end": 1887
           },
           {
             "word": "ST-segment",
-            "start": 2306,
-            "end": 2919
+            "start": 1905,
+            "end": 2382
           },
           {
             "word": "elevation",
-            "start": 2767,
-            "end": 3319
+            "start": 2400,
+            "end": 2877
           },
           {
             "word": "in",
-            "start": 3228,
-            "end": 3378
+            "start": 2895,
+            "end": 3106
           },
           {
             "word": "leads",
-            "start": 3689,
-            "end": 3996
+            "start": 3124,
+            "end": 3449
           },
           {
             "word": "V2",
-            "start": 4150,
-            "end": 4300
+            "start": 3467,
+            "end": 3678
           },
           {
             "word": "through",
-            "start": 4611,
-            "end": 5040
+            "start": 3696,
+            "end": 4097
           },
           {
             "word": "V5,",
-            "start": 5072,
-            "end": 5256
+            "start": 4115,
+            "end": 4326
           },
           {
             "word": "confirming",
-            "start": 5533,
-            "end": 6146
+            "start": 4344,
+            "end": 4859
           },
           {
             "word": "an",
-            "start": 5994,
-            "end": 6144
+            "start": 4877,
+            "end": 5088
           },
           {
             "word": "acute",
-            "start": 6456,
-            "end": 6763
+            "start": 5106,
+            "end": 5431
           },
           {
             "word": "anterior",
-            "start": 6917,
-            "end": 7408
+            "start": 5449,
+            "end": 5888
           },
           {
             "word": "myocardial",
-            "start": 7378,
-            "end": 7991
+            "start": 5906,
+            "end": 6421
           },
           {
             "word": "infarction.",
-            "start": 7839,
-            "end": 8300
+            "start": 6439,
+            "end": 6954
           }
         ]
       },
@@ -3213,7 +3215,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Should I activate our cardiac catheterization lab team immediately for emergency percutaneous coronary intervention?",
         "vietnamese": "Tôi có nên kích hoạt ngay kíp can thiệp tim mạch khẩn cấp để chuẩn bị can thiệp mạch vành qua da không?",
         "translation": "Tôi có nên kích hoạt ngay kíp can thiệp tim mạch khẩn cấp để chuẩn bị can thiệp mạch vành qua da không?",
-        "ipa": "/ʃʊd aɪ ˈæktəˌveɪt ˈaʊər ˈkɑːrdiˌæk ˌkæθətərɪˈzeɪʃən læb tiːm ˌɪˈmiːˌdiːətli fɔːr ɪˈmɜːrdʒənsi pərkjuˈteɪniəs ˈkɔːrəˌneri ˌɪntərˈvenʃən?/",
+        "ipa": "/ʃʊd aɪ ˈæktəˌveɪt ˈaʊə ˈkɑːdiˌæk ˌkæθətərɪˈzeɪʃən læb tiːm ˌɪˈmiːˌdiːətli fɔː ɪˈmɜːdʒənsi pəkjuˈteɪniəs ˈkɔːrəˌneri ˌɪntəˈvenʃən?/",
         "startTime": 43.5,
         "endTime": 50.5,
         "duration": 7,
@@ -3221,72 +3223,72 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Should",
             "start": 0,
-            "end": 347
+            "end": 363
           },
           {
             "word": "I",
-            "start": 500,
-            "end": 650
+            "start": 381,
+            "end": 592
           },
           {
             "word": "activate",
-            "start": 1000,
-            "end": 1462
+            "start": 610,
+            "end": 1049
           },
           {
             "word": "our",
-            "start": 1500,
-            "end": 1673
+            "start": 1067,
+            "end": 1316
           },
           {
             "word": "cardiac",
-            "start": 2000,
-            "end": 2404
+            "start": 1334,
+            "end": 1735
           },
           {
             "word": "catheterization",
-            "start": 2500,
-            "end": 3367
+            "start": 1753,
+            "end": 2433
           },
           {
             "word": "lab",
-            "start": 3000,
-            "end": 3173
+            "start": 2451,
+            "end": 2700
           },
           {
             "word": "team",
-            "start": 3500,
-            "end": 3731
+            "start": 2718,
+            "end": 3005
           },
           {
             "word": "immediately",
-            "start": 4000,
-            "end": 4635
+            "start": 3023,
+            "end": 3576
           },
           {
             "word": "for",
-            "start": 4500,
-            "end": 4673
+            "start": 3594,
+            "end": 3843
           },
           {
             "word": "emergency",
-            "start": 5000,
-            "end": 5520
+            "start": 3861,
+            "end": 4338
           },
           {
             "word": "percutaneous",
-            "start": 5500,
-            "end": 6193
+            "start": 4356,
+            "end": 4947
           },
           {
             "word": "coronary",
-            "start": 6000,
-            "end": 6462
+            "start": 4965,
+            "end": 5404
           },
           {
             "word": "intervention?",
-            "start": 6500,
-            "end": 7000
+            "start": 5422,
+            "end": 6013
           }
         ]
       },
@@ -3296,7 +3298,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Yes, trigger Code STEMI without delay because our door-to-balloon benchmark is strictly under sixty minutes.",
         "vietnamese": "Đúng vậy, kích hoạt mã Code STEMI ngay không chậm trễ vì mục tiêu thời gian từ cửa đến nong bóng của chúng ta là dưới 60 phút.",
         "translation": "Đúng vậy, kích hoạt mã Code STEMI ngay không chậm trễ vì mục tiêu thời gian từ cửa đến nong bóng của chúng ta là dưới 60 phút.",
-        "ipa": "/jes, ˈtrɪɡər koʊd ˈstemi wɪˈθaʊt dɪˈleɪ bɪˈkɔːz ˈaʊər dɔːr tuː bəˈluːn ˈbentʃˌmɑːrk ɪz ˈstrɪktli ˈʌndər ˈsɪksti ˈmɪnəts./",
+        "ipa": "/jes, ˈtrɪɡə kəʊd ˈstemi wɪˈθaʊt dɪˈleɪ bɪˈkɔːz ˈaʊə dɔː tuː bəˈluːn ˈbentʃˌmɑːk ɪz ˈstrɪktli ˈʌndə ˈsɪksti ˈmɪnəts./",
         "startTime": 51.5,
         "endTime": 58.5,
         "duration": 7,
@@ -3304,77 +3306,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Yes,",
             "start": 0,
-            "end": 253
+            "end": 249
           },
           {
             "word": "trigger",
-            "start": 467,
-            "end": 910
+            "start": 267,
+            "end": 668
           },
           {
             "word": "Code",
-            "start": 933,
-            "end": 1186
+            "start": 686,
+            "end": 973
           },
           {
             "word": "STEMI",
-            "start": 1400,
-            "end": 1716
+            "start": 991,
+            "end": 1316
           },
           {
             "word": "without",
-            "start": 1867,
-            "end": 2310
+            "start": 1334,
+            "end": 1735
           },
           {
             "word": "delay",
-            "start": 2333,
-            "end": 2649
+            "start": 1753,
+            "end": 2078
           },
           {
             "word": "because",
-            "start": 2800,
-            "end": 3243
+            "start": 2096,
+            "end": 2497
           },
           {
             "word": "our",
-            "start": 3267,
-            "end": 3457
+            "start": 2515,
+            "end": 2764
           },
           {
             "word": "door-to-balloon",
-            "start": 3733,
-            "end": 4682
+            "start": 2782,
+            "end": 3411
           },
           {
             "word": "benchmark",
-            "start": 4200,
-            "end": 4770
+            "start": 3429,
+            "end": 3906
           },
           {
             "word": "is",
-            "start": 4667,
-            "end": 4817
+            "start": 3924,
+            "end": 4135
           },
           {
             "word": "strictly",
-            "start": 5133,
-            "end": 5639
+            "start": 4153,
+            "end": 4592
           },
           {
             "word": "under",
-            "start": 5600,
-            "end": 5916
+            "start": 4610,
+            "end": 4935
           },
           {
             "word": "sixty",
-            "start": 6067,
-            "end": 6383
+            "start": 4953,
+            "end": 5278
           },
           {
             "word": "minutes.",
-            "start": 6533,
-            "end": 7000
+            "start": 5296,
+            "end": 5697
           }
         ]
       },
@@ -3384,7 +3386,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Doctor, his family confirms he has no history of intracranial bleeding or bleeding diathesis, but has hypertension.",
         "vietnamese": "Thưa bác sĩ, gia đình xác nhận anh ấy không có tiền sử chảy máu nội sọ hay rối loạn đông máu, nhưng bị cao huyết áp.",
         "translation": "Thưa bác sĩ, gia đình xác nhận anh ấy không có tiền sử chảy máu nội sọ hay rối loạn đông máu, nhưng bị cao huyết áp.",
-        "ipa": "/ˈdɑːktər, hɪz ˈfæməli kənˈfɜːrmz hiː hæz noʊ ˈhɪstəri ʌv ˌɪntrəˈkreɪniəl ˈbliːdɪŋ ɔːr ˈbliːdɪŋ daɪˈæθəsɪs, bʌt hæz ˌhaɪpərˈtenʃən./",
+        "ipa": "/ˈdɒktə, hɪz ˈfæməli kənˈfɜːmz hiː hæz nəʊ ˈhɪstəri ʌv ˌɪntrəˈkreɪniəl ˈbliːdɪŋ ɔː ˈbliːdɪŋ daɪˈæθəsɪs, bʌt hæz ˌhaɪpəˈtenʃən./",
         "startTime": 59.5,
         "endTime": 67.2,
         "duration": 7.7,
@@ -3392,87 +3394,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Doctor,",
             "start": 0,
-            "end": 463
+            "end": 363
           },
           {
             "word": "his",
-            "start": 453,
-            "end": 651
+            "start": 381,
+            "end": 630
           },
           {
             "word": "family",
-            "start": 906,
-            "end": 1303
+            "start": 648,
+            "end": 1011
           },
           {
             "word": "confirms",
-            "start": 1359,
-            "end": 1888
+            "start": 1029,
+            "end": 1468
           },
           {
             "word": "he",
-            "start": 1812,
-            "end": 1962
+            "start": 1486,
+            "end": 1697
           },
           {
             "word": "has",
-            "start": 2265,
-            "end": 2463
+            "start": 1715,
+            "end": 1964
           },
           {
             "word": "no",
-            "start": 2718,
-            "end": 2868
+            "start": 1982,
+            "end": 2193
           },
           {
             "word": "history",
-            "start": 3171,
-            "end": 3634
+            "start": 2211,
+            "end": 2612
           },
           {
             "word": "of",
-            "start": 3624,
-            "end": 3774
+            "start": 2630,
+            "end": 2841
           },
           {
             "word": "intracranial",
-            "start": 4076,
-            "end": 4869
+            "start": 2859,
+            "end": 3450
           },
           {
             "word": "bleeding",
-            "start": 4529,
-            "end": 5058
+            "start": 3468,
+            "end": 3907
           },
           {
             "word": "or",
-            "start": 4982,
-            "end": 5132
+            "start": 3925,
+            "end": 4136
           },
           {
             "word": "bleeding",
-            "start": 5435,
-            "end": 5964
+            "start": 4154,
+            "end": 4593
           },
           {
             "word": "diathesis,",
-            "start": 5888,
-            "end": 6549
+            "start": 4611,
+            "end": 5088
           },
           {
             "word": "but",
-            "start": 6341,
-            "end": 6539
+            "start": 5106,
+            "end": 5355
           },
           {
             "word": "has",
-            "start": 6794,
-            "end": 6992
+            "start": 5373,
+            "end": 5622
           },
           {
             "word": "hypertension.",
-            "start": 7247,
-            "end": 7700
+            "start": 5640,
+            "end": 6231
           }
         ]
       },
@@ -3482,7 +3484,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "That verifies eligibility for dual antiplatelet therapy; let's load him with ticagrelor alongside intravenous unfractionated heparin.",
         "vietnamese": "Thông tin đó xác nhận đủ điều kiện dùng kháng tiểu cầu kép; hãy cho dùng liều nạp ticagrelor kết hợp với heparin không phân đoạn.",
         "translation": "Thông tin đó xác nhận đủ điều kiện dùng kháng tiểu cầu kép; hãy cho dùng liều nạp ticagrelor kết hợp với heparin không phân đoạn.",
-        "ipa": "/ðæt ˈverəˌfaɪz ˌelɪdʒəˈbɪlɪti fɔːr ˈduːəl ˌæntiˈpleɪtlət ˈθerəpi; lets loʊd hɪm wɪð taɪˈkæɡrəˌlɔːr əˈlɔːŋˈsaɪd ˌɪntrəˈviːnəs ʌnˈfrækʃəˌneɪtɪd ˈhepərɪn./",
+        "ipa": "/ðæt ˈverəˌfaɪz ˌelɪdʒəˈbɪlɪti fɔː ˈduːəl ˌæntiˈpleɪtlət ˈθerəpi; lets ləʊd hɪm wɪð taɪˈkæɡrəˌlɔː əˈlɔːŋˈsaɪd ˌɪntrəˈviːnəs ʌnˈfrækʃəˌneɪtɪd ˈhepərɪn./",
         "startTime": 68,
         "endTime": 76.5,
         "duration": 8.5,
@@ -3490,82 +3492,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "That",
             "start": 0,
-            "end": 245
+            "end": 287
           },
           {
             "word": "verifies",
-            "start": 531,
-            "end": 1021
+            "start": 305,
+            "end": 744
           },
           {
             "word": "eligibility",
-            "start": 1063,
-            "end": 1737
+            "start": 762,
+            "end": 1315
           },
           {
             "word": "for",
-            "start": 1594,
-            "end": 1778
+            "start": 1333,
+            "end": 1582
           },
           {
             "word": "dual",
-            "start": 2125,
-            "end": 2370
+            "start": 1600,
+            "end": 1887
           },
           {
             "word": "antiplatelet",
-            "start": 2656,
-            "end": 3391
+            "start": 1905,
+            "end": 2496
           },
           {
             "word": "therapy;",
-            "start": 3188,
-            "end": 3678
+            "start": 2514,
+            "end": 2915
           },
           {
             "word": "let's",
-            "start": 3719,
-            "end": 4025
+            "start": 2933,
+            "end": 3220
           },
           {
             "word": "load",
-            "start": 4250,
-            "end": 4495
+            "start": 3238,
+            "end": 3525
           },
           {
             "word": "him",
-            "start": 4781,
-            "end": 4965
+            "start": 3543,
+            "end": 3792
           },
           {
             "word": "with",
-            "start": 5313,
-            "end": 5558
+            "start": 3810,
+            "end": 4097
           },
           {
             "word": "ticagrelor",
-            "start": 5844,
-            "end": 6456
+            "start": 4115,
+            "end": 4630
           },
           {
             "word": "alongside",
-            "start": 6375,
-            "end": 6926
+            "start": 4648,
+            "end": 5125
           },
           {
             "word": "intravenous",
-            "start": 6906,
-            "end": 7580
+            "start": 5143,
+            "end": 5696
           },
           {
             "word": "unfractionated",
-            "start": 7438,
-            "end": 8295
+            "start": 5714,
+            "end": 6381
           },
           {
             "word": "heparin.",
-            "start": 7969,
-            "end": 8459
+            "start": 6399,
+            "end": 6800
           }
         ]
       },
@@ -3575,7 +3577,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Two wide-bore peripheral intravenous lines are functioning, and the patient reports chest pressure decreasing to four over ten.",
         "vietnamese": "Hai đường truyền tĩnh mạch ngoại vi kim lớn đang hoạt động tốt, và bệnh nhân báo cơn đau ngực đã giảm xuống mức 4/10.",
         "translation": "Hai đường truyền tĩnh mạch ngoại vi kim lớn đang hoạt động tốt, và bệnh nhân báo cơn đau ngực đã giảm xuống mức 4/10.",
-        "ipa": "/tuː waɪd bɔːr pərˈɪfərəl ˌɪntrəˈviːnəs laɪnz ɑːr ˈfʌŋkʃənɪŋ, ənd ðə ˈpeɪʃənt rɪˈpɔːrts tʃest ˈpreʃər dɪˈkriːsɪŋ tuː fɔːr ˈoʊvər ten./",
+        "ipa": "/tuː waɪd bɔː pərˈɪfərəl ˌɪntrəˈviːnəs laɪnz ɑː ˈfʌŋkʃənɪŋ, ənd ðə ˈpeɪʃənt rɪˈpɔːts tʃest ˈpreʃə dɪˈkriːsɪŋ tuː fɔː ˈəʊvə ten./",
         "startTime": 77.5,
         "endTime": 85,
         "duration": 7.5,
@@ -3583,92 +3585,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Two",
             "start": 0,
-            "end": 174
+            "end": 249
           },
           {
             "word": "wide-bore",
-            "start": 417,
-            "end": 939
+            "start": 267,
+            "end": 706
           },
           {
             "word": "peripheral",
-            "start": 833,
-            "end": 1413
+            "start": 724,
+            "end": 1239
           },
           {
             "word": "intravenous",
-            "start": 1250,
-            "end": 1888
+            "start": 1257,
+            "end": 1810
           },
           {
             "word": "lines",
-            "start": 1667,
-            "end": 1957
+            "start": 1828,
+            "end": 2153
           },
           {
             "word": "are",
-            "start": 2083,
-            "end": 2257
+            "start": 2171,
+            "end": 2420
           },
           {
             "word": "functioning,",
-            "start": 2500,
-            "end": 3195
+            "start": 2438,
+            "end": 2991
           },
           {
             "word": "and",
-            "start": 2917,
-            "end": 3091
+            "start": 3009,
+            "end": 3258
           },
           {
             "word": "the",
-            "start": 3333,
-            "end": 3507
+            "start": 3276,
+            "end": 3525
           },
           {
             "word": "patient",
-            "start": 3750,
-            "end": 4156
+            "start": 3543,
+            "end": 3944
           },
           {
             "word": "reports",
-            "start": 4167,
-            "end": 4573
+            "start": 3962,
+            "end": 4363
           },
           {
             "word": "chest",
-            "start": 4583,
-            "end": 4873
+            "start": 4381,
+            "end": 4706
           },
           {
             "word": "pressure",
-            "start": 5000,
-            "end": 5464
+            "start": 4724,
+            "end": 5163
           },
           {
             "word": "decreasing",
-            "start": 5417,
-            "end": 5997
+            "start": 5181,
+            "end": 5696
           },
           {
             "word": "to",
-            "start": 5833,
-            "end": 5983
+            "start": 5714,
+            "end": 5925
           },
           {
             "word": "four",
-            "start": 6250,
-            "end": 6482
+            "start": 5943,
+            "end": 6230
           },
           {
             "word": "over",
-            "start": 6667,
-            "end": 6899
+            "start": 6248,
+            "end": 6535
           },
           {
             "word": "ten.",
-            "start": 7083,
-            "end": 7315
+            "start": 6553,
+            "end": 6802
           }
         ]
       },
@@ -3678,7 +3680,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Keep monitoring continuous telemetry rhythms and place external defibrillator pads in case malignant ventricular arrhythmias manifest.",
         "vietnamese": "Tiếp tục theo dõi nhịp điện tim liên tục và dán sẵn miếng dán máy phá rung đề phòng trường hợp xuất hiện loạn nhịp thất nguy hiểm.",
         "translation": "Tiếp tục theo dõi nhịp điện tim liên tục và dán sẵn miếng dán máy phá rung đề phòng trường hợp xuất hiện loạn nhịp thất nguy hiểm.",
-        "ipa": "/kiːp ˈmɑːnətərɪŋ kənˈtɪnjuəs təˈlemətri ˈrɪðəmz ənd pleɪs ɪkˈstɜːrnəl diˈfɪbrɪˌleɪtər pædz ɪn keɪs məˈlɪɡnənt venˈtrɪkjulər ərˈɪðmiəz ˈmænəˌfest./",
+        "ipa": "/kiːp ˈmɒnətərɪŋ kənˈtɪnjuəs təˈlemətri ˈrɪðəmz ənd pleɪs ɪkˈstɜːnəl diˈfɪbrɪˌleɪtə pædz ɪn keɪs məˈlɪɡnənt venˈtrɪkjulə ərˈɪðmiəz ˈmænəˌfest./",
         "startTime": 86,
         "endTime": 94.2,
         "duration": 8.2,
@@ -3686,82 +3688,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Keep",
             "start": 0,
-            "end": 234
+            "end": 287
           },
           {
             "word": "monitoring",
-            "start": 513,
-            "end": 1099
+            "start": 305,
+            "end": 820
           },
           {
             "word": "continuous",
-            "start": 1025,
-            "end": 1611
+            "start": 838,
+            "end": 1353
           },
           {
             "word": "telemetry",
-            "start": 1538,
-            "end": 2065
+            "start": 1371,
+            "end": 1848
           },
           {
             "word": "rhythms",
-            "start": 2050,
-            "end": 2460
+            "start": 1866,
+            "end": 2267
           },
           {
             "word": "and",
-            "start": 2563,
-            "end": 2739
+            "start": 2285,
+            "end": 2534
           },
           {
             "word": "place",
-            "start": 3075,
-            "end": 3368
+            "start": 2552,
+            "end": 2877
           },
           {
             "word": "external",
-            "start": 3588,
-            "end": 4057
+            "start": 2895,
+            "end": 3334
           },
           {
             "word": "defibrillator",
-            "start": 4100,
-            "end": 4861
+            "start": 3352,
+            "end": 3981
           },
           {
             "word": "pads",
-            "start": 4613,
-            "end": 4847
+            "start": 3999,
+            "end": 4286
           },
           {
             "word": "in",
-            "start": 5125,
-            "end": 5275
+            "start": 4304,
+            "end": 4515
           },
           {
             "word": "case",
-            "start": 5638,
-            "end": 5872
+            "start": 4533,
+            "end": 4820
           },
           {
             "word": "malignant",
-            "start": 6150,
-            "end": 6677
+            "start": 4838,
+            "end": 5315
           },
           {
             "word": "ventricular",
-            "start": 6663,
-            "end": 7307
+            "start": 5333,
+            "end": 5886
           },
           {
             "word": "arrhythmias",
-            "start": 7175,
-            "end": 7819
+            "start": 5904,
+            "end": 6457
           },
           {
             "word": "manifest.",
-            "start": 7688,
-            "end": 8200
+            "start": 6475,
+            "end": 6914
           }
         ]
       },
@@ -3771,7 +3773,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "The catheterization surgical suite on the third floor is prepped, and the transport gurney is rolling out now.",
         "vietnamese": "Phòng phẫu thuật can thiệp tim mạch ở tầng ba đã sẵn sàng, và cáng vận chuyển đang được đẩy đi ngay bây giờ.",
         "translation": "Phòng phẫu thuật can thiệp tim mạch ở tầng ba đã sẵn sàng, và cáng vận chuyển đang được đẩy đi ngay bây giờ.",
-        "ipa": "/ðə ˌkæθətərɪˈzeɪʃən ˈsɜːrdʒɪkəl swiːt ɑːn ðə θɜːrd flɔːr ɪz prept, ənd ðə trænˈspɔːrt ˈɡɜːrni ɪz ˈroʊlɪŋ aʊt naʊ./",
+        "ipa": "/ðə ˌkæθətərɪˈzeɪʃən ˈsɜːdʒɪkəl swiːt ɒn ðə θɜːd flɔː ɪz prept, ənd ðə trænˈspɔːt ˈɡɜːni ɪz ˈrəʊlɪŋ aʊt naʊ./",
         "startTime": 95,
         "endTime": 102,
         "duration": 7,
@@ -3779,92 +3781,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "The",
             "start": 0,
-            "end": 192
+            "end": 249
           },
           {
             "word": "catheterization",
-            "start": 389,
-            "end": 1349
+            "start": 267,
+            "end": 947
           },
           {
             "word": "surgical",
-            "start": 778,
-            "end": 1290
+            "start": 965,
+            "end": 1404
           },
           {
             "word": "suite",
-            "start": 1167,
-            "end": 1487
+            "start": 1422,
+            "end": 1747
           },
           {
             "word": "on",
-            "start": 1556,
-            "end": 1706
+            "start": 1765,
+            "end": 1976
           },
           {
             "word": "the",
-            "start": 1944,
-            "end": 2136
+            "start": 1994,
+            "end": 2243
           },
           {
             "word": "third",
-            "start": 2333,
-            "end": 2653
+            "start": 2261,
+            "end": 2586
           },
           {
             "word": "floor",
-            "start": 2722,
-            "end": 3042
+            "start": 2604,
+            "end": 2929
           },
           {
             "word": "is",
-            "start": 3111,
-            "end": 3261
+            "start": 2947,
+            "end": 3158
           },
           {
             "word": "prepped,",
-            "start": 3500,
-            "end": 4012
+            "start": 3176,
+            "end": 3577
           },
           {
             "word": "and",
-            "start": 3889,
-            "end": 4081
+            "start": 3595,
+            "end": 3844
           },
           {
             "word": "the",
-            "start": 4278,
-            "end": 4470
+            "start": 3862,
+            "end": 4111
           },
           {
             "word": "transport",
-            "start": 4667,
-            "end": 5243
+            "start": 4129,
+            "end": 4606
           },
           {
             "word": "gurney",
-            "start": 5056,
-            "end": 5440
+            "start": 4624,
+            "end": 4987
           },
           {
             "word": "is",
-            "start": 5444,
-            "end": 5594
+            "start": 5005,
+            "end": 5216
           },
           {
             "word": "rolling",
-            "start": 5833,
-            "end": 6281
+            "start": 5234,
+            "end": 5635
           },
           {
             "word": "out",
-            "start": 6222,
-            "end": 6414
+            "start": 5653,
+            "end": 5902
           },
           {
             "word": "now.",
-            "start": 6611,
-            "end": 6867
+            "start": 5920,
+            "end": 6169
           }
         ]
       },
@@ -3874,7 +3876,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Outstanding teamwork everyone; rapid clinical triage and protocol compliance are decisive in saving cardiac muscle tissue.",
         "vietnamese": "Tinh thần đồng đội xuất sắc lắm mọi người; phân loại lâm sàng nhanh và tuân thủ phác đồ chính là yếu tố quyết định cứu sống cơ tim.",
         "translation": "Tinh thần đồng đội xuất sắc lắm mọi người; phân loại lâm sàng nhanh và tuân thủ phác đồ chính là yếu tố quyết định cứu sống cơ tim.",
-        "ipa": "/ˌaʊtˈstændɪŋ ˈtiːmˌwɜːrk ˈevriˌwʌn; ˈræpəd ˈklɪnəkəl ˈtraɪɪdʒ ənd ˈproʊtəˌkɑːl kəmˈplaɪəns ɑːr dɪˈsaɪsɪv ɪn ˈseɪvɪŋ ˈkɑːrdiˌæk ˈmʌsəl ˈtɪˌsjuː./",
+        "ipa": "/ˌaʊtˈstændɪŋ ˈtiːmˌwɜːk ˈevriˌwʌn; ˈræpəd ˈklɪnəkəl ˈtraɪɪdʒ ənd ˈprəʊtəˌkɒl kəmˈplaɪəns ɑː dɪˈsaɪsɪv ɪn ˈseɪvɪŋ ˈkɑːdiˌæk ˈmʌsəl ˈtɪˌsjuː./",
         "startTime": 103,
         "endTime": 110.5,
         "duration": 7.5,
@@ -3882,82 +3884,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Outstanding",
             "start": 0,
-            "end": 655
+            "end": 553
           },
           {
             "word": "teamwork",
-            "start": 469,
-            "end": 946
+            "start": 571,
+            "end": 1010
           },
           {
             "word": "everyone;",
-            "start": 938,
-            "end": 1474
+            "start": 1028,
+            "end": 1467
           },
           {
             "word": "rapid",
-            "start": 1406,
-            "end": 1704
+            "start": 1485,
+            "end": 1810
           },
           {
             "word": "clinical",
-            "start": 1875,
-            "end": 2352
+            "start": 1828,
+            "end": 2267
           },
           {
             "word": "triage",
-            "start": 2344,
-            "end": 2701
+            "start": 2285,
+            "end": 2648
           },
           {
             "word": "and",
-            "start": 2813,
-            "end": 2992
+            "start": 2666,
+            "end": 2915
           },
           {
             "word": "protocol",
-            "start": 3281,
-            "end": 3758
+            "start": 2933,
+            "end": 3372
           },
           {
             "word": "compliance",
-            "start": 3750,
-            "end": 4346
+            "start": 3390,
+            "end": 3905
           },
           {
             "word": "are",
-            "start": 4219,
-            "end": 4398
+            "start": 3923,
+            "end": 4172
           },
           {
             "word": "decisive",
-            "start": 4688,
-            "end": 5165
+            "start": 4190,
+            "end": 4629
           },
           {
             "word": "in",
-            "start": 5156,
-            "end": 5306
+            "start": 4647,
+            "end": 4858
           },
           {
             "word": "saving",
-            "start": 5625,
-            "end": 5982
+            "start": 4876,
+            "end": 5239
           },
           {
             "word": "cardiac",
-            "start": 6094,
-            "end": 6511
+            "start": 5257,
+            "end": 5658
           },
           {
             "word": "muscle",
-            "start": 6563,
-            "end": 6920
+            "start": 5676,
+            "end": 6039
           },
           {
             "word": "tissue.",
-            "start": 7031,
-            "end": 7448
+            "start": 6057,
+            "end": 6420
           }
         ]
       }
@@ -3979,7 +3981,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "An intramuscular tetanus booster and heavy sleeping medication",
           "Three hundred milligrams of chewable aspirin and sublingual nitroglycerin",
-          "Intravenous broad-spectrum penicillin and anti-nausea medication",
+          "Intravenous broad-spectrum penicillin combined with soothing anti-nausea medication",
           "High-dose oral acetaminophen tablets and caffeinated energy drinks"
         ],
         "correctIndex": 1,
@@ -3989,7 +3991,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "In hospital emergency medicine, what is the precise definition of 'triage'?",
         "options": [
           "The financial reconciliation of patient health insurance claims",
-          "A routine cosmetic medical checkup scheduled months in advance",
+          "A routine annual cosmetic physical wellness checkup scheduled several months in advance",
           "The rapid clinical sorting and prioritization of patients according to medical urgency",
           "The daily pharmaceutical restocking of sterile ward cabinets"
         ],
@@ -4001,7 +4003,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "The outpatient pediatric vaccination ward",
           "The hospital physical therapy gym and recovery sauna",
-          "The administrative records archiving department",
+          "The main hospital administrative patient records archiving and compliance department",
           "The cardiac catheterization laboratory for emergency percutaneous intervention"
         ],
         "correctIndex": 3,
@@ -4025,7 +4027,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "An intramuscular tetanus booster and heavy sleeping medication",
           "Three hundred milligrams of chewable aspirin and sublingual nitroglycerin",
-          "Intravenous broad-spectrum penicillin and anti-nausea medication",
+          "Intravenous broad-spectrum penicillin combined with soothing anti-nausea medication",
           "High-dose oral acetaminophen tablets and caffeinated energy drinks"
         ],
         "correctIndex": 1,
@@ -4035,7 +4037,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "In hospital emergency medicine, what is the precise definition of 'triage'?",
         "options": [
           "The financial reconciliation of patient health insurance claims",
-          "A routine cosmetic medical checkup scheduled months in advance",
+          "A routine annual cosmetic physical wellness checkup scheduled several months in advance",
           "The rapid clinical sorting and prioritization of patients according to medical urgency",
           "The daily pharmaceutical restocking of sterile ward cabinets"
         ],
@@ -4047,21 +4049,22 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "The outpatient pediatric vaccination ward",
           "The hospital physical therapy gym and recovery sauna",
-          "The administrative records archiving department",
+          "The main hospital administrative patient records archiving and compliance department",
           "The cardiac catheterization laboratory for emergency percutaneous intervention"
         ],
         "correctIndex": 3,
         "explanation": "The physician instructs: 'If the twelve-lead electrocardiogram indicates acute ST elevations, alert the cardiac catheterization team immediately.'"
       }
-    ]
+    ],
+    "accent": "en-GB"
   },
   {
     "id": "shadow_ext_004",
     "title": "Fintech Architecture Design & Microservices Review",
-    "audio_url": "tts://en-US",
-    "audioUrl": "tts://en-US",
+    "audio_url": "tts://en-AU",
+    "audioUrl": "tts://en-AU",
     "level": "Hard",
-    "duration": "3:30",
+    "duration": "1:54",
     "category": "Software Engineering & Cloud",
     "tags": [
       "Fintech",
@@ -4073,7 +4076,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "idempotency",
         "ipa": "/ˌaɪ.dəmˈpoʊ.tən.si/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "tính lũy thỏa (xử lý nhiều lần không đổi kết quả)",
         "meaning": "tính lũy thỏa (xử lý nhiều lần không đổi kết quả)",
         "example": "Payment APIs must ensure absolute idempotency."
@@ -4081,26 +4084,26 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "throughput",
         "ipa": "/ˈθruː.pʊt/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "thông lượng xử lý dữ liệu",
         "meaning": "thông lượng xử lý dữ liệu",
         "example": "The database handles high throughput during market open."
       },
       {
-        "word": "sharding",
-        "ipa": "/ˈʃɑːr.dɪŋ/",
-        "pos": "n",
-        "vietnamese": "phân vùng cơ sở dữ liệu ngang",
-        "meaning": "phân vùng cơ sở dữ liệu ngang",
-        "example": "Database sharding prevented server memory bottlenecks."
+        "word": "cryptographic",
+        "ipa": "/ˌkrɪp.təˈɡræf.ɪk/",
+        "pos": "adj",
+        "vietnamese": "mật mã hóa, bảo mật bằng khóa mã",
+        "meaning": "mật mã hóa, bảo mật bằng khóa mã",
+        "example": "Each transaction includes a unique cryptographic idempotency key."
       },
       {
-        "word": "resiliency",
-        "ipa": "/rɪˈzɪl.jən.si/",
-        "pos": "n",
-        "vietnamese": "khả năng phục hồi hệ thống khi có lỗi",
-        "meaning": "khả năng phục hồi hệ thống khi có lỗi",
-        "example": "Multi-region replication maximizes system resiliency."
+        "word": "payload",
+        "ipa": "/ˈpeɪ.loʊd/",
+        "pos": "noun",
+        "vietnamese": "dữ liệu tải trọng trong gói tin API",
+        "meaning": "dữ liệu tải trọng trong gói tin API",
+        "example": "The incoming webhook payload passed strict schema validation."
       }
     ],
     "transcript": [
@@ -4110,7 +4113,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Thanks for joining the technical architecture review for our distributed payment processing gateway.",
         "vietnamese": "Cảm ơn các bạn đã tham gia buổi đánh giá kiến trúc kỹ thuật cho cổng thanh toán phân tán của chúng ta.",
         "translation": "Cảm ơn các bạn đã tham gia buổi đánh giá kiến trúc kỹ thuật cho cổng thanh toán phân tán của chúng ta.",
-        "ipa": "/θæŋks fɔːr ˈdʒɔɪnɪŋ ðə ˈteknɪkəl ˈɑːrkəˌtektʃər ˌriːˈvjuː fɔːr ˈaʊər dɪˈstrɪbjətəd ˈpeɪmənt ˈprɑːsesɪŋ ˈɡeɪˌtweɪ./",
+        "ipa": "/θæŋks fɔː ˈdʒɔɪnɪŋ ðə ˈteknɪkəl ˈɑːkəˌtektʃə ˌriːˈvjuː fɔː ˈaʊə dɪˈstrɪbjətəd ˈpeɪmənt ˈprɒsesɪŋ ˈɡeɪˌtweɪ./",
         "startTime": 0,
         "endTime": 5.8,
         "duration": 5.8,
@@ -4118,67 +4121,67 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Thanks",
             "start": 0,
-            "end": 336
+            "end": 363
           },
           {
             "word": "for",
-            "start": 446,
-            "end": 614
+            "start": 381,
+            "end": 630
           },
           {
             "word": "joining",
-            "start": 892,
-            "end": 1284
+            "start": 648,
+            "end": 1049
           },
           {
             "word": "the",
-            "start": 1338,
-            "end": 1506
+            "start": 1067,
+            "end": 1316
           },
           {
             "word": "technical",
-            "start": 1785,
-            "end": 2289
+            "start": 1334,
+            "end": 1811
           },
           {
             "word": "architecture",
-            "start": 2231,
-            "end": 2903
+            "start": 1829,
+            "end": 2420
           },
           {
             "word": "review",
-            "start": 2677,
-            "end": 3013
+            "start": 2438,
+            "end": 2801
           },
           {
             "word": "for",
-            "start": 3123,
-            "end": 3291
+            "start": 2819,
+            "end": 3068
           },
           {
             "word": "our",
-            "start": 3569,
-            "end": 3737
+            "start": 3086,
+            "end": 3335
           },
           {
             "word": "distributed",
-            "start": 4015,
-            "end": 4631
+            "start": 3353,
+            "end": 3906
           },
           {
             "word": "payment",
-            "start": 4462,
-            "end": 4854
+            "start": 3924,
+            "end": 4325
           },
           {
             "word": "processing",
-            "start": 4908,
-            "end": 5468
+            "start": 4343,
+            "end": 4858
           },
           {
             "word": "gateway.",
-            "start": 5354,
-            "end": 5800
+            "start": 4876,
+            "end": 5277
           }
         ]
       },
@@ -4188,7 +4191,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We have finalized the event-driven pub-sub pipeline using Apache Kafka for high-throughput order ingestion.",
         "vietnamese": "Chúng tôi đã hoàn thiện luồng xử lý pub-sub hướng sự kiện sử dụng Apache Kafka để nạp đơn hàng với thông lượng cao.",
         "translation": "Chúng tôi đã hoàn thiện luồng xử lý pub-sub hướng sự kiện sử dụng Apache Kafka để nạp đơn hàng với thông lượng cao.",
-        "ipa": "/wiː hæv ˈfaɪnəˌlaɪzd ðə ɪˈvent ˈdrɪvən pʌb sʌb ˈpaɪˌplaɪn ˈjuːzɪŋ əˈpætʃi ˈkɑːfkə fɔːr haɪ ˈθruːˌpʊt ˈɔːrdər ˌɪnˈdʒestʃən./",
+        "ipa": "/wiː hæv ˈfaɪnəˌlaɪzd ðə ɪˈvent ˈdrɪvən pʌb sʌb ˈpaɪˌplaɪn ˈjuːzɪŋ əˈpætʃi ˈkɑːfkə fɔː haɪ ˈθruːˌpʊt ˈɔːdə ˌɪnˈdʒestʃən./",
         "startTime": 6.5,
         "endTime": 13,
         "duration": 6.5,
@@ -4196,72 +4199,72 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "have",
-            "start": 464,
-            "end": 699
+            "start": 229,
+            "end": 516
           },
           {
             "word": "finalized",
-            "start": 929,
-            "end": 1458
+            "start": 534,
+            "end": 1011
           },
           {
             "word": "the",
-            "start": 1393,
-            "end": 1569
+            "start": 1029,
+            "end": 1278
           },
           {
             "word": "event-driven",
-            "start": 1857,
-            "end": 2562
+            "start": 1296,
+            "end": 1849
           },
           {
             "word": "pub-sub",
-            "start": 2321,
-            "end": 2732
+            "start": 1867,
+            "end": 2230
           },
           {
             "word": "pipeline",
-            "start": 2786,
-            "end": 3256
+            "start": 2248,
+            "end": 2687
           },
           {
             "word": "using",
-            "start": 3250,
-            "end": 3544
+            "start": 2705,
+            "end": 3030
           },
           {
             "word": "Apache",
-            "start": 3714,
-            "end": 4067
+            "start": 3048,
+            "end": 3411
           },
           {
             "word": "Kafka",
-            "start": 4179,
-            "end": 4473
+            "start": 3429,
+            "end": 3754
           },
           {
             "word": "for",
-            "start": 4643,
-            "end": 4819
+            "start": 3772,
+            "end": 4021
           },
           {
             "word": "high-throughput",
-            "start": 5107,
-            "end": 5989
+            "start": 4039,
+            "end": 4706
           },
           {
             "word": "order",
-            "start": 5571,
-            "end": 5865
+            "start": 4724,
+            "end": 5049
           },
           {
             "word": "ingestion.",
-            "start": 6036,
-            "end": 6500
+            "start": 5067,
+            "end": 5544
           }
         ]
       },
@@ -4271,7 +4274,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "How are we guaranteeing payment idempotency in case network timeouts trigger client-side retries?",
         "vietnamese": "Chúng ta đang đảm bảo tính lũy thỏa thanh toán như thế nào nếu trường hợp nghẽn mạng gây ra yêu cầu gửi lại từ phía client?",
         "translation": "Chúng ta đang đảm bảo tính lũy thỏa thanh toán như thế nào nếu trường hợp nghẽn mạng gây ra yêu cầu gửi lại từ phía client?",
-        "ipa": "/haʊ ɑːr wiː ˌɡerənˈtiːɪŋ ˈpeɪmənt ˌaɪdəmˈpoʊtənsi ɪn keɪs ˈneˌtwɜːrk ˈtaɪmaʊts ˈtrɪɡər ˈklaɪənt saɪd riːˈtraɪz?/",
+        "ipa": "/haʊ ɑː wiː ˌɡerənˈtiːɪŋ ˈpeɪmənt ˌaɪdəmˈpəʊtənsi ɪn keɪs ˈneˌtwɜːk ˈtaɪmaʊts ˈtrɪɡə ˈklaɪənt saɪd riːˈtraɪz?/",
         "startTime": 14,
         "endTime": 20.2,
         "duration": 6.2,
@@ -4279,67 +4282,67 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "How",
             "start": 0,
-            "end": 186
+            "end": 249
           },
           {
             "word": "are",
-            "start": 477,
-            "end": 663
+            "start": 267,
+            "end": 516
           },
           {
             "word": "we",
-            "start": 954,
-            "end": 1104
+            "start": 534,
+            "end": 745
           },
           {
             "word": "guaranteeing",
-            "start": 1431,
-            "end": 2175
+            "start": 763,
+            "end": 1354
           },
           {
             "word": "payment",
-            "start": 1908,
-            "end": 2342
+            "start": 1372,
+            "end": 1773
           },
           {
             "word": "idempotency",
-            "start": 2385,
-            "end": 3067
+            "start": 1791,
+            "end": 2344
           },
           {
             "word": "in",
-            "start": 2862,
-            "end": 3012
+            "start": 2362,
+            "end": 2573
           },
           {
             "word": "case",
-            "start": 3338,
-            "end": 3586
+            "start": 2591,
+            "end": 2878
           },
           {
             "word": "network",
-            "start": 3815,
-            "end": 4249
+            "start": 2896,
+            "end": 3297
           },
           {
             "word": "timeouts",
-            "start": 4292,
-            "end": 4788
+            "start": 3315,
+            "end": 3754
           },
           {
             "word": "trigger",
-            "start": 4769,
-            "end": 5203
+            "start": 3772,
+            "end": 4173
           },
           {
             "word": "client-side",
-            "start": 5246,
-            "end": 5928
+            "start": 4191,
+            "end": 4706
           },
           {
             "word": "retries?",
-            "start": 5723,
-            "end": 6200
+            "start": 4724,
+            "end": 5125
           }
         ]
       },
@@ -4349,7 +4352,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Each transaction payload includes a unique cryptographic idempotency key stored in distributed Redis cache with a twenty-four-hour TTL.",
         "vietnamese": "Mỗi gói dữ liệu giao dịch đều chứa một khóa lũy thỏa mã hóa duy nhất được lưu trong bộ đệm Redis phân tán với thời gian sống 24 giờ.",
         "translation": "Mỗi gói dữ liệu giao dịch đều chứa một khóa lũy thỏa mã hóa duy nhất được lưu trong bộ đệm Redis phân tán với thời gian sống 24 giờ.",
-        "ipa": "/iːtʃ trænˈzækʃən ˈpeɪˌloʊd ˌɪnˈkluːdz ə juˈniːk ˌkrɪptəˈɡræfɪk ˌaɪdəmˈpoʊtənsi kiː stɔːrd ɪn dɪˈstrɪbjətəd ˈredɪs kæʃ wɪð ə ˈtwenti fɔːr ˈaʊər ˌtiː tiː ˈel./",
+        "ipa": "/iːtʃ trænˈzækʃən ˈpeɪˌləʊd ˌɪnˈkluːdz ə juˈniːk ˌkrɪptəˈɡræfɪk ˌaɪdəmˈpəʊtənsi kiː stɔːd ɪn dɪˈstrɪbjətəd ˈredɪs kæʃ wɪð ə ˈtwenti fɔː ˈaʊə ˌtiː tiː ˈel./",
         "startTime": 21,
         "endTime": 29.5,
         "duration": 8.5,
@@ -4357,92 +4360,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Each",
             "start": 0,
-            "end": 245
+            "end": 287
           },
           {
             "word": "transaction",
-            "start": 472,
-            "end": 1146
+            "start": 305,
+            "end": 858
           },
           {
             "word": "payload",
-            "start": 944,
-            "end": 1373
+            "start": 876,
+            "end": 1277
           },
           {
             "word": "includes",
-            "start": 1417,
-            "end": 1907
+            "start": 1295,
+            "end": 1734
           },
           {
             "word": "a",
-            "start": 1889,
-            "end": 2039
+            "start": 1752,
+            "end": 1963
           },
           {
             "word": "unique",
-            "start": 2361,
-            "end": 2728
+            "start": 1981,
+            "end": 2344
           },
           {
             "word": "cryptographic",
-            "start": 2833,
-            "end": 3629
+            "start": 2362,
+            "end": 2991
           },
           {
             "word": "idempotency",
-            "start": 3306,
-            "end": 3980
+            "start": 3009,
+            "end": 3562
           },
           {
             "word": "key",
-            "start": 3778,
-            "end": 3962
+            "start": 3580,
+            "end": 3829
           },
           {
             "word": "stored",
-            "start": 4250,
-            "end": 4617
+            "start": 3847,
+            "end": 4210
           },
           {
             "word": "in",
-            "start": 4722,
-            "end": 4872
+            "start": 4228,
+            "end": 4439
           },
           {
             "word": "distributed",
-            "start": 5194,
-            "end": 5868
+            "start": 4457,
+            "end": 5010
           },
           {
             "word": "Redis",
-            "start": 5667,
-            "end": 5973
+            "start": 5028,
+            "end": 5353
           },
           {
             "word": "cache",
-            "start": 6139,
-            "end": 6445
+            "start": 5371,
+            "end": 5696
           },
           {
             "word": "with",
-            "start": 6611,
-            "end": 6856
+            "start": 5714,
+            "end": 6001
           },
           {
             "word": "a",
-            "start": 7083,
-            "end": 7233
+            "start": 6019,
+            "end": 6230
           },
           {
             "word": "twenty-four-hour",
-            "start": 7556,
-            "end": 8500
+            "start": 6248,
+            "end": 6915
           },
           {
             "word": "TTL.",
-            "start": 8028,
-            "end": 8273
+            "start": 6933,
+            "end": 7182
           }
         ]
       },
@@ -4452,7 +4455,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Excellent design. That completely eliminates the risk of double-charging users during gateway retries.",
         "vietnamese": "Thiết kế xuất sắc. Điều đó triệt tiêu hoàn toàn nguy cơ trừ tiền hai lần của người dùng trong các lần thử lại cổng thanh toán.",
         "translation": "Thiết kế xuất sắc. Điều đó triệt tiêu hoàn toàn nguy cơ trừ tiền hai lần của người dùng trong các lần thử lại cổng thanh toán.",
-        "ipa": "/ˈeksələnt dɪˈzaɪn. ðæt kəmˈpliːtli ɪˈlɪməˌneɪts ðə rɪsk ʌv ˈdʌbəl ˈtʃɑːrdʒɪŋ ˈjuːzərz ˈdʊrɪŋ ˈɡeɪˌtweɪ riːˈtraɪz./",
+        "ipa": "/ˈeksələnt dɪˈzaɪn. ðæt kəmˈpliːtli ɪˈlɪməˌneɪts ðə rɪsk ʌv ˈdʌbəl ˈtʃɑːdʒɪŋ ˈjuːzəz ˈdʊrɪŋ ˈɡeɪˌtweɪ riːˈtraɪz./",
         "startTime": 30.5,
         "endTime": 36.8,
         "duration": 6.3,
@@ -4460,67 +4463,67 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Excellent",
             "start": 0,
-            "end": 535
+            "end": 477
           },
           {
             "word": "design.",
-            "start": 485,
-            "end": 901
+            "start": 495,
+            "end": 858
           },
           {
             "word": "That",
-            "start": 969,
-            "end": 1207
+            "start": 876,
+            "end": 1163
           },
           {
             "word": "completely",
-            "start": 1454,
-            "end": 2049
+            "start": 1181,
+            "end": 1696
           },
           {
             "word": "eliminates",
-            "start": 1938,
-            "end": 2533
+            "start": 1714,
+            "end": 2229
           },
           {
             "word": "the",
-            "start": 2423,
-            "end": 2601
+            "start": 2247,
+            "end": 2496
           },
           {
             "word": "risk",
-            "start": 2908,
-            "end": 3146
+            "start": 2514,
+            "end": 2801
           },
           {
             "word": "of",
-            "start": 3392,
-            "end": 3542
+            "start": 2819,
+            "end": 3030
           },
           {
             "word": "double-charging",
-            "start": 3877,
-            "end": 4769
+            "start": 3048,
+            "end": 3715
           },
           {
             "word": "users",
-            "start": 4362,
-            "end": 4659
+            "start": 3733,
+            "end": 4058
           },
           {
             "word": "during",
-            "start": 4846,
-            "end": 5203
+            "start": 4076,
+            "end": 4439
           },
           {
             "word": "gateway",
-            "start": 5331,
-            "end": 5747
+            "start": 4457,
+            "end": 4858
           },
           {
             "word": "retries.",
-            "start": 5815,
-            "end": 6291
+            "start": 4876,
+            "end": 5277
           }
         ]
       },
@@ -4530,7 +4533,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "For managing multi-service workflows, we implemented the Saga pattern with event choreography instead of heavy two-phase locking.",
         "vietnamese": "Để quản lý quy trình nhiều dịch vụ, chúng tôi đã triển khai mô hình Saga phối hợp sự kiện thay vì khóa cam kết hai pha nặng nề.",
         "translation": "Để quản lý quy trình nhiều dịch vụ, chúng tôi đã triển khai mô hình Saga phối hợp sự kiện thay vì khóa cam kết hai pha nặng nề.",
-        "ipa": "/fɔːr ˈmænədʒɪŋ ˈmʌlti ˈsɜːrvəs ˈwɜːrkˌfloʊz, wiː ˈɪmpləˌmentəd ðə ˈsɑːɡə ˈpætərn wɪð ɪˈvent ˌkɔːriˈɑːɡrəfi ˌɪnˈsted ʌv ˈhevi tuː feɪz ˈlɑːkɪŋ./",
+        "ipa": "/fɔː ˈmænədʒɪŋ ˈmʌlti ˈsɜːvəs ˈwɜːkˌfləʊz, wiː ˈɪmpləˌmentəd ðə ˈsɑːɡə ˈpætən wɪð ɪˈvent ˌkɔːriˈɒɡrəfi ˌɪnˈsted ʌv ˈhevi tuː feɪz ˈlɒkɪŋ./",
         "startTime": 37.5,
         "endTime": 45.2,
         "duration": 7.7,
@@ -4538,87 +4541,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "For",
             "start": 0,
-            "end": 174
+            "end": 249
           },
           {
             "word": "managing",
-            "start": 453,
-            "end": 916
+            "start": 267,
+            "end": 706
           },
           {
             "word": "multi-service",
-            "start": 906,
-            "end": 1659
+            "start": 724,
+            "end": 1315
           },
           {
             "word": "workflows,",
-            "start": 1359,
-            "end": 1938
+            "start": 1333,
+            "end": 1810
           },
           {
             "word": "we",
-            "start": 1812,
-            "end": 1962
+            "start": 1828,
+            "end": 2039
           },
           {
             "word": "implemented",
-            "start": 2265,
-            "end": 2902
+            "start": 2057,
+            "end": 2610
           },
           {
             "word": "the",
-            "start": 2718,
-            "end": 2892
+            "start": 2628,
+            "end": 2877
           },
           {
             "word": "Saga",
-            "start": 3171,
-            "end": 3403
+            "start": 2895,
+            "end": 3182
           },
           {
             "word": "pattern",
-            "start": 3624,
-            "end": 4029
+            "start": 3200,
+            "end": 3601
           },
           {
             "word": "with",
-            "start": 4076,
-            "end": 4308
+            "start": 3619,
+            "end": 3906
           },
           {
             "word": "event",
-            "start": 4529,
-            "end": 4819
+            "start": 3924,
+            "end": 4249
           },
           {
             "word": "choreography",
-            "start": 4982,
-            "end": 5677
+            "start": 4267,
+            "end": 4858
           },
           {
             "word": "instead",
-            "start": 5435,
-            "end": 5840
+            "start": 4876,
+            "end": 5277
           },
           {
             "word": "of",
-            "start": 5888,
-            "end": 6038
+            "start": 5295,
+            "end": 5506
           },
           {
             "word": "heavy",
-            "start": 6341,
-            "end": 6631
+            "start": 5524,
+            "end": 5849
           },
           {
             "word": "two-phase",
-            "start": 6794,
-            "end": 7315
+            "start": 5867,
+            "end": 6306
           },
           {
             "word": "locking.",
-            "start": 7247,
-            "end": 7700
+            "start": 6324,
+            "end": 6725
           }
         ]
       },
@@ -4628,7 +4631,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "How does the payment orchestrator behave when an downstream ledger reconciliation service reports a transient database failure?",
         "vietnamese": "Hệ thống điều phối thanh toán sẽ phản ứng thế nào khi dịch vụ đối soát sổ cái phía sau báo lỗi cơ sở dữ liệu tạm thời?",
         "translation": "Hệ thống điều phối thanh toán sẽ phản ứng thế nào khi dịch vụ đối soát sổ cái phía sau báo lỗi cơ sở dữ liệu tạm thời?",
-        "ipa": "/haʊ dʌz ðə ˈpeɪmənt ˈɔːrkəˌstreɪtər bɪˈheɪv wen æn ˈdaʊnˈstriːm ˈledʒər ˌrekənˌsɪliˈeɪʃən ˈsɜːrvəs rɪˈpɔːrts ə ˈtrænʒənt ˈdeɪtəˌbeɪs ˈfeɪljər?/",
+        "ipa": "/haʊ dʌz ðə ˈpeɪmənt ˈɔːkəˌstreɪtə bɪˈheɪv wen æn ˈdaʊnˈstriːm ˈledʒə ˌrekənˌsɪliˈeɪʃən ˈsɜːvəs rɪˈpɔːts ə ˈtrænʒənt ˈdeɪtəˌbeɪs ˈfeɪljə?/",
         "startTime": 46,
         "endTime": 53.5,
         "duration": 7.5,
@@ -4636,87 +4639,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "How",
             "start": 0,
-            "end": 172
+            "end": 249
           },
           {
             "word": "does",
-            "start": 441,
-            "end": 671
+            "start": 267,
+            "end": 554
           },
           {
             "word": "the",
-            "start": 882,
-            "end": 1054
+            "start": 572,
+            "end": 821
           },
           {
             "word": "payment",
-            "start": 1324,
-            "end": 1726
+            "start": 839,
+            "end": 1240
           },
           {
             "word": "orchestrator",
-            "start": 1765,
-            "end": 2454
+            "start": 1258,
+            "end": 1849
           },
           {
             "word": "behave",
-            "start": 2206,
-            "end": 2551
+            "start": 1867,
+            "end": 2230
           },
           {
             "word": "when",
-            "start": 2647,
-            "end": 2877
+            "start": 2248,
+            "end": 2535
           },
           {
             "word": "an",
-            "start": 3088,
-            "end": 3238
+            "start": 2553,
+            "end": 2764
           },
           {
             "word": "downstream",
-            "start": 3529,
-            "end": 4103
+            "start": 2782,
+            "end": 3297
           },
           {
             "word": "ledger",
-            "start": 3971,
-            "end": 4316
+            "start": 3315,
+            "end": 3678
           },
           {
             "word": "reconciliation",
-            "start": 4412,
-            "end": 5216
+            "start": 3696,
+            "end": 4363
           },
           {
             "word": "service",
-            "start": 4853,
-            "end": 5255
+            "start": 4381,
+            "end": 4782
           },
           {
             "word": "reports",
-            "start": 5294,
-            "end": 5696
+            "start": 4800,
+            "end": 5201
           },
           {
             "word": "a",
-            "start": 5735,
-            "end": 5885
+            "start": 5219,
+            "end": 5430
           },
           {
             "word": "transient",
-            "start": 6176,
-            "end": 6693
+            "start": 5448,
+            "end": 5925
           },
           {
             "word": "database",
-            "start": 6618,
-            "end": 7077
+            "start": 5943,
+            "end": 6382
           },
           {
             "word": "failure?",
-            "start": 7059,
-            "end": 7500
+            "start": 6400,
+            "end": 6801
           }
         ]
       },
@@ -4726,7 +4729,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "It routes the payload to an exponential backoff dead-letter queue while publishing a compensating reversal event.",
         "vietnamese": "Nó sẽ chuyển gói tin vào hàng đợi dead-letter với độ lùi hàm mũ đồng thời phát ra một sự kiện bồi hoàn đảo ngược.",
         "translation": "Nó sẽ chuyển gói tin vào hàng đợi dead-letter với độ lùi hàm mũ đồng thời phát ra một sự kiện bồi hoàn đảo ngược.",
-        "ipa": "/ɪt ruːts ðə ˈpeɪˌloʊd tuː æn ˌekspoʊˈnenʃəl ˈbækɔːf ded ˈletər kjuː waɪl ˈpʌblɪʃɪŋ ə ˈkɑːmpənˌseɪtɪŋ rɪˈvɜːrsəl ɪˈvent./",
+        "ipa": "/ɪt ruːts ðə ˈpeɪˌləʊd tuː æn ˌekspəʊˈnenʃəl ˈbækɔːf ded ˈletə kjuː waɪl ˈpʌblɪʃɪŋ ə ˈkɒmpənˌseɪtɪŋ rɪˈvɜːsəl ɪˈvent./",
         "startTime": 54.5,
         "endTime": 62,
         "duration": 7.5,
@@ -4734,82 +4737,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "It",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "routes",
-            "start": 469,
-            "end": 859
+            "start": 229,
+            "end": 592
           },
           {
             "word": "the",
-            "start": 938,
-            "end": 1133
+            "start": 610,
+            "end": 859
           },
           {
             "word": "payload",
-            "start": 1406,
-            "end": 1861
+            "start": 877,
+            "end": 1278
           },
           {
             "word": "to",
-            "start": 1875,
-            "end": 2025
+            "start": 1296,
+            "end": 1507
           },
           {
             "word": "an",
-            "start": 2344,
-            "end": 2494
+            "start": 1525,
+            "end": 1736
           },
           {
             "word": "exponential",
-            "start": 2813,
-            "end": 3529
+            "start": 1754,
+            "end": 2307
           },
           {
             "word": "backoff",
-            "start": 3281,
-            "end": 3736
+            "start": 2325,
+            "end": 2726
           },
           {
             "word": "dead-letter",
-            "start": 3750,
-            "end": 4466
+            "start": 2744,
+            "end": 3259
           },
           {
             "word": "queue",
-            "start": 4219,
-            "end": 4544
+            "start": 3277,
+            "end": 3602
           },
           {
             "word": "while",
-            "start": 4688,
-            "end": 5013
+            "start": 3620,
+            "end": 3945
           },
           {
             "word": "publishing",
-            "start": 5156,
-            "end": 5807
+            "start": 3963,
+            "end": 4478
           },
           {
             "word": "a",
-            "start": 5625,
-            "end": 5775
+            "start": 4496,
+            "end": 4707
           },
           {
             "word": "compensating",
-            "start": 6094,
-            "end": 6875
+            "start": 4725,
+            "end": 5316
           },
           {
             "word": "reversal",
-            "start": 6563,
-            "end": 7083
+            "start": 5334,
+            "end": 5773
           },
           {
             "word": "event.",
-            "start": 7031,
-            "end": 7421
+            "start": 5791,
+            "end": 6116
           }
         ]
       },
@@ -4819,7 +4822,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Our stress test simulated sixty thousand concurrent transactions per second across four availability zones without memory degradation.",
         "vietnamese": "Bài kiểm tra tải nặng của chúng tôi đã mô phỏng 60.000 giao dịch đồng thời mỗi giây trên 4 vùng sẵn sàng mà không bị suy giảm bộ nhớ.",
         "translation": "Bài kiểm tra tải nặng của chúng tôi đã mô phỏng 60.000 giao dịch đồng thời mỗi giây trên 4 vùng sẵn sàng mà không bị suy giảm bộ nhớ.",
-        "ipa": "/ˈaʊər stres test ˈsɪmjəˌleɪtɪd ˈsɪksti ˈθaʊzənd kənˈkɜːrənt trænˈzækʃənz pɜːr ˈsekənd əˈkrɔːs fɔːr əˌveɪləˈbɪləti zoʊnz wɪˈθaʊt ˈmeməri ˌdeɡrəˈdeɪʃən./",
+        "ipa": "/ˈaʊə stres test ˈsɪmjəˌleɪtɪd ˈsɪksti ˈθaʊzənd kənˈkɜːrənt trænˈzækʃənz pɜː ˈsekənd əˈkrɔːs fɔː əˌveɪləˈbɪləti zəʊnz wɪˈθaʊt ˈmeməri ˌdeɡrəˈdeɪʃən./",
         "startTime": 63,
         "endTime": 71.2,
         "duration": 8.2,
@@ -4827,87 +4830,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Our",
             "start": 0,
-            "end": 177
+            "end": 249
           },
           {
             "word": "stress",
-            "start": 482,
-            "end": 836
+            "start": 267,
+            "end": 630
           },
           {
             "word": "test",
-            "start": 965,
-            "end": 1201
+            "start": 648,
+            "end": 935
           },
           {
             "word": "simulated",
-            "start": 1447,
-            "end": 1979
+            "start": 953,
+            "end": 1430
           },
           {
             "word": "sixty",
-            "start": 1929,
-            "end": 2224
+            "start": 1448,
+            "end": 1773
           },
           {
             "word": "thousand",
-            "start": 2412,
-            "end": 2885
+            "start": 1791,
+            "end": 2230
           },
           {
             "word": "concurrent",
-            "start": 2894,
-            "end": 3485
+            "start": 2248,
+            "end": 2763
           },
           {
             "word": "transactions",
-            "start": 3376,
-            "end": 4085
+            "start": 2781,
+            "end": 3372
           },
           {
             "word": "per",
-            "start": 3859,
-            "end": 4036
+            "start": 3390,
+            "end": 3639
           },
           {
             "word": "second",
-            "start": 4341,
-            "end": 4695
+            "start": 3657,
+            "end": 4020
           },
           {
             "word": "across",
-            "start": 4824,
-            "end": 5178
+            "start": 4038,
+            "end": 4401
           },
           {
             "word": "four",
-            "start": 5306,
-            "end": 5542
+            "start": 4419,
+            "end": 4706
           },
           {
             "word": "availability",
-            "start": 5788,
-            "end": 6497
+            "start": 4724,
+            "end": 5315
           },
           {
             "word": "zones",
-            "start": 6271,
-            "end": 6566
+            "start": 5333,
+            "end": 5658
           },
           {
             "word": "without",
-            "start": 6753,
-            "end": 7166
+            "start": 5676,
+            "end": 6077
           },
           {
             "word": "memory",
-            "start": 7235,
-            "end": 7589
+            "start": 6095,
+            "end": 6458
           },
           {
             "word": "degradation.",
-            "start": 7718,
-            "end": 8200
+            "start": 6476,
+            "end": 7029
           }
         ]
       },
@@ -4917,7 +4920,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "What does our percentile ninety-nine latency look like when database connections experience elevated concurrency?",
         "vietnamese": "Độ trễ phân vị p99 của chúng ta trông như thế nào khi các kết nối cơ sở dữ liệu gặp phải mức độ đồng thời cao?",
         "translation": "Độ trễ phân vị p99 của chúng ta trông như thế nào khi các kết nối cơ sở dữ liệu gặp phải mức độ đồng thời cao?",
-        "ipa": "/wʌt dʌz ˈaʊər pərˈsenˌtaɪl ˈnaɪnti naɪn ˈleɪtənsi lʊk laɪk wen ˈdeɪtəˌbeɪs kəˈnekʃənz ɪkˈspɪriəns ˈeləˌveɪtɪd kənˈkɜːrənsi?/",
+        "ipa": "/wʌt dʌz ˈaʊə pəˈsenˌtaɪl ˈnaɪnti naɪn ˈleɪtənsi lʊk laɪk wen ˈdeɪtəˌbeɪs kəˈnekʃənz ɪkˈspɪriəns ˈeləˌveɪtɪd kənˈkɜːrənsi?/",
         "startTime": 72,
         "endTime": 78.5,
         "duration": 6.5,
@@ -4925,72 +4928,72 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "What",
             "start": 0,
-            "end": 221
+            "end": 287
           },
           {
             "word": "does",
-            "start": 464,
-            "end": 685
+            "start": 305,
+            "end": 592
           },
           {
             "word": "our",
-            "start": 929,
-            "end": 1095
+            "start": 610,
+            "end": 859
           },
           {
             "word": "percentile",
-            "start": 1393,
-            "end": 1946
+            "start": 877,
+            "end": 1392
           },
           {
             "word": "ninety-nine",
-            "start": 1857,
-            "end": 2465
+            "start": 1410,
+            "end": 1925
           },
           {
             "word": "latency",
-            "start": 2321,
-            "end": 2708
+            "start": 1943,
+            "end": 2344
           },
           {
             "word": "look",
-            "start": 2786,
-            "end": 3007
+            "start": 2362,
+            "end": 2649
           },
           {
             "word": "like",
-            "start": 3250,
-            "end": 3471
+            "start": 2667,
+            "end": 2954
           },
           {
             "word": "when",
-            "start": 3714,
-            "end": 3935
+            "start": 2972,
+            "end": 3259
           },
           {
             "word": "database",
-            "start": 4179,
-            "end": 4621
+            "start": 3277,
+            "end": 3716
           },
           {
             "word": "connections",
-            "start": 4643,
-            "end": 5251
+            "start": 3734,
+            "end": 4287
           },
           {
             "word": "experience",
-            "start": 5107,
-            "end": 5660
+            "start": 4305,
+            "end": 4820
           },
           {
             "word": "elevated",
-            "start": 5571,
-            "end": 6013
+            "start": 4838,
+            "end": 5277
           },
           {
             "word": "concurrency?",
-            "start": 6036,
-            "end": 6500
+            "start": 5295,
+            "end": 5848
           }
         ]
       },
@@ -5000,7 +5003,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Thanks to connection pooling and read replicas, our p99 response duration consistently remains under eighty-five milliseconds.",
         "vietnamese": "Nhờ cơ chế connection pooling và bản sao chỉ đọc read replicas, thời gian phản hồi p99 luôn duy trì dưới 85 mili giây.",
         "translation": "Nhờ cơ chế connection pooling và bản sao chỉ đọc read replicas, thời gian phản hồi p99 luôn duy trì dưới 85 mili giây.",
-        "ipa": "/θæŋks tuː kəˈnekʃən ˈpuːlɪŋ ənd riːd ˈrepləkəz, ˈaʊər piː ˈnaɪnti naɪn rɪˈspɑːns ˈdʊˈreɪʃən kənˈsɪstəntli rɪˈmeɪnz ˈʌndər ˈeɪti faɪv ˈmɪlɪˌsekəndz./",
+        "ipa": "/θæŋks tuː kəˈnekʃən ˈpuːlɪŋ ənd riːd ˈrepləkəz, ˈaʊə piː ˈnaɪnti naɪn rɪˈspɒns ˈdʊˈreɪʃən kənˈsɪstəntli rɪˈmeɪnz ˈʌndə ˈeɪti faɪv ˈmɪlɪˌsekəndz./",
         "startTime": 79.5,
         "endTime": 87.5,
         "duration": 8,
@@ -5008,82 +5011,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Thanks",
             "start": 0,
-            "end": 368
+            "end": 363
           },
           {
             "word": "to",
-            "start": 500,
-            "end": 650
+            "start": 381,
+            "end": 592
           },
           {
             "word": "connection",
-            "start": 1000,
-            "end": 1613
+            "start": 610,
+            "end": 1125
           },
           {
             "word": "pooling",
-            "start": 1500,
-            "end": 1929
+            "start": 1143,
+            "end": 1544
           },
           {
             "word": "and",
-            "start": 2000,
-            "end": 2184
+            "start": 1562,
+            "end": 1811
           },
           {
             "word": "read",
-            "start": 2500,
-            "end": 2745
+            "start": 1829,
+            "end": 2116
           },
           {
             "word": "replicas,",
-            "start": 3000,
-            "end": 3551
+            "start": 2134,
+            "end": 2573
           },
           {
             "word": "our",
-            "start": 3500,
-            "end": 3684
+            "start": 2591,
+            "end": 2840
           },
           {
             "word": "p99",
-            "start": 4000,
-            "end": 4184
+            "start": 2858,
+            "end": 3107
           },
           {
             "word": "response",
-            "start": 4500,
-            "end": 4990
+            "start": 3125,
+            "end": 3564
           },
           {
             "word": "duration",
-            "start": 5000,
-            "end": 5490
+            "start": 3582,
+            "end": 4021
           },
           {
             "word": "consistently",
-            "start": 5500,
-            "end": 6235
+            "start": 4039,
+            "end": 4630
           },
           {
             "word": "remains",
-            "start": 6000,
-            "end": 6429
+            "start": 4648,
+            "end": 5049
           },
           {
             "word": "under",
-            "start": 6500,
-            "end": 6806
+            "start": 5067,
+            "end": 5392
           },
           {
             "word": "eighty-five",
-            "start": 7000,
-            "end": 7674
+            "start": 5410,
+            "end": 5925
           },
           {
             "word": "milliseconds.",
-            "start": 7500,
-            "end": 8000
+            "start": 5943,
+            "end": 6534
           }
         ]
       },
@@ -5093,7 +5096,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "All customer cardholder data is tokenized using AES-256 GCM with keys managed in our dedicated cloud HSM enclave.",
         "vietnamese": "Toàn bộ dữ liệu chủ thẻ của khách hàng được mã hóa token bằng AES-256 GCM với các khóa bảo mật được quản lý trong enclave HSM đám mây chuyên biệt.",
         "translation": "Toàn bộ dữ liệu chủ thẻ của khách hàng được mã hóa token bằng AES-256 GCM với các khóa bảo mật được quản lý trong enclave HSM đám mây chuyên biệt.",
-        "ipa": "/ɔːl ˈkʌstəmər ˈkɑːrdˌhoʊldər ˈdeɪtə ɪz ˈtoʊkənaɪzd ˈjuːzɪŋ ə iː es tuː ˈfɪfti sɪks ˌdʒiː siː ˈem wɪð kiːz ˈmænədʒd ɪn ˈaʊər ˈdedəkeɪtəd klaʊd ˌeɪtʃ es ˈem ˈɑːnˌkleɪv./",
+        "ipa": "/ɔːl ˈkʌstəmə ˈkɑːdˌhəʊldə ˈdeɪtə ɪz ˈtəʊkənaɪzd ˈjuːzɪŋ ə iː es tuː ˈfɪfti sɪks ˌdʒiː siː ˈem wɪð kiːz ˈmænədʒd ɪn ˈaʊə ˈdedəkeɪtəd klaʊd ˌeɪtʃ es ˈem ˈɒnˌkleɪv./",
         "startTime": 88.5,
         "endTime": 96.8,
         "duration": 8.3,
@@ -5101,92 +5104,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "All",
             "start": 0,
-            "end": 220
+            "end": 249
           },
           {
             "word": "customer",
-            "start": 461,
-            "end": 1049
+            "start": 267,
+            "end": 706
           },
           {
             "word": "cardholder",
-            "start": 922,
-            "end": 1657
+            "start": 724,
+            "end": 1239
           },
           {
             "word": "data",
-            "start": 1383,
-            "end": 1677
+            "start": 1257,
+            "end": 1544
           },
           {
             "word": "is",
-            "start": 1844,
-            "end": 1994
+            "start": 1562,
+            "end": 1773
           },
           {
             "word": "tokenized",
-            "start": 2306,
-            "end": 2967
+            "start": 1791,
+            "end": 2268
           },
           {
             "word": "using",
-            "start": 2767,
-            "end": 3134
+            "start": 2286,
+            "end": 2611
           },
           {
             "word": "AES-256",
-            "start": 3228,
-            "end": 3742
+            "start": 2629,
+            "end": 2992
           },
           {
             "word": "GCM",
-            "start": 3689,
-            "end": 3909
+            "start": 3010,
+            "end": 3259
           },
           {
             "word": "with",
-            "start": 4150,
-            "end": 4444
+            "start": 3277,
+            "end": 3564
           },
           {
             "word": "keys",
-            "start": 4611,
-            "end": 4905
+            "start": 3582,
+            "end": 3869
           },
           {
             "word": "managed",
-            "start": 5072,
-            "end": 5586
+            "start": 3887,
+            "end": 4288
           },
           {
             "word": "in",
-            "start": 5533,
-            "end": 5683
+            "start": 4306,
+            "end": 4517
           },
           {
             "word": "our",
-            "start": 5994,
-            "end": 6214
+            "start": 4535,
+            "end": 4784
           },
           {
             "word": "dedicated",
-            "start": 6456,
-            "end": 7117
+            "start": 4802,
+            "end": 5279
           },
           {
             "word": "cloud",
-            "start": 6917,
-            "end": 7284
+            "start": 5297,
+            "end": 5622
           },
           {
             "word": "HSM",
-            "start": 7378,
-            "end": 7598
+            "start": 5640,
+            "end": 5889
           },
           {
             "word": "enclave.",
-            "start": 7839,
-            "end": 8300
+            "start": 5907,
+            "end": 6308
           }
         ]
       },
@@ -5196,7 +5199,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "This satisfies our stringent requirements for Level-One Payment Card Industry Data Security Standard certification.",
         "vietnamese": "Điều này đáp ứng các yêu cầu khắt khe của chúng ta cho chứng nhận Tiêu chuẩn bảo mật dữ liệu thẻ thanh toán cấp độ một PCI DSS.",
         "translation": "Điều này đáp ứng các yêu cầu khắt khe của chúng ta cho chứng nhận Tiêu chuẩn bảo mật dữ liệu thẻ thanh toán cấp độ một PCI DSS.",
-        "ipa": "/ðɪs ˈsætɪˌsfaɪz ˈaʊər ˈstrɪndʒənt rɪˈkwaɪrmənts fɔːr ˈlevəl wʌn ˈpeɪmənt kɑːrd ˈɪndəstri ˈdeɪtə sɪˈkjʊrəti ˈstændərd ˌsɜːrtəfəˈkeɪʃən./",
+        "ipa": "/ðɪs ˈsætɪˌsfaɪz ˈaʊə ˈstrɪndʒənt rɪˈkwaɪəmənts fɔː ˈlevəl wʌn ˈpeɪmənt kɑːd ˈɪndəstri ˈdeɪtə sɪˈkjʊrəti ˈstændəd ˌsɜːtəfəˈkeɪʃən./",
         "startTime": 97.5,
         "endTime": 104.8,
         "duration": 7.3,
@@ -5204,72 +5207,72 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "This",
             "start": 0,
-            "end": 243
+            "end": 287
           },
           {
             "word": "satisfies",
-            "start": 521,
-            "end": 1068
+            "start": 305,
+            "end": 782
           },
           {
             "word": "our",
-            "start": 1043,
-            "end": 1225
+            "start": 800,
+            "end": 1049
           },
           {
             "word": "stringent",
-            "start": 1564,
-            "end": 2111
+            "start": 1067,
+            "end": 1544
           },
           {
             "word": "requirements",
-            "start": 2086,
-            "end": 2816
+            "start": 1562,
+            "end": 2153
           },
           {
             "word": "for",
-            "start": 2607,
-            "end": 2789
+            "start": 2171,
+            "end": 2420
           },
           {
             "word": "Level-One",
-            "start": 3129,
-            "end": 3676
+            "start": 2438,
+            "end": 2877
           },
           {
             "word": "Payment",
-            "start": 3650,
-            "end": 4076
+            "start": 2895,
+            "end": 3296
           },
           {
             "word": "Card",
-            "start": 4171,
-            "end": 4414
+            "start": 3314,
+            "end": 3601
           },
           {
             "word": "Industry",
-            "start": 4693,
-            "end": 5180
+            "start": 3619,
+            "end": 4058
           },
           {
             "word": "Data",
-            "start": 5214,
-            "end": 5457
+            "start": 4076,
+            "end": 4363
           },
           {
             "word": "Security",
-            "start": 5736,
-            "end": 6223
+            "start": 4381,
+            "end": 4820
           },
           {
             "word": "Standard",
-            "start": 6257,
-            "end": 6744
+            "start": 4838,
+            "end": 5277
           },
           {
             "word": "certification.",
-            "start": 6779,
-            "end": 7300
+            "start": 5295,
+            "end": 5924
           }
         ]
       },
@@ -5279,7 +5282,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We are greenlit to proceed with the canary deployment rollout on production clusters this coming Sunday evening.",
         "vietnamese": "Chúng ta đã được bật đèn xanh để tiến hành triển khai thử nghiệm canary trên các cụm máy chủ production vào tối Chủ nhật tới.",
         "translation": "Chúng ta đã được bật đèn xanh để tiến hành triển khai thử nghiệm canary trên các cụm máy chủ production vào tối Chủ nhật tới.",
-        "ipa": "/wiː ɑːr ˈɡriːnˌlɪt tuː prəˈsiːd wɪð ðə kəˈneri dɪˈplɔɪmənt ˈroʊˌlaʊt ɑːn prəˈdʌkʃən ˈklʌstərz ðɪs ˈkʌmɪŋ ˈsʌnˌdeɪ ˈiːvnɪŋ./",
+        "ipa": "/wiː ɑː ˈɡriːnˌlɪt tuː prəˈsiːd wɪð ðə kəˈneri dɪˈplɔɪmənt ˈrəʊˌlaʊt ɒn prəˈdʌkʃən ˈklʌstəz ðɪs ˈkʌmɪŋ ˈsʌnˌdeɪ ˈiːvnɪŋ./",
         "startTime": 105.5,
         "endTime": 112.5,
         "duration": 7,
@@ -5287,87 +5290,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "are",
-            "start": 412,
-            "end": 598
+            "start": 229,
+            "end": 478
           },
           {
             "word": "greenlit",
-            "start": 824,
-            "end": 1320
+            "start": 496,
+            "end": 935
           },
           {
             "word": "to",
-            "start": 1235,
-            "end": 1385
+            "start": 953,
+            "end": 1164
           },
           {
             "word": "proceed",
-            "start": 1647,
-            "end": 2081
+            "start": 1182,
+            "end": 1583
           },
           {
             "word": "with",
-            "start": 2059,
-            "end": 2307
+            "start": 1601,
+            "end": 1888
           },
           {
             "word": "the",
-            "start": 2471,
-            "end": 2657
+            "start": 1906,
+            "end": 2155
           },
           {
             "word": "canary",
-            "start": 2882,
-            "end": 3254
+            "start": 2173,
+            "end": 2536
           },
           {
             "word": "deployment",
-            "start": 3294,
-            "end": 3914
+            "start": 2554,
+            "end": 3069
           },
           {
             "word": "rollout",
-            "start": 3706,
-            "end": 4140
+            "start": 3087,
+            "end": 3488
           },
           {
             "word": "on",
-            "start": 4118,
-            "end": 4268
+            "start": 3506,
+            "end": 3717
           },
           {
             "word": "production",
-            "start": 4529,
-            "end": 5149
+            "start": 3735,
+            "end": 4250
           },
           {
             "word": "clusters",
-            "start": 4941,
-            "end": 5437
+            "start": 4268,
+            "end": 4707
           },
           {
             "word": "this",
-            "start": 5353,
-            "end": 5601
+            "start": 4725,
+            "end": 5012
           },
           {
             "word": "coming",
-            "start": 5765,
-            "end": 6137
+            "start": 5030,
+            "end": 5393
           },
           {
             "word": "Sunday",
-            "start": 6176,
-            "end": 6548
+            "start": 5411,
+            "end": 5774
           },
           {
             "word": "evening.",
-            "start": 6588,
-            "end": 7000
+            "start": 5792,
+            "end": 6193
           }
         ]
       }
@@ -5378,7 +5381,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "By generating deterministic UUID idempotency keys cached in distributed Redis clusters",
           "By asking customers to press the checkout button five times consecutively",
-          "By deleting the entire transactional PostgreSQL database whenever an error occurs",
+          "By completely deleting the entire transactional PostgreSQL database whenever any network error occurs",
           "By disabling all database indexing and transaction rollback capabilities"
         ],
         "correctIndex": 0,
@@ -5399,7 +5402,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "In distributed cloud systems, what does 'throughput' quantify?",
         "options": [
           "The physical weight of server racks in the hosting facility",
-          "The financial cost of purchasing domain names from commercial registrars",
+          "The combined annual financial cost of purchasing registered domain names from commercial domain registrars",
           "The rate at which a system successfully processes units of data or transactions over time",
           "The physical length of fiber optic cables connecting cloud regions"
         ],
@@ -5411,7 +5414,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "Continuous infinite retries without timeout limits on worker nodes",
           "Dropping all network encryption to accelerate data packet transfers",
-          "Hardcoding database root passwords in client-side mobile bundles",
+          "Hardcoding unencrypted database root administrator passwords directly inside client-side mobile app bundles",
           "Circuit breakers with exponential backoff and localized dead-letter queues"
         ],
         "correctIndex": 3,
@@ -5424,7 +5427,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "By generating deterministic UUID idempotency keys cached in distributed Redis clusters",
           "By asking customers to press the checkout button five times consecutively",
-          "By deleting the entire transactional PostgreSQL database whenever an error occurs",
+          "By completely deleting the entire transactional PostgreSQL database whenever any network error occurs",
           "By disabling all database indexing and transaction rollback capabilities"
         ],
         "correctIndex": 0,
@@ -5445,7 +5448,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "In distributed cloud systems, what does 'throughput' quantify?",
         "options": [
           "The physical weight of server racks in the hosting facility",
-          "The financial cost of purchasing domain names from commercial registrars",
+          "The combined annual financial cost of purchasing registered domain names from commercial domain registrars",
           "The rate at which a system successfully processes units of data or transactions over time",
           "The physical length of fiber optic cables connecting cloud regions"
         ],
@@ -5457,21 +5460,22 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "Continuous infinite retries without timeout limits on worker nodes",
           "Dropping all network encryption to accelerate data packet transfers",
-          "Hardcoding database root passwords in client-side mobile bundles",
+          "Hardcoding unencrypted database root administrator passwords directly inside client-side mobile app bundles",
           "Circuit breakers with exponential backoff and localized dead-letter queues"
         ],
         "correctIndex": 3,
         "explanation": "The team implements: 'Circuit breaker patterns and dead-letter queues prevent downstream bottlenecks when external banking gateways experience latency spikes.'"
       }
-    ]
+    ],
+    "accent": "en-AU"
   },
   {
     "id": "shadow_ext_005",
     "title": "Five-Star Luxury Hotel Concierge & Fine Dining Booking",
-    "audio_url": "tts://en-US",
-    "audioUrl": "tts://en-US",
+    "audio_url": "tts://en-AU",
+    "audioUrl": "tts://en-AU",
     "level": "Intermediate",
-    "duration": "3:10",
+    "duration": "1:58",
     "category": "Hospitality & Travel",
     "tags": [
       "Concierge",
@@ -5483,31 +5487,31 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "concierge",
         "ipa": "/koʊn.siˈerʒ/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "nhân viên hỗ trợ khách hàng cao cấp",
         "meaning": "nhân viên hỗ trợ khách hàng cao cấp",
         "example": "The concierge secured hard-to-get opera tickets."
       },
       {
-        "word": "itinerary",
-        "ipa": "/aɪˈtɪn.ə.rer.i/",
-        "pos": "n",
-        "vietnamese": "lịch trình chuyến đi",
-        "meaning": "lịch trình chuyến đi",
-        "example": "We customized an exclusive sightseeing itinerary."
+        "word": "enchanting",
+        "ipa": "/ɪnˈtʃæn.tɪŋ/",
+        "pos": "adj",
+        "vietnamese": "quyến rũ, tuyệt đẹp",
+        "meaning": "quyến rũ, tuyệt đẹp",
+        "example": "A private terrace overlooking the harbor sounds enchanting."
       },
       {
-        "word": "reservation",
-        "ipa": "/ˌrez.ɚˈveɪ.ʃən/",
-        "pos": "n",
-        "vietnamese": "sự đặt chỗ trước",
-        "meaning": "sự đặt chỗ trước",
-        "example": "A confirmed dinner reservation at a Michelin restaurant."
+        "word": "overlooking",
+        "ipa": "/ˌoʊ.vɚˈlʊk.ɪŋ/",
+        "pos": "prep",
+        "vietnamese": "nhìn ra, hướng tầm nhìn xuống",
+        "meaning": "nhìn ra, hướng tầm nhìn xuống",
+        "example": "We reserved a quiet corner table overlooking the harbor."
       },
       {
         "word": "chauffeur",
         "ipa": "/ʃoʊˈfɝː/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "tài xế xe riêng cao cấp",
         "meaning": "tài xế xe riêng cao cấp",
         "example": "A private chauffeur will wait outside the lobby."
@@ -5520,100 +5524,100 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Good morning Mr. Henderson, welcome back to the Grand Regency. How may the concierge team assist you today?",
         "vietnamese": "Chào buổi sáng ông Henderson, chào mừng ông quay trở lại Grand Regency. Đội ngũ lễ tân có thể hỗ trợ gì cho ông hôm nay?",
         "translation": "Chào buổi sáng ông Henderson, chào mừng ông quay trở lại Grand Regency. Đội ngũ lễ tân có thể hỗ trợ gì cho ông hôm nay?",
-        "ipa": "/ɡʊd ˈmɔːrnɪŋ ˈmɪstər. ˈhendərsən, ˈwelkəm bæk tuː ðə ɡrænd ˈriːdʒənsi. haʊ meɪ ðə ˌkɑːnsiˈerʒ tiːm əˈsɪst juː təˈdeɪ?/",
+        "ipa": "/ɡʊd ˈmɔːnɪŋ ˈmɪstə ˈhendəsən, ˈwelkəm bæk tuː ðə ɡrænd ˈriːdʒənsi. haʊ meɪ ðə ˌkɒnsiˈeəʒ tiːm əˈsɪst juː təˈdeɪ?/",
         "startTime": 0,
-        "endTime": 6.2,
-        "duration": 6.2,
+        "endTime": 6.4,
+        "duration": 6.4,
         "wordTimings": [
           {
             "word": "Good",
             "start": 0,
-            "end": 234
+            "end": 287
           },
           {
             "word": "morning",
-            "start": 344,
-            "end": 754
+            "start": 305,
+            "end": 706
           },
           {
             "word": "Mr.",
-            "start": 689,
-            "end": 865
+            "start": 724,
+            "end": 935
           },
           {
             "word": "Henderson,",
-            "start": 1033,
-            "end": 1619
+            "start": 953,
+            "end": 1430
           },
           {
             "word": "welcome",
-            "start": 1378,
-            "end": 1788
+            "start": 1448,
+            "end": 1849
           },
           {
             "word": "back",
-            "start": 1722,
-            "end": 1956
+            "start": 1867,
+            "end": 2154
           },
           {
             "word": "to",
-            "start": 2067,
-            "end": 2217
+            "start": 2172,
+            "end": 2383
           },
           {
             "word": "the",
-            "start": 2411,
-            "end": 2587
+            "start": 2401,
+            "end": 2650
           },
           {
             "word": "Grand",
-            "start": 2756,
-            "end": 3049
+            "start": 2668,
+            "end": 2993
           },
           {
             "word": "Regency.",
-            "start": 3100,
-            "end": 3568
+            "start": 3011,
+            "end": 3412
           },
           {
             "word": "How",
-            "start": 3444,
-            "end": 3620
+            "start": 3430,
+            "end": 3679
           },
           {
             "word": "may",
-            "start": 3789,
-            "end": 3965
+            "start": 3697,
+            "end": 3946
           },
           {
             "word": "the",
-            "start": 4133,
-            "end": 4309
+            "start": 3964,
+            "end": 4213
           },
           {
             "word": "concierge",
-            "start": 4478,
-            "end": 5005
+            "start": 4231,
+            "end": 4708
           },
           {
             "word": "team",
-            "start": 4822,
-            "end": 5056
+            "start": 4726,
+            "end": 5013
           },
           {
             "word": "assist",
-            "start": 5167,
-            "end": 5518
+            "start": 5031,
+            "end": 5394
           },
           {
             "word": "you",
-            "start": 5511,
-            "end": 5687
+            "start": 5412,
+            "end": 5661
           },
           {
             "word": "today?",
-            "start": 5856,
-            "end": 6200
+            "start": 5679,
+            "end": 6004
           }
         ]
       },
@@ -5623,125 +5627,125 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Good morning Julian. My wife and I are celebrating our wedding anniversary tonight. We would love a table at a premier seafood restaurant.",
         "vietnamese": "Chào Julian. Tối nay vợ chồng tôi kỷ niệm ngày cưới. Chúng tôi muốn đặt một bàn tại một nhà hàng hải sản cao cấp hàng đầu.",
         "translation": "Chào Julian. Tối nay vợ chồng tôi kỷ niệm ngày cưới. Chúng tôi muốn đặt một bàn tại một nhà hàng hải sản cao cấp hàng đầu.",
-        "ipa": "/ɡʊd ˈmɔːrnɪŋ ˈdʒuːliən. maɪ waɪf ənd aɪ ɑːr ˈseləˌbreɪtɪŋ ˈaʊər ˈwedɪŋ ˌænəˈvɜːrsəri təˈnaɪt. wiː wʊd lʌv ə ˈteɪbəl æt ə preˈmɪr ˈsiːˌfuːd ˈrestərˌɑːnt./",
+        "ipa": "/ɡʊd ˈmɔːnɪŋ ˈdʒuːliən. maɪ waɪf ənd aɪ ɑː ˈseləˌbreɪtɪŋ ˈaʊə ˈwedɪŋ ˌænəˈvɜːsəri təˈnaɪt. wiː wʊd lʌv ə ˈteɪbəl æt ə preˈmɪə ˈsiːˌfuːd ˈrestərˌɒnt./",
         "startTime": 7,
-        "endTime": 15,
-        "duration": 8,
+        "endTime": 15.3,
+        "duration": 8.3,
         "wordTimings": [
           {
             "word": "Good",
             "start": 0,
-            "end": 234
+            "end": 287
           },
           {
             "word": "morning",
-            "start": 348,
-            "end": 758
+            "start": 305,
+            "end": 706
           },
           {
             "word": "Julian.",
-            "start": 696,
-            "end": 1106
+            "start": 724,
+            "end": 1087
           },
           {
             "word": "My",
-            "start": 1043,
-            "end": 1193
+            "start": 1105,
+            "end": 1316
           },
           {
             "word": "wife",
-            "start": 1391,
-            "end": 1625
+            "start": 1334,
+            "end": 1621
           },
           {
             "word": "and",
-            "start": 1739,
-            "end": 1915
+            "start": 1639,
+            "end": 1888
           },
           {
             "word": "I",
-            "start": 2087,
-            "end": 2237
+            "start": 1906,
+            "end": 2117
           },
           {
             "word": "are",
-            "start": 2435,
-            "end": 2611
+            "start": 2135,
+            "end": 2384
           },
           {
             "word": "celebrating",
-            "start": 2783,
-            "end": 3428
+            "start": 2402,
+            "end": 2955
           },
           {
             "word": "our",
-            "start": 3130,
-            "end": 3306
+            "start": 2973,
+            "end": 3222
           },
           {
             "word": "wedding",
-            "start": 3478,
-            "end": 3888
+            "start": 3240,
+            "end": 3641
           },
           {
             "word": "anniversary",
-            "start": 3826,
-            "end": 4471
+            "start": 3659,
+            "end": 4212
           },
           {
             "word": "tonight.",
-            "start": 4174,
-            "end": 4643
+            "start": 4230,
+            "end": 4631
           },
           {
             "word": "We",
-            "start": 4522,
-            "end": 4672
+            "start": 4649,
+            "end": 4860
           },
           {
             "word": "would",
-            "start": 4870,
-            "end": 5163
+            "start": 4878,
+            "end": 5203
           },
           {
             "word": "love",
-            "start": 5217,
-            "end": 5451
+            "start": 5221,
+            "end": 5508
           },
           {
             "word": "a",
-            "start": 5565,
-            "end": 5715
+            "start": 5526,
+            "end": 5737
           },
           {
             "word": "table",
-            "start": 5913,
-            "end": 6206
+            "start": 5755,
+            "end": 6080
           },
           {
             "word": "at",
-            "start": 6261,
-            "end": 6411
+            "start": 6098,
+            "end": 6309
           },
           {
             "word": "a",
-            "start": 6609,
-            "end": 6759
+            "start": 6327,
+            "end": 6538
           },
           {
             "word": "premier",
-            "start": 6957,
-            "end": 7367
+            "start": 6556,
+            "end": 6957
           },
           {
             "word": "seafood",
-            "start": 7304,
-            "end": 7714
+            "start": 6975,
+            "end": 7376
           },
           {
             "word": "restaurant.",
-            "start": 7652,
-            "end": 8000
+            "start": 7394,
+            "end": 7909
           }
         ]
       },
@@ -5751,115 +5755,115 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Warmest congratulations! I would highly recommend Le Dauphin overlooking the harbor. I can reserve the private terrace table at eight o'clock.",
         "vietnamese": "Xin gửi lời chúc mừng nồng nhiệt nhất tới ông bà! Tôi xin đặc biệt giới thiệu nhà hàng Le Dauphin nhìn ra cảng. Tôi có thể giữ bàn sân thượng riêng vào lúc 8 giờ tối.",
         "translation": "Xin gửi lời chúc mừng nồng nhiệt nhất tới ông bà! Tôi xin đặc biệt giới thiệu nhà hàng Le Dauphin nhìn ra cảng. Tôi có thể giữ bàn sân thượng riêng vào lúc 8 giờ tối.",
-        "ipa": "/ˈwɔːrməst kənˌɡrætʃəˈleɪʃənz! aɪ wʊd ˈhaɪli ˌrekəˈmend lə ˈdaʊfɪn ˈoʊvərˌlʊkɪŋ ðə ˈhɑːrbər. aɪ kæn rɪˈzɜːrv ðə ˈpraɪvət ˈterəs ˈteɪbəl æt eɪt əˈklɑːk./",
+        "ipa": "/ˈwɔːməst kənˌɡrætʃəˈleɪʃənz! aɪ wʊd ˈhaɪli ˌrekəˈmend lə ˈdaʊfɪn ˈəʊvəˌlʊkɪŋ ðə ˈhɑːbə. aɪ kæn rɪˈzɜːv ðə ˈpraɪvət ˈterəs ˈteɪbəl æt eɪt əˈklɒk./",
         "startTime": 16,
-        "endTime": 23.5,
-        "duration": 7.5,
+        "endTime": 24.1,
+        "duration": 8.1,
         "wordTimings": [
           {
             "word": "Warmest",
             "start": 0,
-            "end": 366
+            "end": 401
           },
           {
             "word": "congratulations!",
-            "start": 357,
-            "end": 1193
+            "start": 419,
+            "end": 1099
           },
           {
             "word": "I",
-            "start": 714,
-            "end": 864
+            "start": 1117,
+            "end": 1328
           },
           {
             "word": "would",
-            "start": 1071,
-            "end": 1332
+            "start": 1346,
+            "end": 1671
           },
           {
             "word": "highly",
-            "start": 1429,
-            "end": 1743
+            "start": 1689,
+            "end": 2052
           },
           {
             "word": "recommend",
-            "start": 1786,
-            "end": 2256
+            "start": 2070,
+            "end": 2547
           },
           {
             "word": "Le",
-            "start": 2143,
-            "end": 2293
+            "start": 2565,
+            "end": 2776
           },
           {
             "word": "Dauphin",
-            "start": 2500,
-            "end": 2866
+            "start": 2794,
+            "end": 3195
           },
           {
             "word": "overlooking",
-            "start": 2857,
-            "end": 3432
+            "start": 3213,
+            "end": 3766
           },
           {
             "word": "the",
-            "start": 3214,
-            "end": 3371
+            "start": 3784,
+            "end": 4033
           },
           {
             "word": "harbor.",
-            "start": 3571,
-            "end": 3937
+            "start": 4051,
+            "end": 4414
           },
           {
             "word": "I",
-            "start": 3929,
-            "end": 4079
+            "start": 4432,
+            "end": 4643
           },
           {
             "word": "can",
-            "start": 4286,
-            "end": 4443
+            "start": 4661,
+            "end": 4910
           },
           {
             "word": "reserve",
-            "start": 4643,
-            "end": 5009
+            "start": 4928,
+            "end": 5329
           },
           {
             "word": "the",
-            "start": 5000,
-            "end": 5157
+            "start": 5347,
+            "end": 5596
           },
           {
             "word": "private",
-            "start": 5357,
-            "end": 5723
+            "start": 5614,
+            "end": 6015
           },
           {
             "word": "terrace",
-            "start": 5714,
-            "end": 6080
+            "start": 6033,
+            "end": 6434
           },
           {
             "word": "table",
-            "start": 6071,
-            "end": 6332
+            "start": 6452,
+            "end": 6777
           },
           {
             "word": "at",
-            "start": 6429,
-            "end": 6579
+            "start": 6795,
+            "end": 7006
           },
           {
             "word": "eight",
-            "start": 6786,
-            "end": 7047
+            "start": 7024,
+            "end": 7349
           },
           {
             "word": "o'clock.",
-            "start": 7143,
-            "end": 7500
+            "start": 7367,
+            "end": 7730
           }
         ]
       },
@@ -5869,90 +5873,90 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "That sounds enchanting. Could you also arrange private chauffeur transportation from the hotel lobby at seven-thirty?",
         "vietnamese": "Nghe thật tuyệt vời. Bạn có thể sắp xếp xe riêng đón từ sảnh khách sạn lúc 7 giờ 30 luôn được không?",
         "translation": "Nghe thật tuyệt vời. Bạn có thể sắp xếp xe riêng đón từ sảnh khách sạn lúc 7 giờ 30 luôn được không?",
-        "ipa": "/ðæt saʊndz enˈtʃæntɪŋ. kʊd juː ˈɔːlsoʊ ərˈeɪndʒ ˈpraɪvət ʃoʊˈfɜːr ˌtrænspərˈteɪʃən frʌm ðə hoʊˈtel ˈlɑːbi æt ˈsevən ˈθɜːrˌdiː?/",
-        "startTime": 24.5,
-        "endTime": 31,
+        "ipa": "/ðæt saʊndz enˈtʃæntɪŋ. kʊd juː ˈɔːlsəʊ ərˈeɪndʒ ˈpraɪvət ʃəʊˈfɜː ˌtrænspəˈteɪʃən frʌm ðə həʊˈtel ˈlɒbi æt ˈsevən ˈθɜːˌdiː?/",
+        "startTime": 24.7,
+        "endTime": 31.2,
         "duration": 6.5,
         "wordTimings": [
           {
             "word": "That",
             "start": 0,
-            "end": 217
+            "end": 287
           },
           {
             "word": "sounds",
-            "start": 406,
-            "end": 731
+            "start": 305,
+            "end": 668
           },
           {
             "word": "enchanting.",
-            "start": 813,
-            "end": 1409
+            "start": 686,
+            "end": 1201
           },
           {
             "word": "Could",
             "start": 1219,
-            "end": 1490
+            "end": 1544
           },
           {
             "word": "you",
-            "start": 1625,
-            "end": 1788
+            "start": 1562,
+            "end": 1811
           },
           {
             "word": "also",
-            "start": 2031,
-            "end": 2248
+            "start": 1829,
+            "end": 2116
           },
           {
             "word": "arrange",
-            "start": 2438,
-            "end": 2817
+            "start": 2134,
+            "end": 2535
           },
           {
             "word": "private",
-            "start": 2844,
-            "end": 3223
+            "start": 2553,
+            "end": 2954
           },
           {
             "word": "chauffeur",
-            "start": 3250,
-            "end": 3738
+            "start": 2972,
+            "end": 3449
           },
           {
             "word": "transportation",
-            "start": 3656,
-            "end": 4414
+            "start": 3467,
+            "end": 4134
           },
           {
             "word": "from",
-            "start": 4063,
-            "end": 4280
+            "start": 4152,
+            "end": 4439
           },
           {
             "word": "the",
-            "start": 4469,
-            "end": 4632
+            "start": 4457,
+            "end": 4706
           },
           {
             "word": "hotel",
-            "start": 4875,
-            "end": 5146
+            "start": 4724,
+            "end": 5049
           },
           {
             "word": "lobby",
-            "start": 5281,
-            "end": 5552
+            "start": 5067,
+            "end": 5392
           },
           {
             "word": "at",
-            "start": 5688,
-            "end": 5838
+            "start": 5410,
+            "end": 5621
           },
           {
             "word": "seven-thirty?",
-            "start": 6094,
-            "end": 6500
+            "start": 5639,
+            "end": 6192
           }
         ]
       },
@@ -5962,125 +5966,125 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Consider it done, sir. A black Mercedes S-Class will be waiting for you. I will personally notify the executive chef of your celebration.",
         "vietnamese": "Mọi việc đã được sắp xếp chu đáo thưa ông. Một chiếc Mercedes S-Class màu đen sẽ đợi sẵn. Tôi sẽ đích thân thông báo cho bếp trưởng về ngày kỷ niệm của quý khách.",
         "translation": "Mọi việc đã được sắp xếp chu đáo thưa ông. Một chiếc Mercedes S-Class màu đen sẽ đợi sẵn. Tôi sẽ đích thân thông báo cho bếp trưởng về ngày kỷ niệm của quý khách.",
-        "ipa": "/kənˈsɪdər ɪt dʌn, sɜːr. ə blæk mərˈseɪdiz es klæs wɪl biː ˈweɪtɪŋ fɔːr juː. aɪ wɪl ˈpɜːrsənəli ˈnoʊtəˌfaɪ ði ɪɡˈzekjətɪv ʃef ʌv jɔːr ˌseləˈbreɪʃən./",
+        "ipa": "/kənˈsɪdə ɪt dʌn, sɜː. ə blæk məˈseɪdiz es klæs wɪl biː ˈweɪtɪŋ fɔː juː. aɪ wɪl ˈpɜːsənəli ˈnəʊtəˌfaɪ ði ɪɡˈzekjətɪv ʃef ʌv jɔː ˌseləˈbreɪʃən./",
         "startTime": 32,
-        "endTime": 39.5,
-        "duration": 7.5,
+        "endTime": 40.1,
+        "duration": 8.1,
         "wordTimings": [
           {
             "word": "Consider",
             "start": 0,
-            "end": 443
+            "end": 439
           },
           {
             "word": "it",
-            "start": 326,
-            "end": 476
+            "start": 457,
+            "end": 668
           },
           {
             "word": "done,",
-            "start": 652,
-            "end": 929
+            "start": 686,
+            "end": 973
           },
           {
             "word": "sir.",
-            "start": 978,
-            "end": 1200
+            "start": 991,
+            "end": 1240
           },
           {
             "word": "A",
-            "start": 1304,
-            "end": 1454
+            "start": 1258,
+            "end": 1469
           },
           {
             "word": "black",
-            "start": 1630,
-            "end": 1907
+            "start": 1487,
+            "end": 1812
           },
           {
             "word": "Mercedes",
-            "start": 1957,
-            "end": 2400
+            "start": 1830,
+            "end": 2269
           },
           {
             "word": "S-Class",
-            "start": 2283,
-            "end": 2671
+            "start": 2287,
+            "end": 2650
           },
           {
             "word": "will",
-            "start": 2609,
-            "end": 2831
+            "start": 2668,
+            "end": 2955
           },
           {
             "word": "be",
-            "start": 2935,
-            "end": 3085
+            "start": 2973,
+            "end": 3184
           },
           {
             "word": "waiting",
-            "start": 3261,
-            "end": 3649
+            "start": 3202,
+            "end": 3603
           },
           {
             "word": "for",
-            "start": 3587,
-            "end": 3753
+            "start": 3621,
+            "end": 3870
           },
           {
             "word": "you.",
-            "start": 3913,
-            "end": 4135
+            "start": 3888,
+            "end": 4137
           },
           {
             "word": "I",
-            "start": 4239,
-            "end": 4389
+            "start": 4155,
+            "end": 4366
           },
           {
             "word": "will",
-            "start": 4565,
-            "end": 4787
+            "start": 4384,
+            "end": 4671
           },
           {
             "word": "personally",
-            "start": 4891,
-            "end": 5445
+            "start": 4689,
+            "end": 5204
           },
           {
             "word": "notify",
-            "start": 5217,
-            "end": 5550
+            "start": 5222,
+            "end": 5585
           },
           {
             "word": "the",
-            "start": 5543,
-            "end": 5709
+            "start": 5603,
+            "end": 5852
           },
           {
             "word": "executive",
             "start": 5870,
-            "end": 6369
+            "end": 6347
           },
           {
             "word": "chef",
-            "start": 6196,
-            "end": 6418
+            "start": 6365,
+            "end": 6652
           },
           {
             "word": "of",
-            "start": 6522,
-            "end": 6672
+            "start": 6670,
+            "end": 6881
           },
           {
             "word": "your",
-            "start": 6848,
-            "end": 7070
+            "start": 6899,
+            "end": 7186
           },
           {
             "word": "celebration.",
-            "start": 7174,
-            "end": 7500
+            "start": 7204,
+            "end": 7757
           }
         ]
       },
@@ -6090,105 +6094,105 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "My wife has a severe crustacean allergy, so please verify that the culinary team prepares a bespoke multi-course pairing.",
         "vietnamese": "Vợ tôi bị dị ứng nặng với các loài giáp xác, xin vui lòng kiểm tra để đội ngũ ẩm thực chuẩn bị thực đơn kết hợp món riêng biệt.",
         "translation": "Vợ tôi bị dị ứng nặng với các loài giáp xác, xin vui lòng kiểm tra để đội ngũ ẩm thực chuẩn bị thực đơn kết hợp món riêng biệt.",
-        "ipa": "/maɪ waɪf hæz ə səˈvɪr krəˈsteɪʃən ˈælərdʒi, soʊ pliːz ˈverəˌfaɪ ðæt ðə ˈkjuːlɪˌneri tiːm priˈperz ə bʊˈspoʊk ˈmʌlti kɔːrs ˈperɪŋ./",
-        "startTime": 40.5,
-        "endTime": 48,
+        "ipa": "/maɪ waɪf hæz ə səˈvɪə krəˈsteɪʃən ˈælədʒi, səʊ pliːz ˈverəˌfaɪ ðæt ðə ˈkjuːlɪˌneri tiːm priˈpeəz ə bʊˈspəʊk ˈmʌlti kɔːs ˈperɪŋ./",
+        "startTime": 40.7,
+        "endTime": 48.2,
         "duration": 7.5,
         "wordTimings": [
           {
             "word": "My",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "wife",
-            "start": 395,
-            "end": 643
+            "start": 229,
+            "end": 516
           },
           {
             "word": "has",
-            "start": 789,
-            "end": 975
+            "start": 534,
+            "end": 783
           },
           {
             "word": "a",
-            "start": 1184,
-            "end": 1334
+            "start": 801,
+            "end": 1012
           },
           {
             "word": "severe",
-            "start": 1579,
-            "end": 1950
+            "start": 1030,
+            "end": 1393
           },
           {
             "word": "crustacean",
-            "start": 1974,
-            "end": 2593
+            "start": 1411,
+            "end": 1926
           },
           {
             "word": "allergy,",
-            "start": 2368,
-            "end": 2863
+            "start": 1944,
+            "end": 2345
           },
           {
             "word": "so",
-            "start": 2763,
-            "end": 2913
+            "start": 2363,
+            "end": 2574
           },
           {
             "word": "please",
-            "start": 3158,
-            "end": 3529
+            "start": 2592,
+            "end": 2955
           },
           {
             "word": "verify",
-            "start": 3553,
-            "end": 3924
+            "start": 2973,
+            "end": 3336
           },
           {
             "word": "that",
-            "start": 3947,
-            "end": 4195
+            "start": 3354,
+            "end": 3641
           },
           {
             "word": "the",
-            "start": 4342,
-            "end": 4528
+            "start": 3659,
+            "end": 3908
           },
           {
             "word": "culinary",
-            "start": 4737,
-            "end": 5232
+            "start": 3926,
+            "end": 4365
           },
           {
             "word": "team",
-            "start": 5132,
-            "end": 5380
+            "start": 4383,
+            "end": 4670
           },
           {
             "word": "prepares",
-            "start": 5526,
-            "end": 6021
+            "start": 4688,
+            "end": 5127
           },
           {
             "word": "a",
-            "start": 5921,
-            "end": 6071
+            "start": 5145,
+            "end": 5356
           },
           {
             "word": "bespoke",
-            "start": 6316,
-            "end": 6749
+            "start": 5374,
+            "end": 5775
           },
           {
             "word": "multi-course",
-            "start": 6711,
-            "end": 7454
+            "start": 5793,
+            "end": 6346
           },
           {
             "word": "pairing.",
-            "start": 7105,
-            "end": 7500
+            "start": 6364,
+            "end": 6765
           }
         ]
       },
@@ -6198,7 +6202,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "I will contact Chef Laurent directly to ensure separate kitchen preparation and dedicated vintage champagne selections.",
         "vietnamese": "Tôi sẽ liên hệ trực tiếp với Bếp trưởng Laurent để bảo đảm khu nấu nướng tách biệt và lựa chọn các dòng sâm panh thượng hạng riêng.",
         "translation": "Tôi sẽ liên hệ trực tiếp với Bếp trưởng Laurent để bảo đảm khu nấu nướng tách biệt và lựa chọn các dòng sâm panh thượng hạng riêng.",
-        "ipa": "/aɪ wɪl ˈkɑːnˌtækt ʃef ˈlɔːrənt dərˈektli tuː enˈʃʊr ˈsepərˌeɪt ˈkɪtʃən ˌprepərˈeɪʃən ənd ˈdedəkeɪtəd ˈvɪntɪdʒ ʃæmˈpeɪn səˈlekʃənz./",
+        "ipa": "/aɪ wɪl ˈkɒnˌtækt ʃef ˈlɔːrənt dərˈektli tuː enˈʃʊə ˈsepərˌeɪt ˈkɪtʃən ˌprepərˈeɪʃən ənd ˈdedəkeɪtəd ˈvɪntɪdʒ ʃæmˈpeɪn səˈlekʃənz./",
         "startTime": 49,
         "endTime": 56.5,
         "duration": 7.5,
@@ -6206,82 +6210,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "I",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "will",
-            "start": 469,
-            "end": 714
+            "start": 229,
+            "end": 516
           },
           {
             "word": "contact",
-            "start": 938,
-            "end": 1367
+            "start": 534,
+            "end": 935
           },
           {
             "word": "Chef",
-            "start": 1406,
-            "end": 1651
+            "start": 953,
+            "end": 1240
           },
           {
             "word": "Laurent",
-            "start": 1875,
-            "end": 2304
+            "start": 1258,
+            "end": 1659
           },
           {
             "word": "directly",
-            "start": 2344,
-            "end": 2834
+            "start": 1677,
+            "end": 2116
           },
           {
             "word": "to",
-            "start": 2813,
-            "end": 2963
+            "start": 2134,
+            "end": 2345
           },
           {
             "word": "ensure",
-            "start": 3281,
-            "end": 3649
+            "start": 2363,
+            "end": 2726
           },
           {
             "word": "separate",
-            "start": 3750,
-            "end": 4240
+            "start": 2744,
+            "end": 3183
           },
           {
             "word": "kitchen",
-            "start": 4219,
-            "end": 4648
+            "start": 3201,
+            "end": 3602
           },
           {
             "word": "preparation",
-            "start": 4688,
-            "end": 5362
+            "start": 3620,
+            "end": 4173
           },
           {
             "word": "and",
-            "start": 5156,
-            "end": 5340
+            "start": 4191,
+            "end": 4440
           },
           {
             "word": "dedicated",
-            "start": 5625,
-            "end": 6177
+            "start": 4458,
+            "end": 4935
           },
           {
             "word": "vintage",
-            "start": 6094,
-            "end": 6523
+            "start": 4953,
+            "end": 5354
           },
           {
             "word": "champagne",
-            "start": 6563,
-            "end": 7115
+            "start": 5372,
+            "end": 5849
           },
           {
             "word": "selections.",
-            "start": 7031,
-            "end": 7500
+            "start": 5867,
+            "end": 6382
           }
         ]
       },
@@ -6291,7 +6295,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We are also hoping to attend the Royal Philharmonic Gala concert tomorrow evening if private balcony seats remain available.",
         "vietnamese": "Chúng tôi cũng hy vọng được tham dự buổi hòa nhạc dạ tiệc Royal Philharmonic vào tối mai nếu ghế ban công riêng vẫn còn chỗ.",
         "translation": "Chúng tôi cũng hy vọng được tham dự buổi hòa nhạc dạ tiệc Royal Philharmonic vào tối mai nếu ghế ban công riêng vẫn còn chỗ.",
-        "ipa": "/wiː ɑːr ˈɔːlsoʊ ˈhoʊpɪŋ tuː əˈtend ðə ˈrɔɪəl ˌfɪlˌhɑːrˈmɑːnɪk ˈɡælə ˈkɑːnsərt təˈmɑːˌroʊ ˈiːvnɪŋ ɪf ˈpraɪvət ˈbælkəni siːts rɪˈmeɪn əˈveɪləbəl./",
+        "ipa": "/wiː ɑː ˈɔːlsəʊ ˈhəʊpɪŋ tuː əˈtend ðə ˈrɔɪəl ˌfɪlˌhɑːˈmɒnɪk ˈɡælə ˈkɒnsət təˈmɒˌrəʊ ˈiːvnɪŋ ɪf ˈpraɪvət ˈbælkəni siːts rɪˈmeɪn əˈveɪləbəl./",
         "startTime": 57.5,
         "endTime": 65,
         "duration": 7.5,
@@ -6299,97 +6303,97 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "are",
-            "start": 395,
-            "end": 575
+            "start": 229,
+            "end": 478
           },
           {
             "word": "also",
-            "start": 789,
-            "end": 1030
+            "start": 496,
+            "end": 783
           },
           {
             "word": "hoping",
-            "start": 1184,
-            "end": 1545
+            "start": 801,
+            "end": 1164
           },
           {
             "word": "to",
-            "start": 1579,
-            "end": 1729
+            "start": 1182,
+            "end": 1393
           },
           {
             "word": "attend",
-            "start": 1974,
-            "end": 2335
+            "start": 1411,
+            "end": 1774
           },
           {
             "word": "the",
-            "start": 2368,
-            "end": 2548
+            "start": 1792,
+            "end": 2041
           },
           {
             "word": "Royal",
-            "start": 2763,
-            "end": 3064
+            "start": 2059,
+            "end": 2384
           },
           {
             "word": "Philharmonic",
-            "start": 3158,
-            "end": 3880
+            "start": 2402,
+            "end": 2993
           },
           {
             "word": "Gala",
-            "start": 3553,
-            "end": 3794
+            "start": 3011,
+            "end": 3298
           },
           {
             "word": "concert",
-            "start": 3947,
-            "end": 4368
+            "start": 3316,
+            "end": 3717
           },
           {
             "word": "tomorrow",
-            "start": 4342,
-            "end": 4823
+            "start": 3735,
+            "end": 4174
           },
           {
             "word": "evening",
-            "start": 4737,
-            "end": 5158
+            "start": 4192,
+            "end": 4593
           },
           {
             "word": "if",
-            "start": 5132,
-            "end": 5282
+            "start": 4611,
+            "end": 4822
           },
           {
             "word": "private",
-            "start": 5526,
-            "end": 5947
+            "start": 4840,
+            "end": 5241
           },
           {
             "word": "balcony",
-            "start": 5921,
-            "end": 6342
+            "start": 5259,
+            "end": 5660
           },
           {
             "word": "seats",
-            "start": 6316,
-            "end": 6617
+            "start": 5678,
+            "end": 6003
           },
           {
             "word": "remain",
-            "start": 6711,
-            "end": 7072
+            "start": 6021,
+            "end": 6384
           },
           {
             "word": "available.",
-            "start": 7105,
-            "end": 7500
+            "start": 6402,
+            "end": 6879
           }
         ]
       },
@@ -6399,7 +6403,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "The box office is technically sold out, but our premier hotel concierge guild reserves an exclusive tier for our private guests.",
         "vietnamese": "Phòng vé về mặt kỹ thuật đã bán hết, nhưng hiệp hội lễ tân khách sạn hàng đầu của chúng tôi luôn giữ một khu vực độc quyền cho khách VIP.",
         "translation": "Phòng vé về mặt kỹ thuật đã bán hết, nhưng hiệp hội lễ tân khách sạn hàng đầu của chúng tôi luôn giữ một khu vực độc quyền cho khách VIP.",
-        "ipa": "/ðə bɑːks ˈɔːfɪs ɪz ˈteknɪkəli soʊld aʊt, bʌt ˈaʊər preˈmɪr hoʊˈtel ˌkɑːnsiˈerʒ ɡɪld rɪˈzɜːrvz æn ɪkˈskluːsɪv tiːr fɔːr ˈaʊər ˈpraɪvət ɡests./",
+        "ipa": "/ðə bɒks ˈɔːfɪs ɪz ˈteknɪkəli səʊld aʊt, bʌt ˈaʊə preˈmɪə həʊˈtel ˌkɒnsiˈeəʒ ɡɪld rɪˈzɜːvz æn ɪkˈskluːsɪv tiːr fɔː ˈaʊə ˈpraɪvət ɡests./",
         "startTime": 66,
         "endTime": 74,
         "duration": 8,
@@ -6407,107 +6411,107 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "The",
             "start": 0,
-            "end": 189
+            "end": 249
           },
           {
             "word": "box",
-            "start": 381,
-            "end": 570
+            "start": 267,
+            "end": 516
           },
           {
             "word": "office",
-            "start": 762,
-            "end": 1140
+            "start": 534,
+            "end": 897
           },
           {
             "word": "is",
-            "start": 1143,
-            "end": 1293
+            "start": 915,
+            "end": 1126
           },
           {
             "word": "technically",
-            "start": 1524,
-            "end": 2217
+            "start": 1144,
+            "end": 1697
           },
           {
             "word": "sold",
-            "start": 1905,
-            "end": 2157
+            "start": 1715,
+            "end": 2002
           },
           {
             "word": "out,",
-            "start": 2286,
-            "end": 2538
+            "start": 2020,
+            "end": 2269
           },
           {
             "word": "but",
-            "start": 2667,
-            "end": 2856
+            "start": 2287,
+            "end": 2536
           },
           {
             "word": "our",
-            "start": 3048,
-            "end": 3237
+            "start": 2554,
+            "end": 2803
           },
           {
             "word": "premier",
-            "start": 3429,
-            "end": 3870
+            "start": 2821,
+            "end": 3222
           },
           {
             "word": "hotel",
-            "start": 3810,
-            "end": 4125
+            "start": 3240,
+            "end": 3565
           },
           {
             "word": "concierge",
-            "start": 4190,
-            "end": 4757
+            "start": 3583,
+            "end": 4060
           },
           {
             "word": "guild",
-            "start": 4571,
-            "end": 4886
+            "start": 4078,
+            "end": 4403
           },
           {
             "word": "reserves",
-            "start": 4952,
-            "end": 5456
+            "start": 4421,
+            "end": 4860
           },
           {
             "word": "an",
-            "start": 5333,
-            "end": 5483
+            "start": 4878,
+            "end": 5089
           },
           {
             "word": "exclusive",
-            "start": 5714,
-            "end": 6281
+            "start": 5107,
+            "end": 5584
           },
           {
             "word": "tier",
-            "start": 6095,
-            "end": 6347
+            "start": 5602,
+            "end": 5889
           },
           {
             "word": "for",
-            "start": 6476,
-            "end": 6665
+            "start": 5907,
+            "end": 6156
           },
           {
             "word": "our",
-            "start": 6857,
-            "end": 7046
+            "start": 6174,
+            "end": 6423
           },
           {
             "word": "private",
-            "start": 7238,
-            "end": 7679
+            "start": 6441,
+            "end": 6842
           },
           {
             "word": "guests.",
-            "start": 7619,
-            "end": 8000
+            "start": 6860,
+            "end": 7223
           }
         ]
       },
@@ -6517,7 +6521,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "You are truly extraordinary Julian; what is the proper evening attire and ideal arrival hour for the private reception?",
         "vietnamese": "Bạn thực sự phi thường đấy Julian; trang phục dạ hội phù hợp và giờ đến lý tưởng cho buổi tiếp tân riêng là khi nào?",
         "translation": "Bạn thực sự phi thường đấy Julian; trang phục dạ hội phù hợp và giờ đến lý tưởng cho buổi tiếp tân riêng là khi nào?",
-        "ipa": "/juː ɑːr ˈtruːli ˌekstrəˈɔːrdəˌneri ˈdʒuːliən; wʌt ɪz ðə ˈprɑːpər ˈiːvnɪŋ əˈtaɪər ənd aɪˈdiːl ərˈaɪvəl ˈaʊər fɔːr ðə ˈpraɪvət rɪˈsepʃən?/",
+        "ipa": "/juː ɑː ˈtruːli ˌekstrəˈɔːdəˌneri ˈdʒuːliən; wʌt ɪz ðə ˈprɒpə ˈiːvnɪŋ əˈtaɪə ənd aɪˈdiːl əˈaɪvəl ˈaʊə fɔː ðə ˈpraɪvət rɪˈsepʃən?/",
         "startTime": 75,
         "endTime": 82.2,
         "duration": 7.2,
@@ -6525,97 +6529,97 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "You",
             "start": 0,
-            "end": 182
+            "end": 249
           },
           {
             "word": "are",
-            "start": 379,
-            "end": 561
+            "start": 267,
+            "end": 516
           },
           {
             "word": "truly",
-            "start": 758,
-            "end": 1061
+            "start": 534,
+            "end": 859
           },
           {
             "word": "extraordinary",
-            "start": 1137,
-            "end": 1925
+            "start": 877,
+            "end": 1506
           },
           {
             "word": "Julian;",
-            "start": 1516,
-            "end": 1940
+            "start": 1524,
+            "end": 1887
           },
           {
             "word": "what",
-            "start": 1895,
-            "end": 2137
+            "start": 1905,
+            "end": 2192
           },
           {
             "word": "is",
-            "start": 2274,
-            "end": 2424
+            "start": 2210,
+            "end": 2421
           },
           {
             "word": "the",
-            "start": 2653,
-            "end": 2835
+            "start": 2439,
+            "end": 2688
           },
           {
             "word": "proper",
-            "start": 3032,
-            "end": 3396
+            "start": 2706,
+            "end": 3069
           },
           {
             "word": "evening",
-            "start": 3411,
-            "end": 3835
+            "start": 3087,
+            "end": 3488
           },
           {
             "word": "attire",
-            "start": 3789,
-            "end": 4153
+            "start": 3506,
+            "end": 3869
           },
           {
             "word": "and",
-            "start": 4168,
-            "end": 4350
+            "start": 3887,
+            "end": 4136
           },
           {
             "word": "ideal",
-            "start": 4547,
-            "end": 4850
+            "start": 4154,
+            "end": 4479
           },
           {
             "word": "arrival",
-            "start": 4926,
-            "end": 5350
+            "start": 4497,
+            "end": 4898
           },
           {
             "word": "hour",
-            "start": 5305,
-            "end": 5547
+            "start": 4916,
+            "end": 5203
           },
           {
             "word": "for",
-            "start": 5684,
-            "end": 5866
+            "start": 5221,
+            "end": 5470
           },
           {
             "word": "the",
-            "start": 6063,
-            "end": 6245
+            "start": 5488,
+            "end": 5737
           },
           {
             "word": "private",
-            "start": 6442,
-            "end": 6866
+            "start": 5755,
+            "end": 6156
           },
           {
             "word": "reception?",
-            "start": 6821,
-            "end": 7200
+            "start": 6174,
+            "end": 6651
           }
         ]
       },
@@ -6625,7 +6629,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Formal black-tie dress is customary, and arriving forty minutes before the overture will allow you to enjoy complimentary refreshments.",
         "vietnamese": "Trang phục dạ tiệc trang trọng là thông lệ, và đến 40 phút trước khúc mở màn sẽ giúp quý khách thưởng thức đồ uống nhẹ miễn phí.",
         "translation": "Trang phục dạ tiệc trang trọng là thông lệ, và đến 40 phút trước khúc mở màn sẽ giúp quý khách thưởng thức đồ uống nhẹ miễn phí.",
-        "ipa": "/ˈfɔːrməl blæk taɪ dres ɪz ˈkʌstəˌmeri, ənd ərˈaɪvɪŋ ˈfɔːrti ˈmɪnəts bɪˈfɔːr ði ˈoʊvərtʃər wɪl əˈlaʊ juː tuː ˌenˈdʒɔɪ ˌkɑːmpləˈmentəri rəˈfreʃmənts./",
+        "ipa": "/ˈfɔːməl blæk taɪ dres ɪz ˈkʌstəˌmeri, ənd əˈaɪvɪŋ ˈfɔːti ˈmɪnəts bɪˈfɔː ði ˈəʊvətʃə wɪl əˈlaʊ juː tuː ˌenˈdʒɔɪ ˌkɒmpləˈmentəri rəˈfreʃmənts./",
         "startTime": 83,
         "endTime": 91.2,
         "duration": 8.2,
@@ -6633,97 +6637,97 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Formal",
             "start": 0,
-            "end": 357
+            "end": 363
           },
           {
             "word": "black-tie",
-            "start": 432,
-            "end": 968
+            "start": 381,
+            "end": 820
           },
           {
             "word": "dress",
-            "start": 863,
-            "end": 1161
+            "start": 838,
+            "end": 1163
           },
           {
             "word": "is",
-            "start": 1295,
-            "end": 1445
+            "start": 1181,
+            "end": 1392
           },
           {
             "word": "customary,",
-            "start": 1726,
-            "end": 2322
+            "start": 1410,
+            "end": 1887
           },
           {
             "word": "and",
-            "start": 2158,
-            "end": 2337
+            "start": 1905,
+            "end": 2154
           },
           {
             "word": "arriving",
-            "start": 2589,
-            "end": 3066
+            "start": 2172,
+            "end": 2611
           },
           {
             "word": "forty",
-            "start": 3021,
-            "end": 3319
+            "start": 2629,
+            "end": 2954
           },
           {
             "word": "minutes",
-            "start": 3453,
-            "end": 3870
+            "start": 2972,
+            "end": 3373
           },
           {
             "word": "before",
-            "start": 3884,
-            "end": 4241
+            "start": 3391,
+            "end": 3754
           },
           {
             "word": "the",
-            "start": 4316,
-            "end": 4495
+            "start": 3772,
+            "end": 4021
           },
           {
             "word": "overture",
-            "start": 4747,
-            "end": 5224
+            "start": 4039,
+            "end": 4478
           },
           {
             "word": "will",
-            "start": 5179,
-            "end": 5417
+            "start": 4496,
+            "end": 4783
           },
           {
             "word": "allow",
-            "start": 5611,
-            "end": 5909
+            "start": 4801,
+            "end": 5126
           },
           {
             "word": "you",
-            "start": 6042,
-            "end": 6221
+            "start": 5144,
+            "end": 5393
           },
           {
             "word": "to",
-            "start": 6474,
-            "end": 6624
+            "start": 5411,
+            "end": 5622
           },
           {
             "word": "enjoy",
-            "start": 6905,
-            "end": 7203
+            "start": 5640,
+            "end": 5965
           },
           {
             "word": "complimentary",
-            "start": 7337,
-            "end": 8111
+            "start": 5983,
+            "end": 6612
           },
           {
             "word": "refreshments.",
-            "start": 7768,
-            "end": 8200
+            "start": 6630,
+            "end": 7221
           }
         ]
       },
@@ -6733,7 +6737,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Please invoice all concert admissions, chauffeur charges, and dining incidentals straight to our presidential penthouse account.",
         "vietnamese": "Xin hãy xuất hóa đơn toàn bộ vé hòa nhạc, chi phí tài xế và các khoản ăn uống trực tiếp vào tài khoản phòng penthouse tổng thống của chúng tôi.",
         "translation": "Xin hãy xuất hóa đơn toàn bộ vé hòa nhạc, chi phí tài xế và các khoản ăn uống trực tiếp vào tài khoản phòng penthouse tổng thống của chúng tôi.",
-        "ipa": "/pliːz ˈɪnvɔɪs ɔːl ˈkɑːnsərt ædˈmɪʃənz, ʃoʊˈfɜːr ˈtʃɑːrdʒəz, ənd ˈdaɪnɪŋ ˌɪnsɪˈdentəlz streɪt tuː ˈaʊər ˌprezəˈdenʃəl ˈpentˌhaʊs əˈkaʊnt./",
+        "ipa": "/pliːz ˈɪnvɔɪs ɔːl ˈkɒnsət ædˈmɪʃənz, ʃəʊˈfɜː ˈtʃɑːdʒəz, ənd ˈdaɪnɪŋ ˌɪnsɪˈdentəlz streɪt tuː ˈaʊə ˌprezəˈdenʃəl ˈpentˌhaʊs əˈkaʊnt./",
         "startTime": 92,
         "endTime": 99.8,
         "duration": 7.8,
@@ -6741,82 +6745,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Please",
             "start": 0,
-            "end": 352
+            "end": 363
           },
           {
             "word": "invoice",
-            "start": 487,
-            "end": 898
+            "start": 381,
+            "end": 782
           },
           {
             "word": "all",
-            "start": 975,
-            "end": 1151
+            "start": 800,
+            "end": 1049
           },
           {
             "word": "concert",
-            "start": 1462,
-            "end": 1873
+            "start": 1067,
+            "end": 1468
           },
           {
             "word": "admissions,",
-            "start": 1950,
-            "end": 2595
+            "start": 1486,
+            "end": 2001
           },
           {
             "word": "chauffeur",
-            "start": 2437,
-            "end": 2965
+            "start": 2019,
+            "end": 2496
           },
           {
             "word": "charges,",
-            "start": 2925,
-            "end": 3394
+            "start": 2514,
+            "end": 2915
           },
           {
             "word": "and",
-            "start": 3412,
-            "end": 3588
+            "start": 2933,
+            "end": 3182
           },
           {
             "word": "dining",
-            "start": 3900,
-            "end": 4252
+            "start": 3200,
+            "end": 3563
           },
           {
             "word": "incidentals",
-            "start": 4387,
-            "end": 5032
+            "start": 3581,
+            "end": 4134
           },
           {
             "word": "straight",
-            "start": 4875,
-            "end": 5344
+            "start": 4152,
+            "end": 4591
           },
           {
             "word": "to",
-            "start": 5362,
-            "end": 5512
+            "start": 4609,
+            "end": 4820
           },
           {
             "word": "our",
-            "start": 5850,
-            "end": 6026
+            "start": 4838,
+            "end": 5087
           },
           {
             "word": "presidential",
-            "start": 6337,
-            "end": 7041
+            "start": 5105,
+            "end": 5696
           },
           {
             "word": "penthouse",
-            "start": 6825,
-            "end": 7353
+            "start": 5714,
+            "end": 6191
           },
           {
             "word": "account.",
-            "start": 7312,
-            "end": 7781
+            "start": 6209,
+            "end": 6610
           }
         ]
       },
@@ -6826,7 +6830,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "All expenditures will be posted transparently to your folio, and I will hand-deliver your golden embossed tickets by four o'clock.",
         "vietnamese": "Mọi khoản chi tiêu sẽ được ghi nhận minh bạch vào hồ sơ phòng của ông, và tôi sẽ trao tận tay vé mạ vàng trước 4 giờ chiều.",
         "translation": "Mọi khoản chi tiêu sẽ được ghi nhận minh bạch vào hồ sơ phòng của ông, và tôi sẽ trao tận tay vé mạ vàng trước 4 giờ chiều.",
-        "ipa": "/ɔːl ɪkˈspendətʃərz wɪl biː ˈpoʊstɪd trænˈsperəntli tuː jɔːr ˈfoʊˌliːoʊ, ənd aɪ wɪl hænd dɪˈlɪvər jɔːr ˈɡoʊldən ɪmˈbɔːst ˈtɪkəts baɪ fɔːr əˈklɑːk./",
+        "ipa": "/ɔːl ɪkˈspendətʃəz wɪl biː ˈpəʊstɪd trænˈsperəntli tuː jɔː ˈfəʊˌliːəʊ, ənd aɪ wɪl hænd dɪˈlɪvə jɔː ˈɡəʊldən ɪmˈbɔːst ˈtɪkəts baɪ fɔː əˈklɒk./",
         "startTime": 100.5,
         "endTime": 108.5,
         "duration": 8,
@@ -6834,102 +6838,102 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "All",
             "start": 0,
-            "end": 184
+            "end": 249
           },
           {
             "word": "expenditures",
-            "start": 400,
-            "end": 1135
+            "start": 267,
+            "end": 858
           },
           {
             "word": "will",
-            "start": 800,
-            "end": 1045
+            "start": 876,
+            "end": 1163
           },
           {
             "word": "be",
-            "start": 1200,
-            "end": 1350
+            "start": 1181,
+            "end": 1392
           },
           {
             "word": "posted",
-            "start": 1600,
-            "end": 1968
+            "start": 1410,
+            "end": 1773
           },
           {
             "word": "transparently",
-            "start": 2000,
-            "end": 2796
+            "start": 1791,
+            "end": 2420
           },
           {
             "word": "to",
-            "start": 2400,
-            "end": 2550
+            "start": 2438,
+            "end": 2649
           },
           {
             "word": "your",
-            "start": 2800,
-            "end": 3045
+            "start": 2667,
+            "end": 2954
           },
           {
             "word": "folio,",
-            "start": 3200,
-            "end": 3568
+            "start": 2972,
+            "end": 3297
           },
           {
             "word": "and",
-            "start": 3600,
-            "end": 3784
+            "start": 3315,
+            "end": 3564
           },
           {
             "word": "I",
-            "start": 4000,
-            "end": 4150
+            "start": 3582,
+            "end": 3793
           },
           {
             "word": "will",
-            "start": 4400,
-            "end": 4645
+            "start": 3811,
+            "end": 4098
           },
           {
             "word": "hand-deliver",
-            "start": 4800,
-            "end": 5535
+            "start": 4116,
+            "end": 4669
           },
           {
             "word": "your",
-            "start": 5200,
-            "end": 5445
+            "start": 4687,
+            "end": 4974
           },
           {
             "word": "golden",
-            "start": 5600,
-            "end": 5968
+            "start": 4992,
+            "end": 5355
           },
           {
             "word": "embossed",
-            "start": 6000,
-            "end": 6490
+            "start": 5373,
+            "end": 5812
           },
           {
             "word": "tickets",
-            "start": 6400,
-            "end": 6829
+            "start": 5830,
+            "end": 6231
           },
           {
             "word": "by",
-            "start": 6800,
-            "end": 6950
+            "start": 6249,
+            "end": 6460
           },
           {
             "word": "four",
-            "start": 7200,
-            "end": 7445
+            "start": 6478,
+            "end": 6765
           },
           {
             "word": "o'clock.",
-            "start": 7600,
-            "end": 8000
+            "start": 6783,
+            "end": 7146
           }
         ]
       },
@@ -6939,7 +6943,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Your white-glove hospitality is precisely why the Grand Regency is our family's favorite sanctuary in the city.",
         "vietnamese": "Lòng hiếu khách chu đáo của các bạn chính là lý do Grand Regency luôn là điểm dừng chân yêu thích của gia đình chúng tôi tại thành phố.",
         "translation": "Lòng hiếu khách chu đáo của các bạn chính là lý do Grand Regency luôn là điểm dừng chân yêu thích của gia đình chúng tôi tại thành phố.",
-        "ipa": "/jɔːr waɪt ɡlʌv ˌhɑːspəˈtæləti ɪz prɪˈsaɪsli waɪ ðə ɡrænd ˈriːdʒənsi ɪz ˈaʊər ˈfæməliz ˈfeɪvərɪt ˈsæŋktʃuˌeri ɪn ðə ˈsɪti./",
+        "ipa": "/jɔː waɪt ɡlʌv ˌhɒspəˈtæləti ɪz prɪˈsaɪsli waɪ ðə ɡrænd ˈriːdʒənsi ɪz ˈaʊə ˈfæməliz ˈfeɪvərɪt ˈsæŋktʃuˌeri ɪn ðə ˈsɪti./",
         "startTime": 109.5,
         "endTime": 116.5,
         "duration": 7,
@@ -6947,87 +6951,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Your",
             "start": 0,
-            "end": 251
+            "end": 287
           },
           {
             "word": "white-glove",
-            "start": 412,
-            "end": 1101
+            "start": 305,
+            "end": 820
           },
           {
             "word": "hospitality",
-            "start": 824,
-            "end": 1513
+            "start": 838,
+            "end": 1391
           },
           {
             "word": "is",
-            "start": 1235,
-            "end": 1385
+            "start": 1409,
+            "end": 1620
           },
           {
             "word": "precisely",
-            "start": 1647,
-            "end": 2211
+            "start": 1638,
+            "end": 2115
           },
           {
             "word": "why",
-            "start": 2059,
-            "end": 2247
+            "start": 2133,
+            "end": 2382
           },
           {
             "word": "the",
-            "start": 2471,
-            "end": 2659
+            "start": 2400,
+            "end": 2649
           },
           {
             "word": "Grand",
-            "start": 2882,
-            "end": 3195
+            "start": 2667,
+            "end": 2992
           },
           {
             "word": "Regency",
-            "start": 3294,
-            "end": 3732
+            "start": 3010,
+            "end": 3411
           },
           {
             "word": "is",
-            "start": 3706,
-            "end": 3856
+            "start": 3429,
+            "end": 3640
           },
           {
             "word": "our",
-            "start": 4118,
-            "end": 4306
+            "start": 3658,
+            "end": 3907
           },
           {
             "word": "family's",
-            "start": 4529,
-            "end": 5030
+            "start": 3925,
+            "end": 4326
           },
           {
             "word": "favorite",
-            "start": 4941,
-            "end": 5442
+            "start": 4344,
+            "end": 4783
           },
           {
             "word": "sanctuary",
-            "start": 5353,
-            "end": 5917
+            "start": 4801,
+            "end": 5278
           },
           {
             "word": "in",
-            "start": 5765,
-            "end": 5915
+            "start": 5296,
+            "end": 5507
           },
           {
             "word": "the",
-            "start": 6176,
-            "end": 6364
+            "start": 5525,
+            "end": 5774
           },
           {
             "word": "city.",
-            "start": 6588,
-            "end": 6901
+            "start": 5792,
+            "end": 6079
           }
         ]
       }
@@ -7049,7 +7053,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "A rental compact car picked up at the airport terminal",
           "A chartered scenic helicopter transfer departing from the downtown helipad",
-          "A public commuter train departing from the central railway station",
+          "A public intercity commuter train departing hourly from the main central railway station platform",
           "A guided bicycle tour along the regional highway system"
         ],
         "correctIndex": 1,
@@ -7058,7 +7062,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "question": "In high-end luxury hospitality, what does the term 'bespoke' signify?",
         "options": [
-          "Mass-produced merchandise sold through automated lobby vending machines",
+          "Standard mass-produced retail merchandise sold exclusively through automated hotel lobby vending machines",
           "A heavily discounted package offered to budget travelers during winter",
           "Custom-crafted, tailor-made, and uniquely personalized to individual client specifications",
           "A rigid hotel policy that cannot be altered under any circumstances"
@@ -7070,7 +7074,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "How will the concierge deliver the final booking documentation to the guests?",
         "options": [
           "By posting a public announcement in the main hotel dining room",
-          "By sending an informal text message after midnight to their cell phone",
+          "By sending an informal late-night reminder text message after midnight directly to their personal cell phone",
           "By leaving vouchers on the reception counter for self-pickup",
           "By presenting an engraved leather-bound itinerary folder directly to the Presidential Suite"
         ],
@@ -7095,7 +7099,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "A rental compact car picked up at the airport terminal",
           "A chartered scenic helicopter transfer departing from the downtown helipad",
-          "A public commuter train departing from the central railway station",
+          "A public intercity commuter train departing hourly from the main central railway station platform",
           "A guided bicycle tour along the regional highway system"
         ],
         "correctIndex": 1,
@@ -7104,7 +7108,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "question": "In high-end luxury hospitality, what does the term 'bespoke' signify?",
         "options": [
-          "Mass-produced merchandise sold through automated lobby vending machines",
+          "Standard mass-produced retail merchandise sold exclusively through automated hotel lobby vending machines",
           "A heavily discounted package offered to budget travelers during winter",
           "Custom-crafted, tailor-made, and uniquely personalized to individual client specifications",
           "A rigid hotel policy that cannot be altered under any circumstances"
@@ -7116,22 +7120,23 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "How will the concierge deliver the final booking documentation to the guests?",
         "options": [
           "By posting a public announcement in the main hotel dining room",
-          "By sending an informal text message after midnight to their cell phone",
+          "By sending an informal late-night reminder text message after midnight directly to their personal cell phone",
           "By leaving vouchers on the reception counter for self-pickup",
           "By presenting an engraved leather-bound itinerary folder directly to the Presidential Suite"
         ],
         "correctIndex": 3,
         "explanation": "The concierge pledges: 'Our team will deliver a leather-bound confirmation portfolio directly to your Presidential Suite before evening cocktails.'"
       }
-    ]
+    ],
+    "accent": "en-AU"
   },
   {
     "id": "shadow_ext_006",
     "title": "University Thesis Advisory & Research Methodology Defense",
-    "audio_url": "tts://en-US",
-    "audioUrl": "tts://en-US",
+    "audio_url": "tts://en-GB",
+    "audioUrl": "tts://en-GB",
     "level": "Hard",
-    "duration": "3:25",
+    "duration": "2:01",
     "category": "Academic & Higher Education",
     "tags": [
       "Thesis",
@@ -7143,7 +7148,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "methodology",
         "ipa": "/ˌmeθ.əˈdɑː.lə.dʒi/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "phương pháp luận nghiên cứu",
         "meaning": "phương pháp luận nghiên cứu",
         "example": "The qualitative research methodology was rigorous."
@@ -7159,7 +7164,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "dissertation",
         "ipa": "/ˌdɪs.ɚˈteɪ.ʃən/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "luận văn tiến sĩ / thạc sĩ",
         "meaning": "luận văn tiến sĩ / thạc sĩ",
         "example": "She defended her doctoral dissertation with distinction."
@@ -7167,7 +7172,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "variable",
         "ipa": "/ˈver.i.ə.bəl/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "biến số trong mô hình nghiên cứu",
         "meaning": "biến số trong mô hình nghiên cứu",
         "example": "Income was treated as an independent variable."
@@ -7180,105 +7185,105 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Please come in, Marcus. I have thoroughly reviewed the preliminary draft of your master's dissertation on renewable energy microgrids.",
         "vietnamese": "Mời em vào, Marcus. Thầy đã đọc kỹ bản thảo sơ bộ luận văn thạc sĩ của em về lưới điện vi mô năng lượng tái tạo.",
         "translation": "Mời em vào, Marcus. Thầy đã đọc kỹ bản thảo sơ bộ luận văn thạc sĩ của em về lưới điện vi mô năng lượng tái tạo.",
-        "ipa": "/pliːz kʌm ɪn, ˈmɑːrkəs. aɪ hæv ˈθɜːroʊli riˈvjuːd ðə prɪˈlɪməˌneri dræft ʌv jɔːr ˈmæstərz ˌdɪsərˈteɪʃən ɑːn riˈnuːəbəl ˈenərdʒi ˈmaɪkroʊˌɡrɪdz./",
+        "ipa": "/pliːz kʌm ɪn, ˈmɑːkəs. aɪ hæv ˈθɜːrəʊli riˈvjuːd ðə prɪˈlɪməˌneri dræft ʌv jɔː ˈmæstəz ˌdɪsəˈteɪʃən ɒn riˈnuːəbəl ˈenədʒi ˈmaɪkrəʊˌɡrɪdz./",
         "startTime": 0,
-        "endTime": 7,
-        "duration": 7,
+        "endTime": 7.5,
+        "duration": 7.5,
         "wordTimings": [
           {
             "word": "Please",
             "start": 0,
-            "end": 308
+            "end": 363
           },
           {
             "word": "come",
-            "start": 368,
-            "end": 573
+            "start": 381,
+            "end": 668
           },
           {
             "word": "in,",
-            "start": 737,
-            "end": 891
+            "start": 686,
+            "end": 897
           },
           {
             "word": "Marcus.",
-            "start": 1105,
-            "end": 1464
+            "start": 915,
+            "end": 1278
           },
           {
             "word": "I",
-            "start": 1474,
-            "end": 1624
+            "start": 1296,
+            "end": 1507
           },
           {
             "word": "have",
-            "start": 1842,
-            "end": 2047
+            "start": 1525,
+            "end": 1812
           },
           {
             "word": "thoroughly",
-            "start": 2211,
-            "end": 2724
+            "start": 1830,
+            "end": 2345
           },
           {
             "word": "reviewed",
-            "start": 2579,
-            "end": 2989
+            "start": 2363,
+            "end": 2802
           },
           {
             "word": "the",
-            "start": 2947,
-            "end": 3101
+            "start": 2820,
+            "end": 3069
           },
           {
             "word": "preliminary",
-            "start": 3316,
-            "end": 3880
+            "start": 3087,
+            "end": 3640
           },
           {
             "word": "draft",
-            "start": 3684,
-            "end": 3940
+            "start": 3658,
+            "end": 3983
           },
           {
             "word": "of",
-            "start": 4053,
-            "end": 4203
+            "start": 4001,
+            "end": 4212
           },
           {
             "word": "your",
-            "start": 4421,
-            "end": 4626
+            "start": 4230,
+            "end": 4517
           },
           {
             "word": "master's",
-            "start": 4789,
-            "end": 5199
+            "start": 4535,
+            "end": 4936
           },
           {
             "word": "dissertation",
-            "start": 5158,
-            "end": 5774
+            "start": 4954,
+            "end": 5545
           },
           {
             "word": "on",
-            "start": 5526,
-            "end": 5676
+            "start": 5563,
+            "end": 5774
           },
           {
             "word": "renewable",
-            "start": 5895,
-            "end": 6357
+            "start": 5792,
+            "end": 6269
           },
           {
             "word": "energy",
-            "start": 6263,
-            "end": 6571
+            "start": 6287,
+            "end": 6650
           },
           {
             "word": "microgrids.",
-            "start": 6632,
-            "end": 7000
+            "start": 6668,
+            "end": 7183
           }
         ]
       },
@@ -7288,110 +7293,110 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Thank you for taking the time to review it, Professor Higgins. I was slightly anxious about the statistical validation section.",
         "vietnamese": "Em cảm ơn thầy đã dành thời gian đọc ạ, thưa Giáo sư Higgins. Em có chút lo lắng về phần kiểm định thống kê.",
         "translation": "Em cảm ơn thầy đã dành thời gian đọc ạ, thưa Giáo sư Higgins. Em có chút lo lắng về phần kiểm định thống kê.",
-        "ipa": "/θæŋk juː fɔːr ˈteɪkɪŋ ðə taɪm tuː ˌriːˈvjuː ɪt, prəˈfesər ˈhɪɡɪnz. aɪ wɑːz ˈslaɪtli ˈæŋkʃəs əˈbaʊt ðə stəˈtɪstɪkəl ˌvæləˈdeɪʃən ˈsekʃən./",
-        "startTime": 8,
-        "endTime": 14.5,
-        "duration": 6.5,
+        "ipa": "/θæŋk juː fɔː ˈteɪkɪŋ ðə taɪm tuː ˌriːˈvjuː ɪt, prəˈfesə ˈhɪɡɪnz. aɪ wɒz ˈslaɪtli ˈæŋkʃəs əˈbaʊt ðə stəˈtɪstɪkəl ˌvæləˈdeɪʃən ˈsekʃən./",
+        "startTime": 8.1,
+        "endTime": 15.5,
+        "duration": 7.4,
         "wordTimings": [
           {
             "word": "Thank",
             "start": 0,
-            "end": 256
+            "end": 325
           },
           {
             "word": "you",
-            "start": 325,
-            "end": 478
+            "start": 343,
+            "end": 592
           },
           {
             "word": "for",
-            "start": 650,
-            "end": 803
+            "start": 610,
+            "end": 859
           },
           {
             "word": "taking",
-            "start": 975,
-            "end": 1282
+            "start": 877,
+            "end": 1240
           },
           {
             "word": "the",
-            "start": 1300,
-            "end": 1453
+            "start": 1258,
+            "end": 1507
           },
           {
             "word": "time",
-            "start": 1625,
-            "end": 1830
+            "start": 1525,
+            "end": 1812
           },
           {
             "word": "to",
-            "start": 1950,
-            "end": 2100
+            "start": 1830,
+            "end": 2041
           },
           {
             "word": "review",
-            "start": 2275,
-            "end": 2582
+            "start": 2059,
+            "end": 2422
           },
           {
             "word": "it,",
-            "start": 2600,
-            "end": 2753
+            "start": 2440,
+            "end": 2651
           },
           {
             "word": "Professor",
-            "start": 2925,
-            "end": 3385
+            "start": 2669,
+            "end": 3146
           },
           {
             "word": "Higgins.",
-            "start": 3250,
-            "end": 3659
+            "start": 3164,
+            "end": 3565
           },
           {
             "word": "I",
-            "start": 3575,
-            "end": 3725
+            "start": 3583,
+            "end": 3794
           },
           {
             "word": "was",
-            "start": 3900,
-            "end": 4053
+            "start": 3812,
+            "end": 4061
           },
           {
             "word": "slightly",
-            "start": 4225,
-            "end": 4634
+            "start": 4079,
+            "end": 4518
           },
           {
             "word": "anxious",
-            "start": 4550,
-            "end": 4908
+            "start": 4536,
+            "end": 4937
           },
           {
             "word": "about",
-            "start": 4875,
-            "end": 5131
+            "start": 4955,
+            "end": 5280
           },
           {
             "word": "the",
-            "start": 5200,
-            "end": 5353
+            "start": 5298,
+            "end": 5547
           },
           {
             "word": "statistical",
-            "start": 5525,
-            "end": 6088
+            "start": 5565,
+            "end": 6118
           },
           {
             "word": "validation",
-            "start": 5850,
-            "end": 6362
+            "start": 6136,
+            "end": 6651
           },
           {
             "word": "section.",
-            "start": 6175,
-            "end": 6500
+            "start": 6669,
+            "end": 7070
           }
         ]
       },
@@ -7401,100 +7406,100 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Your regression analysis is methodologically sound, but I suggest expanding your sample size to encompass rural decentralized installations.",
         "vietnamese": "Phân tích hồi quy của em rất vững về mặt phương pháp luận, nhưng thầy khuyên em nên mở rộng cỡ mẫu để bao quát cả các hệ thống lắp đặt phân tán ở nông thôn.",
         "translation": "Phân tích hồi quy của em rất vững về mặt phương pháp luận, nhưng thầy khuyên em nên mở rộng cỡ mẫu để bao quát cả các hệ thống lắp đặt phân tán ở nông thôn.",
-        "ipa": "/jɔːr rəˈɡreʃən əˈnæləsəs ɪz ˌmeθədəˈlɑːdʒɪkli saʊnd, bʌt aɪ səˈdʒest ɪkˈspændɪŋ jɔːr ˈsæmpəl saɪz tuː enˈkʌmpəs ˈrʊrəl dɪˈsentrəˌlaɪzd ˌɪnstəˈleɪʃənz./",
-        "startTime": 15.5,
-        "endTime": 23.5,
+        "ipa": "/jɔː rəˈɡreʃən əˈnæləsəs ɪz ˌmeθədəˈlɒdʒɪkli saʊnd, bʌt aɪ səˈdʒest ɪkˈspændɪŋ jɔː ˈsæmpəl saɪz tuː enˈkʌmpəs ˈrʊrəl dɪˈsentrəˌlaɪzd ˌɪnstəˈleɪʃənz./",
+        "startTime": 16.1,
+        "endTime": 24.1,
         "duration": 8,
         "wordTimings": [
           {
             "word": "Your",
             "start": 0,
-            "end": 221
+            "end": 287
           },
           {
             "word": "regression",
-            "start": 444,
-            "end": 997
+            "start": 305,
+            "end": 820
           },
           {
             "word": "analysis",
-            "start": 889,
-            "end": 1331
+            "start": 838,
+            "end": 1277
           },
           {
             "word": "is",
-            "start": 1333,
-            "end": 1483
+            "start": 1295,
+            "end": 1506
           },
           {
             "word": "methodologically",
-            "start": 1778,
-            "end": 2663
+            "start": 1524,
+            "end": 2204
           },
           {
             "word": "sound,",
             "start": 2222,
-            "end": 2554
+            "end": 2547
           },
           {
             "word": "but",
-            "start": 2667,
-            "end": 2833
+            "start": 2565,
+            "end": 2814
           },
           {
             "word": "I",
-            "start": 3111,
-            "end": 3261
+            "start": 2832,
+            "end": 3043
           },
           {
             "word": "suggest",
-            "start": 3556,
-            "end": 3943
+            "start": 3061,
+            "end": 3462
           },
           {
             "word": "expanding",
-            "start": 4000,
-            "end": 4498
+            "start": 3480,
+            "end": 3957
           },
           {
             "word": "your",
-            "start": 4444,
-            "end": 4665
+            "start": 3975,
+            "end": 4262
           },
           {
             "word": "sample",
-            "start": 4889,
-            "end": 5221
+            "start": 4280,
+            "end": 4643
           },
           {
             "word": "size",
-            "start": 5333,
-            "end": 5554
+            "start": 4661,
+            "end": 4948
           },
           {
             "word": "to",
-            "start": 5778,
-            "end": 5928
+            "start": 4966,
+            "end": 5177
           },
           {
             "word": "encompass",
-            "start": 6222,
-            "end": 6720
+            "start": 5195,
+            "end": 5672
           },
           {
             "word": "rural",
-            "start": 6667,
-            "end": 6943
+            "start": 5690,
+            "end": 6015
           },
           {
             "word": "decentralized",
-            "start": 7111,
-            "end": 7830
+            "start": 6033,
+            "end": 6662
           },
           {
             "word": "installations.",
-            "start": 7556,
-            "end": 8000
+            "start": 6680,
+            "end": 7309
           }
         ]
       },
@@ -7504,105 +7509,105 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "That makes total sense. I can incorporate dataset telemetry from the Northern Regional cooperative over the past three quarters.",
         "vietnamese": "Điều đó rất hợp lý ạ. Em có thể bổ sung dữ liệu đo từ xa từ hợp tác xã khu vực phía Bắc trong 3 quý vừa qua.",
         "translation": "Điều đó rất hợp lý ạ. Em có thể bổ sung dữ liệu đo từ xa từ hợp tác xã khu vực phía Bắc trong 3 quý vừa qua.",
-        "ipa": "/ðæt meɪks ˈtoʊtəl sens. aɪ kæn ˌɪnˈkɔːrpərˌeɪt ˈdeɪtəˌset təˈlemətri frʌm ðə ˈnɔːrðərn ˈriːdʒənəl koʊˈɑːpərˌeɪtɪv ˈoʊvər ðə pæst θriː ˈkwɔːrtərz./",
-        "startTime": 24.5,
-        "endTime": 31.8,
-        "duration": 7.3,
+        "ipa": "/ðæt meɪks ˈtəʊtəl sens. aɪ kæn ˌɪnˈkɔːpərˌeɪt ˈdeɪtəˌset təˈlemətri frʌm ðə ˈnɔːðən ˈriːdʒənəl kəʊˈɒpərˌeɪtɪv ˈəʊvə ðə pæst θriː ˈkwɔːtəz./",
+        "startTime": 24.7,
+        "endTime": 32.1,
+        "duration": 7.4,
         "wordTimings": [
           {
             "word": "That",
             "start": 0,
-            "end": 226
+            "end": 287
           },
           {
             "word": "makes",
-            "start": 384,
-            "end": 666
+            "start": 305,
+            "end": 630
           },
           {
             "word": "total",
-            "start": 768,
-            "end": 1050
+            "start": 648,
+            "end": 973
           },
           {
             "word": "sense.",
-            "start": 1153,
-            "end": 1491
+            "start": 991,
+            "end": 1316
           },
           {
             "word": "I",
-            "start": 1537,
-            "end": 1687
+            "start": 1334,
+            "end": 1545
           },
           {
             "word": "can",
-            "start": 1921,
-            "end": 2090
+            "start": 1563,
+            "end": 1812
           },
           {
             "word": "incorporate",
-            "start": 2305,
-            "end": 2926
+            "start": 1830,
+            "end": 2383
           },
           {
             "word": "dataset",
-            "start": 2689,
-            "end": 3084
+            "start": 2401,
+            "end": 2802
           },
           {
             "word": "telemetry",
-            "start": 3074,
-            "end": 3582
+            "start": 2820,
+            "end": 3297
           },
           {
             "word": "from",
-            "start": 3458,
-            "end": 3684
+            "start": 3315,
+            "end": 3602
           },
           {
             "word": "the",
-            "start": 3842,
-            "end": 4011
+            "start": 3620,
+            "end": 3869
           },
           {
             "word": "Northern",
-            "start": 4226,
-            "end": 4677
+            "start": 3887,
+            "end": 4326
           },
           {
             "word": "Regional",
-            "start": 4611,
-            "end": 5062
+            "start": 4344,
+            "end": 4783
           },
           {
             "word": "cooperative",
-            "start": 4995,
-            "end": 5616
+            "start": 4801,
+            "end": 5354
           },
           {
             "word": "over",
-            "start": 5379,
-            "end": 5605
+            "start": 5372,
+            "end": 5659
           },
           {
             "word": "the",
-            "start": 5763,
-            "end": 5932
+            "start": 5677,
+            "end": 5926
           },
           {
             "word": "past",
-            "start": 6147,
-            "end": 6373
+            "start": 5944,
+            "end": 6231
           },
           {
             "word": "three",
-            "start": 6532,
-            "end": 6814
+            "start": 6249,
+            "end": 6574
           },
           {
             "word": "quarters.",
-            "start": 6916,
-            "end": 7300
+            "start": 6592,
+            "end": 7031
           }
         ]
       },
@@ -7612,7 +7617,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Excellent. With that empirical enhancement, your research will be in prime condition for the departmental oral defense in November.",
         "vietnamese": "Rất tốt. Với sự bổ sung thực nghiệm đó, công trình của em sẽ ở điều kiện tối ưu cho buổi bảo vệ miệng cấp khoa vào tháng 11.",
         "translation": "Rất tốt. Với sự bổ sung thực nghiệm đó, công trình của em sẽ ở điều kiện tối ưu cho buổi bảo vệ miệng cấp khoa vào tháng 11.",
-        "ipa": "/ˈeksələnt. wɪð ðæt ˌemˈpɪrɪkəl enˈhænsmənt, jɔːr riˈsɜːrtʃ wɪl biː ɪn praɪm kənˈdɪʃən fɔːr ðə dɪˌpɑːrtˈmenəl ˈɔːrəl dɪˈfens ɪn noʊˈvembər./",
+        "ipa": "/ˈeksələnt. wɪð ðæt ˌemˈpɪrɪkəl enˈhænsmənt, jɔː riˈsɜːtʃ wɪl biː ɪn praɪm kənˈdɪʃən fɔː ðə dɪˌpɑːtˈmenəl ˈɔːrəl dɪˈfens ɪn nəʊˈvembə./",
         "startTime": 33,
         "endTime": 40.5,
         "duration": 7.5,
@@ -7620,97 +7625,97 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Excellent.",
             "start": 0,
-            "end": 564
+            "end": 477
           },
           {
             "word": "With",
-            "start": 395,
-            "end": 621
+            "start": 495,
+            "end": 782
           },
           {
             "word": "that",
-            "start": 789,
-            "end": 1015
+            "start": 800,
+            "end": 1087
           },
           {
             "word": "empirical",
-            "start": 1184,
-            "end": 1692
+            "start": 1105,
+            "end": 1582
           },
           {
             "word": "enhancement,",
-            "start": 1579,
-            "end": 2256
+            "start": 1600,
+            "end": 2153
           },
           {
             "word": "your",
-            "start": 1974,
-            "end": 2200
+            "start": 2171,
+            "end": 2458
           },
           {
             "word": "research",
-            "start": 2368,
-            "end": 2819
+            "start": 2476,
+            "end": 2915
           },
           {
             "word": "will",
-            "start": 2763,
-            "end": 2989
+            "start": 2933,
+            "end": 3220
           },
           {
             "word": "be",
-            "start": 3158,
-            "end": 3308
+            "start": 3238,
+            "end": 3449
           },
           {
             "word": "in",
-            "start": 3553,
-            "end": 3703
+            "start": 3467,
+            "end": 3678
           },
           {
             "word": "prime",
-            "start": 3947,
-            "end": 4229
+            "start": 3696,
+            "end": 4021
           },
           {
             "word": "condition",
-            "start": 4342,
-            "end": 4850
+            "start": 4039,
+            "end": 4516
           },
           {
             "word": "for",
-            "start": 4737,
-            "end": 4906
+            "start": 4534,
+            "end": 4783
           },
           {
             "word": "the",
-            "start": 5132,
-            "end": 5301
+            "start": 4801,
+            "end": 5050
           },
           {
             "word": "departmental",
-            "start": 5526,
-            "end": 6203
+            "start": 5068,
+            "end": 5659
           },
           {
             "word": "oral",
-            "start": 5921,
-            "end": 6147
+            "start": 5677,
+            "end": 5964
           },
           {
             "word": "defense",
-            "start": 6316,
-            "end": 6711
+            "start": 5982,
+            "end": 6383
           },
           {
             "word": "in",
-            "start": 6711,
-            "end": 6861
+            "start": 6401,
+            "end": 6612
           },
           {
             "word": "November.",
-            "start": 7105,
-            "end": 7500
+            "start": 6630,
+            "end": 7069
           }
         ]
       },
@@ -7720,7 +7725,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Should I also compute cross-sectional econometric models to evaluate capital expenditure sensitivity under volatile fossil fuel tariffs?",
         "vietnamese": "Em có nên tính toán thêm các mô hình kinh tế lượng cắt ngang để đánh giá độ nhạy của chi phí vốn dưới biểu giá nhiên liệu hóa thạch biến động không ạ?",
         "translation": "Em có nên tính toán thêm các mô hình kinh tế lượng cắt ngang để đánh giá độ nhạy của chi phí vốn dưới biểu giá nhiên liệu hóa thạch biến động không ạ?",
-        "ipa": "/ʃʊd aɪ ˈɔːlsoʊ kəmˈpjuːt krɔːs ˈsekʃənəl ɪˌkɑːnəˈmetrɪk ˈmɑːdəlz tuː ɪˈvæljuˌeɪt ˈkæpətəl ɪkˈspendətʃər ˌsensɪˈtɪvɪti ˈʌndər ˈvɑːlətəl ˈfɑːsəl ˈfjuːəl ˈterəfs?/",
+        "ipa": "/ʃʊd aɪ ˈɔːlsəʊ kəmˈpjuːt krɔːs ˈsekʃənəl ɪˌkɒnəˈmetrɪk ˈmɒdəlz tuː ɪˈvæljuˌeɪt ˈkæpətəl ɪkˈspendətʃə ˌsensɪˈtɪvɪti ˈʌndə ˈvɒlətəl ˈfɒsəl ˈfjuːəl ˈterəfs?/",
         "startTime": 41.5,
         "endTime": 49.5,
         "duration": 8,
@@ -7728,87 +7733,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Should",
             "start": 0,
-            "end": 340
+            "end": 363
           },
           {
             "word": "I",
-            "start": 471,
-            "end": 621
+            "start": 381,
+            "end": 592
           },
           {
             "word": "also",
-            "start": 941,
-            "end": 1168
+            "start": 610,
+            "end": 897
           },
           {
             "word": "compute",
-            "start": 1412,
-            "end": 1809
+            "start": 915,
+            "end": 1316
           },
           {
             "word": "cross-sectional",
-            "start": 1882,
-            "end": 2732
+            "start": 1334,
+            "end": 2001
           },
           {
             "word": "econometric",
-            "start": 2353,
-            "end": 2976
+            "start": 2019,
+            "end": 2572
           },
           {
             "word": "models",
-            "start": 2824,
-            "end": 3164
+            "start": 2590,
+            "end": 2953
           },
           {
             "word": "to",
-            "start": 3294,
-            "end": 3444
+            "start": 2971,
+            "end": 3182
           },
           {
             "word": "evaluate",
-            "start": 3765,
-            "end": 4218
+            "start": 3200,
+            "end": 3639
           },
           {
             "word": "capital",
-            "start": 4235,
-            "end": 4632
+            "start": 3657,
+            "end": 4058
           },
           {
             "word": "expenditure",
-            "start": 4706,
-            "end": 5329
+            "start": 4076,
+            "end": 4629
           },
           {
             "word": "sensitivity",
-            "start": 5176,
-            "end": 5799
+            "start": 4647,
+            "end": 5200
           },
           {
             "word": "under",
-            "start": 5647,
-            "end": 5930
+            "start": 5218,
+            "end": 5543
           },
           {
             "word": "volatile",
-            "start": 6118,
-            "end": 6571
+            "start": 5561,
+            "end": 6000
           },
           {
             "word": "fossil",
-            "start": 6588,
-            "end": 6928
+            "start": 6018,
+            "end": 6381
           },
           {
             "word": "fuel",
-            "start": 7059,
-            "end": 7286
+            "start": 6399,
+            "end": 6686
           },
           {
             "word": "tariffs?",
-            "start": 7529,
-            "end": 7982
+            "start": 6704,
+            "end": 7105
           }
         ]
       },
@@ -7818,7 +7823,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Conducting sensitivity analysis across differing interest rate scenarios will illuminate the fiscal viability of your smart microgrid architecture.",
         "vietnamese": "Thực hiện phân tích độ nhạy qua các kịch bản lãi suất khác nhau sẽ làm sáng tỏ tính khả thi về mặt tài chính của kiến trúc lưới điện vi mô thông minh của em.",
         "translation": "Thực hiện phân tích độ nhạy qua các kịch bản lãi suất khác nhau sẽ làm sáng tỏ tính khả thi về mặt tài chính của kiến trúc lưới điện vi mô thông minh của em.",
-        "ipa": "/kənˈdʌktɪŋ ˌsensɪˈtɪvɪti əˈnæləsəs əˈkrɔːs ˈdɪfərɪŋ ˈɪntrəst reɪt sɪˈnerioʊz wɪl ˌɪˈluːmɪnɪt ðə ˈfɪskəl vaɪəˈbɪləti ʌv jɔːr smɑːrt ˈmaɪkroʊˌɡrɪd ˈɑːrkəˌtektʃər./",
+        "ipa": "/kənˈdʌktɪŋ ˌsensɪˈtɪvɪti əˈnæləsəs əˈkrɔːs ˈdɪfərɪŋ ˈɪntrəst reɪt sɪˈneriəʊz wɪl ˌɪˈluːmɪnɪt ðə ˈfɪskəl vaɪəˈbɪləti ʌv jɔː smɑːt ˈmaɪkrəʊˌɡrɪd ˈɑːkəˌtektʃə./",
         "startTime": 50.5,
         "endTime": 59,
         "duration": 8.5,
@@ -7826,92 +7831,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Conducting",
             "start": 0,
-            "end": 556
+            "end": 515
           },
           {
             "word": "sensitivity",
-            "start": 472,
-            "end": 1083
+            "start": 533,
+            "end": 1086
           },
           {
             "word": "analysis",
-            "start": 944,
-            "end": 1389
+            "start": 1104,
+            "end": 1543
           },
           {
             "word": "across",
-            "start": 1417,
-            "end": 1750
+            "start": 1561,
+            "end": 1924
           },
           {
             "word": "differing",
-            "start": 1889,
-            "end": 2389
+            "start": 1942,
+            "end": 2419
           },
           {
             "word": "interest",
-            "start": 2361,
-            "end": 2806
+            "start": 2437,
+            "end": 2876
           },
           {
             "word": "rate",
-            "start": 2833,
-            "end": 3055
+            "start": 2894,
+            "end": 3181
           },
           {
             "word": "scenarios",
-            "start": 3306,
-            "end": 3806
+            "start": 3199,
+            "end": 3676
           },
           {
             "word": "will",
-            "start": 3778,
-            "end": 4000
+            "start": 3694,
+            "end": 3981
           },
           {
             "word": "illuminate",
-            "start": 4250,
-            "end": 4806
+            "start": 3999,
+            "end": 4514
           },
           {
             "word": "the",
-            "start": 4722,
-            "end": 4889
+            "start": 4532,
+            "end": 4781
           },
           {
             "word": "fiscal",
-            "start": 5194,
-            "end": 5527
+            "start": 4799,
+            "end": 5162
           },
           {
             "word": "viability",
-            "start": 5667,
-            "end": 6167
+            "start": 5180,
+            "end": 5657
           },
           {
             "word": "of",
-            "start": 6139,
-            "end": 6289
+            "start": 5675,
+            "end": 5886
           },
           {
             "word": "your",
-            "start": 6611,
-            "end": 6833
+            "start": 5904,
+            "end": 6191
           },
           {
             "word": "smart",
-            "start": 7083,
-            "end": 7361
+            "start": 6209,
+            "end": 6534
           },
           {
             "word": "microgrid",
-            "start": 7556,
-            "end": 8056
+            "start": 6552,
+            "end": 7029
           },
           {
             "word": "architecture.",
-            "start": 8028,
-            "end": 8500
+            "start": 7047,
+            "end": 7638
           }
         ]
       },
@@ -7921,7 +7926,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "I was somewhat hesitant whether my qualitative interviews with grid distribution managers might be judged as overly subjective.",
         "vietnamese": "Em có chút đắn đo liệu các cuộc phỏng vấn định tính của em với các giám đốc phân phối lưới điện có bị đánh giá là quá chủ quan không ạ.",
         "translation": "Em có chút đắn đo liệu các cuộc phỏng vấn định tính của em với các giám đốc phân phối lưới điện có bị đánh giá là quá chủ quan không ạ.",
-        "ipa": "/aɪ wɑːz ˈsʌmˈwʌt ˈhezɪtənt ˈweðər maɪ ˈkwɑːləˌteɪtɪv ˈɪntərˌvjuːz wɪð ɡrɪd ˌdɪstrəˈbjuːʃən ˈmænədʒərz maɪt biː dʒʌdʒd æz ˈoʊvərli səbˈdʒektɪv./",
+        "ipa": "/aɪ wɒz ˈsʌmˈwʌt ˈhezɪtənt ˈweðə maɪ ˈkwɒləˌteɪtɪv ˈɪntəˌvjuːz wɪð ɡrɪd ˌdɪstrəˈbjuːʃən ˈmænədʒəz maɪt biː dʒʌdʒd æz ˈəʊvəli səbˈdʒektɪv./",
         "startTime": 60,
         "endTime": 67.5,
         "duration": 7.5,
@@ -7929,92 +7934,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "I",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "was",
-            "start": 417,
-            "end": 591
+            "start": 229,
+            "end": 478
           },
           {
             "word": "somewhat",
-            "start": 833,
-            "end": 1297
+            "start": 496,
+            "end": 935
           },
           {
             "word": "hesitant",
-            "start": 1250,
-            "end": 1714
+            "start": 953,
+            "end": 1392
           },
           {
             "word": "whether",
-            "start": 1667,
-            "end": 2073
+            "start": 1410,
+            "end": 1811
           },
           {
             "word": "my",
-            "start": 2083,
-            "end": 2233
+            "start": 1829,
+            "end": 2040
           },
           {
             "word": "qualitative",
-            "start": 2500,
-            "end": 3138
+            "start": 2058,
+            "end": 2611
           },
           {
             "word": "interviews",
-            "start": 2917,
-            "end": 3497
+            "start": 2629,
+            "end": 3144
           },
           {
             "word": "with",
-            "start": 3333,
-            "end": 3565
+            "start": 3162,
+            "end": 3449
           },
           {
             "word": "grid",
-            "start": 3750,
-            "end": 3982
+            "start": 3467,
+            "end": 3754
           },
           {
             "word": "distribution",
-            "start": 4167,
-            "end": 4862
+            "start": 3772,
+            "end": 4363
           },
           {
             "word": "managers",
-            "start": 4583,
-            "end": 5047
+            "start": 4381,
+            "end": 4820
           },
           {
             "word": "might",
-            "start": 5000,
-            "end": 5290
+            "start": 4838,
+            "end": 5163
           },
           {
             "word": "be",
-            "start": 5417,
-            "end": 5567
+            "start": 5181,
+            "end": 5392
           },
           {
             "word": "judged",
-            "start": 5833,
-            "end": 6181
+            "start": 5410,
+            "end": 5773
           },
           {
             "word": "as",
-            "start": 6250,
-            "end": 6400
+            "start": 5791,
+            "end": 6002
           },
           {
             "word": "overly",
-            "start": 6667,
-            "end": 7015
+            "start": 6020,
+            "end": 6383
           },
           {
             "word": "subjective.",
-            "start": 7083,
-            "end": 7500
+            "start": 6401,
+            "end": 6916
           }
         ]
       },
@@ -8024,7 +8029,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Triangulating semi-structured interview qualitative transcripts with real-time supervisory control and data acquisition logs provides rock-solid validity.",
         "vietnamese": "Việc đối chiếu chéo các bản ghi phỏng vấn bán cấu trúc với nhật ký dữ liệu giám sát SCADA thời gian thực sẽ mang lại độ giá trị xác thực cực kỳ vững chắc.",
         "translation": "Việc đối chiếu chéo các bản ghi phỏng vấn bán cấu trúc với nhật ký dữ liệu giám sát SCADA thời gian thực sẽ mang lại độ giá trị xác thực cực kỳ vững chắc.",
-        "ipa": "/traɪˈæŋɡjəleɪtɪŋ ˈsemi ˈstrʌktʃərd ˈɪntərˌvjuː ˈkwɑːləˌteɪtɪv ˈtrænˌskrɪpts wɪð ˈriːlˌtaɪm ˌsuːpərˈvaɪzəri kənˈtroʊl ənd ˈdeɪtə ˌækwəˈzɪʃən lɔːɡz prəˈvaɪdz rɑːk ˈsɑːləd vəˈlɪdəti./",
+        "ipa": "/traɪˈæŋɡjəleɪtɪŋ ˈsemi ˈstrʌktʃəd ˈɪntəˌvjuː ˈkwɒləˌteɪtɪv ˈtrænˌskrɪpts wɪð ˈriːlˌtaɪm ˌsuːpəˈvaɪzəri kənˈtrəʊl ənd ˈdeɪtə ˌækwəˈzɪʃən lɔːɡz prəˈvaɪdz rɒk ˈsɒləd vəˈlɪdəti./",
         "startTime": 68.5,
         "endTime": 77.2,
         "duration": 8.7,
@@ -8032,82 +8037,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Triangulating",
             "start": 0,
-            "end": 692
+            "end": 629
           },
           {
             "word": "semi-structured",
-            "start": 544,
-            "end": 1342
+            "start": 647,
+            "end": 1314
           },
           {
             "word": "interview",
-            "start": 1088,
-            "end": 1567
+            "start": 1332,
+            "end": 1809
           },
           {
             "word": "qualitative",
-            "start": 1631,
-            "end": 2216
+            "start": 1827,
+            "end": 2380
           },
           {
             "word": "transcripts",
-            "start": 2175,
-            "end": 2760
+            "start": 2398,
+            "end": 2951
           },
           {
             "word": "with",
-            "start": 2719,
-            "end": 2932
+            "start": 2969,
+            "end": 3256
           },
           {
             "word": "real-time",
-            "start": 3263,
-            "end": 3742
+            "start": 3274,
+            "end": 3713
           },
           {
             "word": "supervisory",
-            "start": 3806,
-            "end": 4391
+            "start": 3731,
+            "end": 4284
           },
           {
             "word": "control",
-            "start": 4350,
-            "end": 4722
+            "start": 4302,
+            "end": 4703
           },
           {
             "word": "and",
-            "start": 4894,
-            "end": 5054
+            "start": 4721,
+            "end": 4970
           },
           {
             "word": "data",
-            "start": 5438,
-            "end": 5651
+            "start": 4988,
+            "end": 5275
           },
           {
             "word": "acquisition",
-            "start": 5981,
-            "end": 6566
+            "start": 5293,
+            "end": 5846
           },
           {
             "word": "logs",
-            "start": 6525,
-            "end": 6738
+            "start": 5864,
+            "end": 6151
           },
           {
             "word": "provides",
-            "start": 7069,
-            "end": 7495
+            "start": 6169,
+            "end": 6608
           },
           {
             "word": "rock-solid",
-            "start": 7613,
-            "end": 8145
+            "start": 6626,
+            "end": 7103
           },
           {
             "word": "validity.",
-            "start": 8156,
-            "end": 8635
+            "start": 7121,
+            "end": 7560
           }
         ]
       },
@@ -8117,7 +8122,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "That methodological triangulation resolves my primary concern and reinforces the academic rigor of my analytical framework.",
         "vietnamese": "Sự đối chiếu phương pháp luận đó giải quyết hoàn toàn mối lo lớn nhất của em và tăng cường tính chặt chẽ học thuật cho khung phân tích của em.",
         "translation": "Sự đối chiếu phương pháp luận đó giải quyết hoàn toàn mối lo lớn nhất của em và tăng cường tính chặt chẽ học thuật cho khung phân tích của em.",
-        "ipa": "/ðæt ˌmeθədəˈlɑːdʒɪkəl traɪˌæŋɡjuˈleɪʃən riˈzɑːlvz maɪ ˈpraɪˌmeri kənˈsɜːrn ənd ˌriːɪnˈfɔːrsɪz ði ˌækəˈdemɪk ˈrɪɡər ʌv maɪ ˌænəˈlɪtɪkəl ˈfreɪmˌwɜːrk./",
+        "ipa": "/ðæt ˌmeθədəˈlɒdʒɪkəl traɪˌæŋɡjuˈleɪʃən riˈzɒlvz maɪ ˈpraɪˌmeri kənˈsɜːn ənd ˌriːɪnˈfɔːsɪz ði ˌækəˈdemɪk ˈrɪɡə ʌv maɪ ˌænəˈlɪtɪkəl ˈfreɪmˌwɜːk./",
         "startTime": 78,
         "endTime": 85.5,
         "duration": 7.5,
@@ -8125,82 +8130,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "That",
             "start": 0,
-            "end": 236
+            "end": 287
           },
           {
             "word": "methodological",
-            "start": 469,
-            "end": 1295
+            "start": 305,
+            "end": 972
           },
           {
             "word": "triangulation",
-            "start": 938,
-            "end": 1705
+            "start": 990,
+            "end": 1619
           },
           {
             "word": "resolves",
-            "start": 1406,
-            "end": 1878
+            "start": 1637,
+            "end": 2076
           },
           {
             "word": "my",
-            "start": 1875,
-            "end": 2025
+            "start": 2094,
+            "end": 2305
           },
           {
             "word": "primary",
-            "start": 2344,
-            "end": 2757
+            "start": 2323,
+            "end": 2724
           },
           {
             "word": "concern",
-            "start": 2813,
-            "end": 3226
+            "start": 2742,
+            "end": 3143
           },
           {
             "word": "and",
-            "start": 3281,
-            "end": 3458
+            "start": 3161,
+            "end": 3410
           },
           {
             "word": "reinforces",
-            "start": 3750,
-            "end": 4340
+            "start": 3428,
+            "end": 3943
           },
           {
             "word": "the",
-            "start": 4219,
-            "end": 4396
+            "start": 3961,
+            "end": 4210
           },
           {
             "word": "academic",
-            "start": 4688,
-            "end": 5160
+            "start": 4228,
+            "end": 4667
           },
           {
             "word": "rigor",
-            "start": 5156,
-            "end": 5451
+            "start": 4685,
+            "end": 5010
           },
           {
             "word": "of",
-            "start": 5625,
-            "end": 5775
+            "start": 5028,
+            "end": 5239
           },
           {
             "word": "my",
-            "start": 6094,
-            "end": 6244
+            "start": 5257,
+            "end": 5468
           },
           {
             "word": "analytical",
-            "start": 6563,
-            "end": 7153
+            "start": 5486,
+            "end": 6001
           },
           {
             "word": "framework.",
-            "start": 7031,
-            "end": 7500
+            "start": 6019,
+            "end": 6496
           }
         ]
       },
@@ -8210,7 +8215,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "How are your conference presentation slides shaping up for the upcoming symposium evaluation session?",
         "vietnamese": "Các trang slide thuyết trình hội thảo của em đang được hoàn thiện ra sao cho buổi đánh giá hội nghị chuyên đề sắp tới?",
         "translation": "Các trang slide thuyết trình hội thảo của em đang được hoàn thiện ra sao cho buổi đánh giá hội nghị chuyên đề sắp tới?",
-        "ipa": "/haʊ ɑːr jɔːr ˈkɑːnfərəns ˌprezənˈteɪʃən slaɪdz ˈʃeɪpɪŋ ʌp fɔːr ði ˈʌpˌkʌmɪŋ sɪmˈpoʊziəm ɪˌvæljuˈeɪʃən ˈseʃən?/",
+        "ipa": "/haʊ ɑː jɔː ˈkɒnfərəns ˌprezənˈteɪʃən slaɪdz ˈʃeɪpɪŋ ʌp fɔː ði ˈʌpˌkʌmɪŋ sɪmˈpəʊziəm ɪˌvæljuˈeɪʃən ˈseʃən?/",
         "startTime": 86.5,
         "endTime": 93,
         "duration": 6.5,
@@ -8218,72 +8223,72 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "How",
             "start": 0,
-            "end": 188
+            "end": 249
           },
           {
             "word": "are",
-            "start": 464,
-            "end": 652
+            "start": 267,
+            "end": 516
           },
           {
             "word": "your",
-            "start": 929,
-            "end": 1180
+            "start": 534,
+            "end": 821
           },
           {
             "word": "conference",
-            "start": 1393,
-            "end": 2021
+            "start": 839,
+            "end": 1354
           },
           {
             "word": "presentation",
-            "start": 1857,
-            "end": 2610
+            "start": 1372,
+            "end": 1963
           },
           {
             "word": "slides",
-            "start": 2321,
-            "end": 2698
+            "start": 1981,
+            "end": 2344
           },
           {
             "word": "shaping",
-            "start": 2786,
-            "end": 3225
+            "start": 2362,
+            "end": 2763
           },
           {
             "word": "up",
-            "start": 3250,
-            "end": 3400
+            "start": 2781,
+            "end": 2992
           },
           {
             "word": "for",
-            "start": 3714,
-            "end": 3902
+            "start": 3010,
+            "end": 3259
           },
           {
             "word": "the",
-            "start": 4179,
-            "end": 4367
+            "start": 3277,
+            "end": 3526
           },
           {
             "word": "upcoming",
-            "start": 4643,
-            "end": 5145
+            "start": 3544,
+            "end": 3983
           },
           {
             "word": "symposium",
-            "start": 5107,
-            "end": 5672
+            "start": 4001,
+            "end": 4478
           },
           {
             "word": "evaluation",
-            "start": 5571,
-            "end": 6199
+            "start": 4496,
+            "end": 5011
           },
           {
             "word": "session?",
-            "start": 6036,
-            "end": 6500
+            "start": 5029,
+            "end": 5430
           }
         ]
       },
@@ -8293,7 +8298,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "I have translated multi-variable differential equations into interactive visual dashboards demonstrating energy dispatch trade-offs dynamically.",
         "vietnamese": "Em đã chuyển đổi các phương trình vi phân đa biến thành các bảng điều khiển trực quan tương tác minh họa động sự cân bằng khi điều độ năng lượng.",
         "translation": "Em đã chuyển đổi các phương trình vi phân đa biến thành các bảng điều khiển trực quan tương tác minh họa động sự cân bằng khi điều độ năng lượng.",
-        "ipa": "/aɪ hæv trænzˈleɪtɪd ˈmʌlti ˈveriəbəl ˌdɪfərˈenʃəl ɪˈkweɪʒənz ˈɪntu ˌɪntərˈæktɪv ˈvɪʒəwəl ˈdæʃˌbɔːrdz ˈdemənˌstreɪtɪŋ ˈenərdʒi dɪˈspætʃ ˈtreɪˌdɔːfs daɪˈnæmɪˌkliː./",
+        "ipa": "/aɪ hæv trænzˈleɪtɪd ˈmʌlti ˈveriəbəl ˌdɪfərˈenʃəl ɪˈkweɪʒənz ˈɪntu ˌɪntərˈæktɪv ˈvɪʒəwəl ˈdæʃˌbɔːdz ˈdemənˌstreɪtɪŋ ˈenədʒi dɪˈspætʃ ˈtreɪˌdɔːfs daɪˈnæmɪˌkliː./",
         "startTime": 94,
         "endTime": 102.5,
         "duration": 8.5,
@@ -8301,77 +8306,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "I",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "have",
-            "start": 567,
-            "end": 789
+            "start": 229,
+            "end": 516
           },
           {
             "word": "translated",
-            "start": 1133,
-            "end": 1689
+            "start": 534,
+            "end": 1049
           },
           {
             "word": "multi-variable",
-            "start": 1700,
-            "end": 2478
+            "start": 1067,
+            "end": 1696
           },
           {
             "word": "differential",
-            "start": 2267,
-            "end": 2934
+            "start": 1714,
+            "end": 2305
           },
           {
             "word": "equations",
-            "start": 2833,
-            "end": 3333
+            "start": 2323,
+            "end": 2800
           },
           {
             "word": "into",
-            "start": 3400,
-            "end": 3622
+            "start": 2818,
+            "end": 3105
           },
           {
             "word": "interactive",
-            "start": 3967,
-            "end": 4578
+            "start": 3123,
+            "end": 3676
           },
           {
             "word": "visual",
-            "start": 4533,
-            "end": 4866
+            "start": 3694,
+            "end": 4057
           },
           {
             "word": "dashboards",
-            "start": 5100,
-            "end": 5656
+            "start": 4075,
+            "end": 4590
           },
           {
             "word": "demonstrating",
-            "start": 5667,
-            "end": 6390
+            "start": 4608,
+            "end": 5237
           },
           {
             "word": "energy",
-            "start": 6233,
-            "end": 6566
+            "start": 5255,
+            "end": 5618
           },
           {
             "word": "dispatch",
-            "start": 6800,
-            "end": 7245
+            "start": 5636,
+            "end": 6075
           },
           {
             "word": "trade-offs",
-            "start": 7367,
-            "end": 7923
+            "start": 6093,
+            "end": 6570
           },
           {
             "word": "dynamically.",
-            "start": 7933,
-            "end": 8500
+            "start": 6588,
+            "end": 7141
           }
         ]
       },
@@ -8381,7 +8386,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Conveying technical complexity with communicative elegance will impress both visiting external examiners and university peers.",
         "vietnamese": "Truyền tải sự phức tạp về mặt kỹ thuật bằng phong thái diễn đạt tao nhã sẽ gây ấn tượng mạnh với cả ban giám khảo bên ngoài lẫn các bạn học.",
         "translation": "Truyền tải sự phức tạp về mặt kỹ thuật bằng phong thái diễn đạt tao nhã sẽ gây ấn tượng mạnh với cả ban giám khảo bên ngoài lẫn các bạn học.",
-        "ipa": "/kənˈveɪɪŋ ˈteknɪkəl kəmˈpleksəti wɪð kəˈmjuːnəkətɪv ˈeləɡəns wɪl ˌɪmˈpres boʊθ ˈvɪzɪtɪŋ ɪkˈstɜːrnəl ɪɡˈzæmɪnərz ənd ˌjuːnəˈvɜːrsəti pɪrz./",
+        "ipa": "/kənˈveɪɪŋ ˈteknɪkəl kəmˈpleksəti wɪð kəˈmjuːnəkətɪv ˈeləɡəns wɪl ˌɪmˈpres bəʊθ ˈvɪzɪtɪŋ ɪkˈstɜːnəl ɪɡˈzæmɪnəz ənd ˌjuːnəˈvɜːsəti pɪəz./",
         "startTime": 103.5,
         "endTime": 111,
         "duration": 7.5,
@@ -8389,77 +8394,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Conveying",
             "start": 0,
-            "end": 512
+            "end": 477
           },
           {
             "word": "technical",
-            "start": 500,
-            "end": 1012
+            "start": 495,
+            "end": 972
           },
           {
             "word": "complexity",
-            "start": 1000,
-            "end": 1569
+            "start": 990,
+            "end": 1505
           },
           {
             "word": "with",
-            "start": 1500,
-            "end": 1728
+            "start": 1523,
+            "end": 1810
           },
           {
             "word": "communicative",
-            "start": 2000,
-            "end": 2740
+            "start": 1828,
+            "end": 2457
           },
           {
             "word": "elegance",
-            "start": 2500,
-            "end": 2955
+            "start": 2475,
+            "end": 2914
           },
           {
             "word": "will",
-            "start": 3000,
-            "end": 3228
+            "start": 2932,
+            "end": 3219
           },
           {
             "word": "impress",
-            "start": 3500,
-            "end": 3898
+            "start": 3237,
+            "end": 3638
           },
           {
             "word": "both",
-            "start": 4000,
-            "end": 4228
+            "start": 3656,
+            "end": 3943
           },
           {
             "word": "visiting",
-            "start": 4500,
-            "end": 4955
+            "start": 3961,
+            "end": 4400
           },
           {
             "word": "external",
-            "start": 5000,
-            "end": 5455
+            "start": 4418,
+            "end": 4857
           },
           {
             "word": "examiners",
-            "start": 5500,
-            "end": 6012
+            "start": 4875,
+            "end": 5352
           },
           {
             "word": "and",
-            "start": 6000,
-            "end": 6171
+            "start": 5370,
+            "end": 5619
           },
           {
             "word": "university",
-            "start": 6500,
-            "end": 7069
+            "start": 5637,
+            "end": 6152
           },
           {
             "word": "peers.",
-            "start": 7000,
-            "end": 7342
+            "start": 6170,
+            "end": 6495
           }
         ]
       },
@@ -8469,7 +8474,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Thank you profoundly for your persistent guidance Professor; I will submit the updated thesis compilation by Friday.",
         "vietnamese": "Em xin chân thành cảm ơn sự hướng dẫn tận tình của Giáo sư; em sẽ nộp bản thảo luận văn cập nhật trước thứ Sáu.",
         "translation": "Em xin chân thành cảm ơn sự hướng dẫn tận tình của Giáo sư; em sẽ nộp bản thảo luận văn cập nhật trước thứ Sáu.",
-        "ipa": "/θæŋk juː proʊˈfaʊndli fɔːr jɔːr pərˈsɪstənt ˈɡaɪdəns prəˈfesər; aɪ wɪl səbˈmɪt ði əpˈdeɪtɪd ˈθiːsəs ˌkɑːmpəˈleɪʃən baɪ ˈfraɪdi./",
+        "ipa": "/θæŋk juː prəʊˈfaʊndli fɔː jɔː pəˈsɪstənt ˈɡaɪdəns prəˈfesə; aɪ wɪl səbˈmɪt ði əpˈdeɪtɪd ˈθiːsəs ˌkɒmpəˈleɪʃən baɪ ˈfraɪdi./",
         "startTime": 112,
         "endTime": 119.5,
         "duration": 7.5,
@@ -8477,87 +8482,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Thank",
             "start": 0,
-            "end": 319
+            "end": 325
           },
           {
             "word": "you",
-            "start": 441,
-            "end": 632
+            "start": 343,
+            "end": 592
           },
           {
             "word": "profoundly",
-            "start": 882,
-            "end": 1520
+            "start": 610,
+            "end": 1125
           },
           {
             "word": "for",
-            "start": 1324,
-            "end": 1515
+            "start": 1143,
+            "end": 1392
           },
           {
             "word": "your",
-            "start": 1765,
-            "end": 2020
+            "start": 1410,
+            "end": 1697
           },
           {
             "word": "persistent",
-            "start": 2206,
-            "end": 2844
+            "start": 1715,
+            "end": 2230
           },
           {
             "word": "guidance",
-            "start": 2647,
-            "end": 3157
+            "start": 2248,
+            "end": 2687
           },
           {
             "word": "Professor;",
-            "start": 3088,
-            "end": 3726
+            "start": 2705,
+            "end": 3182
           },
           {
             "word": "I",
-            "start": 3529,
-            "end": 3679
+            "start": 3200,
+            "end": 3411
           },
           {
             "word": "will",
-            "start": 3971,
-            "end": 4226
+            "start": 3429,
+            "end": 3716
           },
           {
             "word": "submit",
-            "start": 4412,
-            "end": 4795
+            "start": 3734,
+            "end": 4097
           },
           {
             "word": "the",
-            "start": 4853,
-            "end": 5044
+            "start": 4115,
+            "end": 4364
           },
           {
             "word": "updated",
-            "start": 5294,
-            "end": 5740
+            "start": 4382,
+            "end": 4783
           },
           {
             "word": "thesis",
-            "start": 5735,
-            "end": 6118
+            "start": 4801,
+            "end": 5164
           },
           {
             "word": "compilation",
-            "start": 6176,
-            "end": 6877
+            "start": 5182,
+            "end": 5735
           },
           {
             "word": "by",
-            "start": 6618,
-            "end": 6768
+            "start": 5753,
+            "end": 5964
           },
           {
             "word": "Friday.",
-            "start": 7059,
-            "end": 7500
+            "start": 5982,
+            "end": 6345
           }
         ]
       }
@@ -8653,15 +8658,16 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "correctIndex": 3,
         "explanation": "The researcher agrees: 'I will incorporate the multi-variable regression controls and submit the revised third chapter within three weeks.'"
       }
-    ]
+    ],
+    "accent": "en-GB"
   },
   {
     "id": "shadow_ext_007",
     "title": "Global Maritime Supply Chain Disruption Meeting",
-    "audio_url": "tts://en-US",
-    "audioUrl": "tts://en-US",
+    "audio_url": "tts://en-GB",
+    "audioUrl": "tts://en-GB",
     "level": "Advanced",
-    "duration": "3:20",
+    "duration": "2:02",
     "category": "Logistics & Trade",
     "tags": [
       "Supply Chain",
@@ -8673,7 +8679,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "chokepoint",
         "ipa": "/ˈtʃoʊk.pɔɪnt/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "điểm nghẽn giao thông chiến lược",
         "meaning": "điểm nghẽn giao thông chiến lược",
         "example": "The canal acts as a critical chokepoint for crude oil transport."
@@ -8681,7 +8687,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "demurrage",
         "ipa": "/dɪˈmɝː.ɪdʒ/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "phí phạt lưu kho bãi / giữ tàu quá hạn",
         "meaning": "phí phạt lưu kho bãi / giữ tàu quá hạn",
         "example": "Shipping delays resulted in exorbitant container demurrage charges."
@@ -8689,7 +8695,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "reroute",
         "ipa": "/ˌriːˈruːt/",
-        "pos": "v",
+        "pos": "verb",
         "vietnamese": "chuyển hướng hành trình",
         "meaning": "chuyển hướng hành trình",
         "example": "Freighters had to reroute around the Cape of Good Hope."
@@ -8697,7 +8703,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "contingency",
         "ipa": "/kənˈtɪn.dʒən.si/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "phương án xử lý khẩn cấp",
         "meaning": "phương án xử lý khẩn cấp",
         "example": "We activated our emergency supply contingency protocol."
@@ -8710,7 +8716,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Geopolitical tensions have shut down maritime transit through the primary canal chokepoint.",
         "vietnamese": "Căng thẳng địa chính trị đã làm đình trệ toàn bộ tuyến vận tải hàng hải qua điểm nghẽn kênh đào huyết mạch.",
         "translation": "Căng thẳng địa chính trị đã làm đình trệ toàn bộ tuyến vận tải hàng hải qua điểm nghẽn kênh đào huyết mạch.",
-        "ipa": "/ˌdʒiːoʊpəˈlɪtɪkəl ˈtentʃənz hæv ʃʌt daʊn ˈmerəˌtaɪm ˈtrænzɪt θruː ðə ˈpraɪˌmeri kəˈnæl ˈtʃoʊkpɔɪnt./",
+        "ipa": "/ˌdʒiːəʊpəˈlɪtɪkəl ˈtentʃənz hæv ʃʌt daʊn ˈmerəˌtaɪm ˈtrænzɪt θruː ðə ˈpraɪˌmeri kəˈnæl ˈtʃəʊkpɔɪnt./",
         "startTime": 0,
         "endTime": 7.5,
         "duration": 7.5,
@@ -8718,62 +8724,62 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Geopolitical",
             "start": 0,
-            "end": 956
+            "end": 591
           },
           {
             "word": "tensions",
-            "start": 625,
-            "end": 1263
+            "start": 609,
+            "end": 1048
           },
           {
             "word": "have",
-            "start": 1250,
-            "end": 1569
+            "start": 1066,
+            "end": 1353
           },
           {
             "word": "shut",
-            "start": 1875,
-            "end": 2194
+            "start": 1371,
+            "end": 1658
           },
           {
             "word": "down",
-            "start": 2500,
-            "end": 2819
+            "start": 1676,
+            "end": 1963
           },
           {
             "word": "maritime",
-            "start": 3125,
-            "end": 3763
+            "start": 1981,
+            "end": 2420
           },
           {
             "word": "transit",
-            "start": 3750,
-            "end": 4308
+            "start": 2438,
+            "end": 2839
           },
           {
             "word": "through",
-            "start": 4375,
-            "end": 4933
+            "start": 2857,
+            "end": 3258
           },
           {
             "word": "the",
-            "start": 5000,
-            "end": 5239
+            "start": 3276,
+            "end": 3525
           },
           {
             "word": "primary",
-            "start": 5625,
-            "end": 6183
+            "start": 3543,
+            "end": 3944
           },
           {
             "word": "canal",
-            "start": 6250,
-            "end": 6648
+            "start": 3962,
+            "end": 4287
           },
           {
             "word": "chokepoint.",
-            "start": 6875,
-            "end": 7500
+            "start": 4305,
+            "end": 4820
           }
         ]
       },
@@ -8783,7 +8789,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "How severely will this reroute impact our quarterly transit schedules and fuel surcharges?",
         "vietnamese": "Việc chuyển hướng tuyến đường này sẽ tác động nặng nề thế nào đến lịch trình quý và phụ phí nhiên liệu của chúng ta?",
         "translation": "Việc chuyển hướng tuyến đường này sẽ tác động nặng nề thế nào đến lịch trình quý và phụ phí nhiên liệu của chúng ta?",
-        "ipa": "/haʊ səˈvɪrli wɪl ðɪs riˈruːt ˌɪmˈpækt ˈaʊər ˈkwɔːrtərli ˈtrænzɪt ˈskedʒʊlz ənd ˈfjuːəl ˈsɜːrˌtʃɑːrdʒɪz?/",
+        "ipa": "/haʊ səˈvɪəli wɪl ðɪs riˈruːt ˌɪmˈpækt ˈaʊə ˈkwɔːtəli ˈtrænzɪt ˈskedʒʊlz ənd ˈfjuːəl ˈsɜːˌtʃɑːdʒɪz?/",
         "startTime": 8.5,
         "endTime": 14.5,
         "duration": 6,
@@ -8791,67 +8797,67 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "How",
             "start": 0,
-            "end": 196
+            "end": 249
           },
           {
             "word": "severely",
-            "start": 462,
-            "end": 985
+            "start": 267,
+            "end": 706
           },
           {
             "word": "will",
-            "start": 923,
-            "end": 1185
+            "start": 724,
+            "end": 1011
           },
           {
             "word": "this",
-            "start": 1385,
-            "end": 1647
+            "start": 1029,
+            "end": 1316
           },
           {
             "word": "reroute",
-            "start": 1846,
-            "end": 2304
+            "start": 1334,
+            "end": 1735
           },
           {
             "word": "impact",
-            "start": 2308,
-            "end": 2700
+            "start": 1753,
+            "end": 2116
           },
           {
             "word": "our",
-            "start": 2769,
-            "end": 2965
+            "start": 2134,
+            "end": 2383
           },
           {
             "word": "quarterly",
-            "start": 3231,
-            "end": 3819
+            "start": 2401,
+            "end": 2878
           },
           {
             "word": "transit",
-            "start": 3692,
-            "end": 4150
+            "start": 2896,
+            "end": 3297
           },
           {
             "word": "schedules",
-            "start": 4154,
-            "end": 4742
+            "start": 3315,
+            "end": 3792
           },
           {
             "word": "and",
-            "start": 4615,
-            "end": 4811
+            "start": 3810,
+            "end": 4059
           },
           {
             "word": "fuel",
-            "start": 5077,
-            "end": 5339
+            "start": 4077,
+            "end": 4364
           },
           {
             "word": "surcharges?",
-            "start": 5538,
-            "end": 6000
+            "start": 4382,
+            "end": 4897
           }
         ]
       },
@@ -8861,7 +8867,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Vessels circumnavigating the southern cape will add fourteen transit days and incur steep demurrage penalties.",
         "vietnamese": "Các tàu đi vòng qua mũi phía nam sẽ mất thêm 14 ngày hải trình và chịu các khoản phạt lưu bãi rất đắt đỏ.",
         "translation": "Các tàu đi vòng qua mũi phía nam sẽ mất thêm 14 ngày hải trình và chịu các khoản phạt lưu bãi rất đắt đỏ.",
-        "ipa": "/ˈvesəlz ˌsɜːrkəmˈnævəˌɡeɪtɪŋ ðə ˈsʌðərn keɪp wɪl æd ˈfɔːrˈtiːn ˈtrænzɪt deɪz ənd ˌɪnˈkɜːr stiːp dɪˈmɜːrɪdʒ ˈpenəltiz./",
+        "ipa": "/ˈvesəlz ˌsɜːkəmˈnævəˌɡeɪtɪŋ ðə ˈsʌðən keɪp wɪl æd ˈfɔːˈtiːn ˈtrænzɪt deɪz ənd ˌɪnˈkɜː stiːp dɪˈmɜːrɪdʒ ˈpenəltiz./",
         "startTime": 15.5,
         "endTime": 24,
         "duration": 8.5,
@@ -8869,77 +8875,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Vessels",
             "start": 0,
-            "end": 527
+            "end": 401
           },
           {
             "word": "circumnavigating",
-            "start": 567,
-            "end": 1771
+            "start": 419,
+            "end": 1099
           },
           {
             "word": "the",
-            "start": 1133,
-            "end": 1359
+            "start": 1117,
+            "end": 1366
           },
           {
             "word": "southern",
-            "start": 1700,
-            "end": 2302
+            "start": 1384,
+            "end": 1823
           },
           {
             "word": "cape",
-            "start": 2267,
-            "end": 2568
+            "start": 1841,
+            "end": 2128
           },
           {
             "word": "will",
-            "start": 2833,
-            "end": 3134
+            "start": 2146,
+            "end": 2433
           },
           {
             "word": "add",
-            "start": 3400,
-            "end": 3626
+            "start": 2451,
+            "end": 2700
           },
           {
             "word": "fourteen",
-            "start": 3967,
-            "end": 4569
+            "start": 2718,
+            "end": 3157
           },
           {
             "word": "transit",
-            "start": 4533,
-            "end": 5060
+            "start": 3175,
+            "end": 3576
           },
           {
             "word": "days",
-            "start": 5100,
-            "end": 5401
+            "start": 3594,
+            "end": 3881
           },
           {
             "word": "and",
-            "start": 5667,
-            "end": 5893
+            "start": 3899,
+            "end": 4148
           },
           {
             "word": "incur",
-            "start": 6233,
-            "end": 6609
+            "start": 4166,
+            "end": 4491
           },
           {
             "word": "steep",
-            "start": 6800,
-            "end": 7176
+            "start": 4509,
+            "end": 4834
           },
           {
             "word": "demurrage",
-            "start": 7367,
-            "end": 8044
+            "start": 4852,
+            "end": 5329
           },
           {
             "word": "penalties.",
-            "start": 7933,
-            "end": 8500
+            "start": 5347,
+            "end": 5824
           }
         ]
       },
@@ -8949,7 +8955,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We must immediately trigger multi-modal air freight contingencies for priority semiconductor consignments.",
         "vietnamese": "Chúng ta phải lập tức kích hoạt phương án vận tải hàng không đa phương thức khẩn cấp cho các lô hàng bán dẫn ưu tiên.",
         "translation": "Chúng ta phải lập tức kích hoạt phương án vận tải hàng không đa phương thức khẩn cấp cho các lô hàng bán dẫn ưu tiên.",
-        "ipa": "/wiː mʌst ˌɪˈmiːˌdiːətli ˈtrɪɡər ˈmʌlti ˈmoʊdəl er freɪt kənˈtɪndʒənsiz fɔːr praɪˈɔːrəti ˌsemikənˈdʌktər kənˈsaɪnmənts./",
+        "ipa": "/wiː mʌst ˌɪˈmiːˌdiːətli ˈtrɪɡə ˈmʌlti ˈməʊdəl eə freɪt kənˈtɪndʒənsiz fɔː praɪˈɔːrəti ˌsemikənˈdʌktə kənˈsaɪnmənts./",
         "startTime": 25,
         "endTime": 32.5,
         "duration": 7.5,
@@ -8957,62 +8963,62 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "must",
-            "start": 625,
-            "end": 893
+            "start": 229,
+            "end": 516
           },
           {
             "word": "immediately",
-            "start": 1250,
-            "end": 1988
+            "start": 534,
+            "end": 1087
           },
           {
             "word": "trigger",
-            "start": 1875,
-            "end": 2345
+            "start": 1105,
+            "end": 1506
           },
           {
             "word": "multi-modal",
-            "start": 2500,
-            "end": 3238
+            "start": 1524,
+            "end": 2039
           },
           {
             "word": "air",
-            "start": 3125,
-            "end": 3326
+            "start": 2057,
+            "end": 2306
           },
           {
             "word": "freight",
-            "start": 3750,
-            "end": 4220
+            "start": 2324,
+            "end": 2725
           },
           {
             "word": "contingencies",
-            "start": 4375,
-            "end": 5247
+            "start": 2743,
+            "end": 3372
           },
           {
             "word": "for",
-            "start": 5000,
-            "end": 5201
+            "start": 3390,
+            "end": 3639
           },
           {
             "word": "priority",
-            "start": 5625,
-            "end": 6162
+            "start": 3657,
+            "end": 4096
           },
           {
             "word": "semiconductor",
-            "start": 6250,
-            "end": 7122
+            "start": 4114,
+            "end": 4743
           },
           {
             "word": "consignments.",
-            "start": 6875,
-            "end": 7500
+            "start": 4761,
+            "end": 5352
           }
         ]
       },
@@ -9022,7 +9028,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Agreed. I will brief the supply chain committee and coordinate with our freight forwarders.",
         "vietnamese": "Nhất trí. Tôi sẽ báo cáo nhanh với ban chuỗi cung ứng và điều phối cùng các đại lý giao nhận vận tải.",
         "translation": "Nhất trí. Tôi sẽ báo cáo nhanh với ban chuỗi cung ứng và điều phối cùng các đại lý giao nhận vận tải.",
-        "ipa": "/əˈɡriːd. aɪ wɪl briːf ðə səˈplaɪ tʃeɪn kəˈmɪti ənd koʊˈɔːrdənət wɪð ˈaʊər freɪt ˈfɔːrwərdərz./",
+        "ipa": "/əˈɡriːd. aɪ wɪl briːf ðə səˈplaɪ tʃeɪn kəˈmɪti ənd kəʊˈɔːdənət wɪð ˈaʊə freɪt ˈfɔːwədəz./",
         "startTime": 33.5,
         "endTime": 40,
         "duration": 6.5,
@@ -9030,72 +9036,72 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Agreed.",
             "start": 0,
-            "end": 496
+            "end": 363
           },
           {
             "word": "I",
-            "start": 464,
-            "end": 614
+            "start": 381,
+            "end": 592
           },
           {
             "word": "will",
-            "start": 929,
-            "end": 1212
+            "start": 610,
+            "end": 897
           },
           {
             "word": "brief",
-            "start": 1393,
-            "end": 1747
+            "start": 915,
+            "end": 1240
           },
           {
             "word": "the",
-            "start": 1857,
-            "end": 2070
+            "start": 1258,
+            "end": 1507
           },
           {
             "word": "supply",
-            "start": 2321,
-            "end": 2746
+            "start": 1525,
+            "end": 1888
           },
           {
             "word": "chain",
-            "start": 2786,
-            "end": 3140
+            "start": 1906,
+            "end": 2231
           },
           {
             "word": "committee",
-            "start": 3250,
-            "end": 3888
+            "start": 2249,
+            "end": 2726
           },
           {
             "word": "and",
-            "start": 3714,
-            "end": 3927
+            "start": 2744,
+            "end": 2993
           },
           {
             "word": "coordinate",
-            "start": 4179,
-            "end": 4887
+            "start": 3011,
+            "end": 3526
           },
           {
             "word": "with",
-            "start": 4643,
-            "end": 4926
+            "start": 3544,
+            "end": 3831
           },
           {
             "word": "our",
-            "start": 5107,
-            "end": 5320
+            "start": 3849,
+            "end": 4098
           },
           {
             "word": "freight",
-            "start": 5571,
-            "end": 6067
+            "start": 4116,
+            "end": 4517
           },
           {
             "word": "forwarders.",
-            "start": 6036,
-            "end": 6500
+            "start": 4535,
+            "end": 5050
           }
         ]
       },
@@ -9105,7 +9111,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "What is our current exposure regarding inventory holding capacity at our European distribution fulfillment hubs?",
         "vietnamese": "Mức độ rủi ro hiện tại của chúng ta liên quan đến sức chứa hàng tồn kho tại các trung tâm phân phối châu Âu là bao nhiêu?",
         "translation": "Mức độ rủi ro hiện tại của chúng ta liên quan đến sức chứa hàng tồn kho tại các trung tâm phân phối châu Âu là bao nhiêu?",
-        "ipa": "/wʌt ɪz ˈaʊər ˈkɜːrənt ɪkˈspoʊʒər rɪˈɡɑːrdɪŋ ˌɪnvənˈtɔːri ˈhoʊldɪŋ kəˈpæsəti æt ˈaʊər ˌjʊrəˈpiːən ˌdɪstrəˈbjuːʃən fʊlˈfɪlmənt hʌbz?/",
+        "ipa": "/wʌt ɪz ˈaʊə ˈkɜːrənt ɪkˈspəʊʒə rɪˈɡɑːdɪŋ ˌɪnvənˈtɔːri ˈhəʊldɪŋ kəˈpæsəti æt ˈaʊə ˌjʊrəˈpiːən ˌdɪstrəˈbjuːʃən fʊlˈfɪlmənt hʌbz?/",
         "startTime": 41,
         "endTime": 48,
         "duration": 7,
@@ -9113,77 +9119,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "What",
             "start": 0,
-            "end": 243
+            "end": 287
           },
           {
             "word": "is",
-            "start": 467,
-            "end": 617
+            "start": 305,
+            "end": 516
           },
           {
             "word": "our",
-            "start": 933,
-            "end": 1115
+            "start": 534,
+            "end": 783
           },
           {
             "word": "current",
-            "start": 1400,
-            "end": 1825
+            "start": 801,
+            "end": 1202
           },
           {
             "word": "exposure",
-            "start": 1867,
-            "end": 2353
+            "start": 1220,
+            "end": 1659
           },
           {
             "word": "regarding",
-            "start": 2333,
-            "end": 2879
+            "start": 1677,
+            "end": 2154
           },
           {
             "word": "inventory",
-            "start": 2800,
-            "end": 3346
+            "start": 2172,
+            "end": 2649
           },
           {
             "word": "holding",
-            "start": 3267,
-            "end": 3692
+            "start": 2667,
+            "end": 3068
           },
           {
             "word": "capacity",
-            "start": 3733,
-            "end": 4219
+            "start": 3086,
+            "end": 3525
           },
           {
             "word": "at",
-            "start": 4200,
-            "end": 4350
+            "start": 3543,
+            "end": 3754
           },
           {
             "word": "our",
-            "start": 4667,
-            "end": 4849
+            "start": 3772,
+            "end": 4021
           },
           {
             "word": "European",
-            "start": 5133,
-            "end": 5619
+            "start": 4039,
+            "end": 4478
           },
           {
             "word": "distribution",
-            "start": 5600,
-            "end": 6329
+            "start": 4496,
+            "end": 5087
           },
           {
             "word": "fulfillment",
-            "start": 6067,
-            "end": 6735
+            "start": 5105,
+            "end": 5658
           },
           {
             "word": "hubs?",
-            "start": 6533,
-            "end": 6837
+            "start": 5676,
+            "end": 5963
           }
         ]
       },
@@ -9193,7 +9199,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We hold approximately three weeks of buffer stock for automotive electronic sub-assemblies before assembly lines encounter parts shortages.",
         "vietnamese": "Chúng ta có lượng tồn kho đệm khoảng ba tuần cho các cụm phụ kiện điện tử ô tô trước khi dây chuyền lắp ráp gặp phải tình trạng thiếu linh kiện.",
         "translation": "Chúng ta có lượng tồn kho đệm khoảng ba tuần cho các cụm phụ kiện điện tử ô tô trước khi dây chuyền lắp ráp gặp phải tình trạng thiếu linh kiện.",
-        "ipa": "/wiː hoʊld əˈprɑːksəmətli θriː wiːks ʌv ˈbʌfər stɑːk fɔːr ˌɔːtəˈmoʊtɪv ˌɪˌlekˈtrɑːnɪk sʌb əˈsembliz bɪˈfɔːr əˈsembli laɪnz ɪnˈkaʊntər pɑːrts ˈʃɔːrtədʒəz./",
+        "ipa": "/wiː həʊld əˈprɒksəmətli θriː wiːks ʌv ˈbʌfə stɒk fɔː ˌɔːtəˈməʊtɪv ˌɪˌlekˈtrɒnɪk sʌb əˈsembliz bɪˈfɔː əˈsembli laɪnz ɪnˈkaʊntə pɑːts ˈʃɔːtədʒəz./",
         "startTime": 49,
         "endTime": 57.5,
         "duration": 8.5,
@@ -9201,92 +9207,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "hold",
-            "start": 472,
-            "end": 709
+            "start": 229,
+            "end": 516
           },
           {
             "word": "approximately",
-            "start": 944,
-            "end": 1714
+            "start": 534,
+            "end": 1163
           },
           {
             "word": "three",
-            "start": 1417,
-            "end": 1713
+            "start": 1181,
+            "end": 1506
           },
           {
             "word": "weeks",
-            "start": 1889,
-            "end": 2185
+            "start": 1524,
+            "end": 1849
           },
           {
             "word": "of",
-            "start": 2361,
-            "end": 2511
+            "start": 1867,
+            "end": 2078
           },
           {
             "word": "buffer",
-            "start": 2833,
-            "end": 3188
+            "start": 2096,
+            "end": 2459
           },
           {
             "word": "stock",
-            "start": 3306,
-            "end": 3602
+            "start": 2477,
+            "end": 2802
           },
           {
             "word": "for",
-            "start": 3778,
-            "end": 3956
+            "start": 2820,
+            "end": 3069
           },
           {
             "word": "automotive",
-            "start": 4250,
-            "end": 4842
+            "start": 3087,
+            "end": 3602
           },
           {
             "word": "electronic",
-            "start": 4722,
-            "end": 5314
+            "start": 3620,
+            "end": 4135
           },
           {
             "word": "sub-assemblies",
-            "start": 5194,
-            "end": 6023
+            "start": 4153,
+            "end": 4782
           },
           {
             "word": "before",
-            "start": 5667,
-            "end": 6022
+            "start": 4800,
+            "end": 5163
           },
           {
             "word": "assembly",
-            "start": 6139,
-            "end": 6613
+            "start": 5181,
+            "end": 5620
           },
           {
             "word": "lines",
-            "start": 6611,
-            "end": 6907
+            "start": 5638,
+            "end": 5963
           },
           {
             "word": "encounter",
-            "start": 7083,
-            "end": 7616
+            "start": 5981,
+            "end": 6458
           },
           {
             "word": "parts",
-            "start": 7556,
-            "end": 7852
+            "start": 6476,
+            "end": 6801
           },
           {
             "word": "shortages.",
-            "start": 8028,
-            "end": 8500
+            "start": 6819,
+            "end": 7296
           }
         ]
       },
@@ -9296,7 +9302,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "If maritime bottlenecks persist past twenty-one days, manufacturing facilities across Germany and Poland will face severe idling.",
         "vietnamese": "Nếu điểm nghẽn hàng hải kéo dài quá 21 ngày, các cơ sở sản xuất tại Đức và Ba Lan sẽ đối mặt với tình trạng ngừng trệ nghiêm trọng.",
         "translation": "Nếu điểm nghẽn hàng hải kéo dài quá 21 ngày, các cơ sở sản xuất tại Đức và Ba Lan sẽ đối mặt với tình trạng ngừng trệ nghiêm trọng.",
-        "ipa": "/ɪf ˈmerəˌtaɪm ˈbɑːtəlˌneks pərˈsɪst pæst ˈtwentiˌwɔːn deɪz, ˌmænjəˈfæktʃərɪŋ fəˈsɪlətiz əˈkrɔːs ˈdʒɜːrməni ənd ˈpoʊlənd wɪl feɪs səˈvɪr ˈaɪdəlɪŋ./",
+        "ipa": "/ɪf ˈmerəˌtaɪm ˈbɒtəlˌneks pəˈsɪst pæst ˈtwenti ˌwʌn deɪz, ˌmænjəˈfæktʃərɪŋ fəˈsɪlətiz əˈkrɔːs ˈdʒɜːməni ənd ˈpəʊlənd wɪl feɪs səˈvɪə ˈaɪdəlɪŋ./",
         "startTime": 58.5,
         "endTime": 66.8,
         "duration": 8.3,
@@ -9304,87 +9310,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "If",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "maritime",
-            "start": 488,
-            "end": 987
+            "start": 229,
+            "end": 668
           },
           {
             "word": "bottlenecks",
-            "start": 976,
-            "end": 1663
+            "start": 686,
+            "end": 1239
           },
           {
             "word": "persist",
-            "start": 1465,
-            "end": 1902
+            "start": 1257,
+            "end": 1658
           },
           {
             "word": "past",
-            "start": 1953,
-            "end": 2203
+            "start": 1676,
+            "end": 1963
           },
           {
             "word": "twenty-one",
-            "start": 2441,
-            "end": 3065
+            "start": 1981,
+            "end": 2458
           },
           {
             "word": "days,",
-            "start": 2929,
-            "end": 3241
+            "start": 2476,
+            "end": 2763
           },
           {
             "word": "manufacturing",
-            "start": 3418,
-            "end": 4230
+            "start": 2781,
+            "end": 3410
           },
           {
             "word": "facilities",
-            "start": 3906,
-            "end": 4530
+            "start": 3428,
+            "end": 3943
           },
           {
             "word": "across",
-            "start": 4394,
-            "end": 4769
+            "start": 3961,
+            "end": 4324
           },
           {
             "word": "Germany",
-            "start": 4882,
-            "end": 5319
+            "start": 4342,
+            "end": 4743
           },
           {
             "word": "and",
-            "start": 5371,
-            "end": 5558
+            "start": 4761,
+            "end": 5010
           },
           {
             "word": "Poland",
-            "start": 5859,
-            "end": 6234
+            "start": 5028,
+            "end": 5391
           },
           {
             "word": "will",
-            "start": 6347,
-            "end": 6597
+            "start": 5409,
+            "end": 5696
           },
           {
             "word": "face",
-            "start": 6835,
-            "end": 7085
+            "start": 5714,
+            "end": 6001
           },
           {
             "word": "severe",
-            "start": 7324,
-            "end": 7699
+            "start": 6019,
+            "end": 6382
           },
           {
             "word": "idling.",
-            "start": 7812,
-            "end": 8249
+            "start": 6400,
+            "end": 6763
           }
         ]
       },
@@ -9394,7 +9400,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "I propose chartering three cargo aircraft on a weekly rotation to bypass ocean lanes for our highest-margin customer orders.",
         "vietnamese": "Tôi đề xuất thuê bao trọn gói ba chuyến bay chở hàng luân phiên hàng tuần để bỏ qua đường biển cho các đơn hàng có biên lợi nhuận cao nhất.",
         "translation": "Tôi đề xuất thuê bao trọn gói ba chuyến bay chở hàng luân phiên hàng tuần để bỏ qua đường biển cho các đơn hàng có biên lợi nhuận cao nhất.",
-        "ipa": "/aɪ prəˈpoʊz ˈtʃɑːrtərɪŋ θriː ˈkɑːrˌɡoʊ ˈerˌkræft ɑːn ə ˈwiːkli roʊˈteɪʃən tuː ˈbaɪˌpæs ˈoʊʃən leɪnz fɔːr ˈaʊər ˈhaɪəst ˈmɑːrdʒən ˈkʌstəmər ˈɔːrdərz./",
+        "ipa": "/aɪ prəˈpəʊz ˈtʃɑːtərɪŋ θriː ˈkɑːˌɡəʊ ˈeəˌkræft ɒn ə ˈwiːkli rəʊˈteɪʃən tuː ˈbaɪˌpæs ˈəʊʃən leɪnz fɔː ˈaʊə ˈhaɪəst ˈmɑːdʒən ˈkʌstəmə ˈɔːdəz./",
         "startTime": 67.5,
         "endTime": 76,
         "duration": 8.5,
@@ -9402,97 +9408,97 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "I",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "propose",
-            "start": 447,
-            "end": 924
+            "start": 229,
+            "end": 630
           },
           {
             "word": "chartering",
-            "start": 895,
-            "end": 1577
+            "start": 648,
+            "end": 1163
           },
           {
             "word": "three",
-            "start": 1342,
-            "end": 1683
+            "start": 1181,
+            "end": 1506
           },
           {
             "word": "cargo",
-            "start": 1789,
-            "end": 2130
+            "start": 1524,
+            "end": 1849
           },
           {
             "word": "aircraft",
-            "start": 2237,
-            "end": 2782
+            "start": 1867,
+            "end": 2306
           },
           {
             "word": "on",
-            "start": 2684,
-            "end": 2834
+            "start": 2324,
+            "end": 2535
           },
           {
             "word": "a",
-            "start": 3132,
-            "end": 3282
+            "start": 2553,
+            "end": 2764
           },
           {
             "word": "weekly",
-            "start": 3579,
-            "end": 3988
+            "start": 2782,
+            "end": 3145
           },
           {
             "word": "rotation",
-            "start": 4026,
-            "end": 4571
+            "start": 3163,
+            "end": 3602
           },
           {
             "word": "to",
-            "start": 4474,
-            "end": 4624
+            "start": 3620,
+            "end": 3831
           },
           {
             "word": "bypass",
-            "start": 4921,
-            "end": 5330
+            "start": 3849,
+            "end": 4212
           },
           {
             "word": "ocean",
-            "start": 5368,
-            "end": 5709
+            "start": 4230,
+            "end": 4555
           },
           {
             "word": "lanes",
-            "start": 5816,
-            "end": 6157
+            "start": 4573,
+            "end": 4898
           },
           {
             "word": "for",
-            "start": 6263,
-            "end": 6467
+            "start": 4916,
+            "end": 5165
           },
           {
             "word": "our",
-            "start": 6711,
-            "end": 6915
+            "start": 5183,
+            "end": 5432
           },
           {
             "word": "highest-margin",
-            "start": 7158,
-            "end": 8112
+            "start": 5450,
+            "end": 6079
           },
           {
             "word": "customer",
-            "start": 7605,
-            "end": 8150
+            "start": 6097,
+            "end": 6536
           },
           {
             "word": "orders.",
-            "start": 8053,
-            "end": 8500
+            "start": 6554,
+            "end": 6917
           }
         ]
       },
@@ -9502,7 +9508,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Although air charter fuel tariffs are elevated, the expense is negligible compared to punitive late delivery contractual fines.",
         "vietnamese": "Dù phụ phí nhiên liệu thuê máy bay chở hàng tăng cao, chi phí đó vẫn không đáng kể so với các khoản phạt hợp đồng do giao hàng chậm trễ.",
         "translation": "Dù phụ phí nhiên liệu thuê máy bay chở hàng tăng cao, chi phí đó vẫn không đáng kể so với các khoản phạt hợp đồng do giao hàng chậm trễ.",
-        "ipa": "/ˌɔːlˈðoʊ er ˈtʃɑːrtər ˈfjuːəl ˈterəfs ɑːr ˈeləˌveɪtɪd, ði ɪkˈspens ɪz ˈneɡlədʒəbəl kəmˈperd tuː ˈpjuːnətɪv leɪt dɪˈlɪvəri kənˈtræktʃuəl faɪnz./",
+        "ipa": "/ˌɔːlˈðəʊ eə ˈtʃɑːtə ˈfjuːəl ˈterəfs ɑː ˈeləˌveɪtɪd, ði ɪkˈspens ɪz ˈneɡlədʒəbəl kəmˈpeəd tuː ˈpjuːnətɪv leɪt dɪˈlɪvəri kənˈtræktʃuəl faɪnz./",
         "startTime": 77,
         "endTime": 85,
         "duration": 8,
@@ -9510,92 +9516,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Although",
             "start": 0,
-            "end": 495
+            "end": 439
           },
           {
             "word": "air",
-            "start": 444,
-            "end": 629
+            "start": 457,
+            "end": 706
           },
           {
             "word": "charter",
-            "start": 889,
-            "end": 1322
+            "start": 724,
+            "end": 1125
           },
           {
             "word": "fuel",
-            "start": 1333,
-            "end": 1580
+            "start": 1143,
+            "end": 1430
           },
           {
             "word": "tariffs",
-            "start": 1778,
-            "end": 2211
+            "start": 1448,
+            "end": 1849
           },
           {
             "word": "are",
-            "start": 2222,
-            "end": 2407
+            "start": 1867,
+            "end": 2116
           },
           {
             "word": "elevated,",
-            "start": 2667,
-            "end": 3223
+            "start": 2134,
+            "end": 2573
           },
           {
             "word": "the",
-            "start": 3111,
-            "end": 3296
+            "start": 2591,
+            "end": 2840
           },
           {
             "word": "expense",
-            "start": 3556,
-            "end": 3989
+            "start": 2858,
+            "end": 3259
           },
           {
             "word": "is",
-            "start": 4000,
-            "end": 4150
+            "start": 3277,
+            "end": 3488
           },
           {
             "word": "negligible",
-            "start": 4444,
-            "end": 5062
+            "start": 3506,
+            "end": 4021
           },
           {
             "word": "compared",
-            "start": 4889,
-            "end": 5384
+            "start": 4039,
+            "end": 4478
           },
           {
             "word": "to",
-            "start": 5333,
-            "end": 5483
+            "start": 4496,
+            "end": 4707
           },
           {
             "word": "punitive",
-            "start": 5778,
-            "end": 6273
+            "start": 4725,
+            "end": 5164
           },
           {
             "word": "late",
-            "start": 6222,
-            "end": 6469
+            "start": 5182,
+            "end": 5469
           },
           {
             "word": "delivery",
-            "start": 6667,
-            "end": 7162
+            "start": 5487,
+            "end": 5926
           },
           {
             "word": "contractual",
-            "start": 7111,
-            "end": 7791
+            "start": 5944,
+            "end": 6497
           },
           {
             "word": "fines.",
-            "start": 7556,
-            "end": 7927
+            "start": 6515,
+            "end": 6840
           }
         ]
       },
@@ -9605,7 +9611,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Our forwarding agents have simultaneously secured extra bonded container yard storage space adjacent to Rotterdam harbor terminals.",
         "vietnamese": "Các đại lý giao nhận của chúng ta cũng đã đồng thời đảm bảo được thêm diện tích bãi chứa container ngoại quan gần cảng Rotterdam.",
         "translation": "Các đại lý giao nhận của chúng ta cũng đã đồng thời đảm bảo được thêm diện tích bãi chứa container ngoại quan gần cảng Rotterdam.",
-        "ipa": "/ˈaʊər ˈfɔːrwərdɪŋ ˈeɪdʒənts hæv ˌsaɪməlˈteɪniəsli sɪˈkjʊrd ˈekstrə ˈbɑːndəd kənˈteɪnər jɑːrd ˈstɔːrədʒ speɪs əˈdʒeɪsənt tuː ˈrɑːtərˌdæm ˈhɑːrbər ˈtɜːrmənəlz./",
+        "ipa": "/ˈaʊə ˈfɔːwədɪŋ ˈeɪdʒənts hæv ˌsaɪməlˈteɪniəsli sɪˈkjʊəd ˈekstrə ˈbɒndəd kənˈteɪnə jɑːd ˈstɔːrədʒ speɪs əˈdʒeɪsənt tuː ˈrɒtəˌdæm ˈhɑːbə ˈtɜːmənəlz./",
         "startTime": 86,
         "endTime": 94.2,
         "duration": 8.2,
@@ -9613,87 +9619,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Our",
             "start": 0,
-            "end": 182
+            "end": 249
           },
           {
             "word": "forwarding",
-            "start": 482,
-            "end": 1088
+            "start": 267,
+            "end": 782
           },
           {
             "word": "agents",
-            "start": 965,
-            "end": 1329
+            "start": 800,
+            "end": 1163
           },
           {
             "word": "have",
-            "start": 1447,
-            "end": 1689
+            "start": 1181,
+            "end": 1468
           },
           {
             "word": "simultaneously",
-            "start": 1929,
-            "end": 2778
+            "start": 1486,
+            "end": 2153
           },
           {
             "word": "secured",
-            "start": 2412,
-            "end": 2836
+            "start": 2171,
+            "end": 2572
           },
           {
             "word": "extra",
-            "start": 2894,
-            "end": 3197
+            "start": 2590,
+            "end": 2915
           },
           {
             "word": "bonded",
-            "start": 3376,
-            "end": 3740
+            "start": 2933,
+            "end": 3296
           },
           {
             "word": "container",
-            "start": 3859,
-            "end": 4404
+            "start": 3314,
+            "end": 3791
           },
           {
             "word": "yard",
-            "start": 4341,
-            "end": 4583
+            "start": 3809,
+            "end": 4096
           },
           {
             "word": "storage",
-            "start": 4824,
-            "end": 5248
+            "start": 4114,
+            "end": 4515
           },
           {
             "word": "space",
-            "start": 5306,
-            "end": 5609
+            "start": 4533,
+            "end": 4858
           },
           {
             "word": "adjacent",
-            "start": 5788,
-            "end": 6273
+            "start": 4876,
+            "end": 5315
           },
           {
             "word": "to",
-            "start": 6271,
-            "end": 6421
+            "start": 5333,
+            "end": 5544
           },
           {
             "word": "Rotterdam",
-            "start": 6753,
-            "end": 7298
+            "start": 5562,
+            "end": 6039
           },
           {
             "word": "harbor",
-            "start": 7235,
-            "end": 7599
+            "start": 6057,
+            "end": 6420
           },
           {
             "word": "terminals.",
-            "start": 7718,
-            "end": 8200
+            "start": 6438,
+            "end": 6915
           }
         ]
       },
@@ -9703,7 +9709,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Have our legal and risk teams formally invoked force majeure provisions in our ocean carrier partnership agreements?",
         "vietnamese": "Các đội ngũ pháp chế và quản trị rủi ro đã chính thức viện dẫn điều khoản bất khả kháng trong thỏa thuận với các hãng tàu biển chưa?",
         "translation": "Các đội ngũ pháp chế và quản trị rủi ro đã chính thức viện dẫn điều khoản bất khả kháng trong thỏa thuận với các hãng tàu biển chưa?",
-        "ipa": "/hæv ˈaʊər ˈliːɡəl ənd rɪsk tiːmz ˈfɔːrməli ˌɪnˈvoʊkt fɔːrs məˈdʒuːr prəˈvɪʒənz ɪn ˈaʊər ˈoʊʃən ˈkæriər ˈpɑːrtnərˌʃɪp əˈɡriːmənts?/",
+        "ipa": "/hæv ˈaʊə ˈliːɡəl ənd rɪsk tiːmz ˈfɔːməli ˌɪnˈvəʊkt fɔːs məˈdʒuːr prəˈvɪʒənz ɪn ˈaʊə ˈəʊʃən ˈkæriə ˈpɑːtnəˌʃɪp əˈɡriːmənts?/",
         "startTime": 95,
         "endTime": 102.5,
         "duration": 7.5,
@@ -9711,87 +9717,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Have",
             "start": 0,
-            "end": 255
+            "end": 287
           },
           {
             "word": "our",
-            "start": 441,
-            "end": 632
+            "start": 305,
+            "end": 554
           },
           {
             "word": "legal",
-            "start": 882,
-            "end": 1201
+            "start": 572,
+            "end": 897
           },
           {
             "word": "and",
-            "start": 1324,
-            "end": 1515
+            "start": 915,
+            "end": 1164
           },
           {
             "word": "risk",
-            "start": 1765,
-            "end": 2020
+            "start": 1182,
+            "end": 1469
           },
           {
             "word": "teams",
-            "start": 2206,
-            "end": 2525
+            "start": 1487,
+            "end": 1812
           },
           {
             "word": "formally",
-            "start": 2647,
-            "end": 3157
+            "start": 1830,
+            "end": 2269
           },
           {
             "word": "invoked",
-            "start": 3088,
-            "end": 3534
+            "start": 2287,
+            "end": 2688
           },
           {
             "word": "force",
-            "start": 3529,
-            "end": 3848
+            "start": 2706,
+            "end": 3031
           },
           {
             "word": "majeure",
-            "start": 3971,
-            "end": 4417
+            "start": 3049,
+            "end": 3450
           },
           {
             "word": "provisions",
-            "start": 4412,
-            "end": 5050
+            "start": 3468,
+            "end": 3983
           },
           {
             "word": "in",
-            "start": 4853,
-            "end": 5003
+            "start": 4001,
+            "end": 4212
           },
           {
             "word": "our",
-            "start": 5294,
-            "end": 5485
+            "start": 4230,
+            "end": 4479
           },
           {
             "word": "ocean",
-            "start": 5735,
-            "end": 6054
+            "start": 4497,
+            "end": 4822
           },
           {
             "word": "carrier",
-            "start": 6176,
-            "end": 6622
+            "start": 4840,
+            "end": 5241
           },
           {
             "word": "partnership",
-            "start": 6618,
-            "end": 7319
+            "start": 5259,
+            "end": 5812
           },
           {
             "word": "agreements?",
-            "start": 7059,
-            "end": 7500
+            "start": 5830,
+            "end": 6345
           }
         ]
       },
@@ -9801,7 +9807,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Yes, corporate legal confirms maritime blockades qualify as insurmountable disruptions, shielding our organization from civil non-performance damages.",
         "vietnamese": "Vâng, bộ phận pháp chế xác nhận sự phong tỏa hàng hải được coi là sự kiện gián đoạn bất khả kháng, bảo vệ tổ chức của chúng ta khỏi các khoản bồi thường vi phạm.",
         "translation": "Vâng, bộ phận pháp chế xác nhận sự phong tỏa hàng hải được coi là sự kiện gián đoạn bất khả kháng, bảo vệ tổ chức của chúng ta khỏi các khoản bồi thường vi phạm.",
-        "ipa": "/jes, ˈkɔːrpərət ˈliːɡəl kənˈfɜːrmz ˈmerəˌtaɪm ˌblɑːˈkeɪdz ˈkwɑːləˌfaɪ æz ˌɪnsərˈmaʊntəbəl dɪsˈrʌpʃənz, ˈʃiːldɪŋ ˈaʊər ˌɔːrɡənəˈzeɪʃən frʌm ˈsɪvəl nɑːn pərˈfɔːrməns ˈdæmədʒəz./",
+        "ipa": "/jes, ˈkɔːpərət ˈliːɡəl kənˈfɜːmz ˈmerəˌtaɪm ˌblɒˈkeɪdz ˈkwɒləˌfaɪ æz ˌɪnsəˈmaʊntəbəl dɪsˈrʌpʃənz, ˈʃiːldɪŋ ˈaʊə ˌɔːɡənəˈzeɪʃən frʌm ˈsɪvəl nɒn pəˈfɔːməns ˈdæmədʒəz./",
         "startTime": 103.5,
         "endTime": 112.5,
         "duration": 9,
@@ -9809,87 +9815,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Yes,",
             "start": 0,
-            "end": 228
+            "end": 249
           },
           {
             "word": "corporate",
-            "start": 529,
-            "end": 1043
+            "start": 267,
+            "end": 744
           },
           {
             "word": "legal",
-            "start": 1059,
-            "end": 1344
+            "start": 762,
+            "end": 1087
           },
           {
             "word": "confirms",
-            "start": 1588,
-            "end": 2045
+            "start": 1105,
+            "end": 1544
           },
           {
             "word": "maritime",
-            "start": 2118,
-            "end": 2575
+            "start": 1562,
+            "end": 2001
           },
           {
             "word": "blockades",
-            "start": 2647,
-            "end": 3161
+            "start": 2019,
+            "end": 2496
           },
           {
             "word": "qualify",
-            "start": 3176,
-            "end": 3576
+            "start": 2514,
+            "end": 2915
           },
           {
             "word": "as",
-            "start": 3706,
-            "end": 3856
+            "start": 2933,
+            "end": 3144
           },
           {
             "word": "insurmountable",
-            "start": 4235,
-            "end": 5034
+            "start": 3162,
+            "end": 3829
           },
           {
             "word": "disruptions,",
-            "start": 4765,
-            "end": 5450
+            "start": 3847,
+            "end": 4400
           },
           {
             "word": "shielding",
-            "start": 5294,
-            "end": 5808
+            "start": 4418,
+            "end": 4895
           },
           {
             "word": "our",
-            "start": 5824,
-            "end": 5995
+            "start": 4913,
+            "end": 5162
           },
           {
             "word": "organization",
-            "start": 6353,
-            "end": 7038
+            "start": 5180,
+            "end": 5771
           },
           {
             "word": "from",
-            "start": 6882,
-            "end": 7110
+            "start": 5789,
+            "end": 6076
           },
           {
             "word": "civil",
-            "start": 7412,
-            "end": 7697
+            "start": 6094,
+            "end": 6419
           },
           {
             "word": "non-performance",
-            "start": 7941,
-            "end": 8797
+            "start": 6437,
+            "end": 7104
           },
           {
             "word": "damages.",
-            "start": 8471,
-            "end": 8928
+            "start": 7122,
+            "end": 7523
           }
         ]
       },
@@ -9899,7 +9905,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Proactive crisis navigation demonstrates why resilient supply networks are our firm's greatest competitive advantage.",
         "vietnamese": "Khả năng xử lý khủng hoảng chủ động chính là minh chứng cho thấy mạng lưới cung ứng linh hoạt là lợi thế cạnh tranh lớn nhất của công ty chúng ta.",
         "translation": "Khả năng xử lý khủng hoảng chủ động chính là minh chứng cho thấy mạng lưới cung ứng linh hoạt là lợi thế cạnh tranh lớn nhất của công ty chúng ta.",
-        "ipa": "/ˌproʊˈæktɪv ˈkraɪsəs ˈnævəˈɡeɪʃən ˈdemənˌstreɪts waɪ rɪˈzɪljənt səˈplaɪ ˈneˌtwɜːrks ɑːr ˈaʊər fɜːrmz ˈɡreɪtəst kəmˈpetətɪv ædˈvæntɪdʒ./",
+        "ipa": "/ˌprəʊˈæktɪv ˈkraɪsəs ˈnævəˈɡeɪʃən ˈdemənˌstreɪts waɪ rɪˈzɪljənt səˈplaɪ ˈneˌtwɜːks ɑː ˈaʊə fɜːmz ˈɡreɪtəst kəmˈpetətɪv ædˈvæntɪdʒ./",
         "startTime": 113.5,
         "endTime": 121,
         "duration": 7.5,
@@ -9907,72 +9913,72 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Proactive",
             "start": 0,
-            "end": 552
+            "end": 477
           },
           {
             "word": "crisis",
-            "start": 536,
-            "end": 904
+            "start": 495,
+            "end": 858
           },
           {
             "word": "navigation",
-            "start": 1071,
-            "end": 1684
+            "start": 876,
+            "end": 1391
           },
           {
             "word": "demonstrates",
-            "start": 1607,
-            "end": 2343
+            "start": 1409,
+            "end": 2000
           },
           {
             "word": "why",
-            "start": 2143,
-            "end": 2327
+            "start": 2018,
+            "end": 2267
           },
           {
             "word": "resilient",
-            "start": 2679,
-            "end": 3231
+            "start": 2285,
+            "end": 2762
           },
           {
             "word": "supply",
-            "start": 3214,
-            "end": 3582
+            "start": 2780,
+            "end": 3143
           },
           {
             "word": "networks",
-            "start": 3750,
-            "end": 4240
+            "start": 3161,
+            "end": 3600
           },
           {
             "word": "are",
-            "start": 4286,
-            "end": 4470
+            "start": 3618,
+            "end": 3867
           },
           {
             "word": "our",
-            "start": 4821,
-            "end": 5005
+            "start": 3885,
+            "end": 4134
           },
           {
             "word": "firm's",
-            "start": 5357,
-            "end": 5725
+            "start": 4152,
+            "end": 4477
           },
           {
             "word": "greatest",
-            "start": 5893,
-            "end": 6383
+            "start": 4495,
+            "end": 4934
           },
           {
             "word": "competitive",
-            "start": 6429,
-            "end": 7103
+            "start": 4952,
+            "end": 5505
           },
           {
             "word": "advantage.",
-            "start": 6964,
-            "end": 7500
+            "start": 5523,
+            "end": 6000
           }
         ]
       }
@@ -9983,7 +9989,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "To test novel low-emission marine diesel engine designs in open water",
           "Because geopolitical tensions forced the indefinite closure of the primary canal chokepoint",
-          "To evade standard harbor safety inspections at European destination ports",
+          "To strictly evade standard maritime harbor safety and cargo inspections at European destination ports",
           "Because maritime crew members requested an extended vacation cruise"
         ],
         "correctIndex": 1,
@@ -10016,7 +10022,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "An extra forty-eight hours with negligible fuel consequences",
           "No delay whatsoever due to favorable Atlantic trade winds",
-          "Over four months of total ocean immobilization at intermediate harbors",
+          "Over four cumulative months of complete maritime vessel immobilization waiting at intermediate transit harbors",
           "An additional twelve to fourteen transit days accompanied by steep fuel surcharges"
         ],
         "correctIndex": 3,
@@ -10029,7 +10035,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "To test novel low-emission marine diesel engine designs in open water",
           "Because geopolitical tensions forced the indefinite closure of the primary canal chokepoint",
-          "To evade standard harbor safety inspections at European destination ports",
+          "To strictly evade standard maritime harbor safety and cargo inspections at European destination ports",
           "Because maritime crew members requested an extended vacation cruise"
         ],
         "correctIndex": 1,
@@ -10062,13 +10068,14 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "An extra forty-eight hours with negligible fuel consequences",
           "No delay whatsoever due to favorable Atlantic trade winds",
-          "Over four months of total ocean immobilization at intermediate harbors",
+          "Over four cumulative months of complete maritime vessel immobilization waiting at intermediate transit harbors",
           "An additional twelve to fourteen transit days accompanied by steep fuel surcharges"
         ],
         "correctIndex": 3,
         "explanation": "The Supply Chain VP confirms: 'Vessels circumnavigating the southern cape face an additional twelve to fourteen transit days and heavy fuel surcharges.'"
       }
-    ]
+    ],
+    "accent": "en-GB"
   },
   {
     "id": "shadow_ext_008",
@@ -10076,7 +10083,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
     "audio_url": "tts://en-US",
     "audioUrl": "tts://en-US",
     "level": "Advanced",
-    "duration": "3:30",
+    "duration": "2:04",
     "category": "Startups & Investment",
     "tags": [
       "Venture Capital",
@@ -10088,7 +10095,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "liquidation preference",
         "ipa": "/ˌlɪk.wəˈdeɪ.ʃən ˈpref.ər.əns/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "quyền ưu tiên thanh lý tài sản",
         "meaning": "quyền ưu tiên thanh lý tài sản",
         "example": "Investors asked for a 2x participating liquidation preference."
@@ -10104,7 +10111,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "dilution",
         "ipa": "/daɪˈluː.ʃən/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "sự pha loãng cổ phần",
         "meaning": "sự pha loãng cổ phần",
         "example": "Founders sought to minimize unnecessary equity dilution."
@@ -10112,7 +10119,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "valuation",
         "ipa": "/ˌvæl.juˈeɪ.ʃən/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "định giá doanh nghiệp",
         "meaning": "định giá doanh nghiệp",
         "example": "The firm achieved a $30M post-money valuation."
@@ -10133,97 +10140,97 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 151
+            "end": 211
           },
           {
             "word": "are",
-            "start": 421,
-            "end": 648
+            "start": 229,
+            "end": 478
           },
           {
             "word": "prepared",
-            "start": 842,
-            "end": 1446
+            "start": 496,
+            "end": 935
           },
           {
             "word": "to",
-            "start": 1263,
-            "end": 1414
+            "start": 953,
+            "end": 1164
           },
           {
             "word": "issue",
-            "start": 1684,
-            "end": 2062
+            "start": 1182,
+            "end": 1507
           },
           {
             "word": "a",
-            "start": 2105,
-            "end": 2255
+            "start": 1525,
+            "end": 1736
           },
           {
             "word": "five",
-            "start": 2526,
-            "end": 2828
+            "start": 1754,
+            "end": 2041
           },
           {
             "word": "million",
-            "start": 2947,
-            "end": 3476
+            "start": 2059,
+            "end": 2460
           },
           {
             "word": "dollar",
-            "start": 3368,
-            "end": 3821
+            "start": 2478,
+            "end": 2841
           },
           {
             "word": "Series",
-            "start": 3789,
-            "end": 4242
+            "start": 2859,
+            "end": 3222
           },
           {
             "word": "A",
-            "start": 4211,
-            "end": 4361
+            "start": 3240,
+            "end": 3451
           },
           {
             "word": "term",
-            "start": 4632,
-            "end": 4934
+            "start": 3469,
+            "end": 3756
           },
           {
             "word": "sheet",
-            "start": 5053,
-            "end": 5431
+            "start": 3774,
+            "end": 4099
           },
           {
             "word": "at",
-            "start": 5474,
-            "end": 5625
+            "start": 4117,
+            "end": 4328
           },
           {
             "word": "a",
-            "start": 5895,
-            "end": 6045
+            "start": 4346,
+            "end": 4557
           },
           {
             "word": "thirty",
-            "start": 6316,
-            "end": 6769
+            "start": 4575,
+            "end": 4938
           },
           {
             "word": "million",
-            "start": 6737,
-            "end": 7266
+            "start": 4956,
+            "end": 5357
           },
           {
             "word": "post-money",
-            "start": 7158,
-            "end": 7914
+            "start": 5375,
+            "end": 5852
           },
           {
             "word": "valuation.",
-            "start": 7579,
-            "end": 8000
+            "start": 5870,
+            "end": 6347
           }
         ]
       },
@@ -10241,77 +10248,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "appreciate",
-            "start": 567,
-            "end": 1206
+            "start": 229,
+            "end": 744
           },
           {
             "word": "the",
-            "start": 1133,
-            "end": 1325
+            "start": 762,
+            "end": 1011
           },
           {
             "word": "strong",
-            "start": 1700,
-            "end": 2084
+            "start": 1029,
+            "end": 1392
           },
           {
             "word": "endorsement,",
-            "start": 2267,
-            "end": 3034
+            "start": 1410,
+            "end": 1963
           },
           {
             "word": "though",
-            "start": 2833,
-            "end": 3217
+            "start": 1981,
+            "end": 2344
           },
           {
             "word": "we",
-            "start": 3400,
-            "end": 3550
+            "start": 2362,
+            "end": 2573
           },
           {
             "word": "have",
-            "start": 3967,
-            "end": 4223
+            "start": 2591,
+            "end": 2878
           },
           {
             "word": "reservations",
-            "start": 4533,
-            "end": 5300
+            "start": 2896,
+            "end": 3487
           },
           {
             "word": "regarding",
-            "start": 5100,
-            "end": 5675
+            "start": 3505,
+            "end": 3982
           },
           {
             "word": "the",
-            "start": 5667,
-            "end": 5859
+            "start": 4000,
+            "end": 4249
           },
           {
             "word": "two-times",
-            "start": 6233,
-            "end": 6808
+            "start": 4267,
+            "end": 4706
           },
           {
             "word": "participating",
-            "start": 6800,
-            "end": 7631
+            "start": 4724,
+            "end": 5353
           },
           {
             "word": "liquidation",
-            "start": 7367,
-            "end": 8070
+            "start": 5371,
+            "end": 5924
           },
           {
             "word": "preference.",
-            "start": 7933,
-            "end": 8500
+            "start": 5942,
+            "end": 6457
           }
         ]
       },
@@ -10329,62 +10336,62 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Our",
             "start": 0,
-            "end": 192
+            "end": 249
           },
           {
             "word": "partners",
-            "start": 583,
-            "end": 1095
+            "start": 267,
+            "end": 706
           },
           {
             "word": "consider",
-            "start": 1167,
-            "end": 1679
+            "start": 724,
+            "end": 1163
           },
           {
             "word": "that",
-            "start": 1750,
-            "end": 2006
+            "start": 1181,
+            "end": 1468
           },
           {
             "word": "downside",
-            "start": 2333,
-            "end": 2845
+            "start": 1486,
+            "end": 1925
           },
           {
             "word": "protection",
-            "start": 2917,
-            "end": 3557
+            "start": 1943,
+            "end": 2458
           },
           {
             "word": "standard,",
-            "start": 3500,
-            "end": 4076
+            "start": 2476,
+            "end": 2915
           },
           {
             "word": "alongside",
-            "start": 4083,
-            "end": 4659
+            "start": 2933,
+            "end": 3410
           },
           {
             "word": "guaranteed",
-            "start": 4667,
-            "end": 5307
+            "start": 3428,
+            "end": 3943
           },
           {
             "word": "pro-rata",
-            "start": 5250,
-            "end": 5762
+            "start": 3961,
+            "end": 4362
           },
           {
             "word": "follow-on",
-            "start": 5833,
-            "end": 6409
+            "start": 4380,
+            "end": 4819
           },
           {
             "word": "rights.",
-            "start": 6417,
-            "end": 6865
+            "start": 4837,
+            "end": 5200
           }
         ]
       },
@@ -10402,77 +10409,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "can",
-            "start": 500,
-            "end": 686
+            "start": 229,
+            "end": 478
           },
           {
             "word": "concede",
-            "start": 1000,
-            "end": 1433
+            "start": 496,
+            "end": 897
           },
           {
             "word": "on",
-            "start": 1500,
-            "end": 1650
+            "start": 915,
+            "end": 1126
           },
           {
             "word": "pro-rata",
-            "start": 2000,
-            "end": 2495
+            "start": 1144,
+            "end": 1545
           },
           {
             "word": "participation",
-            "start": 2500,
-            "end": 3305
+            "start": 1563,
+            "end": 2192
           },
           {
             "word": "if",
-            "start": 3000,
-            "end": 3150
+            "start": 2210,
+            "end": 2421
           },
           {
             "word": "you",
-            "start": 3500,
-            "end": 3686
+            "start": 2439,
+            "end": 2688
           },
           {
             "word": "adjust",
-            "start": 4000,
-            "end": 4371
+            "start": 2706,
+            "end": 3069
           },
           {
             "word": "to",
-            "start": 4500,
-            "end": 4650
+            "start": 3087,
+            "end": 3298
           },
           {
             "word": "a",
-            "start": 5000,
-            "end": 5150
+            "start": 3316,
+            "end": 3527
           },
           {
             "word": "non-participating",
-            "start": 5500,
-            "end": 6552
+            "start": 3545,
+            "end": 4225
           },
           {
             "word": "single-multiple",
-            "start": 6000,
-            "end": 6928
+            "start": 4243,
+            "end": 4910
           },
           {
             "word": "liquidation",
-            "start": 6500,
-            "end": 7181
+            "start": 4928,
+            "end": 5481
           },
           {
             "word": "preference.",
-            "start": 7000,
-            "end": 7500
+            "start": 5499,
+            "end": 6014
           }
         ]
       },
@@ -10490,67 +10497,67 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "That",
             "start": 0,
-            "end": 280
+            "end": 287
           },
           {
             "word": "sounds",
-            "start": 500,
-            "end": 920
+            "start": 305,
+            "end": 668
           },
           {
             "word": "like",
-            "start": 1000,
-            "end": 1280
+            "start": 686,
+            "end": 973
           },
           {
             "word": "an",
-            "start": 1500,
-            "end": 1650
+            "start": 991,
+            "end": 1202
           },
           {
             "word": "equitable",
-            "start": 2000,
-            "end": 2629
+            "start": 1220,
+            "end": 1697
           },
           {
             "word": "compromise.",
-            "start": 2500,
-            "end": 3269
+            "start": 1715,
+            "end": 2230
           },
           {
             "word": "Let's",
-            "start": 3000,
-            "end": 3350
+            "start": 2248,
+            "end": 2535
           },
           {
             "word": "formalize",
-            "start": 3500,
-            "end": 4129
+            "start": 2553,
+            "end": 3030
           },
           {
             "word": "the",
-            "start": 4000,
-            "end": 4210
+            "start": 3048,
+            "end": 3297
           },
           {
             "word": "draft",
-            "start": 4500,
-            "end": 4850
+            "start": 3315,
+            "end": 3640
           },
           {
             "word": "agreement",
-            "start": 5000,
-            "end": 5629
+            "start": 3658,
+            "end": 4135
           },
           {
             "word": "with",
-            "start": 5500,
-            "end": 5780
+            "start": 4153,
+            "end": 4440
           },
           {
             "word": "counsel.",
-            "start": 6000,
-            "end": 6500
+            "start": 4458,
+            "end": 4859
           }
         ]
       },
@@ -10568,87 +10575,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Moving",
             "start": 0,
-            "end": 386
+            "end": 363
           },
           {
             "word": "to",
-            "start": 441,
-            "end": 591
+            "start": 381,
+            "end": 592
           },
           {
             "word": "board",
-            "start": 882,
-            "end": 1204
+            "start": 610,
+            "end": 935
           },
           {
             "word": "governance",
-            "start": 1324,
-            "end": 1968
+            "start": 953,
+            "end": 1468
           },
           {
             "word": "structures,",
-            "start": 1765,
-            "end": 2473
+            "start": 1486,
+            "end": 2001
           },
           {
             "word": "your",
-            "start": 2206,
-            "end": 2464
+            "start": 2019,
+            "end": 2306
           },
           {
             "word": "draft",
-            "start": 2647,
-            "end": 2969
+            "start": 2324,
+            "end": 2649
           },
           {
             "word": "currently",
-            "start": 3088,
-            "end": 3668
+            "start": 2667,
+            "end": 3144
           },
           {
             "word": "requests",
-            "start": 3529,
-            "end": 4044
+            "start": 3162,
+            "end": 3601
           },
           {
             "word": "two",
-            "start": 3971,
-            "end": 4164
+            "start": 3619,
+            "end": 3868
           },
           {
             "word": "investor",
-            "start": 4412,
-            "end": 4927
+            "start": 3886,
+            "end": 4325
           },
           {
             "word": "seats",
-            "start": 4853,
-            "end": 5175
+            "start": 4343,
+            "end": 4668
           },
           {
             "word": "out",
-            "start": 5294,
-            "end": 5487
+            "start": 4686,
+            "end": 4935
           },
           {
             "word": "of",
-            "start": 5735,
-            "end": 5885
+            "start": 4953,
+            "end": 5164
           },
           {
             "word": "a",
-            "start": 6176,
-            "end": 6326
+            "start": 5182,
+            "end": 5393
           },
           {
             "word": "five-member",
-            "start": 6618,
-            "end": 7326
+            "start": 5411,
+            "end": 5926
           },
           {
             "word": "board.",
-            "start": 7059,
-            "end": 7445
+            "start": 5944,
+            "end": 6269
           }
         ]
       },
@@ -10666,107 +10673,107 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "recommend",
-            "start": 452,
-            "end": 1048
+            "start": 229,
+            "end": 706
           },
           {
             "word": "one",
-            "start": 905,
-            "end": 1104
+            "start": 724,
+            "end": 973
           },
           {
             "word": "partner",
-            "start": 1357,
-            "end": 1820
+            "start": 991,
+            "end": 1392
           },
           {
             "word": "seat",
-            "start": 1810,
-            "end": 2075
+            "start": 1410,
+            "end": 1697
           },
           {
             "word": "for",
-            "start": 2262,
-            "end": 2461
+            "start": 1715,
+            "end": 1964
           },
           {
             "word": "our",
-            "start": 2714,
-            "end": 2913
+            "start": 1982,
+            "end": 2231
           },
           {
             "word": "fund,",
-            "start": 3167,
-            "end": 3498
+            "start": 2249,
+            "end": 2536
           },
           {
             "word": "two",
-            "start": 3619,
-            "end": 3818
+            "start": 2554,
+            "end": 2803
           },
           {
             "word": "founder",
-            "start": 4071,
-            "end": 4534
+            "start": 2821,
+            "end": 3222
           },
           {
             "word": "seats,",
-            "start": 4524,
-            "end": 4921
+            "start": 3240,
+            "end": 3565
           },
           {
             "word": "one",
-            "start": 4976,
-            "end": 5175
+            "start": 3583,
+            "end": 3832
           },
           {
             "word": "independent",
-            "start": 5429,
-            "end": 6157
+            "start": 3850,
+            "end": 4403
           },
           {
             "word": "industry",
-            "start": 5881,
-            "end": 6411
+            "start": 4421,
+            "end": 4860
           },
           {
             "word": "luminary,",
-            "start": 6333,
-            "end": 6929
+            "start": 4878,
+            "end": 5317
           },
           {
             "word": "and",
-            "start": 6786,
-            "end": 6985
+            "start": 5335,
+            "end": 5584
           },
           {
             "word": "one",
-            "start": 7238,
-            "end": 7437
+            "start": 5602,
+            "end": 5851
           },
           {
             "word": "mutually",
-            "start": 7690,
-            "end": 8220
+            "start": 5869,
+            "end": 6308
           },
           {
             "word": "approved",
-            "start": 8143,
-            "end": 8673
+            "start": 6326,
+            "end": 6765
           },
           {
             "word": "technical",
-            "start": 8595,
-            "end": 9191
+            "start": 6783,
+            "end": 7260
           },
           {
             "word": "advisor.",
-            "start": 9048,
-            "end": 9500
+            "start": 7278,
+            "end": 7679
           }
         ]
       },
@@ -10784,67 +10791,67 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "That",
             "start": 0,
-            "end": 242
+            "end": 287
           },
           {
             "word": "balanced",
-            "start": 592,
-            "end": 1077
+            "start": 305,
+            "end": 744
           },
           {
             "word": "composition",
-            "start": 1185,
-            "end": 1852
+            "start": 762,
+            "end": 1315
           },
           {
             "word": "preserves",
-            "start": 1777,
-            "end": 2322
+            "start": 1333,
+            "end": 1810
           },
           {
             "word": "founding",
-            "start": 2369,
-            "end": 2854
+            "start": 1828,
+            "end": 2267
           },
           {
             "word": "autonomy",
-            "start": 2962,
-            "end": 3447
+            "start": 2285,
+            "end": 2724
           },
           {
             "word": "while",
-            "start": 3554,
-            "end": 3857
+            "start": 2742,
+            "end": 3067
           },
           {
             "word": "providing",
-            "start": 4146,
-            "end": 4691
+            "start": 3085,
+            "end": 3562
           },
           {
             "word": "seasoned",
-            "start": 4738,
-            "end": 5223
+            "start": 3580,
+            "end": 4019
           },
           {
             "word": "enterprise",
-            "start": 5331,
-            "end": 5937
+            "start": 4037,
+            "end": 4552
           },
           {
             "word": "software",
-            "start": 5923,
-            "end": 6408
+            "start": 4570,
+            "end": 5009
           },
           {
             "word": "advisory",
-            "start": 6515,
-            "end": 7000
+            "start": 5027,
+            "end": 5466
           },
           {
             "word": "perspective.",
-            "start": 7108,
-            "end": 7700
+            "start": 5484,
+            "end": 6037
           }
         ]
       },
@@ -10862,82 +10869,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "What",
             "start": 0,
-            "end": 257
+            "end": 287
           },
           {
             "word": "about",
-            "start": 500,
-            "end": 821
+            "start": 305,
+            "end": 630
           },
           {
             "word": "the",
-            "start": 1000,
-            "end": 1192
+            "start": 648,
+            "end": 897
           },
           {
             "word": "unallocated",
-            "start": 1500,
-            "end": 2206
+            "start": 915,
+            "end": 1468
           },
           {
             "word": "employee",
-            "start": 2000,
-            "end": 2513
+            "start": 1486,
+            "end": 1925
           },
           {
             "word": "stock",
-            "start": 2500,
-            "end": 2821
+            "start": 1943,
+            "end": 2268
           },
           {
             "word": "ownership",
-            "start": 3000,
-            "end": 3577
+            "start": 2286,
+            "end": 2763
           },
           {
             "word": "pool;",
-            "start": 3500,
-            "end": 3821
+            "start": 2781,
+            "end": 3068
           },
           {
             "word": "we",
-            "start": 4000,
-            "end": 4150
+            "start": 3086,
+            "end": 3297
           },
           {
             "word": "suggest",
-            "start": 4500,
-            "end": 4949
+            "start": 3315,
+            "end": 3716
           },
           {
             "word": "establishing",
-            "start": 5000,
-            "end": 5770
+            "start": 3734,
+            "end": 4325
           },
           {
             "word": "a",
-            "start": 5500,
-            "end": 5650
+            "start": 4343,
+            "end": 4554
           },
           {
             "word": "fifteen",
-            "start": 6000,
-            "end": 6449
+            "start": 4572,
+            "end": 4973
           },
           {
             "word": "percent",
-            "start": 6500,
-            "end": 6949
+            "start": 4991,
+            "end": 5392
           },
           {
             "word": "post-closing",
-            "start": 7000,
-            "end": 7770
+            "start": 5410,
+            "end": 5963
           },
           {
             "word": "reserve.",
-            "start": 7500,
-            "end": 8000
+            "start": 5981,
+            "end": 6382
           }
         ]
       },
@@ -10955,107 +10962,107 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "A",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "twelve",
-            "start": 405,
-            "end": 766
+            "start": 229,
+            "end": 592
           },
           {
             "word": "percent",
-            "start": 810,
-            "end": 1231
+            "start": 610,
+            "end": 1011
           },
           {
             "word": "reserve",
-            "start": 1214,
-            "end": 1635
+            "start": 1029,
+            "end": 1430
           },
           {
             "word": "is",
-            "start": 1619,
-            "end": 1769
+            "start": 1448,
+            "end": 1659
           },
           {
             "word": "fully",
-            "start": 2024,
-            "end": 2325
+            "start": 1677,
+            "end": 2002
           },
           {
             "word": "adequate",
-            "start": 2429,
-            "end": 2911
+            "start": 2020,
+            "end": 2459
           },
           {
             "word": "for",
-            "start": 2833,
-            "end": 3014
+            "start": 2477,
+            "end": 2726
           },
           {
             "word": "our",
-            "start": 3238,
-            "end": 3419
+            "start": 2744,
+            "end": 2993
           },
           {
             "word": "targeted",
-            "start": 3643,
-            "end": 4125
+            "start": 3011,
+            "end": 3450
           },
           {
             "word": "engineering",
-            "start": 4048,
-            "end": 4710
+            "start": 3468,
+            "end": 4021
           },
           {
             "word": "hiring",
-            "start": 4452,
-            "end": 4813
+            "start": 4039,
+            "end": 4402
           },
           {
             "word": "plan",
-            "start": 4857,
-            "end": 5098
+            "start": 4420,
+            "end": 4707
           },
           {
             "word": "without",
-            "start": 5262,
-            "end": 5683
+            "start": 4725,
+            "end": 5126
           },
           {
             "word": "inflicting",
-            "start": 5667,
-            "end": 6269
+            "start": 5144,
+            "end": 5659
           },
           {
             "word": "undue",
-            "start": 6071,
-            "end": 6372
+            "start": 5677,
+            "end": 6002
           },
           {
             "word": "equity",
-            "start": 6476,
-            "end": 6837
+            "start": 6020,
+            "end": 6383
           },
           {
             "word": "dilution",
-            "start": 6881,
-            "end": 7363
+            "start": 6401,
+            "end": 6840
           },
           {
             "word": "on",
-            "start": 7286,
-            "end": 7436
+            "start": 6858,
+            "end": 7069
           },
           {
             "word": "early",
-            "start": 7690,
-            "end": 7991
+            "start": 7087,
+            "end": 7412
           },
           {
             "word": "staff.",
-            "start": 8095,
-            "end": 8456
+            "start": 7430,
+            "end": 7755
           }
         ]
       },
@@ -11073,97 +11080,97 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "can",
-            "start": 458,
-            "end": 662
+            "start": 229,
+            "end": 478
           },
           {
             "word": "align",
-            "start": 916,
-            "end": 1255
+            "start": 496,
+            "end": 821
           },
           {
             "word": "on",
-            "start": 1374,
-            "end": 1524
+            "start": 839,
+            "end": 1050
           },
           {
             "word": "twelve",
-            "start": 1832,
-            "end": 2239
+            "start": 1068,
+            "end": 1431
           },
           {
             "word": "percent,",
-            "start": 2289,
-            "end": 2832
+            "start": 1449,
+            "end": 1850
           },
           {
             "word": "provided",
-            "start": 2747,
-            "end": 3290
+            "start": 1868,
+            "end": 2307
           },
           {
             "word": "founders",
-            "start": 3205,
-            "end": 3748
+            "start": 2325,
+            "end": 2764
           },
           {
             "word": "agree",
-            "start": 3663,
-            "end": 4002
+            "start": 2782,
+            "end": 3107
           },
           {
             "word": "to",
-            "start": 4121,
-            "end": 4271
+            "start": 3125,
+            "end": 3336
           },
           {
             "word": "a",
-            "start": 4579,
-            "end": 4729
+            "start": 3354,
+            "end": 3565
           },
           {
             "word": "conventional",
-            "start": 5037,
-            "end": 5851
+            "start": 3583,
+            "end": 4174
           },
           {
             "word": "four-year",
-            "start": 5495,
-            "end": 6106
+            "start": 4192,
+            "end": 4631
           },
           {
             "word": "vesting",
-            "start": 5953,
-            "end": 6428
+            "start": 4649,
+            "end": 5050
           },
           {
             "word": "schedule",
-            "start": 6411,
-            "end": 6954
+            "start": 5068,
+            "end": 5507
           },
           {
             "word": "with",
-            "start": 6868,
-            "end": 7139
+            "start": 5525,
+            "end": 5812
           },
           {
             "word": "a",
-            "start": 7326,
-            "end": 7476
+            "start": 5830,
+            "end": 6041
           },
           {
             "word": "twelve-month",
-            "start": 7784,
-            "end": 8598
+            "start": 6059,
+            "end": 6612
           },
           {
             "word": "cliff.",
-            "start": 8242,
-            "end": 8649
+            "start": 6630,
+            "end": 6955
           }
         ]
       },
@@ -11181,82 +11188,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "That",
             "start": 0,
-            "end": 248
+            "end": 287
           },
           {
             "word": "founder",
-            "start": 469,
-            "end": 902
+            "start": 305,
+            "end": 706
           },
           {
             "word": "vesting",
-            "start": 938,
-            "end": 1371
+            "start": 724,
+            "end": 1125
           },
           {
             "word": "framework",
-            "start": 1406,
-            "end": 1963
+            "start": 1143,
+            "end": 1620
           },
           {
             "word": "aligns",
-            "start": 1875,
-            "end": 2246
+            "start": 1638,
+            "end": 2001
           },
           {
             "word": "all",
-            "start": 2344,
-            "end": 2530
+            "start": 2019,
+            "end": 2268
           },
           {
             "word": "incentives",
-            "start": 2813,
-            "end": 3432
+            "start": 2286,
+            "end": 2801
           },
           {
             "word": "toward",
-            "start": 3281,
-            "end": 3652
+            "start": 2819,
+            "end": 3182
           },
           {
             "word": "sustainable",
-            "start": 3750,
-            "end": 4431
+            "start": 3200,
+            "end": 3753
           },
           {
             "word": "enterprise",
-            "start": 4219,
-            "end": 4838
+            "start": 3771,
+            "end": 4286
           },
           {
             "word": "valuation",
-            "start": 4688,
-            "end": 5245
+            "start": 4304,
+            "end": 4781
           },
           {
             "word": "growth",
-            "start": 5156,
-            "end": 5527
+            "start": 4799,
+            "end": 5162
           },
           {
             "word": "over",
-            "start": 5625,
-            "end": 5873
+            "start": 5180,
+            "end": 5467
           },
           {
             "word": "the",
-            "start": 6094,
-            "end": 6280
+            "start": 5485,
+            "end": 5734
           },
           {
             "word": "long",
-            "start": 6563,
-            "end": 6811
+            "start": 5752,
+            "end": 6039
           },
           {
             "word": "run.",
-            "start": 7031,
-            "end": 7279
+            "start": 6057,
+            "end": 6306
           }
         ]
       },
@@ -11274,92 +11281,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Our",
             "start": 0,
-            "end": 187
+            "end": 249
           },
           {
             "word": "investment",
-            "start": 444,
-            "end": 1068
+            "start": 267,
+            "end": 782
           },
           {
             "word": "committee",
-            "start": 889,
-            "end": 1450
+            "start": 800,
+            "end": 1277
           },
           {
             "word": "will",
-            "start": 1333,
-            "end": 1583
+            "start": 1295,
+            "end": 1582
           },
           {
             "word": "issue",
-            "start": 1778,
-            "end": 2090
+            "start": 1600,
+            "end": 1925
           },
           {
             "word": "the",
-            "start": 2222,
-            "end": 2409
+            "start": 1943,
+            "end": 2192
           },
           {
             "word": "binding",
-            "start": 2667,
-            "end": 3104
+            "start": 2210,
+            "end": 2611
           },
           {
             "word": "signature",
-            "start": 3111,
-            "end": 3672
+            "start": 2629,
+            "end": 3106
           },
           {
             "word": "copy",
-            "start": 3556,
-            "end": 3806
+            "start": 3124,
+            "end": 3411
           },
           {
             "word": "this",
-            "start": 4000,
-            "end": 4250
+            "start": 3429,
+            "end": 3716
           },
           {
             "word": "afternoon,",
-            "start": 4444,
-            "end": 5068
+            "start": 3734,
+            "end": 4211
           },
           {
             "word": "followed",
-            "start": 4889,
-            "end": 5388
+            "start": 4229,
+            "end": 4668
           },
           {
             "word": "by",
-            "start": 5333,
-            "end": 5483
+            "start": 4686,
+            "end": 4897
           },
           {
             "word": "formal",
-            "start": 5778,
-            "end": 6152
+            "start": 4915,
+            "end": 5278
           },
           {
             "word": "closing",
-            "start": 6222,
-            "end": 6659
+            "start": 5296,
+            "end": 5697
           },
           {
             "word": "mechanics",
-            "start": 6667,
-            "end": 7228
+            "start": 5715,
+            "end": 6192
           },
           {
             "word": "next",
-            "start": 7111,
-            "end": 7361
+            "start": 6210,
+            "end": 6497
           },
           {
             "word": "week.",
-            "start": 7556,
-            "end": 7868
+            "start": 6515,
+            "end": 6802
           }
         ]
       },
@@ -11377,92 +11384,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "are",
-            "start": 417,
-            "end": 610
+            "start": 229,
+            "end": 478
           },
           {
             "word": "thrilled",
-            "start": 833,
-            "end": 1348
+            "start": 496,
+            "end": 935
           },
           {
             "word": "to",
-            "start": 1250,
-            "end": 1400
+            "start": 953,
+            "end": 1164
           },
           {
             "word": "partner",
-            "start": 1667,
-            "end": 2118
+            "start": 1182,
+            "end": 1583
           },
           {
             "word": "with",
-            "start": 2083,
-            "end": 2341
+            "start": 1601,
+            "end": 1888
           },
           {
             "word": "your",
-            "start": 2500,
-            "end": 2758
+            "start": 1906,
+            "end": 2193
           },
           {
             "word": "firm",
-            "start": 2917,
-            "end": 3175
+            "start": 2211,
+            "end": 2498
           },
           {
             "word": "to",
-            "start": 3333,
-            "end": 3483
+            "start": 2516,
+            "end": 2727
           },
           {
             "word": "scale",
-            "start": 3750,
-            "end": 4072
+            "start": 2745,
+            "end": 3070
           },
           {
             "word": "our",
-            "start": 4167,
-            "end": 4360
+            "start": 3088,
+            "end": 3337
           },
           {
             "word": "cognitive",
-            "start": 4583,
-            "end": 5163
+            "start": 3355,
+            "end": 3832
           },
           {
             "word": "automation",
-            "start": 5000,
-            "end": 5644
+            "start": 3850,
+            "end": 4365
           },
           {
             "word": "enterprise",
-            "start": 5417,
-            "end": 6061
+            "start": 4383,
+            "end": 4898
           },
           {
             "word": "platform",
-            "start": 5833,
-            "end": 6348
+            "start": 4916,
+            "end": 5355
           },
           {
             "word": "to",
-            "start": 6250,
-            "end": 6400
+            "start": 5373,
+            "end": 5584
           },
           {
             "word": "global",
-            "start": 6667,
-            "end": 7053
+            "start": 5602,
+            "end": 5965
           },
           {
             "word": "dominance.",
-            "start": 7083,
-            "end": 7500
+            "start": 5983,
+            "end": 6460
           }
         ]
       }
@@ -11471,7 +11478,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "question": "What compromise does the startup founder propose regarding liquidation preference?",
         "options": [
-          "Demanding a ten-times participating preference with full board control",
+          "Demanding a strict ten-times participating liquidation preference combined with absolute majority board control",
           "Conceding on pro-rata participation if the investor agrees to a single-multiple non-participating preference",
           "Refusing all venture capital investment and shutting down operations",
           "Selling the company immediately for cash to a foreign conglomerate"
@@ -11494,7 +11501,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "What are the core financial metrics agreed for the Series A investment term sheet?",
         "options": [
           "A fifteen-million-dollar commitment based on a sixty-million-dollar pre-money valuation",
-          "A fifty-thousand-dollar microloan with ten percent monthly compound interest",
+          "A microfinance fifty-thousand-dollar emergency loan carrying ten percent monthly compound interest charges",
           "A five-hundred-million-dollar IPO debut on the New York Stock Exchange",
           "An equity-free university research grant funded by municipal taxes"
         ],
@@ -11504,9 +11511,9 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "question": "How will the five-member post-Series A board of directors be configured?",
         "options": [
-          "Five seats allocated entirely to junior engineering employees",
+          "Five administrative board seats allocated exclusively to junior software engineering team members",
           "Five seats awarded exclusively to sovereign wealth funds",
-          "A rotating panel chosen by random public lottery every quarter",
+          "A five-member rotating oversight panel chosen continuously by random public lottery draw every fiscal quarter",
           "Two founder designees, two venture partner seats, and one mutually agreed independent expert"
         ],
         "correctIndex": 3,
@@ -11517,7 +11524,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "question": "What compromise does the startup founder propose regarding liquidation preference?",
         "options": [
-          "Demanding a ten-times participating preference with full board control",
+          "Demanding a strict ten-times participating liquidation preference combined with absolute majority board control",
           "Conceding on pro-rata participation if the investor agrees to a single-multiple non-participating preference",
           "Refusing all venture capital investment and shutting down operations",
           "Selling the company immediately for cash to a foreign conglomerate"
@@ -11540,7 +11547,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "What are the core financial metrics agreed for the Series A investment term sheet?",
         "options": [
           "A fifteen-million-dollar commitment based on a sixty-million-dollar pre-money valuation",
-          "A fifty-thousand-dollar microloan with ten percent monthly compound interest",
+          "A microfinance fifty-thousand-dollar emergency loan carrying ten percent monthly compound interest charges",
           "A five-hundred-million-dollar IPO debut on the New York Stock Exchange",
           "An equity-free university research grant funded by municipal taxes"
         ],
@@ -11550,15 +11557,16 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "question": "How will the five-member post-Series A board of directors be configured?",
         "options": [
-          "Five seats allocated entirely to junior engineering employees",
+          "Five administrative board seats allocated exclusively to junior software engineering team members",
           "Five seats awarded exclusively to sovereign wealth funds",
-          "A rotating panel chosen by random public lottery every quarter",
+          "A five-member rotating oversight panel chosen continuously by random public lottery draw every fiscal quarter",
           "Two founder designees, two venture partner seats, and one mutually agreed independent expert"
         ],
         "correctIndex": 3,
         "explanation": "The governance clause outlines: 'A five-member board consisting of two founder designees, two investor seats, and an independent industry expert.'"
       }
-    ]
+    ],
+    "accent": "en-US"
   },
   {
     "id": "shadow_ext_009",
@@ -11566,7 +11574,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
     "audio_url": "tts://en-US",
     "audioUrl": "tts://en-US",
     "level": "Advanced",
-    "duration": "3:30",
+    "duration": "2:06",
     "category": "AI & Modern Ethics",
     "tags": [
       "Artificial Intelligence",
@@ -11578,7 +11586,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "algorithmic bias",
         "ipa": "/ˌæl.ɡəˈrɪð.mɪk ˈbaɪ.əs/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "thiên vị thuật toán",
         "meaning": "thiên vị thuật toán",
         "example": "Auditors inspected model training sets for algorithmic bias."
@@ -11586,7 +11594,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "explainability",
         "ipa": "/ɪkˌspleɪ.nəˈbɪl.ə.t̬i/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "khả năng giải thích được của mô hình AI",
         "meaning": "khả năng giải thích được của mô hình AI",
         "example": "Regulatory compliance mandates high model explainability."
@@ -11594,7 +11602,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "hallucination",
         "ipa": "/həˌluː.səˈneɪ.ʃən/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "hiện tượng ảo giác (thông tin sai bịa đặt của AI)",
         "meaning": "hiện tượng ảo giác (thông tin sai bịa đặt của AI)",
         "example": "Guardrails were designed to minimize generative hallucination."
@@ -11602,7 +11610,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "governance",
         "ipa": "/ˈɡʌv.ɚ.nəns/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "cơ chế quản trị và giám sát",
         "meaning": "cơ chế quản trị và giám sát",
         "example": "Corporate AI governance requires third-party ethical reviews."
@@ -11623,82 +11631,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Welcome",
             "start": 0,
-            "end": 388
+            "end": 401
           },
           {
             "word": "colleagues",
-            "start": 469,
-            "end": 1023
+            "start": 419,
+            "end": 934
           },
           {
             "word": "to",
-            "start": 938,
-            "end": 1088
+            "start": 952,
+            "end": 1163
           },
           {
             "word": "this",
-            "start": 1406,
-            "end": 1628
+            "start": 1181,
+            "end": 1468
           },
           {
             "word": "session",
-            "start": 1875,
-            "end": 2263
+            "start": 1486,
+            "end": 1887
           },
           {
             "word": "on",
-            "start": 2344,
-            "end": 2494
+            "start": 1905,
+            "end": 2116
           },
           {
             "word": "implementing",
-            "start": 2813,
-            "end": 3478
+            "start": 2134,
+            "end": 2725
           },
           {
             "word": "our",
-            "start": 3281,
-            "end": 3447
+            "start": 2743,
+            "end": 2992
           },
           {
             "word": "corporate",
-            "start": 3750,
-            "end": 4249
+            "start": 3010,
+            "end": 3487
           },
           {
             "word": "governance",
-            "start": 4219,
-            "end": 4773
+            "start": 3505,
+            "end": 4020
           },
           {
             "word": "charter",
-            "start": 4688,
-            "end": 5076
+            "start": 4038,
+            "end": 4439
           },
           {
             "word": "for",
-            "start": 5156,
-            "end": 5322
+            "start": 4457,
+            "end": 4706
           },
           {
             "word": "autonomous",
-            "start": 5625,
-            "end": 6179
+            "start": 4724,
+            "end": 5239
           },
           {
             "word": "artificial",
-            "start": 6094,
-            "end": 6648
+            "start": 5257,
+            "end": 5772
           },
           {
             "word": "intelligence",
-            "start": 6563,
-            "end": 7228
+            "start": 5790,
+            "end": 6381
           },
           {
             "word": "models.",
-            "start": 7031,
-            "end": 7419
+            "start": 6399,
+            "end": 6762
           }
         ]
       },
@@ -11716,92 +11724,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "have",
-            "start": 444,
-            "end": 691
+            "start": 229,
+            "end": 516
           },
           {
             "word": "finalized",
-            "start": 889,
-            "end": 1445
+            "start": 534,
+            "end": 1011
           },
           {
             "word": "our",
-            "start": 1333,
-            "end": 1518
+            "start": 1029,
+            "end": 1278
           },
           {
             "word": "red-teaming",
-            "start": 1778,
-            "end": 2458
+            "start": 1296,
+            "end": 1811
           },
           {
             "word": "safety",
-            "start": 2222,
-            "end": 2593
+            "start": 1829,
+            "end": 2192
           },
           {
             "word": "evaluations",
-            "start": 2667,
-            "end": 3347
+            "start": 2210,
+            "end": 2763
           },
           {
             "word": "to",
-            "start": 3111,
-            "end": 3261
+            "start": 2781,
+            "end": 2992
           },
           {
             "word": "detect",
-            "start": 3556,
-            "end": 3927
+            "start": 3010,
+            "end": 3373
           },
           {
             "word": "cognitive",
-            "start": 4000,
-            "end": 4556
+            "start": 3391,
+            "end": 3868
           },
           {
             "word": "bias",
-            "start": 4444,
-            "end": 4691
+            "start": 3886,
+            "end": 4173
           },
           {
             "word": "and",
-            "start": 4889,
-            "end": 5074
+            "start": 4191,
+            "end": 4440
           },
           {
             "word": "unintended",
-            "start": 5333,
-            "end": 5951
+            "start": 4458,
+            "end": 4973
           },
           {
             "word": "harmful",
-            "start": 5778,
-            "end": 6211
+            "start": 4991,
+            "end": 5392
           },
           {
             "word": "outputs",
-            "start": 6222,
-            "end": 6655
+            "start": 5410,
+            "end": 5811
           },
           {
             "word": "in",
-            "start": 6667,
-            "end": 6817
+            "start": 5829,
+            "end": 6040
           },
           {
             "word": "neural",
-            "start": 7111,
-            "end": 7482
+            "start": 6058,
+            "end": 6421
           },
           {
             "word": "weights.",
-            "start": 7556,
-            "end": 8000
+            "start": 6439,
+            "end": 6840
           }
         ]
       },
@@ -11819,82 +11827,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "How",
             "start": 0,
-            "end": 177
+            "end": 249
           },
           {
             "word": "are",
-            "start": 469,
-            "end": 646
+            "start": 267,
+            "end": 516
           },
           {
             "word": "we",
-            "start": 938,
-            "end": 1088
+            "start": 534,
+            "end": 745
           },
           {
             "word": "guaranteeing",
-            "start": 1406,
-            "end": 2114
+            "start": 763,
+            "end": 1354
           },
           {
             "word": "explainability",
-            "start": 1875,
-            "end": 2701
+            "start": 1372,
+            "end": 2039
           },
           {
             "word": "when",
-            "start": 2344,
-            "end": 2580
+            "start": 2057,
+            "end": 2344
           },
           {
             "word": "autonomous",
-            "start": 2813,
-            "end": 3403
+            "start": 2362,
+            "end": 2877
           },
           {
             "word": "decision",
-            "start": 3281,
-            "end": 3753
+            "start": 2895,
+            "end": 3334
           },
           {
             "word": "models",
-            "start": 3750,
-            "end": 4104
+            "start": 3352,
+            "end": 3715
           },
           {
             "word": "approve",
-            "start": 4219,
-            "end": 4632
+            "start": 3733,
+            "end": 4134
           },
           {
             "word": "or",
-            "start": 4688,
-            "end": 4838
+            "start": 4152,
+            "end": 4363
           },
           {
             "word": "deny",
-            "start": 5156,
-            "end": 5392
+            "start": 4381,
+            "end": 4668
           },
           {
             "word": "enterprise",
-            "start": 5625,
-            "end": 6215
+            "start": 4686,
+            "end": 5201
           },
           {
             "word": "commercial",
-            "start": 6094,
-            "end": 6684
+            "start": 5219,
+            "end": 5734
           },
           {
             "word": "loan",
-            "start": 6563,
-            "end": 6799
+            "start": 5752,
+            "end": 6039
           },
           {
             "word": "requests?",
-            "start": 7031,
-            "end": 7500
+            "start": 6057,
+            "end": 6496
           }
         ]
       },
@@ -11912,87 +11920,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "integrated",
-            "start": 500,
-            "end": 1060
+            "start": 229,
+            "end": 744
           },
           {
             "word": "Shapley",
-            "start": 1000,
-            "end": 1392
+            "start": 762,
+            "end": 1163
           },
           {
             "word": "additive",
-            "start": 1500,
-            "end": 1948
+            "start": 1181,
+            "end": 1620
           },
           {
             "word": "feature",
-            "start": 2000,
-            "end": 2392
+            "start": 1638,
+            "end": 2039
           },
           {
             "word": "attributions",
-            "start": 2500,
-            "end": 3172
+            "start": 2057,
+            "end": 2648
           },
           {
             "word": "so",
-            "start": 3000,
-            "end": 3150
+            "start": 2666,
+            "end": 2877
           },
           {
             "word": "loan",
-            "start": 3500,
-            "end": 3724
+            "start": 2895,
+            "end": 3182
           },
           {
             "word": "applicants",
-            "start": 4000,
-            "end": 4560
+            "start": 3200,
+            "end": 3715
           },
           {
             "word": "receive",
-            "start": 4500,
-            "end": 4892
+            "start": 3733,
+            "end": 4134
           },
           {
             "word": "mathematically",
-            "start": 5000,
-            "end": 5784
+            "start": 4152,
+            "end": 4819
           },
           {
             "word": "transparent",
-            "start": 5500,
-            "end": 6116
+            "start": 4837,
+            "end": 5390
           },
           {
             "word": "reasons",
-            "start": 6000,
-            "end": 6392
+            "start": 5408,
+            "end": 5809
           },
           {
             "word": "for",
-            "start": 6500,
-            "end": 6668
+            "start": 5827,
+            "end": 6076
           },
           {
             "word": "every",
-            "start": 7000,
-            "end": 7280
+            "start": 6094,
+            "end": 6419
           },
           {
             "word": "credit",
-            "start": 7500,
-            "end": 7836
+            "start": 6437,
+            "end": 6800
           },
           {
             "word": "determination.",
-            "start": 8000,
-            "end": 8500
+            "start": 6818,
+            "end": 7447
           }
         ]
       },
@@ -12010,92 +12018,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "That",
             "start": 0,
-            "end": 225
+            "end": 287
           },
           {
             "word": "satisfies",
-            "start": 444,
-            "end": 950
+            "start": 305,
+            "end": 782
           },
           {
             "word": "emerging",
-            "start": 889,
-            "end": 1339
+            "start": 800,
+            "end": 1239
           },
           {
             "word": "regulatory",
-            "start": 1333,
-            "end": 1895
+            "start": 1257,
+            "end": 1772
           },
           {
             "word": "frameworks",
-            "start": 1778,
-            "end": 2340
+            "start": 1790,
+            "end": 2305
           },
           {
             "word": "such",
-            "start": 2222,
-            "end": 2447
+            "start": 2323,
+            "end": 2610
           },
           {
             "word": "as",
-            "start": 2667,
-            "end": 2817
+            "start": 2628,
+            "end": 2839
           },
           {
             "word": "the",
-            "start": 3111,
-            "end": 3280
+            "start": 2857,
+            "end": 3106
           },
           {
             "word": "European",
-            "start": 3556,
-            "end": 4006
+            "start": 3124,
+            "end": 3563
           },
           {
             "word": "Union",
-            "start": 4000,
-            "end": 4281
+            "start": 3581,
+            "end": 3906
           },
           {
             "word": "Artificial",
-            "start": 4444,
-            "end": 5006
+            "start": 3924,
+            "end": 4439
           },
           {
             "word": "Intelligence",
-            "start": 4889,
-            "end": 5563
+            "start": 4457,
+            "end": 5048
           },
           {
             "word": "Act",
-            "start": 5333,
-            "end": 5502
+            "start": 5066,
+            "end": 5315
           },
           {
             "word": "and",
-            "start": 5778,
-            "end": 5947
+            "start": 5333,
+            "end": 5582
           },
           {
             "word": "international",
-            "start": 6222,
-            "end": 6953
+            "start": 5600,
+            "end": 6229
           },
           {
             "word": "data",
-            "start": 6667,
-            "end": 6892
+            "start": 6247,
+            "end": 6534
           },
           {
             "word": "privacy",
-            "start": 7111,
-            "end": 7504
+            "start": 6552,
+            "end": 6953
           },
           {
             "word": "norms.",
-            "start": 7556,
-            "end": 7893
+            "start": 6971,
+            "end": 7296
           }
         ]
       },
@@ -12113,77 +12121,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "What",
             "start": 0,
-            "end": 241
+            "end": 287
           },
           {
             "word": "safeguards",
-            "start": 500,
-            "end": 1101
+            "start": 305,
+            "end": 820
           },
           {
             "word": "are",
-            "start": 1000,
-            "end": 1180
+            "start": 838,
+            "end": 1087
           },
           {
             "word": "instituted",
-            "start": 1500,
-            "end": 2101
+            "start": 1105,
+            "end": 1620
           },
           {
             "word": "to",
-            "start": 2000,
-            "end": 2150
+            "start": 1638,
+            "end": 1849
           },
           {
             "word": "mitigate",
-            "start": 2500,
-            "end": 2981
+            "start": 1867,
+            "end": 2306
           },
           {
             "word": "generative",
-            "start": 3000,
-            "end": 3601
+            "start": 2324,
+            "end": 2839
           },
           {
             "word": "hallucinations",
-            "start": 3500,
-            "end": 4342
+            "start": 2857,
+            "end": 3524
           },
           {
             "word": "in",
-            "start": 4000,
-            "end": 4150
+            "start": 3542,
+            "end": 3753
           },
           {
             "word": "our",
-            "start": 4500,
-            "end": 4680
+            "start": 3771,
+            "end": 4020
           },
           {
             "word": "clinical",
-            "start": 5000,
-            "end": 5481
+            "start": 4038,
+            "end": 4477
           },
           {
             "word": "medical",
-            "start": 5500,
-            "end": 5921
+            "start": 4495,
+            "end": 4896
           },
           {
             "word": "advisory",
-            "start": 6000,
-            "end": 6481
+            "start": 4914,
+            "end": 5353
           },
           {
             "word": "copilot",
-            "start": 6500,
-            "end": 6921
+            "start": 5371,
+            "end": 5772
           },
           {
             "word": "interface?",
-            "start": 7000,
-            "end": 7500
+            "start": 5790,
+            "end": 6267
           }
         ]
       },
@@ -12201,72 +12209,72 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "implemented",
-            "start": 607,
-            "end": 1238
+            "start": 229,
+            "end": 782
           },
           {
             "word": "strict",
-            "start": 1214,
-            "end": 1558
+            "start": 800,
+            "end": 1163
           },
           {
             "word": "retrieval-augmented",
-            "start": 1821,
-            "end": 2910
+            "start": 1181,
+            "end": 1861
           },
           {
             "word": "generation",
-            "start": 2429,
-            "end": 3002
+            "start": 1879,
+            "end": 2394
           },
           {
             "word": "grounded",
-            "start": 3036,
-            "end": 3495
+            "start": 2412,
+            "end": 2851
           },
           {
             "word": "exclusively",
-            "start": 3643,
-            "end": 4274
+            "start": 2869,
+            "end": 3422
           },
           {
             "word": "in",
-            "start": 4250,
-            "end": 4400
+            "start": 3440,
+            "end": 3651
           },
           {
             "word": "peer-reviewed",
-            "start": 4857,
-            "end": 5602
+            "start": 3669,
+            "end": 4260
           },
           {
             "word": "medical",
-            "start": 5464,
-            "end": 5865
+            "start": 4278,
+            "end": 4679
           },
           {
             "word": "publications",
-            "start": 6071,
-            "end": 6759
+            "start": 4697,
+            "end": 5288
           },
           {
             "word": "with",
-            "start": 6679,
-            "end": 6908
+            "start": 5306,
+            "end": 5593
           },
           {
             "word": "citation",
-            "start": 7286,
-            "end": 7745
+            "start": 5611,
+            "end": 6050
           },
           {
             "word": "verification.",
-            "start": 7893,
-            "end": 8500
+            "start": 6068,
+            "end": 6659
           }
         ]
       },
@@ -12284,82 +12292,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "If",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "confidence",
-            "start": 500,
-            "end": 1067
+            "start": 229,
+            "end": 744
           },
           {
             "word": "scores",
-            "start": 1000,
-            "end": 1340
+            "start": 762,
+            "end": 1125
           },
           {
             "word": "fall",
-            "start": 1500,
-            "end": 1727
+            "start": 1143,
+            "end": 1430
           },
           {
             "word": "below",
-            "start": 2000,
-            "end": 2283
+            "start": 1448,
+            "end": 1773
           },
           {
             "word": "ninety-eight",
-            "start": 2500,
-            "end": 3180
+            "start": 1791,
+            "end": 2344
           },
           {
             "word": "percent,",
-            "start": 3000,
-            "end": 3453
+            "start": 2362,
+            "end": 2763
           },
           {
             "word": "does",
-            "start": 3500,
-            "end": 3727
+            "start": 2781,
+            "end": 3068
           },
           {
             "word": "the",
-            "start": 4000,
-            "end": 4170
+            "start": 3086,
+            "end": 3335
           },
           {
             "word": "autonomous",
-            "start": 4500,
-            "end": 5067
+            "start": 3353,
+            "end": 3868
           },
           {
             "word": "pipeline",
-            "start": 5000,
-            "end": 5453
+            "start": 3886,
+            "end": 4325
           },
           {
             "word": "enforce",
-            "start": 5500,
-            "end": 5897
+            "start": 4343,
+            "end": 4744
           },
           {
             "word": "mandatory",
-            "start": 6000,
-            "end": 6510
+            "start": 4762,
+            "end": 5239
           },
           {
             "word": "human-in-the-loop",
-            "start": 6500,
-            "end": 7463
+            "start": 5257,
+            "end": 5924
           },
           {
             "word": "clinical",
-            "start": 7000,
-            "end": 7453
+            "start": 5942,
+            "end": 6381
           },
           {
             "word": "review?",
-            "start": 7500,
-            "end": 7897
+            "start": 6399,
+            "end": 6762
           }
         ]
       },
@@ -12377,87 +12385,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Yes,",
             "start": 0,
-            "end": 228
+            "end": 249
           },
           {
             "word": "automated",
-            "start": 500,
-            "end": 1012
+            "start": 267,
+            "end": 744
           },
           {
             "word": "circuit",
-            "start": 1000,
-            "end": 1398
+            "start": 762,
+            "end": 1163
           },
           {
             "word": "breakers",
-            "start": 1500,
-            "end": 1955
+            "start": 1181,
+            "end": 1620
           },
           {
             "word": "immediately",
-            "start": 2000,
-            "end": 2626
+            "start": 1638,
+            "end": 2191
           },
           {
             "word": "escalate",
-            "start": 2500,
-            "end": 2955
+            "start": 2209,
+            "end": 2648
           },
           {
             "word": "ambiguous",
-            "start": 3000,
-            "end": 3512
+            "start": 2666,
+            "end": 3143
           },
           {
             "word": "outputs",
-            "start": 3500,
-            "end": 3898
+            "start": 3161,
+            "end": 3562
           },
           {
             "word": "to",
-            "start": 4000,
-            "end": 4150
+            "start": 3580,
+            "end": 3791
           },
           {
             "word": "credentialed",
-            "start": 4500,
-            "end": 5183
+            "start": 3809,
+            "end": 4400
           },
           {
             "word": "medical",
-            "start": 5000,
-            "end": 5398
+            "start": 4418,
+            "end": 4819
           },
           {
             "word": "specialists",
-            "start": 5500,
-            "end": 6126
+            "start": 4837,
+            "end": 5390
           },
           {
             "word": "before",
-            "start": 6000,
-            "end": 6341
+            "start": 5408,
+            "end": 5771
           },
           {
             "word": "clinical",
-            "start": 6500,
-            "end": 6955
+            "start": 5789,
+            "end": 6228
           },
           {
             "word": "advice",
-            "start": 7000,
-            "end": 7341
+            "start": 6246,
+            "end": 6609
           },
           {
             "word": "is",
-            "start": 7500,
-            "end": 7650
+            "start": 6627,
+            "end": 6838
           },
           {
             "word": "displayed.",
-            "start": 8000,
-            "end": 8500
+            "start": 6856,
+            "end": 7333
           }
         ]
       },
@@ -12475,82 +12483,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "How",
             "start": 0,
-            "end": 171
+            "end": 249
           },
           {
             "word": "frequently",
-            "start": 513,
-            "end": 1084
+            "start": 267,
+            "end": 782
           },
           {
             "word": "will",
-            "start": 1025,
-            "end": 1254
+            "start": 800,
+            "end": 1087
           },
           {
             "word": "our",
-            "start": 1538,
-            "end": 1709
+            "start": 1105,
+            "end": 1354
           },
           {
             "word": "independent",
-            "start": 2050,
-            "end": 2678
+            "start": 1372,
+            "end": 1925
           },
           {
             "word": "algorithmic",
-            "start": 2563,
-            "end": 3191
+            "start": 1943,
+            "end": 2496
           },
           {
             "word": "fairness",
-            "start": 3075,
-            "end": 3532
+            "start": 2514,
+            "end": 2953
           },
           {
             "word": "oversight",
-            "start": 3588,
-            "end": 4102
+            "start": 2971,
+            "end": 3448
           },
           {
             "word": "committee",
-            "start": 4100,
-            "end": 4614
+            "start": 3466,
+            "end": 3943
           },
           {
             "word": "audit",
-            "start": 4613,
-            "end": 4899
+            "start": 3961,
+            "end": 4286
           },
           {
             "word": "production",
-            "start": 5125,
-            "end": 5696
+            "start": 4304,
+            "end": 4819
           },
           {
             "word": "fine-tuning",
-            "start": 5638,
-            "end": 6266
+            "start": 4837,
+            "end": 5352
           },
           {
             "word": "datasets",
-            "start": 6150,
-            "end": 6607
+            "start": 5370,
+            "end": 5809
           },
           {
             "word": "for",
-            "start": 6663,
-            "end": 6834
+            "start": 5827,
+            "end": 6076
           },
           {
             "word": "demographic",
-            "start": 7175,
-            "end": 7803
+            "start": 6094,
+            "end": 6647
           },
           {
             "word": "drift?",
-            "start": 7688,
-            "end": 8031
+            "start": 6665,
+            "end": 6990
           }
         ]
       },
@@ -12568,97 +12576,97 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Audits",
             "start": 0,
-            "end": 356
+            "end": 363
           },
           {
             "word": "are",
-            "start": 463,
-            "end": 641
+            "start": 381,
+            "end": 630
           },
           {
             "word": "slated",
-            "start": 926,
-            "end": 1282
+            "start": 648,
+            "end": 1011
           },
           {
             "word": "on",
-            "start": 1389,
-            "end": 1539
+            "start": 1029,
+            "end": 1240
           },
           {
             "word": "a",
-            "start": 1853,
-            "end": 2003
+            "start": 1258,
+            "end": 1469
           },
           {
             "word": "bi-weekly",
-            "start": 2316,
-            "end": 2850
+            "start": 1487,
+            "end": 1926
           },
           {
             "word": "cadence,",
-            "start": 2779,
-            "end": 3254
+            "start": 1944,
+            "end": 2345
           },
           {
             "word": "backed",
-            "start": 3242,
-            "end": 3598
+            "start": 2363,
+            "end": 2726
           },
           {
             "word": "by",
-            "start": 3705,
-            "end": 3855
+            "start": 2744,
+            "end": 2955
           },
           {
             "word": "automated",
-            "start": 4168,
-            "end": 4702
+            "start": 2973,
+            "end": 3450
           },
           {
             "word": "continuous",
-            "start": 4632,
-            "end": 5226
+            "start": 3468,
+            "end": 3983
           },
           {
             "word": "metric",
-            "start": 5095,
-            "end": 5451
+            "start": 4001,
+            "end": 4364
           },
           {
             "word": "dashboards",
-            "start": 5558,
-            "end": 6152
+            "start": 4382,
+            "end": 4897
           },
           {
             "word": "tracking",
-            "start": 6021,
-            "end": 6496
+            "start": 4915,
+            "end": 5354
           },
           {
             "word": "parity",
-            "start": 6484,
-            "end": 6840
+            "start": 5372,
+            "end": 5735
           },
           {
             "word": "across",
-            "start": 6947,
-            "end": 7303
+            "start": 5753,
+            "end": 6116
           },
           {
             "word": "protected",
-            "start": 7411,
-            "end": 7945
+            "start": 6134,
+            "end": 6611
           },
           {
             "word": "demographic",
-            "start": 7874,
-            "end": 8527
+            "start": 6629,
+            "end": 7182
           },
           {
             "word": "classes.",
-            "start": 8337,
-            "end": 8800
+            "start": 7200,
+            "end": 7601
           }
         ]
       },
@@ -12676,87 +12684,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "All",
             "start": 0,
-            "end": 176
+            "end": 249
           },
           {
             "word": "training",
-            "start": 471,
-            "end": 940
+            "start": 267,
+            "end": 706
           },
           {
             "word": "artifacts,",
-            "start": 941,
-            "end": 1527
+            "start": 724,
+            "end": 1201
           },
           {
             "word": "model",
-            "start": 1412,
-            "end": 1705
+            "start": 1219,
+            "end": 1544
           },
           {
             "word": "weights,",
-            "start": 1882,
-            "end": 2351
+            "start": 1562,
+            "end": 1963
           },
           {
             "word": "and",
-            "start": 2353,
-            "end": 2529
+            "start": 1981,
+            "end": 2230
           },
           {
             "word": "alignment",
-            "start": 2824,
-            "end": 3352
+            "start": 2248,
+            "end": 2725
           },
           {
             "word": "prompts",
-            "start": 3294,
-            "end": 3704
+            "start": 2743,
+            "end": 3144
           },
           {
             "word": "are",
-            "start": 3765,
-            "end": 3941
+            "start": 3162,
+            "end": 3411
           },
           {
             "word": "immutably",
-            "start": 4235,
-            "end": 4763
+            "start": 3429,
+            "end": 3906
           },
           {
             "word": "versioned",
-            "start": 4706,
-            "end": 5234
+            "start": 3924,
+            "end": 4401
           },
           {
             "word": "in",
-            "start": 5176,
-            "end": 5326
+            "start": 4419,
+            "end": 4630
           },
           {
             "word": "our",
-            "start": 5647,
-            "end": 5823
+            "start": 4648,
+            "end": 4897
           },
           {
             "word": "cryptographically",
-            "start": 6118,
-            "end": 7115
+            "start": 4915,
+            "end": 5595
           },
           {
             "word": "signed",
-            "start": 6588,
-            "end": 6940
+            "start": 5613,
+            "end": 5976
           },
           {
             "word": "model",
-            "start": 7059,
-            "end": 7352
+            "start": 5994,
+            "end": 6319
           },
           {
             "word": "registry.",
-            "start": 7529,
-            "end": 8000
+            "start": 6337,
+            "end": 6776
           }
         ]
       },
@@ -12774,77 +12782,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "This",
             "start": 0,
-            "end": 206
+            "end": 287
           },
           {
             "word": "comprehensive",
-            "start": 553,
-            "end": 1222
+            "start": 305,
+            "end": 934
           },
           {
             "word": "ethical",
-            "start": 1107,
-            "end": 1467
+            "start": 952,
+            "end": 1353
           },
           {
             "word": "architecture",
-            "start": 1660,
-            "end": 2278
+            "start": 1371,
+            "end": 1962
           },
           {
             "word": "proves",
-            "start": 2213,
-            "end": 2522
+            "start": 1980,
+            "end": 2343
           },
           {
             "word": "that",
-            "start": 2767,
-            "end": 2973
+            "start": 2361,
+            "end": 2648
           },
           {
             "word": "breakthrough",
-            "start": 3320,
-            "end": 3938
+            "start": 2666,
+            "end": 3257
           },
           {
             "word": "technological",
-            "start": 3873,
-            "end": 4542
+            "start": 3275,
+            "end": 3904
           },
           {
             "word": "innovation",
-            "start": 4427,
-            "end": 4942
+            "start": 3922,
+            "end": 4437
           },
           {
             "word": "and",
-            "start": 4980,
-            "end": 5134
+            "start": 4455,
+            "end": 4704
           },
           {
             "word": "human-centric",
-            "start": 5533,
-            "end": 6202
+            "start": 4722,
+            "end": 5313
           },
           {
             "word": "responsibility",
-            "start": 6087,
-            "end": 6808
+            "start": 5331,
+            "end": 5998
           },
           {
             "word": "can",
-            "start": 6640,
-            "end": 6794
+            "start": 6016,
+            "end": 6265
           },
           {
             "word": "advance",
-            "start": 7193,
-            "end": 7553
+            "start": 6283,
+            "end": 6684
           },
           {
             "word": "synergistically.",
-            "start": 7747,
-            "end": 8300
+            "start": 6702,
+            "end": 7382
           }
         ]
       },
@@ -12862,87 +12870,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Let",
             "start": 0,
-            "end": 172
+            "end": 249
           },
           {
             "word": "us",
-            "start": 441,
-            "end": 591
+            "start": 267,
+            "end": 478
           },
           {
             "word": "ratify",
-            "start": 882,
-            "end": 1227
+            "start": 496,
+            "end": 859
           },
           {
             "word": "this",
-            "start": 1324,
-            "end": 1554
+            "start": 877,
+            "end": 1164
           },
           {
             "word": "governance",
-            "start": 1765,
-            "end": 2339
+            "start": 1182,
+            "end": 1697
           },
           {
             "word": "framework",
-            "start": 2206,
-            "end": 2723
+            "start": 1715,
+            "end": 2192
           },
           {
             "word": "and",
-            "start": 2647,
-            "end": 2819
+            "start": 2210,
+            "end": 2459
           },
           {
             "word": "publish",
-            "start": 3088,
-            "end": 3490
+            "start": 2477,
+            "end": 2878
           },
           {
             "word": "our",
-            "start": 3529,
-            "end": 3701
+            "start": 2896,
+            "end": 3145
           },
           {
             "word": "open-source",
-            "start": 3971,
-            "end": 4603
+            "start": 3163,
+            "end": 3678
           },
           {
             "word": "transparency",
-            "start": 4412,
-            "end": 5101
+            "start": 3696,
+            "end": 4287
           },
           {
             "word": "report",
-            "start": 4853,
-            "end": 5198
+            "start": 4305,
+            "end": 4668
           },
           {
             "word": "for",
-            "start": 5294,
-            "end": 5466
+            "start": 4686,
+            "end": 4935
           },
           {
             "word": "academic",
-            "start": 5735,
-            "end": 6194
+            "start": 4953,
+            "end": 5392
           },
           {
             "word": "and",
-            "start": 6176,
-            "end": 6348
+            "start": 5410,
+            "end": 5659
           },
           {
             "word": "industry",
-            "start": 6618,
-            "end": 7077
+            "start": 5677,
+            "end": 6116
           },
           {
             "word": "stakeholders.",
-            "start": 7059,
-            "end": 7500
+            "start": 6134,
+            "end": 6725
           }
         ]
       }
@@ -12951,7 +12959,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "question": "How does the machine learning team achieve model explainability for automated loan decisions?",
         "options": [
-          "By deleting customer historical banking records from training datasets",
+          "By permanently deleting historical customer consumer banking transaction records from supervised training datasets",
           "By utilizing Shapley additive feature attributions for mathematical transparency",
           "By making random arbitrary decisions based on applicant zip codes",
           "By disabling all model monitoring and algorithmic validation tests"
@@ -12986,7 +12994,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "Exempting high-risk models from regulatory and consumer compliance reviews",
           "Allowing models to self-modify training weights in production without oversight",
-          "Relying entirely on commercial marketing endorsements for deployment sign-off",
+          "Relying entirely on enthusiastic commercial advertising and marketing endorsements for production deployment sign-off",
           "Passing exhaustive multi-tiered red-teaming audits and independent compliance certifications"
         ],
         "correctIndex": 3,
@@ -12997,7 +13005,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "question": "How does the machine learning team achieve model explainability for automated loan decisions?",
         "options": [
-          "By deleting customer historical banking records from training datasets",
+          "By permanently deleting historical customer consumer banking transaction records from supervised training datasets",
           "By utilizing Shapley additive feature attributions for mathematical transparency",
           "By making random arbitrary decisions based on applicant zip codes",
           "By disabling all model monitoring and algorithmic validation tests"
@@ -13032,21 +13040,22 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "Exempting high-risk models from regulatory and consumer compliance reviews",
           "Allowing models to self-modify training weights in production without oversight",
-          "Relying entirely on commercial marketing endorsements for deployment sign-off",
+          "Relying entirely on enthusiastic commercial advertising and marketing endorsements for production deployment sign-off",
           "Passing exhaustive multi-tiered red-teaming audits and independent compliance certifications"
         ],
         "correctIndex": 3,
         "explanation": "The executive confirms: 'Every autonomous underwriting model must undergo multi-tiered red-teaming audits before securing production deployment approval.'"
       }
-    ]
+    ],
+    "accent": "en-US"
   },
   {
     "id": "shadow_ext_010",
     "title": "Cross-Border Mergers & Acquisitions Financial Due Diligence",
-    "audio_url": "tts://en-US",
-    "audioUrl": "tts://en-US",
+    "audio_url": "tts://en-AU",
+    "audioUrl": "tts://en-AU",
     "level": "Advanced",
-    "duration": "3:30",
+    "duration": "2:07",
     "category": "Corporate Finance & M&A",
     "tags": [
       "Mergers",
@@ -13058,7 +13067,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "due diligence",
         "ipa": "/ˌduː ˈdɪl.ə.dʒəns/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "thẩm định chuyên sâu doanh nghiệp",
         "meaning": "thẩm định chuyên sâu doanh nghiệp",
         "example": "Financial due diligence uncovered hidden contingent liabilities."
@@ -13066,23 +13075,23 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "synergy",
         "ipa": "/ˈsɪn.ɚ.dʒi/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "hiệu ứng cộng hưởng",
         "meaning": "hiệu ứng cộng hưởng",
-        "example": "Post-merger synergies reduced operational overhead by 20%."
+        "example": "Post-merger synergy reduced operational overhead by 20%."
       },
       {
-        "word": "ebitda",
-        "ipa": "/iːˈbɪt.dɑː/",
-        "pos": "n",
-        "vietnamese": "lợi nhuận trước lãi vay, thuế và khấu hao",
-        "meaning": "lợi nhuận trước lãi vay, thuế và khấu hao",
-        "example": "The buyout target was valued at ten times EBITDA."
+        "word": "liabilities",
+        "ipa": "/ˌlaɪ.əˈbɪl.ə.t̬iz/",
+        "pos": "noun",
+        "vietnamese": "các khoản nợ, nghĩa vụ tài chính",
+        "meaning": "các khoản nợ, nghĩa vụ tài chính",
+        "example": "Forensic analysis uncovered undisclosed off-balance-sheet liabilities."
       },
       {
         "word": "escrow",
         "ipa": "/ˈes.kroʊ/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "tài khoản ký quỹ bảo chứng",
         "meaning": "tài khoản ký quỹ bảo chứng",
         "example": "Ten percent of purchase funds were held in third-party escrow."
@@ -13095,7 +13104,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Good morning team, let us review the preliminary due diligence findings for our proposed four hundred million dollar European cross-border acquisition.",
         "vietnamese": "Chào buổi sáng cả đội, chúng ta hãy xem xét các kết quả thẩm định sơ bộ cho thương vụ mua lại xuyên biên giới 400 triệu đô la tại châu Âu.",
         "translation": "Chào buổi sáng cả đội, chúng ta hãy xem xét các kết quả thẩm định sơ bộ cho thương vụ mua lại xuyên biên giới 400 triệu đô la tại châu Âu.",
-        "ipa": "/ɡʊd ˈmɔːrnɪŋ tiːm, let ʌs ˌriːˈvjuː ðə prɪˈlɪməˌneri duː ˈdɪlədʒəns ˈfaɪndɪŋz fɔːr ˈaʊər prəˈpoʊzd fɔːr ˈhʌndrəd ˈmɪljən ˈdɑːlər ˌjʊrəˈpiːən krɔːs ˈbɔːrdər ˌækwəˈzɪʃən./",
+        "ipa": "/ɡʊd ˈmɔːnɪŋ tiːm, let ʌs ˌriːˈvjuː ðə prɪˈlɪməˌneri duː ˈdɪlədʒəns ˈfaɪndɪŋz fɔː ˈaʊə prəˈpəʊzd fɔː ˈhʌndrəd ˈmɪljən ˈdɒlə ˌjʊrəˈpiːən krɔːs ˈbɔːdə ˌækwəˈzɪʃən./",
         "startTime": 0,
         "endTime": 8.5,
         "duration": 8.5,
@@ -13103,107 +13112,107 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Good",
             "start": 0,
-            "end": 221
+            "end": 287
           },
           {
             "word": "morning",
-            "start": 405,
-            "end": 791
+            "start": 305,
+            "end": 706
           },
           {
             "word": "team,",
-            "start": 810,
-            "end": 1086
+            "start": 724,
+            "end": 1011
           },
           {
             "word": "let",
-            "start": 1214,
-            "end": 1379
+            "start": 1029,
+            "end": 1278
           },
           {
             "word": "us",
-            "start": 1619,
-            "end": 1769
+            "start": 1296,
+            "end": 1507
           },
           {
             "word": "review",
-            "start": 2024,
-            "end": 2355
+            "start": 1525,
+            "end": 1888
           },
           {
             "word": "the",
-            "start": 2429,
-            "end": 2594
+            "start": 1906,
+            "end": 2155
           },
           {
             "word": "preliminary",
-            "start": 2833,
-            "end": 3440
+            "start": 2173,
+            "end": 2726
           },
           {
             "word": "due",
-            "start": 3238,
-            "end": 3403
+            "start": 2744,
+            "end": 2993
           },
           {
             "word": "diligence",
-            "start": 3643,
-            "end": 4139
+            "start": 3011,
+            "end": 3488
           },
           {
             "word": "findings",
-            "start": 4048,
-            "end": 4489
+            "start": 3506,
+            "end": 3945
           },
           {
             "word": "for",
-            "start": 4452,
-            "end": 4617
+            "start": 3963,
+            "end": 4212
           },
           {
             "word": "our",
-            "start": 4857,
-            "end": 5022
+            "start": 4230,
+            "end": 4479
           },
           {
             "word": "proposed",
-            "start": 5262,
-            "end": 5703
+            "start": 4497,
+            "end": 4936
           },
           {
             "word": "four",
-            "start": 5667,
-            "end": 5888
+            "start": 4954,
+            "end": 5241
           },
           {
             "word": "hundred",
-            "start": 6071,
-            "end": 6457
+            "start": 5259,
+            "end": 5660
           },
           {
             "word": "million",
-            "start": 6476,
-            "end": 6862
+            "start": 5678,
+            "end": 6079
           },
           {
             "word": "dollar",
-            "start": 6881,
-            "end": 7212
+            "start": 6097,
+            "end": 6460
           },
           {
             "word": "European",
-            "start": 7286,
-            "end": 7727
+            "start": 6478,
+            "end": 6917
           },
           {
             "word": "cross-border",
-            "start": 7690,
-            "end": 8352
+            "start": 6935,
+            "end": 7488
           },
           {
             "word": "acquisition.",
-            "start": 8095,
-            "end": 8500
+            "start": 7506,
+            "end": 8059
           }
         ]
       },
@@ -13213,7 +13222,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We have scrutinized their audited financials over the preceding five years and adjusted earnings before interest, taxes, and depreciation.",
         "vietnamese": "Chúng tôi đã soi xét kỹ các báo cáo tài chính đã kiểm toán trong 5 năm qua và điều chỉnh chỉ số EBITDA.",
         "translation": "Chúng tôi đã soi xét kỹ các báo cáo tài chính đã kiểm toán trong 5 năm qua và điều chỉnh chỉ số EBITDA.",
-        "ipa": "/wiː hæv ˈskruːtəˌnaɪzd ðer ˈɔːdɪtɪd ˌfaɪˈnænʃəlz ˈoʊvər ðə priˈsiːdɪŋ faɪv jɪrz ənd əˈdʒʌstɪd ˈɜːrnɪŋz bɪˈfɔːr ˈɪntrəst, ˈtæksəz, ənd dɪˌpriːʃiˈeɪʃən./",
+        "ipa": "/wiː hæv ˈskruːtəˌnaɪzd ðeə ˈɔːdɪtɪd ˌfaɪˈnænʃəlz ˈəʊvə ðə priˈsiːdɪŋ faɪv jɪəz ənd əˈdʒʌstɪd ˈɜːnɪŋz bɪˈfɔː ˈɪntrəst, ˈtæksəz, ənd dɪˌpriːʃiˈeɪʃən./",
         "startTime": 9.5,
         "endTime": 17.5,
         "duration": 8,
@@ -13221,97 +13230,97 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "have",
-            "start": 421,
-            "end": 648
+            "start": 229,
+            "end": 516
           },
           {
             "word": "scrutinized",
-            "start": 842,
-            "end": 1465
+            "start": 534,
+            "end": 1087
           },
           {
             "word": "their",
-            "start": 1263,
-            "end": 1546
+            "start": 1105,
+            "end": 1430
           },
           {
             "word": "audited",
-            "start": 1684,
-            "end": 2081
+            "start": 1448,
+            "end": 1849
           },
           {
             "word": "financials",
-            "start": 2105,
-            "end": 2672
+            "start": 1867,
+            "end": 2382
           },
           {
             "word": "over",
-            "start": 2526,
-            "end": 2753
+            "start": 2400,
+            "end": 2687
           },
           {
             "word": "the",
-            "start": 2947,
-            "end": 3117
+            "start": 2705,
+            "end": 2954
           },
           {
             "word": "preceding",
-            "start": 3368,
-            "end": 3878
+            "start": 2972,
+            "end": 3449
           },
           {
             "word": "five",
-            "start": 3789,
-            "end": 4016
+            "start": 3467,
+            "end": 3754
           },
           {
             "word": "years",
-            "start": 4211,
-            "end": 4494
+            "start": 3772,
+            "end": 4097
           },
           {
             "word": "and",
-            "start": 4632,
-            "end": 4802
+            "start": 4115,
+            "end": 4364
           },
           {
             "word": "adjusted",
-            "start": 5053,
-            "end": 5506
+            "start": 4382,
+            "end": 4821
           },
           {
             "word": "earnings",
-            "start": 5474,
-            "end": 5927
+            "start": 4839,
+            "end": 5278
           },
           {
             "word": "before",
-            "start": 5895,
-            "end": 6235
+            "start": 5296,
+            "end": 5659
           },
           {
             "word": "interest,",
-            "start": 6316,
-            "end": 6826
+            "start": 5677,
+            "end": 6116
           },
           {
             "word": "taxes,",
-            "start": 6737,
-            "end": 7077
+            "start": 6134,
+            "end": 6459
           },
           {
             "word": "and",
-            "start": 7158,
-            "end": 7328
+            "start": 6477,
+            "end": 6726
           },
           {
             "word": "depreciation.",
-            "start": 7579,
-            "end": 8000
+            "start": 6744,
+            "end": 7335
           }
         ]
       },
@@ -13321,7 +13330,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Did forensic analysis uncover any undisclosed off-balance-sheet liabilities or unresolved regulatory litigation proceedings?",
         "vietnamese": "Phân tích điều tra tài chính có phát hiện bất kỳ nghĩa vụ nợ ngoài bảng cân đối kế toán chưa khai báo hay vụ kiện tụng pháp lý nào chưa giải quyết không?",
         "translation": "Phân tích điều tra tài chính có phát hiện bất kỳ nghĩa vụ nợ ngoài bảng cân đối kế toán chưa khai báo hay vụ kiện tụng pháp lý nào chưa giải quyết không?",
-        "ipa": "/dɪd fərˈensɪk əˈnæləsəs ənˈkʌvər ˈeni ˌʌndɪˈskloʊzd ɔːf ˈbæləns ʃiːt ˌlaɪəˈbɪlətiz ɔːr ənrɪˈzɑːlvd ˈreɡjələˌtɔːri ˌlɪtəˈɡeɪʃən proʊˈsiːdɪŋz?/",
+        "ipa": "/dɪd fərˈensɪk əˈnæləsəs ənˈkʌvə ˈeni ˌʌndɪˈskləʊzd ɔːf ˈbæləns ʃiːt ˌlaɪəˈbɪlətiz ɔː ənrɪˈzɒlvd ˈreɡjələˌtɔːri ˌlɪtəˈɡeɪʃən prəʊˈsiːdɪŋz?/",
         "startTime": 18.5,
         "endTime": 26,
         "duration": 7.5,
@@ -13329,67 +13338,67 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Did",
             "start": 0,
-            "end": 171
+            "end": 249
           },
           {
             "word": "forensic",
-            "start": 577,
-            "end": 1032
+            "start": 267,
+            "end": 706
           },
           {
             "word": "analysis",
-            "start": 1154,
-            "end": 1609
+            "start": 724,
+            "end": 1163
           },
           {
             "word": "uncover",
-            "start": 1731,
-            "end": 2129
+            "start": 1181,
+            "end": 1582
           },
           {
             "word": "any",
-            "start": 2308,
-            "end": 2479
+            "start": 1600,
+            "end": 1849
           },
           {
             "word": "undisclosed",
-            "start": 2885,
-            "end": 3511
+            "start": 1867,
+            "end": 2420
           },
           {
             "word": "off-balance-sheet",
-            "start": 3462,
-            "end": 4430
+            "start": 2438,
+            "end": 3118
           },
           {
             "word": "liabilities",
-            "start": 4038,
-            "end": 4664
+            "start": 3136,
+            "end": 3689
           },
           {
             "word": "or",
-            "start": 4615,
-            "end": 4765
+            "start": 3707,
+            "end": 3918
           },
           {
             "word": "unresolved",
-            "start": 5192,
-            "end": 5761
+            "start": 3936,
+            "end": 4451
           },
           {
             "word": "regulatory",
-            "start": 5769,
-            "end": 6338
+            "start": 4469,
+            "end": 4984
           },
           {
             "word": "litigation",
-            "start": 6346,
-            "end": 6915
+            "start": 5002,
+            "end": 5517
           },
           {
             "word": "proceedings?",
-            "start": 6923,
-            "end": 7500
+            "start": 5535,
+            "end": 6088
           }
         ]
       },
@@ -13399,7 +13408,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We discovered an unaccrued environmental remediation liability amounting to twelve million euros stemming from an older chemical storage depot.",
         "vietnamese": "Chúng tôi đã phát hiện một khoản nợ xử lý ô nhiễm môi trường chưa trích lập trị giá 12 triệu euro bắt nguồn từ một kho chứa hóa chất cũ.",
         "translation": "Chúng tôi đã phát hiện một khoản nợ xử lý ô nhiễm môi trường chưa trích lập trị giá 12 triệu euro bắt nguồn từ một kho chứa hóa chất cũ.",
-        "ipa": "/wiː dɪˈskʌvərd æn ˌʌnəˈkruːd ɪnˌvaɪrənˈmentəl rɪˌmiːdiˈeɪʃən ˌlaɪəˈbɪlɪti əˈmaʊntɪŋ tuː twelv ˈmɪljən ˈjuːˌroʊz ˈstemɪŋ frʌm æn ˈoʊldər ˈkeməkəl ˈstɔːrədʒ ˈdiːpoʊ./",
+        "ipa": "/wiː dɪˈskʌvəd æn ˌʌnəˈkruːd ɪnˌvaɪrənˈmentəl rɪˌmiːdiˈeɪʃən ˌlaɪəˈbɪlɪti əˈmaʊntɪŋ tuː twelv ˈmɪljən ˈjuːˌrəʊz ˈstemɪŋ frʌm æn ˈəʊldə ˈkeməkəl ˈstɔːrədʒ ˈdiːpəʊ./",
         "startTime": 27,
         "endTime": 35.5,
         "duration": 8.5,
@@ -13407,97 +13416,97 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "discovered",
-            "start": 447,
-            "end": 1025
+            "start": 229,
+            "end": 744
           },
           {
             "word": "an",
-            "start": 895,
-            "end": 1045
+            "start": 762,
+            "end": 973
           },
           {
             "word": "unaccrued",
-            "start": 1342,
-            "end": 1862
+            "start": 991,
+            "end": 1468
           },
           {
             "word": "environmental",
-            "start": 1789,
-            "end": 2540
+            "start": 1486,
+            "end": 2115
           },
           {
             "word": "remediation",
-            "start": 2237,
-            "end": 2873
+            "start": 2133,
+            "end": 2686
           },
           {
             "word": "liability",
-            "start": 2684,
-            "end": 3204
+            "start": 2704,
+            "end": 3181
           },
           {
             "word": "amounting",
-            "start": 3132,
-            "end": 3652
+            "start": 3199,
+            "end": 3676
           },
           {
             "word": "to",
-            "start": 3579,
-            "end": 3729
+            "start": 3694,
+            "end": 3905
           },
           {
             "word": "twelve",
-            "start": 4026,
-            "end": 4373
+            "start": 3923,
+            "end": 4286
           },
           {
             "word": "million",
-            "start": 4474,
-            "end": 4879
+            "start": 4304,
+            "end": 4705
           },
           {
             "word": "euros",
-            "start": 4921,
-            "end": 5210
+            "start": 4723,
+            "end": 5048
           },
           {
             "word": "stemming",
-            "start": 5368,
-            "end": 5830
+            "start": 5066,
+            "end": 5505
           },
           {
             "word": "from",
-            "start": 5816,
-            "end": 6047
+            "start": 5523,
+            "end": 5810
           },
           {
             "word": "an",
-            "start": 6263,
-            "end": 6413
+            "start": 5828,
+            "end": 6039
           },
           {
             "word": "older",
-            "start": 6711,
-            "end": 7000
+            "start": 6057,
+            "end": 6382
           },
           {
             "word": "chemical",
-            "start": 7158,
-            "end": 7620
+            "start": 6400,
+            "end": 6839
           },
           {
             "word": "storage",
-            "start": 7605,
-            "end": 8010
+            "start": 6857,
+            "end": 7258
           },
           {
             "word": "depot.",
-            "start": 8053,
-            "end": 8400
+            "start": 7276,
+            "end": 7601
           }
         ]
       },
@@ -13507,7 +13516,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We must insist on a specific indemnity clause and withhold twenty million euros in an escrow account for thirty-six months.",
         "vietnamese": "Chúng ta phải yêu cầu điều khoản bồi thường cụ thể và giữ lại 20 triệu euro trong tài khoản ký quỹ bảo chứng trong 36 tháng.",
         "translation": "Chúng ta phải yêu cầu điều khoản bồi thường cụ thể và giữ lại 20 triệu euro trong tài khoản ký quỹ bảo chứng trong 36 tháng.",
-        "ipa": "/wiː mʌst ˌɪnˈsɪst ɑːn ə spəˈsɪfɪk ˌɪnˈdemnəti klɔːz ənd wɪθˈhoʊld ˈtwenti ˈmɪljən ˈjuːˌroʊz ɪn æn eˈskroʊ əˈkaʊnt fɔːr ˈθɜːrˌdiː sɪks mʌnθs./",
+        "ipa": "/wiː mʌst ˌɪnˈsɪst ɒn ə spəˈsɪfɪk ˌɪnˈdemnəti klɔːz ənd wɪθˈhəʊld ˈtwenti ˈmɪljən ˈjuːˌrəʊz ɪn æn eˈskrəʊ əˈkaʊnt fɔː ˈθɜːˌdiː sɪks mʌnθs./",
         "startTime": 36.5,
         "endTime": 44.5,
         "duration": 8,
@@ -13515,102 +13524,102 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "must",
-            "start": 400,
-            "end": 662
+            "start": 229,
+            "end": 516
           },
           {
             "word": "insist",
-            "start": 800,
-            "end": 1192
+            "start": 534,
+            "end": 897
           },
           {
             "word": "on",
-            "start": 1200,
-            "end": 1350
+            "start": 915,
+            "end": 1126
           },
           {
             "word": "a",
-            "start": 1600,
-            "end": 1750
+            "start": 1144,
+            "end": 1355
           },
           {
             "word": "specific",
-            "start": 2000,
-            "end": 2523
+            "start": 1373,
+            "end": 1812
           },
           {
             "word": "indemnity",
-            "start": 2400,
-            "end": 2988
+            "start": 1830,
+            "end": 2307
           },
           {
             "word": "clause",
-            "start": 2800,
-            "end": 3192
+            "start": 2325,
+            "end": 2688
           },
           {
             "word": "and",
-            "start": 3200,
-            "end": 3396
+            "start": 2706,
+            "end": 2955
           },
           {
             "word": "withhold",
-            "start": 3600,
-            "end": 4123
+            "start": 2973,
+            "end": 3412
           },
           {
             "word": "twenty",
-            "start": 4000,
-            "end": 4392
+            "start": 3430,
+            "end": 3793
           },
           {
             "word": "million",
-            "start": 4400,
-            "end": 4858
+            "start": 3811,
+            "end": 4212
           },
           {
             "word": "euros",
-            "start": 4800,
-            "end": 5127
+            "start": 4230,
+            "end": 4555
           },
           {
             "word": "in",
-            "start": 5200,
-            "end": 5350
+            "start": 4573,
+            "end": 4784
           },
           {
             "word": "an",
-            "start": 5600,
-            "end": 5750
+            "start": 4802,
+            "end": 5013
           },
           {
             "word": "escrow",
-            "start": 6000,
-            "end": 6392
+            "start": 5031,
+            "end": 5394
           },
           {
             "word": "account",
-            "start": 6400,
-            "end": 6858
+            "start": 5412,
+            "end": 5813
           },
           {
             "word": "for",
-            "start": 6800,
-            "end": 6996
+            "start": 5831,
+            "end": 6080
           },
           {
             "word": "thirty-six",
-            "start": 7200,
-            "end": 7854
+            "start": 6098,
+            "end": 6575
           },
           {
             "word": "months.",
-            "start": 7600,
-            "end": 8000
+            "start": 6593,
+            "end": 6956
           }
         ]
       },
@@ -13620,7 +13629,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Regarding cross-border tax harmonization, we modeled an intellectual property holding structure that optimizes post-merger effective tax rates.",
         "vietnamese": "Về việc hài hòa thuế xuyên biên giới, chúng tôi đã mô hình hóa cấu trúc nắm giữ sở hữu trí tuệ giúp tối ưu thuế suất thực tế sau sáp nhập.",
         "translation": "Về việc hài hòa thuế xuyên biên giới, chúng tôi đã mô hình hóa cấu trúc nắm giữ sở hữu trí tuệ giúp tối ưu thuế suất thực tế sau sáp nhập.",
-        "ipa": "/rɪˈɡɑːrdɪŋ krɔːs ˈbɔːrdər tæks ˌhɑːrmənɪˈzeɪʃən, wiː ˈmɑːdəld æn ˌɪntəˈlektʃuəl ˈprɑːpərti ˈhoʊldɪŋ ˈstrʌktʃər ðæt ˈɑːptɪmaɪzɪz poʊst ˈmɜːrdʒər ɪˈfektɪv tæks reɪts./",
+        "ipa": "/rɪˈɡɑːdɪŋ krɔːs ˈbɔːdə tæks ˌhɑːmənɪˈzeɪʃən, wiː ˈmɒdəld æn ˌɪntəˈlektʃuəl ˈprɒpəti ˈhəʊldɪŋ ˈstrʌktʃə ðæt ˈɒptɪmaɪzɪz pəʊst ˈmɜːdʒə ɪˈfektɪv tæks reɪts./",
         "startTime": 45.5,
         "endTime": 53.5,
         "duration": 8,
@@ -13628,87 +13637,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Regarding",
             "start": 0,
-            "end": 482
+            "end": 477
           },
           {
             "word": "cross-border",
-            "start": 471,
-            "end": 1114
+            "start": 495,
+            "end": 1048
           },
           {
             "word": "tax",
-            "start": 941,
-            "end": 1102
+            "start": 1066,
+            "end": 1315
           },
           {
             "word": "harmonization,",
-            "start": 1412,
-            "end": 2162
+            "start": 1333,
+            "end": 1962
           },
           {
             "word": "we",
-            "start": 1882,
-            "end": 2032
+            "start": 1980,
+            "end": 2191
           },
           {
             "word": "modeled",
-            "start": 2353,
-            "end": 2728
+            "start": 2209,
+            "end": 2610
           },
           {
             "word": "an",
-            "start": 2824,
-            "end": 2974
+            "start": 2628,
+            "end": 2839
           },
           {
             "word": "intellectual",
-            "start": 3294,
-            "end": 3937
+            "start": 2857,
+            "end": 3448
           },
           {
             "word": "property",
-            "start": 3765,
-            "end": 4193
+            "start": 3466,
+            "end": 3905
           },
           {
             "word": "holding",
-            "start": 4235,
-            "end": 4610
+            "start": 3923,
+            "end": 4324
           },
           {
             "word": "structure",
-            "start": 4706,
-            "end": 5188
+            "start": 4342,
+            "end": 4819
           },
           {
             "word": "that",
-            "start": 5176,
-            "end": 5390
+            "start": 4837,
+            "end": 5124
           },
           {
             "word": "optimizes",
-            "start": 5647,
-            "end": 6129
+            "start": 5142,
+            "end": 5619
           },
           {
             "word": "post-merger",
-            "start": 6118,
-            "end": 6707
+            "start": 5637,
+            "end": 6152
           },
           {
             "word": "effective",
-            "start": 6588,
-            "end": 7070
+            "start": 6170,
+            "end": 6647
           },
           {
             "word": "tax",
-            "start": 7059,
-            "end": 7220
+            "start": 6665,
+            "end": 6914
           },
           {
             "word": "rates.",
-            "start": 7529,
-            "end": 7850
+            "start": 6932,
+            "end": 7257
           }
         ]
       },
@@ -13718,7 +13727,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "How defensible is that cross-border transfer pricing architecture under current OECD base erosion and profit shifting regulations?",
         "vietnamese": "Kiến trúc định giá chuyển nhượng xuyên biên giới đó vững chắc đến mức nào dưới các quy định chống xói mòn cơ sở tính thuế BEPS của OECD?",
         "translation": "Kiến trúc định giá chuyển nhượng xuyên biên giới đó vững chắc đến mức nào dưới các quy định chống xói mòn cơ sở tính thuế BEPS của OECD?",
-        "ipa": "/haʊ dɪˈfensəbəl ɪz ðæt krɔːs ˈbɔːrdər trænˈsfɜːr ˈpraɪsɪŋ ˈɑːrkəˌtektʃər ˈʌndər ˈkɜːrənt ˌoʊˌiːˌsiːˈdiː beɪs ɪˈroʊʒən ənd ˈprɑːfət ˈʃɪftɪŋ ˌreɡjəˈleɪʃənz?/",
+        "ipa": "/haʊ dɪˈfensəbəl ɪz ðæt krɔːs ˈbɔːdə trænˈsfɜː ˈpraɪsɪŋ ˈɑːkəˌtektʃə ˈʌndə ˈkɜːrənt ˌəʊˌiːˌsiːˈdiː beɪs ɪˈrəʊʒən ənd ˈprɒfət ˈʃɪftɪŋ ˌreɡjəˈleɪʃənz?/",
         "startTime": 54.5,
         "endTime": 62.5,
         "duration": 8,
@@ -13726,87 +13735,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "How",
             "start": 0,
-            "end": 179
+            "end": 249
           },
           {
             "word": "defensible",
-            "start": 471,
-            "end": 1067
+            "start": 267,
+            "end": 782
           },
           {
             "word": "is",
-            "start": 941,
-            "end": 1091
+            "start": 800,
+            "end": 1011
           },
           {
             "word": "that",
-            "start": 1412,
-            "end": 1651
+            "start": 1029,
+            "end": 1316
           },
           {
             "word": "cross-border",
-            "start": 1882,
-            "end": 2598
+            "start": 1334,
+            "end": 1887
           },
           {
             "word": "transfer",
-            "start": 2353,
-            "end": 2830
+            "start": 1905,
+            "end": 2344
           },
           {
             "word": "pricing",
-            "start": 2824,
-            "end": 3242
+            "start": 2362,
+            "end": 2763
           },
           {
             "word": "architecture",
-            "start": 3294,
-            "end": 4010
+            "start": 2781,
+            "end": 3372
           },
           {
             "word": "under",
-            "start": 3765,
-            "end": 4063
+            "start": 3390,
+            "end": 3715
           },
           {
             "word": "current",
-            "start": 4235,
-            "end": 4653
+            "start": 3733,
+            "end": 4134
           },
           {
             "word": "OECD",
-            "start": 4706,
-            "end": 4945
+            "start": 4152,
+            "end": 4439
           },
           {
             "word": "base",
-            "start": 5176,
-            "end": 5415
+            "start": 4457,
+            "end": 4744
           },
           {
             "word": "erosion",
-            "start": 5647,
-            "end": 6065
+            "start": 4762,
+            "end": 5163
           },
           {
             "word": "and",
-            "start": 6118,
-            "end": 6297
+            "start": 5181,
+            "end": 5430
           },
           {
             "word": "profit",
-            "start": 6588,
-            "end": 6946
+            "start": 5448,
+            "end": 5811
           },
           {
             "word": "shifting",
-            "start": 7059,
-            "end": 7536
+            "start": 5829,
+            "end": 6268
           },
           {
             "word": "regulations?",
-            "start": 7529,
-            "end": 8000
+            "start": 6286,
+            "end": 6839
           }
         ]
       },
@@ -13816,7 +13825,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "The transfer pricing mechanism is fully backed by economic arm's-length comparability studies and bilateral advance pricing agreements.",
         "vietnamese": "Cơ chế định giá chuyển nhượng được hỗ trợ đầy đủ bởi các nghiên cứu so sánh giá thị trường độc lập và thỏa thuận trước về phương pháp xác định giá APA.",
         "translation": "Cơ chế định giá chuyển nhượng được hỗ trợ đầy đủ bởi các nghiên cứu so sánh giá thị trường độc lập và thỏa thuận trước về phương pháp xác định giá APA.",
-        "ipa": "/ðə trænˈsfɜːr ˈpraɪsɪŋ ˈmekəˌnɪzəm ɪz ˈfʊli bækt baɪ ˌekəˈnɑːmɪk ɑːrmz leŋkθ ˌkɑːmpərəˈbɪlɪˌtiː ˈstʌdiz ənd baɪˈlætərəl ədˈvæns ˈpraɪsɪŋ əˈɡriːmənts./",
+        "ipa": "/ðə trænˈsfɜː ˈpraɪsɪŋ ˈmekəˌnɪzəm ɪz ˈfʊli bækt baɪ ˌekəˈnɒmɪk ɑːmz leŋkθ ˌkɒmpərəˈbɪlɪˌtiː ˈstʌdiz ənd baɪˈlætərəl ədˈvæns ˈpraɪsɪŋ əˈɡriːmənts./",
         "startTime": 63.5,
         "endTime": 72,
         "duration": 8.5,
@@ -13824,87 +13833,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "The",
             "start": 0,
-            "end": 182
+            "end": 249
           },
           {
             "word": "transfer",
-            "start": 500,
-            "end": 986
+            "start": 267,
+            "end": 706
           },
           {
             "word": "pricing",
-            "start": 1000,
-            "end": 1425
+            "start": 724,
+            "end": 1125
           },
           {
             "word": "mechanism",
-            "start": 1500,
-            "end": 2046
+            "start": 1143,
+            "end": 1620
           },
           {
             "word": "is",
-            "start": 2000,
-            "end": 2150
+            "start": 1638,
+            "end": 1849
           },
           {
             "word": "fully",
-            "start": 2500,
-            "end": 2804
+            "start": 1867,
+            "end": 2192
           },
           {
             "word": "backed",
-            "start": 3000,
-            "end": 3364
+            "start": 2210,
+            "end": 2573
           },
           {
             "word": "by",
-            "start": 3500,
-            "end": 3650
+            "start": 2591,
+            "end": 2802
           },
           {
             "word": "economic",
-            "start": 4000,
-            "end": 4486
+            "start": 2820,
+            "end": 3259
           },
           {
             "word": "arm's-length",
-            "start": 4500,
-            "end": 5229
+            "start": 3277,
+            "end": 3792
           },
           {
             "word": "comparability",
-            "start": 5000,
-            "end": 5789
+            "start": 3810,
+            "end": 4439
           },
           {
             "word": "studies",
-            "start": 5500,
-            "end": 5925
+            "start": 4457,
+            "end": 4858
           },
           {
             "word": "and",
-            "start": 6000,
-            "end": 6182
+            "start": 4876,
+            "end": 5125
           },
           {
             "word": "bilateral",
-            "start": 6500,
-            "end": 7046
+            "start": 5143,
+            "end": 5620
           },
           {
             "word": "advance",
-            "start": 7000,
-            "end": 7425
+            "start": 5638,
+            "end": 6039
           },
           {
             "word": "pricing",
-            "start": 7500,
-            "end": 7925
+            "start": 6057,
+            "end": 6458
           },
           {
             "word": "agreements.",
-            "start": 8000,
-            "end": 8500
+            "start": 6476,
+            "end": 6991
           }
         ]
       },
@@ -13914,7 +13923,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Our operational synergy model forecasts annual cost savings of thirty-five million euros through supply chain consolidation within eighteen months.",
         "vietnamese": "Mô hình cộng hưởng vận hành dự báo tiết kiệm chi phí 35 triệu euro hàng năm thông qua việc hợp nhất chuỗi cung ứng trong 18 tháng.",
         "translation": "Mô hình cộng hưởng vận hành dự báo tiết kiệm chi phí 35 triệu euro hàng năm thông qua việc hợp nhất chuỗi cung ứng trong 18 tháng.",
-        "ipa": "/ˈaʊər ˌɑːpərˈeɪʃənəl ˈsɪnərdʒi ˈmɑːdəl fɔːrˈkæsts ˈænjuəl kɑːst ˈseɪvɪŋz ʌv ˈθɜːrdiˌfaɪv ˈmɪljən ˈjuːˌroʊz θruː səˈplaɪ tʃeɪn kənˌsɑːləˈdeɪʃən wɪˈðɪn eɪˈtiːn mʌnθs./",
+        "ipa": "/ˈaʊə ˌɒpərˈeɪʃənəl ˈsɪnədʒi ˈmɒdəl fɔːˈkæsts ˈænjuəl kɒst ˈseɪvɪŋz ʌv ˈθɜːdiˌfaɪv ˈmɪljən ˈjuːˌrəʊz θruː səˈplaɪ tʃeɪn kənˌsɒləˈdeɪʃən wɪˈðɪn eɪˈtiːn mʌnθs./",
         "startTime": 73,
         "endTime": 81.5,
         "duration": 8.5,
@@ -13922,97 +13931,97 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Our",
             "start": 0,
-            "end": 168
+            "end": 249
           },
           {
             "word": "operational",
-            "start": 447,
-            "end": 1063
+            "start": 267,
+            "end": 820
           },
           {
             "word": "synergy",
-            "start": 895,
-            "end": 1287
+            "start": 838,
+            "end": 1239
           },
           {
             "word": "model",
-            "start": 1342,
-            "end": 1622
+            "start": 1257,
+            "end": 1582
           },
           {
             "word": "forecasts",
-            "start": 1789,
-            "end": 2293
+            "start": 1600,
+            "end": 2077
           },
           {
             "word": "annual",
-            "start": 2237,
-            "end": 2573
+            "start": 2095,
+            "end": 2458
           },
           {
             "word": "cost",
-            "start": 2684,
-            "end": 2908
+            "start": 2476,
+            "end": 2763
           },
           {
             "word": "savings",
-            "start": 3132,
-            "end": 3524
+            "start": 2781,
+            "end": 3182
           },
           {
             "word": "of",
-            "start": 3579,
-            "end": 3729
+            "start": 3200,
+            "end": 3411
           },
           {
             "word": "thirty-five",
-            "start": 4026,
-            "end": 4642
+            "start": 3429,
+            "end": 3944
           },
           {
             "word": "million",
-            "start": 4474,
-            "end": 4866
+            "start": 3962,
+            "end": 4363
           },
           {
             "word": "euros",
-            "start": 4921,
-            "end": 5201
+            "start": 4381,
+            "end": 4706
           },
           {
             "word": "through",
-            "start": 5368,
-            "end": 5760
+            "start": 4724,
+            "end": 5125
           },
           {
             "word": "supply",
-            "start": 5816,
-            "end": 6152
+            "start": 5143,
+            "end": 5506
           },
           {
             "word": "chain",
-            "start": 6263,
-            "end": 6543
+            "start": 5524,
+            "end": 5849
           },
           {
             "word": "consolidation",
-            "start": 6711,
-            "end": 7439
+            "start": 5867,
+            "end": 6496
           },
           {
             "word": "within",
-            "start": 7158,
-            "end": 7494
+            "start": 6514,
+            "end": 6877
           },
           {
             "word": "eighteen",
-            "start": 7605,
-            "end": 8053
+            "start": 6895,
+            "end": 7334
           },
           {
             "word": "months.",
-            "start": 8053,
-            "end": 8445
+            "start": 7352,
+            "end": 7715
           }
         ]
       },
@@ -14022,7 +14031,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "What integration risks exist concerning key executive retention across the engineering and product development departments?",
         "vietnamese": "Có những rủi ro hội nhập nào liên quan đến việc giữ chân các giám đốc điều hành chủ chốt ở các bộ phận kỹ thuật và phát triển sản phẩm?",
         "translation": "Có những rủi ro hội nhập nào liên quan đến việc giữ chân các giám đốc điều hành chủ chốt ở các bộ phận kỹ thuật và phát triển sản phẩm?",
-        "ipa": "/wʌt ˌɪntəˈɡreɪʃən rɪsks ɪɡˈzɪst kənˈsɜːrnɪŋ kiː ɪɡˈzekjətɪv riˈtenʃən əˈkrɔːs ði ˈendʒəˈnɪrɪŋ ənd ˈprɑːdəkt dɪˈveləpmənt dɪˈpɑːrtmənts?/",
+        "ipa": "/wʌt ˌɪntəˈɡreɪʃən rɪsks ɪɡˈzɪst kənˈsɜːnɪŋ kiː ɪɡˈzekjətɪv riˈtenʃən əˈkrɔːs ði ˈendʒəˈnɪrɪŋ ənd ˈprɒdəkt dɪˈveləpmənt dɪˈpɑːtmənts?/",
         "startTime": 82.5,
         "endTime": 90,
         "duration": 7.5,
@@ -14030,77 +14039,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "What",
             "start": 0,
-            "end": 234
+            "end": 287
           },
           {
             "word": "integration",
-            "start": 500,
-            "end": 1143
+            "start": 305,
+            "end": 858
           },
           {
             "word": "risks",
-            "start": 1000,
-            "end": 1292
+            "start": 876,
+            "end": 1201
           },
           {
             "word": "exist",
-            "start": 1500,
-            "end": 1792
+            "start": 1219,
+            "end": 1544
           },
           {
             "word": "concerning",
-            "start": 2000,
-            "end": 2585
+            "start": 1562,
+            "end": 2077
           },
           {
             "word": "key",
-            "start": 2500,
-            "end": 2675
+            "start": 2095,
+            "end": 2344
           },
           {
             "word": "executive",
-            "start": 3000,
-            "end": 3526
+            "start": 2362,
+            "end": 2839
           },
           {
             "word": "retention",
-            "start": 3500,
-            "end": 4026
+            "start": 2857,
+            "end": 3334
           },
           {
             "word": "across",
-            "start": 4000,
-            "end": 4351
+            "start": 3352,
+            "end": 3715
           },
           {
             "word": "the",
-            "start": 4500,
-            "end": 4675
+            "start": 3733,
+            "end": 3982
           },
           {
             "word": "engineering",
-            "start": 5000,
-            "end": 5643
+            "start": 4000,
+            "end": 4553
           },
           {
             "word": "and",
-            "start": 5500,
-            "end": 5675
+            "start": 4571,
+            "end": 4820
           },
           {
             "word": "product",
-            "start": 6000,
-            "end": 6409
+            "start": 4838,
+            "end": 5239
           },
           {
             "word": "development",
-            "start": 6500,
-            "end": 7143
+            "start": 5257,
+            "end": 5810
           },
           {
             "word": "departments?",
-            "start": 7000,
-            "end": 7500
+            "start": 5828,
+            "end": 6381
           }
         ]
       },
@@ -14110,7 +14119,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We designed a performance-based retention earn-out package vesting over three years for the top twenty technological leaders.",
         "vietnamese": "Chúng tôi đã thiết kế một gói thưởng giữ chân dựa trên hiệu suất kinh doanh earn-out giải ngân trong ba năm cho 20 lãnh đạo công nghệ hàng đầu.",
         "translation": "Chúng tôi đã thiết kế một gói thưởng giữ chân dựa trên hiệu suất kinh doanh earn-out giải ngân trong ba năm cho 20 lãnh đạo công nghệ hàng đầu.",
-        "ipa": "/wiː dɪˈzaɪnd ə pərˈfɔːrməns beɪst riˈtenʃən ɜːrn aʊt ˈpækədʒ ˈvestɪŋ ˈoʊvər θriː jɪrz fɔːr ðə tɑːp ˈtwenti ˌteknəˈlɑːdʒɪkəl ˈliːdərz./",
+        "ipa": "/wiː dɪˈzaɪnd ə pəˈfɔːməns beɪst riˈtenʃən ɜːn aʊt ˈpækədʒ ˈvestɪŋ ˈəʊvə θriː jɪəz fɔː ðə tɒp ˈtwenti ˌteknəˈlɒdʒɪkəl ˈliːdəz./",
         "startTime": 91,
         "endTime": 99,
         "duration": 8,
@@ -14118,87 +14127,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "designed",
-            "start": 471,
-            "end": 970
+            "start": 229,
+            "end": 668
           },
           {
             "word": "a",
-            "start": 941,
-            "end": 1091
+            "start": 686,
+            "end": 897
           },
           {
             "word": "performance-based",
-            "start": 1412,
-            "end": 2473
+            "start": 915,
+            "end": 1595
           },
           {
             "word": "retention",
-            "start": 1882,
-            "end": 2443
+            "start": 1613,
+            "end": 2090
           },
           {
             "word": "earn-out",
-            "start": 2353,
-            "end": 2852
+            "start": 2108,
+            "end": 2509
           },
           {
             "word": "package",
-            "start": 2824,
-            "end": 3261
+            "start": 2527,
+            "end": 2928
           },
           {
             "word": "vesting",
-            "start": 3294,
-            "end": 3731
+            "start": 2946,
+            "end": 3347
           },
           {
             "word": "over",
-            "start": 3765,
-            "end": 4015
+            "start": 3365,
+            "end": 3652
           },
           {
             "word": "three",
-            "start": 4235,
-            "end": 4547
+            "start": 3670,
+            "end": 3995
           },
           {
             "word": "years",
-            "start": 4706,
-            "end": 5018
+            "start": 4013,
+            "end": 4338
           },
           {
             "word": "for",
-            "start": 5176,
-            "end": 5363
+            "start": 4356,
+            "end": 4605
           },
           {
             "word": "the",
-            "start": 5647,
-            "end": 5834
+            "start": 4623,
+            "end": 4872
           },
           {
             "word": "top",
-            "start": 6118,
-            "end": 6305
+            "start": 4890,
+            "end": 5139
           },
           {
             "word": "twenty",
-            "start": 6588,
-            "end": 6962
+            "start": 5157,
+            "end": 5520
           },
           {
             "word": "technological",
-            "start": 7059,
-            "end": 7870
+            "start": 5538,
+            "end": 6167
           },
           {
             "word": "leaders.",
-            "start": 7529,
-            "end": 8000
+            "start": 6185,
+            "end": 6586
           }
         ]
       },
@@ -14208,7 +14217,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Antitrust filings have been submitted concurrently to the Federal Trade Commission and European Competition Commission for regulatory clearance.",
         "vietnamese": "Hồ sơ chống độc quyền đã được nộp đồng thời lên Ủy ban Thương mại Liên bang và Ủy ban Cạnh tranh châu Âu để xin chấp thuận pháp lý.",
         "translation": "Hồ sơ chống độc quyền đã được nộp đồng thời lên Ủy ban Thương mại Liên bang và Ủy ban Cạnh tranh châu Âu để xin chấp thuận pháp lý.",
-        "ipa": "/ˌæntaɪˈtrʌst ˈfaɪlɪŋz hæv bɪn səbˈmɪtɪd kənˈkɜːrəntli tuː ðə ˈfedərəl treɪd kəˈmɪʃən ənd ˌjʊrəˈpiːən ˌkɑːmpəˈtɪʃən kəˈmɪʃən fɔːr ˈreɡjələˌtɔːri ˈklɪrəns./",
+        "ipa": "/ˌæntaɪˈtrʌst ˈfaɪlɪŋz hæv bɪn səbˈmɪtɪd kənˈkɜːrəntli tuː ðə ˈfedərəl treɪd kəˈmɪʃən ənd ˌjʊrəˈpiːən ˌkɒmpəˈtɪʃən kəˈmɪʃən fɔː ˈreɡjələˌtɔːri ˈklɪrəns./",
         "startTime": 100,
         "endTime": 108.2,
         "duration": 8.2,
@@ -14216,92 +14225,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Antitrust",
             "start": 0,
-            "end": 494
+            "end": 477
           },
           {
             "word": "filings",
-            "start": 456,
-            "end": 840
+            "start": 495,
+            "end": 896
           },
           {
             "word": "have",
-            "start": 911,
-            "end": 1131
+            "start": 914,
+            "end": 1201
           },
           {
             "word": "been",
-            "start": 1367,
-            "end": 1587
+            "start": 1219,
+            "end": 1506
           },
           {
             "word": "submitted",
-            "start": 1822,
-            "end": 2316
+            "start": 1524,
+            "end": 2001
           },
           {
             "word": "concurrently",
-            "start": 2278,
-            "end": 2937
+            "start": 2019,
+            "end": 2610
           },
           {
             "word": "to",
-            "start": 2733,
-            "end": 2883
+            "start": 2628,
+            "end": 2839
           },
           {
             "word": "the",
-            "start": 3189,
-            "end": 3354
+            "start": 2857,
+            "end": 3106
           },
           {
             "word": "Federal",
-            "start": 3644,
-            "end": 4028
+            "start": 3124,
+            "end": 3525
           },
           {
             "word": "Trade",
-            "start": 4100,
-            "end": 4374
+            "start": 3543,
+            "end": 3868
           },
           {
             "word": "Commission",
-            "start": 4556,
-            "end": 5105
+            "start": 3886,
+            "end": 4401
           },
           {
             "word": "and",
-            "start": 5011,
-            "end": 5176
+            "start": 4419,
+            "end": 4668
           },
           {
             "word": "European",
-            "start": 5467,
-            "end": 5906
+            "start": 4686,
+            "end": 5125
           },
           {
             "word": "Competition",
-            "start": 5922,
-            "end": 6526
+            "start": 5143,
+            "end": 5696
           },
           {
             "word": "Commission",
-            "start": 6378,
-            "end": 6927
+            "start": 5714,
+            "end": 6229
           },
           {
             "word": "for",
-            "start": 6833,
-            "end": 6998
+            "start": 6247,
+            "end": 6496
           },
           {
             "word": "regulatory",
-            "start": 7289,
-            "end": 7838
+            "start": 6514,
+            "end": 7029
           },
           {
             "word": "clearance.",
-            "start": 7744,
-            "end": 8200
+            "start": 7047,
+            "end": 7524
           }
         ]
       },
@@ -14311,7 +14320,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Excellent thoroughness team; disciplined financial due diligence protects shareholder value and ensures value-accretive integration.",
         "vietnamese": "Sự thấu đáo tuyệt vời cả đội; thẩm định tài chính kỷ luật sẽ bảo vệ giá trị cổ đông và bảo đảm quá trình sáp nhập gia tăng giá trị.",
         "translation": "Sự thấu đáo tuyệt vời cả đội; thẩm định tài chính kỷ luật sẽ bảo vệ giá trị cổ đông và bảo đảm quá trình sáp nhập gia tăng giá trị.",
-        "ipa": "/ˈeksələnt ˈθɜːroʊnəs tiːm; ˈdɪsəplənd fəˈnænʃəl duː ˈdɪlədʒəns prəˈtekts ˈʃerˌhoʊldər ˈvælju ənd enˈʃʊrz ˈvælju əˈkriːtɪv ˌɪntəˈɡreɪʃən./",
+        "ipa": "/ˈeksələnt ˈθɜːrəʊnəs tiːm; ˈdɪsəplənd fəˈnænʃəl duː ˈdɪlədʒəns prəˈtekts ˈʃeəˌhəʊldə ˈvælju ənd enˈʃʊəz ˈvælju əˈkriːtɪv ˌɪntəˈɡreɪʃən./",
         "startTime": 109,
         "endTime": 117,
         "duration": 8,
@@ -14319,72 +14328,72 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Excellent",
             "start": 0,
-            "end": 514
+            "end": 477
           },
           {
             "word": "thoroughness",
-            "start": 571,
-            "end": 1257
+            "start": 495,
+            "end": 1086
           },
           {
             "word": "team;",
-            "start": 1143,
-            "end": 1429
+            "start": 1104,
+            "end": 1391
           },
           {
             "word": "disciplined",
-            "start": 1714,
-            "end": 2343
+            "start": 1409,
+            "end": 1962
           },
           {
             "word": "financial",
-            "start": 2286,
-            "end": 2800
+            "start": 1980,
+            "end": 2457
           },
           {
             "word": "due",
-            "start": 2857,
-            "end": 3028
+            "start": 2475,
+            "end": 2724
           },
           {
             "word": "diligence",
-            "start": 3429,
-            "end": 3943
+            "start": 2742,
+            "end": 3219
           },
           {
             "word": "protects",
-            "start": 4000,
-            "end": 4457
+            "start": 3237,
+            "end": 3676
           },
           {
             "word": "shareholder",
-            "start": 4571,
-            "end": 5200
+            "start": 3694,
+            "end": 4247
           },
           {
             "word": "value",
-            "start": 5143,
-            "end": 5429
+            "start": 4265,
+            "end": 4590
           },
           {
             "word": "and",
-            "start": 5714,
-            "end": 5885
+            "start": 4608,
+            "end": 4857
           },
           {
             "word": "ensures",
-            "start": 6286,
-            "end": 6686
+            "start": 4875,
+            "end": 5276
           },
           {
             "word": "value-accretive",
-            "start": 6857,
-            "end": 7714
+            "start": 5294,
+            "end": 5961
           },
           {
             "word": "integration.",
-            "start": 7429,
-            "end": 8000
+            "start": 5979,
+            "end": 6532
           }
         ]
       },
@@ -14394,7 +14403,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We will compile the final confidential investment memorandum for the board of directors meeting this coming Thursday.",
         "vietnamese": "Chúng tôi sẽ tổng hợp bản ghi nhớ đầu tư mật cuối cùng cho cuộc họp hội đồng quản trị vào thứ Năm tuần này.",
         "translation": "Chúng tôi sẽ tổng hợp bản ghi nhớ đầu tư mật cuối cùng cho cuộc họp hội đồng quản trị vào thứ Năm tuần này.",
-        "ipa": "/wiː wɪl kəmˈpaɪl ðə ˈfaɪnəl ˌkɑːnfəˈdenʃəl ˌɪnˈvestmənt ˌmemərˈændəm fɔːr ðə bɔːrd ʌv dərˈektərz ˈmiːtɪŋ ðɪs ˈkʌmɪŋ ˈθɜːrzˌdeɪ./",
+        "ipa": "/wiː wɪl kəmˈpaɪl ðə ˈfaɪnəl ˌkɒnfəˈdenʃəl ˌɪnˈvestmənt ˌmemərˈændəm fɔː ðə bɔːd ʌv dərˈektəz ˈmiːtɪŋ ðɪs ˈkʌmɪŋ ˈθɜːzˌdeɪ./",
         "startTime": 118,
         "endTime": 125.5,
         "duration": 7.5,
@@ -14402,87 +14411,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "will",
-            "start": 441,
-            "end": 693
+            "start": 229,
+            "end": 516
           },
           {
             "word": "compile",
-            "start": 882,
-            "end": 1324
+            "start": 534,
+            "end": 935
           },
           {
             "word": "the",
-            "start": 1324,
-            "end": 1513
+            "start": 953,
+            "end": 1202
           },
           {
             "word": "final",
-            "start": 1765,
-            "end": 2081
+            "start": 1220,
+            "end": 1545
           },
           {
             "word": "confidential",
-            "start": 2206,
-            "end": 2963
+            "start": 1563,
+            "end": 2154
           },
           {
             "word": "investment",
-            "start": 2647,
-            "end": 3278
+            "start": 2172,
+            "end": 2687
           },
           {
             "word": "memorandum",
-            "start": 3088,
-            "end": 3719
+            "start": 2705,
+            "end": 3220
           },
           {
             "word": "for",
-            "start": 3529,
-            "end": 3718
+            "start": 3238,
+            "end": 3487
           },
           {
             "word": "the",
-            "start": 3971,
-            "end": 4160
+            "start": 3505,
+            "end": 3754
           },
           {
             "word": "board",
-            "start": 4412,
-            "end": 4728
+            "start": 3772,
+            "end": 4097
           },
           {
             "word": "of",
-            "start": 4853,
-            "end": 5003
+            "start": 4115,
+            "end": 4326
           },
           {
             "word": "directors",
-            "start": 5294,
-            "end": 5862
+            "start": 4344,
+            "end": 4821
           },
           {
             "word": "meeting",
-            "start": 5735,
-            "end": 6177
+            "start": 4839,
+            "end": 5240
           },
           {
             "word": "this",
-            "start": 6176,
-            "end": 6428
+            "start": 5258,
+            "end": 5545
           },
           {
             "word": "coming",
-            "start": 6618,
-            "end": 6997
+            "start": 5563,
+            "end": 5926
           },
           {
             "word": "Thursday.",
-            "start": 7059,
-            "end": 7500
+            "start": 5944,
+            "end": 6383
           }
         ]
       }
@@ -14492,7 +14501,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "What unaccrued liability was uncovered during the cross-border financial due diligence?",
         "options": [
           "An unaccrued environmental remediation liability of twelve million euros at a manufacturing plant",
-          "An unpaid municipal water bill totaling four hundred dollars",
+          "An unpaid municipal utility water service bill totaling roughly four hundred dollars at an administrative branch",
           "A bookkeeping rounding error of fifty cents on an invoice",
           "A missing pallet of office printing paper in the warehouse"
         ],
@@ -14502,7 +14511,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "question": "What contractual mechanism does the acquiring team demand to mitigate the liability?",
         "options": [
-          "Immediate full payment of the unadjusted purchase price in physical gold",
+          "Immediate full wire-transfer payment of the unadjusted acquisition purchase price delivered in physical gold bullion",
           "Establishing a fifteen-million-euro indemnity escrow holdback and lowering baseline EBITDA",
           "Canceling the target company's business license in Germany permanently",
           "Requiring the target's factory workers to pay the remediation costs"
@@ -14514,7 +14523,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "In corporate mergers and acquisitions, what does 'due diligence' signify?",
         "options": [
           "The celebratory cocktail reception held after signing transaction papers",
-          "A marketing campaign to announce corporate name changes to the public",
+          "A glamorous evening marketing campaign launched to announce celebratory corporate name changes to the general public",
           "A rigorous, comprehensive investigation of a target firm's financial, operational, and legal standing",
           "The mandatory vacation granted to corporate executives upon retirement"
         ],
@@ -14538,7 +14547,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "What unaccrued liability was uncovered during the cross-border financial due diligence?",
         "options": [
           "An unaccrued environmental remediation liability of twelve million euros at a manufacturing plant",
-          "An unpaid municipal water bill totaling four hundred dollars",
+          "An unpaid municipal utility water service bill totaling roughly four hundred dollars at an administrative branch",
           "A bookkeeping rounding error of fifty cents on an invoice",
           "A missing pallet of office printing paper in the warehouse"
         ],
@@ -14548,7 +14557,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "question": "What contractual mechanism does the acquiring team demand to mitigate the liability?",
         "options": [
-          "Immediate full payment of the unadjusted purchase price in physical gold",
+          "Immediate full wire-transfer payment of the unadjusted acquisition purchase price delivered in physical gold bullion",
           "Establishing a fifteen-million-euro indemnity escrow holdback and lowering baseline EBITDA",
           "Canceling the target company's business license in Germany permanently",
           "Requiring the target's factory workers to pay the remediation costs"
@@ -14560,7 +14569,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "In corporate mergers and acquisitions, what does 'due diligence' signify?",
         "options": [
           "The celebratory cocktail reception held after signing transaction papers",
-          "A marketing campaign to announce corporate name changes to the public",
+          "A glamorous evening marketing campaign launched to announce celebratory corporate name changes to the general public",
           "A rigorous, comprehensive investigation of a target firm's financial, operational, and legal standing",
           "The mandatory vacation granted to corporate executives upon retirement"
         ],
@@ -14578,15 +14587,16 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "correctIndex": 3,
         "explanation": "The partner confirms: 'The transaction remains conditioned upon execution of the revised indemnity covenants and German Federal Cartel Office approval.'"
       }
-    ]
+    ],
+    "accent": "en-AU"
   },
   {
     "id": "shadow_ext_011",
     "title": "Renewable Clean Energy Transition & Smart Grid Infrastructure",
-    "audio_url": "tts://en-US",
-    "audioUrl": "tts://en-US",
+    "audio_url": "tts://en-AU",
+    "audioUrl": "tts://en-AU",
     "level": "Intermediate",
-    "duration": "3:25",
+    "duration": "2:08",
     "category": "Energy & Sustainability",
     "tags": [
       "Renewable Energy",
@@ -14606,23 +14616,23 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "intermittency",
         "ipa": "/ˌɪn.t̬ɚˈmɪt.əns.i/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "tính ngắt quãng, không liên tục",
         "meaning": "tính ngắt quãng, không liên tục",
         "example": "Battery storage mitigates the intermittency of wind power."
       },
       {
-        "word": "decarbonization",
-        "ipa": "/diːˌkɑːr.bən.əˈzeɪ.ʃən/",
-        "pos": "n",
-        "vietnamese": "quá trình phi carbon hóa",
-        "meaning": "quá trình phi carbon hóa",
-        "example": "Industrial decarbonization targets require clean hydrogen fuel."
+        "word": "renewables",
+        "ipa": "/rɪˈnuː.ə.bəlz/",
+        "pos": "noun",
+        "vietnamese": "năng lượng tái tạo",
+        "meaning": "năng lượng tái tạo",
+        "example": "Our regional grid is transitioning toward eighty percent renewables."
       },
       {
         "word": "curtailment",
         "ipa": "/kɚˈteɪl.mənt/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "sự cắt giảm công suất phát điện",
         "meaning": "sự cắt giảm công suất phát điện",
         "example": "Grid congestion forced temporary renewable energy curtailment."
@@ -14635,7 +14645,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Good morning team, let us evaluate the master plan for transitioning our regional municipal power network to eighty percent renewables.",
         "vietnamese": "Chào buổi sáng cả đội, chúng ta hãy đánh giá kế hoạch tổng thể chuyển đổi mạng lưới điện đô thị khu vực sang tám mươi phần trăm năng lượng tái tạo.",
         "translation": "Chào buổi sáng cả đội, chúng ta hãy đánh giá kế hoạch tổng thể chuyển đổi mạng lưới điện đô thị khu vực sang tám mươi phần trăm năng lượng tái tạo.",
-        "ipa": "/ɡʊd ˈmɔːrnɪŋ tiːm, let ʌs ɪˈvæljuˌeɪt ðə ˈmæstər plæn fɔːr trænˈzɪʃənɪŋ ˈaʊər ˈriːdʒənəl mjuˈnɪsəpəl ˈpaʊər ˈneˌtwɜːrk tuː ˈeɪti pərˈsent riˈnuːəbəlz./",
+        "ipa": "/ɡʊd ˈmɔːnɪŋ tiːm, let ʌs ɪˈvæljuˌeɪt ðə ˈmæstə plæn fɔː trænˈzɪʃənɪŋ ˈaʊə ˈriːdʒənəl mjuˈnɪsəpəl ˈpaʊə ˈneˌtwɜːk tuː ˈeɪti pəˈsent riˈnuːəbəlz./",
         "startTime": 0,
         "endTime": 8,
         "duration": 8,
@@ -14643,102 +14653,102 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Good",
             "start": 0,
-            "end": 234
+            "end": 287
           },
           {
             "word": "morning",
-            "start": 400,
-            "end": 810
+            "start": 305,
+            "end": 706
           },
           {
             "word": "team,",
-            "start": 800,
-            "end": 1093
+            "start": 724,
+            "end": 1011
           },
           {
             "word": "let",
-            "start": 1200,
-            "end": 1376
+            "start": 1029,
+            "end": 1278
           },
           {
             "word": "us",
-            "start": 1600,
-            "end": 1750
+            "start": 1296,
+            "end": 1507
           },
           {
             "word": "evaluate",
-            "start": 2000,
-            "end": 2469
+            "start": 1525,
+            "end": 1964
           },
           {
             "word": "the",
-            "start": 2400,
-            "end": 2576
+            "start": 1982,
+            "end": 2231
           },
           {
             "word": "master",
-            "start": 2800,
-            "end": 3152
+            "start": 2249,
+            "end": 2612
           },
           {
             "word": "plan",
-            "start": 3200,
-            "end": 3434
+            "start": 2630,
+            "end": 2917
           },
           {
             "word": "for",
-            "start": 3600,
-            "end": 3776
+            "start": 2935,
+            "end": 3184
           },
           {
             "word": "transitioning",
-            "start": 4000,
-            "end": 4762
+            "start": 3202,
+            "end": 3831
           },
           {
             "word": "our",
-            "start": 4400,
-            "end": 4576
+            "start": 3849,
+            "end": 4098
           },
           {
             "word": "regional",
-            "start": 4800,
-            "end": 5269
+            "start": 4116,
+            "end": 4555
           },
           {
             "word": "municipal",
-            "start": 5200,
-            "end": 5728
+            "start": 4573,
+            "end": 5050
           },
           {
             "word": "power",
-            "start": 5600,
-            "end": 5893
+            "start": 5068,
+            "end": 5393
           },
           {
             "word": "network",
-            "start": 6000,
-            "end": 6410
+            "start": 5411,
+            "end": 5812
           },
           {
             "word": "to",
-            "start": 6400,
-            "end": 6550
+            "start": 5830,
+            "end": 6041
           },
           {
             "word": "eighty",
-            "start": 6800,
-            "end": 7152
+            "start": 6059,
+            "end": 6422
           },
           {
             "word": "percent",
-            "start": 7200,
-            "end": 7610
+            "start": 6440,
+            "end": 6841
           },
           {
             "word": "renewables.",
-            "start": 7600,
-            "end": 8000
+            "start": 6859,
+            "end": 7374
           }
         ]
       },
@@ -14748,7 +14758,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Our utility-scale solar photovoltaic arrays and offshore wind farms generated over twelve hundred megawatt-hours during peak generation hours.",
         "vietnamese": "Các mảng pin mặt trời quy mô lưới và các trang trại điện gió ngoài khơi đã tạo ra hơn một nghìn hai trăm megawatt-giờ trong những giờ cao điểm.",
         "translation": "Các mảng pin mặt trời quy mô lưới và các trang trại điện gió ngoài khơi đã tạo ra hơn một nghìn hai trăm megawatt-giờ trong những giờ cao điểm.",
-        "ipa": "/ˈaʊər juˈtɪləti skeɪl ˈsoʊlər ˌfoʊtəˌvoʊlˈteɪɪk ərˈeɪz ənd ˈɔːfˈʃɔːr waɪnd fɑːrmz ˈdʒenərˌeɪtəd ˈoʊvər twelv ˈhʌndrəd ˈmeɡəˌwɑːt ˈaʊərz ˈdʊrɪŋ piːk ˌdʒenərˈeɪʃən ˈaʊərz./",
+        "ipa": "/ˈaʊə juˈtɪləti skeɪl ˈsəʊlə ˌfəʊtəˌvəʊlˈteɪɪk ərˈeɪz ənd ˈɔːfˈʃɔː waɪnd fɑːmz ˈdʒenərˌeɪtəd ˈəʊvə twelv ˈhʌndrəd ˈmeɡəˌwɒt ˈaʊəz ˈdʊrɪŋ piːk ˌdʒenərˈeɪʃən ˈaʊəz./",
         "startTime": 9,
         "endTime": 17.5,
         "duration": 8.5,
@@ -14756,92 +14766,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Our",
             "start": 0,
-            "end": 173
+            "end": 249
           },
           {
             "word": "utility-scale",
-            "start": 472,
-            "end": 1223
+            "start": 267,
+            "end": 858
           },
           {
             "word": "solar",
-            "start": 944,
-            "end": 1233
+            "start": 876,
+            "end": 1201
           },
           {
             "word": "photovoltaic",
-            "start": 1417,
-            "end": 2111
+            "start": 1219,
+            "end": 1810
           },
           {
             "word": "arrays",
-            "start": 1889,
-            "end": 2236
+            "start": 1828,
+            "end": 2191
           },
           {
             "word": "and",
-            "start": 2361,
-            "end": 2534
+            "start": 2209,
+            "end": 2458
           },
           {
             "word": "offshore",
-            "start": 2833,
-            "end": 3295
+            "start": 2476,
+            "end": 2915
           },
           {
             "word": "wind",
-            "start": 3306,
-            "end": 3537
+            "start": 2933,
+            "end": 3220
           },
           {
             "word": "farms",
-            "start": 3778,
-            "end": 4067
+            "start": 3238,
+            "end": 3563
           },
           {
             "word": "generated",
-            "start": 4250,
-            "end": 4770
+            "start": 3581,
+            "end": 4058
           },
           {
             "word": "over",
-            "start": 4722,
-            "end": 4953
+            "start": 4076,
+            "end": 4363
           },
           {
             "word": "twelve",
-            "start": 5194,
-            "end": 5541
+            "start": 4381,
+            "end": 4744
           },
           {
             "word": "hundred",
-            "start": 5667,
-            "end": 6072
+            "start": 4762,
+            "end": 5163
           },
           {
             "word": "megawatt-hours",
-            "start": 6139,
-            "end": 6948
+            "start": 5181,
+            "end": 5810
           },
           {
             "word": "during",
-            "start": 6611,
-            "end": 6958
+            "start": 5828,
+            "end": 6191
           },
           {
             "word": "peak",
-            "start": 7083,
-            "end": 7314
+            "start": 6209,
+            "end": 6496
           },
           {
             "word": "generation",
-            "start": 7556,
-            "end": 8134
+            "start": 6514,
+            "end": 7029
           },
           {
             "word": "hours.",
-            "start": 8028,
-            "end": 8375
+            "start": 7047,
+            "end": 7372
           }
         ]
       },
@@ -14851,7 +14861,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "How are we overcoming generation intermittency during calm wind periods and nocturnal evening consumption surges?",
         "vietnamese": "Chúng ta khắc phục tính ngắt quãng của nguồn điện thế nào trong những giai đoạn lặng gió và những đợt tăng vọt tiêu thụ ban đêm?",
         "translation": "Chúng ta khắc phục tính ngắt quãng của nguồn điện thế nào trong những giai đoạn lặng gió và những đợt tăng vọt tiêu thụ ban đêm?",
-        "ipa": "/haʊ ɑːr wiː ˈoʊvərˌkʌmɪŋ ˌdʒenərˈeɪʃən ˌɪntərˈmɪtənsi ˈdʊrɪŋ kɑːm waɪnd ˈpɪriədz ənd nɑːkˈtɜːrnəl ˈiːvnɪŋ kənˈsʌmpʃən ˈsɜːrdʒəz?/",
+        "ipa": "/haʊ ɑː wiː ˈəʊvəˌkʌmɪŋ ˌdʒenərˈeɪʃən ˌɪntəˈmɪtənsi ˈdʊrɪŋ kɑːm waɪnd ˈpɪriədz ənd nɒkˈtɜːnəl ˈiːvnɪŋ kənˈsʌmpʃən ˈsɜːdʒəz?/",
         "startTime": 18.5,
         "endTime": 25.5,
         "duration": 7,
@@ -14859,77 +14869,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "How",
             "start": 0,
-            "end": 180
+            "end": 249
           },
           {
             "word": "are",
-            "start": 467,
-            "end": 647
+            "start": 267,
+            "end": 516
           },
           {
             "word": "we",
-            "start": 933,
-            "end": 1083
+            "start": 534,
+            "end": 745
           },
           {
             "word": "overcoming",
-            "start": 1400,
-            "end": 2001
+            "start": 763,
+            "end": 1278
           },
           {
             "word": "generation",
-            "start": 1867,
-            "end": 2468
+            "start": 1296,
+            "end": 1811
           },
           {
             "word": "intermittency",
-            "start": 2333,
-            "end": 3114
+            "start": 1829,
+            "end": 2458
           },
           {
             "word": "during",
-            "start": 2800,
-            "end": 3161
+            "start": 2476,
+            "end": 2839
           },
           {
             "word": "calm",
-            "start": 3267,
-            "end": 3507
+            "start": 2857,
+            "end": 3144
           },
           {
             "word": "wind",
-            "start": 3733,
-            "end": 3973
+            "start": 3162,
+            "end": 3449
           },
           {
             "word": "periods",
-            "start": 4200,
-            "end": 4621
+            "start": 3467,
+            "end": 3868
           },
           {
             "word": "and",
-            "start": 4667,
-            "end": 4847
+            "start": 3886,
+            "end": 4135
           },
           {
             "word": "nocturnal",
-            "start": 5133,
-            "end": 5674
+            "start": 4153,
+            "end": 4630
           },
           {
             "word": "evening",
-            "start": 5600,
-            "end": 6021
+            "start": 4648,
+            "end": 5049
           },
           {
             "word": "consumption",
-            "start": 6067,
-            "end": 6728
+            "start": 5067,
+            "end": 5620
           },
           {
             "word": "surges?",
-            "start": 6533,
-            "end": 6954
+            "start": 5638,
+            "end": 6001
           }
         ]
       },
@@ -14939,7 +14949,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We deployed a four-hour utility battery energy storage system pairing lithium iron phosphate chemistry with rapid grid-forming inverters.",
         "vietnamese": "Chúng tôi đã triển khai hệ thống lưu trữ năng lượng pin 4 giờ kết hợp công nghệ lithium sắt photphat với các bộ biến tần tạo lưới phản hồi nhanh.",
         "translation": "Chúng tôi đã triển khai hệ thống lưu trữ năng lượng pin 4 giờ kết hợp công nghệ lithium sắt photphat với các bộ biến tần tạo lưới phản hồi nhanh.",
-        "ipa": "/wiː dɪˈplɔɪd ə fɔːr ˈaʊər juˈtɪləti ˈbætəri ˈenərdʒi ˈstɔːrədʒ ˈsɪstəm ˈperɪŋ ˈlɪθiəm ˈaɪərn ˈfɑːsfeɪt ˈkeməstri wɪð ˈræpəd ɡrɪd ˈfɔːrmɪŋ ɪnˈvɜːrtərz./",
+        "ipa": "/wiː dɪˈplɔɪd ə fɔː ˈaʊə juˈtɪləti ˈbætəri ˈenədʒi ˈstɔːrədʒ ˈsɪstəm ˈperɪŋ ˈlɪθiəm ˈaɪən ˈfɒsfeɪt ˈkeməstri wɪð ˈræpəd ɡrɪd ˈfɔːmɪŋ ɪnˈvɜːtəz./",
         "startTime": 26.5,
         "endTime": 35,
         "duration": 8.5,
@@ -14947,92 +14957,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "deployed",
-            "start": 472,
-            "end": 954
+            "start": 229,
+            "end": 668
           },
           {
             "word": "a",
-            "start": 944,
-            "end": 1094
+            "start": 686,
+            "end": 897
           },
           {
             "word": "four-hour",
-            "start": 1417,
-            "end": 1959
+            "start": 915,
+            "end": 1354
           },
           {
             "word": "utility",
-            "start": 1889,
-            "end": 2310
+            "start": 1372,
+            "end": 1773
           },
           {
             "word": "battery",
-            "start": 2361,
-            "end": 2782
+            "start": 1791,
+            "end": 2192
           },
           {
             "word": "energy",
-            "start": 2833,
-            "end": 3194
+            "start": 2210,
+            "end": 2573
           },
           {
             "word": "storage",
-            "start": 3306,
-            "end": 3727
+            "start": 2591,
+            "end": 2992
           },
           {
             "word": "system",
-            "start": 3778,
-            "end": 4139
+            "start": 3010,
+            "end": 3373
           },
           {
             "word": "pairing",
-            "start": 4250,
-            "end": 4671
+            "start": 3391,
+            "end": 3792
           },
           {
             "word": "lithium",
-            "start": 4722,
-            "end": 5143
+            "start": 3810,
+            "end": 4211
           },
           {
             "word": "iron",
-            "start": 5194,
-            "end": 5435
+            "start": 4229,
+            "end": 4516
           },
           {
             "word": "phosphate",
-            "start": 5667,
-            "end": 6209
+            "start": 4534,
+            "end": 5011
           },
           {
             "word": "chemistry",
-            "start": 6139,
-            "end": 6681
+            "start": 5029,
+            "end": 5506
           },
           {
             "word": "with",
-            "start": 6611,
-            "end": 6852
+            "start": 5524,
+            "end": 5811
           },
           {
             "word": "rapid",
-            "start": 7083,
-            "end": 7384
+            "start": 5829,
+            "end": 6154
           },
           {
             "word": "grid-forming",
-            "start": 7556,
-            "end": 8279
+            "start": 6172,
+            "end": 6725
           },
           {
             "word": "inverters.",
-            "start": 8028,
-            "end": 8500
+            "start": 6743,
+            "end": 7220
           }
         ]
       },
@@ -15042,7 +15052,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "This battery capacity prevents unnecessary renewable power curtailment and balances dynamic frequency fluctuations across high-voltage transmission lines.",
         "vietnamese": "Dung lượng pin này ngăn ngừa việc cắt giảm công suất phát điện tái tạo không cần thiết và cân bằng dao động tần số động trên các đường dây truyền tải cao thế.",
         "translation": "Dung lượng pin này ngăn ngừa việc cắt giảm công suất phát điện tái tạo không cần thiết và cân bằng dao động tần số động trên các đường dây truyền tải cao thế.",
-        "ipa": "/ðɪs ˈbætəri kəˈpæsəti prɪˈvents ənˈnesəˌseri riˈnuːəbəl ˈpaʊər kərˈteɪlmənt ənd ˈbælənsəz daɪˈnæmɪk ˈfriːkwənsi ˌflʌktʃuˈeɪʃənz əˈkrɔːs haɪ ˈvoʊltədʒ trænˈsmɪʃən laɪnz./",
+        "ipa": "/ðɪs ˈbætəri kəˈpæsəti prɪˈvents ənˈnesəˌseri riˈnuːəbəl ˈpaʊə kəˈteɪlmənt ənd ˈbælənsəz daɪˈnæmɪk ˈfriːkwənsi ˌflʌktʃuˈeɪʃənz əˈkrɔːs haɪ ˈvəʊltədʒ trænˈsmɪʃən laɪnz./",
         "startTime": 36,
         "endTime": 44.5,
         "duration": 8.5,
@@ -15050,87 +15060,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "This",
             "start": 0,
-            "end": 209
+            "end": 287
           },
           {
             "word": "battery",
-            "start": 500,
-            "end": 866
+            "start": 305,
+            "end": 706
           },
           {
             "word": "capacity",
-            "start": 1000,
-            "end": 1419
+            "start": 724,
+            "end": 1163
           },
           {
             "word": "prevents",
-            "start": 1500,
-            "end": 1919
+            "start": 1181,
+            "end": 1620
           },
           {
             "word": "unnecessary",
-            "start": 2000,
-            "end": 2576
+            "start": 1638,
+            "end": 2191
           },
           {
             "word": "renewable",
-            "start": 2500,
-            "end": 2971
+            "start": 2209,
+            "end": 2686
           },
           {
             "word": "power",
-            "start": 3000,
-            "end": 3262
+            "start": 2704,
+            "end": 3029
           },
           {
             "word": "curtailment",
-            "start": 3500,
-            "end": 4076
+            "start": 3047,
+            "end": 3600
           },
           {
             "word": "and",
-            "start": 4000,
-            "end": 4157
+            "start": 3618,
+            "end": 3867
           },
           {
             "word": "balances",
-            "start": 4500,
-            "end": 4919
+            "start": 3885,
+            "end": 4324
           },
           {
             "word": "dynamic",
-            "start": 5000,
-            "end": 5366
+            "start": 4342,
+            "end": 4743
           },
           {
             "word": "frequency",
-            "start": 5500,
-            "end": 5971
+            "start": 4761,
+            "end": 5238
           },
           {
             "word": "fluctuations",
-            "start": 6000,
-            "end": 6628
+            "start": 5256,
+            "end": 5847
           },
           {
             "word": "across",
-            "start": 6500,
-            "end": 6814
+            "start": 5865,
+            "end": 6228
           },
           {
             "word": "high-voltage",
-            "start": 7000,
-            "end": 7628
+            "start": 6246,
+            "end": 6799
           },
           {
             "word": "transmission",
-            "start": 7500,
-            "end": 8128
+            "start": 6817,
+            "end": 7408
           },
           {
             "word": "lines.",
-            "start": 8000,
-            "end": 8314
+            "start": 7426,
+            "end": 7751
           }
         ]
       },
@@ -15140,7 +15150,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "What is our deployment roadmap for smart bidirectional electric vehicle charging infrastructure across commercial parking facilities?",
         "vietnamese": "Lộ trình triển khai hạ tầng sạc xe điện hai chiều thông minh V2G của chúng ta tại các bãi đỗ xe thương mại đang ra sao?",
         "translation": "Lộ trình triển khai hạ tầng sạc xe điện hai chiều thông minh V2G của chúng ta tại các bãi đỗ xe thương mại đang ra sao?",
-        "ipa": "/wʌt ɪz ˈaʊər dɪˈplɔɪmənt ˈroʊdˌmæp fɔːr smɑːrt ˈbɪdərˈekʃənəl ɪˈlektrɪk ˈviːhɪkəl ˈtʃɑːrdʒɪŋ ˌɪnfrəˈstrʌktʃər əˈkrɔːs kəˈmɜːrʃəl ˈpɑːrkɪŋ fəˈsɪlətiz?/",
+        "ipa": "/wʌt ɪz ˈaʊə dɪˈplɔɪmənt ˈrəʊdˌmæp fɔː smɑːt ˈbɪdərˈekʃənəl ɪˈlektrɪk ˈviːhɪkəl ˈtʃɑːdʒɪŋ ˌɪnfrəˈstrʌktʃə əˈkrɔːs kəˈmɜːʃəl ˈpɑːkɪŋ fəˈsɪlətiz?/",
         "startTime": 45.5,
         "endTime": 53,
         "duration": 7.5,
@@ -15148,82 +15158,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "What",
             "start": 0,
-            "end": 216
+            "end": 287
           },
           {
             "word": "is",
-            "start": 469,
-            "end": 619
+            "start": 305,
+            "end": 516
           },
           {
             "word": "our",
-            "start": 938,
-            "end": 1100
+            "start": 534,
+            "end": 783
           },
           {
             "word": "deployment",
-            "start": 1406,
-            "end": 1946
+            "start": 801,
+            "end": 1316
           },
           {
             "word": "roadmap",
-            "start": 1875,
-            "end": 2253
+            "start": 1334,
+            "end": 1735
           },
           {
             "word": "for",
-            "start": 2344,
-            "end": 2506
+            "start": 1753,
+            "end": 2002
           },
           {
             "word": "smart",
-            "start": 2813,
-            "end": 3083
+            "start": 2020,
+            "end": 2345
           },
           {
             "word": "bidirectional",
-            "start": 3281,
-            "end": 3983
+            "start": 2363,
+            "end": 2992
           },
           {
             "word": "electric",
-            "start": 3750,
-            "end": 4182
+            "start": 3010,
+            "end": 3449
           },
           {
             "word": "vehicle",
-            "start": 4219,
-            "end": 4597
+            "start": 3467,
+            "end": 3868
           },
           {
             "word": "charging",
-            "start": 4688,
-            "end": 5120
+            "start": 3886,
+            "end": 4325
           },
           {
             "word": "infrastructure",
-            "start": 5156,
-            "end": 5912
+            "start": 4343,
+            "end": 5010
           },
           {
             "word": "across",
-            "start": 5625,
-            "end": 5949
+            "start": 5028,
+            "end": 5391
           },
           {
             "word": "commercial",
-            "start": 6094,
-            "end": 6634
+            "start": 5409,
+            "end": 5924
           },
           {
             "word": "parking",
-            "start": 6563,
-            "end": 6941
+            "start": 5942,
+            "end": 6343
           },
           {
             "word": "facilities?",
-            "start": 7031,
-            "end": 7500
+            "start": 6361,
+            "end": 6876
           }
         ]
       },
@@ -15233,7 +15243,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Phase one equips two thousand public charging hubs with vehicle-to-grid capabilities, allowing parked electric cars to supply power during peak brownout risks.",
         "vietnamese": "Giai đoạn một trang bị tính năng sạc hai chiều V2G cho hai nghìn điểm sạc công cộng, cho phép xe điện đang đỗ phát điện ngược lại lưới khi có nguy cơ mất điện.",
         "translation": "Giai đoạn một trang bị tính năng sạc hai chiều V2G cho hai nghìn điểm sạc công cộng, cho phép xe điện đang đỗ phát điện ngược lại lưới khi có nguy cơ mất điện.",
-        "ipa": "/feɪz wʌn ɪˈkwɪps tuː ˈθaʊzənd ˈpʌblɪk ˈtʃɑːrdʒɪŋ hʌbz wɪð ˈviːhɪkəl tuː ɡrɪd ˌkeɪpəˈbɪlətiz, əˈlaʊɪŋ pɑːrkt ɪˈlektrɪk kɑːrz tuː səˈplaɪ ˈpaʊər ˈdʊrɪŋ piːk ˈbraʊˌnaʊt rɪsks./",
+        "ipa": "/feɪz wʌn ɪˈkwɪps tuː ˈθaʊzənd ˈpʌblɪk ˈtʃɑːdʒɪŋ hʌbz wɪð ˈviːhɪkəl tuː ɡrɪd ˌkeɪpəˈbɪlətiz, əˈlaʊɪŋ pɑːkt ɪˈlektrɪk kɑːz tuː səˈplaɪ ˈpaʊə ˈdʊrɪŋ piːk ˈbraʊˌnaʊt rɪsks./",
         "startTime": 54,
         "endTime": 63.5,
         "duration": 9.5,
@@ -15241,112 +15251,112 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Phase",
             "start": 0,
-            "end": 293
+            "end": 325
           },
           {
             "word": "one",
-            "start": 432,
-            "end": 608
+            "start": 343,
+            "end": 592
           },
           {
             "word": "equips",
-            "start": 864,
-            "end": 1215
+            "start": 610,
+            "end": 973
           },
           {
             "word": "two",
-            "start": 1295,
-            "end": 1471
+            "start": 991,
+            "end": 1240
           },
           {
             "word": "thousand",
-            "start": 1727,
-            "end": 2195
+            "start": 1258,
+            "end": 1697
           },
           {
             "word": "public",
-            "start": 2159,
-            "end": 2510
+            "start": 1715,
+            "end": 2078
           },
           {
             "word": "charging",
-            "start": 2591,
-            "end": 3059
+            "start": 2096,
+            "end": 2535
           },
           {
             "word": "hubs",
-            "start": 3023,
-            "end": 3257
+            "start": 2553,
+            "end": 2840
           },
           {
             "word": "with",
-            "start": 3455,
-            "end": 3689
+            "start": 2858,
+            "end": 3145
           },
           {
             "word": "vehicle-to-grid",
-            "start": 3886,
-            "end": 4764
+            "start": 3163,
+            "end": 3792
           },
           {
             "word": "capabilities,",
-            "start": 4318,
-            "end": 5079
+            "start": 3810,
+            "end": 4401
           },
           {
             "word": "allowing",
-            "start": 4750,
-            "end": 5218
+            "start": 4419,
+            "end": 4858
           },
           {
             "word": "parked",
-            "start": 5182,
-            "end": 5533
+            "start": 4876,
+            "end": 5239
           },
           {
             "word": "electric",
-            "start": 5614,
-            "end": 6082
+            "start": 5257,
+            "end": 5696
           },
           {
             "word": "cars",
-            "start": 6045,
-            "end": 6279
+            "start": 5714,
+            "end": 6001
           },
           {
             "word": "to",
-            "start": 6477,
-            "end": 6627
+            "start": 6019,
+            "end": 6230
           },
           {
             "word": "supply",
-            "start": 6909,
-            "end": 7260
+            "start": 6248,
+            "end": 6611
           },
           {
             "word": "power",
-            "start": 7341,
-            "end": 7634
+            "start": 6629,
+            "end": 6954
           },
           {
             "word": "during",
-            "start": 7773,
-            "end": 8124
+            "start": 6972,
+            "end": 7335
           },
           {
             "word": "peak",
-            "start": 8205,
-            "end": 8439
+            "start": 7353,
+            "end": 7640
           },
           {
             "word": "brownout",
-            "start": 8636,
-            "end": 9104
+            "start": 7658,
+            "end": 8097
           },
           {
             "word": "risks.",
-            "start": 9068,
-            "end": 9419
+            "start": 8115,
+            "end": 8440
           }
         ]
       },
@@ -15356,7 +15366,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Our AI-powered supervisory control software dynamically forecasts local consumer load profiles using micro-climate atmospheric satellite telemetry.",
         "vietnamese": "Phần mềm điều khiển giám sát ứng dụng AI của chúng tôi dự báo linh hoạt biểu đồ phụ tải tiêu dùng dựa trên dữ liệu vi khí hậu vệ tinh khí quyển.",
         "translation": "Phần mềm điều khiển giám sát ứng dụng AI của chúng tôi dự báo linh hoạt biểu đồ phụ tải tiêu dùng dựa trên dữ liệu vi khí hậu vệ tinh khí quyển.",
-        "ipa": "/ˈaʊər aɪ ˈpaʊərd ˌsuːpərˈvaɪzəri kənˈtroʊl ˈsɔːfˌtwer daɪˈnæmɪˌkliː fɔːrˈkæsts ˈloʊkəl kənˈsuːmər loʊd ˈproʊˌfaɪlz ˈjuːzɪŋ ˈmaɪˌkroʊ ˈklaɪmət ˌætməˈsferɪk ˈsætəˌlaɪt təˈlemətri./",
+        "ipa": "/ˈaʊə ˌeɪ ˈaɪ ˈpaʊəd ˌsuːpəˈvaɪzəri kənˈtrəʊl ˈsɔːfˌtweə daɪˈnæmɪˌkliː fɔːˈkæsts ˈləʊkəl kənˈsuːmə ləʊd ˈprəʊˌfaɪlz ˈjuːzɪŋ ˈmaɪˌkrəʊ ˈklaɪmət ˌætməˈsferɪk ˈsætəˌlaɪt təˈlemətri./",
         "startTime": 64.5,
         "endTime": 73,
         "duration": 8.5,
@@ -15364,82 +15374,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Our",
             "start": 0,
-            "end": 164
+            "end": 249
           },
           {
             "word": "AI-powered",
-            "start": 531,
-            "end": 1078
+            "start": 267,
+            "end": 744
           },
           {
             "word": "supervisory",
-            "start": 1063,
-            "end": 1665
+            "start": 762,
+            "end": 1315
           },
           {
             "word": "control",
-            "start": 1594,
-            "end": 1977
+            "start": 1333,
+            "end": 1734
           },
           {
             "word": "software",
-            "start": 2125,
-            "end": 2563
+            "start": 1752,
+            "end": 2191
           },
           {
             "word": "dynamically",
-            "start": 2656,
-            "end": 3258
+            "start": 2209,
+            "end": 2762
           },
           {
             "word": "forecasts",
-            "start": 3188,
-            "end": 3681
+            "start": 2780,
+            "end": 3257
           },
           {
             "word": "local",
-            "start": 3719,
-            "end": 3993
+            "start": 3275,
+            "end": 3600
           },
           {
             "word": "consumer",
-            "start": 4250,
-            "end": 4688
+            "start": 3618,
+            "end": 4057
           },
           {
             "word": "load",
-            "start": 4781,
-            "end": 5000
+            "start": 4075,
+            "end": 4362
           },
           {
             "word": "profiles",
-            "start": 5313,
-            "end": 5751
+            "start": 4380,
+            "end": 4819
           },
           {
             "word": "using",
-            "start": 5844,
-            "end": 6118
+            "start": 4837,
+            "end": 5162
           },
           {
             "word": "micro-climate",
-            "start": 6375,
-            "end": 7087
+            "start": 5180,
+            "end": 5771
           },
           {
             "word": "atmospheric",
-            "start": 6906,
-            "end": 7508
+            "start": 5789,
+            "end": 6342
           },
           {
             "word": "satellite",
-            "start": 7438,
-            "end": 7931
+            "start": 6360,
+            "end": 6837
           },
           {
             "word": "telemetry.",
-            "start": 7969,
-            "end": 8500
+            "start": 6855,
+            "end": 7332
           }
         ]
       },
@@ -15449,7 +15459,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "How resilient is our transmission backbone against extreme meteorological disasters and severe winter freeze events?",
         "vietnamese": "Xương sống truyền tải của chúng ta có khả năng chống chịu thế nào trước các thảm họa khí tượng cực đoan và các đợt đóng băng mùa đông khắc nghiệt?",
         "translation": "Xương sống truyền tải của chúng ta có khả năng chống chịu thế nào trước các thảm họa khí tượng cực đoan và các đợt đóng băng mùa đông khắc nghiệt?",
-        "ipa": "/haʊ rɪˈzɪljənt ɪz ˈaʊər trænˈsmɪʃən ˈbækˌboʊn əˈɡenst ekˈstriːm ˌmiːtiˌɔːrəˈlɑːdʒɪkəl dɪˈzæstərz ənd səˈvɪr ˈwɪntər friːz ɪˈvents?/",
+        "ipa": "/haʊ rɪˈzɪljənt ɪz ˈaʊə trænˈsmɪʃən ˈbækˌbəʊn əˈɡenst ekˈstriːm ˌmiːtiˌɔːrəˈlɒdʒɪkəl dɪˈzæstəz ənd səˈvɪə ˈwɪntə friːz ɪˈvents?/",
         "startTime": 74,
         "endTime": 81.5,
         "duration": 7.5,
@@ -15457,77 +15467,77 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "How",
             "start": 0,
-            "end": 188
+            "end": 249
           },
           {
             "word": "resilient",
-            "start": 500,
-            "end": 1063
+            "start": 267,
+            "end": 744
           },
           {
             "word": "is",
-            "start": 1000,
-            "end": 1150
+            "start": 762,
+            "end": 973
           },
           {
             "word": "our",
-            "start": 1500,
-            "end": 1688
+            "start": 991,
+            "end": 1240
           },
           {
             "word": "transmission",
-            "start": 2000,
-            "end": 2750
+            "start": 1258,
+            "end": 1849
           },
           {
             "word": "backbone",
-            "start": 2500,
-            "end": 3000
+            "start": 1867,
+            "end": 2306
           },
           {
             "word": "against",
-            "start": 3000,
-            "end": 3438
+            "start": 2324,
+            "end": 2725
           },
           {
             "word": "extreme",
-            "start": 3500,
-            "end": 3938
+            "start": 2743,
+            "end": 3144
           },
           {
             "word": "meteorological",
-            "start": 4000,
-            "end": 4875
+            "start": 3162,
+            "end": 3829
           },
           {
             "word": "disasters",
-            "start": 4500,
-            "end": 5063
+            "start": 3847,
+            "end": 4324
           },
           {
             "word": "and",
-            "start": 5000,
-            "end": 5188
+            "start": 4342,
+            "end": 4591
           },
           {
             "word": "severe",
-            "start": 5500,
-            "end": 5875
+            "start": 4609,
+            "end": 4972
           },
           {
             "word": "winter",
-            "start": 6000,
-            "end": 6375
+            "start": 4990,
+            "end": 5353
           },
           {
             "word": "freeze",
-            "start": 6500,
-            "end": 6875
+            "start": 5371,
+            "end": 5734
           },
           {
             "word": "events?",
-            "start": 7000,
-            "end": 7438
+            "start": 5752,
+            "end": 6115
           }
         ]
       },
@@ -15537,7 +15547,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We have reinforced overhead towers, installed self-healing automated reclosers, and undergrounded thirty percent of urban distribution circuits.",
         "vietnamese": "Chúng tôi đã gia cố các cột điện trên cao, lắp đặt thiết bị tự đóng lại thông minh tự phục hồi, và ngầm hóa ba mươi phần trăm mạch phân phối đô thị.",
         "translation": "Chúng tôi đã gia cố các cột điện trên cao, lắp đặt thiết bị tự đóng lại thông minh tự phục hồi, và ngầm hóa ba mươi phần trăm mạch phân phối đô thị.",
-        "ipa": "/wiː hæv ˌriːɪnˈfɔːrst ˈoʊvərˈhed ˈtaʊərz, ˌɪnˈstɔːld self ˈhiːlɪŋ ˈɔːtəˌmeɪtɪd riˈkloʊzərz, ənd ˌʌndərˈɡraʊndɪd ˈθɜːrˌdiː pərˈsent ʌv ˈɜːrbən ˌdɪstrəˈbjuːʃən ˈsɜːrkəts./",
+        "ipa": "/wiː hæv ˌriːɪnˈfɔːst ˈəʊvəˈhed ˈtaʊəz, ˌɪnˈstɔːld self ˈhiːlɪŋ ˈɔːtəˌmeɪtɪd riˈkləʊzəz, ənd ˌʌndəˈɡraʊndɪd ˈθɜːˌdiː pəˈsent ʌv ˈɜːbən ˌdɪstrəˈbjuːʃən ˈsɜːkəts./",
         "startTime": 82.5,
         "endTime": 91,
         "duration": 8.5,
@@ -15545,87 +15555,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "have",
-            "start": 500,
-            "end": 726
+            "start": 229,
+            "end": 516
           },
           {
             "word": "reinforced",
-            "start": 1000,
-            "end": 1564
+            "start": 534,
+            "end": 1049
           },
           {
             "word": "overhead",
-            "start": 1500,
-            "end": 1952
+            "start": 1067,
+            "end": 1506
           },
           {
             "word": "towers,",
-            "start": 2000,
-            "end": 2395
+            "start": 1524,
+            "end": 1887
           },
           {
             "word": "installed",
-            "start": 2500,
-            "end": 3008
+            "start": 1905,
+            "end": 2382
           },
           {
             "word": "self-healing",
-            "start": 3000,
-            "end": 3677
+            "start": 2400,
+            "end": 2953
           },
           {
             "word": "automated",
-            "start": 3500,
-            "end": 4008
+            "start": 2971,
+            "end": 3448
           },
           {
             "word": "reclosers,",
-            "start": 4000,
-            "end": 4564
+            "start": 3466,
+            "end": 3943
           },
           {
             "word": "and",
-            "start": 4500,
-            "end": 4669
+            "start": 3961,
+            "end": 4210
           },
           {
             "word": "undergrounded",
-            "start": 5000,
-            "end": 5734
+            "start": 4228,
+            "end": 4857
           },
           {
             "word": "thirty",
-            "start": 5500,
-            "end": 5839
+            "start": 4875,
+            "end": 5238
           },
           {
             "word": "percent",
-            "start": 6000,
-            "end": 6395
+            "start": 5256,
+            "end": 5657
           },
           {
             "word": "of",
-            "start": 6500,
-            "end": 6650
+            "start": 5675,
+            "end": 5886
           },
           {
             "word": "urban",
-            "start": 7000,
-            "end": 7282
+            "start": 5904,
+            "end": 6229
           },
           {
             "word": "distribution",
-            "start": 7500,
-            "end": 8177
+            "start": 6247,
+            "end": 6838
           },
           {
             "word": "circuits.",
-            "start": 8000,
-            "end": 8500
+            "start": 6856,
+            "end": 7295
           }
         ]
       },
@@ -15635,7 +15645,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Industrial manufacturing partners participating in demand-response programs receive tiered tariff incentives for shifting heavy smelter loads to midday.",
         "vietnamese": "Các đối tác sản xuất công nghiệp tham gia chương trình điều chỉnh phụ tải nhận được ưu đãi biểu giá theo bậc khi chuyển ca nấu luyện sang giữa trưa.",
         "translation": "Các đối tác sản xuất công nghiệp tham gia chương trình điều chỉnh phụ tải nhận được ưu đãi biểu giá theo bậc khi chuyển ca nấu luyện sang giữa trưa.",
-        "ipa": "/ˌɪnˈdʌstriəl ˌmænjəˈfæktʃərɪŋ ˈpɑːrtnərz pɑːrˈtɪsəˌpeɪtɪŋ ɪn dɪˈmænd rɪˈspɑːns ˈproʊˌɡræmz rəˈsiːv tiːrd ˈterəf ˌɪnˈsentɪvz fɔːr ˈʃɪftɪŋ ˈhevi ˈsmeltər loʊdz tuː ˈmɪdˌdeɪ./",
+        "ipa": "/ˌɪnˈdʌstriəl ˌmænjəˈfæktʃərɪŋ ˈpɑːtnəz pɑːˈtɪsəˌpeɪtɪŋ ɪn dɪˈmænd rɪˈspɒns ˈprəʊˌɡræmz rəˈsiːv tiːrd ˈterəf ˌɪnˈsentɪvz fɔː ˈʃɪftɪŋ ˈhevi ˈsmeltə ləʊdz tuː ˈmɪdˌdeɪ./",
         "startTime": 92,
         "endTime": 100.5,
         "duration": 8.5,
@@ -15643,92 +15653,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Industrial",
             "start": 0,
-            "end": 535
+            "end": 515
           },
           {
             "word": "manufacturing",
-            "start": 472,
-            "end": 1168
+            "start": 533,
+            "end": 1162
           },
           {
             "word": "partners",
-            "start": 944,
-            "end": 1372
+            "start": 1180,
+            "end": 1619
           },
           {
             "word": "participating",
-            "start": 1417,
-            "end": 2113
+            "start": 1637,
+            "end": 2266
           },
           {
             "word": "in",
-            "start": 1889,
-            "end": 2039
+            "start": 2284,
+            "end": 2495
           },
           {
             "word": "demand-response",
-            "start": 2361,
-            "end": 3164
+            "start": 2513,
+            "end": 3180
           },
           {
             "word": "programs",
-            "start": 2833,
-            "end": 3261
+            "start": 3198,
+            "end": 3637
           },
           {
             "word": "receive",
-            "start": 3306,
-            "end": 3681
+            "start": 3655,
+            "end": 4056
           },
           {
             "word": "tiered",
-            "start": 3778,
-            "end": 4099
+            "start": 4074,
+            "end": 4437
           },
           {
             "word": "tariff",
-            "start": 4250,
-            "end": 4571
+            "start": 4455,
+            "end": 4818
           },
           {
             "word": "incentives",
-            "start": 4722,
-            "end": 5257
+            "start": 4836,
+            "end": 5351
           },
           {
             "word": "for",
-            "start": 5194,
-            "end": 5355
+            "start": 5369,
+            "end": 5618
           },
           {
             "word": "shifting",
-            "start": 5667,
-            "end": 6095
+            "start": 5636,
+            "end": 6075
           },
           {
             "word": "heavy",
-            "start": 6139,
-            "end": 6407
+            "start": 6093,
+            "end": 6418
           },
           {
             "word": "smelter",
-            "start": 6611,
-            "end": 6986
+            "start": 6436,
+            "end": 6837
           },
           {
             "word": "loads",
-            "start": 7083,
-            "end": 7351
+            "start": 6855,
+            "end": 7180
           },
           {
             "word": "to",
-            "start": 7556,
-            "end": 7706
+            "start": 7198,
+            "end": 7409
           },
           {
             "word": "midday.",
-            "start": 8028,
-            "end": 8403
+            "start": 7427,
+            "end": 7790
           }
         ]
       },
@@ -15738,7 +15748,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Decarbonizing our municipal energy footprint while safeguarding grid reliability will attract clean technology enterprises to our metropolitan corridor.",
         "vietnamese": "Việc phi carbon hóa dấu chân năng lượng đô thị song hành với bảo đảm độ tin cậy lưới điện sẽ thu hút các doanh nghiệp công nghệ sạch đến khu vực chúng ta.",
         "translation": "Việc phi carbon hóa dấu chân năng lượng đô thị song hành với bảo đảm độ tin cậy lưới điện sẽ thu hút các doanh nghiệp công nghệ sạch đến khu vực chúng ta.",
-        "ipa": "/diːˈkɑːrbənaɪzɪŋ ˈaʊər mjuˈnɪsəpəl ˈenərdʒi ˈfʊtˌprɪnt waɪl ˈseɪfˌɡɑːrdɪŋ ɡrɪd riˌlaɪəˈbɪləti wɪl əˈtrækt kliːn tekˈnɑːlədʒi ˈentərˌpraɪzɪz tuː ˈaʊər ˌmetrəˈpɑːlətən ˈkɔːrədər./",
+        "ipa": "/diːˈkɑːbənaɪzɪŋ ˈaʊə mjuˈnɪsəpəl ˈenədʒi ˈfʊtˌprɪnt waɪl ˈseɪfˌɡɑːdɪŋ ɡrɪd riˌlaɪəˈbɪləti wɪl əˈtrækt kliːn tekˈnɒlədʒi ˈentəˌpraɪzɪz tuː ˈaʊə ˌmetrəˈpɒlətən ˈkɔːrədə./",
         "startTime": 101.5,
         "endTime": 109.8,
         "duration": 8.3,
@@ -15746,92 +15756,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Decarbonizing",
             "start": 0,
-            "end": 679
+            "end": 629
           },
           {
             "word": "our",
-            "start": 461,
-            "end": 618
+            "start": 647,
+            "end": 896
           },
           {
             "word": "municipal",
-            "start": 922,
-            "end": 1392
+            "start": 914,
+            "end": 1391
           },
           {
             "word": "energy",
-            "start": 1383,
-            "end": 1697
+            "start": 1409,
+            "end": 1772
           },
           {
             "word": "footprint",
-            "start": 1844,
-            "end": 2314
+            "start": 1790,
+            "end": 2267
           },
           {
             "word": "while",
-            "start": 2306,
-            "end": 2567
+            "start": 2285,
+            "end": 2610
           },
           {
             "word": "safeguarding",
-            "start": 2767,
-            "end": 3394
+            "start": 2628,
+            "end": 3219
           },
           {
             "word": "grid",
-            "start": 3228,
-            "end": 3437
+            "start": 3237,
+            "end": 3524
           },
           {
             "word": "reliability",
-            "start": 3689,
-            "end": 4264
+            "start": 3542,
+            "end": 4095
           },
           {
             "word": "will",
-            "start": 4150,
-            "end": 4359
+            "start": 4113,
+            "end": 4400
           },
           {
             "word": "attract",
-            "start": 4611,
-            "end": 4977
+            "start": 4418,
+            "end": 4819
           },
           {
             "word": "clean",
-            "start": 5072,
-            "end": 5333
+            "start": 4837,
+            "end": 5162
           },
           {
             "word": "technology",
-            "start": 5533,
-            "end": 6056
+            "start": 5180,
+            "end": 5695
           },
           {
             "word": "enterprises",
-            "start": 5994,
-            "end": 6569
+            "start": 5713,
+            "end": 6266
           },
           {
             "word": "to",
-            "start": 6456,
-            "end": 6606
+            "start": 6284,
+            "end": 6495
           },
           {
             "word": "our",
-            "start": 6917,
-            "end": 7074
+            "start": 6513,
+            "end": 6762
           },
           {
             "word": "metropolitan",
-            "start": 7378,
-            "end": 8005
+            "start": 6780,
+            "end": 7371
           },
           {
             "word": "corridor.",
-            "start": 7839,
-            "end": 8300
+            "start": 7389,
+            "end": 7828
           }
         ]
       },
@@ -15841,7 +15851,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "The telemetry indicators confirm that carbon emissions per kilowatt-hour generated have dropped by forty-two percent year over year.",
         "vietnamese": "Các chỉ số đo từ xa xác nhận rằng lượng phát thải carbon trên mỗi kilowatt-giờ tạo ra đã giảm bốn mươi hai phần trăm so với cùng kỳ năm trước.",
         "translation": "Các chỉ số đo từ xa xác nhận rằng lượng phát thải carbon trên mỗi kilowatt-giờ tạo ra đã giảm bốn mươi hai phần trăm so với cùng kỳ năm trước.",
-        "ipa": "/ðə təˈlemətri ˈɪndəˌkeɪtərz kənˈfɜːrm ðæt ˈkɑːrbən ɪˈmɪʃənz pɜːr ˈkɪləˌwɑːt ˈaʊər ˈdʒenərˌeɪtəd hæv drɑːpt baɪ ˈfɔːrti tuː pərˈsent jɪr ˈoʊvər jɪr./",
+        "ipa": "/ðə təˈlemətri ˈɪndəˌkeɪtəz kənˈfɜːm ðæt ˈkɑːbən ɪˈmɪʃənz pɜː ˈkɪləˌwɒt ˈaʊə ˈdʒenərˌeɪtəd hæv drɒpt baɪ ˈfɔːti tuː pəˈsent jɪə ˈəʊvə jɪə./",
         "startTime": 110.5,
         "endTime": 118.8,
         "duration": 8.3,
@@ -15849,92 +15859,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "The",
             "start": 0,
-            "end": 184
+            "end": 249
           },
           {
             "word": "telemetry",
-            "start": 461,
-            "end": 1013
+            "start": 267,
+            "end": 744
           },
           {
             "word": "indicators",
-            "start": 922,
-            "end": 1535
+            "start": 762,
+            "end": 1277
           },
           {
             "word": "confirm",
-            "start": 1383,
-            "end": 1812
+            "start": 1295,
+            "end": 1696
           },
           {
             "word": "that",
-            "start": 1844,
-            "end": 2089
+            "start": 1714,
+            "end": 2001
           },
           {
             "word": "carbon",
-            "start": 2306,
-            "end": 2674
+            "start": 2019,
+            "end": 2382
           },
           {
             "word": "emissions",
-            "start": 2767,
-            "end": 3319
+            "start": 2400,
+            "end": 2877
           },
           {
             "word": "per",
-            "start": 3228,
-            "end": 3412
+            "start": 2895,
+            "end": 3144
           },
           {
             "word": "kilowatt-hour",
-            "start": 3689,
-            "end": 4487
+            "start": 3162,
+            "end": 3753
           },
           {
             "word": "generated",
-            "start": 4150,
-            "end": 4702
+            "start": 3771,
+            "end": 4248
           },
           {
             "word": "have",
-            "start": 4611,
-            "end": 4856
+            "start": 4266,
+            "end": 4553
           },
           {
             "word": "dropped",
-            "start": 5072,
-            "end": 5501
+            "start": 4571,
+            "end": 4972
           },
           {
             "word": "by",
-            "start": 5533,
-            "end": 5683
+            "start": 4990,
+            "end": 5201
           },
           {
             "word": "forty-two",
-            "start": 5994,
-            "end": 6546
+            "start": 5219,
+            "end": 5658
           },
           {
             "word": "percent",
-            "start": 6456,
-            "end": 6885
+            "start": 5676,
+            "end": 6077
           },
           {
             "word": "year",
-            "start": 6917,
-            "end": 7162
+            "start": 6095,
+            "end": 6382
           },
           {
             "word": "over",
-            "start": 7378,
-            "end": 7623
+            "start": 6400,
+            "end": 6687
           },
           {
             "word": "year.",
-            "start": 7839,
-            "end": 8146
+            "start": 6705,
+            "end": 6992
           }
         ]
       },
@@ -15944,7 +15954,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Outstanding progress everyone. Let us deliver our quarterly sustainability executive report to the municipal oversight council.",
         "vietnamese": "Tiến độ vô cùng ấn tượng mọi người. Chúng ta hãy chuyển giao báo cáo điều hành phát triển bền vững quý cho hội đồng giám sát thành phố.",
         "translation": "Tiến độ vô cùng ấn tượng mọi người. Chúng ta hãy chuyển giao báo cáo điều hành phát triển bền vững quý cho hội đồng giám sát thành phố.",
-        "ipa": "/ˌaʊtˈstændɪŋ ˈprɑːˌɡres ˈevriˌwʌn. let ʌs dɪˈlɪvər ˈaʊər ˈkwɔːrtərli səˌsteɪnəˈbɪlɪti ɪɡˈzekjətɪv riˈpɔːrt tuː ðə mjuˈnɪsəpəl ˈoʊvərˌsaɪt ˈkaʊnsəl./",
+        "ipa": "/ˌaʊtˈstændɪŋ ˈprɒˌɡres ˈevriˌwʌn. let ʌs dɪˈlɪvə ˈaʊə ˈkwɔːtəli səˌsteɪnəˈbɪlɪti ɪɡˈzekjətɪv riˈpɔːt tuː ðə mjuˈnɪsəpəl ˈəʊvəˌsaɪt ˈkaʊnsəl./",
         "startTime": 119.5,
         "endTime": 127,
         "duration": 7.5,
@@ -15952,82 +15962,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Outstanding",
             "start": 0,
-            "end": 626
+            "end": 553
           },
           {
             "word": "progress",
-            "start": 469,
-            "end": 924
+            "start": 571,
+            "end": 1010
           },
           {
             "word": "everyone.",
-            "start": 938,
-            "end": 1450
+            "start": 1028,
+            "end": 1467
           },
           {
             "word": "Let",
-            "start": 1406,
-            "end": 1577
+            "start": 1485,
+            "end": 1734
           },
           {
             "word": "us",
-            "start": 1875,
-            "end": 2025
+            "start": 1752,
+            "end": 1963
           },
           {
             "word": "deliver",
-            "start": 2344,
-            "end": 2742
+            "start": 1981,
+            "end": 2382
           },
           {
             "word": "our",
-            "start": 2813,
-            "end": 2984
+            "start": 2400,
+            "end": 2649
           },
           {
             "word": "quarterly",
-            "start": 3281,
-            "end": 3793
+            "start": 2667,
+            "end": 3144
           },
           {
             "word": "sustainability",
-            "start": 3750,
-            "end": 4547
+            "start": 3162,
+            "end": 3829
           },
           {
             "word": "executive",
-            "start": 4219,
-            "end": 4731
+            "start": 3847,
+            "end": 4324
           },
           {
             "word": "report",
-            "start": 4688,
-            "end": 5030
+            "start": 4342,
+            "end": 4705
           },
           {
             "word": "to",
-            "start": 5156,
-            "end": 5306
+            "start": 4723,
+            "end": 4934
           },
           {
             "word": "the",
-            "start": 5625,
-            "end": 5796
+            "start": 4952,
+            "end": 5201
           },
           {
             "word": "municipal",
-            "start": 6094,
-            "end": 6606
+            "start": 5219,
+            "end": 5696
           },
           {
             "word": "oversight",
-            "start": 6563,
-            "end": 7075
+            "start": 5714,
+            "end": 6191
           },
           {
             "word": "council.",
-            "start": 7031,
-            "end": 7486
+            "start": 6209,
+            "end": 6610
           }
         ]
       }
@@ -16049,7 +16059,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "An annual municipal parade where cars drive with headlights off",
           "A vehicle-to-grid (V2G) bidirectional charging infrastructure across two thousand public stations",
-          "A citywide ban on electric vehicle charging during sunny daylight hours",
+          "An organized seasonal civic citywide ban on residential electric vehicle charging during peak sunlit daylight afternoons",
           "A lottery system where EV drivers receive free parking on weekends"
         ],
         "correctIndex": 1,
@@ -16095,7 +16105,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "options": [
           "An annual municipal parade where cars drive with headlights off",
           "A vehicle-to-grid (V2G) bidirectional charging infrastructure across two thousand public stations",
-          "A citywide ban on electric vehicle charging during sunny daylight hours",
+          "An organized seasonal civic citywide ban on residential electric vehicle charging during peak sunlit daylight afternoons",
           "A lottery system where EV drivers receive free parking on weekends"
         ],
         "correctIndex": 1,
@@ -16123,15 +16133,16 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "correctIndex": 3,
         "explanation": "The engineer confirms: 'Telemetry indicators confirm that carbon emissions per kilowatt-hour generated have dropped by forty-two percent year over year.'"
       }
-    ]
+    ],
+    "accent": "en-AU"
   },
   {
     "id": "shadow_ext_012",
     "title": "Crisis Communication & Corporate PR Press Conference",
-    "audio_url": "tts://en-US",
-    "audioUrl": "tts://en-US",
+    "audio_url": "tts://en-GB",
+    "audioUrl": "tts://en-GB",
     "level": "Advanced",
-    "duration": "3:30",
+    "duration": "2:11",
     "category": "PR & Communications",
     "tags": [
       "Crisis Management",
@@ -16141,17 +16152,17 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
     ],
     "vocabularyList": [
       {
-        "word": "containment",
-        "ipa": "/kənˈteɪn.mənt/",
-        "pos": "n",
-        "vietnamese": "sự kiểm soát, ngăn chặn sự cố lan rộng",
-        "meaning": "sự kiểm soát, ngăn chặn sự cố lan rộng",
-        "example": "Cybersecurity containment protocols stopped unauthorized data exfiltration."
+        "word": "credentials",
+        "ipa": "/krəˈden.ʃəlz/",
+        "pos": "noun",
+        "vietnamese": "thông tin đăng nhập, chứng chỉ xác thực",
+        "meaning": "thông tin đăng nhập, chứng chỉ xác thực",
+        "example": "All customer financial credentials remain strictly uncompromised."
       },
       {
         "word": "transparency",
         "ipa": "/trænˈspær.ən.si/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "sự minh bạch thông tin",
         "meaning": "sự minh bạch thông tin",
         "example": "Corporate transparency restored stakeholder confidence."
@@ -16159,7 +16170,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "remediation",
         "ipa": "/rɪˌmiː.diˈeɪ.ʃən/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "biện pháp khắc phục, sửa chữa sai sót",
         "meaning": "biện pháp khắc phục, sửa chữa sai sót",
         "example": "Immediate software remediation patched the zero-day vulnerability."
@@ -16167,7 +16178,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       {
         "word": "accountability",
         "ipa": "/əˌkaʊn.t̬əˈbɪl.ə.t̬i/",
-        "pos": "n",
+        "pos": "noun",
         "vietnamese": "tinh thần chịu trách nhiệm",
         "meaning": "tinh thần chịu trách nhiệm",
         "example": "Leadership demonstrated complete accountability during the press briefing."
@@ -16180,7 +16191,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Good afternoon journalists and members of the press. Thank you for assembling for this urgent corporate press briefing.",
         "vietnamese": "Xin chào quý nhà báo và đại diện các cơ quan thông tấn. Cảm ơn quý vị đã có mặt trong buổi họp báo khẩn cấp của doanh nghiệp hôm nay.",
         "translation": "Xin chào quý nhà báo và đại diện các cơ quan thông tấn. Cảm ơn quý vị đã có mặt trong buổi họp báo khẩn cấp của doanh nghiệp hôm nay.",
-        "ipa": "/ɡʊd ˌæftərˈnuːn ˈdʒɜːrnələsts ənd ˈmembərz ʌv ðə pres. θæŋk juː fɔːr əˈsembəlɪŋ fɔːr ðɪs ˈɜːrdʒənt ˈkɔːrpərət pres ˈbriːfɪŋ./",
+        "ipa": "/ɡʊd ˌæftəˈnuːn ˈdʒɜːnələsts ənd ˈmembəz ʌv ðə pres. θæŋk juː fɔː əˈsembəlɪŋ fɔː ðɪs ˈɜːdʒənt ˈkɔːpərət pres ˈbriːfɪŋ./",
         "startTime": 0,
         "endTime": 7.5,
         "duration": 7.5,
@@ -16188,92 +16199,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Good",
             "start": 0,
-            "end": 250
+            "end": 287
           },
           {
             "word": "afternoon",
-            "start": 417,
-            "end": 980
+            "start": 305,
+            "end": 782
           },
           {
             "word": "journalists",
-            "start": 833,
-            "end": 1521
+            "start": 800,
+            "end": 1353
           },
           {
             "word": "and",
-            "start": 1250,
-            "end": 1438
+            "start": 1371,
+            "end": 1620
           },
           {
             "word": "members",
-            "start": 1667,
-            "end": 2105
+            "start": 1638,
+            "end": 2039
           },
           {
             "word": "of",
-            "start": 2083,
-            "end": 2233
+            "start": 2057,
+            "end": 2268
           },
           {
             "word": "the",
-            "start": 2500,
-            "end": 2688
+            "start": 2286,
+            "end": 2535
           },
           {
             "word": "press.",
-            "start": 2917,
-            "end": 3292
+            "start": 2553,
+            "end": 2878
           },
           {
             "word": "Thank",
-            "start": 3333,
-            "end": 3646
+            "start": 2896,
+            "end": 3221
           },
           {
             "word": "you",
-            "start": 3750,
-            "end": 3938
+            "start": 3239,
+            "end": 3488
           },
           {
             "word": "for",
-            "start": 4167,
-            "end": 4355
+            "start": 3506,
+            "end": 3755
           },
           {
             "word": "assembling",
-            "start": 4583,
-            "end": 5208
+            "start": 3773,
+            "end": 4288
           },
           {
             "word": "for",
-            "start": 5000,
-            "end": 5188
+            "start": 4306,
+            "end": 4555
           },
           {
             "word": "this",
-            "start": 5417,
-            "end": 5667
+            "start": 4573,
+            "end": 4860
           },
           {
             "word": "urgent",
-            "start": 5833,
-            "end": 6208
+            "start": 4878,
+            "end": 5241
           },
           {
             "word": "corporate",
-            "start": 6250,
-            "end": 6813
+            "start": 5259,
+            "end": 5736
           },
           {
             "word": "press",
-            "start": 6667,
-            "end": 6980
+            "start": 5754,
+            "end": 6079
           },
           {
             "word": "briefing.",
-            "start": 7083,
-            "end": 7500
+            "start": 6097,
+            "end": 6536
           }
         ]
       },
@@ -16283,7 +16294,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Early yesterday morning, our telemetry systems detected an unauthorized credential stuffing attack targeting an isolated legacy customer portal.",
         "vietnamese": "Sáng sớm hôm qua, hệ thống giám sát của chúng tôi đã phát hiện một cuộc tấn công nhồi thông tin xác thực nhắm vào một cổng thông tin khách hàng cũ biệt lập.",
         "translation": "Sáng sớm hôm qua, hệ thống giám sát của chúng tôi đã phát hiện một cuộc tấn công nhồi thông tin xác thực nhắm vào một cổng thông tin khách hàng cũ biệt lập.",
-        "ipa": "/ˈɜːrli ˈjestərˌdeɪ ˈmɔːrnɪŋ, ˈaʊər təˈlemətri ˈsɪstəmz dɪˈtektəd æn əˈnɔːθərˌaɪzd krɪˈdenʃəl ˈstʌfɪŋ əˈtæk ˈtɑːrɡətɪŋ æn ˈaɪsəˌleɪtəd ˈleɡəsi ˈkʌstəmər ˈpɔːrtəl./",
+        "ipa": "/ˈɜːli ˈjestəˌdeɪ ˈmɔːnɪŋ, ˈaʊə təˈlemətri ˈsɪstəmz dɪˈtektəd æn əˈnɔːθəˌaɪzd krɪˈdenʃəl ˈstʌfɪŋ əˈtæk ˈtɑːɡətɪŋ æn ˈaɪsəˌleɪtəd ˈleɡəsi ˈkʌstəmə ˈpɔːtəl./",
         "startTime": 8.5,
         "endTime": 17,
         "duration": 8.5,
@@ -16291,92 +16302,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Early",
             "start": 0,
-            "end": 284
+            "end": 325
           },
           {
             "word": "yesterday",
-            "start": 472,
-            "end": 984
+            "start": 343,
+            "end": 820
           },
           {
             "word": "morning,",
-            "start": 944,
-            "end": 1399
+            "start": 838,
+            "end": 1239
           },
           {
             "word": "our",
-            "start": 1417,
-            "end": 1588
+            "start": 1257,
+            "end": 1506
           },
           {
             "word": "telemetry",
-            "start": 1889,
-            "end": 2401
+            "start": 1524,
+            "end": 2001
           },
           {
             "word": "systems",
-            "start": 2361,
-            "end": 2759
+            "start": 2019,
+            "end": 2420
           },
           {
             "word": "detected",
-            "start": 2833,
-            "end": 3288
+            "start": 2438,
+            "end": 2877
           },
           {
             "word": "an",
-            "start": 3306,
-            "end": 3456
+            "start": 2895,
+            "end": 3106
           },
           {
             "word": "unauthorized",
-            "start": 3778,
-            "end": 4461
+            "start": 3124,
+            "end": 3715
           },
           {
             "word": "credential",
-            "start": 4250,
-            "end": 4819
+            "start": 3733,
+            "end": 4248
           },
           {
             "word": "stuffing",
-            "start": 4722,
-            "end": 5177
+            "start": 4266,
+            "end": 4705
           },
           {
             "word": "attack",
-            "start": 5194,
-            "end": 5535
+            "start": 4723,
+            "end": 5086
           },
           {
             "word": "targeting",
-            "start": 5667,
-            "end": 6179
+            "start": 5104,
+            "end": 5581
           },
           {
             "word": "an",
-            "start": 6139,
-            "end": 6289
+            "start": 5599,
+            "end": 5810
           },
           {
             "word": "isolated",
-            "start": 6611,
-            "end": 7066
+            "start": 5828,
+            "end": 6267
           },
           {
             "word": "legacy",
-            "start": 7083,
-            "end": 7424
+            "start": 6285,
+            "end": 6648
           },
           {
             "word": "customer",
-            "start": 7556,
-            "end": 8011
+            "start": 6666,
+            "end": 7105
           },
           {
             "word": "portal.",
-            "start": 8028,
-            "end": 8426
+            "start": 7123,
+            "end": 7486
           }
         ]
       },
@@ -16386,7 +16397,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We want to state unequivocally that all core transactional databases and customer financial credentials remain uncompromised.",
         "vietnamese": "Chúng tôi muốn khẳng định một cách rõ ràng và dứt khoát rằng toàn bộ cơ sở dữ liệu giao dịch cốt lõi và thông tin tài chính khách hàng vẫn an toàn tuyệt đối.",
         "translation": "Chúng tôi muốn khẳng định một cách rõ ràng và dứt khoát rằng toàn bộ cơ sở dữ liệu giao dịch cốt lõi và thông tin tài chính khách hàng vẫn an toàn tuyệt đối.",
-        "ipa": "/wiː wɑːnt tuː steɪt ˌʌniˈkwɪvəkəli ðæt ɔːl kɔːr trænˈzækʃənəl ˈdeɪtəˌbeɪsɪz ənd ˈkʌstəmər fəˈnænʃəl krəˈdenʃəlz rɪˈmeɪn ʌnˈkɑːmprəmaɪzd./",
+        "ipa": "/wiː wɒnt tuː steɪt ˌʌniˈkwɪvəkəli ðæt ɔːl kɔː trænˈzækʃənəl ˈdeɪtəˌbeɪsɪz ənd ˈkʌstəmə fəˈnænʃəl krəˈdenʃəlz rɪˈmeɪn ʌnˈkɒmprəmaɪzd./",
         "startTime": 18,
         "endTime": 26.5,
         "duration": 8.5,
@@ -16394,82 +16405,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "want",
-            "start": 531,
-            "end": 794
+            "start": 229,
+            "end": 516
           },
           {
             "word": "to",
-            "start": 1063,
-            "end": 1213
+            "start": 534,
+            "end": 745
           },
           {
             "word": "state",
-            "start": 1594,
-            "end": 1922
+            "start": 763,
+            "end": 1088
           },
           {
             "word": "unequivocally",
-            "start": 2125,
-            "end": 2979
+            "start": 1106,
+            "end": 1735
           },
           {
             "word": "that",
-            "start": 2656,
-            "end": 2919
+            "start": 1753,
+            "end": 2040
           },
           {
             "word": "all",
-            "start": 3188,
-            "end": 3385
+            "start": 2058,
+            "end": 2307
           },
           {
             "word": "core",
-            "start": 3719,
-            "end": 3982
+            "start": 2325,
+            "end": 2612
           },
           {
             "word": "transactional",
-            "start": 4250,
-            "end": 5104
+            "start": 2630,
+            "end": 3259
           },
           {
             "word": "databases",
-            "start": 4781,
-            "end": 5372
+            "start": 3277,
+            "end": 3754
           },
           {
             "word": "and",
-            "start": 5313,
-            "end": 5510
+            "start": 3772,
+            "end": 4021
           },
           {
             "word": "customer",
-            "start": 5844,
-            "end": 6369
+            "start": 4039,
+            "end": 4478
           },
           {
             "word": "financial",
-            "start": 6375,
-            "end": 6966
+            "start": 4496,
+            "end": 4973
           },
           {
             "word": "credentials",
-            "start": 6906,
-            "end": 7629
+            "start": 4991,
+            "end": 5544
           },
           {
             "word": "remain",
-            "start": 7438,
-            "end": 7832
+            "start": 5562,
+            "end": 5925
           },
           {
             "word": "uncompromised.",
-            "start": 7969,
-            "end": 8500
+            "start": 5943,
+            "end": 6572
           }
         ]
       },
@@ -16479,7 +16490,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Can you confirm precisely how many user profile records were exposed, and why multi-factor authentication was not universally enforced?",
         "vietnamese": "Ông có thể xác nhận chính xác bao nhiêu hồ sơ người dùng đã bị lộ, và tại sao xác thực đa yếu tố không được áp dụng bắt buộc trên toàn hệ thống?",
         "translation": "Ông có thể xác nhận chính xác bao nhiêu hồ sơ người dùng đã bị lộ, và tại sao xác thực đa yếu tố không được áp dụng bắt buộc trên toàn hệ thống?",
-        "ipa": "/kæn juː kənˈfɜːrm prɪˈsaɪsli haʊ ˈmeni ˈjuːzər ˈproʊˌfaɪl rəˈkɔːrdz wɜːr ɪkˈspoʊzd, ənd waɪ ˈmʌlti ˈfæktər ɔːˌθentəˈkeɪʃən wɑːz nɑːt ˌjuːnəˈvɜːrsəli enˈfɔːrst?/",
+        "ipa": "/kæn juː kənˈfɜːm prɪˈsaɪsli haʊ ˈmeni ˈjuːzə ˈprəʊˌfaɪl rəˈkɔːdz wɜː ɪkˈspəʊzd, ənd waɪ ˈmʌlti ˈfæktə ɔːˌθentəˈkeɪʃən wɒz nɒt ˌjuːnəˈvɜːsəli enˈfɔːst?/",
         "startTime": 27.5,
         "endTime": 35.8,
         "duration": 8.3,
@@ -16487,97 +16498,97 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Can",
             "start": 0,
-            "end": 181
+            "end": 249
           },
           {
             "word": "you",
-            "start": 437,
-            "end": 618
+            "start": 267,
+            "end": 516
           },
           {
             "word": "confirm",
-            "start": 874,
-            "end": 1296
+            "start": 534,
+            "end": 935
           },
           {
             "word": "precisely",
-            "start": 1311,
-            "end": 1854
+            "start": 953,
+            "end": 1430
           },
           {
             "word": "how",
-            "start": 1747,
-            "end": 1928
+            "start": 1448,
+            "end": 1697
           },
           {
             "word": "many",
-            "start": 2184,
-            "end": 2425
+            "start": 1715,
+            "end": 2002
           },
           {
             "word": "user",
-            "start": 2621,
-            "end": 2862
+            "start": 2020,
+            "end": 2307
           },
           {
             "word": "profile",
-            "start": 3058,
-            "end": 3480
+            "start": 2325,
+            "end": 2726
           },
           {
             "word": "records",
-            "start": 3495,
-            "end": 3917
+            "start": 2744,
+            "end": 3145
           },
           {
             "word": "were",
-            "start": 3932,
-            "end": 4173
+            "start": 3163,
+            "end": 3450
           },
           {
             "word": "exposed,",
-            "start": 4368,
-            "end": 4850
+            "start": 3468,
+            "end": 3869
           },
           {
             "word": "and",
-            "start": 4805,
-            "end": 4986
+            "start": 3887,
+            "end": 4136
           },
           {
             "word": "why",
-            "start": 5242,
-            "end": 5423
+            "start": 4154,
+            "end": 4403
           },
           {
             "word": "multi-factor",
-            "start": 5679,
-            "end": 6403
+            "start": 4421,
+            "end": 4974
           },
           {
             "word": "authentication",
-            "start": 6116,
-            "end": 6960
+            "start": 4992,
+            "end": 5659
           },
           {
             "word": "was",
-            "start": 6553,
-            "end": 6734
+            "start": 5677,
+            "end": 5926
           },
           {
             "word": "not",
-            "start": 6989,
-            "end": 7170
+            "start": 5944,
+            "end": 6193
           },
           {
             "word": "universally",
-            "start": 7426,
-            "end": 8089
+            "start": 6211,
+            "end": 6764
           },
           {
             "word": "enforced?",
-            "start": 7863,
-            "end": 8300
+            "start": 6782,
+            "end": 7221
           }
         ]
       },
@@ -16587,7 +16598,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Approximately fourteen thousand non-financial contact records were accessed, and multi-factor authentication has now been made mandatory company-wide.",
         "vietnamese": "Khoảng mười bốn nghìn hồ sơ liên lạc phi tài chính đã bị truy cập, và xác thực hai bước hiện đã được bắt buộc áp dụng trên toàn công ty.",
         "translation": "Khoảng mười bốn nghìn hồ sơ liên lạc phi tài chính đã bị truy cập, và xác thực hai bước hiện đã được bắt buộc áp dụng trên toàn công ty.",
-        "ipa": "/əˈprɑːksəmətli ˈfɔːrˈtiːn ˈθaʊzənd nɑːnfəˈnænʃəl ˈkɑːnˌtækt rəˈkɔːrdz wɜːr ˈækˌsest, ənd ˈmʌlti ˈfæktər ɔːˌθentəˈkeɪʃən hæz naʊ bɪn meɪd ˈmændəˌtɔːri ˈkʌmpəˌniː waɪd./",
+        "ipa": "/əˈprɒksəmətli ˈfɔːˈtiːn ˈθaʊzənd nɒnfəˈnænʃəl ˈkɒnˌtækt rəˈkɔːdz wɜː ˈækˌsest, ənd ˈmʌlti ˈfæktə ɔːˌθentəˈkeɪʃən hæz naʊ bɪn meɪd ˈmændəˌtɔːri ˈkʌmpəˌniː waɪd./",
         "startTime": 36.8,
         "endTime": 46,
         "duration": 9.2,
@@ -16595,87 +16606,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Approximately",
             "start": 0,
-            "end": 759
+            "end": 629
           },
           {
             "word": "fourteen",
-            "start": 541,
-            "end": 1008
+            "start": 647,
+            "end": 1086
           },
           {
             "word": "thousand",
-            "start": 1082,
-            "end": 1549
+            "start": 1104,
+            "end": 1543
           },
           {
             "word": "non-financial",
-            "start": 1624,
-            "end": 2383
+            "start": 1561,
+            "end": 2152
           },
           {
             "word": "contact",
-            "start": 2165,
-            "end": 2574
+            "start": 2170,
+            "end": 2571
           },
           {
             "word": "records",
-            "start": 2706,
-            "end": 3115
+            "start": 2589,
+            "end": 2990
           },
           {
             "word": "were",
-            "start": 3247,
-            "end": 3480
+            "start": 3008,
+            "end": 3295
           },
           {
             "word": "accessed,",
-            "start": 3788,
-            "end": 4313
+            "start": 3313,
+            "end": 3752
           },
           {
             "word": "and",
-            "start": 4329,
-            "end": 4504
+            "start": 3770,
+            "end": 4019
           },
           {
             "word": "multi-factor",
-            "start": 4871,
-            "end": 5571
+            "start": 4037,
+            "end": 4590
           },
           {
             "word": "authentication",
-            "start": 5412,
-            "end": 6229
+            "start": 4608,
+            "end": 5275
           },
           {
             "word": "has",
-            "start": 5953,
-            "end": 6128
+            "start": 5293,
+            "end": 5542
           },
           {
             "word": "now",
-            "start": 6494,
-            "end": 6669
+            "start": 5560,
+            "end": 5809
           },
           {
             "word": "been",
-            "start": 7035,
-            "end": 7268
+            "start": 5827,
+            "end": 6114
           },
           {
             "word": "made",
-            "start": 7576,
-            "end": 7809
+            "start": 6132,
+            "end": 6419
           },
           {
             "word": "mandatory",
-            "start": 8118,
-            "end": 8643
+            "start": 6437,
+            "end": 6914
           },
           {
             "word": "company-wide.",
-            "start": 8659,
-            "end": 9200
+            "start": 6932,
+            "end": 7485
           }
         ]
       },
@@ -16685,7 +16696,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Within forty-five minutes of alert confirmation, our incident response team severed the compromised endpoint and deployed specialized security patches.",
         "vietnamese": "Trong vòng 45 phút kể từ khi xác nhận cảnh báo, đội ngũ ứng phó sự cố đã ngắt kết nối điểm cuối bị xâm phạm và triển khai các bản vá bảo mật chuyên biệt.",
         "translation": "Trong vòng 45 phút kể từ khi xác nhận cảnh báo, đội ngũ ứng phó sự cố đã ngắt kết nối điểm cuối bị xâm phạm và triển khai các bản vá bảo mật chuyên biệt.",
-        "ipa": "/wɪˈðɪn ˈfɔːrtiˌfaɪv ˈmɪnəts ʌv əˈlɜːrt ˌkɑːnfərˈmeɪʃən, ˈaʊər ˈɪnsədənt rɪˈspɑːns tiːm ˈsevərd ðə ˈkɑːmprəˌmaɪzd ˈendˌpɔɪnt ənd dɪˈplɔɪd ˈspeʃəˌlaɪzd sɪˈkjʊrəti ˈpætʃəz./",
+        "ipa": "/wɪˈðɪn ˈfɔːtiˌfaɪv ˈmɪnəts ʌv əˈlɜːt ˌkɒnfəˈmeɪʃən, ˈaʊə ˈɪnsədənt rɪˈspɒns tiːm ˈsevəd ðə ˈkɒmprəˌmaɪzd ˈendˌpɔɪnt ənd dɪˈplɔɪd ˈspeʃəˌlaɪzd sɪˈkjʊrəti ˈpætʃəz./",
         "startTime": 47,
         "endTime": 56,
         "duration": 9,
@@ -16693,97 +16704,97 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Within",
             "start": 0,
-            "end": 345
+            "end": 363
           },
           {
             "word": "forty-five",
-            "start": 474,
-            "end": 1049
+            "start": 381,
+            "end": 858
           },
           {
             "word": "minutes",
-            "start": 947,
-            "end": 1350
+            "start": 876,
+            "end": 1277
           },
           {
             "word": "of",
-            "start": 1421,
-            "end": 1571
+            "start": 1295,
+            "end": 1506
           },
           {
             "word": "alert",
-            "start": 1895,
-            "end": 2183
+            "start": 1524,
+            "end": 1849
           },
           {
             "word": "confirmation,",
-            "start": 2368,
-            "end": 3116
+            "start": 1867,
+            "end": 2458
           },
           {
             "word": "our",
-            "start": 2842,
-            "end": 3015
+            "start": 2476,
+            "end": 2725
           },
           {
             "word": "incident",
-            "start": 3316,
-            "end": 3776
+            "start": 2743,
+            "end": 3182
           },
           {
             "word": "response",
-            "start": 3789,
-            "end": 4249
+            "start": 3200,
+            "end": 3639
           },
           {
             "word": "team",
-            "start": 4263,
-            "end": 4493
+            "start": 3657,
+            "end": 3944
           },
           {
             "word": "severed",
-            "start": 4737,
-            "end": 5140
+            "start": 3962,
+            "end": 4363
           },
           {
             "word": "the",
-            "start": 5211,
-            "end": 5384
+            "start": 4381,
+            "end": 4630
           },
           {
             "word": "compromised",
-            "start": 5684,
-            "end": 6317
+            "start": 4648,
+            "end": 5201
           },
           {
             "word": "endpoint",
-            "start": 6158,
-            "end": 6618
+            "start": 5219,
+            "end": 5658
           },
           {
             "word": "and",
-            "start": 6632,
-            "end": 6805
+            "start": 5676,
+            "end": 5925
           },
           {
             "word": "deployed",
-            "start": 7105,
-            "end": 7565
+            "start": 5943,
+            "end": 6382
           },
           {
             "word": "specialized",
-            "start": 7579,
-            "end": 8212
+            "start": 6400,
+            "end": 6953
           },
           {
             "word": "security",
-            "start": 8053,
-            "end": 8513
+            "start": 6971,
+            "end": 7410
           },
           {
             "word": "patches.",
-            "start": 8526,
-            "end": 8986
+            "start": 7428,
+            "end": 7829
           }
         ]
       },
@@ -16793,7 +16804,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "What legal notification steps are being executed regarding regulatory data protection authorities and affected account holders?",
         "vietnamese": "Những bước thông báo pháp lý nào đang được thực hiện đối với các cơ quan quản lý bảo vệ dữ liệu và các chủ tài khoản bị ảnh hưởng?",
         "translation": "Những bước thông báo pháp lý nào đang được thực hiện đối với các cơ quan quản lý bảo vệ dữ liệu và các chủ tài khoản bị ảnh hưởng?",
-        "ipa": "/wʌt ˈliːɡəl ˌnoʊtəfəˈkeɪʃən steps ɑːr ˈbiːɪŋ ˈeksəˌkjuːtɪd rɪˈɡɑːrdɪŋ ˈreɡjələˌtɔːri ˈdeɪtə prəˈtekʃən əˈθɔːrətiz ənd əˈfektɪd əˈkaʊnt ˈhoʊldərz?/",
+        "ipa": "/wʌt ˈliːɡəl ˌnəʊtəfəˈkeɪʃən steps ɑː ˈbiːɪŋ ˈeksəˌkjuːtɪd rɪˈɡɑːdɪŋ ˈreɡjələˌtɔːri ˈdeɪtə prəˈtekʃən əˈθɔːrətiz ənd əˈfektɪd əˈkaʊnt ˈhəʊldəz?/",
         "startTime": 57,
         "endTime": 64.5,
         "duration": 7.5,
@@ -16801,82 +16812,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "What",
             "start": 0,
-            "end": 228
+            "end": 287
           },
           {
             "word": "legal",
-            "start": 469,
-            "end": 754
+            "start": 305,
+            "end": 630
           },
           {
             "word": "notification",
-            "start": 938,
-            "end": 1621
+            "start": 648,
+            "end": 1239
           },
           {
             "word": "steps",
-            "start": 1406,
-            "end": 1691
+            "start": 1257,
+            "end": 1582
           },
           {
             "word": "are",
-            "start": 1875,
-            "end": 2046
+            "start": 1600,
+            "end": 1849
           },
           {
             "word": "being",
-            "start": 2344,
-            "end": 2629
+            "start": 1867,
+            "end": 2192
           },
           {
             "word": "executed",
-            "start": 2813,
-            "end": 3268
+            "start": 2210,
+            "end": 2649
           },
           {
             "word": "regarding",
-            "start": 3281,
-            "end": 3793
+            "start": 2667,
+            "end": 3144
           },
           {
             "word": "regulatory",
-            "start": 3750,
-            "end": 4319
+            "start": 3162,
+            "end": 3677
           },
           {
             "word": "data",
-            "start": 4219,
-            "end": 4447
+            "start": 3695,
+            "end": 3982
           },
           {
             "word": "protection",
-            "start": 4688,
-            "end": 5257
+            "start": 4000,
+            "end": 4515
           },
           {
             "word": "authorities",
-            "start": 5156,
-            "end": 5782
+            "start": 4533,
+            "end": 5086
           },
           {
             "word": "and",
-            "start": 5625,
-            "end": 5796
+            "start": 5104,
+            "end": 5353
           },
           {
             "word": "affected",
-            "start": 6094,
-            "end": 6549
+            "start": 5371,
+            "end": 5810
           },
           {
             "word": "account",
-            "start": 6563,
-            "end": 6961
+            "start": 5828,
+            "end": 6229
           },
           {
             "word": "holders?",
-            "start": 7031,
-            "end": 7486
+            "start": 6247,
+            "end": 6648
           }
         ]
       },
@@ -16886,7 +16897,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We notified law enforcement cyber divisions within two hours and initiated direct personalized email notices detailing remediation guidance.",
         "vietnamese": "Chúng tôi đã thông báo cho các cơ quan an ninh mạng thực thi pháp luật trong vòng hai giờ và bắt đầu gửi email trực tiếp hướng dẫn chi tiết cách khắc phục.",
         "translation": "Chúng tôi đã thông báo cho các cơ quan an ninh mạng thực thi pháp luật trong vòng hai giờ và bắt đầu gửi email trực tiếp hướng dẫn chi tiết cách khắc phục.",
-        "ipa": "/wiː ˈnoʊtəˌfaɪd lɔː enˈfɔːrsmənt ˈsaɪbər dɪˈvɪʒənz wɪˈðɪn tuː ˈaʊərz ənd ˌɪˈnɪʃiˌeɪtəd dərˈekt ˈpɜːrsənəˌlaɪzd iˈmeɪl ˈnoʊtəsəz dɪˈteɪlɪŋ rɪˌmiːdiˈeɪʃən ˈɡaɪdəns./",
+        "ipa": "/wiː ˈnəʊtəˌfaɪd lɔː enˈfɔːsmənt ˈsaɪbə dɪˈvɪʒənz wɪˈðɪn tuː ˈaʊəz ənd ˌɪˈnɪʃiˌeɪtəd dərˈekt ˈpɜːsənəˌlaɪzd iˈmeɪl ˈnəʊtəsəz dɪˈteɪlɪŋ rɪˌmiːdiˈeɪʃən ˈɡaɪdəns./",
         "startTime": 65.5,
         "endTime": 74.5,
         "duration": 9,
@@ -16894,92 +16905,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "notified",
-            "start": 500,
-            "end": 998
+            "start": 229,
+            "end": 668
           },
           {
             "word": "law",
-            "start": 1000,
-            "end": 1187
+            "start": 686,
+            "end": 935
           },
           {
             "word": "enforcement",
-            "start": 1500,
-            "end": 2184
+            "start": 953,
+            "end": 1506
           },
           {
             "word": "cyber",
-            "start": 2000,
-            "end": 2311
+            "start": 1524,
+            "end": 1849
           },
           {
             "word": "divisions",
-            "start": 2500,
-            "end": 3060
+            "start": 1867,
+            "end": 2344
           },
           {
             "word": "within",
-            "start": 3000,
-            "end": 3373
+            "start": 2362,
+            "end": 2725
           },
           {
             "word": "two",
-            "start": 3500,
-            "end": 3687
+            "start": 2743,
+            "end": 2992
           },
           {
             "word": "hours",
-            "start": 4000,
-            "end": 4311
+            "start": 3010,
+            "end": 3335
           },
           {
             "word": "and",
-            "start": 4500,
-            "end": 4687
+            "start": 3353,
+            "end": 3602
           },
           {
             "word": "initiated",
-            "start": 5000,
-            "end": 5560
+            "start": 3620,
+            "end": 4097
           },
           {
             "word": "direct",
-            "start": 5500,
-            "end": 5873
+            "start": 4115,
+            "end": 4478
           },
           {
             "word": "personalized",
-            "start": 6000,
-            "end": 6746
+            "start": 4496,
+            "end": 5087
           },
           {
             "word": "email",
-            "start": 6500,
-            "end": 6811
+            "start": 5105,
+            "end": 5430
           },
           {
             "word": "notices",
-            "start": 7000,
-            "end": 7435
+            "start": 5448,
+            "end": 5849
           },
           {
             "word": "detailing",
-            "start": 7500,
-            "end": 8060
+            "start": 5867,
+            "end": 6344
           },
           {
             "word": "remediation",
-            "start": 8000,
-            "end": 8684
+            "start": 6362,
+            "end": 6915
           },
           {
             "word": "guidance.",
-            "start": 8500,
-            "end": 9000
+            "start": 6933,
+            "end": 7372
           }
         ]
       },
@@ -16989,7 +17000,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We have retained a premier third-party forensic cybersecurity firm to conduct an exhaustive independent technical audit of all network perimeters.",
         "vietnamese": "Chúng tôi đã thuê một công ty an ninh mạng điều tra hàng đầu để tiến hành kiểm toán kỹ thuật độc lập toàn diện trên toàn bộ vành đai mạng.",
         "translation": "Chúng tôi đã thuê một công ty an ninh mạng điều tra hàng đầu để tiến hành kiểm toán kỹ thuật độc lập toàn diện trên toàn bộ vành đai mạng.",
-        "ipa": "/wiː hæv rɪˈteɪnd ə preˈmɪr θɜːrd ˈpɑːrti fərˈensɪk ˌsaɪbərsəˈkjʊrəti fɜːrm tuː ˈkɑːndəkt æn ɪɡˈzɔːstɪv ˌɪndɪˈpendənt ˈteknɪkəl ˈɔːdɪt ʌv ɔːl ˈneˌtwɜːrk pərˈɪmətərz./",
+        "ipa": "/wiː hæv rɪˈteɪnd ə preˈmɪə θɜːd ˈpɑːti fərˈensɪk ˌsaɪbəsəˈkjʊrəti fɜːm tuː ˈkɒndəkt æn ɪɡˈzɔːstɪv ˌɪndɪˈpendənt ˈteknɪkəl ˈɔːdɪt ʌv ɔːl ˈneˌtwɜːk pərˈɪmətəz./",
         "startTime": 75.5,
         "endTime": 84.5,
         "duration": 9,
@@ -16997,102 +17008,102 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "have",
-            "start": 450,
-            "end": 691
+            "start": 229,
+            "end": 516
           },
           {
             "word": "retained",
-            "start": 900,
-            "end": 1382
+            "start": 534,
+            "end": 973
           },
           {
             "word": "a",
-            "start": 1350,
-            "end": 1500
+            "start": 991,
+            "end": 1202
           },
           {
             "word": "premier",
-            "start": 1800,
-            "end": 2222
+            "start": 1220,
+            "end": 1621
           },
           {
             "word": "third-party",
-            "start": 2250,
-            "end": 2913
+            "start": 1639,
+            "end": 2154
           },
           {
             "word": "forensic",
-            "start": 2700,
-            "end": 3182
+            "start": 2172,
+            "end": 2611
           },
           {
             "word": "cybersecurity",
-            "start": 3150,
-            "end": 3933
+            "start": 2629,
+            "end": 3258
           },
           {
             "word": "firm",
-            "start": 3600,
-            "end": 3841
+            "start": 3276,
+            "end": 3563
           },
           {
             "word": "to",
-            "start": 4050,
-            "end": 4200
+            "start": 3581,
+            "end": 3792
           },
           {
             "word": "conduct",
-            "start": 4500,
-            "end": 4922
+            "start": 3810,
+            "end": 4211
           },
           {
             "word": "an",
-            "start": 4950,
-            "end": 5100
+            "start": 4229,
+            "end": 4440
           },
           {
             "word": "exhaustive",
-            "start": 5400,
-            "end": 6002
+            "start": 4458,
+            "end": 4973
           },
           {
             "word": "independent",
-            "start": 5850,
-            "end": 6513
+            "start": 4991,
+            "end": 5544
           },
           {
             "word": "technical",
-            "start": 6300,
-            "end": 6842
+            "start": 5562,
+            "end": 6039
           },
           {
             "word": "audit",
-            "start": 6750,
-            "end": 7051
+            "start": 6057,
+            "end": 6382
           },
           {
             "word": "of",
-            "start": 7200,
-            "end": 7350
+            "start": 6400,
+            "end": 6611
           },
           {
             "word": "all",
-            "start": 7650,
-            "end": 7831
+            "start": 6629,
+            "end": 6878
           },
           {
             "word": "network",
-            "start": 8100,
-            "end": 8522
+            "start": 6896,
+            "end": 7297
           },
           {
             "word": "perimeters.",
-            "start": 8550,
-            "end": 9000
+            "start": 7315,
+            "end": 7830
           }
         ]
       },
@@ -17102,7 +17113,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Is the corporation providing complimentary identity theft monitoring and credit freeze services for all affected consumers?",
         "vietnamese": "Công ty có cung cấp dịch vụ giám sát chống trộm danh tính và đóng băng tín dụng miễn phí cho tất cả khách hàng bị ảnh hưởng không?",
         "translation": "Công ty có cung cấp dịch vụ giám sát chống trộm danh tính và đóng băng tín dụng miễn phí cho tất cả khách hàng bị ảnh hưởng không?",
-        "ipa": "/ɪz ðə ˌkɔːrpərˈeɪʃən prəˈvaɪdɪŋ ˌkɑːmpləˈmentəri aɪˈdentɪˌtiː θeft ˈmɑːnətərɪŋ ənd ˈkredət friːz ˈsɜːrvəsəz fɔːr ɔːl əˈfektɪd kənˈsuːmərz?/",
+        "ipa": "/ɪz ðə ˌkɔːpərˈeɪʃən prəˈvaɪdɪŋ ˌkɒmpləˈmentəri aɪˈdentɪˌtiː θeft ˈmɒnətərɪŋ ənd ˈkredət friːz ˈsɜːvəsəz fɔː ɔːl əˈfektɪd kənˈsuːməz?/",
         "startTime": 85.5,
         "endTime": 93,
         "duration": 7.5,
@@ -17110,82 +17121,82 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Is",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "the",
-            "start": 469,
-            "end": 646
+            "start": 229,
+            "end": 478
           },
           {
             "word": "corporation",
-            "start": 938,
-            "end": 1587
+            "start": 496,
+            "end": 1049
           },
           {
             "word": "providing",
-            "start": 1406,
-            "end": 1937
+            "start": 1067,
+            "end": 1544
           },
           {
             "word": "complimentary",
-            "start": 1875,
-            "end": 2642
+            "start": 1562,
+            "end": 2191
           },
           {
             "word": "identity",
-            "start": 2344,
-            "end": 2816
+            "start": 2209,
+            "end": 2648
           },
           {
             "word": "theft",
-            "start": 2813,
-            "end": 3108
+            "start": 2666,
+            "end": 2991
           },
           {
             "word": "monitoring",
-            "start": 3281,
-            "end": 3871
+            "start": 3009,
+            "end": 3524
           },
           {
             "word": "and",
-            "start": 3750,
-            "end": 3927
+            "start": 3542,
+            "end": 3791
           },
           {
             "word": "credit",
-            "start": 4219,
-            "end": 4573
+            "start": 3809,
+            "end": 4172
           },
           {
             "word": "freeze",
-            "start": 4688,
-            "end": 5042
+            "start": 4190,
+            "end": 4553
           },
           {
             "word": "services",
-            "start": 5156,
-            "end": 5628
+            "start": 4571,
+            "end": 5010
           },
           {
             "word": "for",
-            "start": 5625,
-            "end": 5802
+            "start": 5028,
+            "end": 5277
           },
           {
             "word": "all",
-            "start": 6094,
-            "end": 6271
+            "start": 5295,
+            "end": 5544
           },
           {
             "word": "affected",
-            "start": 6563,
-            "end": 7035
+            "start": 5562,
+            "end": 6001
           },
           {
             "word": "consumers?",
-            "start": 7031,
-            "end": 7500
+            "start": 6019,
+            "end": 6496
           }
         ]
       },
@@ -17195,7 +17206,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Yes, every impacted customer is provided twenty-four months of complimentary credit protection and access to a dedicated telephone hotline.",
         "vietnamese": "Có chứ, mỗi khách hàng bị ảnh hưởng đều được cung cấp hai mươi bốn tháng bảo vệ tín dụng miễn phí và quyền liên hệ đường dây nóng chuyên trách.",
         "translation": "Có chứ, mỗi khách hàng bị ảnh hưởng đều được cung cấp hai mươi bốn tháng bảo vệ tín dụng miễn phí và quyền liên hệ đường dây nóng chuyên trách.",
-        "ipa": "/jes, ˈevəri ˈɪmˌpæktɪd ˈkʌstəmər ɪz prəˈvaɪdɪd ˈtwentiˌfɔːr mʌnθs ʌv ˌkɑːmpləˈmentəri ˈkredət prəˈtekʃən ənd ˈækˌses tuː ə ˈdedəkeɪtəd ˈteləˌfoʊn ˈhɑːtˌlaɪn./",
+        "ipa": "/jes, ˈevəri ˈɪmˌpæktɪd ˈkʌstəmə ɪz prəˈvaɪdɪd ˈtwentiˌfɔː mʌnθs ʌv ˌkɒmpləˈmentəri ˈkredət prəˈtekʃən ənd ˈækˌses tuː ə ˈdedəkeɪtəd ˈteləˌfəʊn ˈhɒtˌlaɪn./",
         "startTime": 94,
         "endTime": 102.5,
         "duration": 8.5,
@@ -17203,97 +17214,97 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Yes,",
             "start": 0,
-            "end": 239
+            "end": 249
           },
           {
             "word": "every",
-            "start": 447,
-            "end": 746
+            "start": 267,
+            "end": 592
           },
           {
             "word": "impacted",
-            "start": 895,
-            "end": 1373
+            "start": 610,
+            "end": 1049
           },
           {
             "word": "customer",
-            "start": 1342,
-            "end": 1820
+            "start": 1067,
+            "end": 1506
           },
           {
             "word": "is",
-            "start": 1789,
-            "end": 1939
+            "start": 1524,
+            "end": 1735
           },
           {
             "word": "provided",
-            "start": 2237,
-            "end": 2715
+            "start": 1753,
+            "end": 2192
           },
           {
             "word": "twenty-four",
-            "start": 2684,
-            "end": 3341
+            "start": 2210,
+            "end": 2725
           },
           {
             "word": "months",
-            "start": 3132,
-            "end": 3490
+            "start": 2743,
+            "end": 3106
           },
           {
             "word": "of",
-            "start": 3579,
-            "end": 3729
+            "start": 3124,
+            "end": 3335
           },
           {
             "word": "complimentary",
-            "start": 4026,
-            "end": 4802
+            "start": 3353,
+            "end": 3982
           },
           {
             "word": "credit",
-            "start": 4474,
-            "end": 4832
+            "start": 4000,
+            "end": 4363
           },
           {
             "word": "protection",
-            "start": 4921,
-            "end": 5518
+            "start": 4381,
+            "end": 4896
           },
           {
             "word": "and",
-            "start": 5368,
-            "end": 5547
+            "start": 4914,
+            "end": 5163
           },
           {
             "word": "access",
-            "start": 5816,
-            "end": 6174
+            "start": 5181,
+            "end": 5544
           },
           {
             "word": "to",
-            "start": 6263,
-            "end": 6413
+            "start": 5562,
+            "end": 5773
           },
           {
             "word": "a",
-            "start": 6711,
-            "end": 6861
+            "start": 5791,
+            "end": 6002
           },
           {
             "word": "dedicated",
-            "start": 7158,
-            "end": 7695
+            "start": 6020,
+            "end": 6497
           },
           {
             "word": "telephone",
-            "start": 7605,
-            "end": 8142
+            "start": 6515,
+            "end": 6992
           },
           {
             "word": "hotline.",
-            "start": 8053,
-            "end": 8500
+            "start": 7010,
+            "end": 7411
           }
         ]
       },
@@ -17303,7 +17314,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Our cryptographic infrastructure has transitioned to zero-trust architecture, requiring hardware security key verification for all employee access.",
         "vietnamese": "Hạ tầng mật mã của chúng tôi đã chuyển sang kiến trúc zero-trust, yêu cầu xác thực bằng khóa bảo mật phần cứng cho mọi quyền truy cập của nhân viên.",
         "translation": "Hạ tầng mật mã của chúng tôi đã chuyển sang kiến trúc zero-trust, yêu cầu xác thực bằng khóa bảo mật phần cứng cho mọi quyền truy cập của nhân viên.",
-        "ipa": "/ˈaʊər ˌkrɪptəˈɡræfɪk ˌɪnfrəˈstrʌktʃər hæz trænˈzɪʃənd tuː ˈzɪroʊ trʌst ˈɑːrkəˌtektʃər, riˈkwaɪərɪŋ ˈhɑːrˌdwer sɪˈkjʊrəti kiː ˌverəfəˈkeɪʃən fɔːr ɔːl emˈplɔɪi ˈækˌses./",
+        "ipa": "/ˈaʊə ˌkrɪptəˈɡræfɪk ˌɪnfrəˈstrʌktʃə hæz trænˈzɪʃənd tuː ˈzɪrəʊ trʌst ˈɑːkəˌtektʃə, riˈkwaɪərɪŋ ˈhɑːˌdweə sɪˈkjʊrəti kiː ˌverəfəˈkeɪʃən fɔː ɔːl emˈplɔɪi ˈækˌses./",
         "startTime": 103.5,
         "endTime": 112.5,
         "duration": 9,
@@ -17311,87 +17322,87 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Our",
             "start": 0,
-            "end": 175
+            "end": 249
           },
           {
             "word": "cryptographic",
-            "start": 529,
-            "end": 1288
+            "start": 267,
+            "end": 896
           },
           {
             "word": "infrastructure",
-            "start": 1059,
-            "end": 1877
+            "start": 914,
+            "end": 1581
           },
           {
             "word": "has",
-            "start": 1588,
-            "end": 1763
+            "start": 1599,
+            "end": 1848
           },
           {
             "word": "transitioned",
-            "start": 2118,
-            "end": 2819
+            "start": 1866,
+            "end": 2457
           },
           {
             "word": "to",
-            "start": 2647,
-            "end": 2797
+            "start": 2475,
+            "end": 2686
           },
           {
             "word": "zero-trust",
-            "start": 3176,
-            "end": 3760
+            "start": 2704,
+            "end": 3181
           },
           {
             "word": "architecture,",
-            "start": 3706,
-            "end": 4465
+            "start": 3199,
+            "end": 3790
           },
           {
             "word": "requiring",
-            "start": 4235,
-            "end": 4761
+            "start": 3808,
+            "end": 4285
           },
           {
             "word": "hardware",
-            "start": 4765,
-            "end": 5232
+            "start": 4303,
+            "end": 4742
           },
           {
             "word": "security",
-            "start": 5294,
-            "end": 5761
+            "start": 4760,
+            "end": 5199
           },
           {
             "word": "key",
-            "start": 5824,
-            "end": 5999
+            "start": 5217,
+            "end": 5466
           },
           {
             "word": "verification",
-            "start": 6353,
-            "end": 7054
+            "start": 5484,
+            "end": 6075
           },
           {
             "word": "for",
-            "start": 6882,
-            "end": 7057
+            "start": 6093,
+            "end": 6342
           },
           {
             "word": "all",
-            "start": 7412,
-            "end": 7587
+            "start": 6360,
+            "end": 6609
           },
           {
             "word": "employee",
-            "start": 7941,
-            "end": 8408
+            "start": 6627,
+            "end": 7066
           },
           {
             "word": "access.",
-            "start": 8471,
-            "end": 8880
+            "start": 7084,
+            "end": 7447
           }
         ]
       },
@@ -17401,7 +17412,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "Uncompromising transparency and total accountability are the founding pillars upon which our organization will regain your complete trust.",
         "vietnamese": "Sự minh bạch kiên định và tinh thần chịu trách nhiệm tuyệt đối chính là những nền tảng giúp tổ chức của chúng tôi lấy lại niềm tin trọn vẹn từ quý vị.",
         "translation": "Sự minh bạch kiên định và tinh thần chịu trách nhiệm tuyệt đối chính là những nền tảng giúp tổ chức của chúng tôi lấy lại niềm tin trọn vẹn từ quý vị.",
-        "ipa": "/ənˈkɑːmprəmaɪzɪŋ trænˈsperənsi ənd ˈtoʊtəl əˈkaʊntəˌbɪlɪti ɑːr ðə ˈfaʊndɪŋ ˈpɪlərz əˈpɑːn wɪtʃ ˈaʊər ˌɔːrɡənəˈzeɪʃən wɪl rɪˈɡeɪn jɔːr kəmˈpliːt trʌst./",
+        "ipa": "/ənˈkɒmprəmaɪzɪŋ trænˈsperənsi ənd ˈtəʊtəl əˈkaʊntəˌbɪlɪti ɑː ðə ˈfaʊndɪŋ ˈpɪləz əˈpɒn wɪtʃ ˈaʊə ˌɔːɡənəˈzeɪʃən wɪl rɪˈɡeɪn jɔː kəmˈpliːt trʌst./",
         "startTime": 113.5,
         "endTime": 121.8,
         "duration": 8.3,
@@ -17409,92 +17420,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "Uncompromising",
             "start": 0,
-            "end": 816
+            "end": 667
           },
           {
             "word": "transparency",
-            "start": 461,
-            "end": 1161
+            "start": 685,
+            "end": 1276
           },
           {
             "word": "and",
-            "start": 922,
-            "end": 1097
+            "start": 1294,
+            "end": 1543
           },
           {
             "word": "total",
-            "start": 1383,
-            "end": 1675
+            "start": 1561,
+            "end": 1886
           },
           {
             "word": "accountability",
-            "start": 1844,
-            "end": 2660
+            "start": 1904,
+            "end": 2571
           },
           {
             "word": "are",
-            "start": 2306,
-            "end": 2481
+            "start": 2589,
+            "end": 2838
           },
           {
             "word": "the",
-            "start": 2767,
-            "end": 2942
+            "start": 2856,
+            "end": 3105
           },
           {
             "word": "founding",
-            "start": 3228,
-            "end": 3694
+            "start": 3123,
+            "end": 3562
           },
           {
             "word": "pillars",
-            "start": 3689,
-            "end": 4097
+            "start": 3580,
+            "end": 3981
           },
           {
             "word": "upon",
-            "start": 4150,
-            "end": 4383
+            "start": 3999,
+            "end": 4286
           },
           {
             "word": "which",
-            "start": 4611,
-            "end": 4903
+            "start": 4304,
+            "end": 4629
           },
           {
             "word": "our",
-            "start": 5072,
-            "end": 5247
+            "start": 4647,
+            "end": 4896
           },
           {
             "word": "organization",
-            "start": 5533,
-            "end": 6233
+            "start": 4914,
+            "end": 5505
           },
           {
             "word": "will",
-            "start": 5994,
-            "end": 6227
+            "start": 5523,
+            "end": 5810
           },
           {
             "word": "regain",
-            "start": 6456,
-            "end": 6806
+            "start": 5828,
+            "end": 6191
           },
           {
             "word": "your",
-            "start": 6917,
-            "end": 7150
+            "start": 6209,
+            "end": 6496
           },
           {
             "word": "complete",
-            "start": 7378,
-            "end": 7844
+            "start": 6514,
+            "end": 6953
           },
           {
             "word": "trust.",
-            "start": 7839,
-            "end": 8189
+            "start": 6971,
+            "end": 7296
           }
         ]
       },
@@ -17504,7 +17515,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "text": "We will release regular hourly updates on our press portal as the forensic investigation reaches completion. Thank you.",
         "vietnamese": "Chúng tôi sẽ phát hành các bản cập nhật định kỳ hàng giờ trên cổng thông tin báo chí khi cuộc điều tra kỹ thuật hoàn tất. Xin cảm ơn quý vị.",
         "translation": "Chúng tôi sẽ phát hành các bản cập nhật định kỳ hàng giờ trên cổng thông tin báo chí khi cuộc điều tra kỹ thuật hoàn tất. Xin cảm ơn quý vị.",
-        "ipa": "/wiː wɪl riˈliːs ˈreɡjələr ˈaʊrli əpˈdeɪts ɑːn ˈaʊər pres ˈpɔːrtəl æz ðə fərˈensɪk ˌɪnˌvestəˈɡeɪʃən ˈriːtʃəz kəmˈpliːʃən. θæŋk juː./",
+        "ipa": "/wiː wɪl riˈliːs ˈreɡjələ ˈaʊəli əpˈdeɪts ɒn ˈaʊə pres ˈpɔːtəl æz ðə fərˈensɪk ˌɪnˌvestəˈɡeɪʃən ˈriːtʃəz kəmˈpliːʃən. θæŋk juː./",
         "startTime": 122.5,
         "endTime": 130,
         "duration": 7.5,
@@ -17512,92 +17523,92 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           {
             "word": "We",
             "start": 0,
-            "end": 150
+            "end": 211
           },
           {
             "word": "will",
-            "start": 417,
-            "end": 667
+            "start": 229,
+            "end": 516
           },
           {
             "word": "release",
-            "start": 833,
-            "end": 1271
+            "start": 534,
+            "end": 935
           },
           {
             "word": "regular",
-            "start": 1250,
-            "end": 1688
+            "start": 953,
+            "end": 1354
           },
           {
             "word": "hourly",
-            "start": 1667,
-            "end": 2042
+            "start": 1372,
+            "end": 1735
           },
           {
             "word": "updates",
-            "start": 2083,
-            "end": 2521
+            "start": 1753,
+            "end": 2154
           },
           {
             "word": "on",
-            "start": 2500,
-            "end": 2650
+            "start": 2172,
+            "end": 2383
           },
           {
             "word": "our",
-            "start": 2917,
-            "end": 3105
+            "start": 2401,
+            "end": 2650
           },
           {
             "word": "press",
-            "start": 3333,
-            "end": 3646
+            "start": 2668,
+            "end": 2993
           },
           {
             "word": "portal",
-            "start": 3750,
-            "end": 4125
+            "start": 3011,
+            "end": 3374
           },
           {
             "word": "as",
-            "start": 4167,
-            "end": 4317
+            "start": 3392,
+            "end": 3603
           },
           {
             "word": "the",
-            "start": 4583,
-            "end": 4771
+            "start": 3621,
+            "end": 3870
           },
           {
             "word": "forensic",
-            "start": 5000,
-            "end": 5500
+            "start": 3888,
+            "end": 4327
           },
           {
             "word": "investigation",
-            "start": 5417,
-            "end": 6229
+            "start": 4345,
+            "end": 4974
           },
           {
             "word": "reaches",
-            "start": 5833,
-            "end": 6271
+            "start": 4992,
+            "end": 5393
           },
           {
             "word": "completion.",
-            "start": 6250,
-            "end": 6938
+            "start": 5411,
+            "end": 5926
           },
           {
             "word": "Thank",
-            "start": 6667,
-            "end": 6980
+            "start": 5944,
+            "end": 6269
           },
           {
             "word": "you.",
-            "start": 7083,
-            "end": 7333
+            "start": 6287,
+            "end": 6536
           }
         ]
       }
@@ -17629,7 +17640,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "In corporate cybersecurity and incident response, what does 'remediation' mean?",
         "options": [
           "The dismissal of all IT staff without an internal investigation",
-          "A marketing campaign to distract the public from operational errors",
+          "A coordinated national public relations marketing campaign designed to distract consumers from recurring operational software errors",
           "The systematic process of resolving security vulnerabilities and repairing impacted services",
           "An administrative fee paid to journalists for positive media coverage"
         ],
@@ -17675,7 +17686,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "question": "In corporate cybersecurity and incident response, what does 'remediation' mean?",
         "options": [
           "The dismissal of all IT staff without an internal investigation",
-          "A marketing campaign to distract the public from operational errors",
+          "A coordinated national public relations marketing campaign designed to distract consumers from recurring operational software errors",
           "The systematic process of resolving security vulnerabilities and repairing impacted services",
           "An administrative fee paid to journalists for positive media coverage"
         ],
@@ -17693,6 +17704,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "correctIndex": 3,
         "explanation": "The Chief Communications Officer announces: 'Every impacted customer is provided twenty-four months of complimentary credit protection and access to a dedicated telephone hotline.'"
       }
-    ]
+    ],
+    "accent": "en-GB"
   }
 ];

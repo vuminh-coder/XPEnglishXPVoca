@@ -46,15 +46,17 @@ import {
 import {
   ThemeCardItem,
   ThemeCardItemShimmer,
-  AiSavedPhrasesSection,
-  countLearnedByTheme,
-  dedupeAndFormatAiSavedItems,
+} from "@/features/vocabulary/components/shared/ThemeCardItem";
+import { AiSavedPhrasesSection } from "@/features/vocabulary/components/shared/AiSavedPhrasesSection";
+import { countLearnedByTheme } from "@/features/vocabulary/utils/themeProgressUtils";
+import { dedupeAndFormatAiSavedItems } from "@/features/vocabulary/utils/aiSavedVocabUtils";
+import {
   getDefaultVocabCategoriesForLevel,
   normalizeVocabCategorySlug,
   type VocabCategorySlug,
   type VocabCategorySummary,
   type VocabThemeCatalogItem,
-} from "@/features/vocabulary";
+} from "@/features/vocabulary/data/vocabularyCatalogTaxonomy";
 import { UNIT_CURRICULUM_CONFIGS } from "@/features/roadmap/data/curatedRoadmapPathway";
 import { resolveActiveRoadmapContext } from "@/features/roadmap/utils/roadmapVocabBridge";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
@@ -84,6 +86,7 @@ interface CategoryFetchState {
   items: VocabThemeCatalogItem[];
   total: number;
   loadedPage: number;
+  hasMore?: boolean;
   isLoadingMore?: boolean;
   loadMoreError?: string;
   error?: string;
@@ -91,6 +94,36 @@ interface CategoryFetchState {
 
 const SECTION_BATCH_SIZE = 15;
 const ALL_CATEGORY_FETCH_LIMIT = 250;
+const MAX_OVERVIEW_CATEGORY_CONCURRENCY = 5;
+
+function hasActiveUserStorageHint(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return isAuthenticatedUserId(window.localStorage?.getItem("xp_voca_active_userId"));
+  } catch {
+    return false;
+  }
+}
+
+function createConcurrencyLimiter(maxConcurrent: number) {
+  let active = 0;
+  const queue: Array<() => void> = [];
+  return async function runLimited<T>(task: () => Promise<T>): Promise<T> {
+    if (active >= maxConcurrent) {
+      await new Promise<void>((resolve) => {
+        queue.push(resolve);
+      });
+    }
+    active += 1;
+    try {
+      return await task();
+    } finally {
+      active -= 1;
+      const next = queue.shift();
+      if (next) next();
+    }
+  };
+}
 
 function isAbortError(err: unknown): boolean {
   return Boolean(
@@ -160,8 +193,11 @@ const MACRO_TABS: {
 interface VocabCategoryCarouselDeckProps {
   categorySlug: string;
   categoryName: string;
+  sectionIndex: number;
+  resetKey: string;
   items: VocabThemeCatalogItem[];
   total: number;
+  hasMoreOverride?: boolean;
   isLoadingMore?: boolean;
   loadMoreError?: string;
   onTriggerLoadMore: () => void;
@@ -175,8 +211,11 @@ interface VocabCategoryCarouselDeckProps {
 function VocabCategoryCarouselDeck({
   categorySlug,
   categoryName,
+  sectionIndex,
+  resetKey,
   items,
   total,
+  hasMoreOverride,
   isLoadingMore = false,
   loadMoreError,
   onTriggerLoadMore,
@@ -187,13 +226,15 @@ function VocabCategoryCarouselDeck({
   buildThemeStudioHref,
 }: VocabCategoryCarouselDeckProps) {
   const expectedTotal = Math.max(total, items.length);
-  const hasMore = items.length < expectedTotal;
-  const usesCarousel = expectedTotal > EDITORIAL_PAGE_SIZE;
+  const hasMore =
+    typeof hasMoreOverride === "boolean" ? hasMoreOverride : items.length < expectedTotal;
+  const effectiveTotal = hasMore ? expectedTotal : items.length;
+  const usesCarousel = effectiveTotal > EDITORIAL_PAGE_SIZE;
   const pages = useMemo(
     () => chunkEditorialPages(items, EDITORIAL_PAGE_SIZE, false),
     [items]
   );
-  const desktopTotalPages = Math.max(1, Math.ceil(expectedTotal / EDITORIAL_PAGE_SIZE));
+  const desktopTotalPages = Math.max(1, Math.ceil(effectiveTotal / EDITORIAL_PAGE_SIZE));
 
   const {
     scrollRef,
@@ -207,13 +248,14 @@ function VocabCategoryCarouselDeck({
     handleKeyDown,
   } = useSmoothHorizontalCarousel({
     itemsCount: items.length,
-    totalCount: expectedTotal,
+    totalCount: effectiveTotal,
     pagesCount: pages.length,
     desktopTotalPages,
     hasMore,
     pageSize: EDITORIAL_PAGE_SIZE,
     onTriggerLoadMore,
     enabled: usesCarousel,
+    resetKey,
   });
 
   const pendingSlotsCount = hasMore
@@ -290,6 +332,10 @@ function VocabCategoryCarouselDeck({
                         showProgress={showCardProgress}
                         href={buildThemeStudioHref(theme)}
                         cefrLabel={theme.cefrLabel}
+                        imageLoading={sectionIndex < 2 && globalIdx < 5 ? "eager" : "lazy"}
+                        imageFetchPriority={
+                          sectionIndex < 2 && globalIdx < 3 ? "high" : "low"
+                        }
                       />
                     </div>
                   );
@@ -340,7 +386,7 @@ function VocabCategoryCarouselDeck({
         </div>
       ) : (
         <div className={VOCAB_EDITORIAL_GRID_5} data-section-layout={categorySlug}>
-          {items.map((theme) => (
+          {items.map((theme, gridIdx) => (
             <ThemeCardItem
               key={theme.id}
               theme={theme}
@@ -348,6 +394,8 @@ function VocabCategoryCarouselDeck({
               showProgress={showCardProgress}
               href={buildThemeStudioHref(theme)}
               cefrLabel={theme.cefrLabel}
+              imageLoading={sectionIndex < 2 && gridIdx < 5 ? "eager" : "lazy"}
+              imageFetchPriority={sectionIndex < 2 && gridIdx < 3 ? "high" : "low"}
             />
           ))}
         </div>
@@ -622,6 +670,7 @@ export function VocabSentenceCatalogHub({
             items: snap.themes,
             total: snap.total,
             loadedPage: snap.loadedPage,
+            hasMore: snap.hasMore,
           };
         }
       }
@@ -699,7 +748,11 @@ export function VocabSentenceCatalogHub({
     const store = useVocabularyCatalogStore.getState();
     store.hydrateVocabularySessionCaches();
 
-    if (isCheckingSession && !isAuthResolved) {
+    const waitForAuthOnMount =
+      effectiveCategory === "started" ||
+      filterTab === "started" ||
+      hasActiveUserStorageHint();
+    if (isCheckingSession && !isAuthResolved && waitForAuthOnMount) {
       return;
     }
 
@@ -855,6 +908,7 @@ export function VocabSentenceCatalogHub({
             items: snap.themes,
             total: snap.total,
             loadedPage: snap.loadedPage,
+            hasMore: snap.hasMore,
           };
           if (snap.isStale) allFresh = false;
         } else {
@@ -870,32 +924,44 @@ export function VocabSentenceCatalogHub({
 
       if (allFresh) return;
 
+      const runWithLimit = createConcurrencyLimiter(MAX_OVERVIEW_CATEGORY_CONCURRENCY);
       let previousReveal: Promise<unknown> = Promise.resolve();
       for (const cat of initialCategories) {
         const snap = snapsBySlug[cat.slug];
         if (snap?.isFresh) {
           previousReveal = inOrder(
             previousReveal,
-            Promise.resolve({ ok: true as const, res: { themes: snap.themes, total: snap.total } })
+            Promise.resolve({
+              ok: true as const,
+              res: { themes: snap.themes, total: snap.total, hasMore: snap.hasMore },
+            })
           );
           continue;
         }
 
-        const catPromise = fetchCategoryThemes(
-          {
-            category: cat.slug,
-            level: filterTab,
-            tab: activeTab,
-            search: search.trim(),
-            page: 1,
-            limit: SECTION_BATCH_SIZE,
-            userId: cacheUserId,
-          },
-          { forceRefresh: Boolean(snap?.isStale), signal }
-        ).then(
-          (res) => ({ ok: true as const, res }),
-          (err) => ({ ok: false as const, err })
-        );
+        const catPromise = runWithLimit(() => {
+          if (signal.aborted || sequenceGenRef.current !== currentGen) {
+            return Promise.resolve({
+              ok: false as const,
+              err: new DOMException("Aborted", "AbortError"),
+            });
+          }
+          return fetchCategoryThemes(
+            {
+              category: cat.slug,
+              level: filterTab,
+              tab: activeTab,
+              search: search.trim(),
+              page: 1,
+              limit: SECTION_BATCH_SIZE,
+              userId: cacheUserId,
+            },
+            { forceRefresh: Boolean(snap?.isStale), signal }
+          ).then(
+            (res) => ({ ok: true as const, res }),
+            (err) => ({ ok: false as const, err })
+          );
+        });
 
         previousReveal = inOrder(previousReveal, catPromise).then((outcome) => {
           if (signal.aborted || sequenceGenRef.current !== currentGen) return;
@@ -907,6 +973,13 @@ export function VocabSentenceCatalogHub({
                 prevCat && prevCat.loadedPage > 1 && prevCat.items.length > outcome.res.themes.length
                   ? mergeDedupeThemes(outcome.res.themes, prevCat.items)
                   : outcome.res.themes;
+              const nextTotal = Math.max(outcome.res.total, merged.length);
+              const nextHasMore =
+                prevCat && prevCat.loadedPage > 1
+                  ? prevCat.hasMore ?? merged.length < nextTotal
+                  : typeof outcome.res.hasMore === "boolean"
+                  ? outcome.res.hasMore
+                  : outcome.res.themes.length > 0 && merged.length < nextTotal;
               return {
                 ...prev,
                 [activeSig]: {
@@ -914,8 +987,9 @@ export function VocabSentenceCatalogHub({
                   [cat.slug]: {
                     status: "success",
                     items: merged,
-                    total: outcome.res.total,
+                    total: nextTotal,
                     loadedPage: Math.max(1, prevCat?.loadedPage || 1),
+                    hasMore: nextHasMore,
                   },
                 },
               };
@@ -1000,11 +1074,21 @@ export function VocabSentenceCatalogHub({
               items: res.themes,
               total: res.total,
               loadedPage: 1,
+              hasMore:
+                typeof res.hasMore === "boolean"
+                  ? res.hasMore
+                  : res.themes.length > 0 && res.themes.length < res.total,
             });
           } else {
             setSingleCategoryState({
               signature: targetSig,
-              state: { status: "success", items: res.themes, total: res.total, loadedPage: 1 },
+              state: {
+                status: "success",
+                items: res.themes,
+                total: res.total,
+                loadedPage: 1,
+                hasMore: typeof res.hasMore === "boolean" ? res.hasMore : false,
+              },
             });
           }
         },
@@ -1069,6 +1153,7 @@ export function VocabSentenceCatalogHub({
             items: snap.themes,
             total: snap.total,
             loadedPage: snap.loadedPage,
+            hasMore: snap.hasMore,
           };
           continue;
         }
@@ -1098,7 +1183,7 @@ export function VocabSentenceCatalogHub({
     (slug: VocabCategorySlug, forceRetry = false, snapshot?: CategoryFetchState) => {
       const current = snapshot ?? activeOverviewStatesRef.current[slug];
       if (!current || current.status !== "success") return;
-      if (current.items.length >= current.total) return;
+      if (current.hasMore === false || current.items.length >= current.total) return;
       if (current.isLoadingMore) return;
       if (current.loadMoreError && !forceRetry) return;
 
@@ -1146,6 +1231,12 @@ export function VocabSentenceCatalogHub({
               const currentSigMap = prev[sigSnapshot] || {};
               const base = currentSigMap[slug] || current;
               const merged = mergeDedupeThemes(base.items, res.themes);
+              const nextTotal = Math.max(res.total, merged.length);
+              const gainedNew = merged.length > base.items.length;
+              const nextHasMore =
+                res.themes.length > 0 &&
+                gainedNew &&
+                (typeof res.hasMore === "boolean" ? res.hasMore : merged.length < nextTotal);
               return {
                 ...prev,
                 [sigSnapshot]: {
@@ -1154,7 +1245,8 @@ export function VocabSentenceCatalogHub({
                     ...base,
                     status: "success",
                     items: merged,
-                    total: Math.max(res.total, merged.length),
+                    total: nextTotal,
+                    hasMore: nextHasMore,
                     loadedPage: nextPage,
                     isLoadingMore: false,
                     loadMoreError: undefined,
@@ -1857,11 +1949,14 @@ export function VocabSentenceCatalogHub({
                     </>
                   ) : (
                     <VocabCategoryCarouselDeck
-                      key={`${cat.slug}-${filterSignature}`}
+                      key={cat.slug}
                       categorySlug={cat.slug}
                       categoryName={cat.name}
+                      sectionIndex={idx}
+                      resetKey={`${filterTab}:${activeTab}:${search.trim()}`}
                       items={st.items}
                       total={st.total}
+                      hasMoreOverride={st.hasMore}
                       isLoadingMore={st.isLoadingMore}
                       loadMoreError={st.loadMoreError}
                       onTriggerLoadMore={() => loadMoreCategoryThemes(cat.slug, false, st)}

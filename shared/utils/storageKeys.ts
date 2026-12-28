@@ -171,3 +171,63 @@ export function clearUserRoadmapLocalStorage(prevUserId?: string | null): void {
     }
   } catch {}
 }
+
+/** Clears scoped study-room localStorage keys belonging to a user on logout. */
+export function clearUserStudyRoomLocalStorageKeys(userId?: string | null): void {
+  const cleanId = typeof userId === "string" ? userId.trim() : "";
+  const store = getBrowserStorage("local");
+  if (!store || !cleanId || !isAuthenticatedStorageUser(cleanId)) return;
+
+  try {
+    store.removeItem(`xp_study_rooms_cache_${cleanId}`);
+    store.removeItem(`xp_active_study_room_${cleanId}`);
+    store.removeItem(`xp_study_rooms_category_${cleanId}`);
+    for (let i = store.length - 1; i >= 0; i--) {
+      const key = typeof store.key === "function" ? store.key(i) : null;
+      if (key && key.startsWith("xp_study_room_messages_") && key.endsWith(`_${cleanId}`)) {
+        store.removeItem(key);
+      }
+    }
+  } catch {}
+}
+
+/** Clears scoped MyVideo Web Storage and SWR keys without pulling heavy preset datasets. */
+export function clearUserMyVideoLocalStorageKeys(userId?: string | null): void {
+  const uid = typeof userId === "string" ? userId.trim() : "";
+  const session = getBrowserStorage("session");
+  if (session) {
+    try {
+      session.removeItem("xp_swr_myvideo_workspace_v1");
+      session.removeItem("xp_swr_myvideo_cards_v1");
+    } catch {}
+  }
+
+  if (!uid) return;
+  const local = getBrowserStorage("local");
+  if (local) {
+    const keysToRemove = [
+      `xp_voca_my_videos_${uid}`,
+      `xp_voca_my_videos_deleted_${uid}`,
+      `xp_voca_video_dict_rewards_${uid}`,
+      `xp_voca_video_shadow_rewards_${uid}`,
+      `xp_voca_video_dict_done_${uid}`,
+      `xp_voca_video_quiz_done_${uid}`,
+    ];
+    for (const key of keysToRemove) {
+      try {
+        local.removeItem(key);
+      } catch {}
+    }
+  }
+  if (session) {
+    try {
+      const studySetSuffix = `_${uid}`;
+      for (let i = session.length - 1; i >= 0; i--) {
+        const sKey = typeof session.key === "function" ? session.key(i) : null;
+        if (sKey && sKey.startsWith("xp_video_study_set_") && sKey.endsWith(studySetSuffix)) {
+          session.removeItem(sKey);
+        }
+      }
+    } catch {}
+  }
+}

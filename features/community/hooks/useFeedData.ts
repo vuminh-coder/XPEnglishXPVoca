@@ -37,10 +37,14 @@ export function useFeedData(
   const { addToast } = useNotificationStore();
 
   const isCheckingSession = useUserStore((s) => Boolean((s as { isCheckingSession?: boolean })?.isCheckingSession));
-  const hasCheckedSession = useUserStore((s) => Boolean((s as { hasCheckedSession?: boolean })?.hasCheckedSession));
+  const hasCheckedSessionFlag = useUserStore((s) => (s as { hasCheckedSession?: boolean })?.hasCheckedSession);
+  const hasCheckedSession = Boolean(hasCheckedSessionFlag);
   const userId = typeof user?.id === "string" ? user.id : undefined;
   const isAuthenticatedUser = isAuthenticatedCommunityUser(userId);
-  const isAuthPending = !isAuthenticatedUser && !userId && isCheckingSession && !hasCheckedSession;
+  const isAuthPending =
+    !isAuthenticatedUser &&
+    user == null &&
+    (hasCheckedSessionFlag === false || (isCheckingSession && !hasCheckedSession));
   const hasClientHydrated = useCommunityCatalogStore((s) => s.hasClientHydrated);
 
   const initialPosts = enabled ? readInitialCachedFeed(userId, isAuthPending) : null;

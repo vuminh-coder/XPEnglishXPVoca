@@ -46,7 +46,7 @@ export async function GET(request: Request) {
           headers: {
             "Cache-Control": authUserId
               ? "private, no-store"
-              : "public, s-maxage=30, stale-while-revalidate=60",
+              : "public, s-maxage=60, stale-while-revalidate=300",
           },
         }
       );
@@ -128,7 +128,7 @@ export async function GET(request: Request) {
             ? "no-store"
             : authUserId
             ? "private, no-store"
-            : "public, s-maxage=30, stale-while-revalidate=60",
+            : "public, s-maxage=60, stale-while-revalidate=300",
         },
       }
     );

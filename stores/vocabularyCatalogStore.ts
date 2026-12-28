@@ -1,10 +1,7 @@
 import { create } from "zustand";
+import { registerSessionStoreHooks } from "./sessionStoreRegistry";
 import { BASIC_VOCABULARY_THEMES } from "@/features/vocabulary/data/themes";
-import { BASIC_VOCABULARIES } from "@/features/vocabulary/data/basicVocabularies";
-import {
-  ADVANCED_VOCABULARIES,
-  ADVANCED_VOCABULARY_THEMES,
-} from "@/features/vocabulary/data/advancedVocabularies";
+import { ADVANCED_VOCABULARY_THEMES } from "@/features/vocabulary/data/advancedVocabularies";
 import {
   VOCAB_CATEGORY_ORDER,
   normalizeVocabCategorySlug,
@@ -12,8 +9,9 @@ import {
   type VocabCategorySummary,
   type VocabThemeCatalogItem,
 } from "@/features/vocabulary/data/vocabularyCatalogTaxonomy";
-import type { PracticeMacroTab } from "@/features/practice/utils/vocabDeckResolver";
+import type { PracticeMacroTab } from "@/features/vocabulary/utils/cefrLevel";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { resolveCachedMultiPageChain } from "@/shared/lib/sessionSwr";
 import {
   readSessionSwr,
   removeSessionSwr,
@@ -49,7 +47,10 @@ export interface VocabCategoryPageResult {
   themes: VocabThemeCatalogItem[];
   total: number;
   totalPages: number;
+  hasMore?: boolean;
 }
+
+export const VOCAB_FETCH_TIMEOUT_MS = 10_000;
 
 /** Default cache stale time: 5 minutes (300,000 ms) */
 export const VOCABULARY_CATALOG_STALE_TIME_MS = 5 * 60 * 1000;
@@ -134,31 +135,100 @@ function createVocabAbortError(): Error {
 
 const activeVocabControllers = new Set<AbortController>();
 
-function registerVocabEpochController(externalSignal?: AbortSignal): {
-  signal: AbortSignal;
-  cleanup: () => void;
-} {
-  const controller = new AbortController();
-  activeVocabControllers.add(controller);
+interface InFlightVocabTask<T> {
+  controller: AbortController;
+  waiters: number;
+  promise: Promise<T>;
+}
 
-  const onExternalAbort = () => controller.abort();
-  if (externalSignal) {
-    if (externalSignal.aborted) {
-      controller.abort();
-    } else {
-      externalSignal.addEventListener("abort", onExternalAbort, { once: true });
-    }
+const inFlightVocabTasks = new Map<string, InFlightVocabTask<any>>();
+
+async function runCoalescedTimedVocabRequest<T>(
+  flightKey: string,
+  externalSignal: AbortSignal | undefined,
+  forceRefresh: boolean,
+  run: (signal: AbortSignal) => Promise<T>
+): Promise<T> {
+  if (externalSignal?.aborted) {
+    throw createVocabAbortError();
   }
 
-  return {
-    signal: controller.signal,
-    cleanup: () => {
-      activeVocabControllers.delete(controller);
-      if (externalSignal) {
-        externalSignal.removeEventListener("abort", onExternalAbort);
+  let entry = !forceRefresh ? inFlightVocabTasks.get(flightKey) : undefined;
+  if (!entry) {
+    const controller = new AbortController();
+    activeVocabControllers.add(controller);
+
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutId = setTimeout(() => {
+        controller.abort();
+        reject(new Error("Kết nối tải danh mục từ vựng quá hạn. Vui lòng thử lại."));
+      }, VOCAB_FETCH_TIMEOUT_MS);
+      if (typeof (timeoutId as { unref?: () => void }).unref === "function") {
+        (timeoutId as { unref: () => void }).unref();
       }
-    },
-  };
+    });
+
+    const createdEntry: InFlightVocabTask<T> = {
+      controller,
+      waiters: 0,
+      promise: Promise.race([run(controller.signal), timeoutPromise]).finally(() => {
+        if (timeoutId !== undefined) clearTimeout(timeoutId);
+        activeVocabControllers.delete(controller);
+        if (inFlightVocabTasks.get(flightKey) === createdEntry) {
+          inFlightVocabTasks.delete(flightKey);
+        }
+      }),
+    };
+
+    if (!forceRefresh) {
+      inFlightVocabTasks.set(flightKey, createdEntry);
+    }
+    entry = createdEntry;
+  }
+
+  entry.waiters += 1;
+
+  return new Promise<T>((resolve, reject) => {
+    let settled = false;
+    const onExternalAbort = () => {
+      if (settled) return;
+      settled = true;
+      entry!.waiters = Math.max(0, entry!.waiters - 1);
+      if (entry!.waiters === 0) {
+        entry!.controller.abort();
+        if (inFlightVocabTasks.get(flightKey) === entry) {
+          inFlightVocabTasks.delete(flightKey);
+        }
+      }
+      reject(createVocabAbortError());
+    };
+
+    if (externalSignal) {
+      externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+    }
+
+    entry!.promise.then(
+      (value) => {
+        if (externalSignal) {
+          externalSignal.removeEventListener("abort", onExternalAbort);
+        }
+        if (!settled) {
+          settled = true;
+          resolve(value);
+        }
+      },
+      (err) => {
+        if (externalSignal) {
+          externalSignal.removeEventListener("abort", onExternalAbort);
+        }
+        if (!settled) {
+          settled = true;
+          reject(err);
+        }
+      }
+    );
+  });
 }
 
 function isValidVocabCategoryEntry(val: unknown): val is CachedVocabularyEntry<VocabCategorySummaryResult> {
@@ -211,6 +281,7 @@ function sanitizeHydratedCategoryPages(
         data: {
           ...entry.data,
           themes: entry.data.themes.map(pickVocabThemeCatalogCard),
+          ...(typeof entry.data.hasMore === "boolean" ? { hasMore: entry.data.hasMore } : {}),
         },
       };
     }
@@ -348,6 +419,7 @@ interface VocabularyCatalogStoreState {
     themes: VocabThemeCatalogItem[];
     total: number;
     loadedPage: number;
+    hasMore: boolean;
     isStale: boolean;
     isFresh: boolean;
   } | null;
@@ -411,26 +483,16 @@ const INITIAL_ADVANCED_THEMES: ClientTheme[] = ADVANCED_VOCABULARY_THEMES.map((t
   description: (t as any).description,
 }));
 
-/** Pre-populate words cache synchronously from verified mock bank for Frame 0 instant display */
-function buildInitialThemeWordsCache(): Record<string, CachedVocabularyEntry<any[]>> {
-  const cache: Record<string, CachedVocabularyEntry<any[]>> = {};
-  const now = Date.now();
-
-  BASIC_VOCABULARIES.forEach((v) => {
-    if (!cache[v.themeId]) {
-      cache[v.themeId] = { data: [], timestamp: now };
-    }
-    cache[v.themeId].data.push(v);
-  });
-
-  ADVANCED_VOCABULARIES.forEach((v) => {
-    if (!cache[v.themeId]) {
-      cache[v.themeId] = { data: [], timestamp: now };
-    }
-    cache[v.themeId].data.push(v);
-  });
-
-  return cache;
+/** Lazy-load full word arrays ONLY when entering Flashcard/Quiz study fallback */
+async function loadLocalWordsForTheme(canonicalId: string): Promise<any[]> {
+  const [{ BASIC_VOCABULARIES }, { ADVANCED_VOCABULARIES }] = await Promise.all([
+    import("@/features/vocabulary/data/basicVocabularies"),
+    import("@/features/vocabulary/data/advancedVocabularies"),
+  ]);
+  const basicList = BASIC_VOCABULARIES.filter((v) => v.themeId === canonicalId);
+  return basicList.length > 0
+    ? basicList
+    : ADVANCED_VOCABULARIES.filter((v) => v.themeId === canonicalId);
 }
 
 const syncedDbThemes = new Set<string>();
@@ -442,13 +504,13 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
   categoriesByKey: {},
   categoryThemesCache: {},
 
-  // Synchronous initialization for 0ms Frame-0 word/studio compatibility
+  // Lightweight theme metadata available at 0ms without hydrating word arrays into catalog Hub
   basicThemes: INITIAL_BASIC_THEMES,
   advancedThemes: INITIAL_ADVANCED_THEMES,
   themesTimestamp: Date.now(),
   isThemesLoading: false,
 
-  themeWordsCache: buildInitialThemeWordsCache(),
+  themeWordsCache: {},
   isLoadingWords: false,
 
   filters: { ...DEFAULT_VOCABULARY_FILTERS },
@@ -510,44 +572,27 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
   },
 
   getCachedCategoryThemesSequenceSnapshot: (params) => {
-    const first = get().getCachedCategoryThemesSnapshot({ ...params, page: 1 });
-    if (!first) return null;
-
-    const merged: VocabThemeCatalogItem[] = [];
-    const seen = new Set<string>();
-    for (const item of first.data.themes) {
-      if (item?.id && !seen.has(item.id)) {
-        seen.add(item.id);
-        merged.push(item);
-      }
-    }
-
-    let loadedPage = 1;
-    let isStale = first.isStale;
-    let total = first.data.total;
+    const effectiveUserId = getEffectiveVocabUserScope(params.userId);
     const limit = params.limit && params.limit > 0 ? params.limit : 15;
-
-    for (let nextPage = 2; nextPage <= 20; nextPage++) {
-      if (merged.length >= total) break;
-      const nextSnap = get().getCachedCategoryThemesSnapshot({ ...params, page: nextPage, limit });
-      if (!nextSnap || nextSnap.data.themes.length === 0) break;
-      for (const item of nextSnap.data.themes) {
-        if (item?.id && !seen.has(item.id)) {
-          seen.add(item.id);
-          merged.push(item);
-        }
-      }
-      loadedPage = nextPage;
-      total = Math.max(total, nextSnap.data.total);
-      if (nextSnap.isStale) isStale = true;
-    }
-
+    const chain = resolveCachedMultiPageChain<VocabThemeCatalogItem, VocabCategoryPageResult>({
+      cacheMap: get().categoryThemesCache,
+      expectedUserId: effectiveUserId,
+      buildKeyForPage: (page) =>
+        buildVocabCategoryPageCacheKey({ ...params, page, limit, userId: effectiveUserId }),
+      extractItems: (data) => data.themes,
+      extractTotal: (data) => data.total,
+      extractHasMore: (data, accumulatedCount, total) =>
+        typeof data.hasMore === "boolean" ? data.hasMore : accumulatedCount < total,
+      isStale: (ts) => isVocabularyEntryStale(ts),
+    });
+    if (!chain) return null;
     return {
-      themes: merged,
-      total,
-      loadedPage,
-      isStale,
-      isFresh: !isStale,
+      themes: chain.items,
+      total: chain.total,
+      loadedPage: chain.loadedPage,
+      hasMore: chain.hasMore,
+      isStale: chain.isStale,
+      isFresh: chain.isFresh,
     };
   },
 
@@ -579,9 +624,9 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
     }
 
     const startEpoch = get().requestEpoch;
-    const { signal, cleanup } = registerVocabEpochController(externalSignal);
+    const flightKey = `cats:${startEpoch}:${cacheKey}`;
 
-    try {
+    return runCoalescedTimedVocabRequest(flightKey, externalSignal, forceRefresh, async (signal) => {
       const qs = new URLSearchParams();
       if (level) qs.set("level", String(level));
       if (tab) qs.set("tab", String(tab));
@@ -640,9 +685,7 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
       });
 
       return summary;
-    } finally {
-      cleanup();
-    }
+    });
   },
 
   fetchCategoryThemes: async (params, options = {}) => {
@@ -666,9 +709,9 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
     }
 
     const startEpoch = get().requestEpoch;
-    const { signal, cleanup } = registerVocabEpochController(externalSignal);
+    const flightKey = `themes:${startEpoch}:${cacheKey}`;
 
-    try {
+    return runCoalescedTimedVocabRequest(flightKey, externalSignal, forceRefresh, async (signal) => {
       const qs = new URLSearchParams();
       qs.set("category", String(normalizeVocabCategorySlug(params.category)));
       if (params.level) qs.set("level", String(params.level));
@@ -709,8 +752,14 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
           ? json.pagination.total
           : themes.length;
       const limit = params.limit && params.limit > 0 ? params.limit : 15;
+      const page = params.page && params.page > 0 ? params.page : 1;
       const totalPages = Math.max(1, Math.ceil(total / limit));
-      const payload: VocabCategoryPageResult = { themes, total, totalPages };
+      const skip = (page - 1) * limit;
+      const hasMore =
+        typeof json.hasMore === "boolean"
+          ? json.hasMore
+          : themes.length > 0 && skip + themes.length < total;
+      const payload: VocabCategoryPageResult = { themes, total, totalPages, hasMore };
 
       const now = Date.now();
       set((state) => {
@@ -732,9 +781,7 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
       });
 
       return payload;
-    } finally {
-      cleanup();
-    }
+    });
   },
 
   /**
@@ -766,13 +813,6 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
     if (hasCache && !stale && !needsDbSync && !forceRefresh) {
       return cachedEntry.data;
     }
-
-    // Local fallback list
-    const basicList = BASIC_VOCABULARIES.filter((v) => v.themeId === canonicalId);
-    const localWords =
-      basicList.length > 0
-        ? basicList
-        : ADVANCED_VOCABULARIES.filter((v) => v.themeId === canonicalId);
 
     const startEpoch = get().requestEpoch;
 
@@ -809,7 +849,7 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
         if (res.ok) {
           const json = await res.json();
           if (startEpoch !== get().requestEpoch) {
-            return localWords;
+            return await loadLocalWordsForTheme(canonicalId);
           }
           if (json?.success && Array.isArray(json.data) && json.data.length > 0) {
             const now = Date.now();
@@ -828,7 +868,8 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
       console.warn("[VocabularyCatalogStore] Words fetch fallback:", err);
     }
 
-    // Fallback to local verified bank
+    // Lazy fallback to local verified bank (only imported when needed)
+    const localWords = await loadLocalWordsForTheme(canonicalId);
     if (localWords.length > 0) {
       const now = Date.now();
       set((state) => ({
@@ -1039,6 +1080,7 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
         } catch {}
       }
       activeVocabControllers.clear();
+      inFlightVocabTasks.clear();
       syncedDbThemes.clear();
       didHydrateVocabSession = false;
       removeSessionSwr(VOCAB_CATEGORIES_SESSION_KEY);
@@ -1084,3 +1126,23 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
       myVocabFilters: { ...DEFAULT_MYVOCAB_FILTERS },
     }),
 }));
+
+registerSessionStoreHooks("vocabularyCatalogStore", {
+  onPurgeSession: () => {
+    const store = useVocabularyCatalogStore.getState();
+    store.invalidateCache("all");
+    store.resetUserSessions();
+  },
+  onAccountChanged: ({ isSameAccount, isSameRealAccountF5 }) => {
+    const store = useVocabularyCatalogStore.getState();
+    if (!isSameAccount && !isSameRealAccountF5) {
+      store.invalidateCache("all");
+    }
+    if (!isSameAccount) {
+      store.resetUserSessions();
+    }
+  },
+  onMarkVocabCachesStale: () => {
+    useVocabularyCatalogStore.getState().markVocabularyCachesStale();
+  },
+});

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { registerSessionStoreHooks } from "./sessionStoreRegistry";
 import {
   readSessionSwr,
   removeSessionSwr,
@@ -1135,3 +1136,23 @@ export const useCommunityCatalogStore = create<CommunityCatalogStoreState>((set,
     }));
   },
 }));
+
+registerSessionStoreHooks("communityCatalogStore", {
+  onPurgeSession: () => {
+    useCommunityCatalogStore.getState().invalidateCache("all");
+  },
+  onAccountChanged: ({ isSameAccount, isSameRealAccountF5 }) => {
+    if (!isSameAccount && !isSameRealAccountF5) {
+      useCommunityCatalogStore.getState().invalidateCache("session");
+    }
+  },
+  onActivityStale: (userId, scope) => {
+    if (scope === "xp") {
+      useCommunityCatalogStore.getState().markFriendsStale(userId);
+    } else if (scope === "profile") {
+      const store = useCommunityCatalogStore.getState();
+      store.markFeedStale(userId);
+      store.markFriendsStale(userId);
+    }
+  },
+});

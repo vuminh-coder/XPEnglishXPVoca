@@ -21,13 +21,17 @@ export function useSidebarData(userParam?: any) {
   const storeAuthUser = useAuthStore((s) => s.user);
   const storeUser = useUserStore((s) => (s as { user?: any })?.user);
   const isCheckingSession = useUserStore((s) => Boolean((s as { isCheckingSession?: boolean })?.isCheckingSession));
-  const hasCheckedSession = useUserStore((s) => Boolean((s as { hasCheckedSession?: boolean })?.hasCheckedSession));
+  const hasCheckedSessionFlag = useUserStore((s) => (s as { hasCheckedSession?: boolean })?.hasCheckedSession);
+  const hasCheckedSession = Boolean(hasCheckedSessionFlag);
 
   const user =
     userParam !== undefined ? userParam : storeAuthUser ?? storeUser;
   const userId = typeof user?.id === "string" ? user.id : undefined;
   const isAuthenticatedUser = isAuthenticatedCommunityUser(userId);
-  const isAuthPending = !isAuthenticatedUser && !userId && isCheckingSession && !hasCheckedSession;
+  const isAuthPending =
+    !isAuthenticatedUser &&
+    user == null &&
+    (hasCheckedSessionFlag === false || (isCheckingSession && !hasCheckedSession));
 
   const lbHydrated = useLeaderboardCatalogStore((s) => s.hasClientHydrated);
   const leaderboardByKey = useLeaderboardCatalogStore((s) => s.leaderboardByKey);

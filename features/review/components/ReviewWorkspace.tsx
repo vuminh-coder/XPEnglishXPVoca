@@ -39,7 +39,9 @@ import { safeSpeakText, stopTTS } from "@/shared/utils/mobileAudio";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { VocabSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 import { PageEntranceWrapper, MotionItem } from "@/shared/components/feedback/PageEntranceAnimation";
-import { ReviewSkeleton } from "@/features/review";
+import { ReviewSkeleton, ReviewWordCardsSkeleton } from "@/features/review";
+import { topDown } from "@/shared/lib/topDown";
+import { isAuthenticatedStorageUser } from "@/shared/utils/storageKeys";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
 import { getBasicVocabularyById } from "@/features/vocabulary/data/basicVocabularies";
 import { getAdvancedVocabularyById } from "@/features/vocabulary/data/advancedVocabularies";
@@ -133,13 +135,30 @@ export function ReviewWorkspace() {
   const [srsLiveStatus, setSrsLiveStatus] = useState<string>("");
   const {
     learned,
+    isVocabLoading,
+    hasClientHydrated,
+    vocabOwnerUserId,
     vocabSyncError,
     clearVocabSyncError,
     loadLearnedWords,
+    markClientHydrated,
+    hydrateVocabSessionCache,
     toggleFavorite,
     submitReview,
   } = useVocabularyStore();
   const user = useUserStore((s) => s.user);
+  const isCheckingSession = useUserStore((s) =>
+    Boolean((s as { isCheckingSession?: boolean })?.isCheckingSession)
+  );
+  const hasCheckedSessionFlag = useUserStore(
+    (s) => (s as { hasCheckedSession?: boolean })?.hasCheckedSession
+  );
+  const hasCheckedSession = Boolean(hasCheckedSessionFlag);
+  const isAuthenticatedUser = isAuthenticatedStorageUser(user?.id);
+  const isAuthPending =
+    !isAuthenticatedUser &&
+    user == null &&
+    (hasCheckedSessionFlag === false || (isCheckingSession && !hasCheckedSession));
   const { addToast } = useNotificationStore();
 
   const setReviewFilter = useVocabularyCatalogStore((s) => s.setReviewFilter);
@@ -182,10 +201,15 @@ export function ReviewWorkspace() {
   // Telemetry: Track vocabulary study time while on review page
   useStudyTimeTracker("vocab", { activeCondition: isMounted });
 
-  // Load learned words consistently for both authenticated users and Guest ("local_user") (VR-03)
+  // Load learned words consistently with 7-rule SWR & auth pending gate (VR-03)
   useEffect(() => {
+    markClientHydrated();
+    if (isAuthPending) return;
+    if (user?.id) {
+      hydrateVocabSessionCache(user.id);
+    }
     loadLearnedWords(user?.id || "local_user");
-  }, [user?.id, loadLearnedWords]);
+  }, [isAuthPending, user?.id, markClientHydrated, hydrateVocabSessionCache, loadLearnedWords]);
 
   // Clean TTS on unmount
   useEffect(() => {
@@ -538,6 +562,18 @@ export function ReviewWorkspace() {
   }, [rawSelectedDateVocabs]);
 
   const hasLearnedData = learned && learned.length > 0;
+  const showReviewInlinePending =
+    !vocabSyncError &&
+    !hasLearnedData &&
+    (isAuthPending ||
+      !hasClientHydrated ||
+      isVocabLoading ||
+      (isAuthenticatedUser && vocabOwnerUserId !== user?.id));
+  const reviewStageLoading = topDown([showReviewInlinePending, showReviewInlinePending]);
+  const showWordSectionSkeleton = reviewStageLoading(1);
+  const showWordSectionColdError =
+    !isAuthPending && !isVocabLoading && Boolean(vocabSyncError) && !hasLearnedData;
+
   if (!isMounted && !hasLearnedData) {
     return <ReviewSkeleton />;
   }
@@ -605,7 +641,7 @@ export function ReviewWorkspace() {
                 onClick={() => {
                   clearVocabSyncError();
                   useVocabularyStore.getState().invalidateVocabCache();
-                  loadLearnedWords(user?.id || "local_user");
+                  loadLearnedWords(user?.id || "local_user", { forceRefresh: true });
                 }}
                 className="px-2.5 py-1 rounded-lg bg-surface border border-theme text-main hover:bg-surface-hover cursor-pointer"
               >
@@ -1239,7 +1275,38 @@ export function ReviewWorkspace() {
           )}
 
           {/* Word Cards Grid OR Content-Rich Multi-Column Action Hub */}
-          {selectedDateVocabs.length === 0 ? (
+          {showWordSectionSkeleton ? (
+            <ReviewWordCardsSkeleton />
+          ) : showWordSectionColdError ? (
+            <div
+              data-testid="review-error-retry"
+              className="p-8 sm:p-10 rounded-2xl bg-surface border border-rose-200 dark:border-rose-900/60 text-center space-y-3 shadow-2xs"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/40 flex items-center justify-center mx-auto text-rose-500">
+                <AlertTriangle className="w-6 h-6 stroke-[1.75]" />
+              </div>
+              <div className="max-w-md mx-auto space-y-1">
+                <h4 className="text-base font-extrabold text-main font-display">
+                  Chưa thể tải lịch ôn tập từ máy chủ
+                </h4>
+                <p className="text-xs sm:text-sm text-sub leading-relaxed">
+                  {vocabSyncError}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  clearVocabSyncError();
+                  useVocabularyStore.getState().invalidateVocabCache();
+                  loadLearnedWords(user?.id || "local_user", { forceRefresh: true });
+                }}
+                className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition-all cursor-pointer font-display"
+              >
+                <RotateCcw className="w-3.5 h-3.5 stroke-[2]" />
+                <span>Tải lại ngay</span>
+              </button>
+            </div>
+          ) : selectedDateVocabs.length === 0 ? (
             rawSelectedDateVocabs.length === 0 ? (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch pt-1">
                 <div className="lg:col-span-5 p-4 rounded-xl bg-canvas-subtle flex flex-col justify-between space-y-3">

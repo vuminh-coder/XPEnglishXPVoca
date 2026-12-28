@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { registerSessionStoreHooks } from "./sessionStoreRegistry";
 import { BASIC_VOCABULARIES } from "@/features/vocabulary/data/basicVocabularies";
 import { GameMode, VocabDeckType } from "@/features/games";
 
@@ -137,3 +138,14 @@ export const useGameCatalogStore = create<GameCatalogStoreState>((set, get) => (
     return get().basePool;
   },
 }));
+
+registerSessionStoreHooks("gameCatalogStore", {
+  onPurgeSession: () => {
+    useGameCatalogStore.getState().resetForUser(null);
+  },
+  onAccountChanged: ({ nextUserId, isSameAccount }) => {
+    if (!isSameAccount) {
+      useGameCatalogStore.getState().resetForUser(nextUserId);
+    }
+  },
+});

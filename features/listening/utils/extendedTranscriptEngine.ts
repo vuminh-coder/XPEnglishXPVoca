@@ -1,4 +1,11 @@
-import { ListeningLesson, TranscriptSentence, ListeningQuiz } from "./listeningParser";
+import {
+  ListeningLesson,
+  TranscriptSentence,
+  ListeningQuiz,
+  VocabularyItem,
+  GrammarNote,
+  normalizeVocabularyPos,
+} from "./listeningParser";
 
 /**
  * Normalizes and guarantees 100% data integrity for a ListeningLesson.
@@ -46,22 +53,59 @@ export function ensureExtendedLesson(lesson: ListeningLesson): ListeningLesson {
     const wordsList = sentence.text.trim().split(/\s+/).filter(Boolean);
     const durationPerSentence = Math.max(2.4, Math.round(wordsList.length * 0.38 * 10) / 10);
 
-    const end = typeof sentence.endTime === "number" && sentence.endTime > start
-      ? sentence.endTime
-      : Math.round((start + durationPerSentence) * 10) / 10;
+    // Fix or synthesize monotonic non-overlapping wordTimings when missing or overlapping
+    let wordTimings = Array.isArray(sentence.wordTimings) ? sentence.wordTimings : [];
+    const hasOverlapOrMismatch =
+      wordTimings.length !== wordsList.length ||
+      wordTimings.some(
+        (wt, wIdx) => wIdx > 0 && (wt.start || 0) < (wordTimings[wIdx - 1]?.end || 0)
+      );
+
+    if (wordTimings.length === 0 || hasOverlapOrMismatch) {
+      let wtCursorMs = 0;
+      wordTimings = wordsList.map((w) => {
+        const cleanLen = Math.max(2, w.replace(/[^a-zA-Z0-9]/g, "").length);
+        const durMs = Math.max(200, Math.min(680, Math.round(130 + cleanLen * 38)));
+        const item = { word: w, start: wtCursorMs, end: wtCursorMs + durMs };
+        wtCursorMs += durMs + 20;
+        return item;
+      });
+    }
+
+    const rawEnd =
+      typeof sentence.endTime === "number" && sentence.endTime > start
+        ? sentence.endTime
+        : Math.round((start + durationPerSentence) * 10) / 10;
+
+    const lastWtEndSecRaw =
+      wordTimings.length > 0 ? wordTimings[wordTimings.length - 1].end / 1000 : 0;
+
+    let end =
+      Math.round(Math.max(rawEnd, start + Math.max(durationPerSentence, lastWtEndSecRaw + 0.3)) * 100) /
+      100;
+
+    // If actual sentence audio slot is noticeably longer than estimated word timings, stretch evenly to match sentence cadence
+    if (
+      wordTimings.length > 0 &&
+      end - start - lastWtEndSecRaw > 1.8 &&
+      !sentence.words?.length
+    ) {
+      const targetTotalMs = Math.max(2000, Math.round((end - start - 0.35) * 1000));
+      const scale = targetTotalMs / Math.max(1, wordTimings[wordTimings.length - 1].end);
+      wordTimings = wordTimings.map((wt) => ({
+        word: wt.word,
+        start: Math.round(wt.start * scale),
+        end: Math.round(wt.end * scale),
+      }));
+      const scaledEndSec = wordTimings[wordTimings.length - 1].end / 1000;
+      end = Math.round(Math.max(end, start + scaledEndSec + 0.3) * 100) / 100;
+    }
 
     currentTime = Math.round((end + 0.6) * 10) / 10;
 
-    // Word offsets for UI alignment / karaoke
-    const wordTimings = wordsList.map((w, wIdx) => ({
-      word: w,
-      start: Math.round(wIdx * 340),
-      end: Math.round((wIdx + 1) * 340),
-    }));
-
-    const wordAlignments = wordsList.map((w, wIdx) => ({
-      word: w,
-      offset: Math.round(wIdx * 340),
+    const wordAlignments = wordTimings.map((wt) => ({
+      word: wt.word,
+      offset: wt.start,
     }));
 
     // Preserve explicit speaker or carry forward the inferred monologue/narrative role
@@ -76,13 +120,14 @@ export function ensureExtendedLesson(lesson: ListeningLesson): ListeningLesson {
       sentenceId: `s_${lesson.id}_${idx + 1}`,
       startTime: start,
       endTime: end,
+      duration: Math.round((end - start) * 100) / 100,
       text: sentence.text.trim(),
       vietnamese,
       translation: vietnamese,
       speaker,
       paragraph,
       words: sentence.words && sentence.words.length > 0 ? sentence.words : wordAlignments,
-      wordTimings: sentence.wordTimings && sentence.wordTimings.length > 0 ? sentence.wordTimings : wordTimings,
+      wordTimings,
       ipa: sentence.ipa,
     } as TranscriptSentence;
   });
@@ -158,6 +203,29 @@ export function ensureExtendedLesson(lesson: ListeningLesson): ListeningLesson {
     ];
   }
 
+  // Normalize unified vocab arrays across all callers (vocabList / vocabularyList / vocabulary / vocab)
+  const rawVocabSource =
+    (Array.isArray(lesson.vocabularyList) && lesson.vocabularyList.length > 0 && lesson.vocabularyList) ||
+    (Array.isArray(lesson.vocabList) && lesson.vocabList.length > 0 && lesson.vocabList) ||
+    (Array.isArray(lesson.vocabulary) && lesson.vocabulary.length > 0 && lesson.vocabulary) ||
+    (Array.isArray((lesson as any).vocab) && (lesson as any).vocab.length > 0 && (lesson as any).vocab) ||
+    [];
+
+  const normalizedVocab: VocabularyItem[] = rawVocabSource.map((v: VocabularyItem) => {
+    const vietnamese = String(v.vietnamese || v.meaning || "").trim();
+    const meaning = String(v.meaning || v.vietnamese || "").trim();
+    return {
+      ...v,
+      pos: normalizeVocabularyPos(v.pos),
+      vietnamese,
+      meaning,
+    };
+  });
+
+  const normalizedGrammarNotes: GrammarNote[] = Array.isArray(lesson.grammarNotes)
+    ? lesson.grammarNotes
+    : [];
+
   // Calculate actual total duration
   const lastSentence = normalizedTranscript[normalizedTranscript.length - 1];
   const totalSeconds = lastSentence ? Math.ceil(lastSentence.endTime) : 60;
@@ -168,6 +236,10 @@ export function ensureExtendedLesson(lesson: ListeningLesson): ListeningLesson {
   return {
     ...lesson,
     duration: durationStr,
+    vocabularyList: normalizedVocab,
+    vocabList: normalizedVocab,
+    vocabulary: normalizedVocab,
+    grammarNotes: normalizedGrammarNotes,
     transcript: normalizedTranscript,
     quizzes,
     quizList: quizzes,

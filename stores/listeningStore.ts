@@ -2,6 +2,7 @@
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { ListeningLesson } from "@/features/listening/utils/listeningParser";
+import { registerSessionStoreHooks } from "./sessionStoreRegistry";
 
 const safeListeningStorage: StateStorage = {
   getItem: (name) => {
@@ -191,3 +192,12 @@ export const useListeningStore = create<ListeningStore>()(
     }
   )
 );
+
+registerSessionStoreHooks("listeningStore", {
+  onPurgeSession: () => {
+    useListeningStore.getState().syncOwnerUser(null);
+  },
+  onSyncOwnerUser: (nextUserId) => {
+    useListeningStore.getState().syncOwnerUser(nextUserId);
+  },
+});

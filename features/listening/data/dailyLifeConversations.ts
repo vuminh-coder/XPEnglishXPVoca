@@ -1,8 +1,10 @@
-import type {
-  ListeningLesson,
-  ListeningQuiz,
-  TranscriptSentence,
-  VocabularyItem,
+import {
+  normalizeVocabularyPos,
+  type GrammarNote,
+  type ListeningLesson,
+  type ListeningQuiz,
+  type TranscriptSentence,
+  type VocabularyItem,
 } from "../utils/listeningParser";
 
 export interface DailySentenceSpec {
@@ -17,6 +19,9 @@ export interface DailyVocabSpec {
   ipa: string;
   pos: string;
   vietnamese: string;
+  detailMeaning?: string;
+  collocations?: string[];
+  englishDef?: string;
   example: string;
 }
 
@@ -36,6 +41,7 @@ export interface DailyLifeLessonSpec {
   audioUrl?: string;
   tags: string[];
   vocab: DailyVocabSpec[];
+  grammarNotes?: GrammarNote[];
   sentences: DailySentenceSpec[];
   quizzes: DailyQuizSpec[];
 }
@@ -88,11 +94,20 @@ export function buildDailyLifeLesson(spec: DailyLifeLessonSpec): ListeningLesson
   const vocabularyList: VocabularyItem[] = spec.vocab.map((v) => ({
     word: v.word,
     ipa: v.ipa,
-    pos: v.pos,
+    pos: normalizeVocabularyPos(v.pos),
     vietnamese: v.vietnamese,
     meaning: v.vietnamese,
+    ...(v.detailMeaning ? { detailMeaning: v.detailMeaning } : {}),
+    ...(Array.isArray(v.collocations) && v.collocations.length > 0
+      ? { collocations: v.collocations }
+      : {}),
+    ...(v.englishDef ? { englishDef: v.englishDef } : {}),
     example: v.example,
   }));
+
+  const grammarNotes: GrammarNote[] = Array.isArray(spec.grammarNotes)
+    ? spec.grammarNotes
+    : [];
 
   const quizzes: ListeningQuiz[] = spec.quizzes.map((q, qIdx) => ({
     id: `q_${spec.id}_${qIdx + 1}`,
@@ -114,6 +129,7 @@ export function buildDailyLifeLesson(spec: DailyLifeLessonSpec): ListeningLesson
     vocabularyList,
     vocabList: vocabularyList,
     vocabulary: vocabularyList,
+    grammarNotes,
     transcript,
     quizzes,
     quizList: quizzes,
@@ -125,16 +141,16 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
     id: "listen_dl_001",
     title: "Catching Up Over Sunday Brunch",
     category: "Daily Life",
-    level: "Easy",
+    level: "Intermediate",
     accent: "en-US",
     tags: ["Brunch", "Friends", "Weekend", "Daily Life"],
     vocab: [
       {
-        word: "catch up",
-        ipa: "/kætʃ ʌp/",
-        pos: "phrasal verb",
-        vietnamese: "hàn huyên, cập nhật tin tức",
-        example: "Let us grab Sunday brunch and catch up properly.",
+        word: "therapeutic",
+        ipa: "/ˌθer.əˈpjuː.tɪk/",
+        pos: "adj",
+        vietnamese: "mang lại cảm giác thư giãn, chữa lành",
+        example: "Shaping wet clay on a wheel feels deeply therapeutic.",
       },
       {
         word: "terrace",
@@ -153,7 +169,7 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       {
         word: "packed",
         ipa: "/pækt/",
-        pos: "adjective",
+        pos: "adj",
         vietnamese: "đông nghẹt người",
         example: "This corner bistro gets packed after eleven on Sundays.",
       },
@@ -210,14 +226,14 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       },
       {
         speaker: "Leo",
-        text: "Let us flag down our server now so we can relax without rushing all afternoon.",
+        text: "Let's flag down our server now so we can relax without rushing all afternoon.",
         vietnamese:
           "Tụi mình vẫy bạn phục vụ ngay bây giờ để cả buổi chiều thư thả không phải vội vàng.",
-        ipa: "/let ʌs flæɡ daʊn ˈaʊər ˈsɜːrvər naʊ soʊ wiː kæn rɪˈlæks wɪˈθaʊt ˈrʌʃɪŋ ɔːl ˌæftərˈnuːn./",
+        ipa: "/lets flæɡ daʊn ˈaʊər ˈsɜːrvər naʊ soʊ wiː kæn rɪˈlæks wɪˈθaʊt ˈrʌʃɪŋ ɔːl ˌæftərˈnuːn./",
       },
       {
         speaker: "Hannah",
-        text: "Good thinking—after brunch, do you feel like browsing the secondhand bookstore around the corner?",
+        text: "Good thinking, after brunch, do you feel like browsing the secondhand bookstore around the corner?",
         vietnamese:
           "Ý hay đó—ăn xong brunch cậu có muốn ghé tiệm sách cũ ngay góc phố dạo một vòng không?",
         ipa: "/ɡʊd ˈθɪŋkɪŋ ˈæftər brʌntʃ, duː juː fiːl laɪk ˈbraʊzɪŋ ðə ˈsekəndˌhænd ˈbʊkˌstɔːr ərˈaʊnd ðə ˈkɔːrnər?/",
@@ -234,12 +250,12 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       {
         question: "Where are Hannah and Leo sitting at the bistro?",
         options: [
-          "At the indoor kitchen counter",
           "At a sunny terrace table",
+          "At the indoor kitchen counter",
           "Near the noisy sidewalk entrance",
           "Inside a private dining room",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "Hannah says they reserved a sunny terrace table before the crowd arrived.",
       },
@@ -247,11 +263,11 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         question: "What hobby did Leo recently start on Thursday evenings?",
         options: [
           "Oil painting",
-          "Baking sourdough bread",
           "Pottery class",
+          "Baking sourdough bread",
           "Acoustic guitar",
         ],
-        correctIndex: 2,
+        correctIndex: 1,
         explanation:
           "Hannah asks about Leo's new pottery class and he mentions shaping wet clay.",
       },
@@ -259,11 +275,11 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         question: "What drink does Hannah choose for brunch?",
         options: [
           "Iced oat latte",
-          "Freshly squeezed grapefruit juice",
           "Sparkling mineral water",
-          "Hot chamomile tea",
+          "Freshly squeezed grapefruit juice",
+          "Hot chamomile and lavender herbal tea",
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           "Hannah prefers freshly squeezed grapefruit juice instead of coffee.",
       },
@@ -299,11 +315,11 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         example: "The medium wool sleeves ran shorter than expected.",
       },
       {
-        word: "store credit",
-        ipa: "/stɔːr ˈkred.ɪt/",
-        pos: "noun",
-        vietnamese: "phiếu tích điểm / hoàn tiền mua tại cửa hàng",
-        example: "Without a paper receipt, we issue instant store credit.",
+        word: "spotless",
+        ipa: "/ˈspɒt.ləs/",
+        pos: "adj",
+        vietnamese: "sạch bong, không tì vết, hoàn hảo",
+        example: "The jumper came back completely spotless with all tags intact.",
       },
     ],
     sentences: [
@@ -312,70 +328,70 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "Excuse me, could I exchange this navy wool jumper I purchased three days ago?",
         vietnamese:
           "Xin lỗi bạn, mình có thể đổi chiếc áo len xanh navy mua cách đây ba ngày được không?",
-        ipa: "/ɪkˈskjuːs miː, kʊd aɪ ɪksˈtʃeɪndʒ ðɪs ˈneɪvi wʊl ˈdʒʌmpər aɪ ˈpɜːrtʃəst θriː deɪz əˈɡoʊ?/",
+        ipa: "/ɪkˈskjuːz miː, kʊd aɪ ɪksˈtʃeɪndʒ ðɪs ˈneɪvi wʊl ˈdʒʌmpə aɪ ˈpɜːtʃəst θriː deɪz əˈɡəʊ?/",
       },
       {
         speaker: "Clerk",
         text: "Certainly! May I check your printed receipt and make sure the swing tags remain attached?",
         vietnamese:
           "Chắc chắn rồi ạ! Cho mình xem hóa đơn giấy và kiểm tra nhãn mác vẫn còn nguyên trên áo nhé?",
-        ipa: "/ˈsɜːrtənli! meɪ aɪ tʃek jɔːr ˈprɪntɪd rɪˈsiːt ənd meɪk ʃʊr ðə swɪŋ tæɡz rɪˈmeɪn əˈtætʃt?/",
+        ipa: "/ˈsɜːtənli! meɪ aɪ tʃek jɔː ˈprɪntɪd rɪˈsiːt ənd meɪk ʃʊə ðə swɪŋ tæɡz rɪˈmeɪn əˈtætʃt?/",
       },
       {
         speaker: "Customer",
         text: "Both tags are completely intact, and the original receipt is folded inside the paper bag.",
         vietnamese:
           "Cả hai tem mác vẫn còn nguyên vẹn, còn hóa đơn gốc mình gấp gọn trong túi giấy đây ạ.",
-        ipa: "/boʊθ tæɡz ɑːr kəmˈpliːtli ˌɪnˈtækt, ənd ði ərˈɪdʒənəl rɪˈsiːt ɪz ˈfoʊldəd ˌɪnˈsaɪd ðə ˈpeɪpər bæɡ./",
+        ipa: "/bəʊθ tæɡz ɑː kəmˈpliːtli ˌɪnˈtækt, ənd ði əˈrɪdʒənəl rɪˈsiːt ɪz ˈfəʊldəd ˌɪnˈsaɪd ðə ˈpeɪpə bæɡ./",
       },
       {
         speaker: "Clerk",
         text: "Lovely, everything looks spotless. Was the medium size a bit snug across the shoulders?",
         vietnamese:
           "Tuyệt vời, áo vẫn sạch tinh tươm. Áo size M hơi ôm vai quá đúng không bạn?",
-        ipa: "/ˈlʌvli, ˈevriˌθɪŋ lʊks ˈspɑːtləs. wɑːz ðə ˈmiːdiəm saɪz ə bɪt snʌɡ əˈkrɔːs ðə ˈʃoʊldərz?/",
+        ipa: "/ˈlʌvli, ˈevriˌθɪŋ lʊks ˈspɒtləs. wɒz ðə ˈmiːdiəm saɪz ə bɪt snʌɡ əˈkrɒs ðə ˈʃəʊldəz?/",
       },
       {
         speaker: "Customer",
         text: "Slightly snug in the shoulders, yes, and the sleeves feel a touch short when I reach forward.",
         vietnamese:
           "Đúng rồi, phần vai hơi chật một chút còn tay áo hơi ngắn khi mình giơ tay về phía trước.",
-        ipa: "/ˈslaɪtli snʌɡ ɪn ðə ˈʃoʊldərz, jes, ənd ðə sliːvz fiːl ə tʌtʃ ʃɔːrt wen aɪ riːtʃ ˈfɔːrwərd./",
+        ipa: "/ˈslaɪtli snʌɡ ɪn ðə ˈʃəʊldəz, jes, ənd ðə sliːvz fiːl ə tʌtʃ ʃɔːt wen aɪ riːtʃ ˈfɔːwəd./",
       },
       {
         speaker: "Clerk",
         text: "We still carry the exact same merino weave in size large on the central knitwear rack.",
         vietnamese:
           "Cửa hàng vẫn còn đúng mẫu len merino này size L ngay ở giá đồ dệt kim trung tâm đó ạ.",
-        ipa: "/wiː stɪl ˈkæri ði ɪɡˈzækt seɪm mərˈiːnoʊ wiːv ɪn saɪz lɑːrdʒ ɑːn ðə ˈsentrəl ˈnɪˌtwer ræk./",
+        ipa: "/wiː stɪl ˈkæri ði ɪɡˈzækt seɪm mərˈiːnəʊ wiːv ɪn saɪz lɑːdʒ ɒn ðə ˈsentrəl ˈnɪtweə ræk./",
       },
       {
         speaker: "Customer",
         text: "Could I also glance at the forest green cardigan hanging beside it before deciding?",
         vietnamese:
           "Mình có thể xem qua chiếc áo cardigan màu xanh rêu treo ngay cạnh trước khi chốt không?",
-        ipa: "/kʊd aɪ ˈɔːlsoʊ ɡlæns æt ðə ˈfɔːrəst ɡriːn ˈkɑːrdɪɡən ˈhæŋɪŋ bɪˈsaɪd ɪt bɪˈfɔːr ˌdɪˈsaɪdɪŋ?/",
+        ipa: "/kʊd aɪ ˈɔːlsəʊ ɡlæns æt ðə ˈfɒrɪst ɡriːn ˈkɑːdɪɡən ˈhæŋɪŋ bɪˈsaɪd ɪt bɪˈfɔː ˌdɪˈsaɪdɪŋ?/",
       },
       {
         speaker: "Clerk",
         text: "Of course, take both sizes into fitting room four and tell me which shade fits better.",
         vietnamese:
           "Dạ được chứ, bạn cứ mang cả hai chiếc vào phòng thử số bốn rồi báo mình màu nào vừa hơn nhé.",
-        ipa: "/ʌv kɔːrs, teɪk boʊθ ˈsaɪzəz ˈɪntu ˈfɪtɪŋ ruːm fɔːr ənd tel miː wɪtʃ ʃeɪd fɪts ˈbetər./",
+        ipa: "/ɒv kɔːs, teɪk bəʊθ ˈsaɪzəz ˈɪntu ˈfɪtɪŋ ruːm fɔː ənd tel miː wɪtʃ ʃeɪd fɪts ˈbetə./",
       },
       {
         speaker: "Customer",
         text: "Thanks! The forest green medium sits comfortably on my shoulders, so I will take that one.",
         vietnamese:
           "Cảm ơn bạn! Chiếc xanh rêu size M mặc vừa vặn phần vai lắm, mình chốt lấy chiếc đó nhé.",
-        ipa: "/θæŋks! ðə ˈfɔːrəst ɡriːn ˈmiːdiəm sɪts ˈkʌmfərtəbli ɑːn maɪ ˈʃoʊldərz, soʊ aɪ wɪl teɪk ðæt wʌn./",
+        ipa: "/θæŋks! ðə ˈfɒrɪst ɡriːn ˈmiːdiəm sɪts ˈkʌmfətəbli ɒn maɪ ˈʃəʊldəz, səʊ aɪ wɪl teɪk ðæt wʌn./",
       },
       {
         speaker: "Clerk",
-        text: "Wonderful choice—since the prices match, I will print your updated exchange slip in ten seconds.",
+        text: "Wonderful choice, since the prices match, I will print your updated exchange slip in ten seconds.",
         vietnamese:
           "Lựa chọn chuẩn quá ạ—vì hai mẫu đồng giá nên mình in phiếu đổi hàng mới cho bạn trong mười giây nhé.",
-        ipa: "/ˈwʌndərfəl tʃɔɪs sɪns ðə ˈpraɪsəz mætʃ, aɪ wɪl prɪnt jɔːr əpˈdeɪtɪd ɪksˈtʃeɪndʒ slɪp ɪn ten ˈsekəndz./",
+        ipa: "/ˈwʌndəfəl tʃɔɪs, sɪns ðə ˈpraɪsəz mætʃ, aɪ wɪl prɪnt jɔː əpˈdeɪtɪd ɪksˈtʃeɪndʒ slɪp ɪn ten ˈsekəndz./",
       },
     ],
     quizzes: [
@@ -383,23 +399,23 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         question: "Why does the customer want to exchange the navy jumper?",
         options: [
           "A button fell off",
-          "The fabric faded after washing",
-          "The shoulders are snug and the sleeves are slightly short",
+          "The fabric color faded completely after its very first machine washing",
           "The zipper broke on the first day",
+          "The shoulders are snug and the sleeves are slightly short",
         ],
-        correctIndex: 2,
+        correctIndex: 3,
         explanation:
           "The customer explains the shoulders are slightly snug and the sleeves feel short.",
       },
       {
         question: "Which alternative color catches the customer's eye?",
         options: [
-          "Charcoal grey",
           "Forest green cardigan",
+          "Charcoal grey",
           "Burgundy turtleneck",
           "Cream cable-knit vest",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "The customer asks to look at the forest green cardigan hanging nearby.",
       },
@@ -408,7 +424,7 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         options: [
           "Fitting room two",
           "Fitting room four",
-          "Fitting room one",
+          "Try fitting room one near the back corner",
           "Fitting room six",
         ],
         correctIndex: 1,
@@ -428,7 +444,7 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       {
         word: "non-drowsy",
         ipa: "/ˌnɑːnˈdraʊ.zi/",
-        pos: "adjective",
+        pos: "adj",
         vietnamese: "không gây buồn ngủ",
         example: "Choose the non-drowsy daytime formula before driving.",
       },
@@ -520,7 +536,7 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       },
       {
         speaker: "Pharmacist",
-        text: "Of course—your receipt is inside the paper bag, and feel better before tomorrow morning!",
+        text: "Of course, your receipt is inside the paper bag, and feel better before tomorrow morning!",
         vietnamese:
           "Được ngay ạ—hóa đơn chị bỏ trong túi giấy rồi nha, chúc em sớm khỏe trước sáng mai!",
         ipa: "/ʌv kɔːrs jɔːr rɪˈsiːt ɪz ˌɪnˈsaɪd ðə ˈpeɪpər bæɡ, ənd fiːl ˈbetər bɪˈfɔːr təˈmɑːˌroʊ ˈmɔːrnɪŋ!/",
@@ -531,11 +547,11 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         question: "Why does the customer need non-drowsy medicine?",
         options: [
           "They are heading to a gym competition",
+          "They plan to drive carefully across the neighboring state overnight",
           "They have two client presentations later today",
-          "They plan to drive across state overnight",
           "They dislike herbal tea flavors",
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           "The customer says they have two client presentations scheduled later today.",
       },
@@ -544,22 +560,22 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         options: [
           "Maximum two tablets per day",
           "Maximum three tablets per day",
+          "Take one soothing capsule every two hours until bedtime tonight",
           "Do not exceed four tablets in twenty-four hours",
-          "Take every two hours until bedtime",
         ],
-        correctIndex: 2,
+        correctIndex: 3,
         explanation:
           "The pharmacist instructs not exceeding four tablets in any twenty-four-hour period.",
       },
       {
         question: "What companion item helps soothe the scratchy throat?",
         options: [
-          "Saline eye drops",
           "Herbal honey lozenges",
+          "Saline eye drops",
           "Cold compress patches",
           "Vitamin D gummies",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "The pharmacist recommends pairing the tablets with herbal honey lozenges.",
       },
@@ -576,14 +592,14 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       {
         word: "split the bill",
         ipa: "/splɪt ðə bɪl/",
-        pos: "verb phrase",
+        pos: "phrase",
         vietnamese: "chia đều hóa đơn",
         example: "We split the grocery bill evenly on a shared spreadsheet.",
       },
       {
         word: "pantry staples",
         ipa: "/ˈpæn.tri ˈsteɪ.pəlz/",
-        pos: "noun phrase",
+        pos: "phrase",
         vietnamese: "đồ khô thiết yếu trong bếp",
         example: "Olive oil, rice, and dish soap count as pantry staples.",
       },
@@ -633,7 +649,7 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       },
       {
         speaker: "Maya",
-        text: "Great call—we can snap photos of supermarket receipts into our group chat and split the cost monthly.",
+        text: "Great call, we can snap photos of supermarket receipts into our group chat and split the cost monthly.",
         vietnamese:
           "Ý hay đó—tụi mình chụp ảnh hóa đơn siêu thị gửi vào nhóm chat rồi cuối tháng chia tiền một lần.",
         ipa: "/ɡreɪt kɔːl wiː kæn snæp ˈfoʊˌtoʊz ʌv ˈsuːpərˌmɑːrkɪt rɪˈsiːts ˈɪntu ˈaʊər ɡruːp tʃæt ənd splɪt ðə kɑːst ˈmʌnθli./",
@@ -693,7 +709,7 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
           "By paying cash upfront every morning",
           "By taking turns buying everything alone",
           "By posting supermarket receipts in chat and splitting monthly",
-          "By excluding paper towels from shared supplies",
+          "By intentionally excluding paper towels from all shared household supplies",
         ],
         correctIndex: 2,
         explanation:
@@ -702,12 +718,12 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       {
         question: "What do labeled green containers in the refrigerator indicate?",
         options: [
-          "Expired ingredients ready for compost",
+          "Leftover expired ingredients packed and ready for garden compost",
           "Food reserved strictly for guests",
-          "Food anyone in the apartment is welcome to finish",
           "Raw meat kept frozen until Sunday",
+          "Food anyone in the apartment is welcome to finish",
         ],
-        correctIndex: 2,
+        correctIndex: 3,
         explanation:
           "Labeled green containers indicate food anyone in the household may finish.",
       },
@@ -722,11 +738,11 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
     tags: ["Gym", "Fitness", "Yoga", "Lifestyle"],
     vocab: [
       {
-        word: "off-peak",
-        ipa: "/ˌɒfˈpiːk/",
-        pos: "adjective",
-        vietnamese: "giờ thấp điểm / vắng khách",
-        example: "Off-peak gym memberships cost twenty percent less.",
+        word: "mobility",
+        ipa: "/məʊˈbɪl.ə.ti/",
+        pos: "noun",
+        vietnamese: "độ linh hoạt khớp, sự dẻo dai",
+        example: "Weekend mobility yoga sessions help ease stiff shoulders.",
       },
       {
         word: "induction",
@@ -745,7 +761,7 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       {
         word: "complimentary",
         ipa: "/ˌkɒm.plɪˈmen.tər.i/",
-        pos: "adjective",
+        pos: "adj",
         vietnamese: "miễn phí kèm theo",
         example: "Locker towels and chilled lemon water are complimentary.",
       },
@@ -756,82 +772,82 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "Welcome to Harbour Fitness! Are you interested in weights training, group studio classes, or a combination?",
         vietnamese:
           "Chào mừng bạn đến Harbour Fitness! Bạn muốn tập tạ, lớp học theo nhóm hay kết hợp cả hai ạ?",
-        ipa: "/ˈwelkəm tuː ˈhɑːrbər ˈfɪtnəs! ɑːr juː ˈɪntrəstɪd ɪn weɪts ˈtreɪnɪŋ, ɡruːp ˈstuːdiˌoʊ ˈklæsəz, ɔːr ə ˌkɑːmbəˈneɪʃən?/",
+        ipa: "/ˈwelkəm tuː ˈhɑːbə ˈfɪtnəs! ɑː juː ˈɪntrəstɪd ɪn weɪts ˈtreɪnɪŋ, ɡruːp ˈstjuːdiəʊ ˈklɑːsəz, ɔː ə ˌkɒmbəˈneɪʃən?/",
       },
       {
         speaker: "Visitor",
         text: "Mostly evening strength machines plus two relaxing mobility yoga sessions on weekends if schedules align.",
         vietnamese:
           "Chủ yếu mình tập máy sức bền buổi tối kèm hai buổi yoga giãn cơ thư giãn cuối tuần nếu khớp lịch.",
-        ipa: "/ˈmoʊstli ˈiːvnɪŋ streŋkθ məˈʃiːnz plʌs tuː rɪˈlæksɪŋ moʊˈbɪləti ˈjoʊɡə ˈseʃənz ɑːn ˈwiːˌkendz ɪf ˈskedʒʊlz əˈlaɪn./",
+        ipa: "/ˈməʊstli ˈiːvnɪŋ streŋkθ məˈʃiːnz plʌs tuː rɪˈlæksɪŋ məʊˈbɪləti ˈjəʊɡə ˈseʃənz ɒn ˈwiːˌkendz ɪf ˈʃedjuːlz əˈlaɪn./",
       },
       {
         speaker: "Receptionist",
         text: "Our all-access rolling pass covers every barbell zone, spin studio, and Saturday morning vinyasa class.",
         vietnamese:
           "Gói toàn khu theo tháng của bên mình bao gồm khu tạ đòn, phòng đạp xe và cả lớp yoga sáng thứ Bảy.",
-        ipa: "/ˈaʊər ɔːl ˈækˌses ˈroʊlɪŋ pæs ˈkʌvərz ˈevəri ˈbɑːrˌbel zoʊn, spɪn ˈstuːdiˌoʊ, ənd ˈsætərdi ˈmɔːrnɪŋ vɪnˈjɑːsə klæs./",
+        ipa: "/ˈaʊə ɔːl ˈækˌses ˈrəʊlɪŋ pɑːs ˈkʌvəz ˈevri ˈbɑːˌbel zəʊn, spɪn ˈstjuːdiəʊ, ənd ˈsætədeɪ ˈmɔːnɪŋ vɪnˈjɑːsə klɑːs./",
       },
       {
         speaker: "Visitor",
         text: "Does the monthly pass lock members into a full-year contract with hefty cancellation penalties?",
         vietnamese:
           "Gói tháng này có ràng buộc hợp đồng cả năm kèm phí phạt hủy hợp đồng cao không bạn?",
-        ipa: "/dʌz ðə ˈmʌnθli pæs lɑːk ˈmembərz ˈɪntu ə fʊl jɪr ˈkɑːnˌtrækt wɪð ˈhefti ˌkænsəˈleɪʃən ˈpenəltiz?/",
+        ipa: "/dʌz ðə ˈmʌnθli pɑːs lɒk ˈmembəz ˈɪntu ə fʊl jɪə ˈkɒnˌtrækt wɪð ˈhefti ˌkænsəˈleɪʃən ˈpenəltiz?/",
       },
       {
         speaker: "Receptionist",
-        text: "Not at all—you only give fourteen days' digital notice before your next billing date with zero penalty fees.",
+        text: "Not at all, you only give fourteen days' digital notice before your next billing date with zero penalty fees.",
         vietnamese:
           "Không hề đâu ạ—bạn chỉ cần báo hủy online trước ngày gia hạn 14 ngày là được, không tốn phí phạt.",
-        ipa: "/nɑːt æt ɔːl juː ˈoʊnli ɡɪv ˈfɔːrˈtiːn deɪz ˈdɪdʒətəl ˈnoʊtəs bɪˈfɔːr jɔːr nekst ˈbɪlɪŋ deɪt wɪð ˈzɪroʊ ˈpenəlti fiːz./",
+        ipa: "/nɒt æt ɔːl, juː ˈəʊnli ɡɪv ˈfɔːˈtiːn deɪz ˈdɪdʒətəl ˈnəʊtəs bɪˈfɔː jɔː nekst ˈbɪlɪŋ deɪt wɪð ˈzɪrəʊ ˈpenəlti fiːz./",
       },
       {
         speaker: "Visitor",
         text: "That flexibility helps when work trips pull me out of town for a couple of weeks.",
         vietnamese:
           "Sự linh hoạt như vậy rất tiện mỗi lúc mình phải đi công tác xa vài tuần.",
-        ipa: "/ðæt ˌfleksəˈbɪləti helps wen wɜːrk trɪps pʊl miː aʊt ʌv taʊn fɔːr ə ˈkʌpəl ʌv wiːks./",
+        ipa: "/ðæt ˌfleksəˈbɪləti helps wen wɜːk trɪps pʊl miː aʊt ɒv taʊn fɔː ə ˈkʌpəl ɒv wiːks./",
       },
       {
         speaker: "Receptionist",
         text: "We also include a complimentary forty-minute coach induction so you feel confident adjusting every cable machine.",
         vietnamese:
           "Bên mình còn tặng kèm một buổi hướng dẫn 40 phút cùng HLV để bạn tự tin chỉnh mọi máy kéo cáp.",
-        ipa: "/wiː ˈɔːlsoʊ ˌɪnˈkluːd ə ˌkɑːmpləˈmentəri ˈfɔːrti ˈmɪnət koʊtʃ ˌɪnˈdʌkʃən soʊ juː fiːl ˈkɑːnfədənt əˈdʒʌstɪŋ ˈevəri ˈkeɪbəl məˈʃiːn./",
+        ipa: "/wiː ˈɔːlsəʊ ˌɪnˈkluːd ə ˌkɑːmpləˈmentəri ˈfɔːti ˈmɪnət kəʊtʃ ˌɪnˈdʌkʃən səʊ juː fiːl ˈkɑːnfədənt əˈdʒʌstɪŋ ˈevri ˈkeɪbəl məˈʃiːn./",
       },
       {
         speaker: "Visitor",
         text: "Book me for the Wednesday induction at seven, and I will tap my debit card right away.",
         vietnamese:
           "Đặt giúp mình buổi hướng dẫn lúc bảy giờ tối thứ Tư nhé, mình chạm thẻ thanh toán ngay đây.",
-        ipa: "/bʊk miː fɔːr ðə ˈwenzdi ˌɪnˈdʌkʃən æt ˈsevən, ənd aɪ wɪl tæp maɪ ˈdebɪt kɑːrd raɪt əˈweɪ./",
+        ipa: "/bʊk miː fɔː ðə ˈwenzdi ˌɪnˈdʌkʃən æt ˈsevən, ənd aɪ wɪl tæp maɪ ˈdebɪt kɑːd raɪt əˈweɪ./",
       },
       {
         speaker: "Receptionist",
-        text: "Your membership keyfob is activated—just scan it at the turnstile and bring clean indoor trainers.",
+        text: "Your membership keyfob is activated, just scan it at the turnstile and bring clean indoor trainers.",
         vietnamese:
-          "Thẻ từ hội viên của bạn đã kích hoạt xong—tới cửa bạn quét mã rồi nhớ mang giày tập sạch trong nhà nhé.",
-        ipa: "/jɔːr ˈmembərˌʃɪp ˈkiːˌfɑːb ɪz ˈæktəˌveɪtɪd dʒʌst skæn ɪt æt ðə ˈtɜːrnˌstaɪl ənd brɪŋ kliːn ˈɪnˌdɔːr ˈtreɪnərz./",
+          "Thẻ từ hội viên của bạn đã kích hoạt xong, tới cửa bạn quét mã rồi nhớ mang giày tập sạch trong nhà nhé.",
+        ipa: "/jɔː ˈmembəˌʃɪp ˈkiːfɑːb ɪz ˈæktəˌveɪtɪd, dʒʌst skæn ɪt æt ðə ˈtɜːnˌstaɪl ənd brɪŋ kliːn ˈɪnˌdɔː ˈtreɪnəz./",
       },
       {
         speaker: "Visitor",
         text: "Got it! Looking forward to meeting Coach Dan and starting a steady midweek routine.",
         vietnamese:
           "Mình rõ rồi! Rất mong gặp HLV Dan để bắt đầu thói quen tập đều giữa tuần.",
-        ipa: "/ɡɑːt ɪt! ˈlʊkɪŋ ˈfɔːrwərd tuː ˈmiːtɪŋ koʊtʃ dæn ənd ˈstɑːrtɪŋ ə ˈstedi ˈmɪˌdwiːk ruˈtiːn./",
+        ipa: "/ɡɒt ɪt! ˈlʊkɪŋ ˈfɔːwəd tuː ˈmiːtɪŋ kəʊtʃ dæn ənd ˈstɑːtɪŋ ə ˈstedi ˈmɪˌdwiːk ruˈtiːn./",
       },
     ],
     quizzes: [
       {
         question: "What workout routine does the visitor prefer?",
         options: [
-          "Early morning lap swimming only",
           "Evening strength machines plus weekend mobility yoga",
-          "Competitive boxing five nights a week",
+          "Early morning lap swimming only",
+          "Competitive boxing workouts scheduled five consecutive nights every week",
           "Afternoon outdoor bootcamps",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "The visitor prefers evening strength machines and two weekend mobility yoga sessions.",
       },
@@ -839,11 +855,11 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         question: "How much notice is needed to cancel the rolling monthly membership?",
         options: [
           "Three months' written letter",
-          "Sixty days in person",
           "Fourteen days' digital notice before billing",
+          "Sixty days in person",
           "No cancellation allowed within the first year",
         ],
-        correctIndex: 2,
+        correctIndex: 1,
         explanation:
           "The receptionist states members give fourteen days' digital notice with zero penalty fees.",
       },
@@ -851,11 +867,11 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         question: "What complimentary bonus comes with signing up?",
         options: [
           "A free heart-rate smartwatch",
+          "Two full complimentary weeks of protein recovery shakes",
           "A forty-minute coach induction",
-          "Two weeks of protein shakes",
           "Valet underground parking",
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           "The studio includes a complimentary forty-minute coach induction.",
       },
@@ -872,7 +888,7 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       {
         word: "peanut allergy",
         ipa: "/ˈpiː.nʌt ˈæl.ə.dʒi/",
-        pos: "noun phrase",
+        pos: "phrase",
         vietnamese: "dị ứng đậu phộng",
         example: "Always alert kitchen staff about any severe peanut allergy.",
       },
@@ -893,7 +909,7 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       {
         word: "mild",
         ipa: "/maɪld/",
-        pos: "adjective",
+        pos: "adj",
         vietnamese: "ít cay, vị dịu nhẹ",
         example: "Please make the green curry mild with extra basil.",
       },
@@ -904,70 +920,70 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "Good evening, Lotus Noodle Kitchen speaking. Would you like home delivery or counter collection tonight?",
         vietnamese:
           "Xin chào, quán mì Lotus đây ạ. Tối nay quý khách đặt giao tận nhà hay ghé quầy lấy đồ ạ?",
-        ipa: "/ɡʊd ˈiːvnɪŋ, ˈloʊtəs ˈnuːdəl ˈkɪtʃən ˈspiːkɪŋ. wʊd juː laɪk hoʊm dɪˈlɪvəri ɔːr ˈkaʊntər kəˈlekʃən təˈnaɪt?/",
+        ipa: "/ɡʊd ˈiːvnɪŋ, ˈləʊtəs ˈnuːdəl ˈkɪtʃən ˈspiːkɪŋ. wʊd juː laɪk həʊm dɪˈlɪvəri ɔː ˈkaʊntə kəˈlekʃən təˈnaɪt?/",
       },
       {
         speaker: "Caller",
         text: "Counter collection, please, because I live just around the corner and want everything piping hot.",
         vietnamese:
           "Cho mình ghé quầy lấy nha, vì nhà mình ngay góc phố và muốn đồ ăn còn nóng hổi.",
-        ipa: "/ˈkaʊntər kəˈlekʃən, pliːz, bɪˈkɔːz aɪ lɪv dʒʌst ərˈaʊnd ðə ˈkɔːrnər ənd wɑːnt ˈevriˌθɪŋ ˈpaɪpɪŋ hɑːt./",
+        ipa: "/ˈkaʊntə kəˈlekʃən, pliːz, bɪˈkɔːz aɪ lɪv dʒʌst əˈraʊnd ðə ˈkɔːnə ənd wɒnt ˈevriˌθɪŋ ˈpaɪpɪŋ hɒt./",
       },
       {
         speaker: "Staff",
-        text: "Wonderful—our chefs can have your order bagged and sealed in roughly twenty minutes.",
+        text: "Wonderful, our chefs can have your order bagged and sealed in roughly twenty minutes.",
         vietnamese:
           "Tuyệt vời—đầu bếp bên mình sẽ đóng gói niêm phong xong trong khoảng hai mươi phút nữa.",
-        ipa: "/ˈwʌndərfəl ˈaʊər ʃefs kæn hæv jɔːr ˈɔːrdər bæɡd ənd siːld ɪn ˈrʌfli ˈtwenti ˈmɪnəts./",
+        ipa: "/ˈwʌndəfəl, ˈaʊə ʃefs kæn hæv jɔː ˈɔːdə bæɡd ənd siːld ɪn ˈrʌfli ˈtwenti ˈmɪnəts./",
       },
       {
         speaker: "Caller",
         text: "Before I list the dishes, one family member has a severe peanut and sesame allergy.",
         vietnamese:
           "Trước khi mình đọc món, nhà mình có một người bị dị ứng rất nặng với đậu phộng và mè.",
-        ipa: "/bɪˈfɔːr aɪ lɪst ðə ˈdɪʃəz, wʌn ˈfæməli ˈmembər hæz ə səˈvɪr ˈpiːnət ənd ˈsesəmi ˈælərdʒi./",
+        ipa: "/bɪˈfɔː aɪ lɪst ðə ˈdɪʃəz, wʌn ˈfæməli ˈmembə hæz ə səˈvɪə ˈpiːnət ənd ˈsesəmi ˈælədʒi./",
       },
       {
         speaker: "Staff",
-        text: "Thank you for flagging that early—our cooks sanitize a separate wok to guarantee zero allergen cross-contact.",
+        text: "Thank you for flagging that early, our cooks sanitize a separate wok to guarantee zero allergen cross-contact.",
         vietnamese:
-          "Cảm ơn bạn đã báo trước—bếp bên mình sẽ vệ sinh kỹ và dùng chảo riêng hoàn toàn để đảm bảo không lẫn chất gây dị ứng.",
-        ipa: "/θæŋk juː fɔːr ˈflæɡɪŋ ðæt ˈɜːrli ˈaʊər kʊks ˈsænɪˌtaɪz ə ˈsepərˌeɪt wɑːk tuː ˌɡerənˈtiː ˈzɪroʊ ˈælərdʒən krɔːs ˈkɑːnˌtækt./",
+          "Cảm ơn bạn đã báo trước, bếp bên mình sẽ vệ sinh kỹ và dùng chảo riêng hoàn toàn để đảm bảo không lẫn chất gây dị ứng.",
+        ipa: "/θæŋk juː fɔː ˈflæɡɪŋ ðæt ˈɜːli, ˈaʊə kʊks ˈsænɪˌtaɪz ə ˈsepərˌeɪt wɑːk tuː ˌɡærənˈtiː ˈzɪərəʊ ˈælədʒən krɒs ˈkɒnˌtækt./",
       },
       {
         speaker: "Caller",
         text: "That reassures me so much! Let us order crispy lemongrass tofu and mild garlic stir-fried noodles.",
         vietnamese:
           "Nghe vậy mình yên tâm hẳn! Cho mình một phần đậu hũ sả giòn và mì xào tỏi vị nhẹ nhé.",
-        ipa: "/ðæt ˌriːəˈʃʊrz miː soʊ mʌtʃ! let ʌs ˈɔːrdər ˈkrɪspi ˈlemənˌɡræs ˈtoʊfu ənd maɪld ˈɡɑːrlɪk stɜːr fraɪd ˈnuːdəlz./",
+        ipa: "/ðæt ˌriːəˈʃʊəz miː səʊ mʌtʃ! let ʌs ˈɔːdə ˈkrɪspi ˈlemənˌɡræs ˈtəʊfu ənd maɪld ˈɡɑːlɪk stɜː fraɪd ˈnuːdəlz./",
       },
       {
         speaker: "Staff",
         text: "Got both dishes noted cleanly with bright red allergy labels stapled across your ticket.",
         vietnamese:
           "Mình đã ghi rõ cả hai món kèm tem đỏ lưu ý dị ứng dập ghim ngay trên phiếu bếp rồi ạ.",
-        ipa: "/ɡɑːt boʊθ ˈdɪʃəz ˈnoʊtəd ˈkliːnli wɪð braɪt red ˈælərdʒi ˈleɪbəlz ˈsteɪpəld əˈkrɔːs jɔːr ˈtɪkət./",
+        ipa: "/ɡɒt bəʊθ ˈdɪʃəz ˈnəʊtəd ˈkliːnli wɪð braɪt red ˈælədʒi ˈleɪbəlz ˈsteɪpəld əˈkrɒs jɔː ˈtɪkət./",
       },
       {
         speaker: "Caller",
         text: "Brilliant, I will stroll down at six forty-five and settle the total with contactless payment.",
         vietnamese:
           "Tuyệt quá, sáu giờ bốn lăm mình sẽ đi bộ xuống lấy và thanh toán chạm không tiếp xúc luôn.",
-        ipa: "/ˈbrɪljənt, aɪ wɪl stroʊl daʊn æt sɪks ˈfɔːrtiˌfaɪv ənd ˈsetəl ðə ˈtoʊtəl wɪð ˈkɑːntæktˌles ˈpeɪmənt./",
+        ipa: "/ˈbrɪljənt, aɪ wɪl strəʊl daʊn æt sɪks ˈfɔːti faɪv ənd ˈsetəl ðə ˈtəʊtəl wɪð ˈkɑːntæktˌles ˈpeɪmənt./",
       },
       {
         speaker: "Staff",
-        text: "We appreciate your patience during dinner rush—look for order forty-two at the pickup window.",
+        text: "We appreciate your patience during dinner rush, look for order forty-two at the pickup window.",
         vietnamese:
-          "Cảm ơn bạn đã chờ chút vào giờ cao điểm tối—bạn ghé quầy nhận đồ đọc mã đơn số bốn hai nhé.",
-        ipa: "/wiː əˈpriːʃiˌeɪt jɔːr ˈpeɪʃəns ˈdʊrɪŋ ˈdɪnər rʌʃ lʊk fɔːr ˈɔːrdər ˈfɔːrti tuː æt ðə ˈpɪˌkʌp ˈwɪndoʊ./",
+          "Cảm ơn bạn đã chờ chút vào giờ cao điểm tối, bạn ghé quầy nhận đồ đọc mã đơn số bốn hai nhé.",
+        ipa: "/wiː əˈpriːʃiˌeɪt jɔː ˈpeɪʃəns ˈdʊrɪŋ ˈdɪnə rʌʃ, lʊk fɔː ˈɔːdə ˈfɔːti tuː æt ðə ˈpɪˌkʌp ˈwɪndəʊ./",
       },
       {
         speaker: "Caller",
         text: "Thank you so much for taking our allergy note seriously; see your team in twenty minutes!",
         vietnamese:
           "Cảm ơn quán rất nhiều vì đã lưu ý kỹ chuyện dị ứng; hai mươi phút nữa mình ghé lấy nha!",
-        ipa: "/θæŋk juː soʊ mʌtʃ fɔːr ˈteɪkɪŋ ˈaʊər ˈælərdʒi noʊt ˈsɪriəsli; siː jɔːr tiːm ɪn ˈtwenti ˈmɪnəts!/",
+        ipa: "/θæŋk juː səʊ mʌtʃ fɔː ˈteɪkɪŋ ˈaʊə ˈælədʒi nəʊt ˈsɪriəsli siː jɔː tiːm ɪn ˈtwenti ˈmɪnəts!/",
       },
     ],
     quizzes: [
@@ -975,23 +991,23 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         question: "Why does the caller choose counter collection over delivery?",
         options: [
           "Delivery drivers are unavailable during rain",
-          "They live right around the corner and want piping hot food",
-          "Takeout counters offer a fifty percent discount",
           "Their apartment buzzer is broken",
+          "All local takeout counters offer a fifty percent evening collection discount",
+          "They live right around the corner and want piping hot food",
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           "The caller lives around the corner and prefers piping hot dishes picked up directly.",
       },
       {
         question: "Which allergens must the kitchen strictly avoid?",
         options: [
-          "Shellfish and dairy",
-          "Gluten and soy sauce",
           "Peanuts and sesame",
+          "Gluten and soy sauce",
+          "Shellfish and dairy",
           "Chili peppers and cilantro",
         ],
-        correctIndex: 2,
+        correctIndex: 0,
         explanation:
           "The caller mentions a severe allergy to peanuts and sesame.",
       },
@@ -1020,36 +1036,36 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       {
         word: "security deposit",
         ipa: "/sɪˈkjʊr.ə.ti dɪˈpɑː.zɪt/",
-        pos: "noun phrase",
+        pos: "phrase",
         vietnamese: "tiền đặt cọc thuê nhà",
         example: "Refundable security deposits usually equal one month's rent.",
       },
       {
-        word: "utilities",
-        ipa: "/juːˈtɪl.ə.tiz/",
+        word: "utility",
+        ipa: "/juːˈtɪl.ə.ti/",
         pos: "noun",
-        vietnamese: "phí điện, nước, sưởi và internet",
-        example: "Ask whether water and heating utilities are included.",
+        vietnamese: "dịch vụ tiện ích (điện, nước, mạng)",
+        example: "The agent walked me through every utility detail before moving in.",
       },
       {
         word: "natural light",
         ipa: "/ˈnætʃ.ər.əl laɪt/",
-        pos: "noun phrase",
+        pos: "phrase",
         vietnamese: "ánh sáng tự nhiên",
         example: "South-facing windows bring warm natural light until sunset.",
       },
       {
-        word: "sublet",
-        ipa: "/ˈsʌb.let/",
-        pos: "verb",
-        vietnamese: "cho thuê lại căn hộ",
-        example: "Most standard leases prohibit subletting without written consent.",
+        word: "remotely",
+        ipa: "/rɪˈmoʊt.li/",
+        pos: "adv",
+        vietnamese: "làm việc từ xa",
+        example: "Working remotely three mornings a week requires reliable fiber internet.",
       },
     ],
     sentences: [
       {
         speaker: "Agent",
-        text: "Step right inside unit 4B—the south-facing living room draws generous natural light all afternoon.",
+        text: "Step right inside unit 4B, the south-facing living room draws generous natural light all afternoon.",
         vietnamese:
           "Mời bạn vào xem căn 4B nhé—phòng khách hướng nam đón nắng tự nhiên rất thoáng suốt buổi chiều.",
         ipa: "/step raɪt ˌɪnˈsaɪd ˈjuːnət fɔːr biː ðə saʊθ ˈfeɪsɪŋ ˈlɪvɪŋ ruːm drɔːz ˈdʒenərəs ˈnætʃərəl laɪt ɔːl ˌæftərˈnuːn./",
@@ -1112,7 +1128,7 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       },
       {
         speaker: "Renter",
-        text: "That timing suits my moving van nicely—thank you for walking me through every utility detail.",
+        text: "That timing suits my moving van nicely, thank you for walking me through every utility detail.",
         vietnamese:
           "Khung giờ đó khớp lịch xe chuyển đồ của mình quá—cảm ơn bạn đã giải thích cặn kẽ từng khoản phí.",
         ipa: "/ðæt ˈtaɪmɪŋ suːts maɪ ˈmuːvɪŋ væn ˈnaɪsli θæŋk juː fɔːr ˈwɔːkɪŋ miː θruː ˈevəri juˈtɪləti dɪˈteɪl./",
@@ -1122,12 +1138,12 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       {
         question: "Why does the quiet courtyard view matter to the renter?",
         options: [
-          "They host large weekend rooftop parties",
-          "They work remotely from home three mornings a week",
+          "They host large loud weekend rooftop dinner parties with guests",
           "They commute by car before sunrise",
+          "They work remotely from home three mornings a week",
           "They practice opera singing at noon",
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           "The renter appreciates the quiet courtyard because they work remotely three mornings weekly.",
       },
@@ -1136,22 +1152,22 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         options: [
           "Municipal water and trash pickup",
           "Bicycle storage and hallway cleaning",
-          "Electricity and internet",
           "Radiator heating and maintenance",
+          "Electricity and internet",
         ],
-        correctIndex: 2,
+        correctIndex: 3,
         explanation:
           "Tenants meter and pay for electricity and internet directly while water, trash, and bike storage are included.",
       },
       {
         question: "How much is the refundable security deposit?",
         options: [
-          "Half a month's rent",
           "One month's rent",
+          "Half a month's rent",
           "Three months' rent",
           "No deposit required",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "The leasing agent confirms one refundable month is held as security deposit.",
       },
@@ -1175,23 +1191,23 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       {
         word: "power cycle",
         ipa: "/ˈpaʊ.ər ˈsaɪ.kəl/",
-        pos: "verb phrase",
+        pos: "phrase",
         vietnamese: "ngắt nguồn chờ khởi động lại",
         example: "Power cycle the modem for thirty full seconds first.",
       },
       {
-        word: "engineer",
-        ipa: "/ˌen.dʒɪˈnɪər/",
+        word: "telemetry",
+        ipa: "/təˈlem.ə.tri/",
         pos: "noun",
-        vietnamese: "kỹ thuật viên lắp đặt & sửa chữa",
-        example: "A field engineer will inspect the street junction box tomorrow.",
+        vietnamese: "thông số tín hiệu đường truyền từ xa",
+        example: "Support can inspect live line telemetry right away.",
       },
       {
-        word: "bill credit",
-        ipa: "/bɪl ˈkred.ɪt/",
-        pos: "noun phrase",
-        vietnamese: "khấu trừ bù cước tháng",
-        example: "Extended outages qualify automatically for a monthly bill credit.",
+        word: "tethering",
+        ipa: "/ˈteð.ər.ɪŋ/",
+        pos: "noun",
+        vietnamese: "phát Wi-Fi chia sẻ mạng di động cho máy khác",
+        example: "Quick repairs save me from tethering my laptop all weekend.",
       },
     ],
     sentences: [
@@ -1200,70 +1216,70 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "Hello, my home broadband suddenly dropped out twenty minutes ago and the router light started blinking red.",
         vietnamese:
           "Chào bạn, mạng internet tại nhà mình tự dưng rớt cách đây hai mươi phút rồi đèn router chuyển sang nhấp nháy đỏ.",
-        ipa: "/həˈloʊ, maɪ hoʊm ˈbrɔːdˌbænd ˈsʌdənli drɑːpt aʊt ˈtwenti ˈmɪnəts əˈɡoʊ ənd ðə ˈruːtər laɪt ˈstɑːrtɪd ˈblɪŋkɪŋ red./",
+        ipa: "/həˈləʊ, maɪ həʊm ˈbrɔːdˌbænd ˈsʌdənli drɒpt aʊt ˈtwenti ˈmɪnəts əˈɡəʊ ənd ðə ˈruːtə laɪt ˈstɑːtɪd ˈblɪŋkɪŋ red./",
       },
       {
         speaker: "Support",
-        text: "Let me inspect your line telemetry right now—did a severe afternoon thunderstorm pass near your postcode?",
+        text: "Let me inspect your line telemetry right now, did a severe afternoon thunderstorm pass near your postcode?",
         vietnamese:
           "Để mình kiểm tra tín hiệu đường truyền ngay nhé—chiều nay khu vực mã bưu chính của bạn có vừa dông bão lớn không?",
-        ipa: "/let miː ˌɪnˈspekt jɔːr laɪn təˈlemətri raɪt naʊ dɪd ə səˈvɪr ˌæftərˈnuːn ˈθʌndərˌstɔːrm pæs nɪr jɔːr ˈpoʊstkoʊd?/",
+        ipa: "/let miː ˌɪnˈspekt jɔː laɪn təˈlemətri raɪt naʊ, dɪd ə səˈvɪə ˌɑːftəˈnuːn ˈθʌndəˌstɔːm pɑːs nɪə jɔː ˈpəʊstkəʊd?/",
       },
       {
         speaker: "Customer",
         text: "Heavy rain poured briefly around four, though every electrical appliance indoors kept running normally.",
         vietnamese:
           "Lúc bốn giờ có mưa to thoáng qua, nhưng mọi thiết bị điện trong nhà vẫn chạy bình thường cả.",
-        ipa: "/ˈhevi reɪn pɔːrd ˈbriːfli ərˈaʊnd fɔːr, ðoʊ ˈevəri ɪˈlektrɪkəl əˈplaɪəns ˈɪnˌdɔːrz kept ˈrʌnɪŋ ˈnɔːrməli./",
+        ipa: "/ˈhevi reɪn pɔːd ˈbriːfli əˈraʊnd fɔː, ðəʊ ˈevri ɪˈlektrɪkəl əˈplaɪəns ˈɪnˌdɔːz kept ˈrʌnɪŋ ˈnɔːməli./",
       },
       {
         speaker: "Support",
         text: "I see signal packet loss at the street junction cabinet affecting roughly twelve apartments along your lane.",
         vietnamese:
           "Mình thấy suy hao tín hiệu ngay tủ kỹ thuật ngoài phố, đang ảnh hưởng khoảng mười hai căn hộ dọc tuyến đường nhà bạn.",
-        ipa: "/aɪ siː ˈsɪɡnəl ˈpækət lɔːs æt ðə striːt ˈdʒʌŋkʃən ˈkæbənət əˈfektɪŋ ˈrʌfli twelv əˈpɑːrtmənts əˈlɔːŋ jɔːr leɪn./",
+        ipa: "/aɪ siː ˈsɪɡnəl ˈpækət lɔːs æt ðə striːt ˈdʒʌŋkʃən ˈkæbənət əˈfektɪŋ ˈrʌfli twelv əˈpɑːtmənts əˈlɔːŋ jɔː leɪn./",
       },
       {
         speaker: "Customer",
         text: "Should I still power cycle my white router wall unit, or wait for your outdoor repair crew?",
         vietnamese:
           "Mình có cần rút nguồn khởi động lại cục router trắng trên tường hay cứ đợi đội kỹ thuật ngoài trời xử lý?",
-        ipa: "/ʃʊd aɪ stɪl ˈpaʊər ˈsaɪkəl maɪ waɪt ˈruːtər wɔːl ˈjuːnət, ɔːr weɪt fɔːr jɔːr ˈaʊtˌdɔːr rɪˈper kruː?/",
+        ipa: "/ʃʊd aɪ stɪl ˈpaʊə ˈsaɪkəl maɪ waɪt ˈruːtə wɔːl ˈjuːnət, ɔː weɪt fɔː jɔː ˈaʊtˌdɔː rɪˈpeə kruː?/",
       },
       {
         speaker: "Support",
         text: "Keep the unit plugged in so remote diagnostics update instantly once our technician replaces the moisture-damaged splitter.",
         vietnamese:
           "Bạn cứ cắm điện giữ nguyên nhé để hệ thống chẩn đoán từ xa cập nhật ngay khi kỹ thuật viên thay bộ chia ẩm.",
-        ipa: "/kiːp ðə ˈjuːnət plʌɡd ɪn soʊ rɪˈmoʊt ˌdaɪəɡˈnɑːstɪks əpˈdeɪt ˈɪnstəntli wʌns ˈaʊər tekˈnɪʃən rɪˈpleɪsɪz ðə ˈmɔɪstʃər ˈdæmədʒd ˈsplɪtər./",
+        ipa: "/kiːp ðə ˈjuːnət plʌɡd ɪn səʊ rɪˈməʊt ˌdaɪəɡˈnɑːstɪks əpˈdeɪt ˈɪnstəntli wʌns ˈaʊə tekˈnɪʃən rɪˈpleɪsɪz ðə ˈmɔɪstʃə ˈdæmədʒd ˈsplɪtə./",
       },
       {
         speaker: "Customer",
         text: "How long before the neighborhood cabinet repair finishes, and will tomorrow's morning call stay uninterrupted?",
         vietnamese:
           "Sửa tủ kỹ thuật khu phố mất bao lâu nữa và cuộc họp sáng mai của mình có bị gián đoạn không bạn?",
-        ipa: "/haʊ lɔːŋ bɪˈfɔːr ðə ˈneɪbərˌhʊd ˈkæbənət rɪˈper ˈfɪnɪʃɪz, ənd wɪl təˈmɑːˌroʊz ˈmɔːrnɪŋ kɔːl steɪ ˌʌnɪntərˈʌptɪd?/",
+        ipa: "/haʊ lɒŋ bɪˈfɔː ðə ˈneɪbəˌhʊd ˈkæbənət rɪˈpeə ˈfɪnɪʃɪz, ənd wɪl təˈmɒrəʊz ˈmɔːnɪŋ kɔːl steɪ ˌʌnɪntərˈʌptɪd?/",
       },
       {
         speaker: "Support",
         text: "Our crew restores connections before nine tonight, plus we applied an automatic ten-pound credit to next month's invoice.",
         vietnamese:
           "Đội sửa sẽ khôi phục trước chín giờ tối nay, kèm bên mình đã tự động khấu trừ mười bảng vào hóa đơn tháng sau rồi nhé.",
-        ipa: "/ˈaʊər kruː rɪˈstɔːrz kəˈnekʃənz bɪˈfɔːr naɪn təˈnaɪt, plʌs wiː əˈplaɪd æn ˌɔːtəˈmætɪk ten paʊnd ˈkredət tuː nekst mʌnθs ˈɪnvɔɪs./",
+        ipa: "/ˈaʊə kruː rɪˈstɔːz kəˈnekʃənz bɪˈfɔː naɪn təˈnaɪt, plʌs wiː əˈplaɪd æn ˌɔːtəˈmætɪk ten paʊnd ˈkredət tuː nekst mʌnθs ˈɪnvɔɪs./",
       },
       {
         speaker: "Customer",
-        text: "That saves me from tethering my work laptop over mobile data all weekend—much appreciated!",
+        text: "That saves me from tethering my work laptop over mobile data all weekend, much appreciated!",
         vietnamese:
-          "Thế thì đỡ cho mình khỏi phải phát 4G cho laptop cả cuối tuần rồi—cảm ơn bạn nhiều lắm!",
-        ipa: "/ðæt seɪvz miː frʌm ˈteðərɪŋ maɪ wɜːrk ˈlæpˌtɑːp ˈoʊvər ˈmoʊbəl ˈdeɪtə ɔːl ˈwiːˌkend mʌtʃ əˈpriːʃiˌeɪtɪd!/",
+          "Thế thì đỡ cho mình khỏi phải phát 4G cho laptop cả cuối tuần rồi, cảm ơn bạn nhiều lắm!",
+        ipa: "/ðæt seɪvz miː frʌm ˈteðərɪŋ maɪ wɜːk ˈlæpˌtɑːp ˈəʊvə ˈməʊbəl ˈdeɪtə ɔːl ˈwiːˌkend, mʌtʃ əˈpriːʃiˌeɪtɪd!/",
       },
       {
         speaker: "Support",
         text: "Happy to help! You will also receive an automated SMS alert the moment your fiber signal stabilizes.",
         vietnamese:
           "Rất vui được hỗ trợ bạn! Hệ thống cũng sẽ nhắn SMS tự động ngay khoảnh khắc mạng cáp quang ổn định lại.",
-        ipa: "/ˈhæpi tuː help! juː wɪl ˈɔːlsoʊ rəˈsiːv æn ˈɔːtəˌmeɪtɪd ˌeˌseˈmes əˈlɜːrt ðə ˈmoʊmənt jɔːr ˈfaɪbər ˈsɪɡnəl ˈsteɪbəˌlaɪzəz./",
+        ipa: "/ˈhæpi tuː help! juː wɪl ˈɔːlsəʊ rəˈsiːv æn ˈɔːtəˌmeɪtɪd ˌeˌseˈmes əˈlɜːt ðə ˈməʊmənt jɔː ˈfaɪbə ˈsɪɡnəl ˈsteɪbəˌlaɪzəz./",
       },
     ],
     quizzes: [
@@ -1272,7 +1288,7 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         options: [
           "Inside the customer's unplugged laptop",
           "At the street junction cabinet serving twelve apartments",
-          "Due to an overdue monthly subscription invoice",
+          "Due to an overdue monthly broadband customer subscription billing invoice",
           "Inside a broken Ethernet cable behind the sofa",
         ],
         correctIndex: 1,
@@ -1283,11 +1299,11 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         question: "Why should the customer leave the router plugged in?",
         options: [
           "To reset the Wi-Fi password automatically",
+          "Because unplugging the wall socket completely voids the router hardware warranty",
           "So remote diagnostics update once the splitter is replaced",
-          "Because unplugging voids the router warranty",
           "To boost mobile cellular reception",
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           "Keeping the unit plugged in lets remote diagnostics update as soon as the technician replaces the splitter.",
       },
@@ -1295,11 +1311,11 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         question: "What goodwill compensation does the provider apply?",
         options: [
           "A complimentary router upgrade",
-          "An automatic ten-pound invoice credit",
-          "Three months of free streaming TV",
           "A portable 5G hotspot delivered by courier",
+          "Three months of free streaming TV",
+          "An automatic ten-pound invoice credit",
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           "Support applies an automatic ten-pound credit to the customer's next monthly invoice.",
       },
@@ -1316,30 +1332,30 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       {
         word: "impulse buying",
         ipa: "/ˈɪm.pʌls ˈbaɪ.ɪŋ/",
-        pos: "noun phrase",
+        pos: "phrase",
         vietnamese: "mua sắm bốc đồng không kế hoạch",
         example: "A forty-eight-hour cooling rule curbs late-night impulse buying.",
       },
       {
         word: "attentional clutter",
         ipa: "/əˈten.ʃən.əl ˈklʌt.ɚ/",
-        pos: "noun phrase",
+        pos: "phrase",
         vietnamese: "sự phân tán tâm trí do quá tải thông tin",
         example: "Unnecessary push notifications create constant attentional clutter.",
       },
       {
-        word: "intentional",
-        ipa: "/ɪnˈten.ʃən.əl/",
-        pos: "adjective",
-        vietnamese: "có chủ đích, chánh niệm",
-        example: "Intentional hobbies replace passive scrolling every evening.",
+        word: "decluttering",
+        ipa: "/diːˈklʌt.ər.ɪŋ/",
+        pos: "noun",
+        vietnamese: "việc dọn bỏ đồ đạc thừa thãi",
+        example: "Decluttering both closets and apps brings welcome mental clarity.",
       },
       {
-        word: "curated",
-        ipa: "/ˈkjʊr.eɪ.tɪd/",
-        pos: "adjective",
-        vietnamese: "được chọn lọc kỹ lưỡng",
-        example: "She prefers a small curated wardrobe of durable pieces.",
+        word: "algorithmic",
+        ipa: "/ˌæl.ɡəˈrɪð.mɪk/",
+        pos: "adj",
+        vietnamese: "thuộc về thuật toán gợi ý",
+        example: "Algorithmic shopping feeds often exploit late-night boredom.",
       },
     ],
     sentences: [
@@ -1366,7 +1382,7 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       },
       {
         speaker: "Marcus",
-        text: "Even trickier than physical clutter is attentional clutter—constant badge notifications fragment deep reading into restless two-minute fragments.",
+        text: "Even trickier than physical clutter is attentional clutter, constant badge notifications fragment deep reading into restless two-minute fragments.",
         vietnamese:
           "Khó gỡ hơn cả đồ đạc lộn xộn là sự xao nhãng chú ý—thông báo đỏ liên tục xé vụn việc đọc sâu thành những mẩu tập trung ngắn ngủi hai phút.",
         ipa: "/ˈiːvɪn ˈtrɪkiər ðæn ˈfɪzɪkəl ˈklʌtər ɪz əˈtenʃənəl ˈklʌtər ˈkɑːnstənt bædʒ ˌnoʊtəfəˈkeɪʃənz ˈfræɡmənt diːp ˈriːdɪŋ ˈɪntu ˈrestləs tuː ˈmɪnət ˈfræɡmənts./",
@@ -1380,7 +1396,7 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       },
       {
         speaker: "Marcus",
-        text: "Meanwhile, minimalism still honors joy—spending thoughtfully on a reliable espresso grinder or timeless hiking boots beats accumulating disposable clutter.",
+        text: "Meanwhile, minimalism still honors joy, spending thoughtfully on a reliable espresso grinder or timeless hiking boots beats accumulating disposable clutter.",
         vietnamese:
           "Trong khi đó, tối giản vẫn tôn trọng niềm vui sống—đầu tư xứng đáng cho chiếc máy xay cà phê bền hay đôi giày leo núi tốt hơn hẳn tích trữ đồ rẻ mau hỏng.",
         ipa: "/ˈmiːnˌwaɪl, ˈmɪnəməˌlɪzəm stɪl ˈɑːnərz dʒɔɪ ˈspendɪŋ ˈθɔːtfəli ɑːn ə rɪˈlaɪəbəl ˌeˈspresoʊ ˈɡraɪndər ɔːr ˈtaɪmləs ˈhaɪkɪŋ buːts biːts əˈkjuːmjəˌleɪtɪŋ dɪˈspoʊzəbəl ˈklʌtər./",
@@ -1408,9 +1424,9 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       },
       {
         speaker: "Marcus",
-        text: "I love that challenge—ninety offline minutes over morning coffee sounds surprisingly liberating right now.",
+        text: "I love that challenge, ninety offline minutes over morning coffee sounds surprisingly liberating right now.",
         vietnamese:
-          "Mình khoái thử thách đó nha—chín mươi phút rời màn hình bên ly cà phê sáng nghe thật nhẹ đầu.",
+          "Mình khoái thử thách đó nha, chín mươi phút rời màn hình bên ly cà phê sáng nghe thật nhẹ đầu.",
         ipa: "/aɪ lʌv ðæt ˈtʃæləndʒ ˈnaɪnti ˈɔːˌflaɪn ˈmɪnəts ˈoʊvər ˈmɔːrnɪŋ ˈkɑːfi saʊndz sərˈpraɪzɪŋli ˈlɪˌbɜːrˌeɪtɪŋ raɪt naʊ./",
       },
     ],
@@ -1418,12 +1434,12 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       {
         question: "How did Elena significantly reduce her nonessential monthly spending?",
         options: [
-          "By canceling all bank debit cards",
           "By imposing a forty-eight-hour cooling pause before buying",
-          "By deleting every email newsletter automatically",
+          "By canceling all bank debit cards",
+          "By deliberately deleting every promotional email newsletter automatically",
           "By shopping strictly during annual clearance weeks",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "Elena explains that adding a forty-eight-hour pause sliced her discretionary spending nearly in half.",
       },
@@ -1431,11 +1447,11 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         question: "What changed when Elena charged her phone in the hallway overnight?",
         options: [
           "Her battery lifespan doubled in two weeks",
-          "She missed early morning delivery couriers",
           "She broke the habit of reading stressful news in bed",
-          "She woke up thirty minutes later every weekday",
+          "She missed early morning delivery couriers",
+          "She woke up thirty minutes later than usual on every busy weekday morning",
         ],
-        correctIndex: 2,
+        correctIndex: 1,
         explanation:
           "Charging the phone in the hallway cured her morning habit of scrolling headlines in bed.",
       },
@@ -1445,7 +1461,7 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
           "Never purchase hobby equipment at all",
           "Replace durable boots every six months",
           "Invest thoughtfully in a few lasting items rather than disposable clutter",
-          "Avoid coffee equipment to save kitchen counter space",
+          "Avoid buying fresh coffee brewing equipment solely to save kitchen counter space",
         ],
         correctIndex: 2,
         explanation:
@@ -1471,14 +1487,14 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
       {
         word: "subtle cue",
         ipa: "/ˈsʌt.əl kjuː/",
-        pos: "noun phrase",
+        pos: "phrase",
         vietnamese: "tín hiệu giao tiếp tinh tế",
         example: "Noticing subtle cues avoids putting shy guests on the spot.",
       },
       {
         word: "dietary preference",
         ipa: "/ˈdaɪ.ə.tər.i ˈpref.ər.əns/",
-        pos: "noun phrase",
+        pos: "phrase",
         vietnamese: "khẩu vị / chế độ kiêng ăn",
         example: "Confirm dietary preferences discreetly a few days ahead.",
       },
@@ -1496,70 +1512,70 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "Hosting colleagues from three continents last weekend reminded me how unspoken etiquette shapes whether visitors feel genuinely comfortable.",
         vietnamese:
           "Đón tiếp đồng nghiệp từ ba châu lục cuối tuần qua nhắc mình nhớ phép lịch sự tinh tế ảnh hưởng lớn thế nào đến sự thoải mái thật sự của khách.",
-        ipa: "/ˈhoʊstɪŋ ˈkɑːliɡz frʌm θriː ˈkɑːntənənts læst ˈwiːˌkend riˈmaɪndɪd miː haʊ ənˈspoʊkən ˈetəkət ʃeɪps ˈweðər ˈvɪzɪtərz fiːl ˈdʒenjəwənli ˈkʌmfərtəbəl./",
+        ipa: "/ˈhəʊstɪŋ ˈkɒliɡz frʌm θriː ˈkɒntənənts lɑːst ˈwiːˌkend riˈmaɪndɪd miː haʊ ənˈspəʊkən ˈetəkət ʃeɪps ˈweðə ˈvɪzɪtəz fiːl ˈdʒenjəwənli ˈkʌmftəbəl./",
       },
       {
         speaker: "David",
-        text: "So true—even something simple like clarifying indoor footwear expectations beforehand avoids awkward pauses right at the doorstep.",
+        text: "So true, even something simple like clarifying indoor footwear expectations beforehand avoids awkward pauses right at the doorstep.",
         vietnamese:
-          "Chuẩn luôn—ngay cả việc nhắn trước quy định đi giày hay dép trong nhà thôi cũng tránh được khoảnh khắc lúng túng ngay ngưỡng cửa.",
-        ipa: "/soʊ truː ˈiːvɪn ˈsʌmθɪŋ ˈsɪmpəl laɪk ˈklerəˌfaɪɪŋ ˈɪnˌdɔːr ˈfʊˌtwer ˌekspekˈteɪʃənz bɪˈfɔːrˌhænd əˈvɔɪdz ˈɑːkwərd ˈpɔːzəz raɪt æt ðə ˈdɔːrˌstep./",
+          "Chuẩn luôn, ngay cả việc nhắn trước quy định đi giày hay dép trong nhà thôi cũng tránh được khoảnh khắc lúng túng ngay ngưỡng cửa.",
+        ipa: "/səʊ truː, ˈiːvɪn ˈsʌmθɪŋ ˈsɪmpəl laɪk ˈklerəˌfaɪɪŋ ˈɪnˌdɔː ˈfʊˌtweə ˌekspekˈteɪʃənz bɪˈfɔːˌhænd əˈvɔɪdz ˈɑːkwəd ˈpɔːzəz raɪt æt ðə ˈdɔːˌstep./",
       },
       {
         speaker: "Claire",
         text: "Confirming dietary preferences privately ahead of dinner also lets plant-based or halal guests dine effortlessly without spotlighting them.",
         vietnamese:
           "Hỏi riêng chế độ ăn uống trước bữa tối còn giúp khách ăn chay hoặc theo thực đơn riêng dùng bữa tự nhiên mà không bị chú ý quá mức.",
-        ipa: "/kənˈfɜːrmɪŋ ˈdaɪəˌteri ˈprefərənsɪz ˈpraɪvətli əˈhed ʌv ˈdɪnər ˈɔːlsoʊ lets plænt beɪst ɔːr həˈlɑːl ɡests daɪn ˈefərtləsli wɪˈθaʊt ˈspɑːtˌlaɪtɪŋ ðem./",
+        ipa: "/kənˈfɜːmɪŋ ˈdaɪəˌteri ˈprefərənsɪz ˈpraɪvətli əˈhed ɒv ˈdɪnə ˈɔːlsəʊ lets plɑːnt beɪst ɔː həˈlɑːl ɡests daɪn ˈefətləsli wɪˈθaʊt ˈspɑːtˌlaɪtɪŋ ðem./",
       },
       {
         speaker: "David",
         text: "Notice how some cultures refuse a second helping politely on principle until urged warmly twice by their host.",
         vietnamese:
           "Để ý thấy có những nền văn hóa thường lịch sự từ chối gắp thêm lần hai cho tới khi chủ nhà niềm nở mời thêm đôi lần.",
-        ipa: "/ˈnoʊtəs haʊ sʌm ˈkʌltʃərz rəˈfjuːz ə ˈsekənd ˈhelpɪŋ pəˈlaɪtli ɑːn ˈprɪnsəpəl ənˈtɪl ɜːrdʒd ˈwɔːrmli twaɪs baɪ ðer hoʊst./",
+        ipa: "/ˈnəʊtəs haʊ sʌm ˈkʌltʃəz rəfˈjuːz ə ˈsekənd ˈhelpɪŋ pəˈlaɪtli ɒn ˈprɪnsəpəl ənˈtɪl ɜːdʒd ˈwɔːmli twaɪs baɪ ðeə həʊst./",
       },
       {
         speaker: "Claire",
         text: "Yet over-insisting when another guest is authentically full feels equally pressuring, so tuning into subtle body cues matters tremendously.",
         vietnamese:
           "Nhưng nài ép quá đà khi người khác thật sự no rồi cũng tạo áp lực tương tự, nên quan sát nét biểu cảm tinh tế cực kỳ quan trọng.",
-        ipa: "/jet ˈoʊvər ˌɪnˈsɪstɪŋ wen əˈnʌðər ɡest ɪz ˌɔːˈθentɪkli fʊl fiːlz ˈiːkwəli ˈpreʃərɪŋ, soʊ ˈtuːnɪŋ ˈɪntu ˈsʌtəl ˈbɑːdi kjuːz ˈmætərz trəˈmendəsli./",
+        ipa: "/jet ˈəʊvə ˌɪnˈsɪstɪŋ wen əˈnʌðə ɡest ɪz ˌɔːˈθentɪkli fʊl fiːlz ˈiːkwəli ˈpreʃərɪŋ, səʊ ˈtuːnɪŋ ˈɪntu ˈsʌtəl ˈbɒdi kjuːz ˈmætəz trəˈmendəsli./",
       },
       {
         speaker: "David",
         text: "Stepping back from over-choreographed hosting lets table conversation flow organically across shared stories rather than stiff formalities.",
         vietnamese:
           "Bớt cầu kỳ kịch bản hóa buổi tiệc lại giúp câu chuyện bàn ăn trôi chảy tự nhiên qua những mẩu chuyện sẻ chia thay vì hình thức gượng gạo.",
-        ipa: "/ˈstepɪŋ bæk frʌm ˈoʊvər ˈkɔːriəˌɡræft ˈhoʊstɪŋ lets ˈteɪbəl ˌkɑːnvərˈseɪʃən floʊ ɔːrˈɡænɪkli əˈkrɔːs ʃerd ˈstɔːriz ˈræðər ðæn stɪf fɔːrˈmælətiz./",
+        ipa: "/ˈstepɪŋ bæk frʌm ˈəʊvə ˈkɔːriəˌɡræft ˈhəʊstɪŋ lets ˈteɪbəl ˌkɑːnvəˈseɪʃən fləʊ ɔːˈɡænɪkli əˈkrɒs ʃeəd ˈstɔːriz ˈrɑːðə ðæn stɪf fɔːˈmælətiz./",
       },
       {
         speaker: "Claire",
         text: "Preparing dishes that reheat smoothly frees you from disappearing behind the stove while everybody else exchanges travel anecdotes.",
         vietnamese:
           "Chuẩn bị những món dễ hâm nóng giúp chủ nhà không phải chôn chân trong bếp trong khi mọi người ngoài kia kể chuyện du lịch.",
-        ipa: "/priˈperɪŋ ˈdɪʃəz ðæt riˈhiːt ˈsmuːðli friːz juː frʌm ˌdɪsəˈpɪrɪŋ bɪˈhaɪnd ðə stoʊv waɪl ˈevriˌbɑːdi els ɪksˈtʃeɪndʒəz ˈtrævəl ˈænəkˌdoʊts./",
+        ipa: "/priˈperɪŋ ˈdɪʃəz ðæt ˌriːˈhiːt ˈsmuːðli friːz juː frʌm ˌdɪsəˈpɪrɪŋ bɪˈhaɪnd ðə stəʊv waɪl ˈevriˌbɑːdi els ɪksˈtʃeɪndʒəz ˈtrævəl ˈænəkˌdəʊts./",
       },
       {
         speaker: "David",
         text: "At its heart, thoughtful hospitality simply puts guests completely at ease while letting cultural curiosity spark natural warmth.",
         vietnamese:
           "Cốt lõi của sự hiếu khách tinh tế chỉ đơn giản là khiến khách thấy nhẹ nhàng tự nhiên và để sự tò mò văn hóa kết nối ấm áp.",
-        ipa: "/æt ɪts hɑːrt, ˈθɔːtfəl ˌhɑːspəˈtæləti ˈsɪmpli pʊts ɡests kəmˈpliːtli æt iːz waɪl ˈletɪŋ ˈkʌltʃərəl ˌkjʊriˈɑːsəti spɑːrk ˈnætʃərəl wɔːrmθ./",
+        ipa: "/æt ɪts hɑːt, ˈθɔːtfəl ˌhɑːspəˈtæləti ˈsɪmpli pʊts ɡests kəmˈpliːtli æt iːz waɪl ˈletɪŋ ˈkʌltʃərəl ˌkjʊriˈɑːsəti spɑːk ˈnætʃərəl wɔːmθ./",
       },
       {
         speaker: "Claire",
         text: "Next Saturday's autumn potluck should feel even livelier now that everyone brings a childhood dish.",
         vietnamese:
           "Tiệc góp món mùa thu thứ Bảy tới chắc chắn sẽ rôm rả hơn hẳn khi ai cũng mang một món tuổi thơ.",
-        ipa: "/nekst ˈsætərdiz ˈɔːtəm ˈpɑːtˌlʌk ʃʊd fiːl ˈiːvɪn ˈlaɪvliər naʊ ðæt ˈevriˌwʌn brɪŋz ə ˈtʃaɪldˌhʊd dɪʃ./",
+        ipa: "/nekst ˈsætədiz ˈɔːtəm ˈpɑːtˌlʌk ʃʊd fiːl ˈiːvɪn ˈlaɪvliə naʊ ðæt ˈevriˌwʌn brɪŋz ə ˈtʃaɪldˌhʊd dɪʃ./",
       },
       {
         speaker: "David",
-        text: "Agreed—nothing sparks faster cross-cultural friendship than swapping recipes over shared kitchen laughter.",
+        text: "Agreed, nothing sparks faster cross-cultural friendship than swapping recipes over shared kitchen laughter.",
         vietnamese:
-          "Chuẩn rồi—chẳng gì kết nối tình bạn đa văn hóa nhanh bằng việc chia sẻ công thức nấu ăn giữa tiếng cười rộn rã.",
-        ipa: "/əˈɡriːd ˈnʌθɪŋ spɑːrks ˈfæstər krɔːs ˈkʌltʃərəl ˈfrendʃɪp ðæn ˈswɑːpɪŋ ˈresəpiz ˈoʊvər ʃerd ˈkɪtʃən ˈlæftər./",
+          "Chuẩn rồi, chẳng gì kết nối tình bạn đa văn hóa nhanh bằng việc chia sẻ công thức nấu ăn giữa tiếng cười rộn rã.",
+        ipa: "/əˈɡriːd, ˈnʌθɪŋ spɑːks ˈfɑːstə krɒs ˈkʌltʃərəl ˈfrendʃɪp ðæn ˈswɑːpɪŋ ˈresəpiz ˈəʊvə ʃeəd ˈkɪtʃən ˈlæftə./",
       },
     ],
     quizzes: [
@@ -1567,23 +1583,23 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         question: "Why does Claire ask guests about dietary preferences privately beforehand?",
         options: [
           "To lower grocery expenses significantly",
-          "So every guest dines comfortably without feeling spotlighted",
-          "To outsource cooking to an external caterer",
           "To shorten the dinner schedule by an hour",
+          "To outsource the entire Friday meal cooking process to an external caterer",
+          "So every guest dines comfortably without feeling spotlighted",
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           "Private confirmation lets vegetarian or halal guests eat effortlessly without feeling singled out.",
       },
       {
         question: "What doorstep friction does David say advance communication prevents?",
         options: [
-          "Confusing apartment intercom codes",
           "Awkwardness around indoor footwear expectations",
+          "Confusing multi-digit apartment building intercom access entry codes",
           "Missing spare guestroom blankets",
           "Street parking permit fines",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "Clarifying indoor footwear expectations beforehand prevents awkward pauses at the doorstep.",
       },
@@ -1591,11 +1607,11 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         question: "Why does Claire prepare dishes that reheat smoothly?",
         options: [
           "She owns a compact studio kitchen with one pan",
-          "Guests arrive on staggered flights after midnight",
           "It frees her to join conversations instead of cooking alone",
+          "Guests arrive on staggered flights after midnight",
           "Her guests prefer cold buffet appetizers",
         ],
-        correctIndex: 2,
+        correctIndex: 1,
         explanation:
           "Choosing make-ahead dishes frees the host from staying behind the stove during table conversation.",
       },

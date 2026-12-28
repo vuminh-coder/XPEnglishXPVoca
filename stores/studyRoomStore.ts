@@ -1,5 +1,7 @@
 import { create } from "zustand";
+import { registerSessionStoreHooks } from "./sessionStoreRegistry";
 import {
+  clearUserStudyRoomLocalStorageKeys,
   isAuthenticatedStorageUser,
   resolveActiveStorageUserId,
 } from "@/shared/utils/storageKeys";
@@ -307,21 +309,7 @@ export function getInitialRoomMessagesProbe(roomId?: string): RoomMessage[] {
 
 /** Clears scoped study-room localStorage keys belonging to a user on logout. */
 export function clearUserStudyRoomLocalStorage(userId?: string | null): void {
-  const cleanId = typeof userId === "string" ? userId.trim() : "";
-  const store = getWebStorage();
-  if (!store || !cleanId || !isAuthenticatedStorageUser(cleanId)) return;
-
-  try {
-    store.removeItem(`${ROOM_CACHE_BASE}_${cleanId}`);
-    store.removeItem(`${ACTIVE_ROOM_BASE}_${cleanId}`);
-    store.removeItem(`${ROOM_CATEGORY_BASE}_${cleanId}`);
-    for (let i = store.length - 1; i >= 0; i--) {
-      const key = store.key(i);
-      if (key && key.startsWith(`${ROOM_MESSAGES_BASE}_`) && key.endsWith(`_${cleanId}`)) {
-        store.removeItem(key);
-      }
-    }
-  } catch {}
+  clearUserStudyRoomLocalStorageKeys(userId);
 }
 
 export const useStudyRoomStore = create<StudyRoomStoreState>((set) => ({
@@ -494,3 +482,14 @@ export const useStudyRoomStore = create<StudyRoomStoreState>((set) => ({
       draftMessage: "",
     }),
 }));
+
+registerSessionStoreHooks("studyRoomStore", {
+  onPurgeSession: () => {
+    useStudyRoomStore.getState().resetForUser(null);
+  },
+  onAccountChanged: ({ nextUserId, isSameAccount }) => {
+    if (!isSameAccount) {
+      useStudyRoomStore.getState().resetForUser(nextUserId);
+    }
+  },
+});

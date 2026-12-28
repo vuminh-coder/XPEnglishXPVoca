@@ -4,7 +4,11 @@ export * from "./types";
 // Curated pathway data
 export * from "./data/curatedRoadmapPathway";
 
-// Active Ziczac Components
+// Active Ziczac & Unboxed Desk Components
+export * from "./components/RoadmapFrame";
+export * from "./components/RoadmapHeroStrip";
+export * from "./components/RoadmapFocusDeck";
+export * from "./components/RoadmapSideInsights";
 export * from "./components/ziczac/ZiczacStepNode";
 export * from "./components/ziczac/ZiczacMilestoneCheckpoint";
 export * from "./components/ziczac/ZiczacRoadmapPathway";

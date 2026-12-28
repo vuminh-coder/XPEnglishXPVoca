@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
+import { registerSessionStoreHooks } from "./sessionStoreRegistry";
 import {
   resolveCanonicalLessonId,
   isSameLessonId,
@@ -1359,3 +1360,14 @@ export const useAudioCatalogStore = create<AudioCatalogStoreState>((set, get) =>
     });
   },
 }));
+
+registerSessionStoreHooks("audioCatalogStore", {
+  onPurgeSession: () => {
+    useAudioCatalogStore.getState().invalidateCache("all");
+  },
+  onAccountChanged: ({ isSameAccount, isSameRealAccountF5 }) => {
+    if (!isSameAccount && !isSameRealAccountF5) {
+      useAudioCatalogStore.getState().invalidateCache("all");
+    }
+  },
+});

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { registerSessionStoreHooks } from "./sessionStoreRegistry";
 import {
   READING_PASSAGES_DATA,
   findReadingPassageById,
@@ -1083,3 +1084,23 @@ export const useReadingCatalogStore = create<ReadingCatalogStoreState>((set, get
     }
   },
 }));
+
+registerSessionStoreHooks("readingCatalogStore", {
+  onPurgeSession: () => {
+    const store = useReadingCatalogStore.getState();
+    store.invalidateCache("all");
+    store.resetForUser(null);
+  },
+  onAccountChanged: ({ nextUserId, isSameAccount, isSameRealAccountF5 }) => {
+    const store = useReadingCatalogStore.getState();
+    if (!isSameAccount && !isSameRealAccountF5) {
+      store.invalidateCache("all");
+    }
+    if (!isSameAccount) {
+      store.resetForUser(nextUserId);
+      if (typeof window !== "undefined") {
+        void store.fetchReadingProgress({ forceRefresh: true }).catch(() => {});
+      }
+    }
+  },
+});

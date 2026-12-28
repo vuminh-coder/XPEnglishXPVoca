@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { registerSessionStoreHooks } from "./sessionStoreRegistry";
 import {
   SkillMode,
   AnalyticsTabType,
@@ -506,3 +507,14 @@ export const useAnalyticsCatalogStore = create<AnalyticsCatalogStoreState>((set,
     }
   },
 }));
+
+registerSessionStoreHooks("analyticsCatalogStore", {
+  onPurgeSession: () => {
+    useAnalyticsCatalogStore.getState().resetCatalog(null);
+  },
+  onAccountChanged: ({ nextUserId, isSameAccount }) => {
+    if (!isSameAccount) {
+      useAnalyticsCatalogStore.getState().resetCatalog(nextUserId);
+    }
+  },
+});

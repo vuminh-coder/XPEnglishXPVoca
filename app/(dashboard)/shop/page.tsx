@@ -1,9 +1,15 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useUserStore } from "@/stores/userStore";
 import { useProfileCatalogStore } from "@/stores/profileCatalogStore";
+import { useShopCatalogStore, buildShopSwrKey } from "@/stores/shopCatalogStore";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
+import {
+  ShopCatalogCardsSkeleton,
+  ShopInventorySkeleton,
+} from "@/features/shop/components/ShopSkeletons";
+import { topDown } from "@/shared/lib/topDown";
 import {
   Coins,
   Flame,
@@ -16,6 +22,8 @@ import {
   Crown,
   Trophy,
   PackageCheck,
+  AlertTriangle,
+  RotateCcw,
 } from "lucide-react";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
@@ -47,10 +55,39 @@ function isAuthenticatedShopUser(userId?: string | null): boolean {
 export default function ShopPage() {
   const { addToast } = useNotificationStore();
   const { user } = useUserStore();
+  const isCheckingSession = useUserStore((s) =>
+    Boolean((s as { isCheckingSession?: boolean })?.isCheckingSession)
+  );
+  const hasCheckedSessionFlag = useUserStore(
+    (s) => (s as { hasCheckedSession?: boolean })?.hasCheckedSession
+  );
+  const hasCheckedSession = Boolean(hasCheckedSessionFlag);
   const activeShopUserId = isAuthenticatedShopUser(user?.id) ? user!.id : null;
+  const isAuthPending =
+    !activeShopUserId &&
+    user == null &&
+    (hasCheckedSessionFlag === false || (isCheckingSession && !hasCheckedSession));
+
+  const hasClientHydrated = useShopCatalogStore((s) => s.hasClientHydrated);
+  const isLoadingInventory = useShopCatalogStore((s) => s.isLoadingInventory);
+  const inventoryError = useShopCatalogStore((s) => s.inventoryError);
+  const inventoryByUser = useShopCatalogStore((s) => s.inventoryByUser);
+  const markClientHydrated = useShopCatalogStore((s) => s.markClientHydrated);
+  const hydrateSessionCache = useShopCatalogStore((s) => s.hydrateSessionCache);
+  const fetchInventory = useShopCatalogStore((s) => s.fetchInventory);
+  const clearInventoryError = useShopCatalogStore((s) => s.clearInventoryError);
+
+  const cachedInventoryEntry =
+    activeShopUserId && hasClientHydrated
+      ? inventoryByUser[buildShopSwrKey(activeShopUserId)] ?? null
+      : null;
+  const purchasedItems = useMemo(
+    () => new Set<string>(cachedInventoryEntry?.data.purchasedItemIds ?? []),
+    [cachedInventoryEntry]
+  );
+
   const [purchasingId, setPurchasingId] = useState<string | null>(null);
   const [successId, setSuccessId] = useState<string | null>(null);
-  const [purchasedItems, setPurchasedItems] = useState<Set<string>>(new Set());
   const [isEquipping, setIsEquipping] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<"all" | "consumable" | "cosmetic">("all");
   const [renderNowMs, setRenderNowMs] = useState(() => Date.now());
@@ -61,26 +98,35 @@ export default function ShopPage() {
   }, []);
 
   useEffect(() => {
-    setPurchasedItems(new Set());
-    if (!activeShopUserId) return;
+    markClientHydrated();
+    if (isAuthPending || !activeShopUserId) return;
 
-    let cancelled = false;
-    fetch("/api/shop/inventory")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled && data?.success && Array.isArray(data.purchaseLogs)) {
-          const purchased = new Set<string>(
-            data.purchaseLogs.map((log: { itemId: string }) => log.itemId)
-          );
-          setPurchasedItems(purchased);
-        }
-      })
-      .catch((err) => console.error("Error loading shop inventory:", err));
+    hydrateSessionCache(activeShopUserId);
+    const controller = new AbortController();
+    void fetchInventory({ userId: activeShopUserId, signal: controller.signal }).catch(() => {});
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
-  }, [activeShopUserId]);
+  }, [isAuthPending, activeShopUserId, markClientHydrated, hydrateSessionCache, fetchInventory]);
+
+  const isShopWaiting =
+    isAuthPending ||
+    !hasClientHydrated ||
+    (Boolean(activeShopUserId) && !cachedInventoryEntry && isLoadingInventory);
+  const shopStageLoading = topDown([
+    !inventoryError && isShopWaiting,
+    !inventoryError && isShopWaiting,
+  ]);
+  const showCatalogSkeleton = shopStageLoading(0);
+  const showInventorySkeleton = shopStageLoading(1);
+  const showColdError =
+    !isAuthPending &&
+    hasClientHydrated &&
+    Boolean(activeShopUserId) &&
+    !isLoadingInventory &&
+    !cachedInventoryEntry &&
+    Boolean(inventoryError);
 
   const shopItems: ShopItem[] = [
     {
@@ -220,7 +266,6 @@ export default function ShopPage() {
       if (res.ok && data.success) {
         setPurchasingId(null);
         setSuccessId(itemId);
-        setPurchasedItems((prev) => new Set([...prev, itemId]));
 
         addToast({
           type: "success",
@@ -249,6 +294,11 @@ export default function ShopPage() {
               localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
             } catch {}
           }
+          useShopCatalogStore.getState().recordPurchase(user.id, itemId, {
+            coins: updatedUser.coins ?? 0,
+            streakFreezes: updatedUser.streakFreezes ?? 0,
+            doubleXpUntil: updatedUser.doubleXpUntil ?? null,
+          });
           useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
         }
 
@@ -454,7 +504,61 @@ export default function ShopPage() {
               </div>
             </div>
 
+            {inventoryError && cachedInventoryEntry && (
+              <div
+                role="alert"
+                className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-semibold flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{inventoryError}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!activeShopUserId) return;
+                    clearInventoryError();
+                    void fetchInventory({ userId: activeShopUserId, forceRefresh: true }).catch(() => {});
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-surface border border-theme text-main hover:bg-surface-hover cursor-pointer shrink-0"
+                >
+                  Thử lại
+                </button>
+              </div>
+            )}
+
             {/* Shop Item Cards Stream */}
+            {showCatalogSkeleton ? (
+              <ShopCatalogCardsSkeleton />
+            ) : showColdError ? (
+              <div
+                role="alert"
+                data-testid="shop-error-retry"
+                className="p-8 sm:p-10 rounded-2xl bg-surface border border-rose-200 dark:border-rose-900/60 text-center space-y-3 shadow-xs"
+              >
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/40 flex items-center justify-center mx-auto text-rose-500">
+                  <AlertTriangle className="w-6 h-6 stroke-[1.75]" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="text-base font-extrabold text-main font-display">
+                    Chưa thể tải kho vật phẩm cửa hàng
+                  </h4>
+                  <p className="text-xs sm:text-sm text-sub">{inventoryError}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!activeShopUserId) return;
+                    clearInventoryError();
+                    void fetchInventory({ userId: activeShopUserId, forceRefresh: true }).catch(() => {});
+                  }}
+                  className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer font-display"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 stroke-[2]" />
+                  <span>Thử lại ngay</span>
+                </button>
+              </div>
+            ) : (
             <div className="space-y-3.5">
               {filteredItems.map((item) => {
                 const isPurchasing = purchasingId === item.id;
@@ -565,6 +669,7 @@ export default function ShopPage() {
                 );
               })}
             </div>
+            )}
 
           </div>
 
@@ -582,8 +687,12 @@ export default function ShopPage() {
                 </span>
               </div>
 
-              {/* Current Equipped Avatar Box */}
-              <div className="p-4 rounded-xl bg-canvas-subtle space-y-3">
+              {showInventorySkeleton ? (
+                <ShopInventorySkeleton />
+              ) : (
+                <>
+                  {/* Current Equipped Avatar Box */}
+                  <div className="p-4 rounded-xl bg-canvas-subtle space-y-3">
                 <div className="flex items-center gap-3">
                   <UserAvatar
                     avatarUrl={user?.avatarUrl || user?.imageUrl || (user as { avatar?: string })?.avatar}
@@ -660,6 +769,8 @@ export default function ShopPage() {
                   </div>
                 </div>
               </div>
+                </>
+              )}
             </div>
 
             {/* Widget 2: How to Earn Gold Tips */}
