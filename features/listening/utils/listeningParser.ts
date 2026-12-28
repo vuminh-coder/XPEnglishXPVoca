@@ -129,7 +129,11 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
 
           if (key === "id") lesson.id = val;
           else if (key === "title") lesson.title = val;
-          else if (key === "audio_url") lesson.audioUrl = val;
+          else if (key === "audio_url" || key === "audiourl") lesson.audioUrl = val;
+          else if (key === "image_url" || key === "imageurl") lesson.imageUrl = val;
+          else if (key === "accent") lesson.accent = val;
+          else if (key === "voice") lesson.voice = val;
+          else if (key === "emotion") lesson.emotion = val;
           else if (key === "level") lesson.level = val;
           else if (key === "duration") lesson.duration = val;
           else if (key === "category") lesson.category = val;

@@ -67,7 +67,7 @@ export default function ProactiveNudgeBubble() {
         exit={{ opacity: 0, y: isTopHalf ? -8 : 8, scale: 0.94 }}
         transition={{ type: "spring", stiffness: 350, damping: 25 }}
         className={`absolute ${
-          isTopHalf ? "top-14" : "bottom-14"
+          isTopHalf ? "top-full mt-2" : "bottom-full mb-2"
         } ${
           effectiveSide === "left" ? "left-0" : "right-0"
         } w-[calc(100vw-40px)] max-w-[17.1875rem] p-3.5 rounded-xl bg-surface border border-theme shadow-lg space-y-2.5 z-50 pointer-events-auto select-none`}

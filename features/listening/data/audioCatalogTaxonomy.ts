@@ -514,9 +514,29 @@ export function buildAudioModeIsolationAndConditions(): Prisma.ListeningLessonWh
     { NOT: { id: { startsWith: "video_" } } },
     { NOT: { id: { startsWith: "mov_" } } },
     { NOT: { id: { startsWith: "youtube_" } } },
+    { NOT: { id: { in: ["toeic-p1-02", "toeic-p3-01"] } } },
     { NOT: { audioUrl: { contains: "youtube.com", mode: "insensitive" } } },
     { NOT: { audioUrl: { contains: "youtu.be", mode: "insensitive" } } },
   ];
+}
+
+/**
+ * Replaces legacy placeholder or non-speech sound-effect URLs (SoundHelix, Google Actions ambience)
+ * with an accent-aware `tts://` URI so client players use clean speech synthesis.
+ */
+export function sanitizeAudioUrlForClient(
+  url: unknown,
+  accent?: string | null
+): string {
+  const raw = typeof url === "string" ? url.trim() : "";
+  const safeAccent =
+    accent && /^(en-US|en-GB|en-AU)$/i.test(accent.trim())
+      ? accent.trim()
+      : "en-US";
+  if (!raw || /soundhelix\.com|actions\.google\.com/i.test(raw)) {
+    return `tts://${safeAccent}`;
+  }
+  return raw;
 }
 
 export function matchesAudioLevelFilter(
@@ -701,20 +721,52 @@ export function prioritizeCuratedLessonsFirst<T extends { id?: string | number }
   practiceMode: "dictation" | "shadowing" = "dictation"
 ): T[] {
   const richShadowing: T[] = [];
-  const richDialogs: T[] = [];
+  const featuredDailyDialogs: T[] = [];
+  const generalDialogs: T[] = [];
+  const roadmapDrills: T[] = [];
   const toeicDrills: T[] = [];
+
   for (const item of items) {
     const id = String(item?.id || "").toLowerCase();
     if (id.startsWith("listen_toeic_") || id.startsWith("toeic-")) {
       toeicDrills.push(item);
     } else if (id.startsWith("shadow_")) {
       richShadowing.push(item);
+    } else if (id.startsWith("listen_dl_")) {
+      featuredDailyDialogs.push(item);
+    } else if (id.startsWith("listen_rm_")) {
+      roadmapDrills.push(item);
     } else {
-      richDialogs.push(item);
+      generalDialogs.push(item);
     }
   }
+
+  // Place newer daily-life natural dialogues (listen_dl_011..030) before older ones while keeping dl_001+ prominent
+  featuredDailyDialogs.sort((a, b) => {
+    const idA = String(a?.id || "").toLowerCase();
+    const idB = String(b?.id || "").toLowerCase();
+    const numA = parseInt(idA.replace(/\D/g, ""), 10) || 0;
+    const numB = parseInt(idB.replace(/\D/g, ""), 10) || 0;
+    const tierA = numA >= 11 ? 0 : 1;
+    const tierB = numB >= 11 ? 0 : 1;
+    if (tierA !== tierB) return tierA - tierB;
+    return numA - numB;
+  });
+
   if (practiceMode === "shadowing") {
-    return [...richShadowing, ...richDialogs, ...toeicDrills];
+    return [
+      ...richShadowing,
+      ...featuredDailyDialogs,
+      ...generalDialogs,
+      ...roadmapDrills,
+      ...toeicDrills,
+    ];
   }
-  return [...richDialogs, ...richShadowing, ...toeicDrills];
+  return [
+    ...featuredDailyDialogs,
+    ...generalDialogs,
+    ...roadmapDrills,
+    ...richShadowing,
+    ...toeicDrills,
+  ];
 }

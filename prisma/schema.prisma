@@ -505,6 +505,8 @@ model ListeningLesson {
   vocabList    Json?               @map("vocab_list")
   // Array of { title, explanation, example, sentenceId }
   grammarNotes Json?               @map("grammar_notes")
+  // Array of { id, question, options, correctIndex, explanation }
+  quizzes      Json?               @map("quizzes")
 
   createdAt    DateTime            @default(now()) @map("created_at")
   updatedAt    DateTime            @updatedAt @map("updated_at")

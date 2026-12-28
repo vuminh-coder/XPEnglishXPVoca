@@ -267,7 +267,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
           addToast({
             type: "info",
             title: `+${res.xpGained} XP & +${res.coinsGained} Vàng!`,
-            message: `Tuyệt vời! Bạn đoán đúng từ "${targetWord}" sau ${currentRow + 1} lượt!`,
+            message: `Đoán đúng "${targetWord}" sau ${currentRow + 1} lượt.`,
           });
         }
       });
@@ -297,7 +297,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
         addToast({
           type: "info",
           title: `Hết lượt đoán!`,
-          message: `Từ chính xác là "${targetWord}". Hãy lưu vào sổ tay ôn tập nhé!`,
+          message: `Từ chính xác là "${targetWord}".`,
         });
       } else {
         triggerHaptic("tap");

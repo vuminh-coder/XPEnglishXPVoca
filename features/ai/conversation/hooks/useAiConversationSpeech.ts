@@ -54,8 +54,8 @@ export function useAiConversationSpeech({
     if (!SpeechRecognition) {
       addToast({
         type: "error",
-        title: "Trình duyệt không hỗ trợ Web Speech API",
-        message: "Vui lòng sử dụng Google Chrome, Edge hoặc Safari để luyện nói trực tiếp qua Micro.",
+        title: "Không hỗ trợ thu âm",
+        message: "Vui lòng dùng Chrome, Edge hoặc Safari.",
       });
       return;
     }
@@ -140,8 +140,8 @@ export function useAiConversationSpeech({
       console.error("Speech Recognition initialization error:", e);
       addToast({
         type: "error",
-        title: "Không thể kích hoạt Micro",
-        message: "Hãy cấp quyền Micro trong trình duyệt để nói trực tiếp.",
+        title: "Không thể bật Micro",
+        message: "Hãy cấp quyền Micro trên trình duyệt.",
       });
     }
   }, [addToast, spokenText, stopRecordingOnly, personaAccent]);

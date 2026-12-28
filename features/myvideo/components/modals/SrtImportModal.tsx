@@ -99,8 +99,8 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
       setRawTranscriptInput("");
       addToast({
         type: "success",
-        title: `Đã đồng bộ ${mapped.length} câu từ Transcript!`,
-        message: `Hệ thống đã căn chỉnh & dịch song ngữ cho "${activeVideo.title}".`,
+        title: `Đã đồng bộ ${mapped.length} câu phụ đề!`,
+        message: `Đã căn chỉnh song ngữ cho "${activeVideo.title}".`,
       });
     } catch (err: any) {
       setSrtImportError(err?.message || "Lỗi căn chỉnh transcript.");
@@ -136,8 +136,8 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
 
     addToast({
       type: "success",
-      title: `Đã tự động cập nhật ${parsed.length} câu phụ đề .SRT vào web!`,
-      message: "Timeline mốc mili-giây đã xuất hiện chuẩn 100% trên giao diện bài học!",
+      title: `Đã nạp ${parsed.length} câu phụ đề .SRT!`,
+      message: "Timeline đã cập nhật vào bài học.",
     });
   };
 

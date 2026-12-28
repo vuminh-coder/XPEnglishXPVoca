@@ -466,7 +466,7 @@ export function usePracticeSession() {
           addToast({
             type: "error",
             title: "Không thể đồng bộ Sổ tay",
-            message: `Máy chủ trả lỗi (${res.status}). Trạng thái lưu từ đã được hoàn tác.`,
+            message: `Lỗi máy chủ (${res.status}), đã hoàn tác.`,
           });
           return;
         }
@@ -475,7 +475,7 @@ export function usePracticeSession() {
         addToast({
           type: "error",
           title: "Lỗi kết nối máy chủ",
-          message: "Không thể đồng bộ từ vựng lên Sổ tay. Đã hoàn tác thay đổi.",
+          message: "Không thể đồng bộ Sổ tay, đã hoàn tác.",
         });
         return;
       }
@@ -485,7 +485,7 @@ export function usePracticeSession() {
       type: nextSaved ? "success" : "info",
       title: nextSaved ? "Đã lưu vào Sổ tay từ vựng (SM-2)" : "Đã bỏ lưu từ vựng",
       message: nextSaved
-        ? `Từ "${currentWord.word}" đã được đồng bộ vào danh sách ôn tập.`
+        ? `Đã thêm "${currentWord.word}" vào lịch ôn tập.`
         : `Đã gỡ "${currentWord.word}" khỏi danh sách lưu.`,
     });
   }, [currentWord, bookmarkedList, addToast]);
@@ -893,17 +893,17 @@ export function usePracticeSession() {
       addToast({
         type: "warning",
         title: `Chưa đạt chuẩn Cột mốc (${finalAccuracyPercent}%)`,
-        message: `Cần tối thiểu ${CHECKPOINT_PASS_PERCENT}% để mở khóa Unit tiếp theo. Hãy thử lại ngay!`,
+        message: `Cần ≥ ${CHECKPOINT_PASS_PERCENT}% để mở Unit tiếp theo.`,
       });
     } else {
       addToast({
         type: "success",
         title: isCheckpoint
-          ? "Vượt qua Cột mốc Unit thành công!"
+          ? "Vượt qua Cột mốc Unit!"
           : partitionResult.totalParts > 1
           ? `Hoàn thành Phần ${partitionResult.currentPart}/${partitionResult.totalParts}!`
-          : "Hoàn thành buổi ôn tập từ vựng!",
-        message: `Tổng điểm thưởng: +${totalEarnedXp} XP • ${mins} phút thực hành!`,
+          : "Hoàn thành ôn tập từ vựng!",
+        message: `+${totalEarnedXp} XP • ${mins} phút thực hành`,
       });
     }
   }, [

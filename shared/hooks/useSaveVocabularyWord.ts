@@ -64,8 +64,8 @@ export function useSaveVocabularyWord() {
       if (exists) {
         addToast({
           type: "info",
-          title: "Từ đã có trong Notebook!",
-          message: `Từ "${trimmedWord}" đã được lưu trước đó rồi.`,
+          title: "Từ đã có trong Sổ tay!",
+          message: `Từ "${trimmedWord}" đã được lưu trước đó.`,
         });
         return false;
       }
@@ -182,7 +182,7 @@ export function useSaveVocabularyWord() {
             addToast({
               type: "error",
               title: "Không thể lưu từ vựng",
-              message: `Máy chủ trả lỗi (${res.status}). Dữ liệu sổ tay đã được hoàn tác.`,
+              message: `Lỗi máy chủ (${res.status}), đã hoàn tác.`,
             });
             return false;
           }
@@ -192,7 +192,7 @@ export function useSaveVocabularyWord() {
           addToast({
             type: "error",
             title: "Lỗi kết nối máy chủ",
-            message: "Không thể đồng bộ từ vựng lên Sổ tay. Dữ liệu đã được hoàn tác.",
+            message: "Không thể đồng bộ, đã hoàn tác.",
           });
           return false;
         } finally {
@@ -202,8 +202,8 @@ export function useSaveVocabularyWord() {
 
       addToast({
         type: "success",
-        title: "Đã lưu vào Sổ tay từ vựng (SM-2)!",
-        message: `Từ "${trimmedWord}" sẽ tự động xuất hiện trong lịch ôn tập.`,
+        title: "Đã lưu vào Sổ tay từ vựng (SM-2)",
+        message: `Đã thêm "${trimmedWord}" vào lịch ôn tập.`,
       });
       return true;
     },

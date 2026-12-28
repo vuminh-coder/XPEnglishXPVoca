@@ -62,17 +62,15 @@ export function notifyTelemetryLimitToast(
       type: "warning",
       title: "Thao tác nhận XP quá nhanh",
       message:
-        customMessage ||
-        "Bạn đang gửi yêu cầu quá nhanh (tối đa 12 lượt/phút). Hệ thống đã giữ lại hàng đợi để đồng bộ lại.",
+        customMessage || "Gửi quá nhanh (tối đa 12 lượt/phút), đã xếp hàng đợi.",
       duration: 4000,
     });
   } else {
     addToast({
       type: "info",
-      title: "Đã đạt giới hạn thưởng tự động hôm nay",
+      title: "Đã đạt giới hạn thưởng hôm nay",
       message:
-        customMessage ||
-        "Bạn đã đạt trần ghi nhận tự động hôm nay (500 XP / 180 phút). Tiến độ học vẫn tiếp tục bình thường.",
+        customMessage || "Đã chạm trần 500 XP / 180 phút hôm nay.",
       duration: 4500,
     });
   }

@@ -354,8 +354,8 @@ export function SentenceBuilderGame({
           setRewards({ xp: 0, coins: 0 });
           addToast({
             type: "warning",
-            title: "Chưa ghi nhận được phần thưởng",
-            message: res.message || "Máy chủ tạm bận hoặc đang trong thời gian chờ giữa các ván.",
+            title: "Chưa ghi nhận phần thưởng",
+            message: res.message || "Máy chủ tạm bận hoặc đang chờ giữa các ván.",
           });
           return;
         }
@@ -364,7 +364,7 @@ export function SentenceBuilderGame({
           addToast({
             type: "info",
             title: `+${res.xpGained} XP & +${res.coinsGained} Vàng!`,
-            message: `Hoàn tất Sentence Builder: Ghép đúng ${correctCount}/${packages.length} câu!`,
+            message: `Sentence Builder: Đúng ${correctCount}/${packages.length} câu`,
           });
         } else if (res.message) {
           addToast({

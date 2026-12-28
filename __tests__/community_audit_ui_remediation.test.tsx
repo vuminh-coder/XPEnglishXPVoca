@@ -43,6 +43,7 @@ vi.mock("framer-motion", () => ({
     button: ({ children, ...props }: any) => React.createElement("button", props, children),
   },
   AnimatePresence: ({ children }: any) => React.createElement(React.Fragment, null, children),
+  useReducedMotion: () => false,
 }));
 
 vi.mock("@/stores/notificationStore", () => ({
@@ -74,6 +75,7 @@ import { CommunityHub } from "@/features/community/components/CommunityHub";
 import { DashboardLeaderboardCard } from "@/features/dashboard/components/DashboardLeaderboardCard";
 import { prefetchRouteData } from "@/shared/utils/prefetchEngine";
 import { useLeaderboardCatalogStore } from "@/stores/leaderboardCatalogStore";
+import { useCommunityCatalogStore } from "@/stores/communityCatalogStore";
 
 describe("/community Audit Remediation — UI, Hooks Isolation, A11y & Navigation", () => {
   beforeEach(() => {
@@ -81,6 +83,7 @@ describe("/community Audit Remediation — UI, Hooks Isolation, A11y & Navigatio
     window.sessionStorage.clear();
     useLeaderboardCatalogStore.getState().invalidateCache("all");
     useLeaderboardCatalogStore.getState().resetSession();
+    useCommunityCatalogStore.getState().invalidateCache("all");
     mockUserStoreState.user = {
       id: "user_a",
       fullName: "Minh Nguyễn",

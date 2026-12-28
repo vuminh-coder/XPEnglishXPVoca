@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { LogIn, UserPlus } from "lucide-react";
+import { AlertTriangle, LogIn, RotateCcw, UserPlus } from "lucide-react";
 import { useFriendsData } from "../../hooks/useFriendsData";
 import { FriendSearchBar } from "./FriendSearchBar";
 import { FriendsSubTabNav } from "./FriendsSubTabNav";
@@ -10,6 +10,7 @@ import { ActiveFriendsList } from "./ActiveFriendsList";
 import { PendingRequestsList } from "./PendingRequestsList";
 import { FriendSuggestionsList } from "./FriendSuggestionsList";
 import { StudyBuddyCardWidget } from "./StudyBuddyCardWidget";
+import { CommunityFriendsListSkeleton } from "../skeletons";
 
 interface CommunityFriendsViewProps {
   user: any;
@@ -19,6 +20,7 @@ interface CommunityFriendsViewProps {
 export const CommunityFriendsView: React.FC<CommunityFriendsViewProps> = ({ user, awardXp }) => {
   const {
     isAuthenticatedUser,
+    isAuthPending,
     friendName,
     setFriendName,
     friends,
@@ -29,12 +31,14 @@ export const CommunityFriendsView: React.FC<CommunityFriendsViewProps> = ({ user
     hasSearched,
     clearSearchResults,
     loading,
+    loadError,
     activeSubTab,
     setActiveSubTab,
     handleAddFriend,
     handleSearchFriends,
     handleProcessRequest,
     handleRemoveFriend,
+    refetch,
   } = useFriendsData(user, awardXp);
 
   return (
@@ -53,7 +57,18 @@ export const CommunityFriendsView: React.FC<CommunityFriendsViewProps> = ({ user
           isAuthenticatedUser={isAuthenticatedUser}
         />
 
-        {!isAuthenticatedUser ? (
+        {isAuthPending ? (
+          <>
+            <FriendsSubTabNav
+              activeSubTab={activeSubTab}
+              setActiveSubTab={setActiveSubTab}
+              friendsCount={friends.length}
+              requestsCount={pendingRequests.length}
+              suggestionsCount={suggestions.length}
+            />
+            <CommunityFriendsListSkeleton variant={activeSubTab} />
+          </>
+        ) : !isAuthenticatedUser ? (
           <section
             aria-label="Yêu cầu đăng nhập để kết bạn"
             className="border-t border-theme py-10 text-center space-y-3"
@@ -87,28 +102,55 @@ export const CommunityFriendsView: React.FC<CommunityFriendsViewProps> = ({ user
               suggestionsCount={suggestions.length}
             />
 
-            {activeSubTab === "friends" && (
-              <ActiveFriendsList
-                friends={friends}
-                loading={loading}
-                onRemoveFriend={handleRemoveFriend}
-              />
-            )}
+            {loadError &&
+            friends.length === 0 &&
+            pendingRequests.length === 0 &&
+            suggestions.length === 0 &&
+            !loading ? (
+              <div
+                role="alert"
+                data-testid="community-friends-error"
+                className="p-4 rounded-xl bg-amber-tint border border-amber-accent/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="flex items-start gap-2.5 text-xs font-medium text-amber-text">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{loadError}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void refetch()}
+                  className="h-8 px-3 rounded-lg bg-surface hover:bg-surface-hover border border-theme text-main text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto shrink-0 cursor-pointer transition-colors"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Thử lại</span>
+                </button>
+              </div>
+            ) : (
+              <>
+                {activeSubTab === "friends" && (
+                  <ActiveFriendsList
+                    friends={friends}
+                    loading={loading}
+                    onRemoveFriend={handleRemoveFriend}
+                  />
+                )}
 
-            {activeSubTab === "requests" && (
-              <PendingRequestsList
-                requests={pendingRequests}
-                loading={loading}
-                onProcessRequest={handleProcessRequest}
-              />
-            )}
+                {activeSubTab === "requests" && (
+                  <PendingRequestsList
+                    requests={pendingRequests}
+                    loading={loading}
+                    onProcessRequest={handleProcessRequest}
+                  />
+                )}
 
-            {activeSubTab === "suggestions" && (
-              <FriendSuggestionsList
-                suggestions={suggestions}
-                loading={loading}
-                onAddFriend={handleAddFriend}
-              />
+                {activeSubTab === "suggestions" && (
+                  <FriendSuggestionsList
+                    suggestions={suggestions}
+                    loading={loading}
+                    onAddFriend={handleAddFriend}
+                  />
+                )}
+              </>
             )}
           </>
         )}

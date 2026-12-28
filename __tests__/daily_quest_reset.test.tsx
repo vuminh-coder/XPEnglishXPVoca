@@ -364,17 +364,17 @@ describe("Daily Quest Reset & Dashboard Header Unboxed UI", () => {
     expect(useNotificationStore.getState().toasts.some((t) => t.title === "Đã bật thông báo")).toBe(true);
   });
 
-  it("7. ToastContainer renders Dashboard check-in pill style (rounded-full, circular icon badge, zero border-l-2 or rounded-xl)", () => {
+  it("7. ToastContainer preserves sleek rounded-full pill style with compact height, wider width, and accurate contextual icons", () => {
     useNotificationStore.setState({ toasts: [], notificationsEnabled: true });
     useNotificationStore.getState().addToast({
       type: "success",
       title: "Điểm danh thành công!",
-      message: "+15 XP, +20 Vàng và +5 phút luyện tập đã được cộng vào tài khoản!",
+      message: "Cộng +15 XP, +20 Vàng • +5 phút.",
     });
     useNotificationStore.getState().addToast({
       type: "error",
       title: "Điểm danh thất bại",
-      message: "Không thể đồng bộ điểm danh với máy chủ. Đã hoàn tác trạng thái.",
+      message: "Lỗi đồng bộ máy chủ, vui lòng thử lại.",
     });
     useNotificationStore.getState().addToast({
       type: "warning",
@@ -386,8 +386,12 @@ describe("Daily Quest Reset & Dashboard Header Unboxed UI", () => {
     expect(screen.getByText("Điểm danh thất bại")).toBeInTheDocument();
     expect(screen.getByText("Gửi câu hỏi AI quá nhanh")).toBeInTheDocument();
 
-    // Pill shape + semantic tints matching Dashboard check-in / action buttons
+    // Preserved pill shape + compact height + stretched horizontal max-width
     expect(container.innerHTML).toContain("rounded-full");
+    expect(container.innerHTML).toContain("rounded-full p-2 shadow-");
+    expect(container.innerHTML).toContain("w-6 h-6 sm:w-7 sm:h-7");
+    expect(container.innerHTML).toContain("sm:max-w-[36rem] md:max-w-[40rem]");
+    expect(container.innerHTML).toContain("line-clamp-2");
     expect(container.innerHTML).toContain("bg-emerald-tint");
     expect(container.innerHTML).toContain("bg-emerald-accent");
     expect(container.innerHTML).toContain("bg-crimson-tint");
@@ -395,25 +399,57 @@ describe("Daily Quest Reset & Dashboard Header Unboxed UI", () => {
     expect(container.innerHTML).toContain("bg-amber-tint");
     expect(container.innerHTML).toContain("bg-amber-accent");
 
-    // Old clipped left-accent rectangle classes are completely gone
+    // Old clipped rectangle classes stay absent
     expect(container.innerHTML).not.toContain("border-l-2");
     expect(container.innerHTML).not.toContain("rounded-xl");
     expect(container.innerHTML).not.toContain("rounded-2xl");
     expect(container.innerHTML).not.toContain("shadow-xl");
     expect(container.innerHTML).not.toContain("ring-1");
 
-    // Info & neutral tones + dismiss button work cleanly
+    // Error toast mentioning "thử lại" must show XCircle (not RotateCcw undo arrow), rate-limit shows Clock
+    const errorToast = screen.getByRole("alert");
+    expect(errorToast.querySelector(".lucide-circle-x")).not.toBeNull();
+    expect(errorToast.querySelector(".lucide-rotate-ccw")).toBeNull();
+    expect(container.querySelector(".lucide-clock")).not.toBeNull();
+
+    // Contextual icons across pages: Lock, MicOff, WifiOff, Zap, Info (not hijacked by message text)
+    act(() => {
+      useNotificationStore.setState({ toasts: [], notificationsEnabled: true });
+      useNotificationStore.getState().addToast({
+        type: "warning",
+        title: "Chặng 3 chưa mở khóa",
+        message: "Hoàn thành Chặng 2 trước.",
+      });
+      useNotificationStore.getState().addToast({
+        type: "error",
+        title: "Thiết bị không hỗ trợ Micro",
+        message: "Trình duyệt không hỗ trợ thu âm.",
+      });
+      useNotificationStore.getState().addToast({
+        type: "info",
+        title: "+25 XP & +10 Vàng!",
+        message: "Audio Ear: Nghe đúng 5/5 từ",
+      });
+    });
+    rerender(<ToastContainer />);
+    expect(container.querySelector(".lucide-lock")).not.toBeNull();
+    expect(container.querySelector(".lucide-mic-off")).not.toBeNull();
+    expect(container.querySelector(".lucide-zap")).not.toBeNull();
+
     act(() => {
       useNotificationStore.setState({ toasts: [], notificationsEnabled: true });
       useNotificationStore.getState().addToast({
         type: "info",
-        title: "Đã tạm ẩn trợ lý XP Mentor",
+        title: "Đã điểm danh hôm nay",
+        message: "Bạn đã hoàn thành điểm danh hôm nay.",
       });
     });
     rerender(<ToastContainer />);
-    expect(screen.getByText("Đã tạm ẩn trợ lý XP Mentor")).toBeInTheDocument();
+    expect(screen.getByText("Đã điểm danh hôm nay")).toBeInTheDocument();
     expect(container.innerHTML).toContain("bg-brand-tint");
     expect(container.innerHTML).toContain("bg-brand");
+    expect(container.querySelector(".lucide-trophy")).toBeNull();
+    expect(container.querySelector(".lucide-info")).not.toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Đóng thông báo" }));
     expect(useNotificationStore.getState().toasts).toHaveLength(0);

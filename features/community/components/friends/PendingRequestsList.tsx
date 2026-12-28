@@ -3,7 +3,7 @@
 import React from "react";
 import { Check, X, Inbox } from "lucide-react";
 import { UserAvatar, formatCleanName } from "@/shared/components/feedback/UserAvatar";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/SkeletonLoaders";
+import { CommunityFriendsListSkeleton } from "../skeletons";
 import { FriendRequest } from "../../types";
 
 interface PendingRequestsListProps {
@@ -18,22 +18,7 @@ export const PendingRequestsList: React.FC<PendingRequestsListProps> = ({
   onProcessRequest,
 }) => {
   if (loading) {
-    return (
-      <div className="divide-y divide-[var(--xp-border)]">
-        {[0, 1].map((i) => (
-          <div key={i} className="py-3.5 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <ShimmerCircle className="w-10 h-10" />
-              <ShimmerBox className="h-3.5 w-32 rounded" />
-            </div>
-            <div className="flex gap-2">
-              <ShimmerBox className="h-8 w-20 rounded-xl" />
-              <ShimmerBox className="h-8 w-16 rounded-xl" />
-            </div>
-          </div>
-        ))}
-      </div>
-    );
+    return <CommunityFriendsListSkeleton variant="requests" />;
   }
 
   if (requests.length === 0) {

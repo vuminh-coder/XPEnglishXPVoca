@@ -3,12 +3,11 @@
 import React, { useState } from "react";
 import { useAiChatbotStore } from "@/stores/aiChatbotStore";
 import { useUserStore } from "@/stores/userStore";
-import { AiSparkleAvatar } from "@/shared/components/ui/AiSparkleIcon";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import { X, RotateCcw, Check } from "lucide-react";
 
 export default function ChatbotHeader() {
-  const { setIsOpen, clearMessages, dbData, isDbLoading, isLoading } = useAiChatbotStore();
+  const { setIsOpen, clearMessages, dbData, isDbLoading } = useAiChatbotStore();
   const storeUser = useUserStore((state) => state.user);
   const isAuthenticated = useUserStore((state) => state.isAuthenticated);
   const [showConfirmReset, setShowConfirmReset] = useState(false);
@@ -34,14 +33,14 @@ export default function ChatbotHeader() {
 
   return (
     <div className="px-3.5 py-2.5 bg-surface border-b border-theme flex items-center justify-between select-none shrink-0 gap-2">
-      {/* Unboxed Identity with 4-point Diamond Mark */}
-      <div className="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
-        <AiSparkleAvatar label="XP Mentor" isActive={isLoading} size="sm" />
-
+      {/* Unboxed Identity (Collapsed Sidebar XP monogram + Mentor) */}
+      <div className="flex items-center min-w-0 flex-1 overflow-hidden">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="font-bold text-sm text-main tracking-tight shrink-0">
-              XP Mentor
+            <span className="font-display font-bold text-[1.0625rem] tracking-tight leading-none shrink-0">
+              <span className="text-main">X</span>
+              <span className="text-brand-text">P</span>
+              <span className="text-main font-semibold text-sm"> Mentor</span>
             </span>
             {resolvedLevel !== null ? (
               <span className="text-[0.6875rem] font-medium text-sub tabular-nums truncate">

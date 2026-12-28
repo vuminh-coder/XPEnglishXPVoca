@@ -370,8 +370,13 @@ function resolveTargetLang(accent: string | undefined, settings: TTSSettings): s
   return targetLang;
 }
 
-function cleanSpeechText(text: string): string {
-  return (text || "").replace(/[^a-zA-Z0-9\s,.?!']/g, "").trim();
+export function cleanSpeechText(text: string): string {
+  return (text || "")
+    .replace(/([a-zA-Z])[—–/]([a-zA-Z])/g, "$1 $2")
+    .replace(/\s*[—–]\s*/g, ", ")
+    .replace(/[^a-zA-Z0-9\s,.?!':$%€£&-]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 // Client-side MP3 cache: prefetched sentences play with 0ms wait & zero network latency on tap

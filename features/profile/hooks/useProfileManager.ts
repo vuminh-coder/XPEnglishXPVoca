@@ -1,9 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useUserStore } from "@/stores/userStore";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useNotificationStore } from "@/stores/notificationStore";
+import {
+  isAuthenticatedProfileUser,
+  useProfileCatalogStore,
+} from "@/stores/profileCatalogStore";
 import { LEVEL_TITLES } from "@/shared/constants";
 import { getXpProgress } from "@/shared/utils/calculateXP";
 import {
@@ -21,14 +25,7 @@ import type {
   SkillMinutes,
 } from "../types";
 
-function isAuthenticatedUserId(userId?: string | null): boolean {
-  if (!userId) return false;
-  return (
-    userId !== "local_user" &&
-    !userId.startsWith("local_user") &&
-    !userId.startsWith("guest")
-  );
-}
+const EMPTY_SUBSCRIBE = () => () => {};
 
 function readLocalSkillMinutes(userId?: string): SkillMinutes {
   if (typeof window === "undefined") return { ...EMPTY_SKILL_MINUTES };
@@ -60,22 +57,110 @@ function readLocalSkillMinutes(userId?: string): SkillMinutes {
   return result;
 }
 
+function syncUserStoreFromOverviewPayload(
+  overviewData: ProfileOverviewResponse,
+  setBio?: (bio: string) => void
+): void {
+  const p = overviewData.profile;
+  if (!p) return;
+  const currentStoreUser = useUserStore.getState().user;
+  if (!currentStoreUser || currentStoreUser.id !== p.id) return;
+
+  const rawServerAvatar = typeof p.avatarUrl === "string" ? p.avatarUrl.trim() : "";
+  const validServerAvatar =
+    rawServerAvatar && !rawServerAvatar.toLowerCase().startsWith("/images/characters/")
+      ? rawServerAvatar
+      : "";
+  const resolvedAvatar =
+    validServerAvatar ||
+    currentStoreUser.avatarUrl ||
+    currentStoreUser.imageUrl ||
+    currentStoreUser.avatar ||
+    "";
+  const cleanServerEmoji =
+    p.avatarEmoji === "🔥" || p.avatarEmoji === "👤" ? "" : p.avatarEmoji;
+
+  useUserStore.setState({
+    user: {
+      ...currentStoreUser,
+      level: p.level,
+      totalXp: p.totalXp,
+      currentStreak: p.currentStreak,
+      longestStreak: p.longestStreak,
+      minutesStudied: p.minutesStudied,
+      coins: p.coins,
+      streakFreezes: p.streakFreezes,
+      wordsLearned: p.wordsLearned,
+      avatarEmoji: cleanServerEmoji,
+      avatarUrl: resolvedAvatar,
+      imageUrl: resolvedAvatar,
+      avatar: resolvedAvatar,
+      bio: p.bio ?? currentStoreUser.bio,
+      preferences: p.preferences ?? currentStoreUser.preferences,
+      activeAvatarFrame: p.activeAvatarFrame,
+      activeChatBubble: p.activeChatBubble,
+      title: p.title,
+    },
+  });
+
+  if (setBio && typeof p.bio === "string" && p.bio) {
+    setBio(p.bio);
+  }
+}
+
 export function useProfileManager() {
   const user = useUserStore((state) => state.user);
   const isAuthenticated = useUserStore((state) => state.isAuthenticated);
+  const hasCheckedSession = useUserStore((state) => state.hasCheckedSession);
+  const isCheckingSession = useUserStore((state) => state.isCheckingSession);
   const checkSession = useUserStore((state) => state.checkSession);
   const updateProfile = useUserStore((state) => state.updateProfile);
+
+  const hasClientHydrated = useProfileCatalogStore((state) => state.hasClientHydrated);
+  const overviewByUser = useProfileCatalogStore((state) => state.overviewByUser);
+  const getCachedProfileSnapshot = useProfileCatalogStore(
+    (state) => state.getCachedProfileSnapshot
+  );
+
   const learned = useVocabularyStore((state) => state.learned);
   const { addToast } = useNotificationStore();
 
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useSyncExternalStore(
+    EMPTY_SUBSCRIBE,
+    () => true,
+    () => false
+  );
+
+  const userId = user?.id;
+  const isAuthenticatedUser = isAuthenticated && isAuthenticatedProfileUser(userId);
+  const isAuthPending =
+    (Boolean(isCheckingSession) || !Boolean(hasCheckedSession)) && !isAuthenticatedUser;
+
+  const activeCacheSnapshot = useMemo(() => {
+    if (!hasClientHydrated || isAuthPending || !isAuthenticatedUser || !userId) {
+      return null;
+    }
+    return getCachedProfileSnapshot(userId);
+  }, [
+    hasClientHydrated,
+    isAuthPending,
+    isAuthenticatedUser,
+    userId,
+    overviewByUser,
+    getCachedProfileSnapshot,
+  ]);
+
+  const overview: ProfileOverviewResponse | null = activeCacheSnapshot?.data ?? null;
+
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [isLoadingOverview, setIsLoadingOverview] = useState(false);
+  const [isLoadingOverview, setIsLoadingOverview] = useState<boolean>(false);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
+  const [isStaleFallback, setIsStaleFallback] = useState(false);
   const [equippingItemId, setEquippingItemId] = useState<string | null>(null);
 
-  const [overview, setOverview] = useState<ProfileOverviewResponse | null>(null);
+  const [syncedFormUserId, setSyncedFormUserId] = useState<string | null>(null);
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
@@ -84,115 +169,127 @@ export function useProfileManager() {
   const [achievementFilter, setAchievementFilter] = useState<
     "all" | "unlocked" | "locked"
   >("all");
-  const [localSkillMinutes, setLocalSkillMinutes] =
-    useState<SkillMinutes>(EMPTY_SKILL_MINUTES);
 
-  const inFlightOverviewRef = useRef<Promise<void> | null>(null);
-
-  const refreshOverview = useCallback(async () => {
-    const authState = useUserStore.getState();
-    const activeUser = authState.user;
-    if (!authState.isAuthenticated || !isAuthenticatedUserId(activeUser?.id)) {
-      setLocalSkillMinutes(readLocalSkillMinutes(activeUser?.id));
-      setOverview(null);
-      return;
-    }
-
-    if (inFlightOverviewRef.current) {
-      return inFlightOverviewRef.current;
-    }
-
-    setIsLoadingOverview(true);
-    const task = (async () => {
-      try {
-        const res = await fetch("/api/user/profile/overview", {
-          credentials: "same-origin",
-        });
-        if (!res.ok) return;
-        const json = await res.json();
-        if (json?.success && json?.data) {
-          setOverview(json.data as ProfileOverviewResponse);
-          const p = json.data.profile;
-          if (p) {
-            const currentStoreUser = useUserStore.getState().user;
-            if (currentStoreUser && currentStoreUser.id === p.id) {
-              const rawServerAvatar = typeof p.avatarUrl === "string" ? p.avatarUrl.trim() : "";
-              const validServerAvatar =
-                rawServerAvatar && !rawServerAvatar.toLowerCase().startsWith("/images/characters/")
-                  ? rawServerAvatar
-                  : "";
-              const resolvedAvatar =
-                validServerAvatar ||
-                currentStoreUser.avatarUrl ||
-                currentStoreUser.imageUrl ||
-                currentStoreUser.avatar ||
-                "";
-              const cleanServerEmoji =
-                p.avatarEmoji === "🔥" || p.avatarEmoji === "👤" ? "" : p.avatarEmoji;
-
-              useUserStore.setState({
-                user: {
-                  ...currentStoreUser,
-                  level: p.level,
-                  totalXp: p.totalXp,
-                  currentStreak: p.currentStreak,
-                  longestStreak: p.longestStreak,
-                  minutesStudied: p.minutesStudied,
-                  coins: p.coins,
-                  streakFreezes: p.streakFreezes,
-                  wordsLearned: p.wordsLearned,
-                  avatarEmoji: cleanServerEmoji,
-                  avatarUrl: resolvedAvatar,
-                  imageUrl: resolvedAvatar,
-                  avatar: resolvedAvatar,
-                  bio: p.bio ?? currentStoreUser.bio,
-                  preferences: p.preferences ?? currentStoreUser.preferences,
-                  activeAvatarFrame: p.activeAvatarFrame,
-                  activeChatBubble: p.activeChatBubble,
-                  title: p.title,
-                },
-              });
-              if (typeof p.bio === "string" && p.bio) {
-                setBio(p.bio);
-              }
-            }
-          }
-        }
-      } catch (err) {
-        console.error("Failed to hydrate profile overview:", err);
-      } finally {
-        setIsLoadingOverview(false);
-        inFlightOverviewRef.current = null;
-      }
-    })();
-
-    inFlightOverviewRef.current = task;
-    return task;
-  }, []);
-
-  useEffect(() => {
-    setIsMounted(true);
-    checkSession();
-  }, [checkSession]);
-
-  useEffect(() => {
-    if (!isMounted || !user) return;
+  if (isMounted && user && user.id !== syncedFormUserId) {
+    setSyncedFormUserId(user.id);
     setFullName(user.fullName || "");
     setUsername(user.username || "");
     setBio(user.bio || "");
     setSelectedEmoji(
       user.avatarEmoji === "🔥" || user.avatarEmoji === "👤" ? "" : user.avatarEmoji || ""
     );
-    void refreshOverview();
-  }, [isMounted, user?.id, refreshOverview]);
+    setOverviewError(null);
+    setIsStaleFallback(false);
+  }
+
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    useProfileCatalogStore.getState().hydrateProfileSessionCache();
+    useProfileCatalogStore.getState().markClientHydrated();
+    void checkSession();
+
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, [checkSession]);
+
+  const refreshOverview = useCallback(async (options?: { forceRefresh?: boolean }) => {
+    const authState = useUserStore.getState();
+    const activeUser = authState.user;
+    const activeId = activeUser?.id;
+    const activeAuthed = authState.isAuthenticated && isAuthenticatedProfileUser(activeId);
+
+    if (!activeAuthed || !activeId) {
+      setIsLoadingOverview(false);
+      setOverviewError(null);
+      setIsStaleFallback(false);
+      return;
+    }
+
+    const store = useProfileCatalogStore.getState();
+    const snap = store.getCachedProfileSnapshot(activeId);
+    const shouldForce = Boolean(options?.forceRefresh || (snap && snap.isStale));
+
+    if (!shouldForce && snap?.isFresh) {
+      setIsLoadingOverview(false);
+      setOverviewError(null);
+      setIsStaleFallback(false);
+      return;
+    }
+
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    if (!snap) {
+      setIsLoadingOverview(true);
+    }
+    setOverviewError(null);
+
+    try {
+      const result = await store.fetchProfileOverview({
+        userId: activeId,
+        forceRefresh: shouldForce,
+        signal: controller.signal,
+      });
+
+      if (controller.signal.aborted) return;
+
+      if (result.data && !result.fromCache) {
+        syncUserStoreFromOverviewPayload(result.data, setBio);
+        setIsStaleFallback(false);
+        setOverviewError(null);
+      } else if (result.staleFallback) {
+        setIsStaleFallback(true);
+        setOverviewError(result.errorMessage ?? null);
+      } else {
+        setIsStaleFallback(false);
+        setOverviewError(null);
+      }
+    } catch (err) {
+      if ((err as { name?: string })?.name === "AbortError") {
+        return;
+      }
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : "Không thể tải dữ liệu hồ sơ từ máy chủ.";
+      setOverviewError(message);
+      setIsStaleFallback(Boolean(useProfileCatalogStore.getState().getCachedProfileSnapshot(activeId)));
+    } finally {
+      if (!controller.signal.aborted) {
+        setIsLoadingOverview(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hasClientHydrated || isAuthPending) return;
+    if (!isAuthenticatedUser || !userId) return;
+
+    const snap = useProfileCatalogStore.getState().getCachedProfileSnapshot(userId);
+    if (snap?.isFresh) return;
+
+    void refreshOverview({ forceRefresh: Boolean(snap?.isStale) });
+  }, [hasClientHydrated, isAuthPending, isAuthenticatedUser, userId, refreshOverview]);
+
+  const retryOverview = useCallback(async () => {
+    setOverviewError(null);
+    await refreshOverview({ forceRefresh: true });
+  }, [refreshOverview]);
+
+  const localSkillMinutes: SkillMinutes = useMemo(() => {
+    if (!hasClientHydrated || isAuthenticatedUser) {
+      return EMPTY_SKILL_MINUTES;
+    }
+    return readLocalSkillMinutes(userId);
+  }, [hasClientHydrated, isAuthenticatedUser, userId]);
 
   const effectiveProfile = overview?.profile ?? null;
   const level = effectiveProfile?.level ?? user?.level ?? 1;
   const totalXp = effectiveProfile?.totalXp ?? user?.totalXp ?? 0;
-  const xpProgress = useMemo(
-    () => getXpProgress(level, totalXp),
-    [level, totalXp]
-  );
+  const xpProgress = useMemo(() => getXpProgress(level, totalXp), [level, totalXp]);
 
   const userTitle =
     LEVEL_TITLES[level] ||
@@ -206,7 +303,7 @@ export function useProfileManager() {
   );
 
   const wordsLearned =
-    isAuthenticated && isAuthenticatedUserId(user?.id)
+    isAuthenticated && isAuthenticatedProfileUser(user?.id)
       ? effectiveProfile?.wordsLearned ?? user?.wordsLearned ?? 0
       : Math.max(user?.wordsLearned ?? 0, localWordsCount);
 
@@ -317,7 +414,7 @@ export function useProfileManager() {
 
   const equipCosmetic = useCallback(
     async (itemId: string, equip: boolean) => {
-      if (!isAuthenticatedUserId(user?.id)) {
+      if (!isAuthenticatedProfileUser(user?.id)) {
         addToast({
           type: "info",
           title: "Cần đăng nhập",
@@ -370,6 +467,7 @@ export function useProfileManager() {
               localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
             } catch {}
           }
+          useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
         }
 
         addToast({
@@ -379,7 +477,7 @@ export function useProfileManager() {
             ? "Avatar và hồ sơ cá nhân của bạn đã được cập nhật."
             : "Avatar đã trở về trạng thái mặc định.",
         });
-        await refreshOverview();
+        await refreshOverview({ forceRefresh: true });
       } catch {
         addToast({
           type: "error",
@@ -464,12 +562,24 @@ export function useProfileManager() {
           title: "Đã lưu hồ sơ",
           message: "Thông tin học viên đã được đồng bộ lên hệ thống.",
         });
-        await refreshOverview();
+        useProfileCatalogStore.getState().markProfileOverviewStale(user?.id);
+        await refreshOverview({ forceRefresh: true });
       } finally {
         setIsSaving(false);
       }
     },
-    [isSaving, fullName, username, bio, selectedEmoji, useEmojiAvatar, updateProfile, addToast, refreshOverview]
+    [
+      isSaving,
+      fullName,
+      username,
+      bio,
+      selectedEmoji,
+      useEmojiAvatar,
+      updateProfile,
+      addToast,
+      refreshOverview,
+      user?.id,
+    ]
   );
 
   const handleShareProfile = useCallback(() => {
@@ -484,16 +594,26 @@ export function useProfileManager() {
     });
   }, [user?.fullName, user?.username, totalXp, level, userTitle, wordsLearned, addToast]);
 
+  const effectiveLoadingOverview =
+    isLoadingOverview ||
+    Boolean(hasClientHydrated && !isAuthPending && isAuthenticatedUser && !overview && !overviewError);
+
   return {
     user,
+    hasClientHydrated,
+    isAuthPending,
+    isAuthenticatedUser,
     isMounted,
+    overview,
+    overviewError,
+    isStaleFallback,
     isEditing,
     setIsEditing,
     openEditor,
     isSaving,
     saveError,
     setSaveError,
-    isLoadingOverview,
+    isLoadingOverview: effectiveLoadingOverview,
     equippingItemId,
     equipCosmetic,
     equippedHat,
@@ -527,5 +647,6 @@ export function useProfileManager() {
     handleSaveProfile,
     handleShareProfile,
     refreshOverview,
+    retryOverview,
   };
 }

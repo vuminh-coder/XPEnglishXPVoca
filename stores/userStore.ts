@@ -16,6 +16,8 @@ import { useGameCatalogStore } from "./gameCatalogStore";
 import { useAudioCatalogStore } from "./audioCatalogStore";
 import { useVideoCatalogStore } from "./videoCatalogStore";
 import { useLeaderboardCatalogStore } from "./leaderboardCatalogStore";
+import { useProfileCatalogStore } from "./profileCatalogStore";
+import { useCommunityCatalogStore } from "./communityCatalogStore";
 import { useRoadmapCatalogStore } from "./roadmapCatalogStore";
 import { useListeningStore } from "./listeningStore";
 import { clearUserStudyRoomLocalStorage, useStudyRoomStore } from "./studyRoomStore";
@@ -181,6 +183,8 @@ function purgeClientUserSession(prevUserId: string | null | undefined): void {
   useVideoCatalogStore.getState().invalidateCache("all");
   useLeaderboardCatalogStore.getState().invalidateCache("all");
   useLeaderboardCatalogStore.getState().resetSession();
+  useProfileCatalogStore.getState().invalidateCache("session");
+  useCommunityCatalogStore.getState().invalidateCache("all");
   useRoadmapCatalogStore.getState().invalidateCache("all");
   useListeningStore.getState().syncOwnerUser(null);
   void import("./studyPlanStore")
@@ -262,8 +266,8 @@ export const useUserStore = create<UserState>((set, get) => {
   const preserveSessionOnTransientFailure = (context: "verify" | "refresh") => {
     const retryMessage =
       context === "refresh"
-        ? "Không thể làm mới phiên đăng nhập lúc này do lỗi kết nối hoặc máy chủ (503). Đang giữ phiên làm việc, vui lòng thử lại sau."
-        : "Không thể xác minh phiên đăng nhập lúc này do lỗi kết nối hoặc máy chủ (503). Đang giữ phiên làm việc, vui lòng thử lại sau.";
+        ? "Lỗi máy chủ (503). Đang giữ phiên, vui lòng thử lại."
+        : "Chưa xác minh được phiên (503). Đang giữ phiên, thử lại sau.";
 
     const currentUser = get().user;
     if (isRealAuthenticatedId(currentUser?.id)) {
@@ -524,6 +528,8 @@ export const useUserStore = create<UserState>((set, get) => {
       enqueueXpTelemetry(user.id, skill || "vocab", amount, 0);
     }
     useLeaderboardCatalogStore.getState().markLeaderboardCachesStale();
+    useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
+    useCommunityCatalogStore.getState().markFriendsStale(user.id);
 
     return { levelUp };
   },
@@ -576,6 +582,7 @@ export const useUserStore = create<UserState>((set, get) => {
       enqueueXpTelemetry(user.id, englishKey, 0, Math.round(minutes));
     }
     useLeaderboardCatalogStore.getState().markLeaderboardCachesStale();
+    useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
   },
   awardCoins: (amount) => {
     const user = get().user;
@@ -621,6 +628,8 @@ export const useUserStore = create<UserState>((set, get) => {
       } catch {}
     }
     useLeaderboardCatalogStore.getState().markLeaderboardCachesStale();
+    useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
+    useCommunityCatalogStore.getState().markFriendsStale(user.id);
     return { levelUp };
   },
   updateProfile: async (fullName, bio, avatarUrl, avatarEmoji, username) => {
@@ -720,6 +729,9 @@ export const useUserStore = create<UserState>((set, get) => {
             }
           }
           useLeaderboardCatalogStore.getState().markLeaderboardCachesStale();
+          useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
+          useCommunityCatalogStore.getState().markFeedStale(user.id);
+          useCommunityCatalogStore.getState().markFriendsStale(user.id);
           return { success: true };
         } catch (err) {
           console.error("Error updating profile in DB:", err);
@@ -871,6 +883,8 @@ export const useUserStore = create<UserState>((set, get) => {
       useReadingCatalogStore.getState().invalidateCache("all");
       useLeaderboardCatalogStore.getState().invalidateCache("all");
       useLeaderboardCatalogStore.getState().resetSession();
+      useProfileCatalogStore.getState().invalidateCache("session");
+      useCommunityCatalogStore.getState().invalidateCache("session");
       useRoadmapCatalogStore.getState().invalidateCache("all");
       void import("./examCatalogStore")
         .then((m) => m.useExamCatalogStore.getState().invalidateCache("all"))
@@ -1130,6 +1144,7 @@ export const useUserStore = create<UserState>((set, get) => {
         if (typeof window !== "undefined") {
           localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
         }
+        useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
         return true;
       }
     } catch (e) {
@@ -1169,6 +1184,7 @@ export const useUserStore = create<UserState>((set, get) => {
         if (typeof window !== "undefined") {
           localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
         }
+        useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
         return true;
       }
     } catch (e) {
@@ -1227,6 +1243,7 @@ export const useUserStore = create<UserState>((set, get) => {
         // Ignore storage quota or restricted storage errors cleanly
       }
     }
+    useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
     return true;
   },
   deleteAccount: async (payload) => {

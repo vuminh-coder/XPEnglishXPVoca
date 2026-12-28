@@ -1,11 +1,18 @@
 "use client";
 
 import React from "react";
+import type { TranscriptSentence } from "../utils/listeningParser";
+import {
+  extractDistinctDialogueSpeakers,
+  normalizeDialogueSpeakerName,
+} from "../utils/dialogueSpeakers";
 
 export interface StudioSentenceMetaBarProps {
   currentSentenceIndex: number;
   totalSentencesCount: number;
   wordCount: number;
+  speakerName?: string | null;
+  transcript?: Array<Pick<TranscriptSentence, "speaker">> | null;
   scoreText?: string | null;
   scoreValue?: number | null;
   repeatKey?: "Ctrl" | "Space" | string;
@@ -26,6 +33,8 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
     currentSentenceIndex,
     totalSentencesCount,
     wordCount,
+    speakerName,
+    transcript,
     scoreText,
     scoreValue,
     repeatKey = "Ctrl",
@@ -35,6 +44,13 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
     className = "",
     rightExtra,
   }) {
+    const dialogueSpeakers = React.useMemo(
+      () => extractDistinctDialogueSpeakers(transcript),
+      [transcript]
+    );
+    const activeSpeaker =
+      dialogueSpeakers.length >= 2 ? normalizeDialogueSpeakerName(speakerName) : null;
+
     return (
       <div
         className={`flex items-center justify-between gap-2 flex-wrap text-xs font-medium text-sub select-none ${className}`}
@@ -48,6 +64,14 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
           <span className="text-main font-semibold font-sans tabular-nums">
             {wordCount} từ vựng
           </span>
+          {activeSpeaker && (
+            <>
+              <span className="text-muted-theme">·</span>
+              <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text font-bold font-sans">
+                {activeSpeaker}
+              </span>
+            </>
+          )}
 
           {typeof scoreValue === "number" ? (
             <>

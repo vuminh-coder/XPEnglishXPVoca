@@ -24,6 +24,7 @@ export * from "./components/VideoCatalogBrowseView";
 export * from "./components/AudioCatalogBrowseView";
 export * from "./components/AudioTopicIcon";
 export * from "./components/VideoComprehensionQuizModal";
+export * from "./components/AudioComprehensionQuizModal";
 export * from "./components/VideoComprehensionStudioView";
 export * from "./components/StudyMediaHubTabs";
 export * from "./components/StudioMobileTabBar";

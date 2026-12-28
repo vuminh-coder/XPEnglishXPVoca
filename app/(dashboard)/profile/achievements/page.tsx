@@ -2,12 +2,14 @@
 
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2, Lock } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Lock, RefreshCw } from "lucide-react";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
-import { AchievementsPageSkeleton } from "@/features/profile/components/ProfileSkeletons";
+import { ProfileSuiteNavTabs } from "@/shared/components/layout/nav-tabs/ProfileSuiteNavTabs";
+import { topDown } from "@/shared/lib/topDown";
 import {
   AchievementIcon,
+  AchievementsLedgerSkeletonSection,
   ProfileWorkspaceHeader,
   useProfileManager,
 } from "@/features/profile";
@@ -113,7 +115,20 @@ function AchievementCell({
 }
 
 export default function AchievementsPage() {
-  const { user, isMounted, achievements, unlockedCount } = useProfileManager();
+  const {
+    user,
+    hasClientHydrated,
+    isAuthPending,
+    isAuthenticatedUser,
+    isMounted,
+    overview,
+    overviewError,
+    isLoadingOverview,
+    achievements,
+    unlockedCount,
+    retryOverview,
+  } = useProfileManager();
+
   const [statusTab, setStatusTab] = useState<StatusTab>("all");
   const tabRefs = useRef<Partial<Record<StatusTab, HTMLButtonElement | null>>>({});
 
@@ -131,9 +146,15 @@ export default function AchievementsPage() {
     return achievements;
   }, [achievements, statusTab]);
 
-  if (!isMounted || !user) {
-    return <AchievementsPageSkeleton />;
-  }
+  const isWaitingOverview =
+    !isMounted ||
+    !hasClientHydrated ||
+    isAuthPending ||
+    !user ||
+    (isAuthenticatedUser && isLoadingOverview && !overview && !overviewError);
+
+  const canShowSection = topDown([isWaitingOverview]);
+  const showAchievementsContent = canShowSection(0);
 
   const tabs: Array<{ id: StatusTab; label: string }> = [
     { id: "all", label: `Tất cả (${achievements.length})` },
@@ -161,80 +182,126 @@ export default function AchievementsPage() {
 
       <PageEntranceWrapper>
         <main className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 sm:pb-14 space-y-4 sm:space-y-5">
-          <ProfileWorkspaceHeader title="Thành tích" />
+          {showAchievementsContent ? (
+            <ProfileWorkspaceHeader title="Thành tích" />
+          ) : (
+            <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-theme">
+              <div
+                aria-hidden="true"
+                className="font-display text-xl sm:text-2xl font-black text-main leading-tight tracking-tight pb-1 sm:pb-3"
+              >
+                Thành tích
+              </div>
+              <div className="-mb-px shrink-0 overflow-x-auto no-scrollbar">
+                <ProfileSuiteNavTabs />
+              </div>
+            </header>
+          )}
 
-          {/* Flat Underline Filter & Summary Bar (Exact Analytics parity) */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-theme">
+          {showAchievementsContent && overviewError && (
             <div
-              role="tablist"
-              aria-label="Lọc theo trạng thái huy hiệu"
-              className="flex items-center gap-5 sm:gap-6 -mb-px overflow-x-auto max-w-full scrollbar-none"
+              role="alert"
+              className="rounded-2xl border border-amber-accent/40 bg-amber-tint px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 animate-section-reveal"
             >
-              {tabs.map((tab, idx) => {
-                const active = statusTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    ref={(el) => {
-                      tabRefs.current[tab.id] = el;
-                    }}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    tabIndex={active ? 0 : -1}
-                    onClick={() => setStatusTab(tab.id)}
-                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className={`min-h-[44px] sm:min-h-0 pb-2.5 pt-1 text-xs sm:text-sm border-b-2 transition-colors whitespace-nowrap shrink-0 inline-flex items-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
-                      active
-                        ? "border-brand text-brand-text font-bold"
-                        : "border-transparent text-sub hover:text-main font-medium"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center gap-4 pb-2.5 tabular-nums text-xs sm:text-sm shrink-0">
-              <span className="font-semibold text-main">
-                {unlockedCount}/{achievements.length}{" "}
-                <span className="text-brand-text">({completionPct}%)</span>
-              </span>
-              <span className="h-4 w-px bg-[var(--xp-border)]" aria-hidden="true" />
-              <span className="font-semibold text-emerald-text">
-                +{earnedBonusXp.toLocaleString()} XP
-              </span>
-            </div>
-          </div>
-
-          {/* Unboxed Full-Bleed Hairline 2-Column Ledger */}
-          {visibleAchievements.length === 0 ? (
-            <div className="border-b border-theme py-12 px-4 text-center space-y-2 bg-canvas">
-              <p className="text-sm font-medium text-sub">
-                {statusTab === "unlocked"
-                  ? "Bạn chưa mở khóa huy hiệu nào. Hãy bắt đầu bài học đầu tiên để nhận huy hiệu!"
-                  : "Chúc mừng! Bạn đã mở khóa toàn bộ huy hiệu hiện có."}
-              </p>
+              <div className="space-y-0.5 min-w-0">
+                <p className="text-xs sm:text-sm font-bold text-main">
+                  {overview
+                    ? "Đang hiển thị danh sách huy hiệu từ bản lưu tạm gần nhất"
+                    : "Chưa tải được dữ liệu thành tích từ máy chủ"}
+                </p>
+                <p className="text-xs text-sub">{overviewError}</p>
+              </div>
               <button
                 type="button"
-                onClick={() => setStatusTab("all")}
-                className="min-h-10 px-4 rounded-full bg-brand-tint text-brand-text text-xs font-semibold hover:bg-brand hover:text-[var(--color-primary-contrast)] transition-colors cursor-pointer"
+                onClick={() => {
+                  void retryOverview();
+                }}
+                className="h-9 px-4 rounded-full bg-surface border border-theme hover:border-brand/40 text-xs font-semibold text-main inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-center transition-colors"
               >
-                Xem tất cả huy hiệu
+                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Thử lại</span>
               </button>
             </div>
-          ) : (
-            <div className="-mx-3 sm:-mx-6 lg:mx-0 border-b border-theme grid grid-cols-1 md:grid-cols-2 bg-canvas">
-              {visibleAchievements.map((ach, index) => (
-                <AchievementCell
-                  key={ach.id}
-                  ach={ach}
-                  index={index}
-                  total={visibleAchievements.length}
-                />
-              ))}
+          )}
+
+          {showAchievementsContent ? (
+            <div className="space-y-4 sm:space-y-5 animate-section-reveal">
+              {/* Flat Underline Filter & Summary Bar (Exact Analytics parity) */}
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-theme">
+                <div
+                  role="tablist"
+                  aria-label="Lọc theo trạng thái huy hiệu"
+                  className="flex items-center gap-5 sm:gap-6 -mb-px overflow-x-auto max-w-full scrollbar-none"
+                >
+                  {tabs.map((tab, idx) => {
+                    const active = statusTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        ref={(el) => {
+                          tabRefs.current[tab.id] = el;
+                        }}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        tabIndex={active ? 0 : -1}
+                        onClick={() => setStatusTab(tab.id)}
+                        onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                        className={`min-h-[44px] sm:min-h-0 pb-2.5 pt-1 text-xs sm:text-sm border-b-2 transition-colors whitespace-nowrap shrink-0 inline-flex items-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
+                          active
+                            ? "border-brand text-brand-text font-bold"
+                            : "border-transparent text-sub hover:text-main font-medium"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center gap-4 pb-2.5 tabular-nums text-xs sm:text-sm shrink-0">
+                  <span className="font-semibold text-main">
+                    {unlockedCount}/{achievements.length}{" "}
+                    <span className="text-brand-text">({completionPct}%)</span>
+                  </span>
+                  <span className="h-4 w-px bg-[var(--xp-border)]" aria-hidden="true" />
+                  <span className="font-semibold text-emerald-text">
+                    +{earnedBonusXp.toLocaleString()} XP
+                  </span>
+                </div>
+              </div>
+
+              {/* Unboxed Full-Bleed Hairline 2-Column Ledger */}
+              {visibleAchievements.length === 0 ? (
+                <div className="border-b border-theme py-12 px-4 text-center space-y-2 bg-canvas">
+                  <p className="text-sm font-medium text-sub">
+                    {statusTab === "unlocked"
+                      ? "Bạn chưa mở khóa huy hiệu nào. Hãy bắt đầu bài học đầu tiên để nhận huy hiệu!"
+                      : "Chúc mừng! Bạn đã mở khóa toàn bộ huy hiệu hiện có."}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setStatusTab("all")}
+                    className="min-h-10 px-4 rounded-full bg-brand-tint text-brand-text text-xs font-semibold hover:bg-brand hover:text-[var(--color-primary-contrast)] transition-colors cursor-pointer"
+                  >
+                    Xem tất cả huy hiệu
+                  </button>
+                </div>
+              ) : (
+                <div className="-mx-3 sm:-mx-6 lg:mx-0 border-b border-theme grid grid-cols-1 md:grid-cols-2 bg-canvas">
+                  {visibleAchievements.map((ach, index) => (
+                    <AchievementCell
+                      key={ach.id}
+                      ach={ach}
+                      index={index}
+                      total={visibleAchievements.length}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
+          ) : (
+            <AchievementsLedgerSkeletonSection />
           )}
         </main>
       </PageEntranceWrapper>

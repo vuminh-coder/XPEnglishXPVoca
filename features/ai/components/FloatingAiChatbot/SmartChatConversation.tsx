@@ -15,10 +15,10 @@ import {
   Compass,
   BookmarkCheck,
   BookOpen,
+  Lightbulb,
   Languages,
   ArrowRight,
 } from "lucide-react";
-import { AiSparkleAvatar } from "@/shared/components/ui/AiSparkleIcon";
 import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
 
 const INTERNAL_URL_BASE = "https://internal.xpenglish.invalid";
@@ -372,7 +372,7 @@ export default function SmartChatConversation() {
     {
       id: "recommendation",
       label: "Gợi ý bài học",
-      icon: <AiSparkleAvatar label="Gợi ý bài học" size="sm" iconClassName="w-3.5 h-3.5" />,
+      icon: <Lightbulb className="w-3 h-3 text-brand-text" />,
     },
     {
       id: "srs",
@@ -493,12 +493,9 @@ export default function SmartChatConversation() {
 
         {/* Skeleton Typing Indicator */}
         {isLoading && (
-          <div className="flex items-start gap-2.5 py-1">
-            <AiSparkleAvatar label="XP Mentor" isActive size="sm" className="w-5 h-5 mt-0.5" />
-            <div className="space-y-1.5 flex-1">
-              <ShimmerBox className="h-3 rounded-full w-3/4" />
-              <ShimmerBox className="h-3 rounded-full w-1/2" />
-            </div>
+          <div className="space-y-1.5 py-1">
+            <ShimmerBox className="h-3 rounded-full w-3/4" />
+            <ShimmerBox className="h-3 rounded-full w-1/2" />
           </div>
         )}
 

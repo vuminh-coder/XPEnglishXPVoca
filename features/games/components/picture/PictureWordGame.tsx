@@ -271,7 +271,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
           addToast({
             type: "info",
             title: `+${res.xpGained} XP & +${res.coinsGained} Vàng!`,
-            message: `Hoàn tất PictoWord: Đoán đúng ${correctCount}/${TOTAL_ROUNDS} hình ảnh!`,
+            message: `PictoWord: Đúng ${correctCount}/${TOTAL_ROUNDS} hình`,
           });
         }
       });

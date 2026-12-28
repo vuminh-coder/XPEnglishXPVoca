@@ -68,6 +68,7 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
   const {
     posts,
     loading: feedLoading,
+    loadError: feedLoadError,
     postText,
     setPostText,
     commentText,
@@ -79,6 +80,7 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
     handleCreatePost,
     handleLikePost,
     handleAddComment,
+    refetch: refetchFeed,
   } = useFeedData(
     user,
     currentUserName,
@@ -186,6 +188,8 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
               <CommunityFeedView
                 posts={posts}
                 loading={feedLoading}
+                loadError={feedLoadError}
+                onRetryFeed={() => void refetchFeed({ forceRefresh: true })}
                 user={user}
                 currentUserName={currentUserName}
                 currentUserAvatar={currentUserAvatar}

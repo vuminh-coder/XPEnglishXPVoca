@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { getGrammarTopicIcon } from "../GrammarTopicIcon";
+import { getGrammarCoverImage } from "../../utils/grammarImageMapper";
 import { ShimmerBox, ShimmerText } from "@/shared/components/feedback/SkeletonLoaders";
 import type { GrammarTopic, GrammarLevel } from "../../types/grammarTypes";
 
@@ -51,52 +52,65 @@ export function GrammarTopicCard({
   const cover = LEVEL_COVER_CONFIG[topic.level];
   const isCompleted = Boolean(showProgress && status?.completed);
   const isInProgress = Boolean(showProgress && !isCompleted && status?.inProgress);
+  const coverUrl = getGrammarCoverImage(topic);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imgError = failedSrc === coverUrl;
 
   return (
     <Link
       href={`/study/grammar/${topic.id}`}
       className="group block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)]"
     >
-      {/* Editorial 16:10 Visual Cover */}
+      {/* Editorial 16:10 Local .png Cover */}
       <div
+        data-testid="grammar-card-thumb"
         className={`relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-gradient-to-br ${cover.gradient} border transition-colors ${
           isCompleted
             ? "border-emerald-300/80 dark:border-emerald-800/70 group-hover:border-emerald-500/60"
             : cover.accentBorder
         }`}
       >
-        {/* Subtle editorial grid rule lines */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 opacity-35 dark:opacity-15 pointer-events-none"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)",
-            backgroundSize: "16px 16px",
-          }}
-        />
-
-        {/* Centered Topic Emblem */}
-        <div className="relative h-full w-full flex items-center justify-center">
-          <div className="w-11 h-11 rounded-xl bg-surface/95 border border-theme flex items-center justify-center shadow-2xs transition-transform duration-300 group-hover:scale-105">
+        {/* Instant semantic fallback icon behind/on error */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-surface/95 border border-theme flex items-center justify-center shadow-2xs">
             {getGrammarTopicIcon(topic.id)}
           </div>
         </div>
 
+        {!imgError && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={coverUrl}
+            alt={topic.name}
+            width={640}
+            height={400}
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailedSrc(coverUrl)}
+            className="relative z-10 w-full h-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.03]"
+          />
+        )}
+
+        {/* Subtle bottom contrast scrim for readable CEFR pill over any photograph */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-14 z-15 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent"
+        />
+
         {/* Minimal bottom-left CEFR level tag */}
-        <span className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full bg-surface/90 border border-theme text-xs sm:text-[0.625rem] font-bold tracking-wide text-sub tabular-nums">
+        <span className="absolute bottom-2 left-2 z-20 px-2.5 py-0.5 rounded-full bg-surface/92 border border-theme text-xs sm:text-[0.625rem] font-bold tracking-wide text-sub tabular-nums">
           {cover.cefr}
         </span>
 
         {/* Top-right status badge only when learned/in progress */}
         {isCompleted && (
-          <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50/95 dark:bg-emerald-950/85 border border-emerald-200/90 dark:border-emerald-800/70 text-xs sm:text-[0.625rem] font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+          <span className="absolute top-2 right-2 z-20 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50/95 dark:bg-emerald-950/85 border border-emerald-200/90 dark:border-emerald-800/70 text-xs sm:text-[0.625rem] font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
             <CheckCircle2 className="w-3 h-3" />
             <span>{status?.score ? `${status.score}%` : "Đã thuộc"}</span>
           </span>
         )}
         {isInProgress && (
-          <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-tint border border-brand-subtle text-xs sm:text-[0.625rem] font-bold text-brand-text tabular-nums">
+          <span className="absolute top-2 right-2 z-20 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-tint border border-brand-subtle text-xs sm:text-[0.625rem] font-bold text-brand-text tabular-nums">
             <span>Đang học {status?.score ? `· ${status.score}%` : ""}</span>
           </span>
         )}

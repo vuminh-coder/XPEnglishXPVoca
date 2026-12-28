@@ -304,8 +304,8 @@ export default function AdminPage() {
         );
         addToast({
           type: "success",
-          title: "Đã hoàn tiền & thu hồi quyền lợi",
-          message: "Đơn hàng V2 đã chuyển trạng thái REFUNDED và thu hồi Entitlement.",
+          title: "Đã hoàn tiền & thu hồi quyền",
+          message: "Đơn hàng V2 đã chuyển trạng thái REFUNDED.",
         });
         return { ok: true };
       } catch {

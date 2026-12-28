@@ -2,17 +2,19 @@
 
 import React, { useState, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { MessageSquare } from "lucide-react";
+import { AlertTriangle, MessageSquare, RotateCcw } from "lucide-react";
 import { Post } from "../../types";
 import { FeedCategoryFilter } from "./FeedCategoryFilter";
 import { CreatePostBox } from "./CreatePostBox";
 import { PostCard } from "./PostCard";
 import { CommunitySidebar } from "./CommunitySidebar";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/SkeletonLoaders";
+import { CommunityFeedPostsSkeleton } from "../skeletons";
 
 export interface CommunityFeedViewProps {
   posts: Post[];
   loading: boolean;
+  loadError?: string | null;
+  onRetryFeed?: () => void;
   user: any;
   currentUserName: string;
   currentUserAvatar?: string;
@@ -29,11 +31,11 @@ export interface CommunityFeedViewProps {
   handleAddComment: (postId: string) => void;
 }
 
-const POST_SKELETONS = [0, 1, 2];
-
 export const CommunityFeedView: React.FC<CommunityFeedViewProps> = ({
   posts,
   loading,
+  loadError,
+  onRetryFeed,
   user,
   currentUserName,
   currentUserAvatar,
@@ -50,6 +52,10 @@ export const CommunityFeedView: React.FC<CommunityFeedViewProps> = ({
   handleAddComment,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const shouldReduceMotion =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const filteredPosts = useMemo(() => {
     if (selectedCategory === "all") return posts;
@@ -82,22 +88,27 @@ export const CommunityFeedView: React.FC<CommunityFeedViewProps> = ({
         />
 
         {loading ? (
-          <div className="divide-y divide-[var(--xp-border)]">
-            {POST_SKELETONS.map((i) => (
-              <div key={i} className="py-5 space-y-3">
-                <div className="flex items-center gap-3">
-                  <ShimmerCircle className="w-9 h-9" />
-                  <div className="space-y-1.5">
-                    <ShimmerBox className="h-3.5 w-32 rounded" />
-                    <ShimmerBox className="h-2.5 w-24 rounded" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <ShimmerBox className="h-3.5 w-full rounded" />
-                  <ShimmerBox className="h-3.5 w-4/5 rounded" />
-                </div>
-              </div>
-            ))}
+          <CommunityFeedPostsSkeleton />
+        ) : loadError && posts.length === 0 ? (
+          <div
+            role="alert"
+            data-testid="community-feed-error"
+            className="p-4 rounded-xl bg-amber-tint border border-amber-accent/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div className="flex items-start gap-2.5 text-xs font-medium text-amber-text">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{loadError}</span>
+            </div>
+            {onRetryFeed && (
+              <button
+                type="button"
+                onClick={onRetryFeed}
+                className="h-8 px-3 rounded-lg bg-surface hover:bg-surface-hover border border-theme text-main text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto shrink-0 cursor-pointer transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Thử lại</span>
+              </button>
+            )}
           </div>
         ) : filteredPosts.length === 0 ? (
           <div className="py-12 text-center space-y-2 border-t border-theme">
@@ -115,10 +126,10 @@ export const CommunityFeedView: React.FC<CommunityFeedViewProps> = ({
           <AnimatePresence mode="wait">
             <motion.div
               key={selectedCategory}
-              initial={{ opacity: 0, y: 6 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.14, ease: [0.2, 0, 0, 1] }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.14, ease: [0.2, 0, 0, 1] }}
               className="divide-y divide-slate-200/70 dark:divide-slate-800/70"
             >
               {filteredPosts.map((post) => (

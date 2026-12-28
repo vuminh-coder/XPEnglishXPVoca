@@ -22,6 +22,7 @@ import {
   parseDurationToSeconds,
   prioritizeCuratedLessonsFirst,
   resolveAudioTopicSlug,
+  sanitizeAudioUrlForClient,
 } from "@/features/listening/data/audioCatalogTaxonomy";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
@@ -30,12 +31,6 @@ import {
   evaluateDualModeLessonProgress,
   type PracticeSkillMode,
 } from "@/features/listening/utils/listeningProgressHelper";
-
-function sanitizeAudioUrlForClient(url: unknown): string {
-  const raw = typeof url === "string" ? url.trim() : "";
-  if (!raw || /soundhelix\.com/i.test(raw)) return "tts://en-US";
-  return raw;
-}
 
 function mapListeningDbRowToClient(
   lesson: any,
@@ -66,7 +61,7 @@ function mapListeningDbRowToClient(
     accent: curated?.accent || lesson.accent,
     audioUrl: isYtVideo
       ? lesson.audioUrl
-      : sanitizeAudioUrlForClient(curated?.audioUrl || lesson.audioUrl),
+      : sanitizeAudioUrlForClient(curated?.audioUrl || lesson.audioUrl, curated?.accent || lesson.accent),
     imageUrl: curated?.imageUrl || lesson.imageUrl,
     orderIndex: lesson.orderIndex ?? 0,
     ...(totalSentences > 0 ? { totalSentences } : {}),
@@ -160,7 +155,7 @@ function buildFilteredAudioFallback({
     level: lesson.level,
     duration: lesson.duration,
     accent: lesson.accent,
-    audioUrl: sanitizeAudioUrlForClient(lesson.audioUrl),
+    audioUrl: sanitizeAudioUrlForClient(lesson.audioUrl, lesson.accent),
     imageUrl: lesson.imageUrl,
     totalSentences: lesson.transcript?.length || 0,
     userStatus: "NOT_STARTED",
@@ -636,7 +631,7 @@ export async function GET(request: Request) {
           level: lesson.level,
           duration: lesson.duration,
           accent: lesson.accent,
-          audioUrl: sanitizeAudioUrlForClient(lesson.audioUrl),
+          audioUrl: sanitizeAudioUrlForClient(lesson.audioUrl, lesson.accent),
           imageUrl: lesson.imageUrl,
           totalSentences,
           userStatus: "NOT_STARTED",

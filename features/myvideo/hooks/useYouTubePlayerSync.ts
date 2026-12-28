@@ -144,8 +144,8 @@ export function useYouTubePlayerSync({
     jumpToSubtitleIndex(randomIndex);
     addToast({
       type: "info",
-      title: "Ngẫu nhiên (Shuffle)!",
-      message: `Nhảy tới câu thoại #${randomIndex + 1} để thử thách phản xạ`,
+      title: "Phát ngẫu nhiên (Shuffle)",
+      message: `Chuyển tới câu thoại #${randomIndex + 1}.`,
     });
   }, [activeVideo, jumpToSubtitleIndex, addToast]);
 
@@ -190,8 +190,8 @@ export function useYouTubePlayerSync({
       sendYtCommand("setPlaybackRate", [speed]);
       addToast({
         type: "info",
-        title: `Tốc độ: ${speed}x`,
-        message: `Tốc độ phát video đã điều chỉnh sang ${speed}x`,
+        title: `Tốc độ phát: ${speed}x`,
+        message: "",
       });
     },
     [sendYtCommand, addToast, flushInterpolatedTime]
@@ -202,8 +202,8 @@ export function useYouTubePlayerSync({
       const next = !prev;
       addToast({
         type: "info",
-        title: next ? "Đã bật lặp câu!" : "Tắt lặp câu",
-        message: next ? "Video sẽ tự động phát lặp lại câu hiện tại." : "Phát video bình thường.",
+        title: next ? "Đã bật lặp câu" : "Đã tắt lặp câu",
+        message: next ? "Lặp lại câu hiện tại." : "Phát video bình thường.",
       });
       return next;
     });

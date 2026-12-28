@@ -403,8 +403,8 @@ export default function AiConversationPage() {
     if (!isRealUser) {
       addToast({
         type: "warning",
-        title: "Đăng nhập để lưu vào Sổ tay SM-2",
-        message: `Chế độ khách chưa hỗ trợ đồng bộ từ "${cleanWord}" lên tài khoản hoặc cộng XP.`,
+        title: "Cần đăng nhập",
+        message: `Đăng nhập để lưu "${cleanWord}" vào Sổ tay.`,
       });
       setSelectedWordData(null);
       return;
@@ -447,26 +447,26 @@ export default function AiConversationPage() {
         addToast({
           type: "success",
           title: "Đã lưu vào Sổ tay từ vựng!",
-          message: `Từ "${cleanWord}" đã được thêm vào lịch ôn tập SM-2 ngày mai.`,
+          message: `Đã thêm "${cleanWord}" vào lịch ôn SM-2.`,
         });
       } else if (!res.ok) {
         addToast({
           type: "error",
           title: "Không thể lưu từ vựng",
-          message: json?.error || "Vui lòng đăng nhập lại hoặc thử lại sau giây lát.",
+          message: json?.error || "Vui lòng thử lại sau.",
         });
       } else {
         addToast({
           type: "warning",
-          title: "Chưa đồng bộ được lên máy chủ",
-          message: `Hồ sơ chưa sẵn sàng trên DB nên từ "${cleanWord}" chưa được lưu vĩnh viễn.`,
+          title: "Chưa đồng bộ máy chủ",
+          message: `Chưa thể lưu "${cleanWord}" lên tài khoản.`,
         });
       }
     } catch {
       addToast({
         type: "error",
-        title: "Lỗi kết nối khi lưu từ",
-        message: "Không thể kết nối tới máy chủ để lưu vào SM-2.",
+        title: "Lỗi kết nối",
+        message: "Không thể lưu từ lên máy chủ.",
       });
     }
 
@@ -533,7 +533,7 @@ export default function AiConversationPage() {
         });
         addToast({
           type: "info",
-          title: "Đã chuyển sang Trò chuyện tự do ✨",
+          title: "Trò chuyện tự do ✨",
           message: "Nói về bất kỳ chủ đề nào bạn thích!",
         });
         return;
@@ -662,7 +662,7 @@ export default function AiConversationPage() {
 
       addToast({
         type: "info",
-        title: "Đã nạp chủ đề & làm mới hội thoại! ✨",
+        title: "Đã đổi chủ đề hội thoại ✨",
         message: isCustom ? topic.name : `${topic.name} (${topic.nameEn})`,
       });
     },
@@ -995,8 +995,8 @@ export default function AiConversationPage() {
     if (userTurnsCount === 0) {
       addToast({
         type: "warning",
-        title: "Chưa có dữ liệu trò chuyện ✍️",
-        message: "Bạn hãy nhập hoặc nói ít nhất 1 câu để AI có thể đánh giá và chấm điểm nhé!",
+        title: "Chưa có dữ liệu trò chuyện",
+        message: "Hãy nhập hoặc nói ít nhất 1 câu để AI chấm.",
       });
       return;
     }
@@ -1133,13 +1133,13 @@ export default function AiConversationPage() {
         addToast({
           type: "warning",
           title: "Lưu phiên quá nhanh",
-          message: "Bạn đang lưu phiên AI quá nhanh. Vui lòng chờ giây lát.",
+          message: "Vui lòng chờ giây lát.",
         });
       } else if (isRealUser) {
         addToast({
           type: "error",
-          title: "Chưa thể đồng bộ kết quả lên máy chủ",
-          message: "Kết quả đã được lưu tạm trên trình duyệt, vui lòng thử lại sau.",
+          title: "Chưa đồng bộ máy chủ",
+          message: "Kết quả đã lưu tạm, vui lòng thử lại sau.",
         });
       }
 

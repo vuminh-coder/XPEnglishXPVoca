@@ -74,14 +74,14 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
           useNotificationStore.getState().addToast({
             type: "info",
             title: "Đã đạt mốc +50 XP AI hôm nay",
-            message: "Bạn vẫn có thể tiếp tục hỏi đáp với AI Tutor bình thường.",
+            message: "Vẫn có thể hỏi đáp bình thường.",
           });
         }
       } else if (res.status === 429) {
         useNotificationStore.getState().addToast({
           type: "warning",
           title: "Gửi câu hỏi AI quá nhanh",
-          message: data?.error || "Vui lòng đợi giây lát trước khi hỏi tiếp.",
+          message: data?.error || "Vui lòng đợi giây lát.",
         });
         setInternalAnswer(data?.error || "Hệ thống AI đang bận. Vui lòng thử lại sau giây lát.");
       } else {

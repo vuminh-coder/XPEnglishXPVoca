@@ -335,8 +335,8 @@ export function WordLinkGame({
           setRewards({ xp: 0, coins: 0 });
           addToast({
             type: "warning",
-            title: "Chưa ghi nhận được phần thưởng",
-            message: res.message || "Máy chủ tạm bận hoặc đang trong thời gian chờ giữa các ván.",
+            title: "Chưa ghi nhận phần thưởng",
+            message: res.message || "Máy chủ tạm bận hoặc đang chờ giữa các ván.",
           });
           return;
         }
@@ -345,7 +345,7 @@ export function WordLinkGame({
           addToast({
             type: "info",
             title: `+${res.xpGained} XP & +${res.coinsGained} Vàng!`,
-            message: `Hoàn thành Nối Từ (${pairCount} cặp) với ${mistakeCount} lần nối sai!`,
+            message: `Nối Từ (${pairCount} cặp) • ${mistakeCount} lỗi`,
           });
         } else if (res.message) {
           addToast({

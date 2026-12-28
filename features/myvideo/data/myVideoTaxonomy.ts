@@ -27,7 +27,7 @@ export interface MyVideoCardItem {
   updatedAt?: string;
 }
 
-export const MYVIDEO_DEFAULT_LIBRARY_LIMIT = 10;
+export const MYVIDEO_DEFAULT_LIBRARY_LIMIT = 15;
 export const MYVIDEO_ALL_LIBRARY_LIMIT = 150;
 
 export const MYVIDEO_CATEGORY_SET = new Set<MyVideoCategory>([

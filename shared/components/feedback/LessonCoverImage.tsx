@@ -29,10 +29,18 @@ export const LessonCoverImage: React.FC<LessonCoverImageProps> = ({
   aspectRatio = "aspect-video",
   showBadge = true,
 }) => {
-  const [fallbackIdx, setFallbackIdx] = useState<number>(-1);
-  const [hasError, setHasError] = useState(false);
+  const [errorState, setErrorState] = useState<{
+    primaryUrl: string;
+    fallbackIdx: number;
+    exhausted: boolean;
+  } | null>(null);
 
   const primaryUrl = getLessonCoverImage(lesson);
+  const activeError =
+    errorState && errorState.primaryUrl === primaryUrl ? errorState : null;
+  const fallbackIdx = activeError ? activeError.fallbackIdx : -1;
+  const hasError = Boolean(activeError?.exhausted);
+
   const coverUrl =
     fallbackIdx >= 0 && fallbackIdx < VERIFIED_FALLBACK_PHOTOS.length
       ? VERIFIED_FALLBACK_PHOTOS[fallbackIdx]
@@ -47,13 +55,16 @@ export const LessonCoverImage: React.FC<LessonCoverImageProps> = ({
         <img
           src={coverUrl}
           alt={title}
+          width={640}
+          height={400}
+          loading="lazy"
           decoding="async"
           onError={() => {
             if (fallbackIdx < 0) {
               const seed = (lesson.id || title).length % VERIFIED_FALLBACK_PHOTOS.length;
-              setFallbackIdx(seed);
+              setErrorState({ primaryUrl, fallbackIdx: seed, exhausted: false });
             } else {
-              setHasError(true);
+              setErrorState({ primaryUrl, fallbackIdx, exhausted: true });
             }
           }}
           className="w-full h-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.03]"

@@ -3,7 +3,7 @@
 import React from "react";
 import { UserPlus, Sparkles } from "lucide-react";
 import { UserAvatar, formatCleanName } from "@/shared/components/feedback/UserAvatar";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/SkeletonLoaders";
+import { CommunityFriendsListSkeleton } from "../skeletons";
 import { FriendSuggestion } from "../../types";
 
 interface FriendSuggestionsListProps {
@@ -18,22 +18,7 @@ export const FriendSuggestionsList: React.FC<FriendSuggestionsListProps> = ({
   onAddFriend,
 }) => {
   if (loading) {
-    return (
-      <div className="divide-y divide-[var(--xp-border)]">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="py-3.5 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <ShimmerCircle className="w-10 h-10" />
-              <div className="space-y-1.5">
-                <ShimmerBox className="h-3.5 w-32 rounded" />
-                <ShimmerBox className="h-2.5 w-20 rounded" />
-              </div>
-            </div>
-            <ShimmerBox className="h-8 w-24 rounded-xl" />
-          </div>
-        ))}
-      </div>
-    );
+    return <CommunityFriendsListSkeleton variant="suggestions" />;
   }
 
   if (suggestions.length === 0) {

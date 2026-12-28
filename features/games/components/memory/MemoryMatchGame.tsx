@@ -155,7 +155,7 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
           addToast({
             type: "info",
             title: `+${res.xpGained} XP & +${res.coinsGained} Vàng!`,
-            message: `Hoàn thành Memory Match (${difficulty} cặp) sau ${moves} lượt!`,
+            message: `Memory Match (${difficulty} cặp) • ${moves} lượt`,
           });
         }
       });

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, X } from "lucide-react";
+import { AlertTriangle, Plus, RotateCcw, X } from "lucide-react";
 import { useGroupsData } from "../../hooks/useGroupsData";
 import { StudyGroup } from "../../types";
 import { GroupFilterNav } from "./GroupFilterNav";
@@ -26,6 +26,7 @@ export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, 
     handleCreateGroup,
     filteredGroups,
     myJoinedGroups,
+    refetch,
   } = useGroupsData(user, awardXp);
 
   const [createOpen, setCreateOpen] = useState(false);
@@ -168,9 +169,21 @@ export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, 
           {loadError && filteredGroups.length === 0 ? (
             <div
               role="alert"
-              className="p-4 rounded-xl bg-amber-tint border border-amber-accent/35 text-xs font-medium text-amber-text"
+              data-testid="community-groups-error"
+              className="p-4 rounded-xl bg-amber-tint border border-amber-accent/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
-              {loadError}
+              <div className="flex items-start gap-2.5 text-xs font-medium text-amber-text">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{loadError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={refetch}
+                className="h-8 px-3 rounded-lg bg-surface hover:bg-surface-hover border border-theme text-main text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto shrink-0 cursor-pointer transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Thử lại</span>
+              </button>
             </div>
           ) : (
             <GroupListGrid

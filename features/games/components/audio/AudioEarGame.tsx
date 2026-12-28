@@ -281,7 +281,7 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
           addToast({
             type: "info",
             title: `+${res.xpGained} XP & +${res.coinsGained} Vàng!`,
-            message: `Hoàn tất Audio Ear Challenge: Nghe đúng ${correctCount}/${TOTAL_ROUNDS} từ!`,
+            message: `Audio Ear: Nghe đúng ${correctCount}/${TOTAL_ROUNDS} từ`,
           });
         }
       });

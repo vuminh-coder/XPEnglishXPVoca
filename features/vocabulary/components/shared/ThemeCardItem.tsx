@@ -111,6 +111,8 @@ export function ThemeCardItem({
             ref={imgRef}
             src={coverUrl}
             alt={theme.name}
+            width={640}
+            height={400}
             decoding="async"
             onLoad={() => setImgLoaded(true)}
             onError={() => setImgError(true)}

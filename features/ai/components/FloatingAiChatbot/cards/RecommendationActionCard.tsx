@@ -21,7 +21,7 @@ export default function RecommendationActionCard({ data }: { data?: any }) {
 
   if (!rec) {
     return (
-      <div className="pt-2.5 mt-1 border-t border-slate-200/80 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800">
+      <div className="pt-2.5 mt-1 border-t border-theme divide-y divide-theme">
         {[1, 2].map((i) => (
           <div key={i} className="py-2 space-y-1.5">
             <ShimmerText className="h-3 w-3/4" />

@@ -66,7 +66,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
       addToast({
         type: "success",
         title: "Đã bật thông báo",
-        message: "Bạn sẽ nhận được nhắc lịch điểm danh và ôn tập hằng ngày.",
+        message: "Sẽ nhắc điểm danh & ôn tập hằng ngày.",
         duration: 2800,
       });
     }

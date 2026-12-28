@@ -324,8 +324,8 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
     setTimeout(() => setCopiedTranscript(false), 2000);
     addToast({
       type: "success",
-      title: "Đã sao chép phụ đề âm thanh!",
-      message: "Nội dung văn bản đã được lưu vào bộ nhớ tạm.",
+      title: "Đã sao chép phụ đề!",
+      message: "Đã lưu vào bộ nhớ tạm.",
     });
   };
 

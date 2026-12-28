@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { useProfileCatalogStore } from "./profileCatalogStore";
 import { useUserStore } from "./userStore";
 
 export interface DailyTask {
@@ -131,6 +132,7 @@ export const useStudyPlanStore = create<StudyPlanState>((set, get) => ({
         if (typeof window !== "undefined") {
           localStorage.setItem(`xp_voca_study_plan_${userId}`, JSON.stringify(normalized));
         }
+        useProfileCatalogStore.getState().markProfileOverviewStale(userId);
         return true;
       }
       throw new Error("Invalid study plan payload");
@@ -221,6 +223,7 @@ export const useStudyPlanStore = create<StudyPlanState>((set, get) => ({
               })
             );
           }
+          useProfileCatalogStore.getState().markProfileOverviewStale(currentLocalUser.id);
         }
       }
     } catch (e) {

@@ -1,6 +1,7 @@
 import React from "react";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import { CommunityHeaderSkeleton } from "@/features/community/components/CommunitySkeletonParts";
+import { CommunityFriendsListSkeleton } from "@/features/community/components/skeletons";
 
 export default function FriendsLoading() {
   return (
@@ -28,20 +29,7 @@ export default function FriendsLoading() {
               <ShimmerBox className="h-4 w-28 rounded shrink-0" />
             </div>
 
-            <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="py-3.5 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <ShimmerCircle size="w-10 h-10" />
-                    <div className="space-y-1.5">
-                      <ShimmerBox className="h-3.5 w-32 rounded" />
-                      <ShimmerBox className="h-2.5 w-24 rounded" />
-                    </div>
-                  </div>
-                  <ShimmerBox className="h-8 w-24 rounded-xl" />
-                </div>
-              ))}
-            </div>
+            <CommunityFriendsListSkeleton variant="friends" />
           </div>
 
           {/* 2-Section StudyBuddyCardWidget Sidebar */}

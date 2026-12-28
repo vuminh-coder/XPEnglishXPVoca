@@ -22,6 +22,7 @@ import { useSmartHorizontalWordTrack } from "@/shared/hooks/useSmartHorizontalWo
 import {
   analyzeNearMissFeedback,
   checkEquivalenceMatch,
+  checkMultiWordEquivalenceMatch,
   isEligibleForDictationXp,
   playSyntheticAudioFeedback,
   loadSentenceDraft,
@@ -126,7 +127,11 @@ const COMMON_STOP_WORDS = new Set([
  */
 export function tokenizeSentence(sentence: string, properNouns: string[]): WordToken[] {
   if (!sentence) return [];
-  const rawWords = sentence.trim().split(/\s+/);
+  // Normalize glued em-dashes / en-dashes (e.g. "thinking—after" -> "thinking — after") so words never fuse
+  const normalizedSentence = sentence
+    .trim()
+    .replace(/([a-zA-Z0-9\p{L}])([—–])([a-zA-Z0-9\p{L}])/gu, "$1 $2 $3");
+  const rawWords = normalizedSentence.split(/\s+/);
   const properNounSet = new Set<string>();
 
   properNouns.forEach((p) => {
@@ -431,15 +436,34 @@ export function DictationWorkspace({
         if (cursorIdx === -1) break;
 
         const typedRaw = rawParts[partIdx];
+        const typedWithHyphen = typedRaw.replace(/[^a-zA-Z0-9'/\-\p{L}]/gu, "").toLowerCase();
         const typedClean = typedRaw.replace(/[^a-zA-Z0-9'\p{L}]/gu, "").toLowerCase();
         if (!typedClean) continue;
 
         const targetToken = nextTokens[cursorIdx];
         const tokenClean = targetToken.clean.toLowerCase();
-        const normTokenClean = tokenClean.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const tokenNoHyphen = tokenClean.replace(/[^a-z0-9'\p{L}]/gu, "");
+        const normTokenClean = tokenNoHyphen.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         const normTypedClean = typedClean.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-        const isDirect = tokenClean === typedClean || normTokenClean === normTypedClean;
+        const isDirect =
+          tokenClean === typedWithHyphen ||
+          tokenClean === typedClean ||
+          tokenNoHyphen === typedClean ||
+          normTokenClean === normTypedClean;
+
+        if (!isDirect && partIdx + 1 < rawParts.length) {
+          const combinedRaw = `${typedRaw} ${rawParts[partIdx + 1]}`;
+          if (checkMultiWordEquivalenceMatch(combinedRaw, targetToken.clean)) {
+            nextTokens[cursorIdx] = { ...targetToken, status: "matched" as const };
+            matchedCountThisCall++;
+            detectedEquiv = `Đã chuẩn hóa: "${combinedRaw}" tương đương "${targetToken.clean}"`;
+            onWordMatched?.(targetToken.clean, cursorIdx);
+            partIdx += 1;
+            continue;
+          }
+        }
+
         const isEquiv = !isDirect && checkEquivalenceMatch(typedClean, tokenClean);
 
         if (isDirect || isEquiv) {

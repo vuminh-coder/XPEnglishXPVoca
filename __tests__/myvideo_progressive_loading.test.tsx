@@ -228,7 +228,7 @@ describe("MyVideo (/myvideo) Staged Framed Skeleton & Top-Down Hydration", () =>
     expect(screen.queryByTestId("myvideo-workspace-skeleton")).toBeNull();
   });
 
-  it("isolates library HTTP 500 error with retry CTA while keeping workspace operational, and shows Xem tất cả only when total > 10", async () => {
+  it("isolates library HTTP 500 error with retry CTA while keeping workspace operational, lazy-loads 15+15 horizontally, and expands full grid when > 15", async () => {
     useUserStore.setState({
       user: { id: "user_err_1", email: "err@xp.com", name: "Err" } as any,
       isAuthenticated: true,
@@ -237,9 +237,10 @@ describe("MyVideo (/myvideo) Staged Framed Skeleton & Top-Down Hydration", () =>
     });
 
     const sampleVid = PRESET_YOUTUBE_VIDEOS[0];
+    const requestedUrls: string[] = [];
     let cardsFailOnce = true;
 
-    const elevenCards = Array.from({ length: 10 }, (_, idx) => ({
+    const twentyVideos = Array.from({ length: 20 }, (_, idx) => ({
       ...sampleVid,
       id: `vid_${idx}`,
       title: `Card Number ${idx}`,
@@ -249,6 +250,7 @@ describe("MyVideo (/myvideo) Staged Framed Skeleton & Top-Down Hydration", () =>
 
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = String(input);
+      requestedUrls.push(url);
       if (url.includes("mode=workspace")) {
         return {
           ok: true,
@@ -256,7 +258,7 @@ describe("MyVideo (/myvideo) Staged Framed Skeleton & Top-Down Hydration", () =>
             success: true,
             mode: "workspace",
             video: sampleVid,
-            totalCount: 11,
+            totalCount: 20,
           }),
         } as Response;
       }
@@ -264,18 +266,24 @@ describe("MyVideo (/myvideo) Staged Framed Skeleton & Top-Down Hydration", () =>
         cardsFailOnce = false;
         return { ok: false, status: 500, json: async () => ({ error: "DB fail" }) } as Response;
       }
+      const parsed = new URL(url, "http://localhost");
+      const page = Math.max(1, Number(parsed.searchParams.get("page") || "1"));
+      const limit = Number(parsed.searchParams.get("limit") || "15");
+      const start = (page - 1) * limit;
+      const sliced = twentyVideos.slice(start, start + limit);
+
       return {
         ok: true,
         json: async () => ({
           success: true,
           mode: "cards",
-          cards: elevenCards,
-          total: 11,
-          allTotal: 11,
-          page: 1,
-          limit: 10,
-          totalPages: 2,
-          hasMore: true,
+          cards: sliced,
+          total: twentyVideos.length,
+          allTotal: twentyVideos.length,
+          page,
+          limit,
+          totalPages: Math.max(1, Math.ceil(twentyVideos.length / limit)),
+          hasMore: start + sliced.length < twentyVideos.length,
         }),
       } as Response;
     });
@@ -289,9 +297,121 @@ describe("MyVideo (/myvideo) Staged Framed Skeleton & Top-Down Hydration", () =>
 
     fireEvent.click(screen.getByRole("button", { name: /Thử lại/i }));
     await waitFor(() => {
-      expect(screen.getAllByTestId("editorial-card-thumb").length).toBe(10);
+      expect(screen.getAllByTestId("editorial-card-thumb").length).toBe(15);
       expect(screen.getByTestId("myvideo-library-view-all")).toBeInTheDocument();
+      expect(screen.getByText("1/4")).toBeInTheDocument();
     });
+
+    // Must NOT call page=2 before horizontal carousel interaction
+    expect(requestedUrls.some((u) => u.includes("mode=cards") && u.includes("page=2"))).toBe(
+      false
+    );
+
+    // Click right on carousel -> triggers page=2 lazy-load & appends remaining 5 videos (20 total)
+    fireEvent.click(screen.getByRole("button", { name: /Lướt phải thư viện video/i }));
+    expect(screen.getByText("2/4")).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(
+        requestedUrls.some((u) => u.includes("mode=cards") && u.includes("page=2"))
+      ).toBe(true);
+      expect(screen.getAllByTestId("editorial-card-thumb").length).toBe(20);
+    });
+    expect(screen.getByTestId("myvideo-library-view-all")).toBeInTheDocument();
+
+    // Clicking "Xem tất cả" expands full 5-col grid while "Thu gọn" returns to carousel
+    fireEvent.click(screen.getByTestId("myvideo-library-view-all"));
+    await waitFor(() => {
+      expect(document.querySelector('[data-myvideo-layout="grid"]')).toBeTruthy();
+      expect(screen.getAllByTestId("editorial-card-thumb").length).toBe(20);
+    });
+    fireEvent.click(screen.getByTestId("myvideo-library-view-all"));
+    await waitFor(() => {
+      expect(document.querySelector('[data-myvideo-layout="carousel"]')).toBeTruthy();
+    });
+  });
+
+  it("isolates horizontal tail loadMore error with Retry and restores multi-page SWR chain at 0ms", async () => {
+    useUserStore.setState({
+      user: { id: "user_swr_2d", email: "swr2d@xp.com", name: "SWR2D" } as any,
+      isAuthenticated: true,
+      hasCheckedSession: true,
+      isCheckingSession: false,
+    });
+
+    const sampleVid = PRESET_YOUTUBE_VIDEOS[0];
+    let failPage2Once = true;
+    let cardApiCalls = 0;
+
+    const twentyVideos = Array.from({ length: 20 }, (_, idx) => ({
+      ...sampleVid,
+      id: `swr_vid_${idx}`,
+      title: `SWR Card ${idx}`,
+      subtitles: undefined,
+      studySet: undefined,
+    }));
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes("mode=workspace")) {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            mode: "workspace",
+            video: sampleVid,
+            totalCount: 20,
+          }),
+        } as Response;
+      }
+      cardApiCalls += 1;
+      const parsed = new URL(url, "http://localhost");
+      const page = Math.max(1, Number(parsed.searchParams.get("page") || "1"));
+      const limit = Number(parsed.searchParams.get("limit") || "15");
+      if (page >= 2 && failPage2Once) {
+        failPage2Once = false;
+        return { ok: false, status: 500, json: async () => ({ error: "Tail fail" }) } as Response;
+      }
+      const start = (page - 1) * limit;
+      const sliced = twentyVideos.slice(start, start + limit);
+      return {
+        ok: true,
+        json: async () => ({
+          success: true,
+          mode: "cards",
+          cards: sliced,
+          total: twentyVideos.length,
+          allTotal: twentyVideos.length,
+          page,
+          limit,
+          totalPages: Math.max(1, Math.ceil(twentyVideos.length / limit)),
+          hasMore: start + sliced.length < twentyVideos.length,
+        }),
+      } as Response;
+    });
+
+    const first = render(<MyVideoPage />);
+    await waitFor(() => {
+      expect(screen.getAllByTestId("editorial-card-thumb").length).toBe(15);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Lướt phải thư viện video/i }));
+    const tailAlert = await screen.findByRole("alert");
+    expect(tailAlert).toHaveTextContent("Chưa tải thêm được video tiếp theo.");
+
+    fireEvent.click(screen.getByRole("button", { name: /Thử lại/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(screen.getAllByTestId("editorial-card-thumb").length).toBe(20);
+    });
+
+    const callsBeforeRemount = cardApiCalls;
+    first.unmount();
+    render(<MyVideoPage />);
+    await waitFor(() => {
+      expect(screen.getAllByTestId("editorial-card-thumb").length).toBe(20);
+    });
+    expect(cardApiCalls).toBe(callsBeforeRemount);
   });
 
   it("aborts in-flight library filter request cleanly when category changes", async () => {

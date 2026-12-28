@@ -67,7 +67,7 @@ function RoadmapContent() {
       addToast({
         type: "warning",
         title: `Chặng ${lockedStep.stepNumber} chưa mở khóa`,
-        message: `Hãy hoàn thành Chặng ${nextActiveStep?.stepNumber ?? 1} (Unit ${nextActiveStep?.unitNumber ?? 1}) trước để mở tiếp!`,
+        message: `Hoàn thành Chặng ${nextActiveStep?.stepNumber ?? 1} (Unit ${nextActiveStep?.unitNumber ?? 1}) trước.`,
       });
     },
     [addToast, nextActiveStep]

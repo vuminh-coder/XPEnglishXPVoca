@@ -2,9 +2,12 @@
 
 import React from "react";
 import Link from "next/link";
-import { Trophy, Users, ArrowRight } from "lucide-react";
+import { Trophy, Users, ArrowRight, RotateCcw } from "lucide-react";
 import { UserAvatar, formatCleanName } from "@/shared/components/feedback/UserAvatar";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/SkeletonLoaders";
+import {
+  SidebarLeadersSkeletonRows,
+  SidebarGroupsSkeletonRows,
+} from "../skeletons";
 import { useSidebarData } from "../../hooks/useSidebarData";
 
 interface CommunitySidebarProps {
@@ -12,7 +15,15 @@ interface CommunitySidebarProps {
 }
 
 export const CommunitySidebar: React.FC<CommunitySidebarProps> = ({ user }) => {
-  const { topLearners, studyGroups, loading } = useSidebarData(user);
+  const {
+    topLearners,
+    studyGroups,
+    leadersLoading,
+    groupsLoading,
+    leadersError,
+    groupsError,
+    refetch,
+  } = useSidebarData(user);
 
   return (
     <aside className="space-y-5 divide-y divide-[var(--xp-border)] [&>*:not(:first-child)]:pt-5">
@@ -32,17 +43,22 @@ export const CommunitySidebar: React.FC<CommunitySidebarProps> = ({ user }) => {
           </Link>
         </div>
 
-        {loading ? (
-          <div className="space-y-2.5">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="flex items-center justify-between py-1">
-                <div className="flex items-center gap-2.5">
-                  <ShimmerCircle className="w-7 h-7" />
-                  <ShimmerBox className="h-3.5 w-24 rounded" />
-                </div>
-                <ShimmerBox className="h-3.5 w-14 rounded" />
-              </div>
-            ))}
+        {leadersLoading ? (
+          <SidebarLeadersSkeletonRows />
+        ) : leadersError && topLearners.length === 0 ? (
+          <div
+            role="alert"
+            className="p-3 rounded-xl bg-amber-tint border border-amber-accent/35 flex items-center justify-between gap-2 text-xs text-amber-text"
+          >
+            <span className="font-medium truncate">{leadersError}</span>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="h-7 px-2.5 rounded-lg bg-surface border border-theme text-main font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" aria-hidden="true" />
+              <span>Thử lại</span>
+            </button>
           </div>
         ) : topLearners.length === 0 ? (
           <p className="text-xs text-sub">
@@ -112,17 +128,22 @@ export const CommunitySidebar: React.FC<CommunitySidebarProps> = ({ user }) => {
           </Link>
         </div>
 
-        {loading ? (
-          <div className="divide-y divide-[var(--xp-border)]">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="py-2.5 flex items-center justify-between gap-2.5">
-                <div className="space-y-1.5 min-w-0 flex-1">
-                  <ShimmerBox className="h-3.5 w-36 rounded" />
-                  <ShimmerBox className="h-2.5 w-24 rounded" />
-                </div>
-                <ShimmerBox className="h-7 w-18 rounded-lg shrink-0" />
-              </div>
-            ))}
+        {groupsLoading ? (
+          <SidebarGroupsSkeletonRows />
+        ) : groupsError && studyGroups.length === 0 ? (
+          <div
+            role="alert"
+            className="p-3 rounded-xl bg-amber-tint border border-amber-accent/35 flex items-center justify-between gap-2 text-xs text-amber-text"
+          >
+            <span className="font-medium truncate">{groupsError}</span>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="h-7 px-2.5 rounded-lg bg-surface border border-theme text-main font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" aria-hidden="true" />
+              <span>Thử lại</span>
+            </button>
           </div>
         ) : studyGroups.length === 0 ? (
           <p className="text-xs text-sub">

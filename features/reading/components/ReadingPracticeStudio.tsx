@@ -422,7 +422,7 @@ export function ReadingPracticeStudio({
       addToast({
         type: "warning",
         title: "Chưa hoàn thành câu hỏi",
-        message: `Bạn đã trả lời ${Object.keys(answers).length}/${passage.questions.length} câu. Vui lòng hoàn thành câu ${firstUnansweredIndex + 1} trước khi nộp.`,
+        message: `Còn câu ${firstUnansweredIndex + 1} chưa trả lời (${Object.keys(answers).length}/${passage.questions.length}).`,
       });
       return;
     }
@@ -451,7 +451,7 @@ export function ReadingPracticeStudio({
               : "Không thể chấm điểm bài đọc",
           message:
             (data && typeof data.error === "string" && data.error) ||
-            "Hệ thống không ghi nhận được bài nộp lúc này. Vui lòng thử lại sau.",
+            "Không thể chấm điểm lúc này, thử lại sau.",
         });
         return;
       }
@@ -533,7 +533,7 @@ export function ReadingPracticeStudio({
       addToast({
         type: "error",
         title: "Lỗi kết nối máy chủ",
-        message: "Không thể kết nối máy chủ chấm điểm bài đọc. Tiến độ chưa được ghi nhận.",
+        message: "Lỗi kết nối, tiến độ chưa được lưu.",
       });
     } finally {
       setIsSubmitting(false);

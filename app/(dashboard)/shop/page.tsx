@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useUserStore } from "@/stores/userStore";
+import { useProfileCatalogStore } from "@/stores/profileCatalogStore";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import {
   Coins,
@@ -190,7 +191,7 @@ export default function ShopPage() {
       addToast({
         type: "info",
         title: "Cần đăng nhập",
-        message: "Vui lòng đăng nhập để mua và đồng bộ vật phẩm từ XP Shop.",
+        message: "Đăng nhập để mua vật phẩm XP Shop.",
       });
       return;
     }
@@ -199,8 +200,8 @@ export default function ShopPage() {
     if (currentCoins < cost) {
       addToast({
         type: "error",
-        title: "Không đủ Vàng 🪙",
-        message: `Bạn cần ${cost} Vàng nhưng hiện chỉ có ${currentCoins} Vàng. Hãy tích cực học tập để tích lũy thêm!`,
+        title: "Không đủ Vàng",
+        message: `Cần ${cost} Vàng (hiện có ${currentCoins} Vàng).`,
       });
       return;
     }
@@ -223,8 +224,8 @@ export default function ShopPage() {
 
         addToast({
           type: "success",
-          title: "Mua vật phẩm thành công! 🎉",
-          message: data.message || `Bạn đã mua thành công vật phẩm với giá ${cost} Vàng.`,
+          title: "Mua vật phẩm thành công!",
+          message: data.message || `Đã mua với giá ${cost} Vàng.`,
         });
 
         if (user) {
@@ -248,6 +249,7 @@ export default function ShopPage() {
               localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
             } catch {}
           }
+          useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
         }
 
         setTimeout(() => setSuccessId(null), 2500);
@@ -256,7 +258,7 @@ export default function ShopPage() {
         addToast({
           type: "error",
           title: "Giao dịch thất bại",
-          message: data.error || "Có lỗi xảy ra trong quá trình mua vật phẩm.",
+          message: data.error || "Không thể hoàn tất mua vật phẩm.",
         });
       }
     } catch (e) {
@@ -265,7 +267,7 @@ export default function ShopPage() {
       addToast({
         type: "error",
         title: "Lỗi kết nối",
-        message: "Không thể kết nối đến máy chủ. Vui lòng thử lại sau.",
+        message: "Không thể kết nối máy chủ, thử lại sau.",
       });
     }
   };
@@ -275,7 +277,7 @@ export default function ShopPage() {
       addToast({
         type: "info",
         title: "Cần đăng nhập",
-        message: "Vui lòng đăng nhập để trang bị vật phẩm cho Avatar.",
+        message: "Đăng nhập để trang bị Avatar.",
       });
       return;
     }
@@ -292,9 +294,9 @@ export default function ShopPage() {
         const itemInfo = itemEmojiMap[itemId];
         addToast({
           type: "success",
-          title: equip ? "Trang bị thành công! ✨" : "Tháo trang bị thành công",
+          title: equip ? "Trang bị thành công!" : "Đã tháo trang bị",
           message: equip
-            ? `${itemInfo?.name || "Trang phục"} đã được trang bị cho Avatar của bạn.`
+            ? `Đã trang bị ${itemInfo?.name || "Trang phục"}.`
             : "Đã khôi phục Avatar mặc định.",
         });
 
@@ -323,6 +325,7 @@ export default function ShopPage() {
               localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
             } catch {}
           }
+          useProfileCatalogStore.getState().markProfileOverviewStale(user.id);
         }
       } else {
         addToast({

@@ -34,7 +34,7 @@ export function DashboardMissionDeckSkeleton({
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-6 pt-1">
-        <div className="flex-1 min-w-0 sm:max-w-xs space-y-1.5">
+        <div className="flex-1 min-w-0 sm:max-w-sm space-y-1.5">
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-sub">
             <span className="inline-flex items-center gap-1.5">
               <span>Tiến độ hôm nay:</span>

@@ -513,8 +513,7 @@ export function useCheckoutPayment() {
                   addToast({
                     type: "info",
                     title: "Đang chờ xác nhận thanh toán",
-                    message:
-                      "Hệ thống đã kiểm tra đơn hàng nhưng chưa nhận được xác nhận chuyển khoản.",
+                    message: "Chưa nhận được xác nhận chuyển khoản.",
                   });
                 }
                 return;
@@ -644,7 +643,7 @@ export function useCheckoutPayment() {
           title: "Đang chờ xác nhận thanh toán",
           message:
             confirmJson?.error ||
-            "Hệ thống đã ghi nhận yêu cầu. Gói VIP sẽ được kích hoạt ngay khi giao dịch được đối soát thành công.",
+            "Đã ghi nhận yêu cầu, gói VIP sẽ tự kích hoạt khi đối soát xong.",
         });
       } catch (err) {
         console.error("[Checkout V1 confirm error]:", err);
@@ -652,7 +651,7 @@ export function useCheckoutPayment() {
         addToast({
           type: "warning",
           title: "Chưa thể kiểm tra giao dịch",
-          message: "Vui lòng đăng nhập và thử lại sau khi hoàn tất chuyển khoản.",
+          message: "Đăng nhập và thử lại sau khi chuyển khoản.",
         });
       }
       return;
@@ -680,7 +679,7 @@ export function useCheckoutPayment() {
         addToast({
           type: "warning",
           title: "Máy chủ tạm bận",
-          message: j?.error || "Chưa thể đối soát giao dịch lúc này. Vui lòng thử lại.",
+          message: j?.error || "Chưa thể đối soát lúc này, thử lại sau.",
         });
         return;
       }
@@ -727,8 +726,7 @@ export function useCheckoutPayment() {
       addToast({
         type: "info",
         title: "Đang chờ xác nhận thanh toán",
-        message:
-          "Hệ thống đã kiểm tra đối soát PayOS. Gói Premium sẽ tự kích hoạt ngay khi giao dịch hoàn tất.",
+        message: "Đang đối soát PayOS, gói Premium sẽ tự kích hoạt.",
       });
     } catch (err) {
       console.error("[Checkout V2 confirm error]:", err);
@@ -736,7 +734,7 @@ export function useCheckoutPayment() {
       addToast({
         type: "warning",
         title: "Chưa thể kiểm tra giao dịch",
-        message: "Không thể kết nối máy chủ đối soát. Vui lòng thử lại sau.",
+        message: "Lỗi kết nối máy chủ đối soát, thử lại sau.",
       });
     }
   }, [activateSubscription, activeServerOrder, addToast, plan, selectedKey, uiVersion, unlockPaidReceipt]);
@@ -826,7 +824,7 @@ export function useCheckoutPayment() {
       addToast({
         type: "info",
         title: "Email chưa được xác minh",
-        message: "Hãy bấm liên kết trong email hoặc nhập mã xác minh rồi kiểm tra lại.",
+        message: "Bấm liên kết trong email hoặc nhập mã xác minh rồi thử lại.",
       });
       return false;
     } finally {

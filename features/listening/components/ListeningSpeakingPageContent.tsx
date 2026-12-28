@@ -53,6 +53,7 @@ import type { MediaDisplayMode } from "./MediaDisplayModeToggle";
 import { UnifiedListeningSpeakingHub } from "./UnifiedListeningSpeakingHub";
 import { UnifiedListeningSpeakingStudio } from "./UnifiedListeningSpeakingStudio";
 import { UnifiedCompletionScreen } from "./UnifiedCompletionScreen";
+import { resolveSpeakerVoiceIndex } from "../utils/dialogueSpeakers";
 import {
   ListeningListingSkeleton,
   ListeningStudioSkeleton,
@@ -69,6 +70,10 @@ import { ClientUrlAdaptiveMediaFallback } from "./AdaptiveMediaSkeletons";
 
 const SentenceReportModal = dynamic(
   () => import("./ListeningModals").then((m) => m.SentenceReportModal),
+  { ssr: false }
+);
+const AudioComprehensionQuizModal = dynamic(
+  () => import("./AudioComprehensionQuizModal").then((m) => m.AudioComprehensionQuizModal),
   { ssr: false }
 );
 
@@ -1335,6 +1340,7 @@ export function ListeningSpeakingPageContent({
   ]);
 
   const [showReportModal, setShowReportModal] = useState(false);
+  const [showAudioQuizModal, setShowAudioQuizModal] = useState(false);
   const [reportReason, setReportReason] = useState<string>("spelling");
   const [reportDescription, setReportDescription] = useState<string>("");
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
@@ -1374,8 +1380,8 @@ export function ListeningSpeakingPageContent({
         if (res.status === 401) {
           addToast({
             type: "warning",
-            title: "Cần đăng nhập để gửi báo cáo",
-            message: "Vui lòng đăng nhập tài khoản để gửi phản ánh lỗi câu tới hệ thống.",
+            title: "Cần đăng nhập",
+            message: "Đăng nhập để gửi phản ánh lỗi.",
           });
           return;
         }
@@ -1384,7 +1390,7 @@ export function ListeningSpeakingPageContent({
           addToast({
             type: "error",
             title: "Gửi báo cáo thất bại",
-            message: json?.error || "Hệ thống đang bận, vui lòng thử lại sau.",
+            message: json?.error || "Hệ thống bận, vui lòng thử lại.",
           });
           return;
         }
@@ -1393,15 +1399,14 @@ export function ListeningSpeakingPageContent({
         setReportDescription("");
         addToast({
           type: "success",
-          title: "Đã gửi phản ánh thành công!",
-          message:
-            "Cảm ơn bạn đã đóng góp! Ban biên tập sẽ kiểm tra và cập nhật câu trong 24h.",
+          title: "Đã gửi phản ánh!",
+          message: "Cảm ơn bạn, hệ thống sẽ kiểm tra sớm.",
         });
       } catch {
         addToast({
           type: "error",
           title: "Lỗi kết nối",
-          message: "Không thể gửi phản ánh lúc này. Vui lòng thử lại sau.",
+          message: "Không thể gửi phản ánh lúc này.",
         });
       } finally {
         setIsSubmittingReport(false);
@@ -1452,7 +1457,7 @@ export function ListeningSpeakingPageContent({
       speakLessonText(text, {
         rate: playbackSpeed,
         lessonId: currentLesson?.id,
-        speakerIndex: index % 2,
+        speakerIndex: resolveSpeakerVoiceIndex(currentLesson?.transcript, index),
         accent: currentAccent || currentLesson?.accent,
         volume: currentVolume,
         onWordBoundary: (_charIndex, wordIdx) => {
@@ -1470,7 +1475,7 @@ export function ListeningSpeakingPageContent({
           addToast({
             type: "warning",
             title: "Không thể phát âm thanh",
-            message: "Vui lòng chạm lại nút Phát hoặc kiểm tra âm lượng thiết bị.",
+            message: "Chạm lại Phát hoặc kiểm tra âm lượng.",
           });
         },
       });
@@ -1478,6 +1483,7 @@ export function ListeningSpeakingPageContent({
     [
       playbackSpeed,
       currentLesson?.id,
+      currentLesson?.transcript,
       currentLesson?.accent,
       currentAccent,
       currentVolume,
@@ -1627,8 +1633,8 @@ export function ListeningSpeakingPageContent({
           title: "Đã duyệt hết bài học",
           message:
             practiceMode === "shadowing"
-              ? "Chưa thu âm câu nào nên chưa cộng +50 XP và chưa lưu hoàn thành."
-              : "Chưa tự gõ hoàn thành câu nào nên chưa cộng +50 XP.",
+              ? "Chưa thu âm câu nào nên chưa cộng +50 XP."
+              : "Chưa gõ câu nào nên chưa cộng +50 XP.",
         });
         return;
       }
@@ -1643,16 +1649,16 @@ export function ListeningSpeakingPageContent({
             practiceMode === "shadowing"
               ? "Hoàn thành bài Shadowing!"
               : "Hoàn thành bài Dictation!",
-          message: "Chúc mừng bạn đã hoàn thành bài học! +50 XP thưởng.",
+          message: "Hoàn tất bài học! +50 XP thưởng.",
         });
       } else {
         addToast({
           type: "info",
           title:
             practiceMode === "shadowing"
-              ? "Đã kết thúc lượt luyện Shadowing"
-              : "Đã kết thúc lượt luyện Dictation",
-          message: `Bạn đã luyện ${practicedIndices.length}/${totalSentencesCount} câu. Hoàn thành toàn bộ bài để nhận thưởng +50 XP.`,
+              ? "Đã kết thúc Shadowing"
+              : "Đã kết thúc Dictation",
+          message: `Đã luyện ${practicedIndices.length}/${totalSentencesCount} câu • Xong hết bài để nhận +50 XP.`,
         });
       }
 
@@ -1737,7 +1743,7 @@ export function ListeningSpeakingPageContent({
         addToast({
           type: "info",
           title: "Đã mở đáp án câu",
-          message: "Không cộng XP khi xem toàn bộ đáp án.",
+          message: "Không cộng XP khi xem đáp án.",
         });
         return;
       }
@@ -1746,7 +1752,7 @@ export function ListeningSpeakingPageContent({
         addToast({
           type: "info",
           title: "Chưa đủ ngưỡng nhận XP",
-          message: `Bạn mới tự gõ đúng ${matched}/${total} từ (< 50%), nên chưa tính hoàn thành & chưa cộng +20 XP.`,
+          message: `Mới gõ đúng ${matched}/${total} từ (< 50%), chưa cộng +20 XP.`,
         });
         return;
       }
@@ -1763,8 +1769,8 @@ export function ListeningSpeakingPageContent({
         title: "Hoàn thành câu!",
         message:
           accuracyPct >= 100
-            ? "+20 XP! Bạn đã gõ chính xác 100% câu này."
-            : `+20 XP! Bạn đã tự gõ đúng ${matched}/${total} từ (${accuracyPct}%).`,
+            ? "+20 XP • Chính xác 100%"
+            : `+20 XP • Đúng ${matched}/${total} từ (${accuracyPct}%)`,
       });
 
       const completedArr = Object.keys(nextCompleted)
@@ -2068,7 +2074,7 @@ export function ListeningSpeakingPageContent({
     setSentencePlaybackTime(0);
     addToast({
       type: "info",
-      title: `Đã đặt lại tiến độ ${practiceMode === "shadowing" ? "Shadowing" : "Dictation"} của bài học!`,
+      title: `Đã đặt lại ${practiceMode === "shadowing" ? "Shadowing" : "Dictation"}`,
     });
   }, [practiceMode, addToast]);
 
@@ -2079,7 +2085,7 @@ export function ListeningSpeakingPageContent({
       setIsShufflingRecommendations(false);
       addToast({
         type: "info",
-        title: "Đã làm mới danh sách gợi ý bài học!",
+        title: "Đã làm mới gợi ý bài học",
       });
     }, 180);
   }, [addToast]);
@@ -2488,6 +2494,7 @@ export function ListeningSpeakingPageContent({
                 handleSelectLesson(recId);
               }}
               onBackToListing={handleBackToListing}
+              onOpenQuiz={() => setShowAudioQuizModal(true)}
               roadmapReturnUrl={
                 roadmapCtx.isFromRoadmap ? roadmapReturnUrl : undefined
               }
@@ -2594,8 +2601,8 @@ export function ListeningSpeakingPageContent({
                   onError: () => {
                     addToast({
                       type: "warning",
-                      title: "Không thể phát phát âm từ",
-                      message: "Hãy chạm lại vào biểu tượng loa hoặc kiểm tra âm lượng thiết bị.",
+                      title: "Không thể phát từ",
+                      message: "Chạm lại loa hoặc kiểm tra âm lượng.",
                     });
                   },
                 })
@@ -2619,6 +2626,14 @@ export function ListeningSpeakingPageContent({
         onSubmit={handleSubmitReport}
         onClose={() => setShowReportModal(false)}
         isSubmitting={isSubmittingReport}
+      />
+
+      {/* AUDIO COMPREHENSION QUIZ MODAL */}
+      <AudioComprehensionQuizModal
+        isOpen={showAudioQuizModal}
+        onClose={() => setShowAudioQuizModal(false)}
+        lessonTitle={currentLesson?.title}
+        quizzes={currentLesson?.quizzes || []}
       />
     </div>
   );

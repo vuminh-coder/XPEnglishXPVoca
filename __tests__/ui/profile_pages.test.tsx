@@ -80,6 +80,7 @@ import AchievementsPage from "@/app/(dashboard)/profile/achievements/page";
 import SettingsPage from "@/app/(dashboard)/settings/page";
 import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
+import { useProfileCatalogStore } from "@/stores/profileCatalogStore";
 
 const MOCK_OVERVIEW = {
   profile: {
@@ -202,6 +203,25 @@ describe("Profile & Achievements Unboxed Editorial UI", () => {
     Object.defineProperty(window, "localStorage", { writable: true, value: storageMock });
     Object.defineProperty(globalThis, "localStorage", { writable: true, value: storageMock });
 
+    const sessionMap = new Map<string, string>();
+    const sessionMock: Storage = {
+      get length() {
+        return sessionMap.size;
+      },
+      clear: () => sessionMap.clear(),
+      getItem: (key: string) => sessionMap.get(key) ?? null,
+      key: (index: number) => Array.from(sessionMap.keys())[index] ?? null,
+      removeItem: (key: string) => {
+        sessionMap.delete(key);
+      },
+      setItem: (key: string, value: string) => {
+        sessionMap.set(key, String(value));
+      },
+    };
+    Object.defineProperty(window, "sessionStorage", { writable: true, value: sessionMock });
+    Object.defineProperty(globalThis, "sessionStorage", { writable: true, value: sessionMock });
+
+    useProfileCatalogStore.getState().invalidateCache("all");
     useNotificationStore.setState({ toasts: [] } as any);
 
     useUserStore.setState({

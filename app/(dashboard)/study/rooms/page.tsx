@@ -221,8 +221,8 @@ export default function StudyRoomsPage() {
         });
         addToast({
           type: "success",
-          title: "Hoàn thành 25 phút tập trung! 🎉",
-          message: "Hãy nghỉ giải lao 5 phút trước khi tiếp tục chu kỳ tiếp theo.",
+          title: "Hoàn thành 25 phút tập trung!",
+          message: "Nghỉ giải lao 5 phút trước phiên tiếp theo.",
         });
       } else {
         setTimerMode("FOCUS");
@@ -234,8 +234,8 @@ export default function StudyRoomsPage() {
         });
         addToast({
           type: "info",
-          title: "Hết giờ nghỉ giải lao! 🚀",
-          message: "Bắt đầu 25 phút tập trung cao độ mới nào.",
+          title: "Hết giờ nghỉ giải lao!",
+          message: "Bắt đầu phiên tập trung 25 phút mới.",
         });
       }
     }
@@ -252,7 +252,7 @@ export default function StudyRoomsPage() {
         addToast({
           type: "info",
           title: "Cần đăng nhập",
-          message: "Vui lòng đăng nhập tài khoản để tham gia phòng tự học trực tuyến.",
+          message: "Đăng nhập để tham gia phòng tự học.",
         });
         return;
       }
@@ -324,13 +324,13 @@ export default function StudyRoomsPage() {
       addToast({
         type: "success",
         title: "Đã bật Kênh Thoại Nhóm 🎙️",
-        message: "Micro của bạn đã kết nối với phòng học.",
+        message: "Micro đã kết nối với phòng học.",
       });
     } catch {
       addToast({
         type: "error",
         title: "Không thể bật Kênh Thoại",
-        message: "Vui lòng cấp quyền truy cập Micro trên trình duyệt.",
+        message: "Hãy cấp quyền Micro trên trình duyệt.",
       });
     }
   };
@@ -424,7 +424,7 @@ export default function StudyRoomsPage() {
           title: res.status === 401 ? "Cần đăng nhập" : "Không thể gửi tin nhắn",
           message:
             res.status === 401
-              ? "Vui lòng đăng nhập để trò chuyện và hỏi AI Mentor trong phòng học."
+              ? "Đăng nhập để chat trong phòng học."
               : json.error || `Không thể gửi tin nhắn (${res.status}).`,
         });
         return;

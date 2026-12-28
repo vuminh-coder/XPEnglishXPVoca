@@ -7,6 +7,8 @@ import {
   extractYouTubeId,
   SubtitleSentence,
   PRESET_YOUTUBE_VIDEOS,
+  mergeDedupeMyVideoCards,
+  resolveCachedMyVideoCardsChain,
 } from "@/stores/videoStore";
 import {
   MYVIDEO_DEFAULT_LIBRARY_LIMIT,
@@ -92,6 +94,7 @@ export default function MyVideoPage() {
   const wsGenRef = useRef(0);
   const hasLoadedCardsOnceRef = useRef(false);
   const lastCardsUserRef = useRef<string | null | undefined>(cacheUserId);
+  const inFlightLoadMoreRef = useRef<Set<string>>(new Set());
 
   // Master Video Player State
   const [activeVideo, setActiveVideoState] = useState<YouTubeVideoItem | null>(() => {
@@ -190,8 +193,8 @@ export default function MyVideoPage() {
         .getState()
         .getCachedWorkspaceSnapshot({ userId: cacheUserId, videoId: null })
     : null;
-  const initialCardsCache = cacheUserId
-    ? useVideoStore.getState().getCachedCardsSnapshot({
+  const initialCardsChain = cacheUserId
+    ? resolveCachedMyVideoCardsChain(useVideoStore.getState().cardsEntryByKey, {
         userId: cacheUserId,
         category: selectedCategory,
         filter: selectedFilter,
@@ -214,12 +217,12 @@ export default function MyVideoPage() {
 
   const [cardsStatus, setCardsStatus] = useState<"loading" | "ready" | "error">(() => {
     if (isColdExternalHydration || isCheckingSession) return "loading";
-    if (cacheUserId) return initialCardsCache ? "ready" : "loading";
-    return "ready";
+    if (cacheUserId) return initialCardsChain ? "ready" : "loading";
+    return "loading";
   });
   const [cardsError, setCardsError] = useState<string | null>(null);
   const [libraryCards, setLibraryCards] = useState<MyVideoCardItem[]>(() => {
-    if (initialCardsCache?.data?.cards) return initialCardsCache.data.cards;
+    if (initialCardsChain?.items) return initialCardsChain.items;
     if (cacheUserId) return [];
     return filterMyVideoCards(
       savedVideos.map((v) => pickMyVideoCardItem(v)),
@@ -227,11 +230,23 @@ export default function MyVideoPage() {
     ).slice(0, MYVIDEO_DEFAULT_LIBRARY_LIMIT);
   });
   const [libraryFilteredTotal, setLibraryFilteredTotal] = useState<number>(() =>
-    initialCardsCache?.data?.total ?? (cacheUserId ? 0 : savedVideos.length)
+    initialCardsChain?.total ?? (cacheUserId ? 0 : savedVideos.length)
   );
-  const [libraryHasMore, setLibraryHasMore] = useState<boolean>(
-    () => initialCardsCache?.data?.hasMore ?? false
+  const [libraryLoadedPage, setLibraryLoadedPage] = useState<number>(
+    () => initialCardsChain?.loadedPage ?? 1
   );
+  const [libraryHasMore, setLibraryHasMore] = useState<boolean>(() => {
+    if (initialCardsChain) return initialCardsChain.hasMore;
+    if (cacheUserId) return false;
+    return (
+      filterMyVideoCards(
+        savedVideos.map((v) => pickMyVideoCardItem(v)),
+        { category: selectedCategory, filter: selectedFilter, search: searchQuery }
+      ).length > MYVIDEO_DEFAULT_LIBRARY_LIMIT
+    );
+  });
+  const [isLoadingMoreCards, setIsLoadingMoreCards] = useState<boolean>(false);
+  const [libraryLoadMoreError, setLibraryLoadMoreError] = useState<string | null>(null);
   const [isExpandedLibrary, setIsExpandedLibrary] = useState(false);
   const [workspaceRetryNonce, setWorkspaceRetryNonce] = useState(0);
   const [cardsRetryNonce, setCardsRetryNonce] = useState(0);
@@ -456,6 +471,7 @@ export default function MyVideoPage() {
     }
 
     abortControllerRef.current?.abort();
+    inFlightLoadMoreRef.current.clear();
     const controller = new AbortController();
     abortControllerRef.current = controller;
     const { signal } = controller;
@@ -472,6 +488,8 @@ export default function MyVideoPage() {
 
     const runLibrary = () => {
       if (signal.aborted || sequenceGenRef.current !== currentGen) return;
+      setIsLoadingMoreCards(false);
+      setLibraryLoadMoreError(null);
 
       if (!cacheUserId) {
         void afterAbove(workspacePromiseRef.current, async () => {
@@ -486,70 +504,140 @@ export default function MyVideoPage() {
           const sliced = filtered.slice(0, libraryLimit);
           setLibraryCards(sliced);
           setLibraryFilteredTotal(filtered.length);
-          setLibraryHasMore(filtered.length > sliced.length);
+          setLibraryLoadedPage(1);
+          setLibraryHasMore(!isExpandedLibrary && filtered.length > sliced.length);
           setCardsError(null);
           setCardsStatus("ready");
         });
         return;
       }
 
-      const cardsSnapshot = store.getCachedCardsSnapshot({
-        userId: cacheUserId,
-        category: selectedCategory,
-        filter: selectedFilter,
-        search: searchQuery,
-        limit: libraryLimit,
-      });
+      if (!isExpandedLibrary) {
+        const cardsChain = resolveCachedMyVideoCardsChain(
+          store.cardsEntryByKey,
+          {
+            userId: cacheUserId,
+            category: selectedCategory,
+            filter: selectedFilter,
+            search: searchQuery,
+            limit: MYVIDEO_DEFAULT_LIBRARY_LIMIT,
+          }
+        );
 
-      if (cardsSnapshot && cardsRetryNonce === 0) {
-        setLibraryCards(cardsSnapshot.data.cards);
-        setLibraryFilteredTotal(cardsSnapshot.data.total);
-        setLibraryHasMore(cardsSnapshot.data.hasMore);
-        if (cardsSnapshot.data.allTotal > 0) {
-          setTotalVideoCount(cardsSnapshot.data.allTotal);
-        }
-        hasLoadedCardsOnceRef.current = true;
-        setCardsError(null);
-        setCardsStatus("ready");
+        if (cardsChain && cardsRetryNonce === 0) {
+          setLibraryCards(cardsChain.items);
+          setLibraryFilteredTotal(cardsChain.total);
+          setLibraryLoadedPage(cardsChain.loadedPage);
+          setLibraryHasMore(cardsChain.hasMore);
+          if (cardsChain.allTotal && cardsChain.allTotal > 0) {
+            setTotalVideoCount(cardsChain.allTotal);
+          }
+          hasLoadedCardsOnceRef.current = true;
+          setCardsError(null);
+          setCardsStatus("ready");
 
-        if (cardsSnapshot.isStale) {
-          void afterAbove(workspacePromiseRef.current, () =>
-            useVideoStore.getState().fetchLibraryCards({
-              userId: cacheUserId,
-              category: selectedCategory,
-              filter: selectedFilter,
-              search: searchQuery,
-              limit: libraryLimit,
-              forceRefresh: true,
-              signal,
-            })
-          )
-            .then((res) => {
-              if (signal.aborted || sequenceGenRef.current !== currentGen) return;
-              setLibraryCards(res.cards);
-              setLibraryFilteredTotal(res.total);
-              setLibraryHasMore(res.hasMore);
-              if (res.allTotal > 0) setTotalVideoCount(res.allTotal);
-              setCardsError(null);
-              setCardsStatus("ready");
-            })
-            .catch(() => {
-              // Rule 3: Keep stale library cards intact on background refresh error
-            });
+          if (cardsChain.isStale) {
+            void afterAbove(workspacePromiseRef.current, () =>
+              useVideoStore.getState().fetchLibraryCards({
+                userId: cacheUserId,
+                category: selectedCategory,
+                filter: selectedFilter,
+                search: searchQuery,
+                page: 1,
+                limit: MYVIDEO_DEFAULT_LIBRARY_LIMIT,
+                forceRefresh: true,
+                signal,
+              })
+            )
+              .then((res) => {
+                if (signal.aborted || sequenceGenRef.current !== currentGen) return;
+                setLibraryCards((prev) => {
+                  if (prev.length > res.cards.length) {
+                    const merged = mergeDedupeMyVideoCards(prev, res.cards);
+                    const nextTotal = Math.max(res.total, merged.length);
+                    setLibraryFilteredTotal(nextTotal);
+                    setLibraryHasMore(
+                      merged.length < nextTotal && Boolean(cardsChain.hasMore)
+                    );
+                    return merged;
+                  }
+                  setLibraryFilteredTotal(res.total);
+                  setLibraryLoadedPage(res.page || 1);
+                  setLibraryHasMore(res.hasMore);
+                  return res.cards;
+                });
+                if (res.allTotal > 0) setTotalVideoCount(res.allTotal);
+                setCardsError(null);
+                setCardsStatus("ready");
+              })
+              .catch(() => {
+                // Rule 3: Keep stale library cards intact on background refresh error
+              });
+          }
+          return;
         }
-        return;
+      } else {
+        const cardsSnapshot = store.getCachedCardsSnapshot({
+          userId: cacheUserId,
+          category: selectedCategory,
+          filter: selectedFilter,
+          search: searchQuery,
+          page: 1,
+          limit: libraryLimit,
+        });
+
+        if (cardsSnapshot && cardsRetryNonce === 0) {
+          setLibraryCards(cardsSnapshot.data.cards);
+          setLibraryFilteredTotal(cardsSnapshot.data.total);
+          setLibraryLoadedPage(1);
+          setLibraryHasMore(false);
+          if (cardsSnapshot.data.allTotal > 0) {
+            setTotalVideoCount(cardsSnapshot.data.allTotal);
+          }
+          hasLoadedCardsOnceRef.current = true;
+          setCardsError(null);
+          setCardsStatus("ready");
+
+          if (cardsSnapshot.isStale) {
+            void afterAbove(workspacePromiseRef.current, () =>
+              useVideoStore.getState().fetchLibraryCards({
+                userId: cacheUserId,
+                category: selectedCategory,
+                filter: selectedFilter,
+                search: searchQuery,
+                page: 1,
+                limit: libraryLimit,
+                forceRefresh: true,
+                signal,
+              })
+            )
+              .then((res) => {
+                if (signal.aborted || sequenceGenRef.current !== currentGen) return;
+                setLibraryCards(res.cards);
+                setLibraryFilteredTotal(res.total);
+                setLibraryHasMore(res.hasMore);
+                if (res.allTotal > 0) setTotalVideoCount(res.allTotal);
+                setCardsError(null);
+                setCardsStatus("ready");
+              })
+              .catch(() => {});
+          }
+          return;
+        }
       }
 
       if (!hasLoadedCardsOnceRef.current || cardsRetryNonce > 0) {
         setCardsStatus("loading");
       }
       setCardsError(null);
+      setLibraryLoadedPage(1);
       void afterAbove(workspacePromiseRef.current, () =>
         useVideoStore.getState().fetchLibraryCards({
           userId: cacheUserId,
           category: selectedCategory,
           filter: selectedFilter,
           search: searchQuery,
+          page: 1,
           limit: libraryLimit,
           forceRefresh: cardsRetryNonce > 0,
           signal,
@@ -560,7 +648,8 @@ export default function MyVideoPage() {
           hasLoadedCardsOnceRef.current = true;
           setLibraryCards(res.cards);
           setLibraryFilteredTotal(res.total);
-          setLibraryHasMore(res.hasMore);
+          setLibraryLoadedPage(res.page || 1);
+          setLibraryHasMore(!isExpandedLibrary && res.hasMore);
           if (res.allTotal > 0) setTotalVideoCount(res.allTotal);
           setCardsError(null);
           setCardsStatus("ready");
@@ -569,6 +658,7 @@ export default function MyVideoPage() {
           if (isAbortError(err) || sequenceGenRef.current !== currentGen) return;
           hasLoadedCardsOnceRef.current = false;
           setLibraryCards([]);
+          setLibraryHasMore(false);
           setCardsError(
             err instanceof Error ? err.message : "Không thể tải danh sách video"
           );
@@ -1036,8 +1126,8 @@ export default function MyVideoPage() {
 
         addToast({
           type: "success",
-          title: `Đã trích xuất ${storeSubtitles.length} câu phụ đề chuẩn 100%!`,
-          message: `Video và toàn bộ timeline mốc mili-giây đã tự động cập nhật trực tiếp vào bài học!`,
+          title: `Đã trích xuất ${storeSubtitles.length} câu phụ đề!`,
+          message: "Đã cập nhật phụ đề vào bài học.",
         });
       } catch (err: any) {
         setImportError(err?.message || "Không thể trích xuất phụ đề từ video YouTube này.");
@@ -1118,13 +1208,111 @@ export default function MyVideoPage() {
     setActiveVideo,
   ]);
 
+  // Horizontal 2D on-demand loader: ONLY triggered when user swipes/clicks right in Library carousel
+  const loadMoreLibraryCards = useCallback(
+    (forceRetry = false) => {
+      if (isExpandedLibrary || cardsStatus !== "ready") return;
+      if (!libraryHasMore || isLoadingMoreCards) return;
+      if (libraryLoadMoreError && !forceRetry) return;
+
+      const nextPage = Math.max(1, libraryLoadedPage) + 1;
+
+      if (!cacheUserId) {
+        const allCards = useVideoStore
+          .getState()
+          .savedVideos.map((v) => pickMyVideoCardItem(v));
+        const filtered = filterMyVideoCards(allCards, {
+          category: selectedCategory,
+          filter: selectedFilter,
+          search: searchQuery,
+        });
+        const nextLimit = nextPage * MYVIDEO_DEFAULT_LIBRARY_LIMIT;
+        const nextSlice = filtered.slice(0, nextLimit);
+        setLibraryCards(nextSlice);
+        setLibraryFilteredTotal(filtered.length);
+        setLibraryLoadedPage(nextPage);
+        setLibraryHasMore(filtered.length > nextSlice.length);
+        setLibraryLoadMoreError(null);
+        return;
+      }
+
+      const genSnapshot = sequenceGenRef.current;
+      const flightKey = `${cacheUserId}|${selectedCategory}|${selectedFilter}|${searchQuery}|p=${nextPage}`;
+      if (inFlightLoadMoreRef.current.has(flightKey)) return;
+
+      inFlightLoadMoreRef.current.add(flightKey);
+      const signal = abortControllerRef.current?.signal;
+      setIsLoadingMoreCards(true);
+      setLibraryLoadMoreError(null);
+
+      void useVideoStore
+        .getState()
+        .fetchLibraryCards({
+          userId: cacheUserId,
+          category: selectedCategory,
+          filter: selectedFilter,
+          search: searchQuery,
+          page: nextPage,
+          limit: MYVIDEO_DEFAULT_LIBRARY_LIMIT,
+          forceRefresh: forceRetry,
+          signal,
+        })
+        .then(
+          (res) => {
+            if (signal?.aborted || sequenceGenRef.current !== genSnapshot) return;
+            setLibraryCards((prev) => {
+              const merged = mergeDedupeMyVideoCards(prev, res.cards);
+              const nextTotal = Math.max(res.total, merged.length);
+              const nextHasMore =
+                merged.length < nextTotal &&
+                res.cards.length > 0 &&
+                Boolean(res.hasMore);
+              setLibraryFilteredTotal(nextTotal);
+              setLibraryLoadedPage(nextPage);
+              setLibraryHasMore(nextHasMore);
+              return merged;
+            });
+            if (res.allTotal > 0) setTotalVideoCount(res.allTotal);
+            setIsLoadingMoreCards(false);
+            setLibraryLoadMoreError(null);
+          },
+          (err) => {
+            if (
+              signal?.aborted ||
+              isAbortError(err) ||
+              sequenceGenRef.current !== genSnapshot
+            ) {
+              return;
+            }
+            setIsLoadingMoreCards(false);
+            setLibraryLoadMoreError("Chưa tải thêm được video tiếp theo.");
+          }
+        )
+        .finally(() => {
+          inFlightLoadMoreRef.current.delete(flightKey);
+        });
+    },
+    [
+      isExpandedLibrary,
+      cardsStatus,
+      libraryHasMore,
+      isLoadingMoreCards,
+      libraryLoadMoreError,
+      libraryLoadedPage,
+      cacheUserId,
+      selectedCategory,
+      selectedFilter,
+      searchQuery,
+    ]
+  );
+
   // Synchronize optimistic card mutations (favorite / progress / add / delete) cleanly over SWR cards
   const displayedLibraryCards = useMemo(() => {
     if (cardsError && libraryCards.length === 0) return [];
     const liveMap = new Map(savedVideos.map((v) => [v.id, v]));
     const limit = isExpandedLibrary
       ? MYVIDEO_ALL_LIBRARY_LIMIT
-      : MYVIDEO_DEFAULT_LIBRARY_LIMIT;
+      : Math.max(1, libraryLoadedPage) * MYVIDEO_DEFAULT_LIBRARY_LIMIT;
 
     if (cacheUserId) {
       if (libraryCards.length > 0) {
@@ -1145,15 +1333,24 @@ export default function MyVideoPage() {
         selectedFilter === "all" &&
         !searchQuery.trim()
       ) {
-        const defaultCached = useVideoStore.getState().getCachedCardsSnapshot({
-          userId: cacheUserId,
-          category: "Tất cả",
-          filter: "all",
-          search: "",
-          limit,
-        });
+        const storeState = useVideoStore.getState();
+        const chainCards = isExpandedLibrary
+          ? storeState.getCachedCardsSnapshot({
+              userId: cacheUserId,
+              category: "Tất cả",
+              filter: "all",
+              search: "",
+              limit: MYVIDEO_ALL_LIBRARY_LIMIT,
+            })?.data?.cards
+          : resolveCachedMyVideoCardsChain(storeState.cardsEntryByKey, {
+              userId: cacheUserId,
+              category: "Tất cả",
+              filter: "all",
+              search: "",
+              limit: MYVIDEO_DEFAULT_LIBRARY_LIMIT,
+            })?.items;
         const sourceCards =
-          defaultCached?.data?.cards ??
+          chainCards ??
           (savedVideos.length > 0 && totalVideoCount === savedVideos.length
             ? savedVideos.map((v) => pickMyVideoCardItem(v)).slice(0, limit)
             : []);
@@ -1180,6 +1377,7 @@ export default function MyVideoPage() {
     selectedFilter,
     searchQuery,
     isExpandedLibrary,
+    libraryLoadedPage,
   ]);
 
   const isAuthGatePending = isCheckingSession && !isAuthResolved;
@@ -1440,6 +1638,10 @@ export default function MyVideoPage() {
             loadError={cardsError}
             onRetry={() => setCardsRetryNonce((n) => n + 1)}
             hasMore={libraryHasMore}
+            isLoadingMore={isLoadingMoreCards}
+            loadMoreError={libraryLoadMoreError}
+            onTriggerLoadMore={() => loadMoreLibraryCards(false)}
+            onRetryLoadMore={() => loadMoreLibraryCards(true)}
             isExpanded={isExpandedLibrary}
             onToggleExpand={() => setIsExpandedLibrary((prev) => !prev)}
             totalCount={libraryFilteredTotal}

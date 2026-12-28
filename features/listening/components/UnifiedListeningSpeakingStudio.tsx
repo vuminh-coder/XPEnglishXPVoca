@@ -372,6 +372,8 @@ function UnifiedListeningSpeakingStudioComponent({
                 wordCount={
                   currentSentence.text.trim().split(/\s+/).filter(Boolean).length
                 }
+                speakerName={currentSentence?.speaker}
+                transcript={currentLesson?.transcript}
                 scoreValue={activeSentenceScore}
                 repeatKey="Space"
                 recordKey="W"
@@ -538,8 +540,12 @@ function UnifiedListeningSpeakingStudioComponent({
               onSelectLesson={(id) => onSelectLesson(String(id))}
               onShuffleRecommendations={onShuffleRecommendations}
               keyVocabularies={
-                currentLesson?.vocabulary || currentLesson?.vocabList || []
+                currentLesson?.vocabulary ||
+                currentLesson?.vocabList ||
+                currentLesson?.vocab ||
+                []
               }
+              grammarNotes={currentLesson?.grammarNotes || []}
               onWordClick={onWordClick}
               className="h-full"
             />

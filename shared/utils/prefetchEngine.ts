@@ -6,6 +6,8 @@
 
 import { useUserStore } from "@/stores/userStore";
 import { useLeaderboardCatalogStore } from "@/stores/leaderboardCatalogStore";
+import { useProfileCatalogStore } from "@/stores/profileCatalogStore";
+import { useCommunityCatalogStore } from "@/stores/communityCatalogStore";
 import { useRoadmapCatalogStore } from "@/stores/roadmapCatalogStore";
 
 const prefetchedEndpoints = new Map<string, number>();
@@ -40,13 +42,13 @@ const ROUTE_API_MAP: Record<string, string[]> = {
   "/roadmap": ["/api/roadmap/progress"],
   "/community": [
     "/api/posts",
-    "/api/leaderboard?period=week&criterion=xp&limit=10",
+    "/api/leaderboard?period=week&criterion=xp",
     "/api/groups",
   ],
   "/community/leaderboard": ["/api/leaderboard?period=week", "/api/season"],
   "/community/friends": ["/api/friends", "/api/friends/requests", "/api/friends/suggestions"],
   "/community/groups": ["/api/groups"],
-  "/profile": ["/api/user/analytics", "/api/user/profile", "/api/user/profile/overview"],
+  "/profile": ["/api/user/profile/overview"],
   "/profile/achievements": ["/api/user/profile/overview"],
   "/shop": ["/api/shop/inventory"],
 };
@@ -115,6 +117,64 @@ export function prefetchRouteData(targetHref: string): void {
         useRoadmapCatalogStore
           .getState()
           .getCachedRoadmapSnapshot(currentUser?.id)?.isFresh
+      ) {
+        return;
+      }
+    }
+
+    if (
+      cleanHref === "/community" ||
+      cleanHref === "/community/friends" ||
+      cleanHref === "/community/groups"
+    ) {
+      const currentUser = useUserStore.getState().user;
+      const scope =
+        currentUser && currentUser.id && currentUser.id !== "local_user"
+          ? currentUser.id
+          : null;
+      const commStore = useCommunityCatalogStore.getState();
+
+      if (
+        endpoint.startsWith("/api/posts") &&
+        commStore.getCachedFeedSnapshot(scope)?.isFresh
+      ) {
+        return;
+      }
+      if (
+        endpoint.startsWith("/api/groups") &&
+        commStore.getCachedGroupsSnapshot(scope)?.isFresh
+      ) {
+        return;
+      }
+      if (
+        endpoint.startsWith("/api/friends") &&
+        (!scope || commStore.getCachedFriendsSnapshot(scope)?.isFresh)
+      ) {
+        return;
+      }
+      if (
+        endpoint.startsWith("/api/leaderboard") &&
+        useLeaderboardCatalogStore
+          .getState()
+          .getCachedLeaderboardSnapshot({
+            userId: scope,
+            period: "week",
+            criterion: "xp",
+          })?.isFresh
+      ) {
+        return;
+      }
+    }
+
+    if (
+      (cleanHref === "/profile" || cleanHref === "/profile/achievements") &&
+      endpoint.startsWith("/api/user/profile/overview")
+    ) {
+      const currentUser = useUserStore.getState().user;
+      if (
+        useProfileCatalogStore
+          .getState()
+          .getCachedProfileSnapshot(currentUser?.id)?.isFresh
       ) {
         return;
       }

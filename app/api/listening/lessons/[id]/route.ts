@@ -7,6 +7,7 @@ import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockDa
 import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
 import { getListeningLessonDetailCacheKey } from "@/features/listening/utils/lessonCacheKey";
 import { resolveCanonicalLessonId, isSameLessonId } from "@/features/listening/utils/lessonIdHelper";
+import { sanitizeAudioUrlForClient } from "@/features/listening/data/audioCatalogTaxonomy";
 import { isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 
 export async function GET(
@@ -237,6 +238,7 @@ export async function GET(
 
       return {
         ...baseLesson,
+        audioUrl: sanitizeAudioUrlForClient(baseLesson.audioUrl, baseLesson.accent),
         totalSentences,
         userProgress: userProgress
           ? {
@@ -340,6 +342,7 @@ export async function GET(
 
         lessonData = {
           ...mockLesson,
+          audioUrl: sanitizeAudioUrlForClient(mockLesson.audioUrl, mockLesson.accent),
           totalSentences,
           userProgress: userProgress
             ? {

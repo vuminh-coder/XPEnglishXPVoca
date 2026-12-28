@@ -255,8 +255,73 @@ function selectTopicPhotoPool(lesson: {
 }
 
 /**
+ * Curated local 16:10 PNG cover assets stored in `public/images/audio/<lessonId>.png`.
+ * Every Audio Studio lesson resolves to its own topic-matched local image first for instant loading.
+ */
+export const BUNDLED_AUDIO_COVER_IDS = new Set<string>([
+  "listen_001", "listen_002", "listen_003",
+  "listen_a1_001", "listen_a1_002", "listen_a1_003", "listen_a1_004", "listen_a1_005",
+  "listen_c1_001", "listen_c1_002",
+  "listen_dl_001", "listen_dl_002", "listen_dl_003", "listen_dl_004", "listen_dl_005",
+  "listen_dl_006", "listen_dl_007", "listen_dl_008", "listen_dl_009", "listen_dl_010",
+  "listen_dl_011", "listen_dl_012", "listen_dl_013", "listen_dl_014", "listen_dl_015",
+  "listen_dl_016", "listen_dl_017", "listen_dl_018", "listen_dl_019", "listen_dl_020",
+  "listen_dl_021", "listen_dl_022", "listen_dl_023", "listen_dl_024", "listen_dl_025",
+  "listen_dl_026", "listen_dl_027", "listen_dl_028", "listen_dl_029", "listen_dl_030",
+  "listen_rm_u1_greetings", "listen_rm_u2_intro", "listen_rm_u3_numbers", "listen_rm_u4_colors",
+  "listen_rm_u5_family", "listen_rm_u6_daily", "listen_rm_u7_home", "listen_rm_u10_emotions",
+  "listen_rm_u11_time", "listen_rm_u13_body", "listen_rm_u14_clothes", "listen_rm_u16_transport",
+  "listen_rm_u17_weather", "listen_rm_u19_school", "listen_rm_u20_jobs", "listen_rm_u21_hobbies",
+  "listen_toeic_q3_001", "listen_toeic_q3_002", "listen_toeic_q3_003", "listen_toeic_q3_004",
+  "listen_toeic_q3_005", "listen_toeic_q3_006", "listen_toeic_q3_007", "listen_toeic_q3_008",
+  "listen_toeic_q3_009", "listen_toeic_q3_010", "listen_toeic_q3_011", "listen_toeic_q3_012",
+  "listen_toeic_q3_013", "listen_toeic_q3_014", "listen_toeic_q3_015", "listen_toeic_q3_016",
+  "listen_toeic_q3_017", "listen_toeic_q3_018", "listen_toeic_q3_019", "listen_toeic_q3_020",
+  "listen_toeic_q3_021", "listen_toeic_q3_022", "listen_toeic_q3_023", "listen_toeic_q3_024",
+  "listen_toeic_q3_025", "listen_toeic_q3_026", "listen_toeic_q3_027", "listen_toeic_q3_028",
+  "listen_toeic_q3_029", "listen_toeic_q3_030", "listen_toeic_q3_031", "listen_toeic_q3_032",
+  "listen_toeic_q3_033", "listen_toeic_q3_034", "listen_toeic_q3_035", "listen_toeic_q3_036",
+  "listen_toeic_q3_037", "listen_toeic_q3_038", "listen_toeic_q3_039", "listen_toeic_q3_040",
+  "listen_toeic_q3_041", "listen_toeic_q3_042", "listen_toeic_q3_043", "listen_toeic_q3_044",
+  "listen_toeic_q3_045", "listen_toeic_q3_046", "listen_toeic_q3_047", "listen_toeic_q3_048",
+  "listen_toeic_q3_049", "listen_toeic_q3_050", "listen_toeic_q3_051", "listen_toeic_q3_052",
+  "listen_toeic_q3_053", "listen_toeic_q3_054", "listen_toeic_q3_055", "listen_toeic_q3_056",
+  "listen_toeic_q3_057", "listen_toeic_q3_058", "listen_toeic_q3_059", "listen_toeic_q3_060",
+  "listen_toeic_q3_061", "listen_toeic_q3_062", "listen_toeic_q3_063", "listen_toeic_q3_064",
+  "listen_toeic_q3_065", "listen_toeic_q3_066", "listen_toeic_q3_067", "listen_toeic_q3_068",
+  "listen_toeic_q3_069", "listen_toeic_q3_070", "listen_toeic_q3_071", "listen_toeic_q3_072",
+  "listen_toeic_q3_073", "listen_toeic_q3_074", "listen_toeic_q3_075", "listen_toeic_q3_076",
+  "listen_toeic_q3_077", "listen_toeic_q3_078", "listen_toeic_q3_079", "listen_toeic_q3_080",
+  "listen_toeic_q3_081", "listen_toeic_q3_082", "listen_toeic_q3_083", "listen_toeic_q3_084",
+  "listen_toeic_q3_085", "listen_toeic_q3_086", "listen_toeic_q3_087", "listen_toeic_q3_088",
+  "listen_toeic_q3_089", "listen_toeic_q3_090", "listen_toeic_q3_091", "listen_toeic_q3_092",
+  "listen_toeic_q3_093", "listen_toeic_q3_094", "listen_toeic_q3_095", "listen_toeic_q3_096",
+  "listen_toeic_q3_097", "listen_toeic_q3_098", "listen_toeic_q3_099", "listen_toeic_q3_100",
+  "listen_toeic_q3_101",
+  "shadow_ext_001", "shadow_ext_002", "shadow_ext_003", "shadow_ext_004", "shadow_ext_005",
+  "shadow_ext_006", "shadow_ext_007", "shadow_ext_008", "shadow_ext_009", "shadow_ext_010",
+  "shadow_ext_011", "shadow_ext_012",
+  "shadow_rm_u2_intro", "shadow_rm_u4_colors", "shadow_rm_u6_daily", "shadow_rm_u10_emotions",
+  "shadow_rm_u12_animals", "shadow_rm_u14_clothes", "shadow_rm_u16_transport",
+  "shadow_rm_u18_shopping", "shadow_rm_u20_jobs", "shadow_rm_u24_airport",
+  "toeic-p1-02", "toeic-p3-01",
+]);
+
+/**
+ * Returns the fast local PNG cover path for bundled Audio Studio lessons, or `null` if unbundled.
+ */
+export function getAudioCoverImagePath(lessonId?: string | null): string | null {
+  const id = String(lessonId || "").trim();
+  if (id && BUNDLED_AUDIO_COVER_IDS.has(id)) {
+    return `/images/audio/${id}.png`;
+  }
+  return null;
+}
+
+/**
  * Deterministically generates a topic-aware cover image URL for ANY lesson.
- * Checks specific topic signals (tags, category, title) before falling back to the full photo pool.
+ * Prioritizes local bundled Audio Studio PNGs, preserves custom external/local URLs,
+ * and falls back to topic-matched HTTPS pools for dynamic or video lessons.
  */
 export function getLessonCoverImage(lesson: {
   id?: string;
@@ -265,9 +330,19 @@ export function getLessonCoverImage(lesson: {
   tags?: string[];
   imageUrl?: string;
 }): string {
-  // If lesson already has an explicit valid external URL (e.g. user uploaded), use it
-  if (lesson.imageUrl && lesson.imageUrl.startsWith("http") && !lesson.imageUrl.includes("unsplash.com")) {
+  // Respect explicit non-Unsplash URLs (e.g. user-uploaded CDN images or explicit local assets)
+  if (
+    lesson.imageUrl &&
+    (lesson.imageUrl.startsWith("/") ||
+      (lesson.imageUrl.startsWith("http") && !lesson.imageUrl.includes("unsplash.com")))
+  ) {
     return lesson.imageUrl;
+  }
+
+  // Prefer fast, curated local PNG covers for Audio Studio lessons
+  const bundledAudioCover = getAudioCoverImagePath(lesson.id);
+  if (bundledAudioCover) {
+    return bundledAudioCover;
   }
 
   const key = lesson.id || lesson.title || "xp_english_default_lesson";

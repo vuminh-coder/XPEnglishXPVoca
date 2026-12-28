@@ -252,6 +252,16 @@ export const EQUIVALENCE_MAP: Record<string, string[]> = {
   "hasn't": ["has", "not"],
   "hadnt": ["had", "not"],
   "hadn't": ["had", "not"],
+  "wouldnt": ["would", "not"],
+  "wouldn't": ["would", "not"],
+  "couldnt": ["could", "not"],
+  "couldn't": ["could", "not"],
+  "shouldnt": ["should", "not"],
+  "shouldn't": ["should", "not"],
+  "mustnt": ["must", "not"],
+  "mustn't": ["must", "not"],
+  "neednt": ["need", "not"],
+  "needn't": ["need", "not"],
   "im": ["i", "am"],
   "i'm": ["i", "am"],
   "youre": ["you", "are"],
@@ -267,6 +277,49 @@ export const EQUIVALENCE_MAP: Record<string, string[]> = {
   "it's": ["it", "is"],
   "that's": ["that", "is"],
   "thats": ["that", "is"],
+  "there's": ["there", "is"],
+  "theres": ["there", "is"],
+  "what's": ["what", "is"],
+  "whats": ["what", "is"],
+  "who's": ["who", "is"],
+  "whos": ["who", "is"],
+  "where's": ["where", "is"],
+  "wheres": ["where", "is"],
+  "how's": ["how", "is"],
+  "hows": ["how", "is"],
+  "let's": ["let", "us"],
+  "lets": ["let", "us"],
+  "i'll": ["i", "will"],
+  "i've": ["i", "have"],
+  "ive": ["i", "have"],
+  "i'd": ["i", "would"],
+  "you'll": ["you", "will"],
+  "youll": ["you", "will"],
+  "you've": ["you", "have"],
+  "youve": ["you", "have"],
+  "you'd": ["you", "would"],
+  "youd": ["you", "would"],
+  "we'll": ["we", "will"],
+  "we've": ["we", "have"],
+  "we'd": ["we", "would"],
+  "they'll": ["they", "will"],
+  "theyll": ["they", "will"],
+  "they've": ["they", "have"],
+  "theyve": ["they", "have"],
+  "they'd": ["they", "would"],
+  "theyd": ["they", "would"],
+  "he'll": ["he", "will"],
+  "he'd": ["he", "would"],
+  "she'll": ["she", "will"],
+  "she'd": ["she", "would"],
+  "it'll": ["it", "will"],
+  "that'll": ["that", "will"],
+  "should've": ["should", "have"],
+  "shouldve": ["should", "have"],
+  "could've": ["could", "have"],
+  "couldve": ["could", "have"],
+  "would've": ["would", "have"],
+  "wouldve": ["would", "have"],
   "0": ["zero", "oh"],
   "1": ["one"],
   "2": ["two"],
@@ -321,6 +374,54 @@ export const EQUIVALENCE_MAP: Record<string, string[]> = {
   "program": ["programme"],
   "centre": ["center"],
   "center": ["centre"],
+  "theatre": ["theater"],
+  "theater": ["theatre"],
+  "metre": ["meter"],
+  "meter": ["metre"],
+  "metres": ["meters"],
+  "meters": ["metres"],
+  "litre": ["liter"],
+  "liter": ["litre"],
+  "litres": ["liters"],
+  "liters": ["litres"],
+  "neighbour": ["neighbor"],
+  "neighbor": ["neighbour"],
+  "neighbours": ["neighbors"],
+  "neighbors": ["neighbours"],
+  "harbour": ["harbor"],
+  "harbor": ["harbour"],
+  "honour": ["honor"],
+  "honor": ["honour"],
+  "honours": ["honors"],
+  "honors": ["honours"],
+  "grey": ["gray"],
+  "gray": ["grey"],
+  "dialogue": ["dialog"],
+  "dialog": ["dialogue"],
+  "catalogue": ["catalog"],
+  "catalog": ["catalogue"],
+  "travelling": ["traveling"],
+  "traveling": ["travelling"],
+  "travelled": ["traveled"],
+  "traveled": ["travelled"],
+  "cancelled": ["canceled"],
+  "canceled": ["cancelled"],
+  "organise": ["organize"],
+  "organize": ["organise"],
+  "organised": ["organized"],
+  "organized": ["organised"],
+  "apologise": ["apologize"],
+  "apologize": ["apologise"],
+  "apologised": ["apologized"],
+  "apologized": ["apologised"],
+  "recognise": ["recognize"],
+  "recognize": ["recognise"],
+  "recognised": ["recognized"],
+  "recognized": ["recognised"],
+  "practise": ["practice"],
+  "practice": ["practise"],
+  "learnt": ["learned"],
+  "learned": ["learnt"],
   "publicising": ["publicizing"],
   "publicizing": ["publicising"],
   "realise": ["realize"],
@@ -329,8 +430,62 @@ export const EQUIVALENCE_MAP: Record<string, string[]> = {
   "%": ["percent"],
 };
 
+const ONES_DICT = [
+  "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+  "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+];
+const TENS_DICT: Record<number, string> = {
+  2: "twenty", 3: "thirty", 4: "forty", 5: "fifty", 6: "sixty", 7: "seventy", 8: "eighty", 9: "ninety",
+};
+
+function twoDigitNumberWords(numStr: string): string | null {
+  if (!/^\d{1,2}$/.test(numStr)) return null;
+  const n = Number(numStr);
+  if (n < 20) return ONES_DICT[n] ?? null;
+  const t = Math.floor(n / 10);
+  const r = n % 10;
+  return r === 0 ? TENS_DICT[t] : `${TENS_DICT[t]}${ONES_DICT[r]}`;
+}
+
 export function stripDiacritics(str: string): string {
   return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+export function checkMultiWordEquivalenceMatch(twoWordsInput: string, target: string): boolean {
+  const parts = stripDiacritics(twoWordsInput)
+    .toLowerCase()
+    .trim()
+    .split(/\s+/)
+    .map((p) => p.replace(/[^a-z0-9']/g, ""))
+    .filter(Boolean);
+  if (parts.length !== 2) return false;
+
+  const cleanTarget = stripDiacritics(target)
+    .toLowerCase()
+    .replace(/[^a-z0-9'/\-\p{L}]/gu, "");
+
+  // 1. Two words forming a hyphenated or slash token (e.g. "high speed" <-> "high-speed", "ci cd" <-> "CI/CD")
+  if (cleanTarget.includes("-") || cleanTarget.includes("/")) {
+    const joined = parts.join("");
+    const targetJoined = cleanTarget.replace(/[-/]/g, "");
+    if (joined && joined === targetJoined) return true;
+  }
+
+  // 2. Two words expanding a contraction token (e.g. "do not" <-> "don't", "i will" <-> "I'll")
+  const targetNoHyphen = cleanTarget.replace(/[^a-z0-9']/g, "");
+  const mapped = EQUIVALENCE_MAP[cleanTarget] || EQUIVALENCE_MAP[targetNoHyphen];
+  if (mapped && mapped.length === 2 && mapped[0] === parts[0] && mapped[1] === parts[1]) {
+    return true;
+  }
+
+  // 3. Two words forming a two-digit number (e.g. "thirty five" <-> "35")
+  const joined = parts.join("");
+  const targetNumWords = twoDigitNumberWords(targetNoHyphen);
+  if (targetNumWords && targetNumWords === joined) {
+    return true;
+  }
+
+  return false;
 }
 
 export function checkEquivalenceMatch(input: string, target: string): boolean {
@@ -344,6 +499,13 @@ export function checkEquivalenceMatch(input: string, target: string): boolean {
   const cTarget = target.toLowerCase().replace(/[^a-z0-9'&%\p{L}]/gu, "");
 
   if (cIn === cTarget) return true;
+
+  // Dynamic integer <-> hyphenated English number word match (e.g. "35" <-> "thirty-five" / "thirtyfive")
+  const inNumWords = twoDigitNumberWords(cIn);
+  const targetNumWords = twoDigitNumberWords(cTarget);
+  if ((inNumWords && inNumWords === normTarget) || (targetNumWords && targetNumWords === normIn)) {
+    return true;
+  }
 
   // Guard polarity inversions: affirmative auxiliary verbs must never match negative contractions (e.g. "will" != "won't")
   const NEGATIVE_CONTRACTION_POS_GUARD: Record<string, Set<string>> = {
@@ -365,6 +527,16 @@ export function checkEquivalenceMatch(input: string, target: string): boolean {
     "hasn't": new Set(["has"]),
     hadnt: new Set(["had"]),
     "hadn't": new Set(["had"]),
+    wouldnt: new Set(["would"]),
+    "wouldn't": new Set(["would"]),
+    couldnt: new Set(["could"]),
+    "couldn't": new Set(["could"]),
+    shouldnt: new Set(["should"]),
+    "shouldn't": new Set(["should"]),
+    mustnt: new Set(["must"]),
+    "mustn't": new Set(["must"]),
+    neednt: new Set(["need"]),
+    "needn't": new Set(["need"]),
   };
 
   if (

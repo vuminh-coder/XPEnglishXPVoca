@@ -458,10 +458,10 @@ export function useShadowingAudioRecorder({
             type: "success",
             title: `Đã đạt - ${overall} điểm (+15 XP)`,
             message: isLessonFullyMastered
-              ? `Chúc mừng bạn đã đạt chuẩn phát âm (${overall} điểm)! Đang tổng kết bài học...`
+              ? "Đạt chuẩn phát âm! Đang tổng kết bài học..."
               : autoNextSentence
-                ? `Chúc mừng bạn đã đạt chuẩn phát âm (${overall} điểm)! Tự động chuyển câu sau 5s...`
-                : `Chúc mừng bạn đã đạt chuẩn phát âm (${overall} điểm)! Bấm Enter để sang câu tiếp theo.`,
+                ? "Đạt chuẩn! Tự chuyển câu sau 5s..."
+                : "Đạt chuẩn! Bấm Enter để sang câu tiếp.",
           });
 
           // Tự động chuyển câu khi bật Tự động tiếp, HOẶC tự động tổng kết khi vừa hoàn thành 100% câu cuối (LS-14)
@@ -506,7 +506,7 @@ export function useShadowingAudioRecorder({
           addToast({
             type: "warning",
             title: `Chưa đạt - ${overall} điểm`,
-            message: `Bạn đạt ${overall}/100 điểm (cần từ 80 điểm trở lên để qua câu). Vui lòng giữ nguyên câu và luyện phát âm lại nhé!`,
+            message: `Đạt ${overall}/100 (cần ≥ 80 điểm để qua câu). Hãy luyện lại!`,
           });
         }
       }
@@ -542,7 +542,7 @@ export function useShadowingAudioRecorder({
         addToast({
           type: "error",
           title: "Thiết bị không hỗ trợ Micro",
-          message: "Trình duyệt của bạn không hỗ trợ thu âm WebRTC.",
+          message: "Trình duyệt không hỗ trợ thu âm.",
         });
         return;
       }
@@ -646,7 +646,7 @@ export function useShadowingAudioRecorder({
           addToast({
             type: "warning",
             title: "Chưa phát hiện giọng nói",
-            message: "Micro chưa thu được âm thanh rõ ràng. Hãy thử đọc to và dứt khoát hơn nhé!",
+            message: "Micro chưa thu rõ, hãy đọc to và dứt khoát hơn.",
           });
           setAiAnalysisResult(null);
           return;
@@ -694,13 +694,13 @@ export function useShadowingAudioRecorder({
       addToast({
         type: "info",
         title: "🎙️ Đang ghi âm...",
-        message: "Hãy phát âm to và rõ ràng câu tiếng Anh này nhé!",
+        message: "Hãy đọc to và rõ câu tiếng Anh này.",
       });
     } catch {
       addToast({
         type: "error",
         title: "Không thể truy cập Micro",
-        message: "Vui lòng cho phép quyền truy cập Micro trên trình duyệt.",
+        message: "Hãy cấp quyền Micro trên trình duyệt.",
       });
     }
   }, [

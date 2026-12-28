@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, waitFor, act } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
 const { mockPathname, mockSearchParams, mockParams } = vi.hoisted(() => ({
@@ -614,11 +614,12 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(await screen.findByText(/0\/40 bài đã đọc/i)).toBeInTheDocument();
     expect(screen.queryByText("Đọc bài")).not.toBeInTheDocument();
 
-    // First section ("A1 - A2") caps carousel at 8 items (8 / 5 = 2 slides) + shows Xem tất cả (11 > 8)
+    // First section ("A1 - A2", 11 items <= 15) renders 1/3 slides; second section ("B1 - C2", 29 > 15) renders 1/6 slides + Xem tất cả
     await waitFor(() => {
-      expect(screen.getAllByText("1/2").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByText("1/3")).toBeInTheDocument();
+      expect(screen.getByText("1/6")).toBeInTheDocument();
     });
-    expect(screen.getAllByRole("link", { name: "Xem tất cả" }).length).toBe(2);
+    expect(screen.getAllByRole("link", { name: "Xem tất cả" }).length).toBe(1);
     const firstCardThumb = screen.getAllByTestId("reading-card-thumb")[0];
     expect(firstCardThumb.className).toContain("aspect-[16/10]");
     expect(firstCardThumb.className).not.toContain("w-[64px]");
@@ -626,7 +627,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(firstCardLink?.className).toContain("bg-transparent");
     expect(firstCardLink?.className).toContain("border-0");
     expect(firstCardLink?.className).not.toContain("border-slate-200");
-    expect(firstCardLink?.parentElement?.className).toContain("lg:grid-cols-5");
+    expect(firstCardLink?.parentElement?.parentElement?.className).toContain("lg:grid-cols-5");
 
     // Completed empty state exposes recovery CTA
     fireEvent.click(screen.getByRole("button", { name: "Đã hoàn thành" }));
@@ -1485,8 +1486,12 @@ describe("Core UI Components & Navigation (DOM)", () => {
     const continueCta = screen.getByRole("link", { name: /Tiếp tục:/i });
     expect(continueCta.className).toContain("rounded-full");
 
-    // Unboxed 5-column tiles & zero repeated [Học Ngay →] buttons / 3D ledges / floating +35 XP badges
+    // Unboxed 5-column tiles with local .png covers & zero repeated [Học Ngay →] buttons / 3D ledges / floating +35 XP badges
     expect(container.innerHTML).toContain("lg:grid-cols-5");
+    const firstGrammarThumb = screen.getAllByTestId("grammar-card-thumb")[0];
+    const firstGrammarImg = firstGrammarThumb.querySelector("img");
+    expect(firstGrammarImg).not.toBeNull();
+    expect(firstGrammarImg?.getAttribute("src")).toMatch(/^\/images\/grammar\/[a-z0-9_]+\.png$/);
     expect(screen.queryAllByText(/Học Ngay/i)).toHaveLength(0);
     expect(container.innerHTML).not.toContain("border-b-[3px]");
     expect(screen.queryByText(/\+35 XP/i)).not.toBeInTheDocument();
@@ -1672,7 +1677,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
     fetchSpy.mockRestore();
   });
 
-  it("FloatingAiChatbot uses 4-point diamond avatar, hides FAB when open, removes duplicate quick-command chips, and renders full quest labels", async () => {
+  it("FloatingAiChatbot uses borderless standalone 3D mascot trigger, hides FAB when open, removes duplicate quick-command chips, and renders full quest labels", async () => {
     mockPathname.mockReturnValue("/study/grammar");
     useAiChatbotStore.setState({
       isOpen: false,
@@ -1715,7 +1720,11 @@ describe("Core UI Components & Navigation (DOM)", () => {
     const fabBtn = await screen.findByRole("button", {
       name: /Mở trợ lý học tập XP Mentor/i,
     });
-    expect(screen.getAllByTestId("ai-sparkle-avatar").length).toBeGreaterThanOrEqual(1);
+    expect(fabBtn.querySelector('[data-testid="companion-mascot-3d"]')).not.toBeNull();
+    expect(fabBtn.className).toContain("bg-transparent");
+    expect(fabBtn.className).toContain("border-0");
+    expect(fabBtn.className).not.toContain("rounded-full");
+    expect(fabBtn.className).not.toContain("bg-surface");
     expect(fabBtn.className).not.toContain("opacity-0");
 
     fireEvent.click(fabBtn);
@@ -1724,6 +1733,10 @@ describe("Core UI Components & Navigation (DOM)", () => {
       expect(fabBtn.className).toContain("opacity-0");
     });
 
+    const chatWindow = screen.getByTestId("floating-chatbot-window");
+    expect(chatWindow.className).toContain("rounded-2xl");
+    expect(chatWindow.className).toContain("border-theme");
+    expect(screen.queryByTestId("ai-sparkle-avatar")).not.toBeInTheDocument();
     expect(screen.getByText("Chào bạn! Hôm nay mình học gì?")).toBeInTheDocument();
     expect(screen.getByText("Học 5 từ vựng mới")).toBeInTheDocument();
     expect(screen.getByText("Luyện nghe Dictation 1 bài")).toBeInTheDocument();
@@ -1738,6 +1751,54 @@ describe("Core UI Components & Navigation (DOM)", () => {
 
     unmount();
     fetchSpy.mockRestore();
+  });
+
+  it("FloatingAiChatbot periodically cycles mascot movements (including pacing walk) and rotates 3D character models", async () => {
+    vi.useFakeTimers();
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: false }),
+    } as Response);
+
+    try {
+      mockPathname.mockReturnValue("/study/grammar");
+      useAiChatbotStore.setState({
+        isOpen: false,
+        isDismissed: false,
+        nudge: null,
+        dbData: null,
+      });
+
+      const { unmount } = render(<FloatingAiChatbot />);
+      const fabBtn = screen.getByRole("button", {
+        name: /Mở trợ lý học tập XP Mentor/i,
+      });
+      const mascot = fabBtn.querySelector('[data-testid="companion-mascot-3d"]');
+      expect(mascot).not.toBeNull();
+      expect(mascot?.getAttribute("data-character")).toBe("linh");
+      expect(mascot?.getAttribute("data-action")).toBe("waving");
+
+      // After greet settle (1800ms), enters natural leg-walking ("pacing")
+      act(() => {
+        vi.advanceTimersByTime(1800);
+      });
+      expect(
+        fabBtn.querySelector('[data-testid="companion-mascot-3d"]')?.getAttribute("data-action")
+      ).toBe("pacing");
+
+      // After 2 action ticks (9000ms), picks a non-repeating action and rotates character model
+      act(() => {
+        vi.advanceTimersByTime(9000);
+      });
+      const updatedMascot = fabBtn.querySelector('[data-testid="companion-mascot-3d"]');
+      expect(updatedMascot?.getAttribute("data-character")).not.toBe("linh");
+      expect(updatedMascot?.getAttribute("data-action")).toBeTruthy();
+
+      unmount();
+    } finally {
+      fetchSpy.mockRestore();
+      vi.useRealTimers();
+    }
   });
 
   it("VocabularyUnifiedPage (/vocabulary) uses Luyện Từ & Câu 5-column Unboxed Hub, #practice-hub-search, accurate bv_* progress, and deduplicates AI saved phrases", async () => {

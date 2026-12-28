@@ -222,7 +222,7 @@ export default function MyVocabularyPage() {
         addToast({
           type: "error",
           title: "Chưa thể lưu lượt ôn tập",
-          message: "Máy chủ tạm gián đoạn hoặc thao tác quá nhanh. Vui lòng thử lại.",
+          message: "Máy chủ gián đoạn, vui lòng thử lại.",
         });
         return;
       }

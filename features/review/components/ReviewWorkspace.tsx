@@ -478,8 +478,8 @@ export function ReviewWorkspace() {
       type: !wasFavorite ? "success" : "info",
       title: !wasFavorite ? "Đã lưu ghi nhớ" : "Đã bỏ ghi nhớ",
       message: !wasFavorite
-        ? "Đã đồng bộ từ vựng vào mục Yêu thích / Ghi nhớ."
-        : "Đã bỏ từ vựng khỏi danh sách ghi nhớ.",
+        ? "Đã thêm vào mục Ghi nhớ."
+        : "Đã gỡ khỏi mục Ghi nhớ.",
     });
   };
 
@@ -494,7 +494,7 @@ export function ReviewWorkspace() {
         addToast({
           type: "error",
           title: "Chưa lưu được đánh giá SRS",
-          message: "Máy chủ đang tạm bận hoặc thao tác quá nhanh. Vui lòng thử lại.",
+          message: "Máy chủ tạm bận, vui lòng thử lại.",
         });
         return;
       }
@@ -508,8 +508,8 @@ export function ReviewWorkspace() {
         title: quality >= 3 ? "Đã cập nhật lịch SM-2" : "Đã đặt lại chu kỳ ôn",
         message:
           quality >= 3
-            ? `Từ "${wordLabel || wordId}" đã được lên lịch ôn chu kỳ tiếp theo.`
-            : `Từ "${wordLabel || wordId}" sẽ được nhắc ôn lại sớm vào ngày mai.`,
+            ? `"${wordLabel || wordId}" đã lên lịch ôn mới.`
+            : `"${wordLabel || wordId}" sẽ ôn lại ngày mai.`,
       });
     } finally {
       setSubmittingWordId(null);

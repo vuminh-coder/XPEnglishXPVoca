@@ -4,8 +4,11 @@ import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper
 import { useNotificationStore } from "@/stores/notificationStore";
 import { VideoStudySetResponse } from "@/shared/types";
 import {
+  CachedMultiPageChainResult,
+  mergeDedupeById,
   readSessionSwr,
   removeSessionSwr,
+  resolveCachedMultiPageChain,
   trimSessionSwrMap,
   writeSessionSwr,
 } from "@/shared/lib/sessionSwr";
@@ -151,6 +154,59 @@ export function buildMyVideoCardsSwrKey(params: MyVideoCardsQueryParams): string
     params.limit && params.limit > 0 ? params.limit : MYVIDEO_DEFAULT_LIBRARY_LIMIT;
   return `${MYVIDEO_CACHE_VERSION}__${userScope}__cards:cat=${normCategory}|f=${normFilter}|q=${normSearch}|p=${normPage}|l=${normLimit}`;
 }
+
+export type MyVideoMultiPageChainResult = CachedMultiPageChainResult<MyVideoCardItem> & {
+  allTotal?: number;
+};
+
+export function resolveCachedMyVideoCardsChain(
+  cardsEntryByKey: Record<string, CachedMyVideoEntry<MyVideoCardsPageResult>>,
+  params: Omit<MyVideoCardsQueryParams, "page">
+): MyVideoMultiPageChainResult | null {
+  const expectedUserScope = getEffectiveVideoUserScope(params.userId);
+  const limit =
+    params.limit && params.limit > 0
+      ? params.limit
+      : MYVIDEO_DEFAULT_LIBRARY_LIMIT;
+  const normalizedMap: Record<string, CachedMyVideoEntry<MyVideoCardsPageResult>> = {};
+  for (const [k, entry] of Object.entries(cardsEntryByKey)) {
+    normalizedMap[k] = {
+      ...entry,
+      userId: entry.userId || "guest",
+    };
+  }
+  const chain = resolveCachedMultiPageChain({
+    cacheMap: normalizedMap,
+    expectedUserId: expectedUserScope,
+    buildKeyForPage: (page) =>
+      buildMyVideoCardsSwrKey({
+        ...params,
+        page,
+        limit,
+        userId: expectedUserScope,
+      }),
+    extractItems: (data) => data.cards,
+    extractTotal: (data) => data.total,
+    extractHasMore: (data, count, total) => Boolean(data.hasMore) && count < total,
+    isStale: isMyVideoEntryStale,
+  });
+  if (!chain) return null;
+  const firstEntry =
+    normalizedMap[
+      buildMyVideoCardsSwrKey({
+        ...params,
+        page: 1,
+        limit,
+        userId: expectedUserScope,
+      })
+    ];
+  return {
+    ...chain,
+    allTotal: firstEntry?.data?.allTotal,
+  };
+}
+
+export { mergeDedupeById as mergeDedupeMyVideoCards };
 
 function createMyVideoAbortError(): Error {
   const err = new Error("Aborted");
@@ -380,8 +436,8 @@ async function syncVideoToApi(
       if (notifyOnError) {
         useNotificationStore.getState().addToast({
           type: "warning",
-          title: "Đồng bộ thư viện video bị gián đoạn",
-          message: "Thay đổi đã được giữ cục bộ nhưng chưa thể đồng bộ lên máy chủ.",
+          title: "Đồng bộ video bị gián đoạn",
+          message: "Đã lưu cục bộ, chưa đồng bộ máy chủ.",
         });
       }
       return false;
@@ -392,7 +448,7 @@ async function syncVideoToApi(
       useNotificationStore.getState().addToast({
         type: "warning",
         title: "Không thể kết nối máy chủ",
-        message: "Thay đổi thư viện video tạm thời chỉ được lưu cục bộ.",
+        message: "Thay đổi tạm thời chỉ lưu cục bộ.",
       });
     }
     return false;

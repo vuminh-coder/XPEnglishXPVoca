@@ -1,6 +1,7 @@
 import React from "react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import { CommunityHeaderSkeleton } from "@/features/community/components/CommunitySkeletonParts";
+import { CommunityGroupsListSkeleton } from "@/features/community/components/skeletons";
 
 export default function GroupsLoading() {
   return (
@@ -25,18 +26,7 @@ export default function GroupsLoading() {
               <ShimmerBox className="sm:hidden h-7 w-20 rounded-lg mb-2 shrink-0" />
             </div>
 
-            <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-                  <div className="space-y-2 flex-1">
-                    <ShimmerBox className="h-4 w-48 rounded" />
-                    <ShimmerBox className="h-3 w-72 max-w-full rounded" />
-                    <ShimmerBox className="h-3 w-36 rounded" />
-                  </div>
-                  <ShimmerBox className="h-8 w-24 rounded-lg shrink-0" />
-                </div>
-              ))}
-            </div>
+            <CommunityGroupsListSkeleton />
           </div>
 
           {/* 2-Widget Sidebar: MyJoinedGroupsWidget + GroupCreatorPerkWidget */}

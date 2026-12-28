@@ -166,7 +166,7 @@ export function useGrammarExercise({
               : "Chưa đồng bộ được điểm thưởng",
           message:
             json?.error ||
-            `Đạt ${correctCount}/${exercises.length} câu (${finalScore}%). Không có XP ảo nào được cộng khi máy chủ gián đoạn.`,
+            `Đúng ${correctCount}/${exercises.length} câu (${finalScore}%), chưa đồng bộ XP.`,
         });
         return;
       }
@@ -196,14 +196,14 @@ export function useGrammarExercise({
         addToast({
           type: "info",
           title: "Chưa đạt ngưỡng nhận XP",
-          message: `Đúng ${correctCount}/${exercises.length} câu (${finalScore}%). Đạt từ 60% trở lên để mở khóa XP chuyên đề.`,
+          message: `Đúng ${correctCount}/${exercises.length} (${finalScore}%). Cần ≥ 60% để nhận XP.`,
         });
       } else {
         addToast({
           type: "info",
           title: "Hoàn thành ôn tập chuyên đề",
           message: json.replayQuotaReached
-            ? `Đúng ${correctCount}/${exercises.length} câu (${finalScore}%). Bạn đã đạt trần XP ôn lại ngữ pháp hôm nay.`
+            ? `Đúng ${correctCount}/${exercises.length} (${finalScore}%) • Đã đạt trần XP hôm nay.`
             : `Đúng ${correctCount}/${exercises.length} câu (${finalScore}%).`,
         });
       }
@@ -212,7 +212,7 @@ export function useGrammarExercise({
       addToast({
         type: "warning",
         title: "Mất kết nối máy chủ",
-        message: `Đúng ${correctCount}/${exercises.length} câu (${finalScore}%). Không thể đồng bộ XP lúc này.`,
+        message: `Đúng ${correctCount}/${exercises.length} (${finalScore}%), lỗi đồng bộ XP.`,
       });
     }
   }, [submitted, exercises, answers, awardXp, topicId, topicLevel, recordQuizResult, addToast]);

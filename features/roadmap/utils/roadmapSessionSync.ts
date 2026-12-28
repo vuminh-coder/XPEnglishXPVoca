@@ -181,7 +181,7 @@ export async function persistRoadmapProgressToServer(params: {
       useNotificationStore.getState().addToast({
         type: "success",
         title: `🏆 Thưởng Cột Mốc ${units}!`,
-        message: `Nhận +${xpAwarded} XP & +${coinsAwarded} Xu từ máy chủ khi chinh phục bài thi tổng hợp.`,
+        message: `Nhận +${xpAwarded} XP & +${coinsAwarded} Xu bài thi tổng hợp.`,
       });
       return { xpAwarded, coinsAwarded };
     }

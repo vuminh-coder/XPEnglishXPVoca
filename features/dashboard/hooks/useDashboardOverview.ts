@@ -462,7 +462,7 @@ export function useDashboardOverview() {
       addToast({
         type: "success",
         title: "Nhận thưởng thành công!",
-        message: `+${xp} XP và +${coins} Vàng đã được cộng vào tài khoản!`,
+        message: `Đã cộng +${xp} XP & +${coins} Vàng.`,
         duration: 3000,
       });
 
@@ -478,7 +478,7 @@ export function useDashboardOverview() {
         addToast({
           type: "error",
           title: "Không thể nhận thưởng",
-          message: "Máy chủ phản hồi lỗi. Vui lòng thử lại.",
+          message: "Lỗi máy chủ, vui lòng thử lại.",
           duration: 3500,
         });
       };
@@ -521,8 +521,7 @@ export function useDashboardOverview() {
       addToast({
         type: "info",
         title: "Đã điểm danh hôm nay",
-        message:
-          "Bạn đã hoàn thành điểm danh hôm nay. Hãy tiếp tục duy trì chuỗi nhé!",
+        message: "Hôm nay bạn đã điểm danh rồi.",
         duration: 3000,
       });
       return;
@@ -572,8 +571,7 @@ export function useDashboardOverview() {
       addToast({
         type: "success",
         title: "Điểm danh thành công!",
-        message:
-          "+15 XP, +20 Vàng và +5 phút luyện tập đã được cộng vào tài khoản!",
+        message: "Cộng +15 XP, +20 Vàng • +5 phút.",
         duration: 3000,
       });
     }
@@ -649,8 +647,7 @@ export function useDashboardOverview() {
         type: toastConfig?.type ?? "error",
         title: toastConfig?.title ?? "Điểm danh thất bại",
         message:
-          toastConfig?.message ??
-          "Không thể đồng bộ điểm danh với máy chủ. Đã hoàn tác trạng thái.",
+          toastConfig?.message ?? "Lỗi đồng bộ máy chủ, đã hoàn tác.",
         duration: 3500,
       });
     };
@@ -666,9 +663,8 @@ export function useDashboardOverview() {
       if (res.status === 401) {
         rollbackCheckIn({
           type: "info",
-          title: "Cần đăng nhập để điểm danh",
-          message:
-            "Vui lòng đăng nhập tài khoản để lưu chuỗi Streak và nhận +15 XP, +20 Vàng.",
+          title: "Cần đăng nhập",
+          message: "Đăng nhập để điểm danh nhận +15 XP & +20 Vàng.",
         });
         return;
       }
@@ -682,8 +678,7 @@ export function useDashboardOverview() {
         addToast({
           type: "success",
           title: "Điểm danh thành công!",
-          message:
-            "+15 XP, +20 Vàng và +5 phút luyện tập đã được cộng vào tài khoản!",
+          message: "Cộng +15 XP, +20 Vàng • +5 phút.",
           duration: 3000,
         });
       }
@@ -730,7 +725,7 @@ export function useDashboardOverview() {
       addToast({
         type: "success",
         title: "AI Tutor đã trả lời",
-        message: `+${xpEarned} XP cho tinh thần chủ động học hỏi.`,
+        message: `+${xpEarned} XP hỏi đáp AI.`,
       });
     },
     [addToast]

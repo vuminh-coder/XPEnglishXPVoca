@@ -64,7 +64,7 @@ export function useVideoStudySet({
       addToast({
         type: "warning",
         title: "Chưa có phụ đề",
-        message: "Video này chưa có dữ liệu phụ đề để AI phân tích. Hãy dán phụ đề SRT hoặc trích xuất trước!",
+        message: "Hãy dán SRT hoặc trích xuất phụ đề trước.",
       });
       return;
     }
@@ -82,8 +82,8 @@ export function useVideoStudySet({
       setIsSavedAll(false);
       addToast({
         type: "success",
-        title: "Đã tạo bộ bài học AI thành công!",
-        message: `Đã trích xuất ${data.flashcards.length} thẻ từ vựng và ${data.quizzes.length} câu trắc nghiệm từ video.`,
+        title: "Đã tạo bộ thẻ AI!",
+        message: `${data.flashcards.length} thẻ từ vựng • ${data.quizzes.length} câu hỏi.`,
       });
     } catch (err: any) {
       const msg = err?.message || "Không thể sinh bộ thẻ từ video này.";
@@ -149,8 +149,8 @@ export function useVideoStudySet({
       type: "success",
       title: `Đã lưu ${result.savedCount} từ mới vào Sổ Từ!`,
       message: result.skippedCount > 0
-        ? `Đã nạp ${result.savedCount} từ mới (${result.skippedCount} từ đã có trước đó) vào hệ thống ôn tập Spaced Repetition.`
-        : `Tất cả ${result.savedCount} từ vựng từ video đã được đồng bộ vào sổ từ của bạn!`,
+        ? `Thêm ${result.savedCount} từ (${result.skippedCount} từ đã có).`
+        : "Đã đồng bộ vào sổ ôn tập.",
     });
   }, [studySet, selectedCardIds, user?.id, awardXp, addToast]);
 
@@ -213,8 +213,8 @@ export function useVideoStudySet({
           : "Hoàn thành luyện tập Quiz Video!",
       message:
         alreadyRewarded
-          ? `Bạn đúng ${correctCount}/${studySet.quizzes.length} câu (Đã nhận XP bài quiz video này trước đó).`
-          : `Bạn đã trả lời đúng ${correctCount}/${studySet.quizzes.length} câu hỏi comprehension.`,
+          ? `Đúng ${correctCount}/${studySet.quizzes.length} câu (đã nhận XP trước đó).`
+          : `Đúng ${correctCount}/${studySet.quizzes.length} câu hỏi.`,
     });
   }, [studySet, quizAnswers, user?.id, activeVideo?.id, awardXp, addToast]);
 

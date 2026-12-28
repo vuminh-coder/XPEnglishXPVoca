@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
+import { useProfileCatalogStore } from "@/stores/profileCatalogStore";
 import { useStudyPlanStore } from "@/stores/studyPlanStore";
 import { useDashboardStore } from "@/stores/dashboardStore";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -197,6 +198,7 @@ export default function OnboardingPage() {
       }
 
       resetDashboardState();
+      useProfileCatalogStore.getState().markProfileOverviewStale(user?.id);
       if (typeof window !== "undefined") {
         localStorage.removeItem(`xp_voca_dashboard_overview_${user?.id || "guest"}`);
       }
@@ -219,8 +221,8 @@ export default function OnboardingPage() {
         title: `Trình độ: ${payload.evaluation.labelVn}`,
         message:
           payload.xpAwarded > 0
-            ? `Đã lưu lộ trình 30 ngày & cộng +${payload.xpAwarded} XP khởi đầu!`
-            : "Đã cập nhật trình độ & lộ trình 30 ngày mới vào tài khoản.",
+            ? `Đã lưu lộ trình 30 ngày • +${payload.xpAwarded} XP.`
+            : "Đã cập nhật lộ trình 30 ngày.",
       });
     } catch {
       setSubmitError("Mất kết nối máy chủ. Vui lòng kiểm tra mạng và thử lại.");

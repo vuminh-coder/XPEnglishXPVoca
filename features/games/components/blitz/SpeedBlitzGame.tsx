@@ -232,7 +232,7 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
           addToast({
             type: "info",
             title: `+${res.xpGained} XP & +${res.coinsGained} Vàng!`,
-            message: `Hoàn tất Speed Blitz: ${correctCount} từ đúng, ${score} điểm!`,
+            message: `Speed Blitz: ${correctCount} từ đúng • ${score} điểm`,
           });
         }
       });

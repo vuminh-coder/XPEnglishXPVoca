@@ -225,11 +225,11 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
 
         addToast({
           type: "success",
-          title: `Tải file .${format.toUpperCase()} thành công!`,
-          message: `File đã được lưu vào thư mục Download của thiết bị.`,
+          title: `Đã tải file .${format.toUpperCase()}!`,
+          message: "Đã lưu vào thư mục Tải xuống.",
         });
       } else {
-        addToast({ type: "error", title: "Lỗi tải file", message: "Không thể tạo file tải xuống từ Server." });
+        addToast({ type: "error", title: "Lỗi tải file", message: "Không thể tạo file từ máy chủ." });
       }
     } catch (e) {
       addToast({ type: "error", title: "Lỗi kết nối", message: "Không thể tải file phụ đề." });
@@ -242,8 +242,8 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
     onClose();
     addToast({
       type: "success",
-      title: `Đã tự động cập nhật ${xpSubPreviewSentences.length} câu phụ đề vào web!`,
-      message: "Timeline mốc mili-giây đã xuất hiện chuẩn 100% trên giao diện bài học!",
+      title: `Đã nạp ${xpSubPreviewSentences.length} câu phụ đề!`,
+      message: "Timeline đã cập nhật vào bài học.",
     });
   };
 

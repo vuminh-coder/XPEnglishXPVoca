@@ -3,3 +3,7 @@ export * from "./LeaderboardFilterSkeleton";
 export * from "./LeaderboardPodiumSkeleton";
 export * from "./LeaderboardRanksSkeleton";
 export * from "./LeaderboardAsideSkeleton";
+export * from "./CommunityFeedPostsSkeleton";
+export * from "./CommunitySidebarSkeleton";
+export * from "./CommunityFriendsListSkeleton";
+export * from "./CommunityGroupsListSkeleton";

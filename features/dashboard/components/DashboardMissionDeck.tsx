@@ -41,12 +41,12 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
   const displayTitle =
     currentTask ||
     (activeRoadmapMission
-      ? `${activeRoadmapMission.title}${
-          activeRoadmapMission.totalParts > 1
-            ? ` (Phần ${activeRoadmapMission.currentPart}/${activeRoadmapMission.totalParts})`
-            : ""
-        }`
+      ? activeRoadmapMission.title
       : "Từ vựng cốt lõi: Chào hỏi và giao tiếp lịch sự");
+
+  const showPartLabel =
+    !currentTask &&
+    Boolean(activeRoadmapMission && activeRoadmapMission.totalParts > 1);
 
   const displaySubtitle =
     activeRoadmapMission?.description ||
@@ -85,7 +85,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
 
       {/* Lesson Headline & Brief */}
       <div className="animate-section-reveal space-y-1.5 min-h-[4.75rem] sm:min-h-[4.5rem]">
-        <h2 className="text-lg sm:text-[1.375rem] font-bold text-main font-display leading-[1.3] tracking-tight max-w-[54ch]">
+        <h2 className="text-lg sm:text-[1.375rem] font-bold text-main font-display leading-[1.3] tracking-tight max-w-[64ch]">
           {displayTitle}
         </h2>
         {displaySubtitle && (
@@ -113,12 +113,21 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
 
       {/* Daily Progress Bar & Single Solid Fountain Cobalt Primary CTA */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-6 pt-1">
-        <div className="flex-1 min-w-0 sm:max-w-xs space-y-1.5">
+        <div className="flex-1 min-w-0 sm:max-w-sm space-y-1.5">
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-sub tabular-nums">
-            <span>
-              Tiến độ hôm nay: <strong className="font-semibold text-main">{completedWords}/10 từ</strong>
+            <span className="truncate">
+              {showPartLabel && activeRoadmapMission && (
+                <>
+                  <strong className="font-semibold text-main">
+                    Phần {activeRoadmapMission.currentPart}/{activeRoadmapMission.totalParts}
+                  </strong>
+                  {" · "}
+                </>
+              )}
+              Tiến độ hôm nay:{" "}
+              <strong className="font-semibold text-main">{completedWords}/10 từ</strong>
             </span>
-            <span className="font-semibold text-brand-text">{progressPercent}%</span>
+            <span className="font-semibold text-brand-text shrink-0">{progressPercent}%</span>
           </div>
           <div
             role="progressbar"

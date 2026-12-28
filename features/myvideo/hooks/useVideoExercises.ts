@@ -241,7 +241,7 @@ export function useVideoExercises({
     addToast({
       type: "success",
       title: isFirstReward ? "Chính xác! +20 XP" : "Chính xác!",
-      message: `Bạn đã nghe đúng từ "${effectiveTargetWord}"!`,
+      message: `Nghe đúng từ "${effectiveTargetWord}".`,
     });
   }, [
     activeVideo,
@@ -277,13 +277,13 @@ export function useVideoExercises({
         addToast({
           type: "success",
           title: "Hoàn thành Dictation!",
-          message: `Bạn đã hoàn tất ${completedCount}/${activeVideo.subtitles.length} câu chép chính tả!`,
+          message: `Hoàn tất ${completedCount}/${activeVideo.subtitles.length} câu.`,
         });
       } else {
         addToast({
           type: "info",
           title: "Đã tới câu cuối!",
-          message: `Bạn mới hoàn thành ${completedCount}/${activeVideo.subtitles.length} câu. Hãy điền ít nhất ${minRequired} câu để hoàn tất 100%!`,
+          message: `Mới xong ${completedCount}/${activeVideo.subtitles.length} câu (cần ≥ ${minRequired} câu).`,
         });
       }
     }
@@ -311,7 +311,7 @@ export function useVideoExercises({
         addToast({
           type: "warning",
           title: "Chưa thu được giọng nói",
-          message: "Micro chưa nhận được giọng nói tiếng Anh của bạn. Hãy thử đọc rõ hơn nhé!",
+          message: "Micro chưa nhận âm thanh, hãy đọc rõ hơn.",
         });
         return;
       }
@@ -365,12 +365,12 @@ export function useVideoExercises({
           isFirstReward && xpEarned > 0
             ? `Phát âm đạt ${calculatedScore}%! (+${xpEarned} XP)`
             : `Phát âm đạt ${calculatedScore}%!`,
-        message: `Bạn vừa đọc: "${spoken}". ${
+        message: `"${spoken.length > 36 ? `${spoken.slice(0, 36)}...` : spoken}" • ${
           calculatedScore >= 70
-            ? "Rất chuẩn xác!"
+            ? "Rất chuẩn!"
             : calculatedScore >= 50
-            ? "Khá tốt, hãy đọc thêm để chuẩn hơn!"
-            : "Độ khớp chưa đủ 50% để nhận XP — hãy nghe lại câu mẫu và thử lại!"
+            ? "Khá tốt!"
+            : "Cần ≥ 50% để nhận XP."
         }`,
       });
     } else {
@@ -403,8 +403,8 @@ export function useVideoExercises({
 
       addToast({
         type: "warning",
-        title: "Trình duyệt chưa hỗ trợ thu âm",
-        message: "Tính năng Web Speech API chưa khả dụng trên trình duyệt này (khuyên dùng Chrome/Edge).",
+        title: "Không hỗ trợ thu âm",
+        message: "Vui lòng dùng trình duyệt Chrome hoặc Edge.",
       });
     }
   }, [

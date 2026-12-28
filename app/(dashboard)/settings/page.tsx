@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
+import { useProfileCatalogStore } from "@/stores/profileCatalogStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { isSyntheticOAuthEmail } from "@/infrastructure/auth/emailVerificationClient";
 import { useResendVerificationEmail } from "@/features/auth/lib/useResendVerificationEmail";
@@ -294,6 +295,7 @@ export default function SettingsPage() {
         if (!res.ok || !json?.success) {
           throw new Error(json?.error || `HTTP ${res.status}`);
         }
+        useProfileCatalogStore.getState().markProfileOverviewStale(user?.id);
       } catch {
         setLocalOverrideState((prev) => ({
           userId: activeUserKey,
@@ -307,7 +309,7 @@ export default function SettingsPage() {
         addToast({
           type: "error",
           title: "Chưa thể lưu cài đặt",
-          message: "Không thể đồng bộ cài đặt lên máy chủ. Thay đổi đã được hoàn tác.",
+          message: "Lỗi đồng bộ máy chủ, đã hoàn tác.",
         });
         return;
       }
@@ -366,14 +368,14 @@ export default function SettingsPage() {
       if (wasTruncated) {
         addToast({
           type: "warning",
-          title: "Đã tải dữ liệu (có rút gọn phần lớn)",
-          message: `Một số mục (${truncatedList}) vượt giới hạn tải 1 lần. Xem trường meta trong tệp hoặc tải riêng theo ?section=.`,
+          title: "Đã tải dữ liệu (rút gọn)",
+          message: `Một số mục (${truncatedList}) vượt giới hạn tải.`,
         });
       } else {
         addToast({
           type: "success",
           title: "Đã tải dữ liệu cá nhân",
-          message: "Tệp JSON dữ liệu của bạn đã được tải xuống.",
+          message: "Đã tải xuống tệp JSON dữ liệu.",
         });
       }
     } catch {
@@ -838,7 +840,7 @@ export default function SettingsPage() {
             addToast({
               type: "info",
               title: "Đã xóa tài khoản",
-              message: "Tài khoản và dữ liệu cá nhân của bạn đã được xóa vĩnh viễn.",
+              message: "Tài khoản và dữ liệu cá nhân đã được xóa.",
             });
             router.push("/login?deleted=1");
           }}

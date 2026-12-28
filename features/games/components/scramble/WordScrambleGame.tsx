@@ -333,7 +333,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
           addToast({
             type: "info",
             title: `+${res.xpGained} XP & +${res.coinsGained} Vàng!`,
-            message: `Hoàn thành xuất sắc Word Scramble với ${score} điểm!`,
+            message: `Word Scramble: ${score} điểm`,
           });
         }
       });

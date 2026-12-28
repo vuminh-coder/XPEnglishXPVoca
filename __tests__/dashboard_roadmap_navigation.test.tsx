@@ -116,8 +116,12 @@ describe("Dashboard 'Bắt đầu ngay' -> Roadmap Stage -> Study Studio Continu
         "/study/practice?theme=t_basic_greetings&unit=1&part=1&totalParts=2&subMode=flashcard"
       );
       expect(screen.getByText("Bài 1, chặng 1/6")).toBeTruthy();
-      expect(screen.getByRole("heading", { level: 2 }).textContent).toContain(
-        "Từ Vựng Cốt Lõi: Chào Hỏi & Giao Tiếp Lịch Sự (Phần 1/2)"
+      const missionHeading = screen.getByRole("heading", { level: 2 }).textContent || "";
+      expect(missionHeading).toContain("Từ Vựng Cốt Lõi: Chào Hỏi & Giao Tiếp Lịch Sự");
+      expect(missionHeading).not.toContain("(Phần 1/2)");
+      const progressLabel = screen.getByText(/Tiến độ hôm nay:/i).closest("span");
+      expect(progressLabel?.textContent?.replace(/\s+/g, " ").trim()).toBe(
+        "Phần 1/2 · Tiến độ hôm nay: 0/10 từ"
       );
       unmount();
     });

@@ -8,12 +8,39 @@ import { useNotificationStore } from "@/stores/notificationStore";
 import ChatbotHeader from "./ChatbotHeader";
 import SmartChatConversation from "./SmartChatConversation";
 import ProactiveNudgeBubble from "./ProactiveNudgeBubble";
-import { AiSparkleAvatar } from "@/shared/components/ui/AiSparkleIcon";
+import { CompanionMascot3D } from "@/shared/components/feedback/mascot/CompanionMascot3D";
+import type { MascotAction } from "@/shared/components/feedback/mascot/types";
+import { XP_CHARACTERS, pickRandomCharacterIndex } from "@/features/games/data/characterRoster";
 import { X } from "lucide-react";
 
-const BUBBLE_SIZE = 44; // Compact 44px floating bubble (meets 44px touch target)
+const BUBBLE_SIZE = 88; // Width of standalone floating 3D mascot trigger (matches lg desktop Practice companion scale)
+const BUBBLE_HEIGHT = Math.round(BUBBLE_SIZE * 1.125); // Matches CompanionMascot3D 1:1.125 aspect ratio (99px)
 const PADDING = 16;
 const DRAG_THRESHOLD = 5;
+const MASCOT_GREET_MS = 1800;
+const MASCOT_ACTION_INTERVAL_MS = 4500;
+const ACTION_TICKS_PER_CHARACTER = 2;
+
+const AMBIENT_MASCOT_ACTIONS: readonly MascotAction[] = [
+  "pacing",
+  "waving",
+  "curious",
+  "happy",
+  "thinking",
+  "reading",
+  "writing",
+  "clapping",
+  "idle",
+];
+
+function pickNextAmbientAction(previous: MascotAction): MascotAction {
+  // Prioritize walking leg movement ("pacing") so the mascot frequently steps in place like Practice/Speaking
+  if (previous !== "pacing" && Math.random() < 0.35) {
+    return "pacing";
+  }
+  const candidates = AMBIENT_MASCOT_ACTIONS.filter((act) => act !== previous);
+  return candidates[Math.floor(Math.random() * candidates.length)] ?? "pacing";
+}
 
 function ChatbotSearchSync({ onSearchChange }: { onSearchChange: (search: string) => void }) {
   const searchParams = useSearchParams();
@@ -44,6 +71,10 @@ export default function FloatingAiChatbot() {
   );
   const [isOverDismiss, setIsOverDismiss] = useState(false);
   const [isDraggingLocal, setIsDraggingLocal] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [characterIdx, setCharacterIdx] = useState(1); // Start deterministically with Cô Linh ("linh") for SSR/CSR parity
+  const [ambientAction, setAmbientAction] = useState<MascotAction>("waving");
+  const cycleTickRef = useRef(0);
 
   const bubbleContainerRef = useRef<HTMLDivElement>(null);
   const startPointerPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -58,6 +89,34 @@ export default function FloatingAiChatbot() {
   useEffect(() => {
     initPositionFromStorage();
   }, [initPositionFromStorage]);
+
+  // Periodically cycle random leg/wing movements (pacing, waving, happy, thinking, reading, etc.) and rotate 3D characters
+  useEffect(() => {
+    if (!mounted || isDismissed || isOpen) return;
+
+    const greetTimer = setTimeout(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      setAmbientAction("pacing");
+    }, MASCOT_GREET_MS);
+
+    let intervalId: ReturnType<typeof setInterval> | null = null;
+    const startCycleTimer = setTimeout(() => {
+      intervalId = setInterval(() => {
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+        cycleTickRef.current += 1;
+        setAmbientAction((prev) => pickNextAmbientAction(prev));
+        if (cycleTickRef.current % ACTION_TICKS_PER_CHARACTER === 0) {
+          setCharacterIdx((prev) => pickRandomCharacterIndex(prev));
+        }
+      }, MASCOT_ACTION_INTERVAL_MS);
+    }, MASCOT_GREET_MS);
+
+    return () => {
+      clearTimeout(greetTimer);
+      clearTimeout(startCycleTimer);
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [mounted, isDismissed, isOpen]);
 
   // Global Keyboard Shortcut: Ctrl + / (or Cmd + / or Alt + C) to quickly toggle / restore chatbot
   useEffect(() => {
@@ -94,7 +153,7 @@ export default function FloatingAiChatbot() {
 
       if (initX === 0 && initY === 0) {
         initX = Math.max(PADDING, screenW - BUBBLE_SIZE - PADDING);
-        initY = Math.max(PADDING + 52, screenH - BUBBLE_SIZE - (screenW < 768 ? 104 : 90));
+        initY = Math.max(PADDING + 52, screenH - BUBBLE_HEIGHT - (screenW < 768 ? 104 : 90));
       } else {
         // Keep the bubble anchored cleanly to its snapped screen edge across viewport resizes
         initX =
@@ -102,7 +161,7 @@ export default function FloatingAiChatbot() {
             ? PADDING
             : Math.max(PADDING, screenW - BUBBLE_SIZE - PADDING);
         const bottomReserve = screenW < 768 ? 104 : PADDING + 40;
-        initY = Math.max(PADDING + 52, Math.min(initY, screenH - BUBBLE_SIZE - bottomReserve));
+        initY = Math.max(PADDING + 52, Math.min(initY, screenH - BUBBLE_HEIGHT - bottomReserve));
       }
 
       motionX.set(initX);
@@ -139,7 +198,7 @@ export default function FloatingAiChatbot() {
 
     const boundedY = Math.max(
       PADDING + 40,
-      Math.min(currentY, screenH - BUBBLE_SIZE - PADDING - 50)
+      Math.min(currentY, screenH - BUBBLE_HEIGHT - PADDING - 50)
     );
     const midX = screenW / 2;
     const snapToRight = currentX + BUBBLE_SIZE / 2 >= midX;
@@ -212,13 +271,21 @@ export default function FloatingAiChatbot() {
   }
 
   const questCount = dbData?.dailyQuests?.filter((q) => !q.isCompleted).length ?? 0;
+  const activeCharacter = XP_CHARACTERS[characterIdx % XP_CHARACTERS.length] || XP_CHARACTERS[1];
+  const resolvedMascotAction: MascotAction = isOverDismiss
+    ? "oops"
+    : isDraggingLocal
+    ? "curious"
+    : isHovered
+    ? "waving"
+    : ambientAction;
 
   return (
     <>
       <Suspense fallback={null}>
         <ChatbotSearchSync onSearchChange={setSearchStr} />
       </Suspense>
-      {/* 1. Messenger-Style Draggable Bubble (Refined 48px) */}
+      {/* 1. Draggable Standalone 3D Mascot Trigger */}
       <motion.div
         ref={bubbleContainerRef}
         style={{
@@ -265,7 +332,7 @@ export default function FloatingAiChatbot() {
             useNotificationStore.getState().addToast({
               type: "info",
               title: "Đã tạm ẩn trợ lý XP Mentor",
-              message: "Bạn có thể nhấn phím Ctrl + / (hoặc Cmd + /) để mở lại bất kỳ lúc nào.",
+              message: "Nhấn Ctrl + / (hoặc Cmd + /) để mở lại.",
               duration: 4000,
             });
             return;
@@ -278,7 +345,7 @@ export default function FloatingAiChatbot() {
         {/* Proactive Nudge Tooltip */}
         {!isOpen && !isDraggingLocal && <ProactiveNudgeBubble />}
 
-        {/* The Chat Head Bubble with 4-point Diamond Avatar — hides cleanly while drawer is open */}
+        {/* Standalone 3D Companion Mascot Trigger — no circular frame/background, hides cleanly while drawer is open */}
         <motion.div
           role="button"
           tabIndex={isOpen ? -1 : 0}
@@ -293,21 +360,30 @@ export default function FloatingAiChatbot() {
           }}
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.94 }}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
           onClick={() => {
             if (!hasDraggedRef.current) {
               toggleOpen();
             }
           }}
-          className={`relative w-[44px] h-[44px] rounded-full bg-surface border border-theme shadow-lg flex items-center justify-center transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand hover:border-brand/50 ${
+          className={`relative w-[88px] h-[99px] bg-transparent border-0 shadow-none rounded-2xl flex items-center justify-center transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand ${
             isOpen ? "opacity-0 scale-75 pointer-events-none" : "opacity-100 scale-100"
           }`}
           title="XP Mentor (Ctrl + /)"
         >
-          <AiSparkleAvatar label="XP Mentor" size="sm" />
+          <CompanionMascot3D
+            characterId={activeCharacter.id}
+            name={activeCharacter.name}
+            action={resolvedMascotAction}
+            size="sm"
+            pixelSize={BUBBLE_SIZE}
+            className="!pointer-events-none"
+          />
 
           {/* Single Clean Quest Counter Dot */}
           {questCount > 0 && !isOpen && (
-            <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-amber-500 text-white text-[0.5625rem] font-bold rounded-full flex items-center justify-center border-2 border-[var(--color-surface)] tabular-nums">
+            <span className="absolute top-1 right-1 min-w-4 h-4 px-1 bg-amber-500 text-white text-[0.5625rem] font-bold rounded-full flex items-center justify-center border-2 border-[var(--color-canvas)] tabular-nums">
               {questCount}
             </span>
           )}
@@ -371,6 +447,7 @@ export default function FloatingAiChatbot() {
               height: "min(484px, calc(100dvh - 48px))",
             }}
             className="w-[calc(100vw-32px)] sm:w-[368px] max-w-[calc(100vw-24px)] max-md:!z-[350] max-md:!bottom-[calc(62px+env(safe-area-inset-bottom,0px))] max-md:!h-[min(448px,calc(100dvh-132px))] rounded-2xl bg-surface shadow-2xl shadow-slate-900/15 border border-theme flex flex-col overflow-hidden"
+            data-testid="floating-chatbot-window"
           >
             {/* Minimalist Agency Header */}
             <ChatbotHeader />

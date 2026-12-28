@@ -1153,7 +1153,7 @@ function ExamPrepContent() {
           finalXpToast > 0
             ? `Nộp bài thành công! +${finalXpToast} XP (+${finalCoinsToast} Vàng)`
             : "Nộp bài thành công!",
-        message: `Điểm số: ${result.scaledScore}/${result.maxScore}. Đang chuyển đến bảng phân tích...`,
+        message: `Điểm: ${result.scaledScore}/${result.maxScore} • Đang mở phân tích...`,
       });
     }
 
@@ -1171,7 +1171,7 @@ function ExamPrepContent() {
     addToast({
       type: "warning",
       title: "Hết giờ làm bài!",
-      message: "Hệ thống đang tự động nộp bài và tính điểm chính thức...",
+      message: "Đang tự động nộp bài và tính điểm...",
     });
     void handleSubmitExam();
   };

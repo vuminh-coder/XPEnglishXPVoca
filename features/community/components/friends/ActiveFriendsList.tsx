@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Users, UserMinus } from "lucide-react";
 import { UserAvatar, formatCleanName } from "@/shared/components/feedback/UserAvatar";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/SkeletonLoaders";
+import { CommunityFriendsListSkeleton } from "../skeletons";
 import { FriendUser } from "../../types";
 
 interface ActiveFriendsListProps {
@@ -11,8 +11,6 @@ interface ActiveFriendsListProps {
   loading: boolean;
   onRemoveFriend: (friendId: string) => void;
 }
-
-const SKELETON_ROWS = [0, 1, 2];
 
 export const ActiveFriendsList: React.FC<ActiveFriendsListProps> = ({
   friends,
@@ -22,22 +20,7 @@ export const ActiveFriendsList: React.FC<ActiveFriendsListProps> = ({
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
   if (loading) {
-    return (
-      <div className="divide-y divide-[var(--xp-border)]">
-        {SKELETON_ROWS.map((i) => (
-          <div key={i} className="py-3.5 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <ShimmerCircle className="w-10 h-10" />
-              <div className="space-y-1.5">
-                <ShimmerBox className="h-3.5 w-32 rounded" />
-                <ShimmerBox className="h-2.5 w-24 rounded" />
-              </div>
-            </div>
-            <ShimmerBox className="h-8 w-20 rounded-xl" />
-          </div>
-        ))}
-      </div>
-    );
+    return <CommunityFriendsListSkeleton variant="friends" />;
   }
 
   if (friends.length === 0) {
