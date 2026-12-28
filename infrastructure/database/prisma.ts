@@ -118,7 +118,7 @@ const pool = shouldReuseClient
           connectionString: buildPgConnectionString(optimizedUrl),
           max: process.env.VERCEL ? 5 : 10,
           idleTimeoutMillis: 5000,
-          connectionTimeoutMillis: 10_000,
+          connectionTimeoutMillis: process.env.VERCEL ? 10_000 : 20_000,
         });
         pgPool.on('error', (err) => {
           console.error('[PrismaPool] Idle Postgres client error:', err);
@@ -132,7 +132,7 @@ const basePrisma = shouldReuseClient
   ? globalForPrisma.prismaBase!
   : pool
     ? new PrismaClient({
-        adapter: new PrismaPg(pool),
+        adapter: new PrismaPg(pool, { disposeExternalPool: true }),
         log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
       })
     : new PrismaClient({
@@ -185,12 +185,14 @@ export async function withPrismaRetry<T>(
         msg.includes("ECONNRESET") ||
         msg.includes("ETIMEDOUT") ||
         msg.includes("forcibly closed") ||
+        msg.includes("Connection terminated unexpectedly") ||
         msg.includes("Broken pipe") ||
         msg.includes("Connection refused") ||
         msg.includes("EngineClosed") ||
         msg.includes("Engine is not yet connected") ||
         msg.includes("Response from the Engine was empty") ||
         msg.includes("kind: Io(") ||
+        error?.code === "57P01" ||
         error?.code === "P1017" ||
         error?.code === "P2024" ||
         error?.code === "P2028" ||

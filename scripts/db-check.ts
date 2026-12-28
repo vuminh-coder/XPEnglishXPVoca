@@ -34,7 +34,7 @@ async function main() {
     const columnRows = await prisma.$queryRawUnsafe<
       Array<{ table_name: string; column_name: string }>
     >(
-      `SELECT table_name, column_name
+      `SELECT table_name::text AS table_name, column_name::text AS column_name
        FROM information_schema.columns
        WHERE table_schema = current_schema()
        ORDER BY table_name, ordinal_position`
@@ -43,7 +43,7 @@ async function main() {
     const indexRows = await prisma.$queryRawUnsafe<
       Array<{ tablename: string; indexname: string }>
     >(
-      `SELECT tablename, indexname
+      `SELECT tablename::text AS tablename, indexname::text AS indexname
        FROM pg_indexes
        WHERE schemaname = current_schema()`
     );
