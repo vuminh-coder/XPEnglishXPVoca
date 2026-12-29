@@ -153,11 +153,18 @@ export function useRoadmapManager() {
       setStepSessions(merged.sessions);
       setSelectedStep(findFirstUnfinishedStep(merged.completedSet));
       setIsLoadingProgress(false);
+    } else if (!isAuthPending && isAuthenticatedUser) {
+      const local = readRoadmapProgressFromLocal(userId);
+      const localSet = new Set(local.completedStepIds);
+      setCompletedStepIds(localSet);
+      setStepSessions(local.stepSessions);
+      setSelectedStep(findFirstUnfinishedStep(localSet));
+      setIsLoadingProgress(localSet.size === 0);
     } else {
       setCompletedStepIds(new Set());
       setStepSessions({});
       setSelectedStep(CURATED_ROADMAP_STEPS[0]);
-      setIsLoadingProgress(!isAuthPending && isAuthenticatedUser);
+      setIsLoadingProgress(false);
     }
   }
 

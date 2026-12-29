@@ -13,7 +13,7 @@ import {
   normalizeReadingFilterLevel,
   pickReadingPassageCatalogCard,
 } from "@/features/reading/data/readingCatalogTaxonomy";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import {
   readSessionSwr,
   removeSessionSwr,

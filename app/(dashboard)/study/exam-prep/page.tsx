@@ -15,7 +15,7 @@ import {
   getDefaultExamCategories,
   normalizeExamCategorySlug,
 } from "@/features/exam-prep";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import {
   calculateExamResult,
   ExamResultSummary,

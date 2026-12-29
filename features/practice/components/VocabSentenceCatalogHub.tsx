@@ -58,8 +58,8 @@ import {
   type VocabThemeCatalogItem,
 } from "@/features/vocabulary/data/vocabularyCatalogTaxonomy";
 import { UNIT_CURRICULUM_CONFIGS } from "@/features/roadmap/data/curatedRoadmapPathway";
-import { resolveActiveRoadmapContext } from "@/features/roadmap/utils/roadmapVocabBridge";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { resolveActiveRoadmapContext } from "@/features/roadmap/utils/roadmapContextResolver";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import {
   buildVocabCategoriesSwrKey,
@@ -743,16 +743,20 @@ export function VocabSentenceCatalogHub({
     []
   );
 
+  const shouldWaitForAuthSession =
+    effectiveCategory === "started"
+      ? !isAuthResolved
+      : isCheckingSession &&
+        !isAuthResolved &&
+        (filterTab === "started" ||
+          (typeof window !== "undefined" && hasActiveUserStorageHint()));
+
   // Top-down category progressive loader & SWR engine (15 items initial per category)
   useEffect(() => {
     const store = useVocabularyCatalogStore.getState();
     store.hydrateVocabularySessionCaches();
 
-    const waitForAuthOnMount =
-      effectiveCategory === "started" ||
-      filterTab === "started" ||
-      hasActiveUserStorageHint();
-    if (isCheckingSession && !isAuthResolved && waitForAuthOnMount) {
+    if (shouldWaitForAuthSession) {
       return;
     }
 
@@ -765,16 +769,6 @@ export function VocabSentenceCatalogHub({
 
     const isOverview = effectiveCategory === "all";
     const activeSig = isOverview ? filterSignature : singleFilterSignature;
-
-    if (!isOverview && effectiveCategory === "started" && !isAuthResolved) {
-      setSingleCategoryState({
-        signature: activeSig,
-        state: { status: "loading", items: [], total: 0, loadedPage: 0 },
-      });
-      return () => {
-        controller.abort();
-      };
-    }
 
     const run = () => {
       if (signal.aborted || sequenceGenRef.current !== currentGen) return;
@@ -1026,8 +1020,7 @@ export function VocabSentenceCatalogHub({
     activeTab,
     search,
     cacheUserId,
-    isAuthResolved,
-    isCheckingSession,
+    shouldWaitForAuthSession,
     filterSignature,
     singleFilterSignature,
     fetchVocabCategories,

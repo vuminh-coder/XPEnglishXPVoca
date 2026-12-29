@@ -100,6 +100,7 @@ function parseCompletedSentencesMap(arr: any[]): { [idx: number]: boolean } {
 function extractDualModeProgress(prog: any): {
   dictationMap: { [idx: number]: boolean };
   shadowingMap: { [idx: number]: boolean };
+  quizCompleted: boolean;
 } {
   const scoresObj =
     prog?.inlineAiScores &&
@@ -127,7 +128,11 @@ function extractDualModeProgress(prog: any): {
     }
   }
 
-  return { dictationMap, shadowingMap };
+  return {
+    dictationMap,
+    shadowingMap,
+    quizCompleted: Boolean(scoresObj?.__quizCompleted || prog?.quizCompleted),
+  };
 }
 
 export function formatVideoLessonToUnified(rawVideo: any) {
@@ -550,6 +555,7 @@ export function ListeningSpeakingPageContent({
   // Timer & Debounce refs
   const elapsedTimeRef = useRef(0);
   const [elapsedTime, setElapsedTime] = useState(0);
+  const [quizCompletedLessons, setQuizCompletedLessons] = useState<Record<string, boolean>>({});
   const handleElapsedTimeTick = useCallback((sec: number) => {
     elapsedTimeRef.current = sec;
   }, []);
@@ -1004,9 +1010,16 @@ export function ListeningSpeakingPageContent({
 
     const applyHydratedUserProgress = (prog: any) => {
       if (!prog) return;
-      const { dictationMap, shadowingMap } = extractDualModeProgress(prog);
+      const { dictationMap, shadowingMap, quizCompleted } = extractDualModeProgress(prog);
       setDictationCompletedSentences(dictationMap);
       setShadowingCompletedSentences(shadowingMap);
+      if (quizCompleted) {
+        setQuizCompletedLessons((prev) => ({
+          ...prev,
+          [queryLessonId]: true,
+          ...(typeof prog.lessonId === "string" ? { [prog.lessonId]: true } : {}),
+        }));
+      }
       if (Array.isArray(prog.bookmarkedSentences)) {
         setSavedSentenceKeys(prog.bookmarkedSentences);
       }
@@ -1342,6 +1355,57 @@ export function ListeningSpeakingPageContent({
   const [showReportModal, setShowReportModal] = useState(false);
   const [showAudioQuizModal, setShowAudioQuizModal] = useState(false);
   const [reportReason, setReportReason] = useState<string>("spelling");
+
+  const handleAudioQuizComplete = useCallback(
+    async (result: {
+      correctCount: number;
+      totalQuestions: number;
+      scorePercent: number;
+      passed: boolean;
+    }) => {
+      if (!currentLesson || !user?.id || !isAuthenticatedUserId(user.id)) {
+        return { awardedXp: 0, quizCompleted: false };
+      }
+      try {
+        const res = await fetch("/api/listening/progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: user.id,
+            lessonId: currentLesson.id,
+            skill: practiceMode,
+            quizSubmission: {
+              correctCount: result.correctCount,
+              totalQuestions: result.totalQuestions,
+            },
+          }),
+        });
+        if (!res.ok) return { awardedXp: 0, quizCompleted: result.passed };
+        const json = await res.json();
+        const quizAwardedXp = Number(json?.data?.quizAwardedXp || 0);
+        const quizCompleted = Boolean(json?.data?.quizCompleted || result.passed);
+        if (quizCompleted) {
+          setQuizCompletedLessons((prev) => ({
+            ...prev,
+            [currentLesson.id]: true,
+          }));
+          useAudioCatalogStore.getState().markAudioCachesStale(currentLesson.id);
+        }
+        if (quizAwardedXp > 0) {
+          awardXp(quizAwardedXp, practiceMode);
+          addToast({
+            type: "success",
+            title: "Hoàn thành Quiz Đọc Hiểu!",
+            message: `Đạt ${result.correctCount}/${result.totalQuestions} câu • +${quizAwardedXp} XP thưởng.`,
+          });
+        }
+        return { awardedXp: quizAwardedXp, quizCompleted };
+      } catch {
+        return { awardedXp: 0, quizCompleted: false };
+      }
+    },
+    [currentLesson, user?.id, practiceMode, awardXp, addToast]
+  );
   const [reportDescription, setReportDescription] = useState<string>("");
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
 
@@ -2632,8 +2696,11 @@ export function ListeningSpeakingPageContent({
       <AudioComprehensionQuizModal
         isOpen={showAudioQuizModal}
         onClose={() => setShowAudioQuizModal(false)}
+        lessonId={currentLesson?.id}
         lessonTitle={currentLesson?.title}
         quizzes={currentLesson?.quizzes || []}
+        initialQuizCompleted={Boolean(currentLesson?.id && quizCompletedLessons[currentLesson.id])}
+        onQuizComplete={handleAudioQuizComplete}
       />
     </div>
   );

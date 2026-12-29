@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { Check, RefreshCw } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import {
   useLeaderboardCatalogStore,
   type SeasonPayload,

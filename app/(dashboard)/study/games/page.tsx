@@ -13,6 +13,8 @@ import {
   Keyboard,
   Award,
   Coins,
+  AlertTriangle,
+  RotateCcw,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
@@ -23,6 +25,9 @@ import { useUserStore } from "@/stores/userStore";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import { useGameCatalogStore } from "@/stores/gameCatalogStore";
+import { GameCatalogCardsSkeleton } from "@/features/games/components/catalog/GameCatalogSkeleton";
+import { topDown } from "@/shared/lib/topDown";
+import { isAuthenticatedStorageUser } from "@/shared/utils/storageKeys";
 
 import { GameMode, VocabDeckType } from "@/features/games/types";
 import { GameHeroBanner } from "@/features/games/components/hero/GameHeroBanner";
@@ -105,10 +110,32 @@ const QUICK_SWITCH_ORDER: GameMode[] = [
 ];
 
 export default function GamesPage() {
-  const { basePool, fetchGameVocabPool } = useGameCatalogStore();
+  const basePool = useGameCatalogStore((s) => s.basePool);
+  const isLoadingPool = useGameCatalogStore((s) => Boolean(s.isLoadingPool));
+  const poolError = useGameCatalogStore((s) => s.poolError ?? null);
+  const hasClientHydrated = useGameCatalogStore((s) => Boolean(s.hasClientHydrated));
+  const fetchGameVocabPool = useGameCatalogStore((s) => s.fetchGameVocabPool);
+  const markClientHydrated = useGameCatalogStore((s) => s.markClientHydrated);
+  const hydrateGamesSessionCache = useGameCatalogStore((s) => s.hydrateGamesSessionCache);
+  const clearPoolError = useGameCatalogStore((s) => s.clearPoolError);
+
   const learned = useVocabularyStore((s) => s.learned);
   const user = useUserStore((s) => s.user);
+  const isCheckingSession = useUserStore((s) =>
+    Boolean((s as { isCheckingSession?: boolean })?.isCheckingSession)
+  );
+  const hasCheckedSessionFlag = useUserStore(
+    (s) => (s as { hasCheckedSession?: boolean })?.hasCheckedSession
+  );
+  const hasCheckedSession = Boolean(hasCheckedSessionFlag);
+  const isAuthenticatedUser = isAuthenticatedStorageUser(user?.id);
+  const isAuthPending =
+    !isAuthenticatedUser &&
+    user == null &&
+    (hasCheckedSessionFlag === false || (isCheckingSession && !hasCheckedSession));
   const { addToast } = useNotificationStore();
+
+  const [isManualRefreshing, setIsManualRefreshing] = useState(false);
 
   const [activeGame, setActiveGameState] = useState<GameMode | null>(() => {
     return useGameCatalogStore.getState().session.activeGame;
@@ -128,8 +155,37 @@ export default function GamesPage() {
   useStudyTimeTracker("vocab", { activeCondition: activeGame !== null });
 
   useEffect(() => {
-    fetchGameVocabPool();
-  }, [fetchGameVocabPool]);
+    markClientHydrated?.();
+    if (isAuthPending) return;
+    hydrateGamesSessionCache?.(user?.id ?? null);
+    const controller = new AbortController();
+    void fetchGameVocabPool?.({
+      userId: user?.id ?? null,
+      signal: controller.signal,
+    });
+    return () => {
+      controller.abort();
+    };
+  }, [
+    isAuthPending,
+    user?.id,
+    markClientHydrated,
+    hydrateGamesSessionCache,
+    fetchGameVocabPool,
+  ]);
+
+  const handleRetryPool = async () => {
+    clearPoolError?.();
+    setIsManualRefreshing(true);
+    try {
+      await fetchGameVocabPool?.({
+        forceRefresh: true,
+        userId: user?.id ?? null,
+      });
+    } finally {
+      setIsManualRefreshing(false);
+    }
+  };
 
   useEffect(() => {
     if (!activeGame) {
@@ -226,6 +282,15 @@ export default function GamesPage() {
 
   const activeMeta = activeGame ? GAME_META_MAP[activeGame] : null;
   const ActiveIcon = activeMeta?.icon;
+  const isColdEmptyLoading =
+    basePool.length === 0 && (!hasClientHydrated || isAuthPending || isLoadingPool);
+  const gameStageReady = topDown([
+    false,
+    !poolError && (isManualRefreshing || isColdEmptyLoading),
+  ]);
+  const showGamesSkeleton = !gameStageReady(1);
+  const showColdPoolError =
+    basePool.length === 0 && !isLoadingPool && Boolean(poolError);
 
   return (
     <PageEntranceWrapper
@@ -271,12 +336,53 @@ export default function GamesPage() {
                 {fallbackMessage}
               </p>
             )}
-            <GameCatalogGrid
-              onSelectGame={(mode) => setActiveGame(mode)}
-              selectedDeck={selectedDeck}
-              onSelectDeck={handleSelectDeck}
-              activePoolCount={activePool.length}
-            />
+            {poolError && basePool.length > 0 && (
+              <div
+                role="alert"
+                data-testid="games-error-retry"
+                className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-semibold flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{poolError}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleRetryPool}
+                  className="px-2.5 py-1 rounded-lg bg-surface border border-theme text-main hover:bg-surface-hover cursor-pointer shrink-0 inline-flex items-center gap-1"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Thử lại</span>
+                </button>
+              </div>
+            )}
+            {showGamesSkeleton ? (
+              <GameCatalogCardsSkeleton />
+            ) : showColdPoolError ? (
+              <div
+                role="alert"
+                data-testid="games-error-retry"
+                className="p-10 rounded-2xl bg-surface border border-rose-200 dark:border-rose-900/60 text-center space-y-3"
+              >
+                <AlertTriangle className="w-8 h-8 text-rose-500 mx-auto" />
+                <p className="text-sm font-semibold text-main">{poolError}</p>
+                <button
+                  type="button"
+                  onClick={handleRetryPool}
+                  className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Thử lại ngay</span>
+                </button>
+              </div>
+            ) : (
+              <GameCatalogGrid
+                onSelectGame={(mode) => setActiveGame(mode)}
+                selectedDeck={selectedDeck}
+                onSelectDeck={handleSelectDeck}
+                activePoolCount={activePool.length}
+              />
+            )}
           </motion.div>
         ) : (
           <motion.div

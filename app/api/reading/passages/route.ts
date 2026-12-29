@@ -3,7 +3,7 @@ import { prisma } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import {
   ReadingPassageCatalogCard,
   aggregateReadingProgressMap,

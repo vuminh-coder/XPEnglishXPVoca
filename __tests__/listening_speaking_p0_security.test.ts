@@ -582,4 +582,81 @@ describe("PR-P0 Security Hardening Regression Suite (LS-10, LS-12, LS-15, LS-16,
     );
     expect(downRes.status).toBe(503);
   });
+
+  it("LS-20: awards +20 XP once for passing Audio comprehension quiz (anti-farm lock) and validates payload", async () => {
+    const badRes = await postProgress(
+      new NextRequest("http://localhost:3000/api/listening/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lessonId: "listen_dl_011",
+          skill: "dictation",
+          quizSubmission: { correctCount: 4, totalQuestions: 3 },
+        }),
+      })
+    );
+    expect(badRes.status).toBe(400);
+
+    // Below 60% pass threshold -> saves best score, awards 0 XP
+    const failRes = await postProgress(
+      new NextRequest("http://localhost:3000/api/listening/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lessonId: "listen_dl_011",
+          skill: "dictation",
+          quizSubmission: { correctCount: 1, totalQuestions: 3 },
+        }),
+      })
+    );
+    expect(failRes.status).toBe(200);
+    const failJson = await failRes.json();
+    expect(failJson.data.quizAwardedXp).toBe(0);
+    expect(failJson.data.quizPassed).toBe(false);
+    expect(failJson.data.inlineAiScores.__quizBestScore).toBe(33);
+    expect(mockMemStore.profile.totalXp).toBe(100);
+
+    // First passing attempt (>= 60%) -> awards +20 XP and sets __quizCompleted
+    const passRes = await postProgress(
+      new NextRequest("http://localhost:3000/api/listening/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lessonId: "listen_dl_011",
+          skill: "dictation",
+          quizSubmission: { correctCount: 2, totalQuestions: 3 },
+        }),
+      })
+    );
+    expect(passRes.status).toBe(200);
+    const passJson = await passRes.json();
+    expect(passJson.data.quizAwardedXp).toBe(20);
+    expect(passJson.data.quizPassed).toBe(true);
+    expect(passJson.data.quizCompleted).toBe(true);
+    expect(passJson.data.inlineAiScores.__quizCompleted).toBe(true);
+    expect(mockMemStore.profile.totalXp).toBe(120);
+
+    // Replay / DELETE + re-submit cannot farm additional quiz XP
+    await deleteProgress(
+      new NextRequest("http://localhost:3000/api/listening/progress?lessonId=listen_dl_011", {
+        method: "DELETE",
+      })
+    );
+    const replayRes = await postProgress(
+      new NextRequest("http://localhost:3000/api/listening/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lessonId: "listen_dl_011",
+          skill: "dictation",
+          quizSubmission: { correctCount: 3, totalQuestions: 3 },
+        }),
+      })
+    );
+    expect(replayRes.status).toBe(200);
+    const replayJson = await replayRes.json();
+    expect(replayJson.data.quizAwardedXp).toBe(0);
+    expect(replayJson.data.quizPassed).toBe(true);
+    expect(mockMemStore.profile.totalXp).toBe(120);
+  });
 });

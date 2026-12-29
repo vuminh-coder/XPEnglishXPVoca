@@ -239,7 +239,7 @@ export const useShopCatalogStore = create<ShopCatalogStoreState>((set, get) => (
 
   hydrateSessionCache: (userId) => {
     if (typeof window === "undefined") return false;
-    if (!isAuthenticatedStorageUser(userId)) {
+    if (!userId || !isAuthenticatedStorageUser(userId)) {
       didHydrateShopSession = true;
       return false;
     }
@@ -268,7 +268,7 @@ export const useShopCatalogStore = create<ShopCatalogStoreState>((set, get) => (
   },
 
   getCachedInventorySnapshot: (userId) => {
-    if (!isAuthenticatedStorageUser(userId)) return null;
+    if (!userId || !isAuthenticatedStorageUser(userId)) return null;
     const state = get();
     if (!state.hasClientHydrated && !didHydrateShopSession) return null;
 
@@ -491,5 +491,13 @@ registerSessionStoreHooks("shopCatalogStore", {
     if (category === "shop" || category === "profile" || category === "xp") {
       useShopCatalogStore.getState().markInventoryStale(userId);
     }
+  },
+  onCheckPrefetchFreshness: (cleanHref, endpoint, userId) => {
+    if (cleanHref === "/shop" && endpoint === "/api/shop/inventory") {
+      return Boolean(
+        useShopCatalogStore.getState().getCachedInventorySnapshot(userId)?.isFresh
+      );
+    }
+    return undefined;
   },
 });

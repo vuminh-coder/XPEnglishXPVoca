@@ -363,7 +363,7 @@ describe("GET /api/listening/categories & /api/listening/lessons (Audio DB-first
   });
 
   describe("Audio Taxonomy Helpers", () => {
-    it("categorizes all 179 non-video MOCK_LESSONS_DATA into 8 balanced AudioSectionSlug buckets (>= 16 each)", () => {
+    it("categorizes all 195 non-video MOCK_LESSONS_DATA into 8 balanced AudioSectionSlug buckets (>= 19 each)", () => {
       const counts = Object.fromEntries(
         Object.keys(AUDIO_TOPIC_META).map((slug) => [slug, 0])
       ) as Record<AudioSectionSlug, number>;
@@ -382,7 +382,7 @@ describe("GET /api/listening/categories & /api/listening/lessons (Audio DB-first
       expect(sum).toBe(audioOnly.length);
       expect(Object.keys(counts)).toHaveLength(8);
       for (const slug of Object.keys(AUDIO_TOPIC_META) as AudioSectionSlug[]) {
-        expect(counts[slug]).toBeGreaterThanOrEqual(16);
+        expect(counts[slug]).toBeGreaterThanOrEqual(19);
       }
     });
 

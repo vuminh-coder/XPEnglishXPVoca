@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   compress: true,
+  serverExternalPackages: ["jiti", "@neon/config", "@neon/env"],
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
   },

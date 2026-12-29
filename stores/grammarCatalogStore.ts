@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import {
   CachedMultiPageChainResult,
   mergeDedupeById,

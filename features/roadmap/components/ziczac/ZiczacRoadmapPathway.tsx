@@ -311,8 +311,8 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
   );
 
   return (
-    <div className="w-full relative pt-0 pb-2 sm:py-2 select-none animate-section-reveal">
-      <div className="space-y-6 sm:space-y-10">
+    <div className="w-full relative pt-0 pb-2 sm:py-1 select-none animate-section-reveal">
+      <div className="space-y-5 sm:space-y-7">
         {units.length === 0 ? (
           <div className="py-20 text-center space-y-3">
             <div className="w-12 h-12 rounded-full bg-surface-input border border-theme text-muted-theme mx-auto flex items-center justify-center">
@@ -338,14 +338,6 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
           </div>
         ) : (
           units.map((unit) => {
-            const completedInUnit = unit.steps.reduce(
-              (acc, s) => acc + (completedStepIds.has(s.id) ? 1 : 0),
-              0
-            );
-            const activeStepObj =
-              firstUnfinishedIndex >= 0 ? steps[firstUnfinishedIndex] : undefined;
-            const isActiveUnit = activeStepObj?.unitNumber === unit.unitNumber;
-
             return (
               <section
                 key={`unit-${unit.unitNumber}`}
@@ -358,28 +350,24 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
                 aria-label={unit.unitTitle}
                 className="relative scroll-mt-[56px] lg:scroll-mt-4"
               >
-                {/* 1. STICKY FOLIO UNIT HEADER BANNER */}
-                <ZiczacUnitHeader
-                  unit={unit}
-                  isActiveUnit={isActiveUnit}
-                  completedInUnitCount={completedInUnit}
-                />
+                {/* 1. STICKY DUOLINGO UNIT HEADER BANNER */}
+                <ZiczacUnitHeader unit={unit} />
 
                 {/* 2. DUOLINGO S-CURVE PATHWAY STEPS */}
-                <div className="relative w-full max-w-sm sm:max-w-md mx-auto min-h-[26rem] sm:min-h-[27.5rem] pt-9 sm:pt-10 pb-5 sm:pb-8">
-                  <div className="space-y-8 sm:space-y-10 relative z-10">
+                <div className="relative w-full max-w-sm sm:max-w-lg mx-auto min-h-[22rem] sm:min-h-[24rem] pt-10 sm:pt-11 pb-4 sm:pb-6">
+                  <div className="space-y-5 sm:space-y-6 relative z-10">
                     {unit.steps.map((step) => {
                       const stepIndex = stepIndexMap.get(step.id) ?? 0;
                       const state = getStepState(step.id, stepIndex);
                       const isSelected = selectedStepId === step.id;
                       const stepProg = getStepProgress ? getStepProgress(step.id) : undefined;
 
-                      // Milestone Checkpoint Trophy: Centered with identical vertical rhythm & button size
+                      // Milestone Checkpoint Trophy: Centered with proportional checkpoint emphasis
                       if (step.isCheckpoint) {
                         return (
                           <div
                             key={step.id}
-                            className="relative w-full flex items-center justify-center min-h-[6rem] z-10"
+                            className="relative w-full flex items-center justify-center min-h-[4.75rem] sm:min-h-[5.25rem] z-10"
                           >
                             <ZiczacMilestoneCheckpoint
                               step={step}
@@ -400,7 +388,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
                       return (
                         <div
                           key={step.id}
-                          className="relative w-full flex items-center min-h-[6rem] z-10"
+                          className="relative w-full flex items-center min-h-[4.75rem] sm:min-h-[5.25rem] z-10"
                         >
                           <div
                             className="absolute transform -translate-x-1/2 z-10"
@@ -429,13 +417,18 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
 
       {/* Finishing Line Monument (hidden when filtering/searching or 0 matches — RM-05) */}
       {!searchQuery?.trim() && units.length > 0 && (
-        <div className="mt-6 sm:mt-10 mb-2 sm:mb-4 pb-16 lg:pb-8 text-center space-y-2 border-t border-theme pt-6">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-tint border border-amber-accent/35 text-amber-text text-xs font-semibold font-display">
-            <Trophy className="w-3.5 h-3.5 text-amber-text" aria-hidden="true" />
-            <span>ĐÍCH ĐẾN: HOÀN THÀNH TOÀN DIỆN {steps.length} CHẶNG HỌC TẬP</span>
-            <Sparkles className="w-3.5 h-3.5 text-amber-text" aria-hidden="true" />
+        <div className="mt-8 sm:mt-12 mb-4 sm:mb-6 pb-20 lg:pb-14 max-w-md mx-auto px-4 text-center space-y-2.5">
+          <div className="flex items-center justify-center gap-3">
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[var(--xp-border)]" />
+            <span className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-2xs shrink-0">
+              <Trophy className="w-5 h-5 fill-amber-300/60 dark:fill-amber-400/20 stroke-[2]" />
+            </span>
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[var(--xp-border)]" />
           </div>
-          <p className="hidden sm:block text-xs text-sub font-sans">
+          <p className="text-sm sm:text-base font-bold font-display text-main tracking-tight">
+            Đích đến: Hoàn thành toàn diện {steps.length} chặng học tập
+          </p>
+          <p className="text-xs sm:text-sm text-sub font-sans leading-relaxed">
             Bạn sẽ sẵn sàng bước vào kỳ thi chuẩn hóa quốc tế hoặc giao tiếp công sở tự tin.
           </p>
         </div>

@@ -9,15 +9,11 @@ import { ZiczacUnitGroup } from "../../types";
 interface ZiczacUnitHeaderProps {
   unit: ZiczacUnitGroup;
   sticky?: boolean;
-  isActiveUnit?: boolean;
-  completedInUnitCount?: number;
 }
 
 const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
   unit,
   sticky = true,
-  isActiveUnit = false,
-  completedInUnitCount,
 }) => {
   const [showGuidebook, setShowGuidebook] = useState(false);
 
@@ -43,43 +39,65 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
     };
   }, [showGuidebook]);
 
-  // Desaturated Folio tint tokens per unit (aligned with Dashboard 60-30-10 & dark mode safety)
+  // Theme colors per unit with high-contrast text and luminous badges
   const getUnitTheme = (colorTheme?: string, unitNum: number = 1) => {
     const cycleColors = ["blue", "emerald", "purple", "amber", "teal"] as const;
     const resolvedColor = colorTheme || cycleColors[(unitNum - 1) % cycleColors.length];
     switch (resolvedColor) {
       case "blue":
         return {
-          rail: "bg-brand",
-          badge: "bg-brand-tint text-brand-text border-brand-subtle",
+          bg: "bg-brand",
+          border: "border-b-[3px] border-brand-lip",
+          badge: "bg-amber-300 text-amber-950 font-black",
+          subtitle: "text-white/90",
+          buttonBg:
+            "bg-surface hover:bg-surface-hover text-brand-text border-b-2 border-theme-strong shadow-sm",
         };
       case "emerald":
         return {
-          rail: "bg-emerald-accent",
-          badge: "bg-emerald-tint text-emerald-text border-[var(--color-success)]/25",
+          bg: "bg-emerald-600 dark:bg-emerald-700/80",
+          border: "border-b-[3px] border-emerald-800 dark:border-emerald-950",
+          badge: "bg-amber-300 text-amber-950 font-black",
+          subtitle: "text-emerald-100 dark:text-emerald-200/90",
+          buttonBg:
+            "bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-300 border-b-2 border-slate-300 dark:border-slate-700 shadow-sm",
         };
       case "purple":
         return {
-          rail: "bg-purple-500 dark:bg-purple-400",
-          badge:
-            "bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200/70 dark:border-purple-800/50",
+          bg: "bg-purple-600 dark:bg-purple-700/80",
+          border: "border-b-[3px] border-purple-800 dark:border-purple-950",
+          badge: "bg-amber-300 text-amber-950 font-black",
+          subtitle: "text-purple-100 dark:text-purple-200/90",
+          buttonBg:
+            "bg-white dark:bg-slate-800 hover:bg-purple-50 dark:hover:bg-slate-700 text-purple-700 dark:text-purple-300 border-b-2 border-slate-300 dark:border-slate-700 shadow-sm",
         };
       case "amber":
         return {
-          rail: "bg-amber-accent",
-          badge: "bg-amber-tint text-amber-text border-amber-accent/30",
+          bg: "bg-amber-600 dark:bg-amber-700/85",
+          border: "border-b-[3px] border-amber-800 dark:border-amber-950",
+          badge: "bg-white/95 dark:bg-amber-100 text-amber-950 font-black",
+          subtitle: "text-amber-100 dark:text-amber-200/90",
+          buttonBg:
+            "bg-white dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 text-amber-800 dark:text-amber-300 border-b-2 border-slate-300 dark:border-slate-700 shadow-sm",
         };
       case "teal":
       default:
         return {
-          rail: "bg-teal-500 dark:bg-teal-400",
-          badge:
-            "bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border-teal-200/70 dark:border-teal-800/50",
+          bg: "bg-teal-600 dark:bg-teal-700/85",
+          border: "border-b-[3px] border-teal-800 dark:border-teal-950",
+          badge: "bg-amber-300 text-amber-950 font-black",
+          subtitle: "text-teal-100 dark:text-teal-200/90",
+          buttonBg:
+            "bg-white dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-slate-700 text-teal-700 dark:text-teal-300 border-b-2 border-slate-300 dark:border-slate-700 shadow-sm",
         };
       case "rose":
         return {
-          rail: "bg-crimson-accent",
-          badge: "bg-crimson-tint text-crimson-text border-crimson-accent/30",
+          bg: "bg-rose-600 dark:bg-rose-700/85",
+          border: "border-b-[3px] border-rose-800 dark:border-rose-950",
+          badge: "bg-amber-300 text-amber-950 font-black",
+          subtitle: "text-rose-100 dark:text-rose-200/90",
+          buttonBg:
+            "bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-slate-700 text-rose-700 dark:text-rose-300 border-b-2 border-slate-300 dark:border-slate-700 shadow-sm",
         };
     }
   };
@@ -90,70 +108,51 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
   const match = unit.unitTitle.match(/^(Unit\s+\d+)(?::\s*(.*))?$/i);
   const unitTag = match ? match[1] : `Unit ${unit.unitNumber}`;
   const cleanTitle = match && match[2] ? match[2] : unit.unitTitle;
-  const totalInUnit = unit.steps.length;
-  const hasProgressProp = typeof completedInUnitCount === "number";
 
   return (
     <>
       <div
         className={
           sticky
-            ? "sticky top-[50px] sm:top-[56px] lg:top-0 z-20 pt-2 sm:pt-3 pb-2 bg-canvas/95 backdrop-blur-xs select-none"
+            ? "sticky top-[50px] sm:top-[56px] lg:top-0 z-20 -mx-4 px-4 sm:-mx-6 sm:px-6 pt-1 sm:pt-2 lg:pt-2.5 pb-1.5 sm:pb-2 bg-gradient-to-b from-[var(--color-background)] from-85% via-[var(--color-background)]/95 to-transparent select-none"
             : "relative w-full my-4 sm:my-6 select-none"
         }
       >
-        {/* Folio Unboxed-Desk Unit Banner: Clean paper surface with hairline accent & tonal guidebook CTA */}
-        <div
-          className={`relative rounded-2xl bg-surface flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-3.5 overflow-hidden transition-colors ${
-            isActiveUnit
-              ? "border border-brand/45 shadow-2xs"
-              : "border border-theme-strong"
-          }`}
-        >
-          <span
-            aria-hidden="true"
-            className={`absolute left-0 top-2.5 bottom-2.5 w-1 rounded-r-full ${theme.rail}`}
-          />
-
-          <div className="flex-1 min-w-0 pl-1.5 space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums border ${theme.badge}`}
-              >
-                {unitTag}
-              </span>
-              {hasProgressProp && (
-                <span className="text-xs font-medium text-muted-theme tabular-nums">
-                  {completedInUnitCount}/{totalInUnit} chặng
-                </span>
-              )}
-              {isActiveUnit && (
-                <span className="text-xs font-semibold text-brand-text whitespace-nowrap">
-                  · Đang học
-                </span>
-              )}
-            </div>
-
-            <h2 className="text-sm sm:text-base lg:text-lg font-bold font-display text-main leading-snug truncate">
+        {/* Unit Section Header Banner with concentric Guidebook button */}
+      <div
+        className={`rounded-2xl text-white ${theme.bg} ${theme.border} shadow-sm px-4 sm:px-5 py-2.5 sm:py-3.5 min-h-[3.875rem] sm:min-h-[4.5rem] flex items-center justify-between gap-3 overflow-hidden transition-all`}
+      >
+        {/* Part 1: Unit Badge, Title & (Desktop/Tablet) Pedagogical Subtitle */}
+        <div className="flex-1 flex flex-col justify-center space-y-0.5 sm:space-y-1 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+            <span
+              className={`inline-flex items-center px-2.5 py-0.5 sm:px-3 sm:py-0.5 rounded-full text-xs font-black tracking-wide uppercase shadow-2xs shrink-0 ${theme.badge}`}
+            >
+              {unitTag}
+            </span>
+            <h2 className="text-[0.9375rem] sm:text-lg font-bold font-display text-white leading-snug">
               {cleanTitle}
             </h2>
-
-            <p className="hidden sm:block text-xs text-sub font-normal leading-snug line-clamp-1">
-              {unit.unitSubtitle}
-            </p>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setShowGuidebook(true)}
-            aria-label={`Mở sổ tay hướng dẫn: ${cleanTitle}`}
-            className="h-9 px-2.5 sm:px-3.5 rounded-full bg-surface-input hover:bg-surface-hover border border-theme hover:border-theme-strong text-main text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            title={`Mở sổ tay hướng dẫn: ${cleanTitle}`}
-          >
-            <BookOpen className="w-4 h-4 text-brand-text stroke-[2] shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline whitespace-nowrap">HƯỚNG DẪN</span>
-          </button>
+          <p className={`hidden sm:block text-xs sm:text-[0.8125rem] ${theme.subtitle} font-medium leading-snug line-clamp-1`}>
+            {unit.unitSubtitle}
+          </p>
         </div>
+
+        {/* Part 2: Concentric Guidebook Pill Button */}
+        <button
+          type="button"
+          onClick={() => setShowGuidebook(true)}
+          aria-label={`Mở sổ tay hướng dẫn: ${cleanTitle}`}
+          className="shrink-0 h-9 w-9 sm:h-10 sm:w-auto sm:px-3.5 rounded-xl bg-white/15 hover:bg-white/25 active:bg-white/30 active:scale-95 border border-white/20 transition-all flex items-center justify-center gap-2 text-white group cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          title={`Mở sổ tay hướng dẫn: ${cleanTitle}`}
+        >
+          <BookOpen className="w-4 h-4 sm:w-[1.125rem] sm:h-[1.125rem] text-white stroke-[2.2] shrink-0 group-hover:scale-105 transition-transform duration-150" />
+          <span className="hidden sm:inline text-xs font-bold font-display uppercase tracking-wider whitespace-nowrap leading-none">
+            HƯỚNG DẪN
+          </span>
+        </button>
+      </div>
       </div>
 
       {/* Guidebook Modal / Drawer rendered via Portal so it escapes sticky z-index stacking context */}
@@ -170,12 +169,12 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label={`Hướng dẫn ${unitTag}: ${cleanTitle}`}
-            className="bg-surface border border-theme-strong rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-xl space-y-4 max-h-[90dvh] overflow-y-auto"
+            className="bg-surface border border-theme rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto"
           >
-            <div className="flex items-center justify-between pb-2.5 border-b border-theme gap-2">
+            <div className="flex items-center justify-between pb-3 border-b border-theme gap-2">
               <div className="flex items-center gap-2 text-sm sm:text-base font-bold font-display text-main min-w-0">
-                <Sparkles className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
-                <span className="truncate">Sổ tay hướng dẫn: {unit.unitTitle}</span>
+                <Sparkles className="w-4 h-4 text-brand-text shrink-0" />
+                <span className="truncate">Sổ Tay Hướng Dẫn: {unit.unitTitle}</span>
               </div>
               <button
                 type="button"
@@ -187,17 +186,17 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
               </button>
             </div>
 
-            <p className="text-xs sm:text-sm text-sub leading-relaxed font-sans">
+            <p className="text-sm text-sub leading-relaxed font-sans">
               {unit.unitSubtitle}
             </p>
 
             {/* 1. Mục tiêu năng lực */}
-            <div className="space-y-2 pt-2.5 border-t border-theme">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-main">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-text" aria-hidden="true" />
-                <span>Mục tiêu năng lực</span>
+            <div className="space-y-2 pt-3 border-t border-theme">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-main uppercase tracking-wider font-mono">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                <span>Mục tiêu năng lực:</span>
               </div>
-              <ul className="text-xs text-sub space-y-1.5 list-disc pl-4 font-sans">
+              <ul className="text-sm text-sub space-y-1.5 list-disc pl-4 font-sans leading-relaxed">
                 {unit.guidebookObjectives && unit.guidebookObjectives.length > 0 ? (
                   unit.guidebookObjectives.map((obj, idx) => (
                     <li key={`obj-${idx}`}>{obj}</li>
@@ -214,12 +213,12 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
 
             {/* 2. Mẹo ngữ pháp / Quy tắc cốt lõi */}
             {unit.guidebookGrammarTip && (
-              <div className="space-y-1.5 p-3 rounded-xl bg-amber-tint border border-amber-accent/30">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-text">
-                  <Lightbulb className="w-3.5 h-3.5 text-amber-text" aria-hidden="true" />
-                  <span>Bí quyết ngữ pháp & phát âm</span>
+              <div className="space-y-1.5 p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider font-mono">
+                  <Lightbulb className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                  <span>Bí quyết ngữ pháp & phát âm:</span>
                 </div>
-                <p className="text-xs text-sub leading-relaxed font-sans">
+                <p className="text-sm text-sub leading-relaxed font-sans">
                   {unit.guidebookGrammarTip}
                 </p>
               </div>
@@ -227,22 +226,22 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
 
             {/* 3. Cụm từ then chốt (Key Phrases) */}
             {unit.guidebookKeyPhrases && unit.guidebookKeyPhrases.length > 0 && (
-              <div className="space-y-2 pt-2.5 border-t border-theme">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-main">
-                  <Languages className="w-3.5 h-3.5 text-brand-text" aria-hidden="true" />
-                  <span>Cụm từ then chốt (Key Phrases)</span>
+              <div className="space-y-2.5 pt-3 border-t border-theme">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-main uppercase tracking-wider font-mono">
+                  <Languages className="w-3.5 h-3.5 text-brand-text" />
+                  <span>Cụm từ then chốt (Key Phrases):</span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {unit.guidebookKeyPhrases.map((item, idx) => (
                     <div
                       key={`phrase-${idx}`}
-                      className="p-2.5 rounded-xl bg-canvas-subtle border border-theme text-xs flex items-start justify-between gap-2"
+                      className="p-3 rounded-xl bg-canvas-subtle border border-theme flex items-start justify-between gap-2"
                     >
                       <div className="min-w-0 space-y-0.5">
-                        <p className="font-bold text-brand-text font-display break-words">
+                        <p className="text-sm font-bold text-brand-text font-display break-words">
                           {item.phrase}
                         </p>
-                        <p className="text-xs text-sub font-sans">
+                        <p className="text-xs sm:text-[0.8125rem] text-sub font-sans leading-snug">
                           {item.translation}
                         </p>
                       </div>
@@ -253,9 +252,9 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
                         }
                         aria-label={`Nghe phát âm ${item.phrase}`}
                         title="Nghe phát âm mẫu"
-                        className="shrink-0 w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-brand-tint hover:bg-brand/15 text-brand-text flex items-center justify-center transition-colors cursor-pointer"
+                        className="shrink-0 w-9 h-9 rounded-full bg-brand-tint hover:bg-brand/20 text-brand-text flex items-center justify-center transition-colors cursor-pointer"
                       >
-                        <Volume2 className="w-3.5 h-3.5" />
+                        <Volume2 className="w-4 h-4" />
                       </button>
                     </div>
                   ))}
@@ -266,9 +265,9 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
             <button
               type="button"
               onClick={() => setShowGuidebook(false)}
-              className="w-full h-11 rounded-full bg-brand hover:bg-brand-hover text-white font-semibold text-sm font-display cursor-pointer transition-colors"
+              className="w-full h-11 rounded-full bg-brand hover:bg-brand-hover text-white font-bold text-sm font-display cursor-pointer transition-colors"
             >
-              Đã hiểu
+              ĐÃ HIỂU
             </button>
           </div>
         </div>,
@@ -287,9 +286,7 @@ const areUnitHeaderPropsEqual = (
     prev.unit.unitTitle === next.unit.unitTitle &&
     prev.unit.unitSubtitle === next.unit.unitSubtitle &&
     prev.unit.colorTheme === next.unit.colorTheme &&
-    prev.sticky === next.sticky &&
-    prev.isActiveUnit === next.isActiveUnit &&
-    prev.completedInUnitCount === next.completedInUnitCount
+    prev.sticky === next.sticky
   );
 };
 

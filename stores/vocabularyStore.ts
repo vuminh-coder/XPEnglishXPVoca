@@ -269,7 +269,9 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
     if (!entry) return false;
 
     const current = get().learned;
-    const isSameLoaded = lastLoadedUserId === userId && current.length > 0;
+    const hasSameUserItems =
+      current.length > 0 && current.every((item) => !item.userId || item.userId === userId);
+    const isSameLoaded = (lastLoadedUserId === userId && current.length > 0) || hasSameUserItems;
     if (!isSameLoaded) {
       set({
         learned: entry.data,
@@ -382,6 +384,17 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
 
     if (isLocalOrGuestId(userId)) {
       set({ isVocabLoading: false, vocabOwnerUserId: userId });
+      return;
+    }
+
+    // Do not passively re-hammer a cold outage from child effects until explicit Retry
+    if (
+      isSameUser &&
+      !forceRefresh &&
+      Boolean(get().vocabSyncError) &&
+      get().learned.length === 0
+    ) {
+      set({ isVocabLoading: false });
       return;
     }
 

@@ -1155,4 +1155,25 @@ registerSessionStoreHooks("communityCatalogStore", {
       store.markFriendsStale(userId);
     }
   },
+  onCheckPrefetchFreshness: (cleanHref, endpoint, userId) => {
+    if (
+      cleanHref !== "/community" &&
+      cleanHref !== "/community/friends" &&
+      cleanHref !== "/community/groups"
+    ) {
+      return undefined;
+    }
+    const scope = userId && userId !== "local_user" ? userId : null;
+    const store = useCommunityCatalogStore.getState();
+    if (endpoint.startsWith("/api/posts")) {
+      return Boolean(store.getCachedFeedSnapshot(scope)?.isFresh);
+    }
+    if (endpoint.startsWith("/api/groups")) {
+      return Boolean(store.getCachedGroupsSnapshot(scope)?.isFresh);
+    }
+    if (endpoint.startsWith("/api/friends")) {
+      return !scope || Boolean(store.getCachedFriendsSnapshot(scope)?.isFresh);
+    }
+    return undefined;
+  },
 });

@@ -55,7 +55,12 @@ export function ensureExtendedLesson(lesson: ListeningLesson): ListeningLesson {
 
     // Fix or synthesize monotonic non-overlapping wordTimings when missing or overlapping
     let wordTimings = Array.isArray(sentence.wordTimings) ? sentence.wordTimings : [];
+    const isUniformFixedGrid =
+      wordTimings.length >= 3 &&
+      wordTimings.every((wt) => (wt.end || 0) - (wt.start || 0) === 340);
+
     const hasOverlapOrMismatch =
+      isUniformFixedGrid ||
       wordTimings.length !== wordsList.length ||
       wordTimings.some(
         (wt, wIdx) => wIdx > 0 && (wt.start || 0) < (wordTimings[wIdx - 1]?.end || 0)
@@ -126,7 +131,7 @@ export function ensureExtendedLesson(lesson: ListeningLesson): ListeningLesson {
       translation: vietnamese,
       speaker,
       paragraph,
-      words: sentence.words && sentence.words.length > 0 ? sentence.words : wordAlignments,
+      words: !hasOverlapOrMismatch && sentence.words && sentence.words.length > 0 ? sentence.words : wordAlignments,
       wordTimings,
       ipa: sentence.ipa,
     } as TranscriptSentence;

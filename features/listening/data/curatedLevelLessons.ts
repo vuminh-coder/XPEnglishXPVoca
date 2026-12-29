@@ -14,10 +14,30 @@ tags: ["Café", "Breakfast", "Food", "Beginner"]
 
 # VOCABULARY
 - croissant /kwɑːˈsɑːŋ/ (noun): bánh sừng bò. E.g., I would like a warm butter croissant.
+-- Detail: Bánh mì nướng nghìn lớp hình trăng khuyết xuất xứ Pháp, có lớp vỏ giòn và hương bơ thơm béo.
+-- Collocations: butter croissant | fresh croissant
 - honey /ˈhʌn.i/ (noun): mật ong. E.g., Could I have a little honey on the side with my coffee?
+-- Detail: Chất lỏng ngọt tự nhiên do ong tạo ra, hay dùng pha trà, ăn kèm bánh mì hoặc làm dịu cổ họng.
+-- Collocations: raw honey | spoonful of honey
 - receipt /rɪˈsiːt/ (noun): hóa đơn. E.g., Would you like your printed receipt in the bag?
+-- Detail: Biên lai giấy hoặc hóa đơn điện tử chứng minh giao dịch thanh toán thành công làm căn cứ đổi trả.
+-- Collocations: keep your receipt | digital receipt
 - barista /bəˈriː.stə/ (noun): nhân viên pha chế cà phê. E.g., The barista will call your order number in two minutes.
+-- Detail: Nhân viên chuyên pha chế cà phê máy như espresso, cappuccino và phục vụ tại quầy đồ uống.
+-- Collocations: head barista | friendly barista
 - pastry /ˈpeɪ.stri/ (noun): bánh nướng ngọt. E.g., The bakery offers a wide variety of fresh French pastry.
+-- Detail: Các loại bánh nướng ngọt hoặc bánh vỏ ngàn lớp làm từ bột mì và bơ phục vụ cùng trà cà phê.
+-- Collocations: fresh pastry | pastry chef
+
+# GRAMMAR
+- Lời đề nghị lịch sự với "Would you like"
+-- Explanation: Cấu trúc "Would you like..." giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.
+-- Example: Certainly! Would you like that for here or to go?
+-- SentenceId: s_listen_a1_001_3
+- Câu hỏi xin hướng dẫn với "should"
+-- Explanation: Cấu trúc đảo "Where should I" dùng để hỏi lịch sự xem bản thân cần làm gì hoặc nên xử lý ra sao theo đúng quy trình.
+-- Example: Thank you! Where should I wait to pick up my fresh coffee and pastry?
+-- SentenceId: s_listen_a1_001_9
 
 # TRANSCRIPT
 [00:00.00] [[Barista]] Good morning! Welcome to Sunrise Bakery. {Good:0, morning:400, Welcome:800, to:1200, Sunrise:1400, Bakery:1900}
@@ -102,10 +122,30 @@ tags: ["Directions", "Street", "Travel", "Beginner"]
 
 # VOCABULARY
 - traffic light /ˈtræf.ɪk laɪt/ (noun): đèn giao thông. E.g., Walk straight down this street until you reach the traffic light.
+-- Detail: Cột đèn tín hiệu ba màu xanh đỏ vàng điều tiết luồng xe cộ và người đi bộ tại ngã tư.
+-- Collocations: at the traffic light | wait for the traffic light
 - post office /ˈpoʊst ˌɔː.fɪs/ (noun): bưu điện. E.g., The central library stands right opposite the post office.
+-- Detail: Điểm bưu cục nhà nước cung cấp dịch vụ gửi thư từ, bưu kiện và chuyển phát nhanh.
+-- Collocations: nearest post office | visit the post office
 - block /blɑːk/ (noun): dãy nhà, tòa nhà. E.g., Walk two blocks straight ahead.
+-- Detail: Một đoạn phố nằm giữa hai con đường cắt ngang, thường dùng để ước lượng khoảng cách đi bộ.
+-- Collocations: walk two blocks | city block
 - opposite /ˈɑː.pə.zɪt/ (prep): đối diện. E.g., The bookstore is right opposite the bank.
+-- Detail: Vị trí đối diện qua mặt đường hoặc dãy hành lang; nghĩa khác là trái ngược hoàn toàn.
+-- Collocations: opposite the post office | exact opposite
 - courtyard /ˈkɔːrt.jɑːrd/ (noun): sân trong, khoảng sân. E.g., People enjoy relaxing in the sunny library courtyard.
+-- Detail: Khoảng sân thoáng có mái mở nằm lọt giữa các khối nhà, thường trồng cây xanh và đặt ghế nghỉ.
+-- Collocations: sunny courtyard | inner courtyard
+
+# GRAMMAR
+- Câu hỏi gián tiếp / Mệnh đề danh ngữ (Indirect Question)
+-- Explanation: Trong phần "tell me where the nearest central library ...", chủ ngữ đứng trước động từ theo trật tự câu trần thuật thay vì đảo trợ động từ như câu hỏi trực tiếp.
+-- Example: Excuse me, could you tell me where the nearest central library is?
+-- SentenceId: s_listen_a1_002_1
+- Câu bị động (is located)
+-- Explanation: Dạng bị động "is located" đưa sự việc hoặc đối tượng được xử lý làm trọng tâm câu nhằm tạo giọng điệu khách quan, chuyên nghiệp.
+-- Example: Yes, Central Rose Park is located right behind the library courtyard.
+-- SentenceId: s_listen_a1_002_8
 
 # TRANSCRIPT
 [00:00.00] [[Traveler]] Excuse me, could you tell me where the nearest central library is? {Excuse:0, me:400, could:800, you:1000, tell:1200, me:1400, where:1600, the:1900, nearest:2100, central:2600, library:3100, is:3700}
@@ -190,10 +230,30 @@ tags: ["Hotel", "Reception", "Travel", "Beginner"]
 
 # VOCABULARY
 - reservation /ˌrez.ɚˈveɪ.ʃən/ (noun): sự đặt phòng, đặt chỗ. E.g., I have a hotel reservation under my name.
+-- Detail: Lịch đặt bàn nhà hàng hoặc giữ phòng khách sạn đã được hệ thống xác nhận mã trước.
+-- Collocations: make a reservation | confirm a reservation
 - keycard /ˈkiː.kɑːrd/ (noun): thẻ từ mở khóa phòng. E.g., Touch your electronic keycard against the reader.
+-- Detail: Thẻ nhựa gắn chip từ hoặc RFID dùng mở khóa cửa phòng khách sạn và kích hoạt thang máy.
+-- Collocations: swipe a keycard | replacement keycard
 - elevator /ˈel.ə.veɪ.t̬ɚ/ (noun): thang máy. E.g., Take the elevator up to the fourth floor.
+-- Detail: Thang máy vận chuyển người và hàng hóa giữa các tầng trong tòa nhà cao tầng.
+-- Collocations: take the elevator | hold the elevator
 - complimentary /ˌkɑːm.pləˈmen.t̬ɚ.i/ (adj): miễn phí. E.g., Complimentary hot breakfast is served daily.
+-- Detail: Các tiện ích hoặc món quà kèm theo được cung cấp miễn phí như lời cảm ơn dành cho khách hàng.
+-- Collocations: complimentary breakfast | complimentary shuttle
 - deluxe /dɪˈlʌks/ (adj): hạng sang, cao cấp. E.g., We have booked a deluxe double room for three nights.
+-- Detail: Phân hạng phòng khách sạn hoặc dịch vụ cao cấp có diện tích rộng và tiện nghi vượt trội tiêu chuẩn.
+-- Collocations: deluxe suite | deluxe room
+
+# GRAMMAR
+- Câu bị động (is served)
+-- Explanation: Dạng bị động "is served" đưa sự việc hoặc đối tượng được xử lý làm trọng tâm câu nhằm tạo giọng điệu khách quan, chuyên nghiệp.
+-- Example: Breakfast is served from seven to ten in the morning on the ground floor.
+-- SentenceId: s_listen_a1_003_6
+- Lời đề nghị lịch sự với "Could you"
+-- Explanation: Cấu trúc "Could you..." giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.
+-- Example: Excellent. Could you also arrange a wake-up call for six-thirty tomorrow morning?
+-- SentenceId: s_listen_a1_003_9
 
 # TRANSCRIPT
 [00:00.00] [[Receptionist]] Good afternoon, sir. Welcome to the Royal Garden Hotel. {Good:0, afternoon:400, sir:1000, Welcome:1400, to:1800, the:2000, Royal:2200, Garden:2600, Hotel:3100}
@@ -278,10 +338,30 @@ tags: ["Shopping", "Grocery", "Vegetables", "Beginner"]
 
 # VOCABULARY
 - organic /ɔːrˈɡæn.ɪk/ (adj): hữu cơ. E.g., We buy certified organic tomatoes every week.
+-- Detail: Thực phẩm trồng trọt tự nhiên không dùng thuốc trừ sâu tổng hợp hay phân bón hóa học.
+-- Collocations: organic produce | certified organic
 - aisle /aɪl/ (noun): lối đi giữa các kệ hàng. E.g., The olive oil is in aisle four.
+-- Detail: Lối đi hẹp nằm giữa các dãy kệ hàng trong siêu thị hoặc giữa các hàng ghế trên máy bay.
+-- Collocations: aisle seat | grocery aisle
 - discount /ˈdɪs.kaʊnt/ (noun): giảm giá. E.g., There is a twenty percent discount on fresh apples.
+-- Detail: Phần trăm hoặc số tiền giảm trừ trực tiếp khỏi giá niêm yết trong chương trình ưu đãi.
+-- Collocations: seasonal discount | apply a discount
 - produce /ˈprɑː.duːs/ (noun): nông sản, rau củ quả tươi. E.g., Our grocery store receives fresh local produce every morning.
+-- Detail: Mặt hàng rau củ và trái cây tươi mới thu hoạch trưng bày tại quầy nông sản siêu thị.
+-- Collocations: fresh produce | local produce
 - cash /kæʃ/ (noun): tiền mặt. E.g., Will you pay with cash or credit card?
+-- Detail: Tiền giấy và tiền xu dùng để chi trả trực tiếp ngay tại quầy mà không qua thẻ ngân hàng.
+-- Collocations: pay with cash | short on cash
+
+# GRAMMAR
+- Lời đề nghị lịch sự với "Could you"
+-- Explanation: Cấu trúc "Could you..." giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.
+-- Example: Hi there! Could you help me find the fresh organic tomatoes?
+-- SentenceId: s_listen_a1_004_1
+- Thì Tương lai đơn công bố kế hoạch (will take)
+-- Explanation: Dùng "will take" để đưa ra cam kết hỗ trợ ngay lúc giao tiếp, công bố mốc vận hành tiếp theo hoặc nêu dự báo chắc chắn.
+-- Example: That is a fantastic deal! I will take some right away.
+-- SentenceId: s_listen_a1_004_5
 
 # TRANSCRIPT
 [00:00.00] [[Customer]] Hi there! Could you help me find the fresh organic tomatoes? {Hi:0, there:300, Could:800, you:1000, help:1200, me:1400, find:1600, the:1900, fresh:2100, organic:2500, tomatoes:3100}
@@ -366,10 +446,30 @@ tags: ["Doctor", "Healthcare", "Appointment", "Beginner"]
 
 # VOCABULARY
 - appointment /əˈpɔɪnt.mənt/ (noun): cuộc hẹn. E.g., I have a medical appointment on Wednesday morning.
+-- Detail: Cuộc hẹn gặp đã được đặt lịch cố định với bác sĩ, khách hàng hoặc nhân viên tư vấn.
+-- Collocations: book an appointment | miss an appointment
 - clinic /ˈklɪn.ɪk/ (noun): phòng khám. E.g., Welcome to City Health Clinic on Maple Avenue.
+-- Detail: Phòng khám y tế cộng đồng hoặc chuyên khoa tiếp nhận điều trị và kê đơn ngoại trú.
+-- Collocations: local clinic | outpatient clinic
 - insurance /ɪnˈʃʊr.əns/ (noun): bảo hiểm. E.g., Please bring your health insurance card.
+-- Detail: Hợp đồng chuyển giao rủi ro tài chính trước tai nạn, ốm đau, hư hỏng hàng hóa hay hỏa hoạn.
+-- Collocations: health insurance | travel insurance
 - check-up /ˈtʃek.ʌp/ (noun): buổi khám sức khỏe tổng quát. E.g., I would like to schedule a routine health check-up with Dr. Watson.
+-- Detail: Buổi khám kiểm tra tổng quát định kỳ để theo dõi sức khỏe và phát hiện sớm bất thường.
+-- Collocations: routine check-up | dental check-up
 - refrain /rɪˈfreɪn/ (verb): kiêng, nhịn, tránh làm gì. E.g., Please refrain from eating solid food for eight hours before your test.
+-- Detail: Kiềm chế chủ động tránh thực hiện hành vi gây ồn hay vi phạm nội quy ở nơi công cộng.
+-- Collocations: refrain from using phones | kindly refrain
+
+# GRAMMAR
+- Lời đề nghị lịch sự với "may I"
+-- Explanation: Cấu trúc "may I..." giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.
+-- Example: Good morning, City Health Clinic. How may I help you today?
+-- SentenceId: s_listen_a1_005_1
+- Câu hỏi xin hướng dẫn với "should"
+-- Explanation: Cấu trúc đảo "What documents should I" dùng để hỏi lịch sự xem bản thân cần làm gì hoặc nên xử lý ra sao theo đúng quy trình.
+-- Example: That time works perfectly for me. What documents should I bring?
+-- SentenceId: s_listen_a1_005_4
 
 # TRANSCRIPT
 [00:00.00] [[Receptionist]] Good morning, City Health Clinic. How may I help you today? {Good:0, morning:400, City:800, Health:1100, Clinic:1400, How:1900, may:2100, I:2300, help:2500, you:2700, today:2900}
@@ -456,10 +556,30 @@ tags: ["AI", "Technology", "Ethics", "Advanced", "C1"]
 
 # VOCABULARY
 - accountability /əˌkaʊn.t̬əˈbɪl.ə.t̬i/ (noun): trách nhiệm giải trình. E.g., Algorithmic accountability is essential in public deployments.
+-- Detail: Trách nhiệm giải trình rõ ràng về quyết định, tiến độ công việc và kết quả trước tập thể hoặc đối tác.
+-- Collocations: clear accountability | hold accountable
 - hallucination /həˌluː.səˈneɪ.ʃən/ (noun): ảo giác (khi mô hình AI bịa đặt thông tin). E.g., Mitigating factual hallucinations remains a paramount challenge.
+-- Detail: Hiện tượng mô hình ngôn ngữ AI tự tin tạo ra thông tin sai lệch hoặc trích dẫn không có thật.
+-- Collocations: reduce AI hallucinations | factual hallucination
 - proliferation /prəˌlɪf.əˈreɪ.ʃən/ (noun): sự bùng nổ, gia tăng nhanh chóng. E.g., Rapid proliferation of generative intelligence demands strict algorithmic accountability.
+-- Detail: Sự gia tăng lan rộng nhanh chóng về số lượng của thiết bị kết nối, ứng dụng hoặc xu hướng mới.
+-- Collocations: rapid proliferation | proliferation of smart devices
 - alignment /əˈlaɪn.mənt/ (noun): sự căn chỉnh (phù hợp giá trị con người). E.g., Value alignment ensures artificial systems respect human dignity.
+-- Detail: Sự điều chỉnh mục tiêu của mô hình AI hoặc đội nhóm sao cho thống nhất với giá trị và yêu cầu đặt ra.
+-- Collocations: value alignment | team alignment
 - red-teaming /ˈredˌtiː.mɪŋ/ (noun): kiểm thử tấn công giả lập (tìm lỗ hổng bảo mật/đạo đức AI). E.g., Rigorous red-teaming identifies jailbreak vulnerabilities before release.
+-- Detail: Hoạt động giả lập tấn công có kiểm soát để tìm ra lỗ hổng bảo mật hoặc câu trả lời nguy hiểm của AI.
+-- Collocations: AI red-teaming | red-teaming exercise
+
+# GRAMMAR
+- Danh động từ V-ing sau giới từ (for training)
+-- Explanation: Sau giới từ trong cụm "for training", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.
+-- Example: Without standardized lineage tracking for training corpora, proprietary architectures remain opaque black-box systems.
+-- SentenceId: s_listen_c1_001_7
+- Động từ khuyết thiếu chỉ nghĩa vụ / lời khuyên (must)
+-- Explanation: Cụm "must establish" dùng "must" để nêu khuyến nghị hợp lý, nhắc nhở quy định bắt buộc hoặc bày tỏ nhu cầu cần thiết.
+-- Example: Regulatory compliance frameworks must establish verifiable guardrails against latent biases and hallucinations.
+-- SentenceId: s_listen_c1_001_3
 
 # TRANSCRIPT
 [00:00.00] Rapid proliferation of generative intelligence demands unprecedented scrutiny over algorithmic accountability. {Rapid:0, proliferation:400, of:1200, generative:1400, intelligence:2000, demands:2700, unprecedented:3200, scrutiny:4000, over:4600, algorithmic:4900, accountability:5700}
@@ -544,10 +664,30 @@ tags: ["Finance", "Economics", "Monetary Policy", "Advanced", "C1"]
 
 # VOCABULARY
 - inflationary /ɪnˈfleɪ.ʃən.er.i/ (adj): mang tính lạm phát, gây lạm phát. E.g., Persistent inflationary pressures prompted tighter central bank policy.
+-- Detail: Gây ra hoặc gắn liền với xu hướng giá cả hàng hóa leo thang liên tục làm giảm sức mua tiền tệ.
+-- Collocations: inflationary pressure | inflationary cycle
 - liquidity /lɪˈkwɪd.ə.t̬i/ (noun): tính thanh khoản. E.g., Quantitative tightening drains excess liquidity from capital markets.
+-- Detail: Khả năng chuyển đổi nhanh tài sản thành tiền mặt hoặc mức dự trữ tiền mặt đủ đáp ứng chi tiêu ngắn hạn.
+-- Collocations: cash liquidity | improve liquidity
 - volatility /ˌvɑːl.əˈtɪl.ə.t̬i/ (noun): sự biến động mạnh (tài chính/tỷ giá). E.g., Higher interest rates are intended to stabilize foreign exchange volatility.
+-- Detail: Mức độ biến động tăng giảm thất thường khó lường của tỷ giá ngoại tệ, chứng khoán hoặc giá năng lượng.
+-- Collocations: market volatility | price volatility
 - yields /jiːldz/ (noun): lợi suất trái phiếu. E.g., Treasury bond yields climbed sharply across all maturities.
+-- Detail: Các mức lợi suất trái phiếu hoặc sản lượng nông nghiệp thay đổi theo lãi suất và mùa vụ.
+-- Collocations: rising yields | treasury yields
 - contraction /kənˈtræk.ʃən/ (noun): sự thu hẹp kinh tế. E.g., Excessive global contraction risks capital flight from emerging markets.
+-- Detail: Giai đoạn sản lượng kinh tế hoặc nhu cầu chi tiêu suy giảm so với các quý liền trước.
+-- Collocations: economic contraction | sharp contraction
+
+# GRAMMAR
+- Liên từ tương phản / nhượng bộ (However)
+-- Explanation: Từ nối "However" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.
+-- Example: However, excessively synchronized global contraction risks precipitating capital flight from emerging sovereign debt markets.
+-- SentenceId: s_listen_c1_002_3
+- Danh động từ V-ing sau giới từ (for developing)
+-- Explanation: Sau giới từ trong cụm "for developing", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.
+-- Example: Currency depreciations against the benchmark reserve asset exacerbate imported inflation for developing trade partners.
+-- SentenceId: s_listen_c1_002_8
 
 # TRANSCRIPT
 [00:00.00] Persistent inflationary pressures have prompted central monetary authorities to execute quantitative tightening measures. {Persistent:0, inflationary:700, pressures:1600, have:2200, prompted:2400, central:2900, monetary:3400, authorities:4000, to:4700, execute:4900, quantitative:5500, tightening:6300, measures:6900}

@@ -141,10 +141,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A1", "Greetings", "Polite", "Roadmap"],
     vocab: [
-      { word: "bump into", ipa: "/bʌmp ˈɪn.tuː/", pos: "phrasal verb", vietnamese: "tình cờ gặp mặt", example: "It is truly lovely to bump into you before work." },
-      { word: "cross paths", ipa: "/krɔːs pæθs/", pos: "phrase", vietnamese: "tình cờ chạm mặt", example: "Welcome our new neighbor warmly whenever you cross paths." },
-      { word: "polite", ipa: "/pəˈlaɪt/", pos: "adj", vietnamese: "lịch sự, lễ phép", example: "Polite visitors always smile and say hello first." },
-      { word: "neighbor", ipa: "/ˈneɪ.bɚ/", pos: "noun", vietnamese: "người hàng xóm", example: "My new neighbor greeted me warmly by the elevator." },
+      { word: "bump into", ipa: "/bʌmp ˈɪn.tuː/", pos: "phrasal verb", vietnamese: "tình cờ gặp mặt", detailMeaning: "Gặp gỡ hoàn toàn ngẫu nhiên một người quen khi đang đi ngoài phố hoặc mua sắm.", collocations: ["bump into a friend","bumped into on the street"], example: "It is truly lovely to bump into you before work." },
+      { word: "cross paths", ipa: "/krɔːs pæθs/", pos: "phrase", vietnamese: "tình cờ chạm mặt", detailMeaning: "Vô tình gặp gỡ ai đó tại cùng một địa điểm hoặc có cơ hội làm việc chung trong sự nghiệp.", collocations: ["cross paths again","crossed paths recently"], example: "Welcome our new neighbor warmly whenever you cross paths." },
+      { word: "polite", ipa: "/pəˈlaɪt/", pos: "adj", vietnamese: "lịch sự, lễ phép", detailMeaning: "Cách cư xử nhã nhặn, tôn trọng phép lịch sự khi giao tiếp hay từ chối đề nghị của người khác.", collocations: ["polite decline","remain polite"], example: "Polite visitors always smile and say hello first." },
+      { word: "neighbor", ipa: "/ˈneɪ.bɚ/", pos: "noun", vietnamese: "người hàng xóm", detailMeaning: "Người sống ở căn hộ kế bên hoặc nhà ngay sát vách trong cùng khu dân cư.", collocations: ["friendly neighbor","next-door neighbor"], example: "My new neighbor greeted me warmly by the elevator." },
+    ],
+    grammarNotes: [
+      {
+        title: "Danh động từ V-ing sau giới từ (for asking)",
+        explanation: "Sau giới từ trong cụm \"for asking\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "Hello Minh, I am doing wonderfully, thank you for asking.",
+        sentenceId: "s_listen_rm_u1_greetings_2",
+      },
+      {
+        title: "Động từ khuyết thiếu chỉ nghĩa vụ / lời khuyên (must)",
+        explanation: "Cụm \"must catch\" dùng \"must\" để nêu khuyến nghị hợp lý, nhắc nhở quy định bắt buộc hoặc bày tỏ nhu cầu cần thiết.",
+        example: "Of course, I must catch my early bus right now.",
+        sentenceId: "s_listen_rm_u1_greetings_9",
+      },
     ],
     sentences: [
       { speaker: "Minh", text: "Good morning, Ms. Hoa, how are you feeling today?", vietnamese: "Chào buổi sáng cô Hoa, hôm nay cô thấy trong người thế nào ạ?", ipa: "/ɡʊd ˈmɔːrnɪŋ, mɪz hwaː, haʊ ɑːr juː ˈfiːlɪŋ təˈdeɪ?/" },
@@ -188,10 +202,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A1", "Introductions", "Campus", "Roadmap"],
     vocab: [
-      { word: "empty", ipa: "/ˈemp.ti/", pos: "adj", vietnamese: "còn trống", example: "Excuse me, is this empty seat next to you free?" },
-      { word: "graphic design", ipa: "/ˈɡræf.ɪk dɪˈzaɪn/", pos: "noun", vietnamese: "thiết kế đồ họa", example: "I am nineteen years old and study graphic design." },
-      { word: "semester", ipa: "/səˈmes.tɚ/", pos: "noun", vietnamese: "học kỳ", example: "Is this your very first semester visiting our sunny city?" },
-      { word: "major", ipa: "/ˈmeɪ.dʒɚ/", pos: "noun", vietnamese: "chuyên ngành học", example: "My university major is international tourism." },
+      { word: "empty", ipa: "/ˈemp.ti/", pos: "adj", vietnamese: "còn trống", detailMeaning: "Bên trong không còn người, ghế ngồi hoặc đồ vật nào chiếm chỗ.", collocations: ["empty seat","half empty"], example: "Excuse me, is this empty seat next to you free?" },
+      { word: "graphic design", ipa: "/ˈɡræf.ɪk dɪˈzaɪn/", pos: "noun", vietnamese: "thiết kế đồ họa", detailMeaning: "Ngành nghệ thuật kết hợp chữ, màu sắc và bố cục hình ảnh để truyền đạt thông điệp trực quan.", collocations: ["study graphic design","graphic design software"], example: "I am nineteen years old and study graphic design." },
+      { word: "semester", ipa: "/səˈmes.tɚ/", pos: "noun", vietnamese: "học kỳ", detailMeaning: "Một học kỳ giảng dạy kéo dài khoảng bốn đến năm tháng trong năm học đại học hoặc cao đẳng.", collocations: ["fall semester","final semester"], example: "Is this your very first semester visiting our sunny city?" },
+      { word: "major", ipa: "/ˈmeɪ.dʒɚ/", pos: "noun", vietnamese: "chuyên ngành học", detailMeaning: "Chuyên ngành đào tạo chính tại bậc đại học; dưới dạng tính từ nghĩa là trọng yếu hoặc quy mô lớn.", collocations: ["declare a major","major upgrade"], example: "My university major is international tourism." },
+    ],
+    grammarNotes: [
+      {
+        title: "Cấu trúc đề xuất / cho phép (Let us)",
+        explanation: "Cụm \"Let us\" thường đi cùng động từ nguyên mẫu (V0 hoặc to-V) để kêu gọi phối hợp hành động hoặc nêu lợi ích hỗ trợ.",
+        example: "Let us open our notebooks and enjoy our first lesson together.",
+        sentenceId: "s_listen_rm_u2_intro_10",
+      },
+      {
+        title: "Câu cầu khiến hướng dẫn trực tiếp (please sit)",
+        explanation: "Mở đầu bằng động từ nguyên mẫu \"please sit...\" nhằm mời gọi, hướng dẫn thao tác từng bước hoặc đưa lời khuyên thực tế.",
+        example: "Yes, please sit down, my name is Clara from Canada.",
+        sentenceId: "s_listen_rm_u2_intro_2",
+      },
     ],
     sentences: [
       { speaker: "Nam", text: "Excuse me, is this empty seat next to you free?", vietnamese: "Xin lỗi, chiếc ghế trống bên cạnh bạn còn chỗ chứ?", ipa: "/ɪkˈskjuːs miː, ɪz ðɪs ˈempti siːt nekst tuː juː friː?/" },
@@ -235,10 +263,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A1", "Shadowing", "Self Introduction", "Roadmap"],
     vocab: [
-      { word: "introduce", ipa: "/ˌɪn.trəˈduːs/", pos: "verb", vietnamese: "giới thiệu", example: "Let me introduce myself to the whole group." },
-      { word: "member", ipa: "/ˈmem.bɚ/", pos: "noun", vietnamese: "thành viên", example: "Everyone is a helpful member of our speaking club." },
-      { word: "native tongue", ipa: "/ˈneɪ.t̬ɪv tʌŋ/", pos: "noun", vietnamese: "tiếng mẹ đẻ", example: "My native tongue is Vietnamese and I speak basic Japanese." },
-      { word: "cheerful", ipa: "/ˈtʃɪr.fəl/", pos: "adj", vietnamese: "vui vẻ, cởi mở", example: "Friends say I am cheerful, curious, and always ready to help." },
+      { word: "introduce", ipa: "/ˌɪn.trəˈduːs/", pos: "verb", vietnamese: "giới thiệu", detailMeaning: "Giới thiệu tên tuổi hai người chưa quen biết nhau hoặc trình làng một dòng sản phẩm mới ra thị trường.", collocations: ["introduce yourself","introduce a new feature"], example: "Let me introduce myself to the whole group." },
+      { word: "member", ipa: "/ˈmem.bɚ/", pos: "noun", vietnamese: "thành viên", detailMeaning: "Cá nhân đăng ký tham gia thẻ hội viên câu lạc bộ, phòng tập hoặc thành viên trong nhóm dự án.", collocations: ["team member","gym member"], example: "Everyone is a helpful member of our speaking club." },
+      { word: "native tongue", ipa: "/ˈneɪ.t̬ɪv tʌŋ/", pos: "noun", vietnamese: "tiếng mẹ đẻ", detailMeaning: "Ngôn ngữ mẹ đẻ đầu tiên một người tiếp thu tự nhiên từ nhỏ trước khi học ngoại ngữ.", collocations: ["speak in your native tongue","preserve our native tongue"], example: "My native tongue is Vietnamese and I speak basic Japanese." },
+      { word: "cheerful", ipa: "/ˈtʃɪr.fəl/", pos: "adj", vietnamese: "vui vẻ, cởi mở", detailMeaning: "Tươi tắn, vui vẻ và lan tỏa thái độ hòa nhã trong cách giao tiếp hằng ngày.", collocations: ["cheerful greeting","cheerful mood"], example: "Friends say I am cheerful, curious, and always ready to help." },
+    ],
+    grammarNotes: [
+      {
+        title: "Danh động từ V-ing sau giới từ (without feeling)",
+        explanation: "Sau giới từ trong cụm \"without feeling\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "My biggest personal goal is speaking English clearly without feeling shy.",
+        sentenceId: "s_shadow_rm_u2_intro_8",
+      },
+      {
+        title: "Động từ nguyên mẫu chỉ mục đích (to help)",
+        explanation: "Cụm \"to help...\" trả lời câu hỏi \"để làm gì\", giải thích mục tiêu trực tiếp của hành động được nêu ở mệnh đề chính.",
+        example: "People say I am cheerful, curious, and always ready to help.",
+        sentenceId: "s_shadow_rm_u2_intro_6",
+      },
     ],
     sentences: [
       { speaker: "Mai", text: "Good evening everyone, allow me to introduce myself to the club.", vietnamese: "Chào buổi tối mọi người, cho phép mình tự giới thiệu với câu lạc bộ.", ipa: "/ɡʊd ˈiːvnɪŋ ˈevriˌwʌn, əˈlaʊ miː tuː ˌɪntrəˈduːs ˌmaɪˈself tuː ðə klʌb./" },
@@ -282,10 +324,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A1", "Numbers", "Time", "Roadmap"],
     vocab: [
-      { word: "beginner", ipa: "/bɪˈɡɪn.ɚ/", pos: "noun", vietnamese: "người mới bắt đầu", example: "I want to join the beginner swimming class on weekends." },
-      { word: "membership", ipa: "/ˈmem.bɚ.ʃɪp/", pos: "noun", vietnamese: "tư cách hội viên", example: "Where should I drop off my membership form today?" },
-      { word: "half past", ipa: "/hæf pæst/", pos: "phrase", vietnamese: "rưỡi (giờ hơn 30 phút)", example: "Our swimming pool opens at half past six on Saturdays." },
-      { word: "second floor", ipa: "/ˈsek.ənd flɔːr/", pos: "noun", vietnamese: "tầng hai", example: "Walk up to the second floor and knock on room twelve." },
+      { word: "beginner", ipa: "/bɪˈɡɪn.ɚ/", pos: "noun", vietnamese: "người mới bắt đầu", detailMeaning: "Người mới bắt đầu học kỹ năng ngoại ngữ, thể thao hay công nghệ ở mức nhập môn.", collocations: ["complete beginner","beginner level"], example: "I want to join the beginner swimming class on weekends." },
+      { word: "membership", ipa: "/ˈmem.bɚ.ʃɪp/", pos: "noun", vietnamese: "tư cách hội viên", detailMeaning: "Quyền lợi và tư cách hội viên được hưởng ưu đãi định kỳ tại cơ sở dịch vụ hay nền tảng trực tuyến.", collocations: ["renew your membership","annual membership"], example: "Where should I drop off my membership form today?" },
+      { word: "half past", ipa: "/hæf pæst/", pos: "phrase", vietnamese: "rưỡi (giờ hơn 30 phút)", detailMeaning: "Cách nói giờ hơn 30 phút so với giờ chẵn (ví dụ half past six nghĩa là sáu giờ rưỡi).", collocations: ["at half past seven","meet at half past"], example: "Our swimming pool opens at half past six on Saturdays." },
+      { word: "second floor", ipa: "/ˈsek.ənd flɔːr/", pos: "noun", vietnamese: "tầng hai", detailMeaning: "Tầng lầu phía trên tầng trệt theo quy ước đếm tầng tại Mỹ hoặc tầng thứ hai của tòa nhà.", collocations: ["relocate to the second floor","on the second floor"], example: "Walk up to the second floor and knock on room twelve." },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu hỏi xin hướng dẫn với \"should\"",
+        explanation: "Cấu trúc đảo \"Where should I\" dùng để hỏi lịch sự xem bản thân cần làm gì hoặc nên xử lý ra sao theo đúng quy trình.",
+        example: "Where should I drop off my membership paper form today?",
+        sentenceId: "s_listen_rm_u3_numbers_8",
+      },
+      {
+        title: "Cấu trúc want to + V0 (want to join)",
+        explanation: "Động từ chỉ mong muốn/sở thích trong \"want to join\" kết hợp trực tiếp với động từ nguyên mẫu có \"to\" để nêu dự định hoặc thói quen yêu thích.",
+        example: "Hi, I want to join the beginner swimming class on weekends.",
+        sentenceId: "s_listen_rm_u3_numbers_2",
+      },
     ],
     sentences: [
       { speaker: "Clerk", text: "Hello, welcome to Oak Community Center, how can I help you?", vietnamese: "Xin chào, chào mừng tới Trung tâm Cộng đồng Oak, tôi có thể giúp gì?", ipa: "/həˈloʊ, ˈwelkəm tuː oʊk kəˈmjuːnəti ˈsentər, haʊ kæn aɪ help juː?/" },
@@ -329,10 +385,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A1", "Colors", "Shapes", "Roadmap"],
     vocab: [
-      { word: "square", ipa: "/skwer/", pos: "noun", vietnamese: "hình vuông", example: "We bought two square frames for our family photos." },
-      { word: "rectangle", ipa: "/ˈrek.tæŋ.ɡəl/", pos: "noun", vietnamese: "hình chữ nhật", example: "The wooden mirror has a wide rectangle shape." },
-      { word: "bright", ipa: "/braɪt/", pos: "adj", vietnamese: "tươi sáng, rực rỡ", example: "Bright yellow cushions make the sofa look cheerful." },
-      { word: "triangle", ipa: "/ˈtraɪ.æŋ.ɡəl/", pos: "noun", vietnamese: "hình tam giác", example: "The colorful paper flags are shaped like little triangles." },
+      { word: "square", ipa: "/skwer/", pos: "noun", vietnamese: "hình vuông", detailMeaning: "Hình vuông bốn cạnh bằng nhau hoặc quảng trường công cộng thoáng rộng giữa trung tâm thành phố.", collocations: ["public square","main square"], example: "We bought two square frames for our family photos." },
+      { word: "rectangle", ipa: "/ˈrek.tæŋ.ɡəl/", pos: "noun", vietnamese: "hình chữ nhật", detailMeaning: "Hình học bốn cạnh có bốn góc vuông và các cặp cạnh đối song song bằng nhau.", collocations: ["draw a rectangle","long rectangle"], example: "The wooden mirror has a wide rectangle shape." },
+      { word: "bright", ipa: "/braɪt/", pos: "adj", vietnamese: "tươi sáng, rực rỡ", detailMeaning: "Chan hòa ánh sáng, màu sắc rực rỡ tươi tắn hoặc sắc sảo nhanh trí.", collocations: ["bright sunlight","bright smile"], example: "Bright yellow cushions make the sofa look cheerful." },
+      { word: "triangle", ipa: "/ˈtraɪ.æŋ.ɡəl/", pos: "noun", vietnamese: "hình tam giác", detailMeaning: "Hình học có ba cạnh và ba góc tạo thành chu vi khép kín.", collocations: ["right triangle","draw a triangle"], example: "The colorful paper flags are shaped like little triangles." },
+    ],
+    grammarNotes: [
+      {
+        title: "Động từ khuyết thiếu chỉ nghĩa vụ / lời khuyên (Should)",
+        explanation: "Cụm \"Should we\" dùng \"Should\" để nêu khuyến nghị hợp lý, nhắc nhở quy định bắt buộc hoặc bày tỏ nhu cầu cần thiết.",
+        example: "Should we also grab red and orange markers for the poster?",
+        sentenceId: "s_listen_rm_u4_colors_7",
+      },
+      {
+        title: "Cấu trúc đề xuất / cho phép (Let's)",
+        explanation: "Cụm \"Let's\" thường đi cùng động từ nguyên mẫu (V0 hoặc to-V) để kêu gọi phối hợp hành động hoặc nêu lợi ích hỗ trợ.",
+        example: "Let's pick a thin silver rectangle for our class photo instead.",
+        sentenceId: "s_listen_rm_u4_colors_6",
+      },
     ],
     sentences: [
       { speaker: "Tuan", text: "Look at these colorful picture frames on the craft store shelf.", vietnamese: "Hãy nhìn những khung ảnh đầy màu sắc trên kệ cửa hàng thủ công này xem.", ipa: "/lʊk æt ðiːz ˈkʌlərfəl ˈpɪktʃər freɪmz ɑːn ðə kræft stɔːr ʃelf./" },
@@ -376,10 +446,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A1", "Shadowing", "Colors", "Shapes", "Roadmap"],
     vocab: [
-      { word: "circle", ipa: "/ˈsɜːr.kəl/", pos: "noun", vietnamese: "hình tròn", example: "Draw a neat blue circle in the middle of the page." },
-      { word: "pattern", ipa: "/ˈpæt̬.ɚn/", pos: "noun", vietnamese: "hoa văn, họa tiết", example: "The quilt uses a repeating diamond pattern." },
-      { word: "shade", ipa: "/ʃeɪd/", pos: "noun", vietnamese: "sắc độ màu", example: "Mix white paint to get a lighter shade of blue." },
-      { word: "border", ipa: "/ˈbɔːr.dɚ/", pos: "noun", vietnamese: "đường viền", example: "Add a thin gold border around the poster." },
+      { word: "circle", ipa: "/ˈsɜːr.kəl/", pos: "noun", vietnamese: "hình tròn", detailMeaning: "Hình học tròn khép kín hoặc vòng tròn kết nối xã hội gồm bạn bè thân thiết cùng sở thích.", collocations: ["draw a circle","social circle"], example: "Draw a neat blue circle in the middle of the page." },
+      { word: "pattern", ipa: "/ˈpæt̬.ɚn/", pos: "noun", vietnamese: "hoa văn, họa tiết", detailMeaning: "Họa tiết hoa văn lặp lại trên vải vóc hoặc quy luật lặp lại của dữ liệu hành vi.", collocations: ["floral pattern","traffic pattern"], example: "The quilt uses a repeating diamond pattern." },
+      { word: "shade", ipa: "/ʃeɪd/", pos: "noun", vietnamese: "sắc độ màu", detailMeaning: "Sắc độ đậm nhạt tinh tế của một gam màu sơn, vải vóc hoặc bóng râm mát tránh nắng.", collocations: ["lighter shade","sit in the shade"], example: "Mix white paint to get a lighter shade of blue." },
+      { word: "border", ipa: "/ˈbɔːr.dɚ/", pos: "noun", vietnamese: "đường viền", detailMeaning: "Đường viền trang trí bao quanh tranh ảnh, khăn trải hoặc ranh giới hành chính giữa hai khu vực.", collocations: ["painted border","cross the border"], example: "Add a thin gold border around the poster." },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu cầu khiến hướng dẫn trực tiếp (Use a flat)",
+        explanation: "Mở đầu bằng động từ nguyên mẫu \"Use a flat...\" nhằm mời gọi, hướng dẫn thao tác từng bước hoặc đưa lời khuyên thực tế.",
+        example: "Use a flat brush to paint a tall gray rectangle below the horizon.",
+        sentenceId: "s_shadow_rm_u4_colors_5",
+      },
+      {
+        title: "Thì Tương lai đơn công bố kế hoạch (will give)",
+        explanation: "Dùng \"will give\" để đưa ra cam kết hỗ trợ ngay lúc giao tiếp, công bố mốc vận hành tiếp theo hoặc nêu dự báo chắc chắn.",
+        example: "Light purple shadows will give every oval stone a realistic curve.",
+        sentenceId: "s_shadow_rm_u4_colors_8",
+      },
     ],
     sentences: [
       { speaker: "Coach", text: "Today in studio class we are mixing bright primary paint colors.", vietnamese: "Hôm nay trong lớp vẽ chúng ta sẽ pha các màu cơ bản tươi sáng.", ipa: "/təˈdeɪ ɪn ˈstuːdiˌoʊ klæs wiː ɑːr ˈmɪksɪŋ braɪt ˈpraɪˌmeri peɪnt ˈkʌlərz./" },
@@ -423,10 +507,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-GB",
     tags: ["A1", "Family", "Relatives", "Roadmap"],
     vocab: [
-      { word: "grandmother", ipa: "/ˈɡræn.mʌð.ɚ/", pos: "noun", vietnamese: "bà nội / bà ngoại", example: "Come sit on the couch and browse my grandmother's album." },
-      { word: "cousin", ipa: "/ˈkʌz.ən/", pos: "noun", vietnamese: "anh/chị/em họ", example: "My cousin stays at our house every summer holiday." },
-      { word: "siblings", ipa: "/ˈsɪb.lɪŋz/", pos: "noun", vietnamese: "anh chị em ruột", example: "How many siblings does your father actually have?" },
-      { word: "relatives", ipa: "/ˈrel.ə.tɪvz/", pos: "noun", vietnamese: "họ hàng, người thân", example: "All our relatives gather together during Lunar New Year." },
+      { word: "grandmother", ipa: "/ˈɡræn.mʌð.ɚ/", pos: "noun", vietnamese: "bà nội / bà ngoại", detailMeaning: "Bà nội hoặc bà ngoại, người giữ gìn nhiều ký ức gia đình và công thức nấu ăn truyền thống.", collocations: ["maternal grandmother","grandmother's recipe"], example: "Come sit on the couch and browse my grandmother's album." },
+      { word: "cousin", ipa: "/ˈkʌz.ən/", pos: "noun", vietnamese: "anh/chị/em họ", detailMeaning: "Anh chị em họ con chú, bác, cô, dì hoặc cậu mợ trong đại gia đình.", collocations: ["first cousin","visit my cousin"], example: "My cousin stays at our house every summer holiday." },
+      { word: "siblings", ipa: "/ˈsɪb.lɪŋz/", pos: "noun", vietnamese: "anh chị em ruột", detailMeaning: "Anh chị em ruột sinh ra trong cùng một gia đình.", collocations: ["older siblings","close to my siblings"], example: "How many siblings does your father actually have?" },
+      { word: "relatives", ipa: "/ˈrel.ə.tɪvz/", pos: "noun", vietnamese: "họ hàng, người thân", detailMeaning: "Ông bà, cô dì chú bác và anh em họ hàng có quan hệ huyết thống hoặc thông gia trong gia đình.", collocations: ["visit relatives","close relatives"], example: "All our relatives gather together during Lunar New Year." },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu cầu khiến hướng dẫn trực tiếp (Come sit on)",
+        explanation: "Mở đầu bằng động từ nguyên mẫu \"Come sit on...\" nhằm mời gọi, hướng dẫn thao tác từng bước hoặc đưa lời khuyên thực tế.",
+        example: "Come sit on the couch and browse my grandmother's photo album.",
+        sentenceId: "s_listen_rm_u5_family_1",
+      },
+      {
+        title: "Hiện tại đơn diễn tả lịch trình / thói quen (Who is the)",
+        explanation: "Thì Hiện tại đơn trong \"Who is the...\" diễn đạt sự kiện lặp lại định kỳ, thời gian biểu mở cổng đăng ký cố định hoặc hỏi thăm thói quen.",
+        example: "Who is the smiling young man holding a guitar beside your mother?",
+        sentenceId: "s_listen_rm_u5_family_2",
+      },
     ],
     sentences: [
       { speaker: "An", text: "Come sit on the couch and browse my grandmother's photo album.", vietnamese: "Lại đây ngồi lên ghế sofa xem cuốn ảnh gia đình của bà tớ nè.", ipa: "/kʌm sɪt ɒn ðə kaʊtʃ ənd braʊz maɪ ˈɡrændˌmʌðəz ˈfəʊˌtəʊ ˈælbəm./" },
@@ -470,10 +568,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-AU",
     tags: ["A1", "Daily Routine", "Habits", "Roadmap"],
     vocab: [
-      { word: "alarm", ipa: "/əˈlɑːm/", pos: "noun", vietnamese: "chuông báo thức", example: "My bedside alarm rings gently at six o'clock." },
-      { word: "curtains", ipa: "/ˈkɜː.tənz/", pos: "noun", vietnamese: "rèm cửa sổ", example: "I open the curtains right away and drink a tall glass of water." },
-      { word: "shuttle", ipa: "/ˈʃʌt.əl/", pos: "noun", vietnamese: "xe buýt trung chuyển", example: "We catch our neighborhood shuttle at seven forty every morning." },
-      { word: "flashcards", ipa: "/ˈflæʃ.kɑːdz/", pos: "noun", vietnamese: "thẻ ghi nhớ từ vựng", example: "After dinner I wash the dishes and review ten flashcards." },
+      { word: "alarm", ipa: "/əˈlɑːm/", pos: "noun", vietnamese: "chuông báo thức", detailMeaning: "Đồng hồ hoặc tín hiệu âm thanh cài đặt để báo thức vào buổi sáng hoặc cảnh báo sự cố khẩn cấp.", collocations: ["set an alarm","alarm goes off"], example: "My bedside alarm rings gently at six o'clock." },
+      { word: "curtains", ipa: "/ˈkɜː.tənz/", pos: "noun", vietnamese: "rèm cửa sổ", detailMeaning: "Tấm vải treo trước khung cửa sổ để chắn nắng, giữ ấm phòng và bảo đảm sự riêng tư.", collocations: ["draw the curtains","heavy curtains"], example: "I open the curtains right away and drink a tall glass of water." },
+      { word: "shuttle", ipa: "/ˈʃʌt.əl/", pos: "noun", vietnamese: "xe buýt trung chuyển", detailMeaning: "Xe trung chuyển chạy tuyến ngắn cố định giữa sân bay, bãi xe và khu vực nhà ga hoặc khách sạn.", collocations: ["airport shuttle","complimentary shuttle bus"], example: "We catch our neighborhood shuttle at seven forty every morning." },
+      { word: "flashcards", ipa: "/ˈflæʃ.kɑːdz/", pos: "noun", vietnamese: "thẻ ghi nhớ từ vựng", detailMeaning: "Bộ thẻ học từ vựng hai mặt giúp ghi nhớ mặt chữ, phát âm và ngữ nghĩa bằng lặp lại ngắt quãng.", collocations: ["review flashcards","digital flashcards"], example: "After dinner I wash the dishes and review ten flashcards." },
+    ],
+    grammarNotes: [
+      {
+        title: "Danh động từ V-ing sau giới từ (After brushing)",
+        explanation: "Sau giới từ trong cụm \"After brushing\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "After brushing my teeth, I wash my face and comb my neat hair.",
+        sentenceId: "s_listen_rm_u6_daily_3",
+      },
+      {
+        title: "Liên từ tương phản / nhượng bộ (while)",
+        explanation: "Từ nối \"while\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "My sister gets dressed while listening to cheerful morning news.",
+        sentenceId: "s_listen_rm_u6_daily_6",
+      },
     ],
     sentences: [
       { speaker: "Huy", text: "Usually my bedside alarm rings softly at quarter to six each weekday.", vietnamese: "Thường thì đồng hồ báo thức đầu giường reo nhẹ lúc sáu giờ kém mười lăm ngày thường.", ipa: "/ˈjuːʒəwəli maɪ ˈbedˌsaɪd əˈlɑːm rɪŋz ˈsɔːftli æt ˈkwɔːtə tuː sɪks iːtʃ ˈwiːkˌdeɪ./" },
@@ -517,10 +629,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-GB",
     tags: ["A1", "Shadowing", "Daily Habits", "Roadmap"],
     vocab: [
-      { word: "laundry", ipa: "/ˈlɒn.dri/", pos: "noun", vietnamese: "quần áo giặt ủi", example: "We fold clean laundry together on Wednesday nights." },
-      { word: "sweep", ipa: "/swiːp/", pos: "verb", vietnamese: "quét dọn", example: "I sweep the kitchen floor right after cooking dinner." },
-      { word: "slippers", ipa: "/ˈslɪp.ɚz/", pos: "noun", vietnamese: "dép đi trong nhà", example: "I take off my work shoes and put on comfortable slippers." },
-      { word: "switch off", ipa: "/swɪtʃ ɒf/", pos: "verb", vietnamese: "tắt (đèn/thiết bị)", example: "Switch off bright screens thirty minutes before bed." },
+      { word: "laundry", ipa: "/ˈlɒn.dri/", pos: "noun", vietnamese: "quần áo giặt ủi", detailMeaning: "Quần áo bẩn cần giặt giũ, dịch vụ giặt là tại khách sạn hoặc đống đồ sạch vừa phơi xong.", collocations: ["do the laundry","laundry basket"], example: "We fold clean laundry together on Wednesday nights." },
+      { word: "sweep", ipa: "/swiːp/", pos: "verb", vietnamese: "quét dọn", detailMeaning: "Dùng chổi quét sạch bụi rác trên sàn nhà hoặc sân hiên; nghĩa rộng là rà soát toàn diện.", collocations: ["sweep the floor","clean sweep"], example: "I sweep the kitchen floor right after cooking dinner." },
+      { word: "slippers", ipa: "/ˈslɪp.ɚz/", pos: "noun", vietnamese: "dép đi trong nhà", detailMeaning: "Đôi dép mềm mang đi trong nhà hoặc dép vải chuẩn bị sẵn trong phòng khách sạn.", collocations: ["hotel slippers","warm slippers"], example: "I take off my work shoes and put on comfortable slippers." },
+      { word: "switch off", ipa: "/swɪtʃ ɒf/", pos: "verb", vietnamese: "tắt (đèn/thiết bị)", detailMeaning: "Tắt công tắc đèn thiết bị; trong tâm lý học nghĩa là tạm ngắt suy nghĩ công việc để đầu óc nghỉ ngơi.", collocations: ["switch off at night","switch off notifications"], example: "Switch off bright screens thirty minutes before bed." },
+    ],
+    grammarNotes: [
+      {
+        title: "Liên từ tương phản / nhượng bộ (while)",
+        explanation: "Từ nối \"while\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "My husband waters our balcony herbs while I chop fresh salad greens.",
+        sentenceId: "s_shadow_rm_u6_daily_3",
+      },
+      {
+        title: "Danh động từ V-ing sau giới từ (Before packing)",
+        explanation: "Sau giới từ trong cụm \"Before packing\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "Before packing my backpack for tomorrow, I write down three priority tasks.",
+        sentenceId: "s_shadow_rm_u6_daily_8",
+      },
     ],
     sentences: [
       { speaker: "Thao", text: "Getting home around five thirty gives me plenty of peaceful evening time.", vietnamese: "Về đến nhà tầm năm giờ rưỡi giúp tôi có thật nhiều thời gian buổi tối thảnh thơi.", ipa: "/ˈɡetɪŋ həʊm əˈaʊnd faɪv ˈθɜːˌdiː ɡɪvz miː ˈplenti ʌv ˈpiːsfəl ˈiːvnɪŋ taɪm./" },
@@ -564,10 +690,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-AU",
     tags: ["A1", "Home", "Furniture", "Roadmap"],
     vocab: [
-      { word: "bookshelf", ipa: "/ˈbʊk.ʃelf/", pos: "noun", vietnamese: "kệ sách", example: "There is a tall oak bookshelf next to the sofa." },
-      { word: "refrigerator", ipa: "/rɪˈfrɪdʒ.ə.reɪ.tɚ/", pos: "noun", vietnamese: "tủ lạnh", example: "Cold juice bottles are inside the silver refrigerator." },
-      { word: "hallway", ipa: "/ˈhɔːl.weɪ/", pos: "noun", vietnamese: "hành lang trong nhà", example: "Walk down the sunny hallway into our bright living room." },
-      { word: "landscape", ipa: "/ˈlænd.skeɪp/", pos: "noun", vietnamese: "tranh phong cảnh", example: "We hung a framed landscape painting above the armchair." },
+      { word: "bookshelf", ipa: "/ˈbʊk.ʃelf/", pos: "noun", vietnamese: "kệ sách", detailMeaning: "Giá kệ phân tầng dùng để sắp xếp gọn gàng sách vở, hồ sơ hoặc vật dụng trang trí trong phòng.", collocations: ["tidy the bookshelf","wooden bookshelf"], example: "There is a tall oak bookshelf next to the sofa." },
+      { word: "refrigerator", ipa: "/rɪˈfrɪdʒ.ə.reɪ.tɚ/", pos: "noun", vietnamese: "tủ lạnh", detailMeaning: "Tủ lạnh điện gia dụng bảo quản thực phẩm tươi, sữa và đồ uống ở nhiệt độ mát ổn định.", collocations: ["store in the refrigerator","stock the refrigerator"], example: "Cold juice bottles are inside the silver refrigerator." },
+      { word: "hallway", ipa: "/ˈhɔːl.weɪ/", pos: "noun", vietnamese: "hành lang trong nhà", detailMeaning: "Hành lang nối liền các phòng bên trong ngôi nhà, chung cư hoặc tòa nhà văn phòng.", collocations: ["down the hallway","narrow hallway"], example: "Walk down the sunny hallway into our bright living room." },
+      { word: "landscape", ipa: "/ˈlænd.skeɪp/", pos: "noun", vietnamese: "tranh phong cảnh", detailMeaning: "Cảnh quan thiên nhiên rộng lớn ngoài trời hoặc tranh vẽ phong cảnh núi non sông nước.", collocations: ["paint a landscape","mountain landscape"], example: "We hung a framed landscape painting above the armchair." },
+    ],
+    grammarNotes: [
+      {
+        title: "Liên từ tương phản / nhượng bộ (while)",
+        explanation: "Từ nối \"while\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Feel right at home while I pour cold lemonade from the refrigerator.",
+        sentenceId: "s_listen_rm_u7_home_9",
+      },
+      {
+        title: "Cấu trúc giới thiệu tồn tại (there is)",
+        explanation: "Mẫu câu \"there is...\" hướng sự chú ý của người nghe trực tiếp vào sự hiện diện của sự vật, địa điểm hoặc tiện ích liên quan.",
+        example: "Yes, there is a cozy gray sofa right under the framed landscape painting.",
+        sentenceId: "s_listen_rm_u7_home_3",
+      },
     ],
     sentences: [
       { speaker: "Kien", text: "Welcome to my new two-bedroom flat, come step into the hallway.", vietnamese: "Chào mừng tới căn hộ hai phòng ngủ mới của mình, mời vào sảnh chính nhé.", ipa: "/ˈwelkəm tuː maɪ nuː tuː ˈbeˌdruːm flæt, kʌm step ˈɪntu ðə ˈhɔːlˌweɪ./" },
@@ -611,10 +751,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A1+", "Emotions", "Feelings", "Roadmap"],
     vocab: [
-      { word: "nervous", ipa: "/ˈnɜːr.vəs/", pos: "adj", vietnamese: "hồi hộp, lo lắng", example: "She felt slightly nervous before stepping on stage." },
-      { word: "auditorium", ipa: "/ˌɔː.dɪˈtɔːr.i.əm/", pos: "noun", vietnamese: "hội trường lớn", example: "I felt nervous pacing behind the auditorium curtain." },
-      { word: "proud", ipa: "/praʊd/", pos: "adj", vietnamese: "tự hào", example: "Her family felt very proud after watching her speech." },
-      { word: "breaths", ipa: "/breθs/", pos: "noun", vietnamese: "hơi thở", example: "Take three deep breaths to calm yourself before speaking." },
+      { word: "nervous", ipa: "/ˈnɜːr.vəs/", pos: "adj", vietnamese: "hồi hộp, lo lắng", detailMeaning: "Tâm trạng hồi hộp, bồn chồn lo lắng trước kỳ thi, cuộc phỏng vấn hoặc bài phát biểu đông người.", collocations: ["feel nervous","nervous before an interview"], example: "She felt slightly nervous before stepping on stage." },
+      { word: "auditorium", ipa: "/ˌɔː.dɪˈtɔːr.i.əm/", pos: "noun", vietnamese: "hội trường lớn", detailMeaning: "Hội trường hoặc khán phòng quy mô lớn dùng để tổ chức diễn thuyết, trao bằng hay biểu diễn.", collocations: ["main auditorium","packed auditorium"], example: "I felt nervous pacing behind the auditorium curtain." },
+      { word: "proud", ipa: "/praʊd/", pos: "adj", vietnamese: "tự hào", detailMeaning: "Cảm giác hãnh diện, hài lòng sâu sắc về nỗ lực bản thân hoặc thành tích của người thân yêu.", collocations: ["proud of yourself","feel genuinely proud"], example: "Her family felt very proud after watching her speech." },
+      { word: "breaths", ipa: "/breθs/", pos: "noun", vietnamese: "hơi thở", detailMeaning: "Số lượng nhịp hít vào thở ra sâu và chậm rãi nhằm ổn định tinh thần hoặc điều hòa thể lực.", collocations: ["take slow breaths","deep breaths"], example: "Take three deep breaths to calm yourself before speaking." },
+    ],
+    grammarNotes: [
+      {
+        title: "Cấu trúc đề xuất / cho phép (helps me feel)",
+        explanation: "Cụm \"helps me feel\" thường đi cùng động từ nguyên mẫu (V0 hoặc to-V) để kêu gọi phối hợp hành động hoặc nêu lợi ích hỗ trợ.",
+        example: "That kind remark already helps me feel calmer and much braver.",
+        sentenceId: "s_listen_rm_u10_emotions_6",
+      },
+      {
+        title: "Câu cầu khiến hướng dẫn trực tiếp (Take three deep)",
+        explanation: "Mở đầu bằng động từ nguyên mẫu \"Take three deep...\" nhằm mời gọi, hướng dẫn thao tác từng bước hoặc đưa lời khuyên thực tế.",
+        example: "Take three deep breaths and remind yourself how hard you practiced.",
+        sentenceId: "s_listen_rm_u10_emotions_3",
+      },
     ],
     sentences: [
       { speaker: "Vy", text: "Why are you pacing back and forth behind the auditorium curtain, Huy?", vietnamese: "Sao cậu cứ đi đi lại lại sau cánh gà hội trường thế Huy?", ipa: "/waɪ ɑːr juː ˈpeɪsɪŋ bæk ənd fɔːrθ bɪˈhaɪnd ði ˌɔːdəˈtɔːriəm ˈkɜːrtən, hwiː?/" },
@@ -658,10 +812,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A1+", "Shadowing", "Emotions", "Personality", "Roadmap"],
     vocab: [
-      { word: "parallel", ipa: "/ˈper.ə.lel/", pos: "adj", vietnamese: "song song (đỗ xe song song)", example: "I failed parallel parking on my first driving test." },
-      { word: "relaxed", ipa: "/rɪˈlækst/", pos: "adj", vietnamese: "thư giãn, thoải mái", example: "Listening to soft acoustic music leaves me relaxed." },
-      { word: "disappointed", ipa: "/ˌdɪs.əˈpɔɪn.t̬ɪd/", pos: "adj", vietnamese: "thất vọng", example: "He felt disappointed when the outdoor match rained out." },
-      { word: "patient", ipa: "/ˈpeɪ.ʃənt/", pos: "adj", vietnamese: "kiên nhẫn", example: "My patient cousin spent Sunday afternoons coaching me." },
+      { word: "parallel", ipa: "/ˈper.ə.lel/", pos: "adj", vietnamese: "song song (đỗ xe song song)", detailMeaning: "Hai đường thẳng chạy song song không giao nhau, kỹ năng đỗ xe song song sát lề đường.", collocations: ["parallel parking","run in parallel"], example: "I failed parallel parking on my first driving test." },
+      { word: "relaxed", ipa: "/rɪˈlækst/", pos: "adj", vietnamese: "thư giãn, thoải mái", detailMeaning: "Tâm trạng thư thái nhẹ nhõm sau khi gác lại âu lo công việc hoặc môi trường ăn mặc thoải mái.", collocations: ["feel more relaxed","relaxed atmosphere"], example: "Listening to soft acoustic music leaves me relaxed." },
+      { word: "disappointed", ipa: "/ˌdɪs.əˈpɔɪn.t̬ɪd/", pos: "adj", vietnamese: "thất vọng", detailMeaning: "Cảm giác hụt hẫng, buồn bã khi kết quả thực tế không đạt như kỳ vọng ban đầu.", collocations: ["deeply disappointed","disappointed with the outcome"], example: "He felt disappointed when the outdoor match rained out." },
+      { word: "patient", ipa: "/ˈpeɪ.ʃənt/", pos: "adj", vietnamese: "kiên nhẫn", detailMeaning: "Giữ thái độ kiên nhẫn chờ đợi bình tĩnh; dưới dạng danh từ chỉ bệnh nhân đang thăm khám điều trị.", collocations: ["be patient with","outpatient clinic"], example: "My patient cousin spent Sunday afternoons coaching me." },
+    ],
+    grammarNotes: [
+      {
+        title: "Liên từ tương phản / nhượng bộ (Instead of)",
+        explanation: "Từ nối \"Instead of\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Instead of staying upset, my patient cousin spent Sunday afternoons coaching me.",
+        sentenceId: "s_shadow_rm_u10_emotions_4",
+      },
+      {
+        title: "Cụm Danh động từ làm chủ ngữ (Having...)",
+        explanation: "Động từ mở đầu câu \"Having...\" được chia ở dạng V-ing để biến cả hành động thành một chủ ngữ số ít đi cùng động từ chính.",
+        example: "Having a calm and optimistic teacher keeps stress far away from lessons.",
+        sentenceId: "s_shadow_rm_u10_emotions_6",
+      },
     ],
     sentences: [
       { speaker: "Quynh", text: "Ever since passing my driving test yesterday, I feel over the moon.", vietnamese: "Từ lúc thi đỗ bằng lái hôm qua tới giờ, mình vui sướng lâng lâng như trên mây.", ipa: "/ˈevər sɪns ˈpæsɪŋ maɪ ˈdraɪvɪŋ test ˈjestərˌdeɪ, aɪ fiːl ˈoʊvər ðə muːn./" },
@@ -705,10 +873,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A1+", "Calendar", "Seasons", "Months", "Roadmap"],
     vocab: [
-      { word: "autumn", ipa: "/ˈɔː.təm/", pos: "noun", vietnamese: "mùa thu", example: "Golden leaves fall across parks every cool autumn." },
-      { word: "calendar", ipa: "/ˈkæl.ən.dɚ/", pos: "noun", vietnamese: "lịch", example: "Mark the spring flower festival on our wall calendar." },
-      { word: "festival", ipa: "/ˈfes.tə.vəl/", pos: "noun", vietnamese: "lễ hội", example: "The flower festival always falls on the third Sunday of March." },
-      { word: "midnight", ipa: "/ˈmɪd.naɪt/", pos: "noun", vietnamese: "nửa đêm (12 giờ đêm)", example: "Fireworks lit up the harbor sky right at midnight." },
+      { word: "autumn", ipa: "/ˈɔː.təm/", pos: "noun", vietnamese: "mùa thu", detailMeaning: "Mùa thu với tiết trời mát mẻ và lá chuyển vàng trước khi bước vào mùa đông.", collocations: ["early autumn","autumn foliage"], example: "Golden leaves fall across parks every cool autumn." },
+      { word: "calendar", ipa: "/ˈkæl.ən.dɚ/", pos: "noun", vietnamese: "lịch", detailMeaning: "Lịch theo dõi ngày tháng và lịch hẹn cuộc họp đồng bộ giữa các thành viên trong nhóm.", collocations: ["shared calendar","clear my calendar"], example: "Mark the spring flower festival on our wall calendar." },
+      { word: "festival", ipa: "/ˈfes.tə.vəl/", pos: "noun", vietnamese: "lễ hội", detailMeaning: "Lễ hội văn hóa, âm nhạc hoặc ẩm thực địa phương thu hút đông người tham gia trải nghiệm.", collocations: ["street festival","annual festival"], example: "The flower festival always falls on the third Sunday of March." },
+      { word: "midnight", ipa: "/ˈmɪd.naɪt/", pos: "noun", vietnamese: "nửa đêm (12 giờ đêm)", detailMeaning: "Thời điểm nửa đêm lúc mười hai giờ khuya chuyển giao giữa hai ngày.", collocations: ["before midnight","stay up past midnight"], example: "Fireworks lit up the harbor sky right at midnight." },
+    ],
+    grammarNotes: [
+      {
+        title: "Cấu trúc đề xuất / cho phép (Let us)",
+        explanation: "Cụm \"Let us\" thường đi cùng động từ nguyên mẫu (V0 hoặc to-V) để kêu gọi phối hợp hành động hoặc nêu lợi ích hỗ trợ.",
+        example: "Let us open the wall calendar and plan our club trips this year.",
+        sentenceId: "s_listen_rm_u11_time_1",
+      },
+      {
+        title: "Động từ nguyên mẫu chỉ mục đích (to avoid)",
+        explanation: "Cụm \"to avoid...\" trả lời câu hỏi \"để làm gì\", giải thích mục tiêu trực tiếp của hành động được nêu ở mệnh đề chính.",
+        example: "Remember to avoid exams in May because teachers schedule finals on Fridays.",
+        sentenceId: "s_listen_rm_u11_time_3",
+      },
     ],
     sentences: [
       { speaker: "Minh", text: "Let us open the wall calendar and plan our club trips this year.", vietnamese: "Chúng ta mở lịch treo tường ra và lên lịch các chuyến đi câu lạc bộ năm nay đi.", ipa: "/let ʌs ˈoʊpən ðə wɔːl ˈkæləndər ənd plæn ˈaʊər klʌb trɪps ðɪs jɪr./" },
@@ -752,10 +934,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-AU",
     tags: ["A1+", "Shadowing", "Animals", "Pets", "Roadmap"],
     vocab: [
-      { word: "puppy", ipa: "/ˈpʌp.i/", pos: "noun", vietnamese: "chú chó con", example: "Our playful brown puppy chases yellow butterflies every morning." },
-      { word: "shelter", ipa: "/ˈʃel.tɚ/", pos: "noun", vietnamese: "trại cứu hộ thú cưng", example: "My family adopted a fluffy golden puppy from the neighborhood shelter." },
-      { word: "habitat", ipa: "/ˈhæb.ə.tæt/", pos: "noun", vietnamese: "môi trường sống tự nhiên", example: "Wetlands provide an essential habitat for migrating ducks." },
-      { word: "gentle", ipa: "/ˈdʒen.təl/", pos: "adj", vietnamese: "hiền lành, dịu dàng", example: "Elephants are surprisingly gentle giant animals in forests." },
+      { word: "puppy", ipa: "/ˈpʌp.i/", pos: "noun", vietnamese: "chú chó con", detailMeaning: "Chú chó con còn nhỏ tuổi cần được huấn luyện nhẹ nhàng và chăm sóc chu đáo.", collocations: ["adopt a puppy","playful puppy"], example: "Our playful brown puppy chases yellow butterflies every morning." },
+      { word: "shelter", ipa: "/ˈʃel.tɚ/", pos: "noun", vietnamese: "trại cứu hộ thú cưng", detailMeaning: "Trung tâm cứu hộ chăm sóc chó mèo lạc chủ trước khi tìm mái ấm mới, hoặc mái che tránh mưa gió.", collocations: ["animal shelter","seek shelter"], example: "My family adopted a fluffy golden puppy from the neighborhood shelter." },
+      { word: "habitat", ipa: "/ˈhæb.ə.tæt/", pos: "noun", vietnamese: "môi trường sống tự nhiên", detailMeaning: "Môi trường tự nhiên nơi một loài động vật hoặc thực vật sinh trưởng và phát triển ổn định.", collocations: ["natural habitat","protect wildlife habitat"], example: "Wetlands provide an essential habitat for migrating ducks." },
+      { word: "gentle", ipa: "/ˈdʒen.təl/", pos: "adj", vietnamese: "hiền lành, dịu dàng", detailMeaning: "Tính cách ôn hòa, cử chỉ nhẹ nhàng hoặc cách chăm sóc êm dịu không gây tổn thương.", collocations: ["gentle reminder","gentle nature"], example: "Elephants are surprisingly gentle giant animals in forests." },
+    ],
+    grammarNotes: [
+      {
+        title: "Liên từ tương phản / nhượng bộ (while)",
+        explanation: "Từ nối \"while\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Graceful white swans glide quietly while bright parrots chatter overhead.",
+        sentenceId: "s_shadow_rm_u12_animals_6",
+      },
+      {
+        title: "So sánh hơn nhấn mạnh (smarter than)",
+        explanation: "Cấu trúc \"smarter than\" làm nổi bật mức độ chênh lệch giữa hai lựa chọn hoặc sự cải thiện rõ rệt trước và sau khi thay đổi.",
+        example: "Dolphins are much smarter than most fish and leap playfully above ocean waves.",
+        sentenceId: "s_shadow_rm_u12_animals_7",
+      },
     ],
     sentences: [
       { speaker: "Bao", text: "People call dogs man's best friend because they stay loyal through every season.", vietnamese: "Người ta gọi chó là người bạn thân nhất vì chúng luôn trung thành qua mọi mùa.", ipa: "/ˈpiːpəl kɔːl dɒɡz mænz best frend bɪˈkɔːz ðeɪ steɪ ˈlɔɪəl θruː ˈevəri ˈsiːzən./" },
@@ -799,10 +995,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A2", "Appearance", "Body", "Roadmap"],
     vocab: [
-      { word: "curly", ipa: "/ˈkɜːr.li/", pos: "adj", vietnamese: "xoăn (tóc)", example: "He has thick curly brown hair and bright eyes." },
-      { word: "shoulder", ipa: "/ˈʃoʊl.dɚ/", pos: "noun", vietnamese: "bờ vai", example: "She carried a leather backpack over one shoulder." },
-      { word: "athletic", ipa: "/æθˈlet̬.ɪk/", pos: "adj", vietnamese: "khỏe khoắn, dáng thể thao", example: "Daily swimming keeps his shoulders broad and athletic." },
-      { word: "clean-shaven", ipa: "/ˌkliːnˈʃeɪ.vən/", pos: "adj", vietnamese: "cạo râu nhẵn nhụi", example: "Leo wears round glasses and keeps his cheeks clean-shaven." },
+      { word: "curly", ipa: "/ˈkɜːr.li/", pos: "adj", vietnamese: "xoăn (tóc)", detailMeaning: "Mái tóc uốn lọn xoăn tự nhiên thành nhiều vòng sóng bồng bềnh.", collocations: ["curly hair","soft curly locks"], example: "He has thick curly brown hair and bright eyes." },
+      { word: "shoulder", ipa: "/ˈʃoʊl.dɚ/", pos: "noun", vietnamese: "bờ vai", detailMeaning: "Phần vai nối giữa cổ và cánh tay; nghĩa giao thông là lề đường khẩn cấp trên cao tốc.", collocations: ["shoulder pain","hard shoulder"], example: "She carried a leather backpack over one shoulder." },
+      { word: "athletic", ipa: "/æθˈlet̬.ɪk/", pos: "adj", vietnamese: "khỏe khoắn, dáng thể thao", detailMeaning: "Có vóc dáng khỏe mạnh, năng động hoặc được thiết kế chuyên dụng cho vận động thể thao.", collocations: ["athletic build","athletic wear"], example: "Daily swimming keeps his shoulders broad and athletic." },
+      { word: "clean-shaven", ipa: "/ˌkliːnˈʃeɪ.vən/", pos: "adj", vietnamese: "cạo râu nhẵn nhụi", detailMeaning: "Khuôn mặt cạo râu ria gọn gàng sạch sẽ, tạo cảm giác chỉn chu lịch sự.", collocations: ["clean-shaven look","stay clean-shaven"], example: "Leo wears round glasses and keeps his cheeks clean-shaven." },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu hỏi gián tiếp / Mệnh đề danh ngữ (Indirect Question)",
+        explanation: "Trong phần \"tell me what Leo looks like from head to t...\", chủ ngữ đứng trước động từ theo trật tự câu trần thuật thay vì đảo trợ động từ như câu hỏi trực tiếp.",
+        example: "No problem, tell me what Leo looks like from head to toe.",
+        sentenceId: "s_listen_rm_u13_body_2",
+      },
+      {
+        title: "Danh động từ V-ing sau giới từ (for helping)",
+        explanation: "Sau giới từ trong cụm \"for helping\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "Thank you for helping me spot my cousin Leo near the south exit.",
+        sentenceId: "s_listen_rm_u13_body_1",
+      },
     ],
     sentences: [
       { speaker: "Long", text: "Thank you for helping me spot my cousin Leo near the south exit.", vietnamese: "Cảm ơn cậu đã giúp tớ tìm cậu em họ Leo gần lối ra phía nam.", ipa: "/θæŋk juː fɔːr ˈhelpɪŋ miː spɑːt maɪ ˈkʌzən ˈliːoʊ nɪr ðə saʊθ ˈeɡzɪt./" },
@@ -813,7 +1023,7 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
       { speaker: "Hana", text: "Does he wear silver glasses or have a beard around his mouth?", vietnamese: "Cậu ấy có đeo kính gọng bạc hay để râu quanh miệng không?", ipa: "/dʌz hiː wer ˈsɪlvər ˈɡlæsəz ɔːr hæv ə bɪrd ərˈaʊnd hɪz maʊθ?/" },
       { speaker: "Long", text: "He wears round black glasses and keeps his cheeks clean-shaven.", vietnamese: "Cậu ấy đeo kính tròn gọng đen và luôn cạo râu nhẵn nhụi hai bên má.", ipa: "/hiː werz raʊnd blæk ˈɡlæsəz ənd kiːps hɪz tʃiːks kliːn ˈʃeɪvən./" },
       { speaker: "Hana", text: "Wait, I see a young man rubbing his tired neck beside the clock.", vietnamese: "Khoan đã, tớ thấy một thanh niên đang xoa cổ mỏi cạnh chiếc đồng hồ kìa.", ipa: "/weɪt, aɪ siː ə jʌŋ mæn ˈrʌbɪŋ hɪz ˈtaɪərd nek bɪˈsaɪd ðə klɑːk./" },
-      { speaker: "Long", text: "Look at the small scar on his left elbow—that must be Leo!", vietnamese: "Nhìn vết sẹo nhỏ ở khuỷu tay trái kìa—chắc chắn là Leo rồi!", ipa: "/lʊk æt ðə smɔːl skɑːr ɑːn hɪz left ˈelˌboʊ, ðæt mʌst biː ˈliːoʊ!/" },
+      { speaker: "Long", text: "Look at the small scar on his left elbow, that must be Leo!", vietnamese: "Nhìn vết sẹo nhỏ ở khuỷu tay trái kìa, chắc chắn là Leo rồi!", ipa: "/lʊk æt ðə smɔːl skɑːr ɑːn hɪz left ˈelˌboʊ, ðæt mʌst biː ˈliːoʊ!/" },
       { speaker: "Hana", text: "Wave both hands high so he notices our cheerful smiles right away.", vietnamese: "Giơ cao cả hai tay vẫy đi để cậu ấy nhìn thấy nụ cười rạng rỡ của tụi mình ngay.", ipa: "/weɪv boʊθ hændz haɪ soʊ hiː ˈnoʊtəsəz ˈaʊər ˈtʃɪrfəl smaɪlz raɪt əˈweɪ./" },
     ],
     quizzes: [
@@ -846,10 +1056,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-GB",
     tags: ["A2", "Clothes", "Fashion", "Roadmap"],
     vocab: [
-      { word: "fitting room", ipa: "/ˈfɪt.ɪŋ ruːm/", pos: "noun", vietnamese: "phòng thử đồ", example: "You may take up to five garments into the fitting room." },
-      { word: "jacket", ipa: "/ˈdʒæk.ɪt/", pos: "noun", vietnamese: "áo khoác ngắn", example: "This lightweight denim jacket fits my shoulders nicely." },
-      { word: "belt", ipa: "/belt/", pos: "noun", vietnamese: "thắt lưng", example: "A brown leather belt matches those formal trousers." },
-      { word: "trousers", ipa: "/ˈtraʊ.zɚz/", pos: "noun", vietnamese: "quần tây / quần dài", example: "Do you carry size medium in dark gray trousers?" },
+      { word: "fitting room", ipa: "/ˈfɪt.ɪŋ ruːm/", pos: "noun", vietnamese: "phòng thử đồ", detailMeaning: "Khu vực phòng kín có gương soi tại cửa hàng quần áo để khách mặc thử đồ trước khi mua.", collocations: ["try on in the fitting room","nearest fitting room"], example: "You may take up to five garments into the fitting room." },
+      { word: "jacket", ipa: "/ˈdʒæk.ɪt/", pos: "noun", vietnamese: "áo khoác ngắn", detailMeaning: "Áo khoác dài ngang hông giúp giữ ấm cơ thể hoặc tạo phong thái gọn gàng khi ra ngoài.", collocations: ["waterproof jacket","zip up a jacket"], example: "This lightweight denim jacket fits my shoulders nicely." },
+      { word: "belt", ipa: "/belt/", pos: "noun", vietnamese: "thắt lưng", detailMeaning: "Thắt lưng đeo quần hoặc dây đai an toàn bảo vệ hành khách khi máy bay cất và hạ cánh.", collocations: ["fasten your belt","leather belt"], example: "A brown leather belt matches those formal trousers." },
+      { word: "trousers", ipa: "/ˈtraʊ.zɚz/", pos: "noun", vietnamese: "quần tây / quần dài", detailMeaning: "Quần tây dài may ống đứng lịch sự dùng trong môi trường công sở hoặc trang phục đi làm (Anh-Anh).", collocations: ["tailored trousers","pair of trousers"], example: "Do you carry size medium in dark gray trousers?" },
+    ],
+    grammarNotes: [
+      {
+        title: "Liên từ tương phản / nhượng bộ (though)",
+        explanation: "Từ nối \"though\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Hmm, the sleeves fit great, though the waist feels a tiny bit loose.",
+        sentenceId: "s_listen_rm_u14_clothes_6",
+      },
+      {
+        title: "Lời đề nghị lịch sự với \"May I\"",
+        explanation: "Cấu trúc \"May I...\" giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.",
+        example: "What a nice match! May I also grab two pairs of cotton socks?",
+        sentenceId: "s_listen_rm_u14_clothes_8",
+      },
     ],
     sentences: [
       { speaker: "Clerk", text: "Welcome to Urban Style, are you looking for formal shirts or casual clothes?", vietnamese: "Chào mừng tới Urban Style, bạn đang tìm áo sơ mi lịch sự hay đồ mặc thường ngày ạ?", ipa: "/ˈwelkəm tuː ˈɜːbən staɪl, ɑː juː ˈlʊkɪŋ fɔː ˈfɔːməl ʃɜːts ɔː ˈkæʒəwəl kləʊðz?/" },
@@ -893,10 +1117,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A2", "Shadowing", "Clothes", "Packing", "Roadmap"],
     vocab: [
-      { word: "raincoat", ipa: "/ˈreɪn.koʊt/", pos: "noun", vietnamese: "áo mưa", example: "Pack a foldable raincoat whenever spring clouds gather." },
-      { word: "sunglasses", ipa: "/ˈsʌnˌɡlæs.ɪz/", pos: "noun", vietnamese: "kính râm", example: "Put sunglasses inside a hard case so the lenses stay safe." },
-      { word: "sweater", ipa: "/ˈswet̬.ɚ/", pos: "noun", vietnamese: "áo len chui đầu", example: "A cozy knit sweater keeps evening mountain breezes out." },
-      { word: "scarf", ipa: "/skɑːrf/", pos: "noun", vietnamese: "khăn choàng cổ", example: "One silk scarf transforms a simple black dinner dress." },
+      { word: "raincoat", ipa: "/ˈreɪn.koʊt/", pos: "noun", vietnamese: "áo mưa", detailMeaning: "Áo khoác chống thấm nước mặc ngoài để đi dưới trời mưa mà không bị ướt quần áo bên trong.", collocations: ["pack a raincoat","waterproof raincoat"], example: "Pack a foldable raincoat whenever spring clouds gather." },
+      { word: "sunglasses", ipa: "/ˈsʌnˌɡlæs.ɪz/", pos: "noun", vietnamese: "kính râm", detailMeaning: "Kính râm có tròng chống tia cực tím bảo vệ mắt khi di chuyển ngoài trời nắng gắt.", collocations: ["put on sunglasses","polarized sunglasses"], example: "Put sunglasses inside a hard case so the lenses stay safe." },
+      { word: "sweater", ipa: "/ˈswet̬.ɚ/", pos: "noun", vietnamese: "áo len chui đầu", detailMeaning: "Áo len dài tay mặc tròng qua đầu giúp giữ ấm cơ thể vào những ngày thu đông se lạnh.", collocations: ["knitted sweater","warm wool sweater"], example: "A cozy knit sweater keeps evening mountain breezes out." },
+      { word: "scarf", ipa: "/skɑːrf/", pos: "noun", vietnamese: "khăn choàng cổ", detailMeaning: "Khăn len hoặc lụa quàng quanh cổ để giữ ấm vào mùa lạnh hoặc làm phụ kiện thời trang.", collocations: ["wool scarf","wrap a scarf"], example: "One silk scarf transforms a simple black dinner dress." },
+    ],
+    grammarNotes: [
+      {
+        title: "Liên từ tương phản / nhượng bộ (instead of)",
+        explanation: "Từ nối \"instead of\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Always roll lightweight T-shirts tightly instead of folding bulky sweaters flat.",
+        sentenceId: "s_shadow_rm_u14_clothes_2",
+      },
+      {
+        title: "Danh động từ V-ing sau giới từ (instead of folding)",
+        explanation: "Sau giới từ trong cụm \"instead of folding\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "Always roll lightweight T-shirts tightly instead of folding bulky sweaters flat.",
+        sentenceId: "s_shadow_rm_u14_clothes_2",
+      },
     ],
     sentences: [
       { speaker: "Linh", text: "Packing clothes for four changing climates inside one carry-on takes clever planning.", vietnamese: "Xếp quần áo cho bốn kiểu thời tiết vào một vali xách tay đòi hỏi tính toán khéo léo.", ipa: "/ˈpækɪŋ kloʊðz fɔːr fɔːr ˈtʃeɪndʒɪŋ ˈklaɪməts ˌɪnˈsaɪd wʌn ˈkæri ɑːn teɪks ˈklevər ˈplænɪŋ./" },
@@ -940,10 +1178,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A2", "Transportation", "Train", "Subway", "Roadmap"],
     vocab: [
-      { word: "platform", ipa: "/ˈplæt.fɔːrm/", pos: "noun", vietnamese: "sân ga (đường tàu)", example: "The express train departs smoothly from platform four." },
-      { word: "return ticket", ipa: "/rɪˈtɜːrn ˈtɪk.ɪt/", pos: "noun", vietnamese: "vé khứ hồi", example: "Buying a return ticket costs less than two single fares." },
-      { word: "subway", ipa: "/ˈsʌb.weɪ/", pos: "noun", vietnamese: "tàu điện ngầm", example: "We rode the subway downtown to skip rush-hour traffic." },
-      { word: "ferry", ipa: "/ˈfer.i/", pos: "noun", vietnamese: "phà chở khách", example: "Tourists enjoy ocean breezes on the harbor ferry." },
+      { word: "platform", ipa: "/ˈplæt.fɔːrm/", pos: "noun", vietnamese: "sân ga (đường tàu)", detailMeaning: "Sân ga lên tàu hỏa, tàu điện ngầm; hoặc nền tảng phần mềm kỹ thuật số kết nối người dùng.", collocations: ["platform number three","online platform"], example: "The express train departs smoothly from platform four." },
+      { word: "return ticket", ipa: "/rɪˈtɜːrn ˈtɪk.ɪt/", pos: "noun", vietnamese: "vé khứ hồi", detailMeaning: "Vé tàu xe hoặc máy bay bao gồm cả lượt đi và lượt về trên cùng một mã đặt chỗ.", collocations: ["book a return ticket","open return ticket"], example: "Buying a return ticket costs less than two single fares." },
+      { word: "subway", ipa: "/ˈsʌb.weɪ/", pos: "noun", vietnamese: "tàu điện ngầm", detailMeaning: "Hệ thống tàu điện ngầm chạy tốc độ cao dưới lòng đất giúp tránh kẹt xe giờ cao điểm đô thị.", collocations: ["take the subway","nearest subway station"], example: "We rode the subway downtown to skip rush-hour traffic." },
+      { word: "ferry", ipa: "/ˈfer.i/", pos: "noun", vietnamese: "phà chở khách", detailMeaning: "Tàu thủy chuyên chở hành khách, xe cộ qua lại giữa hai bờ sông hoặc giữa đất liền và đảo.", collocations: ["catch the ferry","ferry terminal"], example: "Tourists enjoy ocean breezes on the harbor ferry." },
+    ],
+    grammarNotes: [
+      {
+        title: "Động từ khuyết thiếu chỉ nghĩa vụ / lời khuyên (Should)",
+        explanation: "Cụm \"Should I\" dùng \"Should\" để nêu khuyến nghị hợp lý, nhắc nhở quy định bắt buộc hoặc bày tỏ nhu cầu cần thiết.",
+        example: "Should I transfer onto the green subway line once I reach Central Plaza?",
+        sentenceId: "s_listen_rm_u16_transport_5",
+      },
+      {
+        title: "So sánh hơn nhấn mạnh (more tram)",
+        explanation: "Cấu trúc \"more tram\" làm nổi bật mức độ chênh lệch giữa hai lựa chọn hoặc sự cải thiện rõ rệt trước và sau khi thay đổi.",
+        example: "Only if your hotel lies west, otherwise simply ride two more tram stops.",
+        sentenceId: "s_listen_rm_u16_transport_6",
+      },
     ],
     sentences: [
       { speaker: "Duc", text: "Excuse me, does the express bus stop outside the central railway station?", vietnamese: "Xin lỗi, xe buýt nhanh có dừng ngay trước cổng nhà ga trung tâm không ạ?", ipa: "/ɪkˈskjuːs miː, dʌz ði ɪkˈspres bʌs stɑːp ˈaʊtˈsaɪd ðə ˈsentrəl ˈreɪlˌweɪ ˈsteɪʃən?/" },
@@ -987,10 +1239,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-AU",
     tags: ["A2", "Shadowing", "Transportation", "Commuting", "Roadmap"],
     vocab: [
-      { word: "passenger", ipa: "/ˈpæs.ən.dʒɚ/", pos: "noun", vietnamese: "hành khách", example: "Every passenger taps a smart card before entering." },
-      { word: "intersection", ipa: "/ˌɪn.tɚˈsek.ʃən/", pos: "noun", vietnamese: "ngã tư giao lộ", example: "Wait for green pedestrian lights at every intersection." },
-      { word: "subway", ipa: "/ˈsʌb.weɪ/", pos: "noun", vietnamese: "tàu điện ngầm", example: "Taking the underground subway saves thirty minutes in heavy rain." },
-      { word: "scooter", ipa: "/ˈskuː.tɚ/", pos: "noun", vietnamese: "xe điện / xe ga nhỏ", example: "Fasten your strap carefully when riding an electric scooter." },
+      { word: "passenger", ipa: "/ˈpæs.ən.dʒɚ/", pos: "noun", vietnamese: "hành khách", detailMeaning: "Hành khách mua vé di chuyển trên máy bay, tàu hỏa, xe buýt hoặc xe ô tô cá nhân.", collocations: ["airline passenger","priority passenger"], example: "Every passenger taps a smart card before entering." },
+      { word: "intersection", ipa: "/ˌɪn.tɚˈsek.ʃən/", pos: "noun", vietnamese: "ngã tư giao lộ", detailMeaning: "Nút giao ngã ba, ngã tư nơi hai hay nhiều tuyến phố giao cắt nhau, thường có đèn tín hiệu.", collocations: ["busy intersection","at the next intersection"], example: "Wait for green pedestrian lights at every intersection." },
+      { word: "subway", ipa: "/ˈsʌb.weɪ/", pos: "noun", vietnamese: "tàu điện ngầm", detailMeaning: "Hệ thống tàu điện ngầm chạy tốc độ cao dưới lòng đất giúp tránh kẹt xe giờ cao điểm đô thị.", collocations: ["take the subway","nearest subway station"], example: "Taking the underground subway saves thirty minutes in heavy rain." },
+      { word: "scooter", ipa: "/ˈskuː.tɚ/", pos: "noun", vietnamese: "xe điện / xe ga nhỏ", detailMeaning: "Xe trượt điện hai bánh gọn nhẹ hoặc xe tay ga dùng di chuyển quãng ngắn trong đô thị.", collocations: ["electric scooter","rent a scooter"], example: "Fasten your strap carefully when riding an electric scooter." },
+    ],
+    grammarNotes: [
+      {
+        title: "Liên từ tương phản / nhượng bộ (while)",
+        explanation: "Từ nối \"while\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Stand politely behind the yellow safety line while metro trains pull into stations.",
+        sentenceId: "s_shadow_rm_u16_transport_2",
+      },
+      {
+        title: "Danh động từ V-ing sau giới từ (Before entering)",
+        explanation: "Sau giới từ trong cụm \"Before entering\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "Before entering a licensed taxi, check the meter and buckle your seatbelt.",
+        sentenceId: "s_shadow_rm_u16_transport_5",
+      },
     ],
     sentences: [
       { speaker: "Trang", text: "Every workday morning starts smoothly when we catch the seven o'clock city bus.", vietnamese: "Mỗi sáng đi làm đều suôn sẻ khi chúng ta bắt kịp chuyến xe buýt bảy giờ.", ipa: "/ˈevəri ˈwɜːkˌdeɪ ˈmɔːnɪŋ stɑːts ˈsmuːðli wen wiː kætʃ ðə ˈsevən əˈklɒk ˈsɪti bʌs./" },
@@ -1034,10 +1300,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-GB",
     tags: ["A2", "Weather", "Climate", "Forecast", "Roadmap"],
     vocab: [
-      { word: "forecast", ipa: "/ˈfɔː.kæst/", pos: "noun", vietnamese: "dự báo (thời tiết)", example: "Always check the mountain forecast before pitching tents." },
-      { word: "breeze", ipa: "/briːz/", pos: "noun", vietnamese: "làn gió nhẹ", example: "A cool ocean breeze dried our wet beach towels." },
-      { word: "umbrella", ipa: "/ʌmˈbrel.ə/", pos: "noun", vietnamese: "cái ô, cây dù", example: "Carry a sturdy black umbrella during stormy afternoons." },
-      { word: "sunshine", ipa: "/ˈsʌn.ʃaɪn/", pos: "noun", vietnamese: "ánh nắng mặt trời", example: "Warm spring sunshine woke the garden wildflowers early." },
+      { word: "forecast", ipa: "/ˈfɔː.kæst/", pos: "noun", vietnamese: "dự báo (thời tiết)", detailMeaning: "Bản dự báo thời tiết ngắn hạn hoặc báo cáo ước lượng nhu cầu tiêu thụ hàng hóa quý tới.", collocations: ["weather forecast","demand forecast"], example: "Always check the mountain forecast before pitching tents." },
+      { word: "breeze", ipa: "/briːz/", pos: "noun", vietnamese: "làn gió nhẹ", detailMeaning: "Làn gió nhẹ thổi thoảng qua mang lại cảm giác thoáng mát dễ chịu.", collocations: ["cool breeze","gentle breeze"], example: "A cool ocean breeze dried our wet beach towels." },
+      { word: "umbrella", ipa: "/ʌmˈbrel.ə/", pos: "noun", vietnamese: "cái ô, cây dù", detailMeaning: "Chiếc ô cầm tay bật mở giúp che mưa rào hoặc nắng gắt khi đi bộ ngoài trời.", collocations: ["bring an umbrella","open an umbrella"], example: "Carry a sturdy black umbrella during stormy afternoons." },
+      { word: "sunshine", ipa: "/ˈsʌn.ʃaɪn/", pos: "noun", vietnamese: "ánh nắng mặt trời", detailMeaning: "Ánh nắng mặt trời ấm áp chiếu rọi mang lại bầu không khí rạng rỡ tươi vui.", collocations: ["morning sunshine","step out into the sunshine"], example: "Warm spring sunshine woke the garden wildflowers early." },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu bị động (is expected)",
+        explanation: "Dạng bị động \"is expected\" đưa sự việc hoặc đối tượng được xử lý làm trọng tâm câu nhằm tạo giọng điệu khách quan, chuyên nghiệp.",
+        example: "Right, heavy pouring rain is expected on Sunday morning with chilly winds.",
+        sentenceId: "s_listen_rm_u17_weather_6",
+      },
+      {
+        title: "Liên từ tương phản / nhượng bộ (while)",
+        explanation: "Từ nối \"while\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Smart plan, enjoying clear sunshine while respecting nature keeps trips safe.",
+        sentenceId: "s_listen_rm_u17_weather_10",
+      },
     ],
     sentences: [
       { speaker: "Khang", text: "Did you watch this morning's television weather forecast for the valley?", vietnamese: "Cậu đã xem bản tin dự báo thời tiết sáng nay trên tivi cho khu vực thung lũng chưa?", ipa: "/dɪd juː wɒtʃ ðɪs ˈmɔːnɪŋz ˈteləˌvɪʒən ˈweðə ˈfɔːˌkæst fɔː ðə ˈvæli?/" },
@@ -1081,10 +1361,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A2", "Shadowing", "Shopping", "Prices", "Roadmap"],
     vocab: [
-      { word: "discount", ipa: "/ˈdɪs.kaʊnt/", pos: "noun", vietnamese: "giảm giá, chiết khấu", example: "Students receive a ten percent discount on backpacks." },
-      { word: "contactless", ipa: "/ˈkɑːn.tækt.ləs/", pos: "adj", vietnamese: "thanh toán không tiếp xúc", example: "Do you accept contactless debit cards at this counter?" },
-      { word: "receipt", ipa: "/rɪˈsiːt/", pos: "noun", vietnamese: "hóa đơn mua hàng", example: "Keep your printed purchase receipt for exchanges within seven days." },
-      { word: "exchange", ipa: "/ɪksˈtʃeɪndʒ/", pos: "noun", vietnamese: "chính sách đổi trả hàng", example: "Could you explain your store exchange and return rules?" },
+      { word: "discount", ipa: "/ˈdɪs.kaʊnt/", pos: "noun", vietnamese: "giảm giá, chiết khấu", detailMeaning: "Phần trăm hoặc số tiền giảm trừ trực tiếp khỏi giá niêm yết trong chương trình ưu đãi.", collocations: ["seasonal discount","apply a discount"], example: "Students receive a ten percent discount on backpacks." },
+      { word: "contactless", ipa: "/ˈkɑːn.tækt.ləs/", pos: "adj", vietnamese: "thanh toán không tiếp xúc", detailMeaning: "Hình thức thanh toán không chạm chỉ cần đưa thẻ chip hoặc điện thoại lại gần thiết bị đọc.", collocations: ["contactless tap","contactless payment"], example: "Do you accept contactless debit cards at this counter?" },
+      { word: "receipt", ipa: "/rɪˈsiːt/", pos: "noun", vietnamese: "hóa đơn mua hàng", detailMeaning: "Biên lai giấy hoặc hóa đơn điện tử chứng minh giao dịch thanh toán thành công làm căn cứ đổi trả.", collocations: ["keep your receipt","digital receipt"], example: "Keep your printed purchase receipt for exchanges within seven days." },
+      { word: "exchange", ipa: "/ɪksˈtʃeɪndʒ/", pos: "noun", vietnamese: "chính sách đổi trả hàng", detailMeaning: "Thủ tục đổi sang kích cỡ, màu sắc hoặc sản phẩm khác thay vì hoàn tiền tại quầy bán lẻ.", collocations: ["exchange policy","make an exchange"], example: "Could you explain your store exchange and return rules?" },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu hỏi gián tiếp / Mệnh đề danh ngữ (Indirect Question)",
+        explanation: "Trong phần \"check whether there is any weekend discoun...\", chủ ngữ đứng trước động từ theo trật tự câu trần thuật thay vì đảo trợ động từ như câu hỏi trực tiếp.",
+        example: "Could you check whether there is any weekend discount on gift sets?",
+        sentenceId: "s_shadow_rm_u18_shopping_2",
+      },
+      {
+        title: "Lời đề nghị lịch sự với \"could you\"",
+        explanation: "Cấu trúc \"could you...\" giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.",
+        example: "Before I leave, could you explain your store exchange and return rules?",
+        sentenceId: "s_shadow_rm_u18_shopping_6",
+      },
     ],
     sentences: [
       { speaker: "Shopper", text: "Excuse me, how much does this ceramic travel mug cost today?", vietnamese: "Xin lỗi, chiếc cốc giữ nhiệt bằng gốm này hôm nay giá bao nhiêu vậy ạ?", ipa: "/ɪkˈskjuːs miː, haʊ mʌtʃ dʌz ðɪs sərˈæmɪk ˈtrævəl mʌɡ kɑːst təˈdeɪ?/" },
@@ -1128,10 +1422,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A2", "School", "Stationery", "Subjects", "Roadmap"],
     vocab: [
-      { word: "dictionary", ipa: "/ˈdɪk.ʃən.er.i/", pos: "noun", vietnamese: "từ điển", example: "Keep a compact pocket dictionary on your study shelf." },
-      { word: "calculator", ipa: "/ˈkæl.kjə.leɪ.t̬ɚ/", pos: "noun", vietnamese: "máy tính bỏ túi", example: "Students must bring a scientific calculator for math tests." },
-      { word: "revision", ipa: "/rɪˈvɪʒ.ən/", pos: "noun", vietnamese: "việc ôn tập bài thi", example: "Tidy notes today make final exam revision much easier." },
-      { word: "highlighter", ipa: "/ˈhaɪ.laɪ.t̬ɚ/", pos: "noun", vietnamese: "bút dạ quang đánh dấu", example: "Use a pastel highlighter to mark key history dates." },
+      { word: "dictionary", ipa: "/ˈdɪk.ʃən.er.i/", pos: "noun", vietnamese: "từ điển", detailMeaning: "Từ điển giấy hoặc ứng dụng tra cứu phát âm, từ loại, nghĩa và ví dụ sử dụng từ vựng.", collocations: ["look up in a dictionary","bilingual dictionary"], example: "Keep a compact pocket dictionary on your study shelf." },
+      { word: "calculator", ipa: "/ˈkæl.kjə.leɪ.t̬ɚ/", pos: "noun", vietnamese: "máy tính bỏ túi", detailMeaning: "Thiết bị cầm tay hoặc tiện ích kỹ thuật số thực hiện nhanh các phép tính toán học và tài chính.", collocations: ["scientific calculator","use a calculator"], example: "Students must bring a scientific calculator for math tests." },
+      { word: "revision", ipa: "/rɪˈvɪʒ.ən/", pos: "noun", vietnamese: "việc ôn tập bài thi", detailMeaning: "Quá trình ôn tập củng cố kiến thức trước kỳ thi hoặc bản chỉnh sửa cập nhật tài liệu.", collocations: ["exam revision","final revision"], example: "Tidy notes today make final exam revision much easier." },
+      { word: "highlighter", ipa: "/ˈhaɪ.laɪ.t̬ɚ/", pos: "noun", vietnamese: "bút dạ quang đánh dấu", detailMeaning: "Bút dạ màu huỳnh quang dùng để tô nổi bật ý chính trong sách giáo khoa hoặc tài liệu ôn tập.", collocations: ["yellow highlighter","mark with a highlighter"], example: "Use a pastel highlighter to mark key history dates." },
+    ],
+    grammarNotes: [
+      {
+        title: "Danh động từ V-ing sau giới từ (for reading)",
+        explanation: "Sau giới từ trong cụm \"for reading\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "Sure, I also borrowed an illustrated English dictionary for reading class.",
+        sentenceId: "s_listen_rm_u19_school_8",
+      },
+      {
+        title: "Động từ khuyết thiếu chỉ nghĩa vụ / lời khuyên (have to)",
+        explanation: "Cụm \"have to hand\" dùng \"have to\" để nêu khuyến nghị hợp lý, nhắc nhở quy định bắt buộc hoặc bày tỏ nhu cầu cần thiết.",
+        example: "Do we have to hand in the geography map essay before lunchtime?",
+        sentenceId: "s_listen_rm_u19_school_5",
+      },
     ],
     sentences: [
       { speaker: "Minh", text: "Did you pack your pencil case and blue geometry ruler for tomorrow?", vietnamese: "Cậu đã xếp hộp bút và thước kẻ hình học màu xanh cho ngày mai chưa?", ipa: "/dɪd juː pæk jɔːr ˈpensəl keɪs ənd bluː dʒiˈɑːmətri ˈruːlər fɔːr təˈmɑːˌroʊ?/" },
@@ -1175,10 +1483,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-AU",
     tags: ["A2", "Jobs", "Occupations", "Roadmap"],
     vocab: [
-      { word: "architect", ipa: "/ˈɑːr.kə.tekt/", pos: "noun", vietnamese: "kiến trúc sư", example: "An architect designs safe, sunlit homes and schools." },
-      { word: "blueprints", ipa: "/ˈbluː.prɪnts/", pos: "noun", vietnamese: "bản vẽ thiết kế kỹ thuật", example: "Architects review computer blueprints before visiting construction sites." },
-      { word: "paramedic", ipa: "/ˌpeə.əˈmed.ɪk/", pos: "noun", vietnamese: "nhân viên y tế cấp cứu", example: "Our neighbor became a paramedic to help injured drivers fast." },
-      { word: "colleague", ipa: "/ˈkɒ.liːɡ/", pos: "noun", vietnamese: "đồng nghiệp", example: "Every colleague shares helpful ideas during team lunches." },
+      { word: "architect", ipa: "/ˈɑːr.kə.tekt/", pos: "noun", vietnamese: "kiến trúc sư", detailMeaning: "Chuyên gia thiết kế bản vẽ công trình xây dựng hoặc kiến trúc tổng thể cho hệ thống phần mềm.", collocations: ["lead architect","software architect"], example: "An architect designs safe, sunlit homes and schools." },
+      { word: "blueprints", ipa: "/ˈbluː.prɪnts/", pos: "noun", vietnamese: "bản vẽ thiết kế kỹ thuật", detailMeaning: "Hệ thống bản vẽ kỹ thuật chi tiết mô tả kết cấu, kích thước và vị trí lắp đặt của công trình.", collocations: ["review the blueprints","revised blueprints"], example: "Architects review computer blueprints before visiting construction sites." },
+      { word: "paramedic", ipa: "/ˌpeə.əˈmed.ɪk/", pos: "noun", vietnamese: "nhân viên y tế cấp cứu", detailMeaning: "Chuyên viên cấp cứu ngoại viện có kỹ năng sơ cứu nâng cao trên xe cứu thương trước khi nhập viện.", collocations: ["trained paramedic","call a paramedic"], example: "Our neighbor became a paramedic to help injured drivers fast." },
+      { word: "colleague", ipa: "/ˈkɒ.liːɡ/", pos: "noun", vietnamese: "đồng nghiệp", detailMeaning: "Đồng nghiệp làm việc chung phòng ban hoặc phối hợp cùng dự án trong công ty.", collocations: ["senior colleague","trusted colleague"], example: "Every colleague shares helpful ideas during team lunches." },
+    ],
+    grammarNotes: [
+      {
+        title: "Liên từ tương phản / nhượng bộ (though)",
+        explanation: "Từ nối \"though\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Both, though her colleagues check structural safety with civil engineers daily.",
+        sentenceId: "s_listen_rm_u20_jobs_4",
+      },
+      {
+        title: "Danh động từ V-ing sau giới từ (after finishing)",
+        explanation: "Sau giới từ trong cụm \"after finishing\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "Truthfully, I hope to become a software developer after finishing university.",
+        sentenceId: "s_listen_rm_u20_jobs_7",
+      },
     ],
     sentences: [
       { speaker: "Tuan", text: "What does your elder sister Nadia do for a living nowadays, Mai?", vietnamese: "Dạo này chị gái Nadia của Mai đang làm công việc gì thế?", ipa: "/wʌt dʌz jɔː ˈeldə ˈsɪstə ˈnædjə duː fɔː ə ˈlɪvɪŋ ˈnaʊəˌdeɪz, maɪ?/" },
@@ -1222,10 +1544,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A2", "Shadowing", "Career", "Interview", "Roadmap"],
     vocab: [
-      { word: "experience", ipa: "/ɪkˈspɪr.i.əns/", pos: "noun", vietnamese: "kinh nghiệm làm việc", example: "Summer cafe work gave me great customer experience." },
-      { word: "spreadsheet", ipa: "/ˈspred.ʃiːt/", pos: "noun", vietnamese: "bảng tính số liệu", example: "I enjoy solving everyday spreadsheet problems for the team." },
-      { word: "punctual", ipa: "/ˈpʌŋk.tʃu.əl/", pos: "adj", vietnamese: "đúng giờ", example: "Managers appreciate punctual interns who prepare early." },
-      { word: "deadlines", ipa: "/ˈded.laɪnz/", pos: "noun", vietnamese: "thời hạn hoàn thành", example: "College projects taught me to meet weekly deadlines calmly." },
+      { word: "experience", ipa: "/ɪkˈspɪr.i.əns/", pos: "noun", vietnamese: "kinh nghiệm làm việc", detailMeaning: "Kiến thức thực tế tích lũy qua quá trình làm việc hoặc cảm nhận tổng thể của khách hàng.", collocations: ["hands-on experience","customer experience"], example: "Summer cafe work gave me great customer experience." },
+      { word: "spreadsheet", ipa: "/ˈspred.ʃiːt/", pos: "noun", vietnamese: "bảng tính số liệu", detailMeaning: "Tệp bảng tính điện tử chứa hàng cột công thức dùng theo dõi chi tiêu, kho hàng và KPI.", collocations: ["update the spreadsheet","shared spreadsheet"], example: "I enjoy solving everyday spreadsheet problems for the team." },
+      { word: "punctual", ipa: "/ˈpʌŋk.tʃu.əl/", pos: "adj", vietnamese: "đúng giờ", detailMeaning: "Tác phong đến hẹn, mở họp hoặc khởi hành đúng giờ chuẩn xác không để người khác phải đợi.", collocations: ["always punctual","punctual departure"], example: "Managers appreciate punctual interns who prepare early." },
+      { word: "deadlines", ipa: "/ˈded.laɪnz/", pos: "noun", vietnamese: "thời hạn hoàn thành", detailMeaning: "Các mốc thời gian chót bắt buộc phải hoàn thành và bàn giao hạng mục dự án đúng cam kết.", collocations: ["meet tight deadlines","miss deadlines"], example: "College projects taught me to meet weekly deadlines calmly." },
+    ],
+    grammarNotes: [
+      {
+        title: "Danh động từ V-ing sau giới từ (for inviting)",
+        explanation: "Sau giới từ trong cụm \"for inviting\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "Good morning! Thank you for inviting me for the junior coordinator role.",
+        sentenceId: "s_shadow_rm_u20_jobs_1",
+      },
+      {
+        title: "Lời đề nghị lịch sự với \"Could you\"",
+        explanation: "Cấu trúc \"Could you...\" giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.",
+        example: "Could you share how a morning training session works for new hires?",
+        sentenceId: "s_shadow_rm_u20_jobs_9",
+      },
     ],
     sentences: [
       { speaker: "Alex", text: "Good morning! Thank you for inviting me for the junior coordinator role.", vietnamese: "Chào buổi sáng! Cảm ơn anh chị đã mời em phỏng vấn vị trí điều phối viên.", ipa: "/ɡʊd ˈmɔːrnɪŋ! θæŋk juː fɔːr ˌɪnˈvaɪtɪŋ miː fɔːr ðə ˈdʒuːnjər koʊˈɔːrdəˌneɪtər roʊl./" },
@@ -1269,10 +1605,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-US",
     tags: ["A2", "Sports", "Hobbies", "PlayGoDo", "Roadmap"],
     vocab: [
-      { word: "badminton", ipa: "/ˈbæd.mɪn.tən/", pos: "noun", vietnamese: "môn cầu lông", example: "We play fast badminton matches after school on Fridays." },
-      { word: "trophy", ipa: "/ˈtroʊ.fi/", pos: "noun", vietnamese: "cúp vô địch", example: "Winning our doubles trophy calls for sweet celebration!" },
-      { word: "stretching", ipa: "/ˈstretʃ.ɪŋ/", pos: "noun", vietnamese: "bài tập giãn cơ", example: "Gentle stretching prevents sore knees after cycling." },
-      { word: "racket", ipa: "/ˈræk.ɪt/", pos: "noun", vietnamese: "chiếc vợt (cầu lông/tennis)", example: "Don't forget to pack your spare badminton racket." },
+      { word: "badminton", ipa: "/ˈbæd.mɪn.tən/", pos: "noun", vietnamese: "môn cầu lông", detailMeaning: "Bộ môn thể thao đánh cầu qua lưới bằng vợt nhẹ, thường chơi đơn hoặc đánh đôi trong nhà.", collocations: ["play badminton","badminton racket"], example: "We play fast badminton matches after school on Fridays." },
+      { word: "trophy", ipa: "/ˈtroʊ.fi/", pos: "noun", vietnamese: "cúp vô địch", detailMeaning: "Chiếc cúp danh dự trao tặng cho đội hoặc cá nhân xuất sắc giành chiến thắng trong giải đấu.", collocations: ["lift the trophy","championship trophy"], example: "Winning our doubles trophy calls for sweet celebration!" },
+      { word: "stretching", ipa: "/ˈstretʃ.ɪŋ/", pos: "noun", vietnamese: "bài tập giãn cơ", detailMeaning: "Các động tác giãn cơ nhẹ nhàng giúp nới lỏng khớp cổ vai gáy trước hoặc sau khi tập luyện.", collocations: ["morning stretching","gentle stretching"], example: "Gentle stretching prevents sore knees after cycling." },
+      { word: "racket", ipa: "/ˈræk.ɪt/", pos: "noun", vietnamese: "chiếc vợt (cầu lông/tennis)", detailMeaning: "Chiếc vợt căng cước dùng đánh bóng trong môn cầu lông, quần vợt hoặc bóng bàn.", collocations: ["spare racket","badminton racket"], example: "Don't forget to pack your spare badminton racket." },
+    ],
+    grammarNotes: [
+      {
+        title: "Động từ chỉ sở thích theo sau bởi V-ing (enjoy during)",
+        explanation: "Sau động từ \"enjoy\" diễn đạt sở thích hoặc thói quen, động từ tiếp theo chia ở dạng V-ing (during) như một danh động từ.",
+        example: "Awesome! What sports do your cousins usually enjoy during summer mornings?",
+        sentenceId: "s_listen_rm_u21_hobbies_4",
+      },
+      {
+        title: "Cấu trúc want to + V0 (want to play)",
+        explanation: "Động từ chỉ mong muốn/sở thích trong \"want to play\" kết hợp trực tiếp với động từ nguyên mẫu có \"to\" để nêu dự định hoặc thói quen yêu thích.",
+        example: "Hey Phuong, do you want to play badminton with our neighbors tomorrow afternoon?",
+        sentenceId: "s_listen_rm_u21_hobbies_1",
+      },
     ],
     sentences: [
       { speaker: "Phat", text: "Hey Phuong, do you want to play badminton with our neighbors tomorrow afternoon?", vietnamese: "Này Phương, chiều mai cậu có muốn đánh cầu lông cùng mấy bạn hàng xóm không?", ipa: "/heɪ fuˈɔːŋ, duː juː wɑːnt tuː pleɪ ˈbædˌmɪntən wɪð ˈaʊər ˈneɪbərz təˈmɑːˌroʊ ˌæftərˈnuːn?/" },
@@ -1316,10 +1666,24 @@ const ROADMAP_AUDIO_SPECS: RoadmapAudioLessonSpec[] = [
     accent: "en-GB",
     tags: ["A2", "Shadowing", "Airport", "Travel", "Roadmap"],
     vocab: [
-      { word: "boarding pass", ipa: "/ˈbɔːr.dɪŋ pæs/", pos: "noun", vietnamese: "thẻ lên máy bay", example: "Hold your paper boarding pass and blue passport ready." },
-      { word: "suitcases", ipa: "/ˈsuːt.keɪ.sɪz/", pos: "noun", vietnamese: "va-li hành lý", example: "Heavier suitcases go into the overhead cabin bin." },
-      { word: "security", ipa: "/sɪˈkjʊə.ə.ti/", pos: "noun", vietnamese: "cửa kiểm tra an ninh", example: "Remove metal coins and laptops before security trays." },
-      { word: "departure", ipa: "/dɪˈpɑː.tʃɚ/", pos: "noun", vietnamese: "giờ khởi hành", example: "Departure screens update gate numbers forty minutes prior." },
+      { word: "boarding pass", ipa: "/ˈbɔːr.dɪŋ pæs/", pos: "noun", vietnamese: "thẻ lên máy bay", detailMeaning: "Thẻ lên tàu bay bản giấy hoặc điện tử ghi rõ cổng khởi hành, giờ lên máy bay và số ghế.", collocations: ["scan your boarding pass","digital boarding pass"], example: "Hold your paper boarding pass and blue passport ready." },
+      { word: "suitcases", ipa: "/ˈsuːt.keɪ.sɪz/", pos: "noun", vietnamese: "va-li hành lý", detailMeaning: "Những chiếc vali kéo đựng quần áo và đồ cá nhân cần ký gửi hoặc mang lên khoang hành lý.", collocations: ["pack two suitcases","check in suitcases"], example: "Heavier suitcases go into the overhead cabin bin." },
+      { word: "security", ipa: "/sɪˈkjʊə.ə.ti/", pos: "noun", vietnamese: "cửa kiểm tra an ninh", detailMeaning: "Cổng kiểm tra an ninh soi chiếu hành lý sân bay hoặc bộ phận bảo vệ an toàn thông tin.", collocations: ["airport security","cybersecurity team"], example: "Remove metal coins and laptops before security trays." },
+      { word: "departure", ipa: "/dɪˈpɑː.tʃɚ/", pos: "noun", vietnamese: "giờ khởi hành", detailMeaning: "Thời điểm tàu, xe khách hoặc máy bay rời bến bắt đầu chuyến hành trình.", collocations: ["departure gate","scheduled departure"], example: "Departure screens update gate numbers forty minutes prior." },
+    ],
+    grammarNotes: [
+      {
+        title: "Cụm Danh động từ làm chủ ngữ (Arriving...)",
+        explanation: "Động từ mở đầu câu \"Arriving...\" được chia ở dạng V-ing để biến cả hành động thành một chủ ngữ số ít đi cùng động từ chính.",
+        example: "Arriving two hours ahead of international departure keeps airport check-in totally calm.",
+        sentenceId: "s_shadow_rm_u24_airport_1",
+      },
+      {
+        title: "Danh động từ V-ing sau giới từ (Before walking)",
+        explanation: "Sau giới từ trong cụm \"Before walking\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "Before walking through airport security scanners, empty water bottles and pull out laptops.",
+        sentenceId: "s_shadow_rm_u24_airport_4",
+      },
     ],
     sentences: [
       { speaker: "Traveler", text: "Arriving two hours ahead of international departure keeps airport check-in totally calm.", vietnamese: "Tới sân bay trước giờ bay quốc tế hai tiếng giúp thủ tục check-in thật ung dung.", ipa: "/əˈaɪvɪŋ tuː ˈaʊəz əˈhed ʌv ˌɪntəˈnæʃənəl dɪˈpɑːtʃə kiːps ˈeəˌpɔːt tʃek ɪn ˈtəʊtəli kɑːm./" },

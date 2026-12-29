@@ -15,7 +15,7 @@ import {
   ExamResultSummary,
   UserExamAnswers,
 } from "@/features/exam-prep/utils/examScoringEngine";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import {
   CachedMultiPageChainResult,
   mergeDedupeById,

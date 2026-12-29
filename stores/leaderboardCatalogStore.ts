@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { registerSessionStoreHooks } from "./sessionStoreRegistry";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import {
   readSessionSwr,
   removeSessionSwr,
@@ -692,5 +692,30 @@ registerSessionStoreHooks("leaderboardCatalogStore", {
     if (scope === "xp" || scope === "time" || scope === "profile") {
       useLeaderboardCatalogStore.getState().markLeaderboardCachesStale();
     }
+  },
+  onCheckPrefetchFreshness: (cleanHref, endpoint, userId) => {
+    if (
+      cleanHref !== "/community/leaderboard" &&
+      cleanHref !== "/community" &&
+      cleanHref !== "/community/friends" &&
+      cleanHref !== "/community/groups"
+    ) {
+      return undefined;
+    }
+    const scope = userId && userId !== "local_user" ? userId : null;
+    const store = useLeaderboardCatalogStore.getState();
+    if (endpoint.startsWith("/api/leaderboard")) {
+      return Boolean(
+        store.getCachedLeaderboardSnapshot({
+          userId: scope,
+          period: "week",
+          criterion: "xp",
+        })?.isFresh
+      );
+    }
+    if (cleanHref === "/community/leaderboard" && endpoint.startsWith("/api/season")) {
+      return Boolean(store.getCachedSeasonSnapshot(scope)?.isFresh);
+    }
+    return undefined;
   },
 });

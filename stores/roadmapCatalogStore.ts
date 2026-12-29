@@ -376,4 +376,12 @@ registerSessionStoreHooks("roadmapCatalogStore", {
       useRoadmapCatalogStore.getState().invalidateCache("all");
     }
   },
+  onCheckPrefetchFreshness: (cleanHref, endpoint, userId) => {
+    if (cleanHref === "/roadmap" && endpoint.startsWith("/api/roadmap/progress")) {
+      return Boolean(
+        useRoadmapCatalogStore.getState().getCachedRoadmapSnapshot(userId)?.isFresh
+      );
+    }
+    return undefined;
+  },
 });

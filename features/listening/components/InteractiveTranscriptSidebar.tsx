@@ -31,6 +31,9 @@ export interface KeyVocabItem {
   pos?: string;
   meaning?: string;
   vietnamese?: string;
+  detailMeaning?: string;
+  collocations?: string[];
+  englishDef?: string;
   example?: string;
 }
 
@@ -747,6 +750,30 @@ function InteractiveTranscriptSidebarComponent({
                         <p className="text-xs sm:text-[0.8125rem] font-semibold text-main leading-relaxed">
                           {meaningText}
                         </p>
+                      )}
+
+                      {(item.detailMeaning || item.englishDef)?.trim() && (
+                        <p className="text-[11px] sm:text-xs text-sub leading-relaxed">
+                          {(item.detailMeaning || item.englishDef)?.trim()}
+                        </p>
+                      )}
+
+                      {Array.isArray(item.collocations) && item.collocations.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-0.5">
+                          {item.collocations.map((colloc, cIdx) => (
+                            <button
+                              key={`${colloc}-${cIdx}`}
+                              type="button"
+                              onClick={() => onWordClick?.(colloc)}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-hover/80 border border-theme text-[11px] font-medium text-brand-text hover:border-brand/50 transition-colors cursor-pointer"
+                              title={`Nghe cụm "${colloc}"`}
+                              aria-label={`Nghe cụm ${colloc}`}
+                            >
+                              <Volume2 className="w-2.5 h-2.5 shrink-0 opacity-75" />
+                              <span>{colloc}</span>
+                            </button>
+                          ))}
+                        </div>
                       )}
 
                       {item.example && (

@@ -5,11 +5,14 @@ import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { BUNDLED_AUDIO_COVER_IDS } from "@/shared/utils/lessonImageMapper";
 import {
   AUDIO_LESSON_TOPIC_MAP,
+  AUDIO_TOPIC_META,
   buildAudioModeIsolationAndConditions,
+  matchesAudioLevelFilter,
   prioritizeCuratedLessonsFirst,
   resolveAudioTopicSlug,
   sanitizeAudioUrlForClient,
 } from "@/features/listening/data/audioCatalogTaxonomy";
+import { CANONICAL_VOCAB_POS } from "@/features/listening/utils/listeningParser";
 import {
   checkEquivalenceMatch,
   checkMultiWordEquivalenceMatch,
@@ -36,7 +39,7 @@ const IRREGULAR_VOCAB_FORMS: Record<string, string[]> = {
 
 describe("Curated Audio Content Quality Gate (CI)", () => {
   it("maps every curated lesson 1:1 into the 8 Audio topics without duplicate IDs or missing PNG covers", () => {
-    expect(MOCK_LESSONS_DATA.length).toBeGreaterThanOrEqual(179);
+    expect(MOCK_LESSONS_DATA.length).toBeGreaterThanOrEqual(195);
     const seenIds = new Set<string>();
     const unmapped: string[] = [];
 
@@ -209,5 +212,94 @@ describe("Curated Audio Content Quality Gate (CI)", () => {
       "listen_rm_u1_greetings",
       "listen_toeic_q3_001",
     ]);
+  });
+
+  it("enforces Wave 1-4 pedagogical & balance invariants (accents, canonical POS, enriched vocab, 2+ grammarNotes, clean wordTimings, 8-topic balance)", () => {
+    const allowedAccents = new Set(["en-US", "en-GB", "en-AU"]);
+    const badAccents: string[] = [];
+    const badPos: string[] = [];
+    const unenrichedVocab: string[] = [];
+    const missingGrammar: string[] = [];
+    const badTimingOverlap: string[] = [];
+    const uppercaseIpaHits: string[] = [];
+
+    const topicMatrix: Record<
+      string,
+      { total: number; easy: number; int: number; hardAdv: number; gb: number; au: number }
+    > = {};
+    for (const slug of Object.keys(AUDIO_TOPIC_META)) {
+      topicMatrix[slug] = { total: 0, easy: 0, int: 0, hardAdv: 0, gb: numberOrZero(0), au: 0 };
+    }
+
+    function numberOrZero(n: number) {
+      return n;
+    }
+
+    for (const lesson of MOCK_LESSONS_DATA) {
+      if (!lesson.accent || !allowedAccents.has(lesson.accent)) {
+        badAccents.push(`${lesson.id}:${lesson.accent}`);
+      }
+
+      const slug = resolveAudioTopicSlug(lesson);
+      const bucket = topicMatrix[slug];
+      if (bucket) {
+        bucket.total += 1;
+        if (matchesAudioLevelFilter(lesson.level, "A1-A2")) bucket.easy += 1;
+        if (matchesAudioLevelFilter(lesson.level, "B1-B2")) bucket.int += 1;
+        if (matchesAudioLevelFilter(lesson.level, "C1-C2")) bucket.hardAdv += 1;
+        if (lesson.accent === "en-GB") bucket.gb += 1;
+        if (lesson.accent === "en-AU") bucket.au += 1;
+      }
+
+      const vocab = lesson.vocabularyList || lesson.vocabList || lesson.vocabulary || [];
+      for (const v of vocab) {
+        if (!v.pos || !CANONICAL_VOCAB_POS.has(v.pos)) {
+          badPos.push(`${lesson.id}:${v.word}:${v.pos}`);
+        }
+        if (!v.detailMeaning || v.detailMeaning.trim().length < 10 || !Array.isArray(v.collocations) || v.collocations.length < 2) {
+          unenrichedVocab.push(`${lesson.id}:${v.word}`);
+        }
+      }
+
+      const transcriptIds = new Set((lesson.transcript || []).map((s) => s.sentenceId).filter(Boolean));
+      const notes = lesson.grammarNotes || [];
+      if (notes.length < 2 || notes.some((g) => !g.title || !g.explanation || !g.example || (g.sentenceId && !transcriptIds.has(g.sentenceId)))) {
+        missingGrammar.push(lesson.id);
+      }
+
+      for (const s of lesson.transcript || []) {
+        if (/[A-Z]/.test(s.ipa || "")) {
+          uppercaseIpaHits.push(`${lesson.id}:${s.sentenceId}`);
+        }
+        const wt = s.wordTimings || [];
+        for (let i = 0; i < wt.length; i++) {
+          if (wt[i].end <= wt[i].start) {
+            badTimingOverlap.push(`${lesson.id}:${s.sentenceId}:w${i}`);
+          }
+          if (i > 0 && wt[i].start < wt[i - 1].end) {
+            badTimingOverlap.push(`${lesson.id}:${s.sentenceId}:overlap${i}`);
+          }
+        }
+        if (wt.length >= 4 && wt.every((t) => t.end - t.start === 340)) {
+          badTimingOverlap.push(`${lesson.id}:${s.sentenceId}:uniform340`);
+        }
+      }
+    }
+
+    expect(badAccents).toEqual([]);
+    expect(badPos).toEqual([]);
+    expect(unenrichedVocab).toEqual([]);
+    expect(missingGrammar).toEqual([]);
+    expect(uppercaseIpaHits).toEqual([]);
+    expect(badTimingOverlap).toEqual([]);
+
+    for (const [slug, stats] of Object.entries(topicMatrix)) {
+      expect(stats.total, `${slug} total`).toBeGreaterThanOrEqual(19);
+      expect(stats.easy, `${slug} A1-A2`).toBeGreaterThanOrEqual(2);
+      expect(stats.int, `${slug} B1-B2`).toBeGreaterThanOrEqual(10);
+      expect(stats.hardAdv, `${slug} C1-C2`).toBeGreaterThanOrEqual(2);
+      expect(stats.gb, `${slug} en-GB`).toBeGreaterThanOrEqual(4);
+      expect(stats.au, `${slug} en-AU`).toBeGreaterThanOrEqual(4);
+    }
   });
 });

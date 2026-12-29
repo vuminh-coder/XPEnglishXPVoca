@@ -304,6 +304,10 @@ export const BUNDLED_AUDIO_COVER_IDS = new Set<string>([
   "shadow_rm_u2_intro", "shadow_rm_u4_colors", "shadow_rm_u6_daily", "shadow_rm_u10_emotions",
   "shadow_rm_u12_animals", "shadow_rm_u14_clothes", "shadow_rm_u16_transport",
   "shadow_rm_u18_shopping", "shadow_rm_u20_jobs", "shadow_rm_u24_airport",
+  "listen_bal_a1_01", "listen_bal_a1_02", "listen_bal_a1_03", "listen_bal_a1_04",
+  "listen_bal_a1_05", "listen_bal_a1_06", "listen_bal_a1_07", "listen_bal_a1_08",
+  "listen_bal_c1_01", "listen_bal_c1_02", "listen_bal_c1_03", "listen_bal_c1_04",
+  "listen_bal_c1_05", "listen_bal_c1_06", "listen_bal_c1_07", "listen_bal_c1_08",
   "toeic-p1-02", "toeic-p3-01",
 ]);
 

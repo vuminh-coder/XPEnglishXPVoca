@@ -864,7 +864,9 @@ export const useUserStore = create<UserState>((set, get) => {
     if (!isSameAccount) {
       resetVocabXpRewardGuards();
       clearUserRoadmapLocalStorage(existingUser?.id);
-      useVocabularyStore.getState().resetForUser(mergedUser.id);
+      if (!isSameRealAccountF5) {
+        useVocabularyStore.getState().resetForUser(mergedUser.id);
+      }
       void import("./examCatalogStore")
         .then((m) => m.useExamCatalogStore.getState().resetUserSession(mergedUser.id))
         .catch(() => {});

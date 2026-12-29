@@ -10,7 +10,7 @@ import { useNotificationStore } from "@/stores/notificationStore";
 import { useDailyChallengeStore } from "@/stores/dailyChallengeStore";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import { partitionVocabularyPool } from "@/features/vocabulary/utils/vocabularyPartition";
 import { syncRoadmapSessionProgress } from "@/features/roadmap/utils/roadmapSessionSync";
 import {

@@ -44,7 +44,7 @@ import {
   type ReadingCategoryTab,
 } from "@/stores/readingCatalogStore";
 import { useUserStore } from "@/stores/userStore";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import { afterAbove, inOrder, topDown } from "@/shared/lib/topDown";
 import {
   useSmoothHorizontalCarousel,

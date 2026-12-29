@@ -89,7 +89,10 @@ export function useDashboardOverview() {
   /* eslint-disable react-hooks/set-state-in-effect -- SWR instant cache hydration and dashboard overview fetch */
   useEffect(() => {
     if (typeof window !== "undefined") {
-      useUserStore.getState().checkSession();
+      const userState = useUserStore.getState();
+      if (!userState.hasCheckedSession && !userState.isCheckingSession) {
+        void userState.checkSession();
+      }
     }
 
     initChallenges();

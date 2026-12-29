@@ -17,7 +17,7 @@ import {
   pickMyVideoCardItem,
   type MyVideoCardItem,
 } from "@/features/myvideo/data/myVideoTaxonomy";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import {
   processHighPrecisionSubtitles,
   buildSubtitleArtifactsFromItems,

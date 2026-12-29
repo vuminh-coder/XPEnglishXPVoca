@@ -1,14 +1,7 @@
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 export { isVideoLessonIdentifier } from "./lessonMedia";
-
-/**
- * Returns true only for genuine authenticated user IDs (excludes empty, "local_user", and "guest*" IDs).
- */
-export function isAuthenticatedUserId(id?: string | null): boolean {
-  const trimmed = typeof id === "string" ? id.trim() : "";
-  return Boolean(trimmed && !trimmed.startsWith("guest") && trimmed !== "local_user");
-}
+export { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LESSON_PREFIX_REGEX = /^(?:listen|lesson|toeic|ielts)[\w-]*?_?(\d+)$/i;

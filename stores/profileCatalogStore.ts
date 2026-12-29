@@ -471,4 +471,15 @@ registerSessionStoreHooks("profileCatalogStore", {
   onActivityStale: (userId) => {
     useProfileCatalogStore.getState().markProfileOverviewStale(userId);
   },
+  onCheckPrefetchFreshness: (cleanHref, endpoint, userId) => {
+    if (
+      (cleanHref === "/profile" || cleanHref === "/profile/achievements") &&
+      endpoint.startsWith("/api/user/profile/overview")
+    ) {
+      return Boolean(
+        useProfileCatalogStore.getState().getCachedProfileSnapshot(userId)?.isFresh
+      );
+    }
+    return undefined;
+  },
 });

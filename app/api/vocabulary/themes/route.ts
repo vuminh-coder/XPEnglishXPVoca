@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import { matchThemeSearch } from "@/features/vocabulary/utils/vietnameseSearchUtils";
 import {
   mergeDbAndCuratedVocabularyThemes,

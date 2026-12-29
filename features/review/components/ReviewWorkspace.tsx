@@ -569,8 +569,8 @@ export function ReviewWorkspace() {
       !hasClientHydrated ||
       isVocabLoading ||
       (isAuthenticatedUser && vocabOwnerUserId !== user?.id));
-  const reviewStageLoading = topDown([showReviewInlinePending, showReviewInlinePending]);
-  const showWordSectionSkeleton = reviewStageLoading(1);
+  const reviewStageReady = topDown([showReviewInlinePending, showReviewInlinePending]);
+  const showWordSectionSkeleton = !reviewStageReady(1);
   const showWordSectionColdError =
     !isAuthPending && !isVocabLoading && Boolean(vocabSyncError) && !hasLearnedData;
 

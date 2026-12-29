@@ -1,5 +1,5 @@
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 
 export function buildReadingCategoriesCacheKey(options: {
   userId?: string | null;

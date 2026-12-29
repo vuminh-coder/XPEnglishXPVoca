@@ -26,7 +26,10 @@ export default function DashboardLayout({
   const [searchStr, setSearchStr] = React.useState("");
 
   useEffect(() => {
-    useUserStore.getState().checkSession();
+    const state = useUserStore.getState();
+    if (!state.hasCheckedSession && !state.isCheckingSession) {
+      void state.checkSession();
+    }
   }, []);
 
   const isExamWorkspaceActive =

@@ -35,7 +35,7 @@ function normalizeVocabForDb(rawLesson: any): Prisma.InputJsonValue {
 }
 
 /**
- * Synchronizes all 179 curated Audio/Shadowing lessons from `MOCK_LESSONS_DATA`
+ * Synchronizes all 195 curated Audio/Shadowing lessons from `MOCK_LESSONS_DATA`
  * as the single source of truth into `listening_lessons` via non-destructive `upsert`,
  * preserving user progress/notes while healing stale transcripts, IPA, levels, and audio URLs.
  */

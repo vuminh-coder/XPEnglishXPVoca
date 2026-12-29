@@ -289,6 +289,24 @@ export const AUDIO_LESSON_TOPIC_MAP: Record<string, AudioSectionSlug> = {
   listen_toeic_q3_078: "toeic-logistics-supply-chain",
   listen_toeic_q3_088: "toeic-logistics-supply-chain",
   listen_toeic_q3_099: "toeic-logistics-supply-chain",
+
+  // Balanced A1-A2 & C1-C2 Multi-Accent Expansion (16)
+  listen_bal_a1_01: "finance-marketing-legal",
+  listen_bal_a1_02: "finance-marketing-legal",
+  listen_bal_a1_03: "tech-ai-software",
+  listen_bal_a1_04: "tech-ai-software",
+  listen_bal_a1_05: "health-energy-sustainability",
+  listen_bal_a1_06: "health-energy-sustainability",
+  listen_bal_a1_07: "toeic-logistics-supply-chain",
+  listen_bal_a1_08: "toeic-logistics-supply-chain",
+  listen_bal_c1_01: "shopping-home-services",
+  listen_bal_c1_02: "shopping-home-services",
+  listen_bal_c1_03: "travel-hospitality",
+  listen_bal_c1_04: "travel-hospitality",
+  listen_bal_c1_05: "health-energy-sustainability",
+  listen_bal_c1_06: "health-energy-sustainability",
+  listen_bal_c1_07: "toeic-logistics-supply-chain",
+  listen_bal_c1_08: "toeic-logistics-supply-chain",
 };
 
 export const ALL_MAPPED_AUDIO_LESSON_IDS: string[] = Object.keys(AUDIO_LESSON_TOPIC_MAP);

@@ -54,7 +54,7 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
 
   // Duolingo skill icons
   const getSkillIcon = () => {
-    const iconClass = "w-7 h-7 stroke-[2.4]";
+    const iconClass = "w-6 h-6 sm:w-[1.625rem] sm:h-[1.625rem] stroke-[2.3]";
     switch (step.skillType) {
       case "SENTENCE":
         return <Puzzle className={iconClass} />;
@@ -89,6 +89,20 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
 
   const targetPracticeUrl = getStepPracticeUrl(step, stepProgress, isCompleted);
   const conciseLabel = getConciseStepLabel(step);
+  const totalSessions = stepProgress?.totalSessions || step.totalSessions || 2;
+  const completedSessions = stepProgress?.completedSessions ?? 0;
+  const statusCaption = isCompleted
+    ? "Đã hoàn thành"
+    : isCurrent
+      ? completedSessions > 0
+        ? `Chặng ${step.stepNumber} · ${completedSessions}/${totalSessions} phiên`
+        : `Chặng ${step.stepNumber} · Sẵn sàng`
+      : `Chặng ${step.stepNumber}`;
+  const statusCaptionClass = isCompleted
+    ? "text-emerald-600 dark:text-emerald-400"
+    : isCurrent
+      ? "text-brand-text"
+      : "text-muted-theme";
 
   const handleNodeClick = () => {
     if (onSelect) onSelect(step);
@@ -105,17 +119,17 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
 
   return (
     <div className={`relative flex flex-col items-center group select-none z-10 ${isShaking ? "animate-shake" : ""}`}>
-      {/* 1. CALM FOLIO FLOATING LABEL OVER ACTIVE NODE */}
+      {/* 1. DUOLINGO FLOATING BUBBLE OVER ACTIVE NODE (clears -inset-2 SVG progress ring cleanly) */}
       {isCurrent && (
         <Link
           href={targetPracticeUrl}
           onClick={handleNodeClick}
-          className="absolute -top-9 z-20 flex flex-col items-center cursor-pointer whitespace-nowrap group/start"
+          className="absolute -top-[2.75rem] z-20 flex flex-col items-center cursor-pointer animate-bounce motion-reduce:animate-none whitespace-nowrap"
         >
-          <div className="px-3 py-0.5 rounded-full bg-brand text-white text-xs font-semibold font-display shadow-xs group-hover/start:bg-brand-hover transition-colors whitespace-nowrap">
+          <div className="px-3 py-1 rounded-full bg-brand text-white text-xs font-bold font-display uppercase tracking-wider shadow-md shadow-[var(--color-primary-ring)] whitespace-nowrap">
             BẮT ĐẦU!
           </div>
-          <div className="w-0 h-0 border-x-4 border-x-transparent border-t-5 border-t-[var(--color-primary)]" />
+          <div className="w-0 h-0 border-x-4 border-x-transparent border-t-[6px] border-t-[var(--color-primary)]" />
         </Link>
       )}
 
@@ -162,8 +176,9 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
             aria-disabled="true"
             title={`Chặng ${step.stepNumber} đang khóa — Hoàn thành chặng hiện tại để mở`}
             aria-label={`Chặng ${step.stepNumber}: ${step.title} (Đang khóa)`}
-            className="relative w-16 h-16 min-[360px]:w-18 min-[360px]:h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-not-allowed bg-surface text-muted-theme border border-theme border-b-[3px] border-b-theme-strong active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300/60"
+            className="relative w-14 h-14 min-[360px]:w-[3.75rem] min-[360px]:h-[3.75rem] sm:w-[4.25rem] sm:h-[4.25rem] rounded-full flex items-center justify-center transition-all duration-150 cursor-not-allowed bg-surface-hover text-muted-theme border-b-[5px] border-theme-strong shadow-xs active:translate-y-[2px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300/60"
           >
+            <div className="absolute inset-x-2.5 top-1.5 h-5 bg-white/20 rounded-t-full pointer-events-none" />
             <div className="relative z-10 flex items-center justify-center">
               {getSkillIcon()}
             </div>
@@ -174,12 +189,15 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
             onClick={handleNodeClick}
             title={step.title}
             aria-label={`Chặng ${step.stepNumber}: ${step.title}`}
-            className={`relative w-16 h-16 min-[360px]:w-18 min-[360px]:h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/40 ${
+            className={`relative w-14 h-14 min-[360px]:w-[3.75rem] min-[360px]:h-[3.75rem] sm:w-[4.25rem] sm:h-[4.25rem] rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/40 ${
               isCompleted
-                ? "bg-emerald-accent hover:opacity-95 text-white border border-emerald-700/20 border-b-[3px] border-b-emerald-700/60 active:translate-y-[2px] active:border-b"
-                : "bg-brand hover:bg-brand-hover text-white border border-brand-lip border-b-[3px] ring-4 ring-brand-tint active:translate-y-[2px] active:border-b"
+                ? "bg-emerald-500 hover:bg-emerald-400 text-white border-b-[5px] border-emerald-700 shadow-md shadow-emerald-600/20 active:translate-y-[3px] active:border-b-[2px]"
+                : "bg-brand hover:bg-brand-hover text-white border-b-[5px] border-brand-lip shadow-lg shadow-[var(--color-primary-ring)] active:translate-y-[3px] active:border-b-[2px] scale-[1.04]"
             }`}
           >
+            {/* Specular 3D Gloss Curve on Top Half */}
+            <div className="absolute inset-x-2.5 top-1.5 h-5 bg-white/20 rounded-t-full pointer-events-none" />
+
             {/* Icon: Luôn hiển thị biểu tượng kỹ năng tương ứng */}
             <div className="relative z-10 flex items-center justify-center">
               {getSkillIcon()}
@@ -187,21 +205,24 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
           </Link>
         )}
 
-        {/* 4. Tên bài bên hông nút (Bên width ngắn hơn: Phải hoặc Trái, an toàn biên từ 320px+) */}
+        {/* 4. Tên bài bên hông nút (Balanced font scale + mobile orphan-wrap prevention) */}
         {isLocked ? (
           <button
             type="button"
             onClick={handleLockedAttempt}
             aria-disabled="true"
             title={`Chặng ${step.stepNumber} đang khóa — Hoàn thành chặng hiện tại để mở`}
-            className={`absolute top-1/2 -translate-y-1/2 z-10 cursor-not-allowed w-[4rem] min-[360px]:w-[4.25rem] sm:w-[11rem] select-none ${
+            className={`absolute top-1/2 -translate-y-1/2 z-10 cursor-not-allowed w-[4.375rem] min-[390px]:w-[4.875rem] sm:w-[12rem] select-none space-y-0.5 ${
               isLeft
-                ? "right-[calc(100%+10px)] min-[360px]:right-[calc(100%+12px)] sm:right-[calc(100%+14px)] text-right"
-                : "left-[calc(100%+10px)] min-[360px]:left-[calc(100%+12px)] sm:left-[calc(100%+14px)] text-left"
+                ? "right-[calc(100%+8px)] min-[390px]:right-[calc(100%+10px)] sm:right-[calc(100%+14px)] text-right"
+                : "left-[calc(100%+8px)] min-[390px]:left-[calc(100%+10px)] sm:left-[calc(100%+14px)] text-left"
             }`}
           >
-            <p className="text-xs sm:text-[0.8125rem] font-bold font-display text-muted-theme leading-snug">
+            <p className="text-[0.8125rem] sm:text-[0.9375rem] font-bold font-display text-sub leading-snug [text-wrap:balance]">
               {conciseLabel}
+            </p>
+            <p className={`hidden sm:block text-xs font-medium leading-tight tabular-nums ${statusCaptionClass}`}>
+              {statusCaption}
             </p>
           </button>
         ) : (
@@ -209,14 +230,17 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
             href={targetPracticeUrl}
             onClick={handleNodeClick}
             title={step.title}
-            className={`absolute top-1/2 -translate-y-1/2 z-10 cursor-pointer w-[4rem] min-[360px]:w-[4.25rem] sm:w-[11rem] select-none group/title ${
+            className={`absolute top-1/2 -translate-y-1/2 z-10 cursor-pointer w-[4.375rem] min-[390px]:w-[4.875rem] sm:w-[12rem] select-none space-y-0.5 group/title ${
               isLeft
-                ? "right-[calc(100%+10px)] min-[360px]:right-[calc(100%+12px)] sm:right-[calc(100%+14px)] text-right"
-                : "left-[calc(100%+10px)] min-[360px]:left-[calc(100%+12px)] sm:left-[calc(100%+14px)] text-left"
+                ? "right-[calc(100%+8px)] min-[390px]:right-[calc(100%+10px)] sm:right-[calc(100%+14px)] text-right"
+                : "left-[calc(100%+8px)] min-[390px]:left-[calc(100%+10px)] sm:left-[calc(100%+14px)] text-left"
             }`}
           >
-            <p className="text-xs sm:text-[0.8125rem] font-bold font-display text-main group-hover/title:text-brand-text leading-snug transition-colors">
+            <p className="text-[0.8125rem] sm:text-[0.9375rem] font-bold font-display text-main group-hover/title:text-brand-text leading-snug [text-wrap:balance] transition-colors">
               {conciseLabel}
+            </p>
+            <p className={`hidden sm:block text-xs font-medium leading-tight tabular-nums ${statusCaptionClass}`}>
+              {statusCaption}
             </p>
           </Link>
         )}

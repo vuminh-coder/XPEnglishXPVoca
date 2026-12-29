@@ -230,4 +230,48 @@ describe("GET /api/vocabulary/categories & /api/vocabulary/themes (11 categories
     expect(refreshedJson.source).not.toBe("cache");
     expect(refreshedJson.themes[0].learnedCount).toBe(2);
   });
+
+  it("sets public CDN Cache-Control for guest requests, private no-store for signed-in users, and degrades hung DB queries to curated_fallback", async () => {
+    // 1. Guest response sets public s-maxage Cache-Control
+    mockGetAuthUserId.mockResolvedValue(null);
+    const guestCatRes = await getCategories(
+      new NextRequest("http://localhost:3000/api/vocabulary/categories")
+    );
+    expect(guestCatRes.status).toBe(200);
+    expect(guestCatRes.headers.get("Cache-Control")).toContain("s-maxage=60");
+
+    // 2. Signed-in user response sets private, no-store
+    mockGetAuthUserId.mockResolvedValue("usr_header_check");
+    const authThemeRes = await getThemes(
+      new NextRequest(
+        "http://localhost:3000/api/vocabulary/themes?category=basic-communication-people&limit=15"
+      )
+    );
+    expect(authThemeRes.status).toBe(200);
+    expect(authThemeRes.headers.get("Cache-Control")).toBe("private, no-store");
+
+    // 3. Hung Prisma query (>3.5s via fake timers) falls back cleanly to curated_fallback instead of timing out serverless runtime
+    vi.useFakeTimers();
+    try {
+      invalidateVocabularyServerCaches(null);
+      mockGetAuthUserId.mockResolvedValue(null);
+      mockPrisma.vocabularyTheme.findMany.mockImplementationOnce(
+        () => new Promise(() => {})
+      );
+      const pendingPromise = getThemes(
+        new NextRequest(
+          "http://localhost:3000/api/vocabulary/themes?category=basic-communication-people&limit=15"
+        )
+      );
+      await vi.advanceTimersByTimeAsync(3600);
+      const fallbackRes = await pendingPromise;
+      expect(fallbackRes.status).toBe(200);
+      expect(fallbackRes.headers.get("Cache-Control")).toBe("no-store");
+      const fbJson = await fallbackRes.json();
+      expect(fbJson.source).toBe("curated_fallback");
+      expect(fbJson.themes).toHaveLength(15);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

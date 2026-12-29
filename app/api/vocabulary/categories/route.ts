@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import {
   VOCAB_CATEGORY_META,
   VOCAB_CATEGORY_ORDER,

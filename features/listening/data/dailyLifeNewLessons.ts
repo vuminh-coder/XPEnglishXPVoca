@@ -20,6 +20,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/kætʃ ʌp/",
         pos: "phrasal verb",
         vietnamese: "hàn huyên, cập nhật tình hình",
+        detailMeaning: "Trò chuyện thân mật để kể cho nhau nghe chuyện đã qua hoặc hoàn thành nốt phần việc còn tồn.",
+        collocations: ["catch up soon","catch up on sleep"],
         example: "We stayed up late to catch up.",
       },
       {
@@ -27,6 +29,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ɡrɪn/",
         pos: "noun",
         vietnamese: "nụ cười toe toét",
+        detailMeaning: "Nụ cười rạng rỡ để lộ răng thể hiện niềm vui hồn nhiên, sự thích thú hay thân thiện.",
+        collocations: ["wide grin","silly grin"],
         example: "He gave me a big grin.",
       },
       {
@@ -34,6 +38,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/kiːp skɔːr/",
         pos: "idiom",
         vietnamese: "tính toán hơn thua",
+        detailMeaning: "Ghi điểm trong trò chơi hoặc so đo tính toán thiệt hơn trong tình bạn và mối quan hệ cá nhân.",
+        collocations: ["refuse to keep score","keep score between friends"],
         example: "Good friends don't keep score.",
       },
       {
@@ -41,7 +47,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/wɔːk pæst/",
         pos: "phrasal verb",
         vietnamese: "đi ngang qua mà không nhận ra",
+        detailMeaning: "Đi bộ lướt ngang qua cửa hàng hay một người quen trên phố mà suýt chút nữa không nhận ra.",
+        collocations: ["walk right past","walk past the corner"],
         example: "I often walk past that shop.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Suy đoán / Tiếc nuối quá khứ (must have + V3/ed)",
+        explanation: "Cụm \"must have been\" kết hợp động từ khuyết thiếu với phân từ hai để suy luận nguyên nhân đã xảy ra hoặc bày tỏ lẽ ra nên làm khác.",
+        example: "Emma! Wow, it must have been at least seven years now.",
+        sentenceId: "s_listen_dl_011_2",
+      },
+      {
+        title: "Quá khứ hoàn thành ('d almost forgotten)",
+        explanation: "Cụm \"'d almost forgotten\" dùng thì Quá khứ hoàn thành (had + V3/ed) để diễn tả hành động hoặc trạng thái xảy ra trước một mốc thời gian hay sự việc khác trong quá khứ.",
+        example: "I can't believe you remember that. I'd almost forgotten it myself.",
+        sentenceId: "s_listen_dl_011_7",
       },
     ],
     sentences: [
@@ -161,6 +183,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/dreɪnd/",
         pos: "adj",
         vietnamese: "kiệt sức",
+        detailMeaning: "Trạng thái cơ thể và tinh thần cạn kiệt năng lượng sau chuỗi ngày làm việc quá sức.",
+        collocations: ["emotionally drained","feel completely drained"],
         example: "I feel drained after meetings.",
       },
       {
@@ -168,6 +192,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/paɪl ʌp/",
         pos: "phrasal verb",
         vietnamese: "dồn đống",
+        detailMeaning: "Công việc, email hoặc chén bát chất thành đống ngày càng nhiều do chưa kịp giải quyết từng ngày.",
+        collocations: ["work piles up","let bills pile up"],
         example: "Dishes pile up quickly.",
       },
       {
@@ -175,6 +201,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/swɪtʃ ɒf/",
         pos: "phrasal verb",
         vietnamese: "ngừng suy nghĩ, thư giãn",
+        detailMeaning: "Tắt công tắc đèn thiết bị; trong tâm lý học nghĩa là tạm ngắt suy nghĩ công việc để đầu óc nghỉ ngơi.",
+        collocations: ["switch off at night","switch off notifications"],
         example: "I can't switch off after work.",
       },
       {
@@ -182,7 +210,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ɒn jɔː əʊn/",
         pos: "idiom",
         vietnamese: "một mình",
+        detailMeaning: "Tự lực gánh vác công việc một mình mà không có sự san sẻ hay hỗ trợ từ người khác.",
+        collocations: ["carry too much on your own","live on your own"],
         example: "You don't have to do it on your own.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Hiện tại hoàn thành tiếp diễn (has been piling)",
+        explanation: "Cụm \"has been piling\" nhấn mạnh quá trình hành động diễn ra liên tục từ quá khứ kéo dài tới hiện tại.",
+        example: "Work has been piling up, and I feel like I'm failing at everything.",
+        sentenceId: "s_listen_dl_012_4",
+      },
+      {
+        title: "Liên từ tương phản / nhượng bộ (while)",
+        explanation: "Từ nối \"while\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Do you want to talk about it, or just sit for a while?",
+        sentenceId: "s_listen_dl_012_3",
       },
     ],
     sentences: [
@@ -302,6 +346,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ˈswiːtˌhɑːrt/",
         pos: "noun",
         vietnamese: "con yêu, cưng",
+        detailMeaning: "Cách gọi thân thương trìu mến bố mẹ dành cho con cái hoặc các cặp đôi gọi nhau.",
+        collocations: ["hi sweetheart","my sweetheart"],
         example: "Good night, sweetheart.",
       },
       {
@@ -309,6 +355,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/teɪst laɪk/",
         pos: "phrase",
         vietnamese: "có vị giống",
+        detailMeaning: "Có hương vị gợi nhớ giống với một món ăn quen thuộc hay kỷ niệm gia đình.",
+        collocations: ["taste like home","taste like yours"],
         example: "It tastes like home.",
       },
       {
@@ -316,6 +364,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ˈwɔːtər ðə plænts/",
         pos: "phrase",
         vietnamese: "tưới cây",
+        detailMeaning: "Hoạt động tưới nước chăm sóc cây cảnh ngoài vườn hoặc chậu cây trên ban công mỗi ngày.",
+        collocations: ["remember to water the plants","help water the plants"],
         example: "I water the plants every morning.",
       },
       {
@@ -323,7 +373,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/priˈtend/",
         pos: "verb",
         vietnamese: "giả vờ",
+        detailMeaning: "Cố tình làm ra vẻ không hay biết hoặc diễn bộ dạng khác với cảm xúc thật bên trong.",
+        collocations: ["pretend not to notice","don't pretend"],
         example: "He pretended to sleep.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu hỏi gián tiếp / Mệnh đề danh ngữ (Indirect Question)",
+        explanation: "Trong phần \"tell me you added some vegetables this tim...\", chủ ngữ đứng trước động từ theo trật tự câu trần thuật thay vì đảo trợ động từ như câu hỏi trực tiếp.",
+        example: "Noodles again? Please tell me you added some vegetables this time.",
+        sentenceId: "s_listen_dl_013_3",
+      },
+      {
+        title: "Lời đề nghị lịch sự với \"can you\"",
+        explanation: "Cấu trúc \"can you...\" giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.",
+        example: "Hi sweetheart, can you hear me? Have you eaten anything yet?",
+        sentenceId: "s_listen_dl_013_1",
       },
     ],
     sentences: [
@@ -431,6 +497,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/liːv ˈsʌmˌwʌn aʊt/",
         pos: "phrasal verb",
         vietnamese: "bỏ ai ra ngoài",
+        detailMeaning: "Vô tình hoặc cố ý không mời ai đó tham gia hoạt động chung khiến họ cảm thấy bị bỏ rơi.",
+        collocations: ["feel left out","never leave someone out"],
         example: "Don't leave him out.",
       },
       {
@@ -438,6 +506,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/mɪks ʌp/",
         pos: "phrasal verb",
         vietnamese: "nhầm lẫn",
+        detailMeaning: "Nhầm lẫn giữa hai ngày hẹn, tên gọi hoặc gói hàng giống nhau do thiếu kiểm tra lại.",
+        collocations: ["mix up the dates","order mix up"],
         example: "I always mix up their names.",
       },
       {
@@ -445,6 +515,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/əˈsuːm ðə wɜːst/",
         pos: "idiom",
         vietnamese: "nghĩ theo hướng xấu nhất",
+        detailMeaning: "Phản ứng vội vàng cho rằng tình huống tiêu cực nhất đã xảy ra trước khi hỏi rõ sự thật.",
+        collocations: ["avoid assuming the worst","never assume the worst"],
         example: "Don't assume the worst.",
       },
       {
@@ -452,7 +524,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ɒn miː/",
         pos: "idiom",
         vietnamese: "tôi mời",
+        detailMeaning: "Lời mời thân thiện khẳng định mình sẽ đứng ra trả tiền cho bữa ăn hoặc ly cà phê hôm đó.",
+        collocations: ["dinner is on me","coffee's on me"],
         example: "Lunch is on me.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Quá khứ hoàn thành ('d left)",
+        explanation: "Cụm \"'d left\" dùng thì Quá khứ hoàn thành (had + V3/ed) để diễn tả hành động hoặc trạng thái xảy ra trước một mốc thời gian hay sự việc khác trong quá khứ.",
+        example: "I saw the photos from dinner and thought you'd left me out.",
+        sentenceId: "s_listen_dl_014_3",
+      },
+      {
+        title: "Suy đoán / Tiếc nuối quá khứ (must have + V3/ed)",
+        explanation: "Cụm \"must have mixed\" kết hợp động từ khuyết thiếu với phân từ hai để suy luận nguyên nhân đã xảy ra hoặc bày tỏ lẽ ra nên làm khác.",
+        example: "I must have mixed up the dates. I'm really sorry, Mia.",
+        sentenceId: "s_listen_dl_014_6",
       },
     ],
     sentences: [
@@ -572,6 +660,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ˈʃætəd/",
         pos: "adj",
         vietnamese: "mệt rã rời",
+        detailMeaning: "Cảm giác mệt nhoài kiệt sức (tiếng Anh-Anh) hoặc vật thủy tinh vỡ vụn thành nhiều mảnh.",
+        collocations: ["feel utterly shattered","look shattered"],
         example: "I'm shattered after that run.",
       },
       {
@@ -579,6 +669,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/kriːp ɪn/",
         pos: "phrasal verb",
         vietnamese: "len lỏi vào",
+        detailMeaning: "Cảm xúc tiêu cực hoặc lỗi nhỏ lặng lẽ xuất hiện dần dần mà ban đầu ta ít để ý.",
+        collocations: ["doubt creeps in","guilt creeps in"],
         example: "Doubts creep in at night.",
       },
       {
@@ -586,6 +678,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/meɪk ɪt/",
         pos: "phrasal verb",
         vietnamese: "đến được, tham dự được",
+        detailMeaning: "Xoay xở đến dự được buổi hẹn đúng giờ hoặc vượt qua thử thách thành công.",
+        collocations: ["can't make it tonight","make it on time"],
         example: "Sorry, I can't make it.",
       },
       {
@@ -593,7 +687,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/blʌnt/",
         pos: "adj",
         vietnamese: "thẳng thừng",
+        detailMeaning: "Thái độ hay câu trả lời thẳng thừng thiếu sự mềm mỏng, dễ khiến người nghe cảm thấy bị từ chối phũ phàng.",
+        collocations: ["sound too blunt","blunt refusal"],
         example: "His answer was rather blunt.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Quá khứ hoàn thành ('d even checked)",
+        explanation: "Cụm \"'d even checked\" dùng thì Quá khứ hoàn thành (had + V3/ed) để diễn tả hành động hoặc trạng thái xảy ra trước một mốc thời gian hay sự việc khác trong quá khứ.",
+        example: "I said yes before I'd even checked whether I had the energy.",
+        sentenceId: "s_listen_dl_015_2",
+      },
+      {
+        title: "Câu hỏi đuôi xác nhận (doesn't it?)",
+        explanation: "Phần đuôi \"doesn't it?\" đặt ở cuối câu trần thuật nhằm khéo léo xin sự đồng thuận hoặc kiểm chứng lại cảm nhận với người đối diện.",
+        example: "Just that? It sounds a bit blunt, doesn't it?",
+        sentenceId: "s_listen_dl_015_8",
       },
     ],
     sentences: [
@@ -713,6 +823,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ʃoʊ ʌp/",
         pos: "phrasal verb",
         vietnamese: "xuất hiện, đến",
+        detailMeaning: "Có mặt trực tiếp tại buổi hẹn, cuộc họp hoặc hoạt động tình nguyện đúng lúc.",
+        collocations: ["show up on time","show up early"],
         example: "Only three people showed up.",
       },
       {
@@ -720,6 +832,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/tuː biː ˈɑːnəst/",
         pos: "phrase",
         vietnamese: "thật lòng mà nói",
+        detailMeaning: "Cụm mở đầu câu trong giao tiếp tự nhiên để bày tỏ cảm nghĩ chân thành thẳng thắn không giấu giếm.",
+        collocations: ["to be honest with you","quite tired, to be honest"],
         example: "To be honest, I was tired.",
       },
       {
@@ -727,6 +841,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ˈlɪtər/",
         pos: "noun",
         vietnamese: "rác vứt bừa bãi",
+        detailMeaning: "Rác thải nhỏ như vỏ chai, giấy gói bị vứt bừa bãi nơi công viên, vỉa hè thay vì đúng thùng rác.",
+        collocations: ["pick up litter","drop litter"],
         example: "Please don't drop litter.",
       },
       {
@@ -734,7 +850,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/nekst dɔːr/",
         pos: "adv",
         vietnamese: "nhà bên cạnh",
+        detailMeaning: "Vị trí căn phòng hoặc ngôi nhà sát ngay bên cạnh vị trí hiện tại.",
+        collocations: ["live next door","the shop next door"],
         example: "They live next door.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu bị động (was always covered)",
+        explanation: "Dạng bị động \"was always covered\" đưa sự việc hoặc đối tượng được xử lý làm trọng tâm câu nhằm tạo giọng điệu khách quan, chuyên nghiệp.",
+        example: "My daughter asked why the park was always covered in trash.",
+        sentenceId: "s_listen_dl_016_4",
+      },
+      {
+        title: "Danh động từ V-ing sau giới từ (of asking)",
+        explanation: "Sau giới từ trong cụm \"of asking\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "Kids have a way of asking the questions we avoid.",
+        sentenceId: "s_listen_dl_016_5",
       },
     ],
     sentences: [
@@ -854,6 +986,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/hoʊld ðə dɔːr/",
         pos: "phrase",
         vietnamese: "giữ cửa",
+        detailMeaning: "Hành động lịch sự giữ cánh cửa mở chờ người đi phía sau bước vào thang máy hoặc sảnh tòa nhà.",
+        collocations: ["hold the door open","hold the door for someone"],
         example: "Could you hold the door?",
       },
       {
@@ -861,6 +995,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/hed tuː/",
         pos: "phrasal verb",
         vietnamese: "đi đến",
+        detailMeaning: "Di chuyển thẳng hướng tới một địa điểm cụ thể như văn phòng, sân bay hay tầng nhà.",
+        collocations: ["head to the office","heading straight to"],
         example: "I'm heading to work.",
       },
       {
@@ -868,6 +1004,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/muːv ɪn/",
         pos: "phrasal verb",
         vietnamese: "chuyển đến ở",
+        detailMeaning: "Chuyển đồ đạc đến sinh sống chính thức trong căn hộ mới thuê hoặc ngôi nhà mới mua.",
+        collocations: ["move-in date","just moved in"],
         example: "We moved in yesterday.",
       },
       {
@@ -875,7 +1013,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/sel aʊt/",
         pos: "phrasal verb",
         vietnamese: "bán hết",
+        detailMeaning: "Bán hết sạch toàn bộ số lượng bánh, vé sự kiện hoặc mẫu hàng trước giờ đóng cửa.",
+        collocations: ["sell out quickly","completely sold out"],
         example: "Tickets sell out quickly.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Hiện tại hoàn thành tiếp diễn ('ve been looking)",
+        explanation: "Cụm \"'ve been looking\" nhấn mạnh quá trình hành động diễn ra liên tục từ quá khứ kéo dài tới hiện tại.",
+        example: "Perfect. I've been looking for somewhere to get fresh bread.",
+        sentenceId: "s_listen_dl_017_7",
+      },
+      {
+        title: "Lời đề nghị lịch sự với \"Could you\"",
+        explanation: "Cấu trúc \"Could you...\" giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.",
+        example: "Good morning! Could you hold the door for me, please?",
+        sentenceId: "s_listen_dl_017_1",
       },
     ],
     sentences: [
@@ -983,6 +1137,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/pɑːs miː/",
         pos: "phrase",
         vietnamese: "đưa cho tôi",
+        detailMeaning: "Câu nhờ vả thân mật đề nghị người ngồi gần đưa giúp vật gì đó trên bàn ăn hoặc bàn bếp.",
+        collocations: ["pass me the salt","pass me the garlic"],
         example: "Pass me the salt, please.",
       },
       {
@@ -990,6 +1146,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/raɪt daʊn/",
         pos: "phrasal verb",
         vietnamese: "ghi lại",
+        detailMeaning: "Ghi chép cẩn thận công thức, số điện thoại hoặc ghi chú ra giấy để không bị quên.",
+        collocations: ["write down the recipe","write down key notes"],
         example: "Write down the address.",
       },
       {
@@ -997,6 +1155,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/meɪk ə mes/",
         pos: "phrase",
         vietnamese: "bày bừa",
+        detailMeaning: "Làm bừa bộn đồ đạc, nguyên liệu nấu nướng trong bếp hoặc gây rắc rối lộn xộn.",
+        collocations: ["make a big mess","clean up after making a mess"],
         example: "I try not to make a mess when cooking.",
       },
       {
@@ -1004,7 +1164,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ɪn hɜː ˈɒnə/",
         pos: "phrase",
         vietnamese: "để tưởng nhớ, tôn vinh bà ấy",
+        detailMeaning: "Thực hiện một buổi tiệc, hành động hoặc công trình ý nghĩa nhằm tưởng nhớ và tôn vinh một người phụ nữ.",
+        collocations: ["toast in her honor","planted in her honor"],
         example: "We planted a tree in her honor.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu hỏi gián tiếp / Mệnh đề danh ngữ (Indirect Question)",
+        explanation: "Trong phần \"know when it's ready...\", chủ ngữ đứng trước động từ theo trật tự câu trần thuật thay vì đảo trợ động từ như câu hỏi trực tiếp.",
+        example: "So how will we know when it's ready?",
+        sentenceId: "s_listen_dl_018_4",
+      },
+      {
+        title: "Lời đề nghị lịch sự với \"Can you\"",
+        explanation: "Cấu trúc \"Can you...\" giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.",
+        example: "Can you pass me the garlic? It's right next to you.",
+        sentenceId: "s_listen_dl_018_1",
       },
     ],
     sentences: [
@@ -1112,6 +1288,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/pɔː/",
         pos: "verb",
         vietnamese: "mưa như trút",
+        detailMeaning: "Trời đổ mưa xối xả nặng hạt bất ngờ; nghĩa khác là rót nước trà hoặc cà phê vào tách.",
+        collocations: ["pouring with rain","pour some tea"],
         example: "It's pouring outside.",
       },
       {
@@ -1119,6 +1297,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/juːv ɡɒt ə pɔɪnt/",
         pos: "idiom",
         vietnamese: "bạn nói có lý",
+        detailMeaning: "Cách thừa nhận cởi mở và tôn trọng rằng lập luận đối phương vừa nêu hoàn toàn có cơ sở hợp lý.",
+        collocations: ["fair enough, you've got a point","actually, you've got a point"],
         example: "Yes, you've got a point.",
       },
       {
@@ -1126,6 +1306,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/spred aʊt/",
         pos: "phrasal verb",
         vietnamese: "trải ra",
+        detailMeaning: "Trải rộng tấm thảm, bản đồ ra bề mặt phẳng; hoặc dàn trải lịch trình không dồn cùng lúc.",
+        collocations: ["spread out the blanket","spread out tasks"],
         example: "Spread out the map.",
       },
       {
@@ -1133,7 +1315,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/rɪˈdɪkjʊləs/",
         pos: "adj",
         vietnamese: "buồn cười, kỳ cục",
+        detailMeaning: "Ý tưởng ngộ nghĩnh hài hước trong ngữ cảnh thân mật hoặc tình huống vô lý khó tin.",
+        collocations: ["sound ridiculous","ridiculous idea"],
         example: "That hat looks ridiculous.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu cầu khiến hướng dẫn trực tiếp (Don't panic)",
+        explanation: "Mở đầu bằng động từ nguyên mẫu \"Don't panic...\" nhằm mời gọi, hướng dẫn thao tác từng bước hoặc đưa lời khuyên thực tế.",
+        example: "Don't panic. We can have it on the living room floor.",
+        sentenceId: "s_listen_dl_019_2",
+      },
+      {
+        title: "Cấu trúc giới thiệu tồn tại (There are)",
+        explanation: "Mẫu câu \"There are...\" hướng sự chú ý của người nghe trực tiếp vào sự hiện diện của sự vật, địa điểm hoặc tiện ích liên quan.",
+        example: "It'll be better. There are no ants and no muddy shoes.",
+        sentenceId: "s_listen_dl_019_4",
       },
     ],
     sentences: [
@@ -1241,6 +1439,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/drɑːp/",
         pos: "verb",
         vietnamese: "đánh rơi",
+        detailMeaning: "Vô tình làm rơi đồ vật từ trên tay xuống đất; hoặc giảm xuống mức thấp hơn.",
+        collocations: ["drop your wallet","temperature drops"],
         example: "I dropped my keys.",
       },
       {
@@ -1248,6 +1448,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ˈnoʊtəs/",
         pos: "verb",
         vietnamese: "nhận ra",
+        detailMeaning: "Để ý nhận ra một thay đổi tinh tế xung quanh; dạng danh từ chỉ thông báo báo trước khi nghỉ việc.",
+        collocations: ["barely notice","two weeks' notice"],
         example: "Did you notice the change?",
       },
       {
@@ -1255,6 +1457,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/riˈpeɪ/",
         pos: "verb",
         vietnamese: "đền đáp",
+        detailMeaning: "Hoàn trả khoản tiền đã vay hoặc bày tỏ lòng biết ơn bằng một việc tử tế đáp lại sự giúp đỡ.",
+        collocations: ["repay a favor","repay a loan"],
         example: "How can I repay you?",
       },
       {
@@ -1262,7 +1466,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ɡet ðə tʃæns/",
         pos: "phrase",
         vietnamese: "có cơ hội",
+        detailMeaning: "Có được dịp thuận lợi hoặc cơ hội hiếm hoi để thực hiện một việc đáng trân trọng.",
+        collocations: ["when you get the chance","rarely get the chance"],
         example: "Visit us when you get the chance.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Thì Hiện tại hoàn thành ('ve just made)",
+        explanation: "Cụm \"'ve just made\" kết nối hành động đã hoàn tất hoặc mới diễn ra với tác động và kết quả hiện hữu ngay tại thời điểm nói.",
+        example: "I will. You've just made my whole week so much better.",
+        sentenceId: "s_listen_dl_020_8",
+      },
+      {
+        title: "Cấu trúc want to + V0 (want to lose)",
+        explanation: "Động từ chỉ mong muốn/sở thích trong \"want to lose\" kết hợp trực tiếp với động từ nguyên mẫu có \"to\" để nêu dự định hoặc thói quen yêu thích.",
+        example: "I'm glad. That looked like something you wouldn't want to lose.",
+        sentenceId: "s_listen_dl_020_5",
       },
     ],
     sentences: [
@@ -1370,6 +1590,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ˈɑːfli/",
         pos: "adv",
         vietnamese: "cực kỳ, quá",
+        detailMeaning: "Trạng từ nhấn mạnh mức độ cao trong giao tiếp đời thường, mang nghĩa rất hoặc cực kỳ.",
+        collocations: ["awfully quiet","awfully sorry"],
         example: "It's awfully cold today.",
       },
       {
@@ -1377,6 +1599,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/friːz/",
         pos: "verb",
         vietnamese: "đứng hình, cứng họng",
+        detailMeaning: "Phản ứng khựng lại đột ngột không thốt nên lời vì quá hồi hộp khi phỏng vấn hay thuyết trình.",
+        collocations: ["freeze on stage","freeze under pressure"],
         example: "Please don't freeze during the interview.",
       },
       {
@@ -1384,6 +1608,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/pʊt ɪn/",
         pos: "phrasal verb",
         vietnamese: "bỏ ra công sức",
+        detailMeaning: "Dành nhiều giờ luyện tập bền bỉ hoặc đầu tư công sức chuẩn bị kỹ lưỡng cho mục tiêu.",
+        collocations: ["put in the hours","effort you put in"],
         example: "She put in many hours.",
       },
       {
@@ -1391,7 +1617,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/teɪk jɔːr oʊn ædˈvaɪs/",
         pos: "idiom",
         vietnamese: "làm theo lời mình khuyên người khác",
+        detailMeaning: "Tự áp dụng chính lời khuyên sáng suốt mà bạn thường dành cho bạn bè vào hoàn cảnh bản thân.",
+        collocations: ["learn to take your own advice","time to take your own advice"],
         example: "You should take your own advice.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Thì Hiện tại hoàn thành ('ve been)",
+        explanation: "Cụm \"'ve been\" kết nối hành động đã hoàn tất hoặc mới diễn ra với tác động và kết quả hiện hữu ngay tại thời điểm nói.",
+        example: "So, how did the interview go? You've been awfully quiet.",
+        sentenceId: "s_listen_dl_021_1",
+      },
+      {
+        title: "Thì Hiện tại tiếp diễn ('re getting)",
+        explanation: "Cụm \"'re getting\" diễn tả hoạt động đang diễn ra ngay tại thời điểm nói hoặc kế hoạch sắp triển khai gần có lịch trình cụ thể.",
+        example: "Then take your own advice. Tonight we're getting ice cream.",
+        sentenceId: "s_listen_dl_021_9",
       },
     ],
     sentences: [
@@ -1511,6 +1753,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/dɪˈfensɪv/",
         pos: "adj",
         vietnamese: "phòng thủ, hay cãi lại",
+        detailMeaning: "Phản ứng nhạy cảm, vội bào chữa hoặc phản bác lại góp ý của người khác thay vì lắng nghe.",
+        collocations: ["get defensive","defensive tone"],
         example: "Don't get so defensive.",
       },
       {
@@ -1518,6 +1762,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/tʃɔːz/",
         pos: "noun",
         vietnamese: "việc nhà",
+        detailMeaning: "Việc nhà lặp lại hằng ngày như dọn bếp, rửa chén, hút bụi và giặt phơi quần áo.",
+        collocations: ["divide the chores","daily chores"],
         example: "We share the chores.",
       },
       {
@@ -1525,6 +1771,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/teɪk ˈəʊvə/",
         pos: "phrasal verb",
         vietnamese: "đảm nhận",
+        detailMeaning: "Tiếp nhận đảm đương toàn bộ trách nhiệm xử lý một đầu việc, ca làm hay bộ phận thay người trước.",
+        collocations: ["take over the cooking","take over the project"],
         example: "I'll take over the cooking.",
       },
       {
@@ -1532,7 +1780,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/slɪp ʌp/",
         pos: "phrasal verb",
         vietnamese: "sơ suất",
+        detailMeaning: "Vô ý mắc một sơ suất nhỏ hay quên một đầu việc dù bình thường vẫn làm tốt.",
+        collocations: ["slip up occasionally","catch a slip-up"],
         example: "Everyone slips up sometimes.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Quá khứ hoàn thành (hadn't thought)",
+        explanation: "Cụm \"hadn't thought\" dùng thì Quá khứ hoàn thành (had + V3/ed) để diễn tả hành động hoặc trạng thái xảy ra trước một mốc thời gian hay sự việc khác trong quá khứ.",
+        example: "I honestly hadn't thought of it that way before.",
+        sentenceId: "s_listen_dl_022_6",
+      },
+      {
+        title: "Cấu trúc gợi ý tình huống (What if...?)",
+        explanation: "Mẫu câu \"What if...?\" dùng để nhẹ nhàng đề xuất một phương án mới hoặc hỏi ý kiến đối phương trước khi thống nhất.",
+        example: "Fair enough. What if I take over the cooking and laundry?",
+        sentenceId: "s_listen_dl_022_8",
       },
     ],
     sentences: [
@@ -1652,6 +1916,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/aɪl hæv tuː pɑːs/",
         pos: "idiom",
         vietnamese: "tôi xin kiếu",
+        detailMeaning: "Cách từ chối lịch sự và nhẹ nhàng một lời mời ăn uống hay tham gia sự kiện khi chưa sẵn sàng.",
+        collocations: ["thanks, I'll have to pass","afraid I'll have to pass"],
         example: "Thanks, but I'll have to pass.",
       },
       {
@@ -1659,6 +1925,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/wʌt ə ʃeɪm/",
         pos: "phrase",
         vietnamese: "tiếc quá",
+        detailMeaning: "Lời cảm thán lịch sự bày tỏ sự tiếc nuối chân thành khi nghe tin kế hoạch không thành hoặc bạn bận vắng mặt.",
+        collocations: ["oh, what a shame","what a shame you can't come"],
         example: "What a shame you can't come.",
       },
       {
@@ -1666,6 +1934,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/riˈtʃɑːdʒ/",
         pos: "verb",
         vietnamese: "nạp lại năng lượng",
+        detailMeaning: "Sạc lại pin thiết bị điện tử hoặc dành thời gian yên tĩnh cuối tuần phục hồi năng lượng tinh thần.",
+        collocations: ["time to recharge","recharge your batteries"],
         example: "I need time to recharge.",
       },
       {
@@ -1673,7 +1943,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/kənˈvɪnsɪŋ/",
         pos: "adj",
         vietnamese: "thuyết phục, giống thật",
+        detailMeaning: "Có lý lẽ chặt chẽ hoặc biểu cảm tự nhiên khiến người đối diện dễ dàng tin tưởng.",
+        collocations: ["convincing argument","sound convincing"],
         example: "His excuse wasn't convincing.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Liên từ tương phản / nhượng bộ (instead of)",
+        explanation: "Từ nối \"instead of\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "I appreciate you being honest instead of inventing a sudden cold.",
+        sentenceId: "s_listen_dl_023_5",
+      },
+      {
+        title: "Động từ khuyết thiếu chỉ nghĩa vụ / lời khuyên (have to)",
+        explanation: "Cụm \"have to pass\" dùng \"have to\" để nêu khuyến nghị hợp lý, nhắc nhở quy định bắt buộc hoặc bày tỏ nhu cầu cần thiết.",
+        example: "That's so kind of you, but I think I'll have to pass.",
+        sentenceId: "s_listen_dl_023_2",
       },
     ],
     sentences: [
@@ -1793,6 +2079,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/pʊt əˈweɪ/",
         pos: "phrasal verb",
         vietnamese: "cất đi",
+        detailMeaning: "Cất gọn gàng điện thoại, dụng cụ hay đồ chơi vào đúng chỗ để giữ trật tự và tập trung.",
+        collocations: ["put your phone away","put away groceries"],
         example: "Put your toys away.",
       },
       {
@@ -1800,6 +2088,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/juːv ɡɑːt miː ðer/",
         pos: "idiom",
         vietnamese: "bị bạn bắt trúng rồi",
+        detailMeaning: "Câu đáp dí dỏm nhận lỗi nhẹ nhàng khi bị bạn bè chỉ ra đúng thói quen hay thiếu sót không cãi được.",
+        collocations: ["okay, you've got me there","you've got me there, I admit"],
         example: "You've got me there.",
       },
       {
@@ -1807,6 +2097,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ˈhæbət/",
         pos: "noun",
         vietnamese: "thói quen",
+        detailMeaning: "Hành vi được lặp lại đều đặn hằng ngày đến mức trở thành phản xạ tự nhiên.",
+        collocations: ["build a healthy habit","break a bad habit"],
         example: "Bad habits are hard to break.",
       },
       {
@@ -1814,7 +2106,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ˈbɑːðər/",
         pos: "verb",
         vietnamese: "làm phiền lòng",
+        detailMeaning: "Gây phiền toái, làm mất thời gian hoặc khiến ai đó bận tâm suy nghĩ trong lòng.",
+        collocations: ["bother someone","no bother at all"],
         example: "Does the noise bother you?",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu hỏi gián tiếp / Mệnh đề danh ngữ (Indirect Question)",
+        explanation: "Trong phần \"tell me something good that happened...\", chủ ngữ đứng trước động từ theo trật tự câu trần thuật thay vì đảo trợ động từ như câu hỏi trực tiếp.",
+        example: "I'd really like that. So, tell me something good that happened.",
+        sentenceId: "s_listen_dl_024_9",
+      },
+      {
+        title: "Lời đề nghị lịch sự với \"Would you mind\"",
+        explanation: "Cấu trúc \"Would you mind...\" giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.",
+        example: "Would you mind putting your phone away while we eat?",
+        sentenceId: "s_listen_dl_024_1",
       },
     ],
     sentences: [
@@ -1934,6 +2242,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/klɪə maɪ hed/",
         pos: "idiom",
         vietnamese: "cho đầu óc thư thái",
+        detailMeaning: "Tạm gác lại lo âu công việc bằng một hoạt động nhẹ như đi bộ để lấy lại sự minh mẫn.",
+        collocations: ["walk to clear my head","help clear my head"],
         example: "A walk helps me clear my head.",
       },
       {
@@ -1941,6 +2251,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ɡɪv ʌp/",
         pos: "phrasal verb",
         vietnamese: "bỏ cuộc",
+        detailMeaning: "Ngừng cố gắng giữa chừng hoặc từ bỏ một thói quen khó duy trì lâu dài.",
+        collocations: ["give up too easily","refuse to give up"],
         example: "Don't give up now.",
       },
       {
@@ -1948,6 +2260,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ˈmænədʒ/",
         pos: "verb",
         vietnamese: "xoay xở làm được",
+        detailMeaning: "Tổ chức điều hành đội ngũ hoặc tự xoay xở hoàn thành được việc dù điều kiện hạn chế.",
+        collocations: ["manage the workload","manage to finish"],
         example: "I can manage that.",
       },
       {
@@ -1955,7 +2269,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/snuːz ˈbʌtən/",
         pos: "noun",
         vietnamese: "nút báo lại",
+        detailMeaning: "Nút tạm hoãn báo thức thêm vài phút trên đồng hồ hoặc điện thoại vào sáng sớm.",
+        collocations: ["hit the snooze button","avoid the snooze button"],
         example: "I hit the snooze button twice.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Thì Hiện tại hoàn thành ('ve tried)",
+        explanation: "Cụm \"'ve tried\" kết nối hành động đã hoàn tất hoặc mới diễn ra với tác động và kết quả hiện hữu ngay tại thời điểm nói.",
+        example: "I've tried that, but I always give up after three days.",
+        sentenceId: "s_listen_dl_025_3",
+      },
+      {
+        title: "Cụm chỉ nguyên nhân / kết quả (Since)",
+        explanation: "Từ nối \"Since\" dẫn giải trực tiếp nguyên nhân khách quan hoặc mục đích của hành động chính, giúp thông điệp rõ ràng hơn.",
+        example: "You're up early! Since when do you go walking?",
+        sentenceId: "s_listen_dl_025_1",
       },
     ],
     sentences: [
@@ -2063,6 +2393,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ˈɒdli ɪˈnʌf/",
         pos: "phrase",
         vietnamese: "lạ một điều là",
+        detailMeaning: "Cụm mở đầu dùng để giới thiệu một chi tiết thú vị nhưng hơi bất ngờ trái với dự đoán thông thường.",
+        collocations: ["oddly enough, it worked","feel calmer, oddly enough"],
         example: "Oddly enough, I enjoyed it.",
       },
       {
@@ -2070,6 +2402,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/bɪˈlɔːŋɪŋ/",
         pos: "noun",
         vietnamese: "cảm giác thuộc về",
+        detailMeaning: "Số nhiều chỉ đồ dùng cá nhân cần thu dọn; số ít diễn tả cảm giác ấm áp khi thuộc về một nơi nào đó.",
+        collocations: ["personal belongings","sense of belonging"],
         example: "Everyone needs a sense of belonging.",
       },
       {
@@ -2077,6 +2411,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/pʊt daʊn ruːts/",
         pos: "idiom",
         vietnamese: "an cư, bén rễ",
+        detailMeaning: "Gắn bó lâu dài, gây dựng bạn bè và thói quen tại một thành phố để coi nơi đó là quê hương.",
+        collocations: ["decide to put down roots","put down deep roots"],
         example: "They put down roots here.",
       },
       {
@@ -2084,7 +2420,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/kriːp ʌp ɒn/",
         pos: "phrasal verb",
         vietnamese: "đến mà không hay biết",
+        detailMeaning: "Thời gian, tuổi tác hoặc sự thay đổi diễn ra âm thầm khiến người trong cuộc bất ngờ khi nhìn lại.",
+        collocations: ["creep up on you","deadlines creep up on"],
         example: "Old age creeps up on you.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Quá khứ hoàn thành ('d been)",
+        explanation: "Cụm \"'d been\" dùng thì Quá khứ hoàn thành (had + V3/ed) để diễn tả hành động hoặc trạng thái xảy ra trước một mốc thời gian hay sự việc khác trong quá khứ.",
+        example: "I like that. Last week my neighbour asked where I'd been.",
+        sentenceId: "s_listen_dl_026_8",
+      },
+      {
+        title: "Thì Hiện tại hoàn thành ('ve lived)",
+        explanation: "Cụm \"'ve lived\" kết nối hành động đã hoàn tất hoặc mới diễn ra với tác động và kết quả hiện hữu ngay tại thời điểm nói.",
+        example: "You've lived here for a year now. Does it feel like home yet?",
+        sentenceId: "s_listen_dl_026_1",
       },
     ],
     sentences: [
@@ -2204,6 +2556,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/stɪŋ/",
         pos: "verb",
         vietnamese: "làm đau nhói",
+        detailMeaning: "Cảm giác đau nhói rát khi côn trùng đốt hoặc lời nhận xét chạm tự ái làm lòng hơi nhói.",
+        collocations: ["still stings a little","bee sting"],
         example: "Honest feedback can sting a little.",
       },
       {
@@ -2211,6 +2565,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/dʒʌmp tuː/",
         pos: "phrasal verb",
         vietnamese: "vội lao vào",
+        detailMeaning: "Vội vàng đưa ra kết luận hoặc lao ngay vào công việc trước khi xem xét đủ dữ liệu.",
+        collocations: ["jump to conclusions","jump to action"],
         example: "Don't jump to conclusions.",
       },
       {
@@ -2218,6 +2574,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ˌɪntərˈʌpt/",
         pos: "verb",
         vietnamese: "ngắt lời",
+        detailMeaning: "Xen ngang lời khi người khác đang phát biểu hoặc làm gián đoạn công việc đang tập trung.",
+        collocations: ["sorry to interrupt","interrupt a conversation"],
         example: "Sorry to interrupt you.",
       },
       {
@@ -2225,7 +2583,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/biː səˈpoʊzd tuː/",
         pos: "phrase",
         vietnamese: "được cho là phải",
+        detailMeaning: "Cấu trúc diễn tả nhiệm vụ, lịch trình đã hẹn hoặc điều đáng lẽ phải xảy ra theo quy định.",
+        collocations: ["be supposed to start","not supposed to leave"],
         example: "You are supposed to ask first.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu hỏi gián tiếp / Mệnh đề danh ngữ (Indirect Question)",
+        explanation: "Trong phần \"tell me what happened today, and I'll try ...\", chủ ngữ đứng trước động từ theo trật tự câu trần thuật thay vì đảo trợ động từ như câu hỏi trực tiếp.",
+        example: "So tell me what happened today, and I'll try not to interrupt.",
+        sentenceId: "s_listen_dl_027_8",
+      },
+      {
+        title: "Động từ khuyết thiếu chỉ nghĩa vụ / lời khuyên (need to)",
+        explanation: "Cụm \"need to be\" dùng \"need to\" để nêu khuyến nghị hợp lý, nhắc nhở quy định bắt buộc hoặc bày tỏ nhu cầu cần thiết.",
+        example: "Sometimes it is, but often I just need to be understood.",
+        sentenceId: "s_listen_dl_027_5",
       },
     ],
     sentences: [
@@ -2345,6 +2719,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/tɜːn daʊn/",
         pos: "phrasal verb",
         vietnamese: "từ chối",
+        detailMeaning: "Từ chối một lời đề nghị công việc hay lời mời; hoặc vặn nhỏ âm lượng loa cho đỡ ồn.",
+        collocations: ["turn down an offer","turn down the volume"],
         example: "He turned down the offer.",
       },
       {
@@ -2352,6 +2728,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/luːz jɔː maɪnd/",
         pos: "idiom",
         vietnamese: "mất trí",
+        detailMeaning: "Cách nói cường điệu diễn tả sự mất bình tĩnh, hoảng loạn hoặc kiệt sức vì áp lực dồn dập.",
+        collocations: ["almost lose your mind","feel like losing your mind"],
         example: "Don't lose your mind over small mistakes.",
       },
       {
@@ -2359,6 +2737,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/tɜːn jɔː bæk ɒn/",
         pos: "idiom",
         vietnamese: "quay lưng với",
+        detailMeaning: "Bỏ mặc quay lưng lại với người thân quen hoặc nguyên tắc đúng đắn ngay lúc họ cần mình nhất.",
+        collocations: ["never turn your back on","turn your back on a friend"],
         example: "She turned her back on fame.",
       },
       {
@@ -2366,7 +2746,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ˈmætə/",
         pos: "verb",
         vietnamese: "có giá trị, quan trọng",
+        detailMeaning: "Đóng vai trò quan trọng và tạo ra sự khác biệt đáng kể đối với kết quả hay cảm xúc.",
+        collocations: ["matter a lot","every detail matters"],
         example: "Your opinion matters.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Quá khứ hoàn thành ('d never asked)",
+        explanation: "Cụm \"'d never asked\" dùng thì Quá khứ hoàn thành (had + V3/ed) để diễn tả hành động hoặc trạng thái xảy ra trước một mốc thời gian hay sự việc khác trong quá khứ.",
+        example: "I was, until I realised I'd never asked myself why.",
+        sentenceId: "s_listen_dl_028_3",
+      },
+      {
+        title: "Suy đoán / Tiếc nuối quá khứ (can't have + V3/ed)",
+        explanation: "Cụm \"can't have been\" kết hợp động từ khuyết thiếu với phân từ hai để suy luận nguyên nhân đã xảy ra hoặc bày tỏ lẽ ra nên làm khác.",
+        example: "Still, turning your back on that salary can't have been easy.",
+        sentenceId: "s_listen_dl_028_4",
       },
     ],
     sentences: [
@@ -2486,6 +2882,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ɒn jɔː maɪnd/",
         pos: "idiom",
         vietnamese: "đang bận tâm",
+        detailMeaning: "Điều gì đó khiến bạn bận lòng, suy tư mãi không yên cần được chia sẻ giải tỏa.",
+        collocations: ["what's on your mind","weigh on your mind"],
         example: "What's on your mind?",
       },
       {
@@ -2493,6 +2891,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/muːv aʊt/",
         pos: "phrasal verb",
         vietnamese: "dọn ra ở riêng",
+        detailMeaning: "Thu dọn đồ đạc rời khỏi nhà cũ để chuyển sang nơi ở hoặc văn phòng mới.",
+        collocations: ["move-out inspection","help someone move out"],
         example: "He moved out last year.",
       },
       {
@@ -2500,6 +2900,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ɪf ˈeniˌθɪŋ/",
         pos: "phrase",
         vietnamese: "thậm chí ngược lại",
+        detailMeaning: "Cụm liên kết dùng khi muốn nhấn mạnh tình huống thực tế thậm chí còn nghiêng về chiều ngược lại.",
+        collocations: ["if anything, better","harder, if anything"],
         example: "If anything, it's easier now.",
       },
       {
@@ -2507,7 +2909,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/faɪnd maɪ fiːt/",
         pos: "idiom",
         vietnamese: "tự lập, quen dần",
+        detailMeaning: "Từng bước làm quen, nắm vững nề nếp và lấy lại sự tự tin khi chuyển sang môi trường sống mới.",
+        collocations: ["take time to find my feet","help find my feet"],
         example: "It took a while to find my feet.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Hiện tại hoàn thành tiếp diễn ('ve been circling)",
+        explanation: "Cụm \"'ve been circling\" nhấn mạnh quá trình hành động diễn ra liên tục từ quá khứ kéo dài tới hiện tại.",
+        example: "You've been circling the kitchen for ages. What's on your mind?",
+        sentenceId: "s_listen_dl_029_1",
+      },
+      {
+        title: "Thì Hiện tại hoàn thành ('ve found)",
+        explanation: "Cụm \"'ve found\" kết nối hành động đã hoàn tất hoặc mới diễn ra với tác động và kết quả hiện hữu ngay tại thời điểm nói.",
+        example: "I've found a flat across town, and I'd like to move out.",
+        sentenceId: "s_listen_dl_029_2",
       },
     ],
     sentences: [
@@ -2627,6 +3045,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ˈkændəd/",
         pos: "adj",
         vietnamese: "thẳng thắn, chân thật",
+        detailMeaning: "Cởi mở, trung thực và góp ý thẳng vào vấn đề để giúp nhau cải thiện tốt hơn.",
+        collocations: ["candid discussion","candid feedback"],
         example: "Give me your candid view.",
       },
       {
@@ -2634,6 +3054,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/sʌlk/",
         pos: "verb",
         vietnamese: "hờn dỗi",
+        detailMeaning: "Thái độ im lặng phụng phịu giận dỗi kéo dài thay vì đối thoại thẳng thắn để tháo gỡ.",
+        collocations: ["stop sulking","sulk in silence"],
         example: "He sulked all evening.",
       },
       {
@@ -2641,6 +3063,8 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/rʌʃt/",
         pos: "adj",
         vietnamese: "vội vàng",
+        detailMeaning: "Tình trạng vội vã gấp rút thiếu thời gian khiến chất lượng giao tiếp hoặc công việc kém chỉn chu.",
+        collocations: ["feel rushed","rushed decision"],
         example: "The meeting felt rushed.",
       },
       {
@@ -2648,7 +3072,23 @@ export const DAILY_LIFE_NEW_LESSONS: DailyLifeLessonSpec[] = [
         ipa: "/ˈpɪki/",
         pos: "adj",
         vietnamese: "kỹ tính, soi mói",
+        detailMeaning: "Khó tính trong ăn uống hoặc quá khắt khe săm soi từng chi tiết nhỏ trong công việc.",
+        collocations: ["picky eater","don't get picky"],
         example: "She is picky about coffee.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Liên từ tương phản / nhượng bộ (although)",
+        explanation: "Từ nối \"although\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Be candid, although I reserve the right to sulk briefly.",
+        sentenceId: "s_listen_dl_030_3",
+      },
+      {
+        title: "Danh động từ V-ing sau giới từ (worth improving)",
+        explanation: "Sau giới từ trong cụm \"worth improving\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "I wouldn't bother being this picky if it weren't worth improving.",
+        sentenceId: "s_listen_dl_030_8",
       },
     ],
     sentences: [

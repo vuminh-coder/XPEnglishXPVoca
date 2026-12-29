@@ -4,9 +4,10 @@ import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useUiStore } from "@/stores/uiStore";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import { useDialogA11y } from "@/shared/hooks/useDialogA11y";
 import { isAuthenticatedStorageUser } from "@/shared/utils/storageKeys";
+import { StudyRoomsCardsSkeleton } from "@/features/study-rooms/components/StudyRoomsSkeleton";
+import { topDown } from "@/shared/lib/topDown";
 import {
   Users,
   Plus,
@@ -25,6 +26,7 @@ import {
   Copy,
   Check,
   X,
+  AlertTriangle,
 } from "lucide-react";
 import {
   AppTopHeader,
@@ -38,7 +40,7 @@ import { useVoiceChannel, VoiceControlPanel } from "@/features/study-rooms";
 
 import {
   useStudyRoomStore,
-  getInitialStudyRoomsProbe,
+  buildStudyRoomsSwrKey,
   getInitialActiveRoomProbe,
   getInitialRoomCategoryProbe,
   getInitialPomodoroProbe,
@@ -50,15 +52,34 @@ import {
 export default function StudyRoomsPage() {
   const user = useUserStore((s) => s.user);
   const isAuthenticated = useUserStore((s) => s.isAuthenticated);
+  const isCheckingSession = useUserStore((s) =>
+    Boolean((s as { isCheckingSession?: boolean })?.isCheckingSession)
+  );
+  const hasCheckedSessionFlag = useUserStore(
+    (s) => (s as { hasCheckedSession?: boolean })?.hasCheckedSession
+  );
+  const hasCheckedSession = Boolean(hasCheckedSessionFlag);
   const activeUserId = user?.id ?? null;
+  const isAuthenticatedUser = Boolean(isAuthenticated && isAuthenticatedStorageUser(activeUserId));
+  const isAuthPending =
+    !isAuthenticatedUser &&
+    user == null &&
+    (hasCheckedSessionFlag === false || (isCheckingSession && !hasCheckedSession));
   const { addToast } = useNotificationStore();
   const { setSidebarCollapsed } = useUiStore();
 
-  // 1. Rooms catalog (Frame 0 Probe - Instant Render 0ms)
-  const initialRoomsProbe = getInitialStudyRoomsProbe();
-  const [rooms, setRooms] = useState<StudyRoom[]>(() => initialRoomsProbe.rooms);
+  // 1. Rooms catalog (SWR + Hydration safe)
+  const rooms = useStudyRoomStore((s) => s.rooms);
+  const hasClientHydrated = useStudyRoomStore((s) => s.hasClientHydrated);
+  const isRoomsLoading = useStudyRoomStore((s) => s.isRoomsLoading);
+  const roomsError = useStudyRoomStore((s) => s.roomsError);
+  const roomsByUser = useStudyRoomStore((s) => s.roomsByUser);
+  const markClientHydrated = useStudyRoomStore((s) => s.markClientHydrated);
+  const hydrateRoomsSessionCache = useStudyRoomStore((s) => s.hydrateRoomsSessionCache);
+  const fetchRoomsSwr = useStudyRoomStore((s) => s.fetchRoomsSwr);
+  const clearRoomsError = useStudyRoomStore((s) => s.clearRoomsError);
+
   const [selectedCategory, setSelectedCategory] = useState<string>(() => getInitialRoomCategoryProbe());
-  const [isLoading, setIsLoading] = useState<boolean>(() => !initialRoomsProbe.hasData);
   const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
   const [passcodeModalRoom, setPasscodeModalRoom] = useState<StudyRoom | null>(null);
   const [joinPasscodeInput, setJoinPasscodeInput] = useState<string>("");
@@ -129,28 +150,10 @@ export default function StudyRoomsPage() {
 
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
-  // 1. Fetch live rooms (SWR Background Revalidation - Non-blocking)
-  const fetchRooms = async () => {
-    try {
-      if (rooms.length === 0) {
-        setIsLoading(true);
-      }
-      const res = await fetch("/api/study-rooms");
-      const json = await res.json();
-      if (json.success && Array.isArray(json.rooms)) {
-        setRooms(json.rooms);
-        useStudyRoomStore.getState().setRooms(json.rooms);
-      }
-    } catch (e) {
-      console.error("Failed to load study rooms:", e);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
+  // 1. Fetch live rooms via 7-rule SWR cache
   const prevUserIdRef = useRef<string | null>(activeUserId);
-  /* eslint-disable react-hooks/set-state-in-effect -- Initial async rooms fetch & account switch reset */
   useEffect(() => {
+    markClientHydrated();
     if (prevUserIdRef.current !== activeUserId) {
       prevUserIdRef.current = activeUserId;
       voice.disconnectVoice();
@@ -158,9 +161,23 @@ export default function StudyRoomsPage() {
       setMessages([]);
       setInputMessage("");
     }
-    fetchRooms();
-  }, [activeUserId]);
-  /* eslint-enable react-hooks/set-state-in-effect */
+    if (isAuthPending) return;
+    if (isAuthenticatedUser && activeUserId) {
+      hydrateRoomsSessionCache(activeUserId);
+    }
+    const controller = new AbortController();
+    void fetchRoomsSwr({ userId: activeUserId, signal: controller.signal }).catch(() => {});
+    return () => {
+      controller.abort();
+    };
+  }, [
+    activeUserId,
+    isAuthenticatedUser,
+    isAuthPending,
+    markClientHydrated,
+    hydrateRoomsSessionCache,
+    fetchRoomsSwr,
+  ]);
 
   // 2. Fetch room messages when entering room
   useEffect(() => {
@@ -385,7 +402,7 @@ export default function StudyRoomsPage() {
           title: "Tạo phòng thành công!",
           message: `Phòng ${json.room.name} đã sẵn sàng hoạt động.`,
         });
-        fetchRooms();
+        void fetchRoomsSwr({ userId: activeUserId, forceRefresh: true }).catch(() => {});
         handleEnterRoom(json.room);
       } else {
         addToast({
@@ -476,6 +493,28 @@ export default function StudyRoomsPage() {
     { id: "SPEAKING", label: "Hội Thoại AI" },
     { id: "VOCAB", label: "Từ Vựng & Phản Xạ" },
   ];
+
+  const cachedRoomsEntry =
+    hasClientHydrated && isAuthenticatedUser && activeUserId
+      ? roomsByUser[buildStudyRoomsSwrKey(activeUserId)] ?? null
+      : null;
+
+  const isWaitingRooms =
+    isAuthPending ||
+    !hasClientHydrated ||
+    (isAuthenticatedUser && !cachedRoomsEntry && isRoomsLoading);
+  const roomStageReady = topDown([
+    false,
+    !roomsError && isWaitingRooms,
+  ]);
+  const showRoomsSkeleton = !roomStageReady(1);
+  const showColdRoomsError =
+    !isAuthPending &&
+    hasClientHydrated &&
+    isAuthenticatedUser &&
+    !isRoomsLoading &&
+    !cachedRoomsEntry &&
+    Boolean(roomsError);
 
   const filteredRooms = rooms.filter((r) => {
     if (selectedCategory === "ALL") return true;
@@ -757,31 +796,56 @@ export default function StudyRoomsPage() {
               ))}
             </div>
 
+            {roomsError && cachedRoomsEntry && (
+              <div
+                role="alert"
+                className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-semibold flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{roomsError}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearRoomsError();
+                    void fetchRoomsSwr({ userId: activeUserId, forceRefresh: true }).catch(() => {});
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-surface border border-theme text-main hover:bg-surface-hover cursor-pointer shrink-0"
+                >
+                  Thử lại
+                </button>
+              </div>
+            )}
+
             {/* Room Cards Grid */}
-            {isLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {[1, 2, 3, 4, 5, 6].map((i) => (
-                  <div
-                    key={i}
-                    className="p-6 bg-surface border-[1.5px] border-theme rounded-2xl shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col justify-between space-y-4"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <ShimmerBox className="h-5 w-16 rounded-lg" />
-                        <ShimmerBox className="h-4 w-14 rounded-md" />
-                      </div>
-                      <ShimmerBox className="h-6 w-3/4 rounded-lg" />
-                      <div className="space-y-1.5">
-                        <ShimmerBox className="h-3.5 w-full rounded" />
-                        <ShimmerBox className="h-3.5 w-4/5 rounded" />
-                      </div>
-                    </div>
-                    <div className="pt-3 border-t border-theme flex items-center justify-between">
-                      <ShimmerBox className="h-4 w-24 rounded-md" />
-                      <ShimmerBox className="h-9 w-24 rounded-xl" />
-                    </div>
-                  </div>
-                ))}
+            {showRoomsSkeleton ? (
+              <StudyRoomsCardsSkeleton />
+            ) : showColdRoomsError ? (
+              <div
+                role="alert"
+                data-testid="rooms-error-retry"
+                className="text-center py-14 bg-surface border-[1.5px] border-rose-200 dark:border-rose-900/60 rounded-2xl p-8 space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]"
+              >
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/40 text-rose-500 flex items-center justify-center mx-auto">
+                  <AlertTriangle className="w-6 h-6" />
+                </div>
+                <div className="space-y-1 max-w-md mx-auto">
+                  <h3 className="text-base font-bold text-main">
+                    Chưa thể tải danh sách phòng tự học
+                  </h3>
+                  <p className="text-xs text-sub">{roomsError}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearRoomsError();
+                    void fetchRoomsSwr({ userId: activeUserId, forceRefresh: true }).catch(() => {});
+                  }}
+                  className="h-10 px-5 bg-brand hover:bg-brand-hover border-b-[3px] border-brand-lip active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold rounded-xl cursor-pointer inline-flex items-center gap-1.5 transition-all"
+                >
+                  <RotateCcw className="w-4 h-4" /> Thử lại ngay
+                </button>
               </div>
             ) : filteredRooms.length === 0 ? (
               <div className="text-center py-16 bg-surface border-[1.5px] border-theme rounded-2xl p-8 space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">

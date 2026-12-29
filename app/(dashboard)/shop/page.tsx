@@ -114,12 +114,12 @@ export default function ShopPage() {
     isAuthPending ||
     !hasClientHydrated ||
     (Boolean(activeShopUserId) && !cachedInventoryEntry && isLoadingInventory);
-  const shopStageLoading = topDown([
+  const shopStageReady = topDown([
     !inventoryError && isShopWaiting,
     !inventoryError && isShopWaiting,
   ]);
-  const showCatalogSkeleton = shopStageLoading(0);
-  const showInventorySkeleton = shopStageLoading(1);
+  const showCatalogSkeleton = !shopStageReady(0);
+  const showInventorySkeleton = !shopStageReady(1);
   const showColdError =
     !isAuthPending &&
     hasClientHydrated &&

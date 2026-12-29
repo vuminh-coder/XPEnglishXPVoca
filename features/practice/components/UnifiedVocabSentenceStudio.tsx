@@ -16,7 +16,7 @@ import { gameAudio } from "@/features/games/utils/gameAudio";
 import { partitionVocabularyPool } from "@/features/vocabulary/utils/vocabularyPartition";
 import { AiCoachPane, useVocabularyAiCoach } from "@/features/vocabulary";
 import { buildRoadmapReturnUrl } from "@/features/roadmap/utils/roadmapNavigation";
-import { resolveActiveRoadmapContext } from "@/features/roadmap/utils/roadmapVocabBridge";
+import { resolveActiveRoadmapContext } from "@/features/roadmap/utils/roadmapContextResolver";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useUiStore } from "@/stores/uiStore";
 import { useAuthStore } from "@/stores/authStore";

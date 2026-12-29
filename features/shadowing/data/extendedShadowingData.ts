@@ -23,7 +23,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "vietnamese": "việc đặt lại chuyến bay",
         "meaning": "việc đặt lại chuyến bay",
         "englishDef": "Arranging a new reservation or replacement flight after a delay.",
-        "example": "We are actively arranging rebooking options for connecting passengers."
+        "example": "We are actively arranging rebooking options for connecting passengers.",
+        "detailMeaning": "Quá trình hỗ trợ hành khách sắp xếp sang chuyến bay kế tiếp sau khi chuyến ban đầu bị hủy hoặc trễ.",
+        "collocations": [
+          "rebooking desk",
+          "complimentary rebooking"
+        ]
       },
       {
         "word": "unforeseen",
@@ -32,7 +37,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "vietnamese": "không lường trước được",
         "meaning": "không lường trước được",
         "englishDef": "Not anticipated or predicted.",
-        "example": "Unforeseen technical issues delayed our departure."
+        "example": "Unforeseen technical issues delayed our departure.",
+        "detailMeaning": "Các yếu tố bất khả kháng về thời tiết hay kỹ thuật phát sinh bất ngờ ngoài dự toán ban đầu.",
+        "collocations": [
+          "unforeseen circumstances",
+          "unforeseen delay"
+        ]
       },
       {
         "word": "vouchers",
@@ -41,7 +51,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "vietnamese": "phiếu hỗ trợ khách sạn / ăn uống",
         "meaning": "phiếu hỗ trợ khách sạn / ăn uống",
         "englishDef": "Printed or digital certificates redeemable for meals or hotel stays.",
-        "example": "Complimentary hotel vouchers will be provided for long delays."
+        "example": "Complimentary hotel vouchers will be provided for long delays.",
+        "detailMeaning": "Các phiếu hỗ trợ bữa ăn, khách sạn hoặc mã giảm giá phát hành cho hành khách khi chuyến bay chậm trễ.",
+        "collocations": [
+          "meal vouchers",
+          "complimentary vouchers"
+        ]
       },
       {
         "word": "alternative",
@@ -49,7 +64,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "adj",
         "vietnamese": "thay thế",
         "meaning": "thay thế",
-        "example": "We can rebook you on an alternative route through Munich."
+        "example": "We can rebook you on an alternative route through Munich.",
+        "detailMeaning": "Phương án, tuyến đường hoặc lựa chọn thay thế sẵn sàng sử dụng khi kế hoạch chính gặp trục trặc.",
+        "collocations": [
+          "alternative route",
+          "viable alternative"
+        ]
       },
       {
         "word": "complimentary",
@@ -57,7 +77,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "adj",
         "vietnamese": "miễn phí (dịch vụ tặng kèm)",
         "meaning": "miễn phí (dịch vụ tặng kèm)",
-        "example": "Guests received complimentary dinner vouchers at the gate."
+        "example": "Guests received complimentary dinner vouchers at the gate.",
+        "detailMeaning": "Các tiện ích hoặc món quà kèm theo được cung cấp miễn phí như lời cảm ơn dành cho khách hàng.",
+        "collocations": [
+          "complimentary breakfast",
+          "complimentary shuttle"
+        ]
       }
     ],
     "transcript": [
@@ -1281,7 +1306,21 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "explanation": "The agent instructs: 'Please proceed to customer service desk B4 to collect your printed lodging and meal vouchers before boarding the shuttle.'"
       }
     ],
-    "accent": "en-GB"
+    "accent": "en-GB",
+    "grammarNotes": [
+      {
+        "title": "Bị động với động từ khuyết thiếu (will be provided)",
+        "explanation": "Cấu trúc \"will be provided\" nhấn mạnh đối tượng hoặc kết quả chịu tác động hơn là người thực hiện, rất chuẩn mực trong thông báo vận hành.",
+        "example": "If your flight is delayed for more than three hours, complimentary hotel vouchers will be provided.",
+        "sentenceId": "s_shadow_ext_001_6"
+      },
+      {
+        "title": "Lời đề nghị lịch sự với \"May I\"",
+        "explanation": "Cấu trúc \"May I...\" giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.",
+        "example": "Good afternoon, passengers. May I have your attention for an urgent flight update?",
+        "sentenceId": "s_shadow_ext_001_1"
+      }
+    ]
   },
   {
     "id": "shadow_ext_002",
@@ -1304,7 +1343,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "sự đồng nhất, căn chỉnh",
         "meaning": "sự đồng nhất, căn chỉnh",
-        "example": "We need complete strategic alignment across departments."
+        "example": "We need complete strategic alignment across departments.",
+        "detailMeaning": "Sự điều chỉnh mục tiêu của mô hình AI hoặc đội nhóm sao cho thống nhất với giá trị và yêu cầu đặt ra.",
+        "collocations": [
+          "value alignment",
+          "team alignment"
+        ]
       },
       {
         "word": "expenditure",
@@ -1312,7 +1356,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "chi phí vận hành, khoản chi tiêu",
         "meaning": "chi phí vận hành, khoản chi tiêu",
-        "example": "Automated load balancing reduced operational expenditure by eighteen percent."
+        "example": "Automated load balancing reduced operational expenditure by eighteen percent.",
+        "detailMeaning": "Tổng các khoản chi tiêu tiền bạc cho hoạt động vận hành thường xuyên hoặc đầu tư hạ tầng.",
+        "collocations": [
+          "capital expenditure",
+          "curb expenditure"
+        ]
       },
       {
         "word": "milestone",
@@ -1320,7 +1369,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "cột mốc quan trọng",
         "meaning": "cột mốc quan trọng",
-        "example": "Reaching 100,000 active users is a key milestone."
+        "example": "Reaching 100,000 active users is a key milestone.",
+        "detailMeaning": "Cột mốc nghiệm thu quan trọng đánh dấu hoàn thành một giai đoạn lớn trong lộ trình dự án.",
+        "collocations": [
+          "project milestone",
+          "reach a milestone"
+        ]
       },
       {
         "word": "benchmark",
@@ -1328,7 +1382,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "tiêu chuẩn so sánh",
         "meaning": "tiêu chuẩn so sánh",
-        "example": "Our performance benchmarks exceed industry standards."
+        "example": "Our performance benchmarks exceed industry standards.",
+        "detailMeaning": "Chuẩn mực tham chiếu giúp so sánh hiệu năng kỹ thuật hoặc hiệu quả kinh doanh với đối thủ.",
+        "collocations": [
+          "industry benchmark",
+          "set a benchmark"
+        ]
       }
     ],
     "transcript": [
@@ -2617,7 +2676,21 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "explanation": "The executive team concludes: 'We will monitor sprint velocity metrics and customer retention indicators in ninety days to validate our operational improvements.'"
       }
     ],
-    "accent": "en-US"
+    "accent": "en-US",
+    "grammarNotes": [
+      {
+        "title": "Lời đề nghị lịch sự với \"Could you\"",
+        "explanation": "Cấu trúc \"Could you...\" giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.",
+        "example": "That is impressive progress. Could you elaborate on how this impacts our operational budget for Q4?",
+        "sentenceId": "s_shadow_ext_002_3"
+      },
+      {
+        "title": "Danh động từ V-ing sau giới từ (By optimizing)",
+        "explanation": "Sau giới từ trong cụm \"By optimizing\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        "example": "By optimizing server utilization and automated load balancing, we reduced operational expenditure by eighteen percent.",
+        "sentenceId": "s_shadow_ext_002_4"
+      }
+    ]
   },
   {
     "id": "shadow_ext_003",
@@ -2640,7 +2713,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "sự phân loại bệnh nhân cấp cứu",
         "meaning": "sự phân loại bệnh nhân cấp cứu",
-        "example": "The triage nurse evaluated patient vitals immediately."
+        "example": "The triage nurse evaluated patient vitals immediately.",
+        "detailMeaning": "Quy trình sàng lọc nhanh mức độ khẩn cấp tại phòng cấp cứu y tế hoặc ưu tiên xử lý lỗi kỹ thuật.",
+        "collocations": [
+          "emergency triage",
+          "bug triage"
+        ]
       },
       {
         "word": "electrocardiogram",
@@ -2648,7 +2726,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "điện tâm đồ",
         "meaning": "điện tâm đồ",
-        "example": "Let's check the twelve-lead electrocardiogram immediately."
+        "example": "Let's check the twelve-lead electrocardiogram immediately.",
+        "detailMeaning": "Kết quả đo hoạt động điện của cơ tim giúp bác sĩ phát hiện sớm rối loạn nhịp tim.",
+        "collocations": [
+          "perform an electrocardiogram",
+          "normal electrocardiogram"
+        ]
       },
       {
         "word": "intravenous",
@@ -2656,7 +2739,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "adj",
         "vietnamese": "tiêm/truyền tĩnh mạch (IV)",
         "meaning": "tiêm/truyền tĩnh mạch (IV)",
-        "example": "The paramedic administered intravenous fluids."
+        "example": "The paramedic administered intravenous fluids.",
+        "detailMeaning": "Phương pháp đưa thuốc hoặc dung dịch dinh dưỡng truyền trực tiếp vào tĩnh mạch để phát huy tác dụng nhanh.",
+        "collocations": [
+          "intravenous drip",
+          "administer intravenously"
+        ]
       },
       {
         "word": "saturation",
@@ -2664,7 +2752,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "độ bão hòa oxy trong máu",
         "meaning": "độ bão hòa oxy trong máu",
-        "example": "Blood oxygen saturation remained steady at ninety-four percent."
+        "example": "Blood oxygen saturation remained steady at ninety-four percent.",
+        "detailMeaning": "Chỉ số độ bão hòa oxy trong máu (SpO2) trên máy đo y tế hoặc mức bão hòa thị trường tiêu dùng.",
+        "collocations": [
+          "oxygen saturation",
+          "market saturation"
+        ]
       },
       {
         "word": "infarction",
@@ -2672,7 +2765,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "sự nhồi máu",
         "meaning": "sự nhồi máu",
-        "example": "The ECG confirmed an acute myocardial infarction."
+        "example": "The ECG confirmed an acute myocardial infarction.",
+        "detailMeaning": "Thuật ngữ y khoa chỉ tình trạng mô cơ tim hoặc não bị hoại tử do tắc nghẽn nguồn cung cấp máu.",
+        "collocations": [
+          "myocardial infarction",
+          "prevent infarction"
+        ]
       }
     ],
     "transcript": [
@@ -4056,7 +4154,21 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "explanation": "The physician instructs: 'If the twelve-lead electrocardiogram indicates acute ST elevations, alert the cardiac catheterization team immediately.'"
       }
     ],
-    "accent": "en-GB"
+    "accent": "en-GB",
+    "grammarNotes": [
+      {
+        "title": "Động từ khuyết thiếu chỉ nghĩa vụ / lời khuyên (Should)",
+        "explanation": "Cụm \"Should I\" dùng \"Should\" để nêu khuyến nghị hợp lý, nhắc nhở quy định bắt buộc hoặc bày tỏ nhu cầu cần thiết.",
+        "example": "Should I activate our cardiac catheterization lab team immediately for emergency percutaneous coronary intervention?",
+        "sentenceId": "s_shadow_ext_003_7"
+      },
+      {
+        "title": "Động từ chỉ sở thích theo sau bởi V-ing (Keep monitoring)",
+        "explanation": "Sau động từ \"Keep\" diễn đạt sở thích hoặc thói quen, động từ tiếp theo chia ở dạng V-ing (monitoring) như một danh động từ.",
+        "example": "Keep monitoring continuous telemetry rhythms and place external defibrillator pads in case malignant ventricular arrhythmias manifest.",
+        "sentenceId": "s_shadow_ext_003_12"
+      }
+    ]
   },
   {
     "id": "shadow_ext_004",
@@ -4079,7 +4191,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "tính lũy thỏa (xử lý nhiều lần không đổi kết quả)",
         "meaning": "tính lũy thỏa (xử lý nhiều lần không đổi kết quả)",
-        "example": "Payment APIs must ensure absolute idempotency."
+        "example": "Payment APIs must ensure absolute idempotency.",
+        "detailMeaning": "Thuộc tính trong lập trình API bảo đảm gửi lặp lại một yêu cầu nhiều lần vẫn không tạo giao dịch trùng.",
+        "collocations": [
+          "enforce idempotency",
+          "idempotency key"
+        ]
       },
       {
         "word": "throughput",
@@ -4087,7 +4204,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "thông lượng xử lý dữ liệu",
         "meaning": "thông lượng xử lý dữ liệu",
-        "example": "The database handles high throughput during market open."
+        "example": "The database handles high throughput during market open.",
+        "detailMeaning": "Tổng khối lượng hàng hóa hoặc số giao dịch máy chủ xử lý hoàn chỉnh trong một đơn vị thời gian.",
+        "collocations": [
+          "warehouse throughput",
+          "increase throughput"
+        ]
       },
       {
         "word": "cryptographic",
@@ -4095,7 +4217,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "adj",
         "vietnamese": "mật mã hóa, bảo mật bằng khóa mã",
         "meaning": "mật mã hóa, bảo mật bằng khóa mã",
-        "example": "Each transaction includes a unique cryptographic idempotency key."
+        "example": "Each transaction includes a unique cryptographic idempotency key.",
+        "detailMeaning": "Liên quan đến kỹ thuật mã hóa khóa công khai và chữ ký số nhằm bảo vệ toàn vẹn dữ liệu.",
+        "collocations": [
+          "cryptographic key",
+          "cryptographic proof"
+        ]
       },
       {
         "word": "payload",
@@ -4103,7 +4230,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "dữ liệu tải trọng trong gói tin API",
         "meaning": "dữ liệu tải trọng trong gói tin API",
-        "example": "The incoming webhook payload passed strict schema validation."
+        "example": "The incoming webhook payload passed strict schema validation.",
+        "detailMeaning": "Phần dữ liệu chính đóng gói gửi qua API web, hoặc khối lượng hàng hóa hữu ích chuyên chở được.",
+        "collocations": [
+          "JSON payload",
+          "validate the payload"
+        ]
       }
     ],
     "transcript": [
@@ -5467,7 +5599,21 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "explanation": "The team implements: 'Circuit breaker patterns and dead-letter queues prevent downstream bottlenecks when external banking gateways experience latency spikes.'"
       }
     ],
-    "accent": "en-AU"
+    "accent": "en-AU",
+    "grammarNotes": [
+      {
+        "title": "Danh động từ V-ing sau giới từ (for joining)",
+        "explanation": "Sau giới từ trong cụm \"for joining\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        "example": "Thanks for joining the technical architecture review for our distributed payment processing gateway.",
+        "sentenceId": "s_shadow_ext_004_1"
+      },
+      {
+        "title": "Thì Hiện tại hoàn thành (have finalized)",
+        "explanation": "Cụm \"have finalized\" kết nối hành động đã hoàn tất hoặc mới diễn ra với tác động và kết quả hiện hữu ngay tại thời điểm nói.",
+        "example": "We have finalized the event-driven pub-sub pipeline using Apache Kafka for high-throughput order ingestion.",
+        "sentenceId": "s_shadow_ext_004_2"
+      }
+    ]
   },
   {
     "id": "shadow_ext_005",
@@ -5490,7 +5636,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "nhân viên hỗ trợ khách hàng cao cấp",
         "meaning": "nhân viên hỗ trợ khách hàng cao cấp",
-        "example": "The concierge secured hard-to-get opera tickets."
+        "example": "The concierge secured hard-to-get opera tickets.",
+        "detailMeaning": "Nhân viên hỗ trợ chuyên biệt ở sảnh khách sạn giúp đặt tour, giữ bàn ăn và hướng dẫn lịch trình.",
+        "collocations": [
+          "ask the concierge",
+          "concierge service"
+        ]
       },
       {
         "word": "enchanting",
@@ -5498,7 +5649,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "adj",
         "vietnamese": "quyến rũ, tuyệt đẹp",
         "meaning": "quyến rũ, tuyệt đẹp",
-        "example": "A private terrace overlooking the harbor sounds enchanting."
+        "example": "A private terrace overlooking the harbor sounds enchanting.",
+        "detailMeaning": "Có vẻ đẹp cổ kính, thơ mộng đầy sức hút khiến du khách ấn tượng ngay từ cái nhìn đầu tiên.",
+        "collocations": [
+          "enchanting old town",
+          "enchanting view"
+        ]
       },
       {
         "word": "overlooking",
@@ -5506,7 +5662,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "prep",
         "vietnamese": "nhìn ra, hướng tầm nhìn xuống",
         "meaning": "nhìn ra, hướng tầm nhìn xuống",
-        "example": "We reserved a quiet corner table overlooking the harbor."
+        "example": "We reserved a quiet corner table overlooking the harbor.",
+        "detailMeaning": "Vị trí căn hộ, ban công hoặc bàn ăn có góc nhìn rộng hướng thẳng xuống công viên hoặc mặt biển.",
+        "collocations": [
+          "balcony overlooking the bay",
+          "overlooking the courtyard"
+        ]
       },
       {
         "word": "chauffeur",
@@ -5514,7 +5675,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "tài xế xe riêng cao cấp",
         "meaning": "tài xế xe riêng cao cấp",
-        "example": "A private chauffeur will wait outside the lobby."
+        "example": "A private chauffeur will wait outside the lobby.",
+        "detailMeaning": "Tài xế lái xe hợp đồng riêng có tác phong chuẩn mực chuyên đón khách tại sân bay hoặc sự kiện.",
+        "collocations": [
+          "book a chauffeur",
+          "private chauffeur"
+        ]
       }
     ],
     "transcript": [
@@ -7128,7 +7294,21 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "explanation": "The concierge pledges: 'Our team will deliver a leather-bound confirmation portfolio directly to your Presidential Suite before evening cocktails.'"
       }
     ],
-    "accent": "en-AU"
+    "accent": "en-AU",
+    "grammarNotes": [
+      {
+        "title": "Bị động với động từ khuyết thiếu (will be posted)",
+        "explanation": "Cấu trúc \"will be posted\" nhấn mạnh đối tượng hoặc kết quả chịu tác động hơn là người thực hiện, rất chuẩn mực trong thông báo vận hành.",
+        "example": "All expenditures will be posted transparently to your folio, and I will hand-deliver your golden embossed tickets by four o'clock.",
+        "sentenceId": "s_shadow_ext_005_13"
+      },
+      {
+        "title": "Lời đề nghị lịch sự với \"Could you\"",
+        "explanation": "Cấu trúc \"Could you...\" giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.",
+        "example": "That sounds enchanting. Could you also arrange private chauffeur transportation from the hotel lobby at seven-thirty?",
+        "sentenceId": "s_shadow_ext_005_4"
+      }
+    ]
   },
   {
     "id": "shadow_ext_006",
@@ -7151,7 +7331,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "phương pháp luận nghiên cứu",
         "meaning": "phương pháp luận nghiên cứu",
-        "example": "The qualitative research methodology was rigorous."
+        "example": "The qualitative research methodology was rigorous.",
+        "detailMeaning": "Hệ thống phương pháp nghiên cứu hoặc quy trình làm việc chuẩn hóa áp dụng xuyên suốt dự án.",
+        "collocations": [
+          "research methodology",
+          "agile methodology"
+        ]
       },
       {
         "word": "statistical",
@@ -7159,7 +7344,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "adj",
         "vietnamese": "thuộc về thống kê học",
         "meaning": "thuộc về thống kê học",
-        "example": "The findings achieved high statistical significance."
+        "example": "The findings achieved high statistical significance.",
+        "detailMeaning": "Thuộc về phương pháp toán thống kê dùng đo lường xác suất, sai số và mức độ tin cậy của dữ liệu.",
+        "collocations": [
+          "statistical analysis",
+          "statistical significance"
+        ]
       },
       {
         "word": "dissertation",
@@ -7167,7 +7357,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "luận văn tiến sĩ / thạc sĩ",
         "meaning": "luận văn tiến sĩ / thạc sĩ",
-        "example": "She defended her doctoral dissertation with distinction."
+        "example": "She defended her doctoral dissertation with distinction.",
+        "detailMeaning": "Công trình luận văn nghiên cứu học thuật dài hạn phục vụ bảo vệ bằng thạc sĩ hoặc tiến sĩ.",
+        "collocations": [
+          "defend a dissertation",
+          "dissertation proposal"
+        ]
       },
       {
         "word": "variable",
@@ -7175,7 +7370,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "biến số trong mô hình nghiên cứu",
         "meaning": "biến số trong mô hình nghiên cứu",
-        "example": "Income was treated as an independent variable."
+        "example": "Income was treated as an independent variable.",
+        "detailMeaning": "Đại lượng hoặc nhân tố có thể thay đổi giá trị ảnh hưởng đến kết quả thí nghiệm hay mô hình tài chính.",
+        "collocations": [
+          "key variable",
+          "control every variable"
+        ]
       }
     ],
     "transcript": [
@@ -8659,7 +8859,21 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "explanation": "The researcher agrees: 'I will incorporate the multi-variable regression controls and submit the revised third chapter within three weeks.'"
       }
     ],
-    "accent": "en-GB"
+    "accent": "en-GB",
+    "grammarNotes": [
+      {
+        "title": "Bị động với động từ khuyết thiếu (might be judged)",
+        "explanation": "Cấu trúc \"might be judged\" nhấn mạnh đối tượng hoặc kết quả chịu tác động hơn là người thực hiện, rất chuẩn mực trong thông báo vận hành.",
+        "example": "I was somewhat hesitant whether my qualitative interviews with grid distribution managers might be judged as overly subjective.",
+        "sentenceId": "s_shadow_ext_006_8"
+      },
+      {
+        "title": "Danh động từ V-ing sau giới từ (for taking)",
+        "explanation": "Sau giới từ trong cụm \"for taking\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        "example": "Thank you for taking the time to review it, Professor Higgins. I was slightly anxious about the statistical validation section.",
+        "sentenceId": "s_shadow_ext_006_2"
+      }
+    ]
   },
   {
     "id": "shadow_ext_007",
@@ -8682,7 +8896,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "điểm nghẽn giao thông chiến lược",
         "meaning": "điểm nghẽn giao thông chiến lược",
-        "example": "The canal acts as a critical chokepoint for crude oil transport."
+        "example": "The canal acts as a critical chokepoint for crude oil transport.",
+        "detailMeaning": "Vị trí eo biển, cửa khẩu hoặc nút giao hẹp nơi tắc nghẽn cục bộ có thể làm chậm cả chuỗi vận tải.",
+        "collocations": [
+          "shipping chokepoint",
+          "bypass a chokepoint"
+        ]
       },
       {
         "word": "demurrage",
@@ -8690,7 +8909,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "phí phạt lưu kho bãi / giữ tàu quá hạn",
         "meaning": "phí phạt lưu kho bãi / giữ tàu quá hạn",
-        "example": "Shipping delays resulted in exorbitant container demurrage charges."
+        "example": "Shipping delays resulted in exorbitant container demurrage charges.",
+        "detailMeaning": "Phí phạt lưu container tại cảng vượt quá số ngày miễn phí quy định trong hợp đồng vận tải.",
+        "collocations": [
+          "avoid demurrage fees",
+          "port demurrage"
+        ]
       },
       {
         "word": "reroute",
@@ -8698,7 +8922,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "verb",
         "vietnamese": "chuyển hướng hành trình",
         "meaning": "chuyển hướng hành trình",
-        "example": "Freighters had to reroute around the Cape of Good Hope."
+        "example": "Freighters had to reroute around the Cape of Good Hope.",
+        "detailMeaning": "Điều chỉnh chuyển hướng tàu hàng, chuyến bay hoặc luồng giao thông qua tuyến dự phòng an toàn hơn.",
+        "collocations": [
+          "reroute shipments",
+          "reroute around weather"
+        ]
       },
       {
         "word": "contingency",
@@ -8706,7 +8935,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "phương án xử lý khẩn cấp",
         "meaning": "phương án xử lý khẩn cấp",
-        "example": "We activated our emergency supply contingency protocol."
+        "example": "We activated our emergency supply contingency protocol.",
+        "detailMeaning": "Kịch bản xử lý rủi ro khẩn cấp chuẩn bị trước nhằm ứng phó kịp thời khi sự cố phát sinh.",
+        "collocations": [
+          "contingency plan",
+          "contingency reserve"
+        ]
       }
     ],
     "transcript": [
@@ -10075,7 +10309,21 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "explanation": "The Supply Chain VP confirms: 'Vessels circumnavigating the southern cape face an additional twelve to fourteen transit days and heavy fuel surcharges.'"
       }
     ],
-    "accent": "en-GB"
+    "accent": "en-GB",
+    "grammarNotes": [
+      {
+        "title": "Mệnh đề điều kiện / thời gian với \"If\"",
+        "explanation": "Mệnh đề mở đầu bằng \"If\" chia ở Hiện tại đơn để làm điều kiện cho kết quả hoặc hành động tương ứng ở mệnh đề chính.",
+        "example": "If maritime bottlenecks persist past twenty-one days, manufacturing facilities across Germany and Poland will face severe idling.",
+        "sentenceId": "s_shadow_ext_007_8"
+      },
+      {
+        "title": "Liên từ tương phản / nhượng bộ (Although)",
+        "explanation": "Từ nối \"Although\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        "example": "Although air charter fuel tariffs are elevated, the expense is negligible compared to punitive late delivery contractual fines.",
+        "sentenceId": "s_shadow_ext_007_10"
+      }
+    ]
   },
   {
     "id": "shadow_ext_008",
@@ -10098,7 +10346,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "quyền ưu tiên thanh lý tài sản",
         "meaning": "quyền ưu tiên thanh lý tài sản",
-        "example": "Investors asked for a 2x participating liquidation preference."
+        "example": "Investors asked for a 2x participating liquidation preference.",
+        "detailMeaning": "Điều khoản quy định thứ tự ưu tiên hoàn vốn cho nhà đầu tư khi công ty được bán lại hoặc giải thể.",
+        "collocations": [
+          "1x liquidation preference",
+          "negotiate liquidation preference"
+        ]
       },
       {
         "word": "pro-rata",
@@ -10106,7 +10359,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "adj",
         "vietnamese": "quyền góp vốn theo tỷ lệ sở hữu",
         "meaning": "quyền góp vốn theo tỷ lệ sở hữu",
-        "example": "The fund exercised its pro-rata right in the subsequent round."
+        "example": "The fund exercised its pro-rata right in the subsequent round.",
+        "detailMeaning": "Nguyên tắc chia tỷ lệ công bằng theo thời gian thực tế hoặc phần trăm vốn góp đang nắm giữ.",
+        "collocations": [
+          "pro-rata right",
+          "pro-rata refund"
+        ]
       },
       {
         "word": "dilution",
@@ -10114,7 +10372,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "sự pha loãng cổ phần",
         "meaning": "sự pha loãng cổ phần",
-        "example": "Founders sought to minimize unnecessary equity dilution."
+        "example": "Founders sought to minimize unnecessary equity dilution.",
+        "detailMeaning": "Sự suy giảm tỷ lệ phần trăm cổ phần của cổ đông cũ khi công ty phát hành thêm cổ phiếu mới.",
+        "collocations": [
+          "equity dilution",
+          "minimize dilution"
+        ]
       },
       {
         "word": "valuation",
@@ -10122,7 +10385,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "định giá doanh nghiệp",
         "meaning": "định giá doanh nghiệp",
-        "example": "The firm achieved a $30M post-money valuation."
+        "example": "The firm achieved a $30M post-money valuation.",
+        "detailMeaning": "Kết quả ước định tổng giá trị kinh tế hiện tại của doanh nghiệp hoặc bất động sản trước thương vụ gọi vốn.",
+        "collocations": [
+          "pre-money valuation",
+          "company valuation"
+        ]
       }
     ],
     "transcript": [
@@ -11566,7 +11834,21 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "explanation": "The governance clause outlines: 'A five-member board consisting of two founder designees, two investor seats, and an independent industry expert.'"
       }
     ],
-    "accent": "en-US"
+    "accent": "en-US",
+    "grammarNotes": [
+      {
+        "title": "Câu bị động (are prepared)",
+        "explanation": "Dạng bị động \"are prepared\" đưa sự việc hoặc đối tượng được xử lý làm trọng tâm câu nhằm tạo giọng điệu khách quan, chuyên nghiệp.",
+        "example": "We are prepared to issue a five million dollar Series A term sheet at a thirty million post-money valuation.",
+        "sentenceId": "s_shadow_ext_008_1"
+      },
+      {
+        "title": "Liên từ tương phản / nhượng bộ (though)",
+        "explanation": "Từ nối \"though\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        "example": "We appreciate the strong endorsement, though we have reservations regarding the two-times participating liquidation preference.",
+        "sentenceId": "s_shadow_ext_008_2"
+      }
+    ]
   },
   {
     "id": "shadow_ext_009",
@@ -11589,7 +11871,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "thiên vị thuật toán",
         "meaning": "thiên vị thuật toán",
-        "example": "Auditors inspected model training sets for algorithmic bias."
+        "example": "Auditors inspected model training sets for algorithmic bias.",
+        "detailMeaning": "Sự thiên lệch có hệ thống trong dự đoán của mô hình AI do dữ liệu huấn luyện thiếu cân bằng.",
+        "collocations": [
+          "mitigate algorithmic bias",
+          "audit for algorithmic bias"
+        ]
       },
       {
         "word": "explainability",
@@ -11597,7 +11884,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "khả năng giải thích được của mô hình AI",
         "meaning": "khả năng giải thích được của mô hình AI",
-        "example": "Regulatory compliance mandates high model explainability."
+        "example": "Regulatory compliance mandates high model explainability.",
+        "detailMeaning": "Đặc tính giúp con người hiểu rõ vì sao hệ thống AI đưa ra quyết định hoặc dự đoán cụ thể đó.",
+        "collocations": [
+          "AI explainability",
+          "model explainability"
+        ]
       },
       {
         "word": "hallucination",
@@ -11605,7 +11897,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "hiện tượng ảo giác (thông tin sai bịa đặt của AI)",
         "meaning": "hiện tượng ảo giác (thông tin sai bịa đặt của AI)",
-        "example": "Guardrails were designed to minimize generative hallucination."
+        "example": "Guardrails were designed to minimize generative hallucination.",
+        "detailMeaning": "Hiện tượng mô hình ngôn ngữ AI tự tin tạo ra thông tin sai lệch hoặc trích dẫn không có thật.",
+        "collocations": [
+          "reduce AI hallucinations",
+          "factual hallucination"
+        ]
       },
       {
         "word": "governance",
@@ -11613,7 +11910,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "cơ chế quản trị và giám sát",
         "meaning": "cơ chế quản trị và giám sát",
-        "example": "Corporate AI governance requires third-party ethical reviews."
+        "example": "Corporate AI governance requires third-party ethical reviews.",
+        "detailMeaning": "Hệ thống nguyên tắc phân quyền, giám sát rủi ro và minh bạch trách nhiệm điều hành tổ chức hoặc dữ liệu.",
+        "collocations": [
+          "corporate governance",
+          "data governance"
+        ]
       }
     ],
     "transcript": [
@@ -13047,7 +13349,21 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "explanation": "The executive confirms: 'Every autonomous underwriting model must undergo multi-tiered red-teaming audits before securing production deployment approval.'"
       }
     ],
-    "accent": "en-US"
+    "accent": "en-US",
+    "grammarNotes": [
+      {
+        "title": "Thì Hiện tại hoàn thành (have finalized)",
+        "explanation": "Cụm \"have finalized\" kết nối hành động đã hoàn tất hoặc mới diễn ra với tác động và kết quả hiện hữu ngay tại thời điểm nói.",
+        "example": "We have finalized our red-teaming safety evaluations to detect cognitive bias and unintended harmful outputs in neural weights.",
+        "sentenceId": "s_shadow_ext_009_2"
+      },
+      {
+        "title": "Mệnh đề điều kiện / thời gian với \"If\"",
+        "explanation": "Mệnh đề mở đầu bằng \"If\" chia ở Hiện tại đơn để làm điều kiện cho kết quả hoặc hành động tương ứng ở mệnh đề chính.",
+        "example": "If confidence scores fall below ninety-eight percent, does the autonomous pipeline enforce mandatory human-in-the-loop clinical review?",
+        "sentenceId": "s_shadow_ext_009_8"
+      }
+    ]
   },
   {
     "id": "shadow_ext_010",
@@ -13070,7 +13386,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "thẩm định chuyên sâu doanh nghiệp",
         "meaning": "thẩm định chuyên sâu doanh nghiệp",
-        "example": "Financial due diligence uncovered hidden contingent liabilities."
+        "example": "Financial due diligence uncovered hidden contingent liabilities.",
+        "detailMeaning": "Quy trình điều tra thẩm định kỹ lưỡng về pháp lý, tài chính và vận hành trước thương vụ đầu tư.",
+        "collocations": [
+          "conduct due diligence",
+          "financial due diligence"
+        ]
       },
       {
         "word": "synergy",
@@ -13078,7 +13399,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "hiệu ứng cộng hưởng",
         "meaning": "hiệu ứng cộng hưởng",
-        "example": "Post-merger synergy reduced operational overhead by 20%."
+        "example": "Post-merger synergy reduced operational overhead by 20%.",
+        "detailMeaning": "Giá trị cộng hưởng khi hai bộ phận hoặc hai doanh nghiệp kết hợp mang lại hiệu quả lớn hơn làm riêng lẻ.",
+        "collocations": [
+          "team synergy",
+          "create strong synergy"
+        ]
       },
       {
         "word": "liabilities",
@@ -13086,7 +13412,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "các khoản nợ, nghĩa vụ tài chính",
         "meaning": "các khoản nợ, nghĩa vụ tài chính",
-        "example": "Forensic analysis uncovered undisclosed off-balance-sheet liabilities."
+        "example": "Forensic analysis uncovered undisclosed off-balance-sheet liabilities.",
+        "detailMeaning": "Toàn bộ nghĩa vụ tài chính, khoản vay và hóa đơn phải trả của doanh nghiệp trên bảng cân đối kế toán.",
+        "collocations": [
+          "assets and liabilities",
+          "short-term liabilities"
+        ]
       },
       {
         "word": "escrow",
@@ -13094,7 +13425,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "tài khoản ký quỹ bảo chứng",
         "meaning": "tài khoản ký quỹ bảo chứng",
-        "example": "Ten percent of purchase funds were held in third-party escrow."
+        "example": "Ten percent of purchase funds were held in third-party escrow.",
+        "detailMeaning": "Tài khoản trung gian giữ tiền an toàn của bên thứ ba cho đến khi hai bên hoàn tất nghĩa vụ hợp đồng.",
+        "collocations": [
+          "hold funds in escrow",
+          "escrow account"
+        ]
       }
     ],
     "transcript": [
@@ -14588,7 +14924,21 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "explanation": "The partner confirms: 'The transaction remains conditioned upon execution of the revised indemnity covenants and German Federal Cartel Office approval.'"
       }
     ],
-    "accent": "en-AU"
+    "accent": "en-AU",
+    "grammarNotes": [
+      {
+        "title": "Thì Hiện tại hoàn thành (have been)",
+        "explanation": "Cụm \"have been\" kết nối hành động đã hoàn tất hoặc mới diễn ra với tác động và kết quả hiện hữu ngay tại thời điểm nói.",
+        "example": "Antitrust filings have been submitted concurrently to the Federal Trade Commission and European Competition Commission for regulatory clearance.",
+        "sentenceId": "s_shadow_ext_010_12"
+      },
+      {
+        "title": "Cụm giới từ / Phân từ rút gọn dẫn ngữ cảnh",
+        "explanation": "Cụm \"before interest,\" cung cấp bối cảnh thời gian hoặc xác định nhanh nhóm chủ thể thực hiện hành động giúp câu súc tích.",
+        "example": "We have scrutinized their audited financials over the preceding five years and adjusted earnings before interest, taxes, and depreciation.",
+        "sentenceId": "s_shadow_ext_010_2"
+      }
+    ]
   },
   {
     "id": "shadow_ext_011",
@@ -14611,7 +14961,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "adj",
         "vietnamese": "thuộc quang điện mặt trời",
         "meaning": "thuộc quang điện mặt trời",
-        "example": "Utility-scale photovoltaic installations achieved record generation."
+        "example": "Utility-scale photovoltaic installations achieved record generation.",
+        "detailMeaning": "Công nghệ pin quang điện chuyển hóa trực tiếp ánh sáng mặt trời thành dòng điện xoay chiều.",
+        "collocations": [
+          "photovoltaic panel",
+          "solar photovoltaic output"
+        ]
       },
       {
         "word": "intermittency",
@@ -14619,7 +14974,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "tính ngắt quãng, không liên tục",
         "meaning": "tính ngắt quãng, không liên tục",
-        "example": "Battery storage mitigates the intermittency of wind power."
+        "example": "Battery storage mitigates the intermittency of wind power.",
+        "detailMeaning": "Tính chất phát điện không đều đặn theo giờ nắng hoặc sức gió của nguồn năng lượng tái tạo.",
+        "collocations": [
+          "solar intermittency",
+          "manage intermittency"
+        ]
       },
       {
         "word": "renewables",
@@ -14627,7 +14987,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "năng lượng tái tạo",
         "meaning": "năng lượng tái tạo",
-        "example": "Our regional grid is transitioning toward eighty percent renewables."
+        "example": "Our regional grid is transitioning toward eighty percent renewables.",
+        "detailMeaning": "Các nguồn điện tái tạo nói chung (mặt trời, điện gió, sinh khối) thay thế nhiên liệu hóa thạch.",
+        "collocations": [
+          "share of renewables",
+          "integrate renewables"
+        ]
       },
       {
         "word": "curtailment",
@@ -14635,7 +15000,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "sự cắt giảm công suất phát điện",
         "meaning": "sự cắt giảm công suất phát điện",
-        "example": "Grid congestion forced temporary renewable energy curtailment."
+        "example": "Grid congestion forced temporary renewable energy curtailment.",
+        "detailMeaning": "Biện pháp cắt giảm chủ động sản lượng điện năng lượng tái tạo khi lưới truyền tải quá tải.",
+        "collocations": [
+          "grid curtailment",
+          "wind curtailment"
+        ]
       }
     ],
     "transcript": [
@@ -16134,7 +16504,21 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "explanation": "The engineer confirms: 'Telemetry indicators confirm that carbon emissions per kilowatt-hour generated have dropped by forty-two percent year over year.'"
       }
     ],
-    "accent": "en-AU"
+    "accent": "en-AU",
+    "grammarNotes": [
+      {
+        "title": "Danh động từ V-ing sau giới từ (for transitioning)",
+        "explanation": "Sau giới từ trong cụm \"for transitioning\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        "example": "Good morning team, let us evaluate the master plan for transitioning our regional municipal power network to eighty percent renewables.",
+        "sentenceId": "s_shadow_ext_011_1"
+      },
+      {
+        "title": "Liên từ tương phản / nhượng bộ (while)",
+        "explanation": "Từ nối \"while\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        "example": "Decarbonizing our municipal energy footprint while safeguarding grid reliability will attract clean technology enterprises to our metropolitan corridor.",
+        "sentenceId": "s_shadow_ext_011_12"
+      }
+    ]
   },
   {
     "id": "shadow_ext_012",
@@ -16157,7 +16541,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "thông tin đăng nhập, chứng chỉ xác thực",
         "meaning": "thông tin đăng nhập, chứng chỉ xác thực",
-        "example": "All customer financial credentials remain strictly uncompromised."
+        "example": "All customer financial credentials remain strictly uncompromised.",
+        "detailMeaning": "Thông tin đăng nhập, khóa API hoặc bằng cấp chứng nhận năng lực chuyên môn của cá nhân.",
+        "collocations": [
+          "login credentials",
+          "verify credentials"
+        ]
       },
       {
         "word": "transparency",
@@ -16165,7 +16554,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "sự minh bạch thông tin",
         "meaning": "sự minh bạch thông tin",
-        "example": "Corporate transparency restored stakeholder confidence."
+        "example": "Corporate transparency restored stakeholder confidence.",
+        "detailMeaning": "Tính công khai minh bạch rõ ràng về chi phí, nguồn dữ liệu và quy trình ra quyết định.",
+        "collocations": [
+          "pricing transparency",
+          "full transparency"
+        ]
       },
       {
         "word": "remediation",
@@ -16173,7 +16567,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "biện pháp khắc phục, sửa chữa sai sót",
         "meaning": "biện pháp khắc phục, sửa chữa sai sót",
-        "example": "Immediate software remediation patched the zero-day vulnerability."
+        "example": "Immediate software remediation patched the zero-day vulnerability.",
+        "detailMeaning": "Chuỗi hành động kỹ thuật khắc phục lỗ hổng bảo mật, xử lý ô nhiễm hoặc sửa sai quy trình vận hành.",
+        "collocations": [
+          "security remediation",
+          "remediation steps"
+        ]
       },
       {
         "word": "accountability",
@@ -16181,7 +16580,12 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "pos": "noun",
         "vietnamese": "tinh thần chịu trách nhiệm",
         "meaning": "tinh thần chịu trách nhiệm",
-        "example": "Leadership demonstrated complete accountability during the press briefing."
+        "example": "Leadership demonstrated complete accountability during the press briefing.",
+        "detailMeaning": "Trách nhiệm giải trình rõ ràng về quyết định, tiến độ công việc và kết quả trước tập thể hoặc đối tác.",
+        "collocations": [
+          "clear accountability",
+          "hold accountable"
+        ]
       }
     ],
     "transcript": [
@@ -17705,6 +18109,20 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
         "explanation": "The Chief Communications Officer announces: 'Every impacted customer is provided twenty-four months of complimentary credit protection and access to a dedicated telephone hotline.'"
       }
     ],
-    "accent": "en-GB"
+    "accent": "en-GB",
+    "grammarNotes": [
+      {
+        "title": "Danh động từ V-ing sau giới từ (for assembling)",
+        "explanation": "Sau giới từ trong cụm \"for assembling\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        "example": "Good afternoon journalists and members of the press. Thank you for assembling for this urgent corporate press briefing.",
+        "sentenceId": "s_shadow_ext_012_1"
+      },
+      {
+        "title": "Lời đề nghị lịch sự với \"Can you\"",
+        "explanation": "Cấu trúc \"Can you...\" giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.",
+        "example": "Can you confirm precisely how many user profile records were exposed, and why multi-factor authentication was not universally enforced?",
+        "sentenceId": "s_shadow_ext_012_4"
+      }
+    ]
   }
 ];

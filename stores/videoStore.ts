@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { registerSessionStoreHooks } from "./sessionStoreRegistry";
 import { clearUserMyVideoLocalStorageKeys } from "@/shared/utils/storageKeys";

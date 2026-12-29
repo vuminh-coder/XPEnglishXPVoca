@@ -5,11 +5,28 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Brain, CheckCircle2, XCircle, X, RotateCcw, ArrowRight, Trophy } from "lucide-react";
 import type { ListeningQuiz } from "../utils/listeningParser";
 
+export interface AudioQuizCompleteResult {
+  correctCount: number;
+  totalQuestions: number;
+  scorePercent: number;
+  passed: boolean;
+}
+
+export interface AudioQuizPersistResponse {
+  awardedXp?: number;
+  quizCompleted?: boolean;
+}
+
 export interface AudioComprehensionQuizModalProps {
   isOpen: boolean;
   onClose: () => void;
+  lessonId?: string;
   lessonTitle?: string;
   quizzes: ListeningQuiz[];
+  initialQuizCompleted?: boolean;
+  onQuizComplete?: (
+    result: AudioQuizCompleteResult
+  ) => Promise<AudioQuizPersistResponse | void> | AudioQuizPersistResponse | void;
 }
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
@@ -18,19 +35,39 @@ function AudioComprehensionQuizDialogBody({
   onClose,
   lessonTitle,
   quizzes,
+  initialQuizCompleted = false,
+  onQuizComplete,
 }: {
   onClose: () => void;
   lessonTitle?: string;
   quizzes: ListeningQuiz[];
+  initialQuizCompleted?: boolean;
+  onQuizComplete?: AudioComprehensionQuizModalProps["onQuizComplete"];
 }) {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [showSummary, setShowSummary] = useState(false);
+  const [persistState, setPersistState] = useState<{
+    saving: boolean;
+    awardedXp: number | null;
+    alreadyAwarded: boolean;
+  }>({
+    saving: false,
+    awardedXp: null,
+    alreadyAwarded: Boolean(initialQuizCompleted),
+  });
+  const submittedAttemptRef = React.useRef(false);
 
   const resetQuiz = () => {
     setCurrentIdx(0);
     setSelectedAnswers({});
     setShowSummary(false);
+    submittedAttemptRef.current = false;
+    setPersistState({
+      saving: false,
+      awardedXp: null,
+      alreadyAwarded: Boolean(initialQuizCompleted),
+    });
   };
 
   useEffect(() => {
@@ -55,15 +92,48 @@ function AudioComprehensionQuizDialogBody({
     setSelectedAnswers((prev) => ({ ...prev, [safeIdx]: optionIdx }));
   };
 
+  const scorePercent = Math.round((correctCount / quizzes.length) * 100);
+
   const handleNext = () => {
     if (safeIdx + 1 < quizzes.length) {
       setCurrentIdx(safeIdx + 1);
     } else {
       setShowSummary(true);
+      if (onQuizComplete && !submittedAttemptRef.current) {
+        submittedAttemptRef.current = true;
+        const passed = scorePercent >= 60;
+        setPersistState({
+          saving: true,
+          awardedXp: null,
+          alreadyAwarded: Boolean(initialQuizCompleted),
+        });
+        Promise.resolve(
+          onQuizComplete({
+            correctCount,
+            totalQuestions: quizzes.length,
+            scorePercent,
+            passed,
+          })
+        )
+          .then((res) => {
+            const xp = typeof res?.awardedXp === "number" ? res.awardedXp : 0;
+            const completed = Boolean(res?.quizCompleted || initialQuizCompleted || passed);
+            setPersistState({
+              saving: false,
+              awardedXp: xp,
+              alreadyAwarded: Boolean(completed && xp === 0 && passed),
+            });
+          })
+          .catch(() => {
+            setPersistState({
+              saving: false,
+              awardedXp: null,
+              alreadyAwarded: Boolean(initialQuizCompleted),
+            });
+          });
+      }
     }
   };
-
-  const scorePercent = Math.round((correctCount / quizzes.length) * 100);
 
   return (
     <motion.div
@@ -222,6 +292,30 @@ function AudioComprehensionQuizDialogBody({
             </p>
           </div>
 
+          {persistState.saving && (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-hover border border-theme text-xs font-semibold text-sub">
+              <span>Đang lưu kết quả Quiz...</span>
+            </div>
+          )}
+
+          {!persistState.saving &&
+            scorePercent >= 60 &&
+            persistState.awardedXp !== null &&
+            persistState.awardedXp > 0 && (
+              <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                <span>+{persistState.awardedXp} XP • Đã lưu vào hồ sơ</span>
+              </div>
+            )}
+
+          {!persistState.saving &&
+            scorePercent >= 60 &&
+            persistState.alreadyAwarded &&
+            (persistState.awardedXp === null || persistState.awardedXp === 0) && (
+              <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-hover border border-theme text-sub text-xs font-semibold">
+                <span>Đã ghi nhận Quiz (+20 XP trước đó)</span>
+              </div>
+            )}
+
           <div className="flex items-center justify-center gap-3 pt-2">
             <button
               type="button"
@@ -252,8 +346,11 @@ function AudioComprehensionQuizDialogBody({
 export const AudioComprehensionQuizModal: React.FC<AudioComprehensionQuizModalProps> = ({
   isOpen,
   onClose,
+  lessonId,
   lessonTitle,
   quizzes,
+  initialQuizCompleted = false,
+  onQuizComplete,
 }) => {
   return (
     <AnimatePresence>
@@ -266,10 +363,12 @@ export const AudioComprehensionQuizModal: React.FC<AudioComprehensionQuizModalPr
           onClick={onClose}
         >
           <AudioComprehensionQuizDialogBody
-            key={`${lessonTitle || "quiz"}-${quizzes.length}`}
+            key={`${lessonId || lessonTitle || "quiz"}-${quizzes.length}`}
             onClose={onClose}
             lessonTitle={lessonTitle}
             quizzes={quizzes}
+            initialQuizCompleted={initialQuizCompleted}
+            onQuizComplete={onQuizComplete}
           />
         </div>
       )}

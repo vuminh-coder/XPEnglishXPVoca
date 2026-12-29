@@ -103,7 +103,7 @@ export async function loadVocabularyBaseDbSnapshot(
         );
         let vocabToTheme: Map<string, string> | null = null;
         for (const row of progressRows) {
-          let tid = row.vocabulary?.themeId;
+          let tid: string | undefined = row.vocabulary?.themeId ?? undefined;
           if (!tid && row.vocabId) {
             vocabToTheme ??= getStaticVocabToThemeLookup();
             tid = vocabToTheme.get(row.vocabId);

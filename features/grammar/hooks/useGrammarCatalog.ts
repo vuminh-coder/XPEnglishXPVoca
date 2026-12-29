@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { inOrder, topDown } from "@/shared/lib/topDown";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import { useUserStore } from "@/stores/userStore";
 import {
   useGrammarProgressStore,

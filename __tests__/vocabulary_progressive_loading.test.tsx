@@ -677,4 +677,300 @@ describe("Vocabulary Hub Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache
     } as never);
     expect("vocabs" in (card as unknown as Record<string, unknown>)).toBe(false);
   });
+
+  it("unblocks guest catalog immediately while auth checks, closes tail when page 2 returns empty hasMore:false, and assigns lazy image priorities", async () => {
+    const { render, screen, within, fireEvent, waitFor } = await import(
+      "@testing-library/react"
+    );
+    const { VocabSentenceCatalogHub } = await import(
+      "@/features/practice/components/VocabSentenceCatalogHub"
+    );
+    const { useAuthStore } = await import("@/stores/authStore");
+    const { getDefaultVocabCategoriesForLevel, mergeDbAndCuratedVocabularyThemes } = await import(
+      "@/features/vocabulary/data/vocabularyCatalogTaxonomy"
+    );
+
+    const bank = mergeDbAndCuratedVocabularyThemes([]);
+    const calledUrls: string[] = [];
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const urlStr =
+        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      calledUrls.push(urlStr);
+
+      if (urlStr.includes("/api/vocabulary/categories")) {
+        const cats = getDefaultVocabCategoriesForLevel("all", "vocab");
+        return new Response(
+          JSON.stringify({
+            success: true,
+            categories: cats,
+            totalThemes: bank.length,
+            startedThemesCount: 0,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      if (urlStr.includes("/api/vocabulary/themes")) {
+        const parsed = new URL(urlStr, "http://localhost");
+        const category = parsed.searchParams.get("category") || "all";
+        const page = Math.max(1, Number(parsed.searchParams.get("page") || "1"));
+        const limit = Number(parsed.searchParams.get("limit") || "15");
+        const items = bank.filter((t) => t.categorySlug === category);
+
+        // Simulate empty page 2 with stale total=19 & hasMore=false on category 1
+        if (category === "basic-communication-people" && page >= 2) {
+          return new Response(
+            JSON.stringify({
+              success: true,
+              category,
+              total: 19,
+              page,
+              limit,
+              hasMore: false,
+              themes: [],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          );
+        }
+
+        const skip = (page - 1) * limit;
+        const paged = items.slice(skip, skip + limit);
+        return new Response(
+          JSON.stringify({
+            success: true,
+            category,
+            total: items.length,
+            page,
+            limit,
+            hasMore: skip + paged.length < items.length,
+            themes: paged,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      return new Response(JSON.stringify({ success: true }), { status: 200 });
+    });
+
+    // Simulate guest visit while /api/auth/me is still in-flight (no stored active user hint)
+    useAuthStore.setState({
+      user: null,
+      isAuthenticated: false,
+      isCheckingSession: true,
+      hasCheckedSession: false,
+    });
+
+    render(<VocabSentenceCatalogHub activeTab="vocab" onTabChange={vi.fn()} />);
+
+    // Guest should NOT stall waiting for /api/auth/me — categories & page 1 render immediately
+    await waitFor(() => {
+      const cat1 = document.querySelector('[data-vocab-category="basic-communication-people"]') as HTMLElement;
+      expect(cat1?.querySelector('[data-section-layout="basic-communication-people"]')).toBeTruthy();
+    });
+    expect(calledUrls.some((u) => u.includes("/api/vocabulary/categories"))).toBe(true);
+
+    // Check image loading priorities: fold card eager/high vs off-slide & lower category lazy/low
+    const cat1 = document.querySelector('[data-vocab-category="basic-communication-people"]') as HTMLElement;
+    const cat1Imgs = Array.from(cat1.querySelectorAll("img"));
+    expect(cat1Imgs[0]?.getAttribute("loading")).toBe("eager");
+    expect(cat1Imgs[0]?.getAttribute("fetchpriority")).toBe("high");
+    expect(cat1Imgs[5]?.getAttribute("loading")).toBe("lazy");
+    expect(cat1Imgs[5]?.getAttribute("fetchpriority")).toBe("low");
+
+    await waitFor(() => {
+      const cat3 = document.querySelector('[data-vocab-category="basic-nature-travel-leisure"]') as HTMLElement;
+      expect(cat3?.querySelector('[data-section-layout="basic-nature-travel-leisure"]')).toBeTruthy();
+    });
+    const cat3Imgs = Array.from(
+      document.querySelectorAll('[data-vocab-category="basic-nature-travel-leisure"] img')
+    );
+    expect(cat3Imgs[0]?.getAttribute("loading")).toBe("lazy");
+
+    // Trigger page 2 on cat1 (returns empty with hasMore:false) -> pending tail must close cleanly
+    const nextBtn = within(cat1).getByRole("button", { name: /trang sau/i });
+    fireEvent.click(nextBtn);
+    fireEvent.click(nextBtn);
+    fireEvent.click(nextBtn);
+
+    await waitFor(() => {
+      expect(
+        calledUrls.some((u) => u.includes("category=basic-communication-people") && u.includes("page=2"))
+      ).toBe(true);
+      expect(cat1.querySelector('[data-carousel-pending="true"]')).toBeNull();
+    });
+
+    // Must not keep firing page=3 after hasMore=false closed the tail
+    expect(
+      calledUrls.some((u) => u.includes("category=basic-communication-people") && u.includes("page=3"))
+    ).toBe(false);
+
+    void screen;
+    fetchSpy.mockRestore();
+  });
+
+  it("rejects hung category fetch after VOCAB_FETCH_TIMEOUT_MS instead of spinning indefinitely", async () => {
+    vi.useFakeTimers();
+    try {
+      const { VOCAB_FETCH_TIMEOUT_MS, useVocabularyCatalogStore } = await import(
+        "@/stores/vocabularyCatalogStore"
+      );
+      useVocabularyCatalogStore.getState().invalidateCache("all");
+
+      const fetchSpy = vi
+        .spyOn(globalThis, "fetch")
+        .mockImplementation(() => new Promise<Response>(() => {}));
+
+      const promise = useVocabularyCatalogStore
+        .getState()
+        .fetchCategoryThemes({
+          category: "basic-communication-people",
+          level: "all",
+          tab: "vocab",
+          page: 1,
+          limit: 15,
+        })
+        .catch((err: unknown) => err);
+
+      await vi.advanceTimersByTimeAsync(VOCAB_FETCH_TIMEOUT_MS + 50);
+      const outcome = await promise;
+      expect(outcome).toBeInstanceOf(Error);
+      expect((outcome as Error).message).toMatch(/quá hạn/i);
+      fetchSpy.mockRestore();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not abort or re-fetch in-flight guest requests when /api/auth/me resolves as unauthenticated", async () => {
+    const { act, render, waitFor } = await import("@testing-library/react");
+    const { VocabSentenceCatalogHub } = await import(
+      "@/features/practice/components/VocabSentenceCatalogHub"
+    );
+    const { useAuthStore } = await import("@/stores/authStore");
+    const { getDefaultVocabCategoriesForLevel, mergeDbAndCuratedVocabularyThemes } = await import(
+      "@/features/vocabulary/data/vocabularyCatalogTaxonomy"
+    );
+
+    const bank = mergeDbAndCuratedVocabularyThemes([]);
+    let cat1FetchCount = 0;
+    let categoriesFetchCount = 0;
+    let abortedSignals = 0;
+    let resolveCat1!: (res: Response) => void;
+    let cat1StartedResolve!: () => void;
+    const cat1StartedPromise = new Promise<void>((r) => {
+      cat1StartedResolve = r;
+    });
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const urlStr =
+        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+
+      if (init?.signal) {
+        init.signal.addEventListener(
+          "abort",
+          () => {
+            abortedSignals += 1;
+          },
+          { once: true }
+        );
+      }
+
+      if (urlStr.includes("/api/vocabulary/categories")) {
+        categoriesFetchCount += 1;
+        return new Response(
+          JSON.stringify({
+            success: true,
+            categories: getDefaultVocabCategoriesForLevel("all", "vocab"),
+            totalThemes: bank.length,
+            startedThemesCount: 0,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      if (urlStr.includes("/api/vocabulary/themes")) {
+        const parsed = new URL(urlStr, "http://localhost");
+        const category = parsed.searchParams.get("category") || "all";
+        const items = bank.filter((t) => t.categorySlug === category);
+        const payload = JSON.stringify({
+          success: true,
+          category,
+          total: items.length,
+          page: 1,
+          limit: 15,
+          hasMore: items.length > 15,
+          themes: items.slice(0, 15),
+        });
+
+        if (category === "basic-communication-people") {
+          cat1FetchCount += 1;
+          cat1StartedResolve();
+          return new Promise<Response>((resolve) => {
+            resolveCat1 = resolve;
+          });
+        }
+
+        return new Response(payload, {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      return new Response(JSON.stringify({ success: true }), { status: 200 });
+    });
+
+    useAuthStore.setState({
+      user: null,
+      isAuthenticated: false,
+      isCheckingSession: true,
+      hasCheckedSession: false,
+    });
+
+    render(<VocabSentenceCatalogHub activeTab="vocab" onTabChange={vi.fn()} />);
+
+    await cat1StartedPromise;
+    expect(cat1FetchCount).toBe(1);
+    expect(categoriesFetchCount).toBe(1);
+
+    // /api/auth/me resolves as unauthenticated while cat1 DB query is still in flight
+    act(() => {
+      useAuthStore.setState({
+        user: null,
+        isAuthenticated: false,
+        isCheckingSession: false,
+        hasCheckedSession: true,
+      });
+    });
+
+    await Promise.resolve();
+    expect(abortedSignals).toBe(0);
+    expect(cat1FetchCount).toBe(1);
+    expect(categoriesFetchCount).toBe(1);
+
+    const cat1Items = bank.filter((t) => t.categorySlug === "basic-communication-people");
+    resolveCat1(
+      new Response(
+        JSON.stringify({
+          success: true,
+          category: "basic-communication-people",
+          total: cat1Items.length,
+          page: 1,
+          limit: 15,
+          hasMore: cat1Items.length > 15,
+          themes: cat1Items.slice(0, 15),
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      )
+    );
+
+    await waitFor(() => {
+      const cat1 = document.querySelector('[data-vocab-category="basic-communication-people"]');
+      expect(cat1?.querySelector('[data-section-layout="basic-communication-people"]')).toBeTruthy();
+    });
+
+    expect(abortedSignals).toBe(0);
+    expect(cat1FetchCount).toBe(1);
+    fetchSpy.mockRestore();
+  });
 });

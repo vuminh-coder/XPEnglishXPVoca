@@ -23,6 +23,11 @@ export interface SessionStoreLifecycleHooks {
   onSyncOwnerUser?: (nextUserId: string | null) => void;
   onActivityStale?: (userId: string, scope: ActivityStaleScope) => void;
   onMarkVocabCachesStale?: () => void;
+  onCheckPrefetchFreshness?: (
+    cleanHref: string,
+    endpoint: string,
+    userId?: string | null
+  ) => boolean | undefined;
 }
 
 const registeredStores = new Map<string, SessionStoreLifecycleHooks>();
@@ -65,4 +70,17 @@ export function notifyMarkVocabCachesStale(): void {
   for (const hooks of registeredStores.values()) {
     hooks.onMarkVocabCachesStale?.();
   }
+}
+
+export function hasFreshRegisteredPrefetchCache(
+  cleanHref: string,
+  endpoint: string,
+  userId?: string | null
+): boolean {
+  for (const hooks of registeredStores.values()) {
+    if (hooks.onCheckPrefetchFreshness?.(cleanHref, endpoint, userId)) {
+      return true;
+    }
+  }
+  return false;
 }

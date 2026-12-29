@@ -150,6 +150,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˌθer.əˈpjuː.tɪk/",
         pos: "adj",
         vietnamese: "mang lại cảm giác thư giãn, chữa lành",
+        detailMeaning: "Mang lại tác dụng thư giãn tinh thần, xoa dịu căng thẳng và phục hồi cân bằng cảm xúc.",
+        collocations: ["deeply therapeutic","therapeutic hobby"],
         example: "Shaping wet clay on a wheel feels deeply therapeutic.",
       },
       {
@@ -157,6 +159,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈter.əs/",
         pos: "noun",
         vietnamese: "sân thượng / hiên ngoài trời",
+        detailMeaning: "Khoảng sân hiên thoáng đãng ngoài trời thường lát đá hoặc gỗ dùng đặt bàn cà phê ngắm cảnh.",
+        collocations: ["sunny terrace","rooftop terrace"],
         example: "Sitting on the sunny terrace feels relaxing today.",
       },
       {
@@ -164,6 +168,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˌæv.əˈkɑː.doʊ toʊst/",
         pos: "noun",
         vietnamese: "bánh mì nướng bơ",
+        detailMeaning: "Món điểm tâm phổ biến làm từ bánh mì nướng giòn phết bơ nghiền, rắc thêm gia vị hoặc trứng.",
+        collocations: ["order avocado toast","fresh avocado toast"],
         example: "Their sourdough avocado toast comes with poached eggs.",
       },
       {
@@ -171,7 +177,23 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/pækt/",
         pos: "adj",
         vietnamese: "đông nghẹt người",
+        detailMeaning: "Không gian đông kín người chật ních hoặc hành lý đã xếp gọn gàng đầy đủ vào va-li.",
+        collocations: ["completely packed","already packed"],
         example: "This corner bistro gets packed after eleven on Sundays.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu hỏi gián tiếp / Mệnh đề danh ngữ (Indirect Question)",
+        explanation: "Trong phần \"tell me everything about your new pottery ...\", chủ ngữ đứng trước động từ theo trật tự câu trần thuật thay vì đảo trợ động từ như câu hỏi trực tiếp.",
+        example: "So tell me everything about your new pottery class on Thursday evenings.",
+        sentenceId: "s_listen_dl_001_3",
+      },
+      {
+        title: "Liên từ tương phản / nhượng bộ (though)",
+        explanation: "Từ nối \"though\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Count me in on the sourdough, though I want freshly squeezed grapefruit juice instead.",
+        sentenceId: "s_listen_dl_001_7",
       },
     ],
     sentences: [
@@ -298,6 +320,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈnɪt.weər/",
         pos: "noun",
         vietnamese: "đồ dệt kim, áo len",
+        detailMeaning: "Các sản phẩm thời trang dệt từ sợi len hoặc cotton co giãn như áo len cổ lọ, áo cardigan.",
+        collocations: ["winter knitwear","merino wool knitwear"],
         example: "Our autumn knitwear collection sits beside the fitting rooms.",
       },
       {
@@ -305,6 +329,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ɪksˈtʃeɪndʒ/",
         pos: "verb",
         vietnamese: "đổi sang sản phẩm khác",
+        detailMeaning: "Thủ tục đổi sang kích cỡ, màu sắc hoặc sản phẩm khác thay vì hoàn tiền tại quầy bán lẻ.",
+        collocations: ["exchange policy","make an exchange"],
         example: "You may exchange unworn garments within thirty days.",
       },
       {
@@ -312,6 +338,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/sliːv/",
         pos: "noun",
         vietnamese: "tay áo",
+        detailMeaning: "Phần tay áo che cánh tay; cũng chỉ vỏ giấy bọc ngoài ly cà phê nóng.",
+        collocations: ["long sleeve","coffee sleeve"],
         example: "The medium wool sleeves ran shorter than expected.",
       },
       {
@@ -319,7 +347,23 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈspɒt.ləs/",
         pos: "adj",
         vietnamese: "sạch bong, không tì vết, hoàn hảo",
+        detailMeaning: "Không gian sạch bóng hoàn hảo không một vết bụi bẩn hay vết ố nào.",
+        collocations: ["keep the kitchen spotless","spotless record"],
         example: "The jumper came back completely spotless with all tags intact.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu hỏi gián tiếp / Mệnh đề danh ngữ (Indirect Question)",
+        explanation: "Trong phần \"tell me which shade fits better...\", chủ ngữ đứng trước động từ theo trật tự câu trần thuật thay vì đảo trợ động từ như câu hỏi trực tiếp.",
+        example: "Of course, take both sizes into fitting room four and tell me which shade fits better.",
+        sentenceId: "s_listen_dl_002_8",
+      },
+      {
+        title: "Lời đề nghị lịch sự với \"could I\"",
+        explanation: "Cấu trúc \"could I...\" giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.",
+        example: "Excuse me, could I exchange this navy wool jumper I purchased three days ago?",
+        sentenceId: "s_listen_dl_002_1",
       },
     ],
     sentences: [
@@ -446,6 +490,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˌnɑːnˈdraʊ.zi/",
         pos: "adj",
         vietnamese: "không gây buồn ngủ",
+        detailMeaning: "Thuốc cảm cúm hoặc chống dị ứng được bào chế riêng để không gây buồn ngủ khi làm việc hay lái xe.",
+        collocations: ["non-drowsy formula","non-drowsy medication"],
         example: "Choose the non-drowsy daytime formula before driving.",
       },
       {
@@ -453,6 +499,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/kənˈdʒes.tʃən/",
         pos: "noun",
         vietnamese: "tình trạng nghẹt mũi",
+        detailMeaning: "Sự ùn tắc tàu thuyền tại cảng biển, mật độ xe cộ quá tải hay nghẽn lưu lượng mạng.",
+        collocations: ["port congestion","ease congestion"],
         example: "Warm steam eases nasal congestion at bedtime.",
       },
       {
@@ -460,6 +508,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈlɑː.zɪndʒ/",
         pos: "noun",
         vietnamese: "viên ngậm ho / đau họng",
+        detailMeaning: "Viên thuốc ngậm tan chậm trong miệng giúp làm dịu cơn đau rát cổ họng hoặc giảm ho.",
+        collocations: ["throat lozenge","mint lozenge"],
         example: "Keep honey-lemon lozenges handy during dry winters.",
       },
       {
@@ -467,7 +517,23 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈdoʊ.sɪdʒ/",
         pos: "noun",
         vietnamese: "liều lượng dùng thuốc",
+        detailMeaning: "Lượng thuốc cụ thể và tần suất sử dụng mỗi ngày theo chỉ dẫn an toàn của bác sĩ hoặc dược sĩ.",
+        collocations: ["recommended dosage","adjust the dosage"],
         example: "Always follow the printed dosage instructions on the box.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Lời đề nghị lịch sự với \"could you\"",
+        explanation: "Cấu trúc \"could you...\" giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.",
+        example: "Hi there, could you recommend something gentle for a scratchy throat and stubborn nasal congestion?",
+        sentenceId: "s_listen_dl_003_1",
+      },
+      {
+        title: "Danh động từ V-ing sau giới từ (without slowing)",
+        explanation: "Sau giới từ trong cụm \"without slowing\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "In that case, this non-drowsy daytime relief tablet clears sinuses without slowing down your afternoon work.",
+        sentenceId: "s_listen_dl_003_4",
       },
     ],
     sentences: [
@@ -594,6 +660,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/splɪt ðə bɪl/",
         pos: "phrase",
         vietnamese: "chia đều hóa đơn",
+        detailMeaning: "Chia đều tổng tiền hóa đơn bữa ăn hoặc nước uống cho từng người tham gia thanh toán.",
+        collocations: ["split the bill evenly","offer to split the bill"],
         example: "We split the grocery bill evenly on a shared spreadsheet.",
       },
       {
@@ -601,6 +669,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈpæn.tri ˈsteɪ.pəlz/",
         pos: "phrase",
         vietnamese: "đồ khô thiết yếu trong bếp",
+        detailMeaning: "Nhóm nguyên liệu khô bảo quản lâu dài luôn trữ sẵn trong tủ bếp như gạo, mì, dầu ăn và gia vị.",
+        collocations: ["stock up on pantry staples","essential pantry staples"],
         example: "Olive oil, rice, and dish soap count as pantry staples.",
       },
       {
@@ -608,6 +678,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈroʊ.teɪt/",
         pos: "verb",
         vietnamese: "luân phiên thay ca",
+        detailMeaning: "Luân phiên đảo ca làm việc giữa các nhân viên hoặc sắp xếp hàng cũ ra trước hàng mới vào sau.",
+        collocations: ["rotate shifts","rotate stock"],
         example: "Let us rotate kitchen deep-cleaning every Sunday evening.",
       },
       {
@@ -615,7 +687,23 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈleftˌoʊ.vɚz/",
         pos: "noun",
         vietnamese: "thức ăn còn dư trong tủ lạnh",
+        detailMeaning: "Phần thức ăn nấu dư từ bữa trước được cất tủ lạnh để hâm nóng dùng lại cho bữa sau.",
+        collocations: ["heat up leftovers","store leftovers"],
         example: "Labeling leftovers prevents mysterious containers from piling up.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu hỏi xin hướng dẫn với \"should\"",
+        explanation: "Cấu trúc đảo \"What should we\" dùng để hỏi lịch sự xem bản thân cần làm gì hoặc nên xử lý ra sao theo đúng quy trình.",
+        example: "What should we do about personal fridge shelves versus shared lunch leftovers on busy weekdays?",
+        sentenceId: "s_listen_dl_004_6",
+      },
+      {
+        title: "Liên từ tương phản / nhượng bộ (while)",
+        explanation: "Từ nối \"while\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Each person keeps one dedicated shelf for snacks, while labeled green containers signal food anyone may finish.",
+        sentenceId: "s_listen_dl_004_7",
       },
     ],
     sentences: [
@@ -742,6 +830,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/məʊˈbɪl.ə.ti/",
         pos: "noun",
         vietnamese: "độ linh hoạt khớp, sự dẻo dai",
+        detailMeaning: "Khả năng vận động linh hoạt của khớp cơ thể hoặc mức độ thuận tiện di chuyển trong đô thị.",
+        collocations: ["joint mobility","urban mobility"],
         example: "Weekend mobility yoga sessions help ease stiff shoulders.",
       },
       {
@@ -749,6 +839,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ɪnˈdʌk.ʃən/",
         pos: "noun",
         vietnamese: "buổi hướng dẫn làm quen thiết bị",
+        detailMeaning: "Buổi hướng dẫn định hướng giúp nhân viên hoặc học viên mới làm quen nội quy và thiết bị an toàn.",
+        collocations: ["safety induction","staff induction"],
         example: "Every new member books a brief trainer induction first.",
       },
       {
@@ -756,6 +848,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈkæn.səl ˈen.i.taɪm/",
         pos: "phrase",
         vietnamese: "hủy gia hạn bất cứ lúc nào",
+        detailMeaning: "Quyền lợi cho phép hội viên chủ động dừng gia hạn gói dịch vụ định kỳ không kèm ràng buộc phạt.",
+        collocations: ["cancel anytime option","flexible cancel anytime"],
         example: "Rolling monthly passes allow you to cancel anytime.",
       },
       {
@@ -763,7 +857,23 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˌkɒm.plɪˈmen.tər.i/",
         pos: "adj",
         vietnamese: "miễn phí kèm theo",
+        detailMeaning: "Các tiện ích hoặc món quà kèm theo được cung cấp miễn phí như lời cảm ơn dành cho khách hàng.",
+        collocations: ["complimentary breakfast","complimentary shuttle"],
         example: "Locker towels and chilled lemon water are complimentary.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Câu bị động (is activated)",
+        explanation: "Dạng bị động \"is activated\" đưa sự việc hoặc đối tượng được xử lý làm trọng tâm câu nhằm tạo giọng điệu khách quan, chuyên nghiệp.",
+        example: "Your membership keyfob is activated, just scan it at the turnstile and bring clean indoor trainers.",
+        sentenceId: "s_listen_dl_005_9",
+      },
+      {
+        title: "Câu cầu khiến hướng dẫn trực tiếp (Book me for)",
+        explanation: "Mở đầu bằng động từ nguyên mẫu \"Book me for...\" nhằm mời gọi, hướng dẫn thao tác từng bước hoặc đưa lời khuyên thực tế.",
+        example: "Book me for the Wednesday induction at seven, and I will tap my debit card right away.",
+        sentenceId: "s_listen_dl_005_8",
       },
     ],
     sentences: [
@@ -890,6 +1000,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈpiː.nʌt ˈæl.ə.dʒi/",
         pos: "phrase",
         vietnamese: "dị ứng đậu phộng",
+        detailMeaning: "Tình trạng phản ứng miễn dịch nghiêm trọng khi ăn nhầm đậu phộng hoặc dầu lạc trong món ăn.",
+        collocations: ["severe peanut allergy","screen for peanut allergy"],
         example: "Always alert kitchen staff about any severe peanut allergy.",
       },
       {
@@ -897,6 +1009,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˌkrɒsˈkɒn.tækt/",
         pos: "noun",
         vietnamese: "lây nhiễm chéo nguyên liệu",
+        detailMeaning: "Tình trạng chất gây dị ứng (như đậu phộng) vô tình dính từ dụng cụ chế biến sang món ăn an toàn.",
+        collocations: ["prevent cross-contact","allergen cross-contact"],
         example: "Dedicated woks prevent allergen cross-contact during busy dinners.",
       },
       {
@@ -904,6 +1018,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/pɪk ʌp/",
         pos: "phrasal verb",
         vietnamese: "đến lấy đồ trực tiếp",
+        detailMeaning: "Ghép quầy nhận trực tiếp hàng đã đặt trước, đón ai đó bằng xe hay nhặt đồ rơi trên mặt đất.",
+        collocations: ["pick up an order","store pickup"],
         example: "Walking over to pick up hot takeaway saves waiting.",
       },
       {
@@ -911,7 +1027,23 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/maɪld/",
         pos: "adj",
         vietnamese: "ít cay, vị dịu nhẹ",
+        detailMeaning: "Món ăn có gia vị cay nhẹ dễ ăn, triệu chứng bệnh thoáng qua hoặc thời tiết ôn hòa dễ chịu.",
+        collocations: ["mild flavor","mild symptoms"],
         example: "Please make the green curry mild with extra basil.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Lời đề nghị lịch sự với \"Would you like\"",
+        explanation: "Cấu trúc \"Would you like...\" giúp câu yêu cầu, xin phép hoặc mời khách trở nên nhã nhặn và giàu tính hợp tác hơn hẳn câu mệnh lệnh.",
+        example: "Good evening, Lotus Noodle Kitchen speaking. Would you like home delivery or counter collection tonight?",
+        sentenceId: "s_listen_dl_006_1",
+      },
+      {
+        title: "Danh động từ V-ing sau giới từ (for flagging)",
+        explanation: "Sau giới từ trong cụm \"for flagging\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "Thank you for flagging that early, our cooks sanitize a separate wok to guarantee zero allergen cross-contact.",
+        sentenceId: "s_listen_dl_006_5",
       },
     ],
     sentences: [
@@ -1038,6 +1170,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/sɪˈkjʊr.ə.ti dɪˈpɑː.zɪt/",
         pos: "phrase",
         vietnamese: "tiền đặt cọc thuê nhà",
+        detailMeaning: "Khoản tiền đặt cọc ban đầu người thuê nhà nộp cho chủ nhà để bảo chứng giữ gìn tài sản.",
+        collocations: ["refundable security deposit","return the security deposit"],
         example: "Refundable security deposits usually equal one month's rent.",
       },
       {
@@ -1045,6 +1179,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/juːˈtɪl.ə.ti/",
         pos: "noun",
         vietnamese: "dịch vụ tiện ích (điện, nước, mạng)",
+        detailMeaning: "Dịch vụ hạ tầng thiết yếu hằng ngày như cấp điện, nước sạch, khí đốt hoặc viễn thông.",
+        collocations: ["utility bills","public utility"],
         example: "The agent walked me through every utility detail before moving in.",
       },
       {
@@ -1052,6 +1188,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈnætʃ.ər.əl laɪt/",
         pos: "phrase",
         vietnamese: "ánh sáng tự nhiên",
+        detailMeaning: "Ánh sáng mặt trời tự nhiên chiếu qua cửa sổ hoặc giếng trời giúp không gian thoáng đãng.",
+        collocations: ["plenty of natural light","bathed in natural light"],
         example: "South-facing windows bring warm natural light until sunset.",
       },
       {
@@ -1059,7 +1197,23 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/rɪˈmoʊt.li/",
         pos: "adv",
         vietnamese: "làm việc từ xa",
+        detailMeaning: "Thực hiện công việc hoặc kết nối điều khiển thiết bị từ nhà qua Internet mà không tới văn phòng.",
+        collocations: ["work remotely","manage remotely"],
         example: "Working remotely three mornings a week requires reliable fiber internet.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Cụm Danh động từ làm chủ ngữ (Building...)",
+        explanation: "Động từ mở đầu câu \"Building...\" được chia ở dạng V-ing để biến cả hành động thành một chủ ngữ số ít đi cùng động từ chính.",
+        example: "Building maintenance keeps hallways spotless, and fiber internet cabling is already wired behind the desk wall.",
+        sentenceId: "s_listen_dl_007_3",
+      },
+      {
+        title: "Liên từ tương phản / nhượng bộ (while)",
+        explanation: "Từ nối \"while\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Water, trash pickup, and bike storage are bundled in, while tenants meter electricity and internet directly.",
+        sentenceId: "s_listen_dl_007_5",
       },
     ],
     sentences: [
@@ -1186,6 +1340,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈblɪŋ.kɪŋ red/",
         pos: "phrase",
         vietnamese: "đèn nhấp nháy đỏ báo lỗi",
+        detailMeaning: "Hiện tượng đèn tín hiệu nhấp nháy màu đỏ liên tục để cảnh báo thiết bị mất kết nối hoặc lỗi nguồn.",
+        collocations: ["blinking red light","stay blinking red"],
         example: "A blinking red light on the router signals lost fiber sync.",
       },
       {
@@ -1193,6 +1349,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈpaʊ.ər ˈsaɪ.kəl/",
         pos: "phrase",
         vietnamese: "ngắt nguồn chờ khởi động lại",
+        detailMeaning: "Thao tác tắt hoàn toàn nguồn điện thiết bị mạng hoặc máy tính, chờ vài giây rồi bật lại để khắc phục treo.",
+        collocations: ["power cycle the router","quick power cycle"],
         example: "Power cycle the modem for thirty full seconds first.",
       },
       {
@@ -1200,6 +1358,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/təˈlem.ə.tri/",
         pos: "noun",
         vietnamese: "thông số tín hiệu đường truyền từ xa",
+        detailMeaning: "Hệ thống thu thập tự động thông số vận hành máy chủ, pin điện hay tàu bay gửi về trung tâm giám sát.",
+        collocations: ["live telemetry","telemetry dashboard"],
         example: "Support can inspect live line telemetry right away.",
       },
       {
@@ -1207,7 +1367,23 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈteð.ər.ɪŋ/",
         pos: "noun",
         vietnamese: "phát Wi-Fi chia sẻ mạng di động cho máy khác",
+        detailMeaning: "Thao tác bật điểm phát Wi-Fi hoặc cắm cáp chia sẻ kết nối mạng 4G/5G từ điện thoại sang laptop.",
+        collocations: ["USB tethering","mobile tethering"],
         example: "Quick repairs save me from tethering my laptop all weekend.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Liên từ tương phản / nhượng bộ (though)",
+        explanation: "Từ nối \"though\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Heavy rain poured briefly around four, though every electrical appliance indoors kept running normally.",
+        sentenceId: "s_listen_dl_008_3",
+      },
+      {
+        title: "Động từ khuyết thiếu chỉ nghĩa vụ / lời khuyên (Should)",
+        explanation: "Cụm \"Should I\" dùng \"Should\" để nêu khuyến nghị hợp lý, nhắc nhở quy định bắt buộc hoặc bày tỏ nhu cầu cần thiết.",
+        example: "Should I still power cycle my white router wall unit, or wait for your outdoor repair crew?",
+        sentenceId: "s_listen_dl_008_5",
       },
     ],
     sentences: [
@@ -1334,6 +1510,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈɪm.pʌls ˈbaɪ.ɪŋ/",
         pos: "phrase",
         vietnamese: "mua sắm bốc đồng không kế hoạch",
+        detailMeaning: "Thói quen mua hàng bột phát theo cảm xúc nhất thời ngay tại quầy mà chưa cân nhắc nhu cầu thật.",
+        collocations: ["resist impulse buying","driven by impulse buying"],
         example: "A forty-eight-hour cooling rule curbs late-night impulse buying.",
       },
       {
@@ -1341,6 +1519,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/əˈten.ʃən.əl ˈklʌt.ɚ/",
         pos: "phrase",
         vietnamese: "sự phân tán tâm trí do quá tải thông tin",
+        detailMeaning: "Tình trạng tâm trí bị nhiễu loạn vì tiếp nhận quá nhiều thông báo và tín hiệu cùng lúc.",
+        collocations: ["reduce attentional clutter","clear attentional clutter"],
         example: "Unnecessary push notifications create constant attentional clutter.",
       },
       {
@@ -1348,6 +1528,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/diːˈklʌt.ər.ɪŋ/",
         pos: "noun",
         vietnamese: "việc dọn bỏ đồ đạc thừa thãi",
+        detailMeaning: "Việc phân loại và loại bỏ bớt đồ dùng dư thừa để không gian sống gọn nhẹ và ngăn nắp hơn.",
+        collocations: ["weekend decluttering","decluttering session"],
         example: "Decluttering both closets and apps brings welcome mental clarity.",
       },
       {
@@ -1355,7 +1537,23 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˌæl.ɡəˈrɪð.mɪk/",
         pos: "adj",
         vietnamese: "thuộc về thuật toán gợi ý",
+        detailMeaning: "Thuộc về quy trình tính toán tự động dùng để xếp hạng, lọc dữ liệu hoặc đề xuất nội dung.",
+        collocations: ["algorithmic feed","algorithmic ranking"],
         example: "Algorithmic shopping feeds often exploit late-night boredom.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Danh động từ V-ing sau giới từ (of decluttering)",
+        explanation: "Sau giới từ trong cụm \"of decluttering\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "After six months of decluttering both closets and smartphone apps, minimalism feels less about owning tiny quantities and more about mental clarity.",
+        sentenceId: "s_listen_dl_009_1",
+      },
+      {
+        title: "So sánh hơn nhấn mạnh (trickier than)",
+        explanation: "Cấu trúc \"trickier than\" làm nổi bật mức độ chênh lệch giữa hai lựa chọn hoặc sự cải thiện rõ rệt trước và sau khi thay đổi.",
+        example: "Even trickier than physical clutter is attentional clutter, constant badge notifications fragment deep reading into restless two-minute fragments.",
+        sentenceId: "s_listen_dl_009_4",
       },
     ],
     sentences: [
@@ -1482,6 +1680,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˌhɒs.pɪˈtæl.ə.ti/",
         pos: "noun",
         vietnamese: "lòng hiếu khách",
+        detailMeaning: "Sự hiếu khách nồng hậu trong giao tiếp cũng như ngành dịch vụ lưu trú khách sạn và nhà hàng.",
+        collocations: ["hospitality industry","warm hospitality"],
         example: "Warm hospitality makes international visitors feel genuinely welcome.",
       },
       {
@@ -1489,6 +1689,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈsʌt.əl kjuː/",
         pos: "phrase",
         vietnamese: "tín hiệu giao tiếp tinh tế",
+        detailMeaning: "Dấu hiệu tinh tế trong ánh mắt, giọng điệu hoặc ngôn ngữ cơ thể bộc lộ cảm xúc mà không nói thẳng.",
+        collocations: ["pick up a subtle cue","miss a subtle cue"],
         example: "Noticing subtle cues avoids putting shy guests on the spot.",
       },
       {
@@ -1496,6 +1698,8 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/ˈdaɪ.ə.tər.i ˈpref.ər.əns/",
         pos: "phrase",
         vietnamese: "khẩu vị / chế độ kiêng ăn",
+        detailMeaning: "Thói quen chọn thực đơn cá nhân như ăn chay, ít đường hay ưu tiên đạm thực vật.",
+        collocations: ["accommodate dietary preferences","note dietary preference"],
         example: "Confirm dietary preferences discreetly a few days ahead.",
       },
       {
@@ -1503,7 +1707,23 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         ipa: "/pʊt ˈsʌm.wʌn æt iːz/",
         pos: "idiom",
         vietnamese: "giúp ai đó cảm thấy thoải mái tự nhiên",
+        detailMeaning: "Nói chuyện ân cần, thân thiện giúp người đang căng thẳng cảm thấy thoải mái và tự nhiên ngay.",
+        collocations: ["immediately put patients at ease","put guests at ease"],
         example: "An unhurried welcome puts nervous guests immediately at ease.",
+      },
+    ],
+    grammarNotes: [
+      {
+        title: "Danh động từ V-ing sau giới từ (without spotlighting)",
+        explanation: "Sau giới từ trong cụm \"without spotlighting\", động từ chuyển sang dạng V-ing để đóng vai trò như một danh từ chỉ hành động.",
+        example: "Confirming dietary preferences privately ahead of dinner also lets plant-based or halal guests dine effortlessly without spotlighting them.",
+        sentenceId: "s_listen_dl_010_3",
+      },
+      {
+        title: "Liên từ tương phản / nhượng bộ (rather than)",
+        explanation: "Từ nối \"rather than\" liên kết hai ý có tính đối chiếu hoặc phương án thay thế, giúp câu giao tiếp mạch lạc và sắc nét hơn.",
+        example: "Stepping back from over-choreographed hosting lets table conversation flow organically across shared stories rather than stiff formalities.",
+        sentenceId: "s_listen_dl_010_6",
       },
     ],
     sentences: [

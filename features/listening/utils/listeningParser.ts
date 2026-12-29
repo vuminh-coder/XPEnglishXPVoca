@@ -279,7 +279,7 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
 
     // 3b. Parse Grammar Notes
     else if (currentSection === "GRAMMAR") {
-      if (line.startsWith("-")) {
+      if (line.startsWith("- ")) {
         if (currentGrammar && currentGrammar.title) {
           grammarNotes.push({
             title: currentGrammar.title,

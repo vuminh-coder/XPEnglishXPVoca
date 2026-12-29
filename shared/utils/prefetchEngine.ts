@@ -5,10 +5,8 @@
  */
 
 import { useUserStore } from "@/stores/userStore";
-import { useLeaderboardCatalogStore } from "@/stores/leaderboardCatalogStore";
-import { useProfileCatalogStore } from "@/stores/profileCatalogStore";
-import { useCommunityCatalogStore } from "@/stores/communityCatalogStore";
-import { useRoadmapCatalogStore } from "@/stores/roadmapCatalogStore";
+import { hasFreshRegisteredPrefetchCache } from "@/stores/sessionStoreRegistry";
+import { useVocabularyStore, VOCAB_SWR_STALE_TIME_MS } from "@/stores/vocabularyStore";
 
 const prefetchedEndpoints = new Map<string, number>();
 const PREFETCH_COOLDOWN_MS = 45_000; // 45s cooldown per endpoint
@@ -86,95 +84,43 @@ export function prefetchRouteData(targetHref: string): void {
   const now = Date.now();
 
   endpointsToWarm.forEach((endpoint) => {
-    if (cleanHref === "/community/leaderboard") {
-      const lbStore = useLeaderboardCatalogStore.getState();
-      const currentUser = useUserStore.getState().user;
-      const scope =
-        currentUser && currentUser.id && currentUser.id !== "local_user"
-          ? currentUser.id
-          : null;
-      if (
-        endpoint.startsWith("/api/leaderboard") &&
-        lbStore.getCachedLeaderboardSnapshot({
-          userId: scope,
-          period: "week",
-          criterion: "xp",
-        })?.isFresh
-      ) {
-        return;
-      }
-      if (
-        endpoint.startsWith("/api/season") &&
-        lbStore.getCachedSeasonSnapshot(scope)?.isFresh
-      ) {
-        return;
-      }
-    }
+    const currentUser = useUserStore.getState().user;
+    const scope =
+      currentUser && currentUser.id && currentUser.id !== "local_user"
+        ? currentUser.id
+        : null;
 
-    if (cleanHref === "/roadmap" && endpoint.startsWith("/api/roadmap/progress")) {
-      const currentUser = useUserStore.getState().user;
-      if (
-        useRoadmapCatalogStore
-          .getState()
-          .getCachedRoadmapSnapshot(currentUser?.id)?.isFresh
-      ) {
-        return;
-      }
+    if (
+      (cleanHref === "/community" ||
+        cleanHref === "/community/friends" ||
+        cleanHref === "/community/groups") &&
+      endpoint.startsWith("/api/friends") &&
+      !scope
+    ) {
+      return;
     }
 
     if (
-      cleanHref === "/community" ||
-      cleanHref === "/community/friends" ||
-      cleanHref === "/community/groups"
+      hasFreshRegisteredPrefetchCache(
+        cleanHref,
+        endpoint,
+        currentUser?.id ?? null
+      )
     ) {
-      const currentUser = useUserStore.getState().user;
-      const scope =
-        currentUser && currentUser.id && currentUser.id !== "local_user"
-          ? currentUser.id
-          : null;
-      const commStore = useCommunityCatalogStore.getState();
-
-      if (
-        endpoint.startsWith("/api/posts") &&
-        commStore.getCachedFeedSnapshot(scope)?.isFresh
-      ) {
-        return;
-      }
-      if (
-        endpoint.startsWith("/api/groups") &&
-        commStore.getCachedGroupsSnapshot(scope)?.isFresh
-      ) {
-        return;
-      }
-      if (
-        endpoint.startsWith("/api/friends") &&
-        (!scope || commStore.getCachedFriendsSnapshot(scope)?.isFresh)
-      ) {
-        return;
-      }
-      if (
-        endpoint.startsWith("/api/leaderboard") &&
-        useLeaderboardCatalogStore
-          .getState()
-          .getCachedLeaderboardSnapshot({
-            userId: scope,
-            period: "week",
-            criterion: "xp",
-          })?.isFresh
-      ) {
-        return;
-      }
+      return;
     }
 
     if (
-      (cleanHref === "/profile" || cleanHref === "/profile/achievements") &&
-      endpoint.startsWith("/api/user/profile/overview")
+      (cleanHref === "/myvocab" || cleanHref === "/review") &&
+      endpoint === "/api/user/vocab"
     ) {
-      const currentUser = useUserStore.getState().user;
+      const vocabState = useVocabularyStore.getState();
       if (
-        useProfileCatalogStore
-          .getState()
-          .getCachedProfileSnapshot(currentUser?.id)?.isFresh
+        currentUser?.id &&
+        vocabState.vocabOwnerUserId === currentUser.id &&
+        vocabState.learned.length > 0 &&
+        vocabState.vocabCacheTimestamp > 0 &&
+        Date.now() - vocabState.vocabCacheTimestamp < VOCAB_SWR_STALE_TIME_MS
       ) {
         return;
       }

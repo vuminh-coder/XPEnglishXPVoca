@@ -95,6 +95,8 @@ describe("Audio Mode Phase 2 Enhancements", () => {
             pos: "phrasal verb",
             ipa: "/kætʃ ʌp/",
             vietnamese: "hàn huyên, cập nhật tình hình",
+            detailMeaning: "Trò chuyện tâm tình để cập nhật cuộc sống cho nhau sau thời gian dài.",
+            collocations: ["catch up over coffee", "catch up soon"],
             example: "Let's catch up over coffee.",
           },
         ]}
@@ -115,19 +117,26 @@ describe("Audio Mode Phase 2 Enhancements", () => {
     fireEvent.click(screen.getByRole("button", { name: /Từ vựng/i }));
     expect(await screen.findByText("catch up")).toBeInTheDocument();
     expect(screen.getByText("hàn huyên, cập nhật tình hình")).toBeInTheDocument();
+    expect(screen.getByText("Trò chuyện tâm tình để cập nhật cuộc sống cho nhau sau thời gian dài.")).toBeInTheDocument();
     expect(screen.getByText("Let's + V-inf")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Tra từ catch up/i }));
     expect(onWordClick).toHaveBeenCalledWith("catch up");
+
+    fireEvent.click(screen.getByRole("button", { name: /Nghe cụm catch up over coffee/i }));
+    expect(onWordClick).toHaveBeenCalledWith("catch up over coffee");
   });
 
-  it("completes an AudioComprehensionQuizModal flow with explanations and summary score", () => {
+  it("completes an AudioComprehensionQuizModal flow with explanations, XP persistence callback, and summary score", async () => {
     const onClose = vi.fn();
+    const onQuizComplete = vi.fn(async () => ({ awardedXp: 20, quizCompleted: true }));
     render(
       <AudioComprehensionQuizModal
         isOpen={true}
         onClose={onClose}
+        lessonId="listen_dl_011"
         lessonTitle="Reconnecting with an Old Friend"
+        onQuizComplete={onQuizComplete}
         quizzes={[
           {
             question: "What does Emma do now?",
@@ -144,6 +153,13 @@ describe("Audio Mode Phase 2 Enhancements", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Xem kết quả/i }));
     expect(screen.getByText(/Đúng 1\/1 câu \(100%\)/i)).toBeInTheDocument();
+    expect(onQuizComplete).toHaveBeenCalledWith({
+      correctCount: 1,
+      totalQuestions: 1,
+      scorePercent: 100,
+      passed: true,
+    });
+    expect(await screen.findByText(/\+20 XP • Đã lưu vào hồ sơ/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Hoàn tất/i }));
     expect(onClose).toHaveBeenCalledTimes(1);

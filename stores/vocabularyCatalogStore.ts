@@ -10,7 +10,7 @@ import {
   type VocabThemeCatalogItem,
 } from "@/features/vocabulary/data/vocabularyCatalogTaxonomy";
 import type { PracticeMacroTab } from "@/features/vocabulary/utils/cefrLevel";
-import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
 import { resolveCachedMultiPageChain } from "@/shared/lib/sessionSwr";
 import {
   readSessionSwr,
