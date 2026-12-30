@@ -24,7 +24,6 @@ import { translateMissingVietnameseBatch } from "@/features/listening/services/s
 import {
   discoverYouTubeTracks,
   fetchTrackContentOnServer,
-  isGoogleBlockOrConsentHtml,
 } from "@/features/listening/services/youtubeTrackExtractor";
 import { refineUnpunctuatedAsrSubtitles } from "@/features/listening/services/aiSubtitleRefiner";
 
@@ -47,13 +46,6 @@ export interface VideoTracksResult {
   videoTitle?: string;
   tracks: CaptionTrackInfo[];
   translationLanguages: TranslationLanguageInfo[];
-}
-
-/**
- * Check if payload is a Google Bot Throttling HTML page ("We're sorry...")
- */
-export function isGoogleRateLimitHtml(text: string): boolean {
-  return isGoogleBlockOrConsentHtml(text);
 }
 
 /**

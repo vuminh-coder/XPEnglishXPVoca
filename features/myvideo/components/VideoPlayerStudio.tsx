@@ -61,13 +61,10 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
   jumpToNextSubtitle,
   isLoopingSentence,
   toggleLoopSentence,
-  subtitleSyncOffset = 0,
-  setSubtitleSyncOffset,
   playbackSpeed,
   changePlaybackSpeed,
   toggleFavorite,
   onDeleteVideo,
-  addToast,
 }) => {
   const startTimestamp = extractYouTubeStartTimestamp(activeVideo.youtubeUrl);
   const [clientOrigin, setClientOrigin] = React.useState<string | null>(null);

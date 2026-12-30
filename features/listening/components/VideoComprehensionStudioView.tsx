@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   BookOpen,
-  Sparkles,
   CheckCircle2,
   XCircle,
   Award,
@@ -14,7 +13,6 @@ import {
   Headphones,
   Check,
   ChevronRight,
-  Play,
   ListOrdered,
   Languages,
 } from "lucide-react";
@@ -143,7 +141,7 @@ export function VideoComprehensionStudioView({
   const [currentVolume, setCurrentVolume] = useState<number>(1);
 
   // 4. Quiz State
-  const [quizLang, setQuizLang] = useState<"en" | "vi">("en");
+  const [quizLang] = useState<"en" | "vi">("en");
   const [showTranslation, setShowTranslation] = useState<boolean>(false);
   const [completedSentences, setCompletedSentences] = useState<Record<number, boolean>>({});
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
@@ -429,14 +427,6 @@ export function VideoComprehensionStudioView({
   const userSelected = selectedAnswers[currentQuestionIndex];
   const isSelected = typeof userSelected === "number";
 
-  // Bilingual derived contents based on active quizLang
-  const currentQuestionText = useMemo(() => {
-    if (!currentQ) return "";
-    return quizLang === "en"
-      ? currentQ.questionEn || currentQ.question
-      : currentQ.questionVi || currentQ.question;
-  }, [currentQ, quizLang]);
-
   const currentOptions = useMemo(() => {
     if (!currentQ) return [];
     if (quizLang === "en") {
@@ -447,13 +437,6 @@ export function VideoComprehensionStudioView({
     return currentQ.optionsVi && currentQ.optionsVi.length === currentQ.options.length
       ? currentQ.optionsVi
       : currentQ.options;
-  }, [currentQ, quizLang]);
-
-  const currentExplanation = useMemo(() => {
-    if (!currentQ) return "";
-    return quizLang === "en"
-      ? currentQ.explanationEn || currentQ.explanation
-      : currentQ.explanationVi || currentQ.explanation;
   }, [currentQ, quizLang]);
 
   // Toàn bộ màn hình Skeleton chuẩn xác khi chưa có dữ liệu bài học

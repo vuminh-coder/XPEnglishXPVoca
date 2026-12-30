@@ -500,7 +500,6 @@ export function VideoStudioSkeleton() {
 }
 
 // Canonical Aliases
-export const AudioListingSkeleton = ListeningListingSkeleton;
 export const AudioStudioSkeleton = ListeningStudioSkeleton;
 
 /**

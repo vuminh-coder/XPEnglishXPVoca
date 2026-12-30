@@ -7,29 +7,8 @@ import { getCuratedCategoriesForMode } from "@/features/listening/data/curatedVi
 import { VideoCategoryIcon } from "../VideoCategoryIcon";
 import { EDITORIAL_PAGE_SIZE } from "../EditorialMediaCatalog";
 import {
-  MediaCardSkeletonBase,
   MediaSectionCardsSkeleton,
 } from "./MediaCardSkeletonBase";
-
-/**
- * Pixel-exact Video card skeleton matching `VideoCardItem` (`EditorialMediaTile` + `footerActions`)
- * at both mobile (390px) and desktop (1440px) viewports, with staggered `.skeleton-row` entrance.
- */
-export function VideoCategoryCardSkeleton({
-  delayIndex = 0,
-  className = "",
-}: {
-  delayIndex?: number;
-  className?: string;
-}) {
-  return (
-    <MediaCardSkeletonBase
-      delayIndex={delayIndex}
-      includeFooter={true}
-      className={className}
-    />
-  );
-}
 
 /**
  * Renders staggered skeleton cards inside an already-unboxed category `<section>`

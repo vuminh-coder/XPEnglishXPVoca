@@ -35,30 +35,6 @@ export function ShimmerBox({
 }
 
 /**
- * Skeleton cho cụm 4 thẻ Bento thống kê nhanh của Shadowing
- */
-export function ShadowingListingHeroStatsSkeleton() {
-  return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 w-full">
-      {[1, 2, 3, 4].map((i) => (
-        <div
-          key={i}
-          className="p-3.5 rounded-2xl bg-surface border border-theme shadow-2xs flex items-center gap-3"
-        >
-          <div className="w-10 h-10 rounded-xl bg-surface-hover flex items-center justify-center shrink-0">
-            <ShimmerBox className="w-5 h-5 rounded-md" />
-          </div>
-          <div className="min-w-0 flex-1 space-y-1">
-            <ShimmerBox className="h-5 w-16 rounded-md" />
-            <ShimmerBox className="h-3.5 w-24 rounded" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/**
  * Skeleton cho trang Shadowing Audio dạng LISTING (/study/shadowing/audio hoặc ?mode=shadowing)
  */
 export function ShadowingListingSkeleton() {

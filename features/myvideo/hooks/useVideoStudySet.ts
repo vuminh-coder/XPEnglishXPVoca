@@ -7,7 +7,7 @@ import {
   batchSaveFlashcardsToNotebook,
   BatchSaveResult,
 } from "../services/videoAiStudySetService";
-import { GeneratedFlashcard, GeneratedQuiz, VideoStudySetResponse } from "@/shared/types";
+import { VideoStudySetResponse } from "@/shared/types";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
 import { useVideoStore } from "@/stores/videoStore";
 

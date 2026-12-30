@@ -3,51 +3,10 @@
 import React, { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Flag } from "lucide-react";
-import type { DeepWordDefinition } from "@/features/vocabulary/data/deepDictionary";
 import { useDialogA11y } from "@/shared/hooks/useDialogA11y";
-import { StudioWordDictionarySection } from "./StudioWordDictionarySection";
 
 // ==========================================
-// 1. UNBOXED WORD DICTIONARY POPOVER (Compat Wrapper)
-// ==========================================
-
-export interface DeepDictionaryModalProps {
-  selectedWord: DeepWordDefinition | null;
-  onClose: () => void;
-  onSpeak: (word: string) => void;
-  isLoading?: boolean;
-}
-
-export const DeepDictionaryModal: React.FC<DeepDictionaryModalProps> = ({
-  selectedWord,
-  onClose,
-  onSpeak,
-  isLoading = false,
-}) => {
-  return (
-    <AnimatePresence>
-      {selectedWord && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 8 }}
-          className="fixed bottom-[72px] sm:bottom-6 right-4 sm:right-6 z-50 w-[86vw] max-w-[18.75rem] sm:w-[24.375rem] sm:max-w-[24.375rem] px-4 py-3.5 rounded-2xl bg-surface/95 backdrop-blur-md border border-theme shadow-lg font-sans max-h-[55vh] sm:max-h-[75vh] overflow-y-auto"
-        >
-          <StudioWordDictionarySection
-            selectedWord={selectedWord}
-            isLoading={isLoading}
-            onClose={onClose}
-            onSpeak={onSpeak}
-            className="!pt-0 !mt-0 !border-t-0"
-          />
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-};
-
-// ==========================================
-// 2. SHARED SENTENCE REPORT MODAL
+// SHARED SENTENCE REPORT MODAL
 // ==========================================
 
 export interface SentenceReportModalProps {

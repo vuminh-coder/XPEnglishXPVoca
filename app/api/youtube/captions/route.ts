@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import {
   extractYouTubeCaptionsOnServer,
   NormalizedCaptionLine,

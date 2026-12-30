@@ -6,7 +6,6 @@ import React, {
   useRef,
   useMemo,
   useCallback,
-  Suspense,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -2738,25 +2737,3 @@ export function ListeningSpeakingSuspenseFallback({
 export const DictationAudioSuspenseFallback = ListeningSpeakingAudioSuspenseFallback;
 export const DictationVideoSuspenseFallback = ListeningSpeakingVideoSuspenseFallback;
 export const DictationSuspenseFallback = ListeningSpeakingSuspenseFallback;
-
-export default function ListeningSpeakingPage({
-  basePath = "/study/listening-speaking/audio",
-  initialMode = "audio",
-  defaultPracticeMode,
-}: ListeningSpeakingPageContentProps) {
-  const fallback =
-    initialMode === "video" ? (
-      <ListeningSpeakingVideoSuspenseFallback forcedPractice={defaultPracticeMode} />
-    ) : (
-      <ListeningSpeakingAudioSuspenseFallback forcedPractice={defaultPracticeMode} />
-    );
-  return (
-    <Suspense fallback={fallback}>
-      <ListeningSpeakingPageContent
-        basePath={basePath}
-        initialMode={initialMode}
-        defaultPracticeMode={defaultPracticeMode}
-      />
-    </Suspense>
-  );
-}

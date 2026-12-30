@@ -7,25 +7,8 @@ import { getDefaultAudioTopicsForMode } from "@/features/listening/data/audioCat
 import { AudioTopicIcon } from "../AudioTopicIcon";
 import { EDITORIAL_PAGE_SIZE } from "../EditorialMediaCatalog";
 import {
-  MediaCardSkeletonBase,
   MediaSectionCardsSkeleton,
 } from "./MediaCardSkeletonBase";
-
-export function AudioTopicCardSkeleton({
-  delayIndex = 0,
-  className = "",
-}: {
-  delayIndex?: number;
-  className?: string;
-}) {
-  return (
-    <MediaCardSkeletonBase
-      delayIndex={delayIndex}
-      includeFooter={false}
-      className={className}
-    />
-  );
-}
 
 /**
  * Staggered Audio skeleton cards inside an unboxed topic `<section>`.

@@ -10,7 +10,6 @@ import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
-import { getTrustedClientIp } from "@/infrastructure/security/validation";
 import { calculateLevelProgression } from "@/shared/utils/xp";
 
 const PRIVATE_NO_STORE_HEADERS = {

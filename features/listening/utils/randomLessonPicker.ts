@@ -39,10 +39,3 @@ export function pick10RandomLessons(
     return shuffle(allLessons).slice(0, count);
   }
 }
-
-export function pick5RandomLessons(
-  allLessons: ListeningLesson[],
-  completedLessonIds: string[] = []
-): ListeningLesson[] {
-  return pick10RandomLessons(allLessons, completedLessonIds, 5);
-}

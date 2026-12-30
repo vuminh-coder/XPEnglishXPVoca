@@ -582,9 +582,6 @@ export function useShadowingAudioRecorder({
           source.connect(analyser);
           const dataArray = new Uint8Array(analyser.frequencyBinCount);
 
-          let lastEnergyUpdateTime = 0;
-          let lastReportedEnergy = 0;
-
           const checkAudioEnergy = () => {
             if (!mediaRecorderRef.current || mediaRecorderRef.current.state === "inactive") {
               if (typeof window !== "undefined") {

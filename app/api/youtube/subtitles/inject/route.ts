@@ -2,7 +2,6 @@
 import { extractSubtitlesFromTrackUrl } from "@/features/listening/services/xpSubExtractor";
 import { isAllowedYouTubeTimedTextUrl } from "@/infrastructure/security/youtubeSubtitleUrl";
 import { checkConversationalAiRateLimit } from "@/infrastructure/security/aiGuard";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 const SAFE_VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 
