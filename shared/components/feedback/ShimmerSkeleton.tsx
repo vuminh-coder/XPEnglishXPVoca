@@ -8,15 +8,34 @@ interface ShimmerProps {
   children?: React.ReactNode;
 }
 
+const DEFAULT_BONE_BG = "bg-slate-900/[0.11] dark:bg-slate-100/[0.13]";
+const SHIMMER_SWEEP_BASE =
+  "relative overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/55 dark:before:via-white/10 before:to-transparent";
+
+function resolveBoneClasses(
+  className: string,
+  defaultRounding: string
+): string {
+  const hasCustomBg = /(?:^|\s)(?:[a-z0-9-]+:)*bg-(?!gradient-)/.test(
+    className
+  );
+  const hasCustomRounding = /\brounded(?:$|-)/.test(className);
+  return [
+    SHIMMER_SWEEP_BASE,
+    hasCustomBg ? "" : DEFAULT_BONE_BG,
+    hasCustomRounding ? "" : defaultRounding,
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 /**
- * High-End Shimmer Box with 60fps linear wave gradient animation
+ * High-End Shimmer Box with 60fps linear wave gradient animation.
  */
 export function ShimmerBox({ className = "", style, children }: ShimmerProps) {
   return (
-    <div
-      style={style}
-      className={`relative overflow-hidden bg-slate-200/80 dark:bg-slate-800/80 rounded-lg before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent ${className}`}
-    >
+    <div style={style} className={resolveBoneClasses(className, "rounded-lg")}>
       {children}
     </div>
   );
@@ -40,13 +59,16 @@ export function ShimmerCircle({
   return (
     <div
       style={style}
-      className={`relative overflow-hidden rounded-full shrink-0 bg-slate-200/80 dark:bg-slate-800/80 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent ${resolvedSize} ${className}`}
+      className={resolveBoneClasses(
+        `rounded-full shrink-0 ${resolvedSize} ${className}`.trim(),
+        "rounded-full"
+      )}
     />
   );
 }
 
 /**
- * Text line Shimmer element with rounded pill shape
+ * Text line Shimmer element with crisp ink-alpha contrast on white cards and subtle paper wells.
  */
 export function ShimmerText({
   className = "h-4 w-24",
@@ -56,9 +78,6 @@ export function ShimmerText({
   style?: React.CSSProperties;
 }) {
   return (
-    <div
-      style={style}
-      className={`relative overflow-hidden rounded-md bg-slate-200/80 dark:bg-slate-800/80 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent ${className}`}
-    />
+    <div style={style} className={resolveBoneClasses(className, "rounded-md")} />
   );
 }

@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { BookmarkCheck, Clock, Flame, MessageSquare, Target, Video } from "lucide-react";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerBox, ShimmerCircle, ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 
 export interface DashboardHeroGreetingSkeletonProps {
   /** Optional preset level progress width while hydrating dynamic profile stats. */
@@ -25,12 +25,12 @@ export function DashboardHeroGreetingSkeleton({
             <h1 className="text-[1.125rem] sm:text-2xl font-bold tracking-tight text-main font-display leading-[1.28]">
               <span>
                 Chào{" "}
-                <ShimmerBox className="inline-block h-5 sm:h-6 w-28 sm:w-36 rounded-md align-middle" />
+                <ShimmerText className="inline-block h-[1.125rem] sm:h-5 w-28 sm:w-36 align-middle" />
                 , tiếp tục buổi học hôm nay
               </span>
             </h1>
             <div className="h-4 flex items-center">
-              <ShimmerBox className="h-3 w-32 rounded" />
+              <ShimmerText className="h-3.5 w-36" />
             </div>
           </div>
         </div>
@@ -56,11 +56,11 @@ export function DashboardHeroGreetingSkeleton({
           <div className="hidden sm:flex items-center gap-2 shrink-0">
             <div className="px-3.5 py-2 rounded-full bg-surface-input border border-theme flex items-center gap-1.5">
               <Video className="w-4 h-4 text-sub" aria-hidden="true" />
-              <ShimmerBox className="h-3.5 w-16 rounded" />
+              <ShimmerText className="h-3.5 w-16" />
             </div>
             <div className="px-3.5 py-2 rounded-full bg-surface-input border border-theme flex items-center gap-1.5">
               <MessageSquare className="w-4 h-4 text-sub" aria-hidden="true" />
-              <ShimmerBox className="h-3.5 w-14 rounded" />
+              <ShimmerText className="h-3.5 w-14" />
             </div>
           </div>
         )}
@@ -71,7 +71,7 @@ export function DashboardHeroGreetingSkeleton({
         <div className="py-1.5 px-2.5 lg:px-0 lg:pr-5 rounded-lg bg-canvas-subtle/60 lg:bg-transparent flex items-center gap-2.5">
           <Flame className="w-4 h-4 text-amber-text shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1 flex items-center gap-1.5">
-            <ShimmerBox className="h-4 w-8 rounded" />
+            <ShimmerText className="h-4 w-7 shrink-0" />
             <span className="text-xs font-medium text-sub truncate">ngày liên tiếp</span>
           </div>
         </div>
@@ -79,7 +79,7 @@ export function DashboardHeroGreetingSkeleton({
         <div className="py-1.5 px-2.5 lg:px-5 rounded-lg bg-canvas-subtle/60 lg:bg-transparent flex items-center gap-2.5">
           <Clock className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1 flex items-center gap-1.5">
-            <ShimmerBox className="h-4 w-12 rounded" />
+            <ShimmerText className="h-4 w-11 shrink-0" />
             <span className="text-xs font-medium text-sub truncate">đã học</span>
           </div>
         </div>
@@ -87,7 +87,7 @@ export function DashboardHeroGreetingSkeleton({
         <div className="py-1.5 px-2.5 lg:px-5 rounded-lg bg-canvas-subtle/60 lg:bg-transparent flex items-center gap-2.5">
           <BookmarkCheck className="w-4 h-4 text-emerald-text shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1 flex items-center gap-1.5">
-            <ShimmerBox className="h-4 w-8 rounded" />
+            <ShimmerText className="h-4 w-7 shrink-0" />
             <span className="text-xs font-medium text-sub truncate">từ đã lưu</span>
           </div>
         </div>
@@ -96,8 +96,8 @@ export function DashboardHeroGreetingSkeleton({
           <Target className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2 text-sm sm:text-base leading-tight">
-              <ShimmerBox className="h-4 w-14 rounded" />
-              <ShimmerBox className="h-3.5 w-8 rounded" />
+              <ShimmerText className="h-4 w-14" />
+              <ShimmerText className="h-3.5 w-8" />
             </div>
             <div
               role="progressbar"

@@ -154,7 +154,7 @@ const VERIFY_COPY = {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<AuthSplitSkeleton fieldCount={1} titleWidthClass="w-44" />}>
+    <Suspense fallback={<AuthSplitSkeleton variant="verify-email" titleWidthClass="w-44" />}>
       <VerifyEmailContent />
     </Suspense>
   );

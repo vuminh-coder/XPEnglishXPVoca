@@ -14,7 +14,7 @@ import {
   CheckCircle2,
   ArrowUpRight,
 } from "lucide-react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 import { DashboardDailyQuestsSkeleton } from "./skeletons/DashboardDailyQuestsSkeleton";
 
 export interface ChallengeItem {
@@ -149,7 +149,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
 
         <div className="flex items-center gap-2 shrink-0 text-xs tabular-nums">
           {isLoadingChallenges ? (
-            <ShimmerBox className="h-4 w-9 rounded shrink-0" />
+            <ShimmerText className="h-4 w-9 shrink-0" />
           ) : (
             <>
               {unclaimedCount > 0 && (

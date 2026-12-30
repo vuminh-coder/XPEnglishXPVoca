@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Bot } from "lucide-react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerBox, ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 
 export interface DashboardAiTutorSkeletonProps {
   /** Pass false when rendered inside DashboardAiTutorWidget's mounted header frame. */
@@ -25,21 +25,21 @@ export function DashboardAiTutorSkeleton({
         </span>
         <div className="flex items-center gap-2">
           <div className="h-10 flex-1 rounded-full bg-surface-input border border-theme px-4 flex items-center">
-            <ShimmerBox className="h-3.5 w-44 max-w-full rounded" />
+            <ShimmerText className="h-3.5 w-44 max-w-full" />
           </div>
           <div className="w-10 h-10 rounded-full bg-surface-input border border-theme shrink-0 flex items-center justify-center">
-            <ShimmerBox className="h-4 w-4 rounded-full" />
+            <ShimmerBox className="w-4 h-4 rounded-full" />
           </div>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5 max-w-full">
-        {[1, 2, 3].map((chip) => (
+        {["w-20", "w-24", "w-28"].map((chipWidth, idx) => (
           <div
-            key={chip}
+            key={idx}
             className="min-h-[2.25rem] sm:min-h-0 px-3.5 py-1.5 rounded-full bg-surface-input border border-theme flex items-center"
           >
-            <ShimmerBox className="h-3.5 w-20 rounded" />
+            <ShimmerText className={`h-3.5 ${chipWidth}`} />
           </div>
         ))}
       </div>

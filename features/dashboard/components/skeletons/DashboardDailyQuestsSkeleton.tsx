@@ -2,7 +2,15 @@
 
 import React from "react";
 import { Target } from "lucide-react";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerBox, ShimmerCircle, ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
+
+const QUEST_TITLE_WIDTHS = [
+  "w-36 sm:w-44",
+  "w-32 sm:w-40",
+  "w-40 sm:w-48",
+  "w-28 sm:w-36",
+  "w-36 sm:w-44",
+] as const;
 
 export interface DashboardDailyQuestsSkeletonProps {
   /** Pass false when parent DashboardDailyQuestsCard already wraps with static header & 5-segment footer. */
@@ -22,7 +30,7 @@ export function DashboardDailyQuestsSkeleton({
       aria-busy="true"
       className="divide-y divide-[var(--xp-border)] flex-1 flex flex-col justify-between"
     >
-      {[1, 2, 3, 4, 5].map((idx) => (
+      {QUEST_TITLE_WIDTHS.map((titleWidth, idx) => (
         <div
           key={idx}
           className="py-2 first:pt-0.5 last:pb-0.5"
@@ -31,10 +39,10 @@ export function DashboardDailyQuestsSkeleton({
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <ShimmerCircle size="w-9 h-9" className="shrink-0" />
               <div className="min-w-0 flex-1">
-                <ShimmerBox className="h-[1.0625rem] w-32 sm:w-44 rounded" />
+                <ShimmerText className={`h-4 ${titleWidth}`} />
                 <div className="flex items-center gap-2 mt-1.5">
                   <ShimmerBox className="h-1.5 w-20 sm:w-24 rounded-full" />
-                  <ShimmerBox className="h-3.5 w-7 rounded" />
+                  <ShimmerText className="h-3 w-7" />
                 </div>
               </div>
             </div>
@@ -60,7 +68,7 @@ export function DashboardDailyQuestsSkeleton({
           <Target className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
           <h3 className="text-sm font-semibold text-main truncate">Nhiệm vụ hôm nay</h3>
         </div>
-        <ShimmerBox className="h-4 w-9 rounded shrink-0" />
+        <ShimmerText className="h-4 w-9 shrink-0" />
       </div>
 
       <div className="flex-1 flex flex-col justify-center">{rowsBody}</div>

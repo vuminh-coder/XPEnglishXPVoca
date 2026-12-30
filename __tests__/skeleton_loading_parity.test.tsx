@@ -48,6 +48,11 @@ import {
   PracticeSentenceBuilderSkeleton,
 } from "@/features/practice/components/PracticeSkeletons";
 import { ReadingStudioSkeleton } from "@/features/reading/components/LoadingSkeletons";
+import HomeLoading from "@/app/loading";
+import LoginLoading from "@/app/(auth)/login/loading";
+import RegisterLoading from "@/app/(auth)/register/loading";
+import ForgotPasswordLoading from "@/app/(auth)/forgot-password/loading";
+import VerifyEmailLoading from "@/app/(auth)/verify-email/loading";
 
 const WORKSPACE_ROOT = path.resolve(__dirname, "..");
 
@@ -192,5 +197,44 @@ describe("Loading & Skeleton Parity Suite (All 55 Routes)", () => {
       );
       expect(namedExports, `Extra export found in ${file}`).toBeNull();
     }
+  });
+
+  it("10. Landing (/) and Auth (/login, /register, /forgot-password, /verify-email) skeletons match 1:1 layout without white shimmer blocks", () => {
+    const home = render(<HomeLoading />);
+    expect(home.container.firstElementChild?.className).toContain("bg-canvas");
+    // SM-2 curve uses SVG hairline gridlines instead of solid h-24 rounded-xl block
+    expect(home.container.querySelector("svg[viewBox='0 0 360 90']")).toBeTruthy();
+    // HeroQuickStudyCard unboxed border-y divide-y structure
+    expect(home.container.querySelector(".border-y.border-theme.divide-y")).toBeTruthy();
+    // No shimmer element carries bg-surface or bg-surface-input directly
+    const homeShimmers = Array.from(home.container.querySelectorAll('[class*="animate-shimmer"]'));
+    expect(homeShimmers.length).toBeGreaterThan(0);
+    for (const el of homeShimmers) {
+      expect(el.className).not.toMatch(/\bbg-surface(?:-input)?\b/);
+    }
+    home.unmount();
+
+    const login = render(<LoginLoading />);
+    expect(login.container.querySelectorAll(".rounded-full.bg-surface-input").length).toBe(2);
+    expect(login.container.querySelectorAll(".rounded-full.bg-surface.border-theme").length).toBe(2);
+    for (const el of Array.from(login.container.querySelectorAll('[class*="animate-shimmer"]'))) {
+      expect(el.className).not.toMatch(/\bbg-surface(?:-input)?\b/);
+    }
+    login.unmount();
+
+    const register = render(<RegisterLoading />);
+    expect(register.container.querySelectorAll(".rounded-full.bg-surface-input").length).toBe(4);
+    expect(register.container.querySelectorAll(".rounded-full.bg-surface.border-theme").length).toBe(2);
+    register.unmount();
+
+    const forgot = render(<ForgotPasswordLoading />);
+    expect(forgot.container.querySelectorAll(".rounded-xl.bg-surface-input").length).toBe(1);
+    expect(forgot.container.querySelectorAll(".rounded-full.bg-surface.border-theme").length).toBe(0);
+    forgot.unmount();
+
+    const verify = render(<VerifyEmailLoading />);
+    expect(verify.container.querySelectorAll(".rounded-full.bg-surface-input").length).toBe(1);
+    expect(verify.container.querySelectorAll(".rounded-full.bg-surface.border-theme").length).toBe(0);
+    verify.unmount();
   });
 });

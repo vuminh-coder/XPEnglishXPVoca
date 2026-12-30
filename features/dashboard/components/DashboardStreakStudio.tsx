@@ -11,7 +11,7 @@ import {
   Bell,
   BellOff,
 } from "lucide-react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 import { DashboardStreakStudioSkeleton } from "./skeletons/DashboardStreakStudioSkeleton";
 import { useNotificationStore } from "@/stores/notificationStore";
 
@@ -88,7 +88,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
         <div className="flex items-center gap-1.5 text-amber-text shrink-0 tabular-nums">
           <Flame className="w-4 h-4 self-center shrink-0" aria-hidden="true" />
           {isLoadingCheckin ? (
-            <ShimmerBox className="h-6 w-7 rounded" />
+            <ShimmerText className="h-6 w-7" />
           ) : (
             <span className="text-xl font-bold font-display">
               {user?.currentStreak ?? 0}

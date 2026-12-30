@@ -3,7 +3,14 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerCircle, ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
+
+const QUICK_ACTION_SKELETON_WIDTHS = [
+  { title: "w-16 sm:w-20", sub: "w-20 sm:w-24" },
+  { title: "w-20 sm:w-24", sub: "w-24 sm:w-28" },
+  { title: "w-24 sm:w-28", sub: "w-20 sm:w-24" },
+  { title: "w-24 sm:w-28", sub: "w-20 sm:w-24" },
+] as const;
 
 export interface DashboardQuickActionsSkeletonProps {
   variant?: "full" | "inline";
@@ -42,15 +49,15 @@ export function DashboardQuickActionsSkeleton({
           isInline ? "content-start" : "content-start lg:grid-cols-4"
         }`}
       >
-        {[1, 2, 3, 4].map((tile) => (
+        {QUICK_ACTION_SKELETON_WIDTHS.map((widths, tileIdx) => (
           <div
-            key={tile}
+            key={tileIdx}
             className="flex items-center gap-2 sm:gap-2.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-full bg-surface-input border border-theme"
           >
             <ShimmerCircle size="w-8 h-8" className="shrink-0" />
             <div className="space-y-1 flex-1 min-w-0">
-              <ShimmerBox className="h-3.5 w-20 sm:w-24 rounded" />
-              <ShimmerBox className="h-2.5 w-24 sm:w-28 rounded opacity-60" />
+              <ShimmerText className={`h-3.5 ${widths.title}`} />
+              <ShimmerText className={`h-2.5 ${widths.sub}`} />
             </div>
             <ArrowUpRight
               className="hidden sm:block w-3.5 h-3.5 text-muted-theme shrink-0"

@@ -211,7 +211,7 @@ const FORGOT_FORM_COPY = {
 
 export default function ForgotPasswordPage() {
   return (
-    <Suspense fallback={<AuthSplitSkeleton fieldCount={1} titleWidthClass="w-44" />}>
+    <Suspense fallback={<AuthSplitSkeleton variant="forgot-password" titleWidthClass="w-40" />}>
       <ForgotPasswordContent />
     </Suspense>
   );

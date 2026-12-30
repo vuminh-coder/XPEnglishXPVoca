@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Bot, Send, Loader2, Volume2, X } from "lucide-react";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
 import { FormattedAiText } from "@/shared/components/FormattedAiText";
+import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { DashboardAiTutorSkeleton } from "./skeletons/DashboardAiTutorSkeleton";
 
@@ -206,8 +207,9 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
                 </span>
               </div>
               <div className="space-y-2 pt-1">
-                <div className="h-3.5 w-full rounded bg-surface-hover animate-pulse" />
-                <div className="h-3.5 w-4/5 rounded bg-surface-hover animate-pulse" />
+                <ShimmerText className="h-3.5 w-full" />
+                <ShimmerText className="h-3.5 w-11/12" />
+                <ShimmerText className="h-3.5 w-2/3" />
               </div>
             </motion.div>
           )}

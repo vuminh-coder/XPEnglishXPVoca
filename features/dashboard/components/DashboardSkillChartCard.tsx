@@ -12,7 +12,7 @@ import {
   TrendingUp,
   Wand2,
 } from "lucide-react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 import { DashboardSkillChartSkeleton } from "./skeletons/DashboardSkillChartSkeleton";
 import {
   SkillType,
@@ -301,7 +301,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
             <span className="text-[0.6875rem] sm:text-xs font-medium text-sub block tabular-nums">
               Tổng cộng:{" "}
               {isLoadingChart ? (
-                <ShimmerBox className="inline-block h-3.5 w-14 rounded bg-brand/20 align-middle" />
+                <ShimmerText className="inline-block h-3.5 w-14 bg-brand/20 align-middle" />
               ) : (
                 <strong
                   suppressHydrationWarning
@@ -315,7 +315,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
         </div>
 
         {isLoadingChart ? (
-          <ShimmerBox className="h-4 w-28 rounded shrink-0" />
+          <ShimmerText className="h-3.5 w-28 shrink-0" />
         ) : (
           <AnimatePresence mode="wait">
             <motion.div

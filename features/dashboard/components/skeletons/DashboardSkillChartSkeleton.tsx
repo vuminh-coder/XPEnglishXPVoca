@@ -9,7 +9,7 @@ import {
   TrendingUp,
   Wand2,
 } from "lucide-react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 import {
   CHART_DEFAULT_WIDTH,
   CHART_PAD_LEFT,
@@ -110,7 +110,7 @@ export function DashboardSkillChartSkeleton({
       >
         {[1, 2, 3, 4, 5, 6, 7].map((day) => (
           <div key={day} className="py-1.5 px-1">
-            <ShimmerBox className="h-3.5 w-8 mx-auto rounded" />
+            <ShimmerText className="h-3.5 w-8 mx-auto" />
           </div>
         ))}
       </div>
@@ -134,12 +134,12 @@ export function DashboardSkillChartSkeleton({
             </h3>
             <div className="flex items-center gap-1.5 text-[0.6875rem] sm:text-xs font-medium text-sub">
               <span>Tổng cộng:</span>
-              <ShimmerBox className="h-3.5 w-14 rounded bg-brand/20" />
+              <ShimmerText className="h-3.5 w-14 bg-brand/20" />
             </div>
           </div>
         </div>
 
-        <ShimmerBox className="h-4 w-28 rounded shrink-0" />
+        <ShimmerText className="h-3.5 w-28 shrink-0" />
       </div>
 
       <div className="flex items-center justify-between sm:justify-start gap-4 sm:gap-6 overflow-x-auto no-scrollbar border-b border-theme select-none">
@@ -168,9 +168,9 @@ export function DashboardSkillChartSkeleton({
       <div className="pt-3 border-t border-theme flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-brand-tint shrink-0" />
-          <ShimmerBox className="h-3.5 w-40 rounded bg-brand/20" />
+          <ShimmerText className="h-3.5 w-40" />
         </div>
-        <ShimmerBox className="h-4 w-20 rounded" />
+        <ShimmerText className="h-3.5 w-20 bg-brand/20" />
       </div>
     </div>
   );

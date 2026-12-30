@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ShimmerBox, ShimmerCircle } from "./ShimmerSkeleton";
+import { ShimmerBox, ShimmerCircle, ShimmerText } from "./ShimmerSkeleton";
 
 export interface AppTopHeaderSkeletonProps {
   /** Extra classes on root bar (e.g. "lg:hidden" when page only shows AppTopHeader on mobile/tablet) */
@@ -60,15 +60,17 @@ export function AppTopHeaderSkeleton({
     >
       {/* Left Section: Hamburger / Back + Mobile Logo + Nav Switcher */}
       <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-        <ShimmerBox
+        <div
           className={`${
             showBack ? "" : "lg:hidden "
-          }w-9 h-9 sm:w-10 sm:h-10 rounded-full sm:rounded-xl shrink-0 bg-transparent sm:bg-canvas-subtle`}
-        />
+          }w-9 h-9 sm:w-10 sm:h-10 rounded-full sm:rounded-xl shrink-0 sm:bg-canvas-subtle sm:border sm:border-theme flex items-center justify-center`}
+        >
+          <ShimmerBox className="w-4.5 h-4.5 rounded-md" />
+        </div>
 
         {!showBack && (
           <div className="sm:hidden flex items-center gap-1 shrink-0">
-            <ShimmerBox className="h-4 w-28 rounded-md" />
+            <ShimmerText className="h-4 w-28" />
           </div>
         )}
 
@@ -85,12 +87,16 @@ export function AppTopHeaderSkeleton({
                     ? "hidden md:flex"
                     : "flex";
                   return (
-                    <ShimmerBox
+                    <div
                       key={idx}
-                      className={`${visClass} h-7 sm:h-7.5 ${w} rounded-lg shrink-0 ${
-                        idx === 0 ? "bg-surface shadow-xs" : "bg-transparent"
+                      className={`${visClass} h-7 sm:h-7.5 px-2.5 sm:px-3 rounded-lg shrink-0 items-center justify-center ${
+                        idx === 0 ? "bg-surface shadow-2xs" : ""
                       }`}
-                    />
+                    >
+                      <ShimmerText
+                        className={`h-3.5 ${w} ${idx === 0 ? "" : "opacity-75"}`}
+                      />
+                    </div>
                   );
                 })}
               </div>
@@ -105,7 +111,7 @@ export function AppTopHeaderSkeleton({
                         isHiddenSmall ? "hidden md:inline-flex" : "inline-flex"
                       } h-9 items-center`}
                     >
-                      <ShimmerBox className={`h-4 ${w} rounded-md`} />
+                      <ShimmerText className={`h-4 ${w}`} />
                     </div>
                   );
                 })}
@@ -128,17 +134,30 @@ export function AppTopHeaderSkeleton({
         {(rightDesktopCtaWidth || rightDesktopExtraWidths.length > 0) && (
           <div className="hidden sm:flex items-center gap-2 shrink-0">
             {rightDesktopExtraWidths.map((w, idx) => (
-              <ShimmerBox key={idx} className={`h-8.5 ${w} rounded-xl`} />
+              <div
+                key={idx}
+                className={`h-8.5 ${w} rounded-xl bg-surface-input border border-theme px-2.5 flex items-center justify-center`}
+              >
+                <ShimmerText className="h-3.5 w-full" />
+              </div>
             ))}
             {rightDesktopCtaWidth && (
-              <ShimmerBox className={`h-8.5 sm:h-9 ${rightDesktopCtaWidth} rounded-xl`} />
+              <div
+                className={`h-8.5 sm:h-9 ${rightDesktopCtaWidth} rounded-full bg-brand-tint border border-brand-subtle px-3.5 flex items-center justify-center`}
+              >
+                <ShimmerText className="h-3.5 w-full bg-brand/20" />
+              </div>
             )}
           </div>
         )}
 
         {rightMobilePillWidth && (
           <div className="sm:hidden flex items-center gap-1.5 shrink-0">
-            <ShimmerBox className={`h-8 ${rightMobilePillWidth} rounded-xl`} />
+            <ShimmerBox
+              className={`h-8 ${rightMobilePillWidth} ${
+                /\brounded(?:$|-)/.test(rightMobilePillWidth) ? "" : "rounded-xl"
+              }`.trim()}
+            />
           </div>
         )}
 

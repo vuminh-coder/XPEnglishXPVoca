@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerBox, ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 
 export interface DashboardMissionDeckSkeletonProps {
   /** Wrap inside focal card border when rendered standalone in unit tests. */
@@ -23,14 +23,14 @@ export function DashboardMissionDeckSkeleton({
   const inner = (
     <div id="dashboard-mission-deck" aria-busy="true" className="space-y-4 relative text-left">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <ShimmerBox className="h-4 w-28 rounded bg-brand/20" />
-        <ShimmerBox className="h-4 w-36 rounded" />
+        <ShimmerText className="h-3.5 w-28 bg-brand/20" />
+        <ShimmerText className="h-3.5 w-36" />
       </div>
 
-      <div className="space-y-1.5 min-h-[4.75rem] sm:min-h-[4.5rem]">
-        <ShimmerBox className="h-6 sm:h-7 w-11/12 rounded-md" />
-        <ShimmerBox className="h-4 w-4/5 rounded-md opacity-75" />
-        <ShimmerBox className="h-3.5 w-16 rounded-md opacity-60" />
+      <div className="space-y-2 min-h-[4.75rem] sm:min-h-[4.5rem]">
+        <ShimmerText className="h-5 sm:h-6 w-5/6 max-w-[28rem]" />
+        <ShimmerText className="h-3.5 w-full max-w-[34rem]" />
+        <ShimmerText className="h-3.5 w-3/4 sm:w-2/5" />
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-6 pt-1">
@@ -38,9 +38,9 @@ export function DashboardMissionDeckSkeleton({
           <div className="flex items-center justify-between gap-2 text-xs font-medium text-sub">
             <span className="inline-flex items-center gap-1.5">
               <span>Tiến độ hôm nay:</span>
-              <ShimmerBox className="h-3.5 w-10 rounded" />
+              <ShimmerText className="h-3.5 w-12" />
             </span>
-            <ShimmerBox className="h-3.5 w-8 rounded bg-brand/20" />
+            <ShimmerText className="h-3.5 w-8 bg-brand/20" />
           </div>
           <div
             role="progressbar"

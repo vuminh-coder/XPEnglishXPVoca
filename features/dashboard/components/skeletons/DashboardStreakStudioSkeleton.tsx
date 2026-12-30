@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Check, Flame } from "lucide-react";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerBox, ShimmerCircle, ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 
 export interface DashboardStreakStudioSkeletonProps {
   /** Pass false when parent DashboardStreakStudio already renders the static header. */
@@ -51,8 +51,13 @@ export function DashboardStreakStudioSkeleton({
   const checkInActionRow = (
     <div className="pt-0.5">
       <div role="status" aria-label="Đang tải trạng thái điểm danh" className="flex items-center gap-2">
-        <ShimmerBox className="h-10 flex-1 rounded-full bg-emerald-tint border border-theme" />
-        <ShimmerBox className="h-10 w-10 rounded-full bg-surface border border-theme shrink-0" />
+        <div className="h-10 flex-1 rounded-full bg-emerald-tint border border-theme px-4 flex items-center justify-center gap-2">
+          <ShimmerBox className="w-4 h-4 rounded-full bg-[var(--color-success)]/25" />
+          <ShimmerText className="h-3.5 w-28 bg-[var(--color-success)]/25" />
+        </div>
+        <div className="w-10 h-10 rounded-full bg-surface-input border border-theme shrink-0 flex items-center justify-center">
+          <ShimmerBox className="w-4 h-4 rounded-md" />
+        </div>
       </div>
     </div>
   );
@@ -76,7 +81,7 @@ export function DashboardStreakStudioSkeleton({
 
         <div className="flex items-center gap-1.5 text-amber-text shrink-0 tabular-nums">
           <Flame className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <ShimmerBox className="h-6 w-7 rounded" />
+          <ShimmerText className="h-6 w-7" />
           <span className="text-xs font-medium text-sub">ngày liên tiếp</span>
         </div>
       </div>

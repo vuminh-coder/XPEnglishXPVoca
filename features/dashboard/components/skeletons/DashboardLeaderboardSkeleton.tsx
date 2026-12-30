@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { Award, Clock, Trophy } from "lucide-react";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerBox, ShimmerCircle, ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 
 export interface DashboardLeaderboardSkeletonProps {
   leaderboardTab?: "week" | "month";
@@ -24,17 +24,17 @@ export function DashboardLeaderboardSkeleton({
 }: DashboardLeaderboardSkeletonProps) {
   const rowsBody = (
     <div aria-busy="true" className="min-h-[9.375rem] space-y-1.5">
-      <div className="flex items-center justify-between p-2.5 rounded-lg bg-brand-tint/70 border border-theme">
+      <div className="flex items-center justify-between p-2.5 rounded-lg bg-brand-tint">
         <div className="flex items-center gap-2.5 min-w-0">
-          <ShimmerBox className="w-4 h-4 rounded" />
+          <ShimmerText className="w-5 h-4 shrink-0" />
           <ShimmerCircle size="w-6 h-6" />
-          <ShimmerBox className="h-3.5 w-24 rounded" />
+          <ShimmerText className="h-3.5 w-20" />
         </div>
-        <ShimmerBox className="h-4 w-12 rounded" />
+        <ShimmerBox className="h-5 w-12 rounded-full bg-brand/20" />
       </div>
 
       <div className="divide-y divide-[var(--xp-border)]">
-        {[0, 1, 2].map((idx) => (
+        {["w-28", "w-24", "w-32"].map((nameW, idx) => (
           <div key={idx} className="flex items-center justify-between py-2.5 px-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="shrink-0 flex items-center justify-center w-5 h-5 rounded-md bg-canvas-subtle">
@@ -43,9 +43,9 @@ export function DashboardLeaderboardSkeleton({
                 </span>
               </span>
               <ShimmerCircle size="w-6 h-6" />
-              <ShimmerBox className="h-3.5 w-28 rounded" />
+              <ShimmerText className={`h-3.5 ${nameW}`} />
             </div>
-            <ShimmerBox className="h-4 w-12 rounded" />
+            <ShimmerText className="h-4 w-11" />
           </div>
         ))}
       </div>
