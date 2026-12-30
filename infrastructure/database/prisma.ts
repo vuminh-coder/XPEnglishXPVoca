@@ -230,22 +230,6 @@ export const prisma = basePrisma.$extends({
 }) as unknown as PrismaClient;
 
 /**
- * Checks if the database is reachable by running a simple query.
- * Useful for health checks and API grace diagnostics.
- */
-export async function checkDatabaseConnection(): Promise<boolean> {
-  try {
-    await withPrismaRetry(async () => {
-      await (basePrisma as any).$queryRaw`SELECT 1`;
-    });
-    return true;
-  } catch (error) {
-    console.error("Database health check failed:", error);
-    return false;
-  }
-}
-
-/**
  * Safe Non-Blocking DB Operation Isolation Helper.
  * Wraps background DB operations (logging, caching, history) so any DB connection error
  * NEVER breaks or crashes the caller API response.

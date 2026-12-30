@@ -26,10 +26,6 @@ export function getLocalDateString(d: Date = new Date()): string {
   }
 }
 
-export function getAppDateString(d: Date = new Date()): string {
-  return getLocalDateString(d);
-}
-
 /**
  * Returns the UTC Date representing 00:00:00.000 in Asia/Ho_Chi_Minh (+07:00)
  * for the given reference timestamp.

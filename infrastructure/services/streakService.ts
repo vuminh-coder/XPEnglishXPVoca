@@ -1,5 +1,4 @@
 import {
-  getAppStartOfToday,
   getLocalDateString,
   getShiftedAppDateString,
 } from "@/shared/utils/dateUtils";
@@ -165,8 +164,4 @@ export async function resolveNextUnifiedStreak(
     newFreezes,
     alreadyCountedToday,
   };
-}
-
-export function getAppTodayStart(now: Date = new Date()): Date {
-  return getAppStartOfToday(now);
 }
