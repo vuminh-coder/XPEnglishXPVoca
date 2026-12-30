@@ -148,6 +148,7 @@ export function isMissingDot3ProfileColumnError(error: unknown): boolean {
     code?: unknown;
     message?: unknown;
     meta?: {
+      modelName?: unknown;
       column?: unknown;
       driverAdapterError?: {
         cause?: {
@@ -176,7 +177,30 @@ export function isMissingDot3ProfileColumnError(error: unknown): boolean {
       .filter((part) => part !== undefined && part !== null)
       .map(String)
       .join(" ");
-    return DOT3_PROFILE_COLUMN_FRAGMENTS.some((frag) => haystack.includes(frag));
+    if (DOT3_PROFILE_COLUMN_FRAGMENTS.some((frag) => haystack.includes(frag))) {
+      return true;
+    }
+
+    // Under @prisma/adapter-pg, P2022 omits the concrete PostgreSQL column name and reports
+    // `meta.column === "(not available)"` with `meta.modelName === "Profile"`.
+    // Triggering fallback here is safe: `withDot3ProfileSchemaFallback` immediately re-runs the
+    // base query without Dot 3A columns, so any missing base column will still fail and surface.
+    const normalizedColumn =
+      typeof errObj.meta?.column === "string" ? errObj.meta.column.trim().toLowerCase() : "";
+    const normalizedModel =
+      typeof errObj.meta?.modelName === "string" ? errObj.meta.modelName.trim().toLowerCase() : "";
+    const msgLower = typeof errObj.message === "string" ? errObj.message.toLowerCase() : "";
+    const isProfileModel =
+      normalizedModel === "profile" ||
+      normalizedModel === "profiles" ||
+      msgLower.includes("prisma.profile.");
+
+    return (
+      normalizedColumn === "(not available)" &&
+      !driverCause?.column &&
+      !driverCause?.originalMessage &&
+      isProfileModel
+    );
   }
   if (errObj.cause && errObj.cause !== error) {
     return isMissingDot3ProfileColumnError(errObj.cause);

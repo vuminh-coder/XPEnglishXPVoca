@@ -33,12 +33,12 @@ import {
 import { issueAuthSessionToken } from "@/infrastructure/auth/sessionHelpers";
 import { hashPassword } from "@/infrastructure/auth/password";
 
-function makeP2022Error(column = "profiles.age_confirmed_at") {
+function makeP2022Error(column = "profiles.age_confirmed_at", modelName?: string) {
   const err = new Error(
-    `Invalid \`prisma.profile\` invocation:\n\nThe column \`${column}\` does not exist in the current database.`
-  ) as Error & { code?: string; meta?: { column?: string } };
+    `Invalid \`prisma.profile.findFirst()\` invocation:\n\nThe column \`${column}\` does not exist in the current database.`
+  ) as Error & { code?: string; meta?: { column?: string; modelName?: string } };
   err.code = "P2022";
-  err.meta = { column };
+  err.meta = modelName ? { modelName, column } : { column };
   return err;
 }
 
@@ -291,5 +291,96 @@ describe("Auth Resilience against Unmigrated Dot 3A Neon Columns (P2022) & Loopb
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+
+  it("recovers login & OAuth lookup when @prisma/adapter-pg emits opaque P2022 (not available) on Profile, while still throwing if fallback fails", async () => {
+    const pwdHash = hashPassword("AdapterSecret1!");
+    mockPrisma.profile.findFirst.mockImplementationOnce(async ({ select }: any) => {
+      if (select?.ageConfirmedAt || select?.emailVerifiedAt) {
+        throw makeP2022Error("(not available)", "Profile");
+      }
+      return null;
+    });
+    mockPrisma.profile.findFirst.mockResolvedValueOnce({
+      id: "usr_adapter_p2022",
+      username: "adapter_p2022",
+      fullName: "Adapter Learner",
+      email: "adapter_p2022@xpenglish.vn",
+      passwordHash: pwdHash,
+      role: "USER",
+      level: 2,
+      totalXp: 50,
+      currentStreak: 1,
+      longestStreak: 1,
+      minutesStudied: 10,
+      avatarEmoji: "🦉",
+      avatarUrl: null,
+      title: "Học viên",
+      coins: 100,
+      streakFreezes: 0,
+      isPremium: false,
+      premiumTier: null,
+      premiumStartedAt: null,
+      premiumExpiresAt: null,
+      doubleXpUntil: null,
+      activeAvatarFrame: null,
+      activeChatBubble: null,
+    });
+
+    const loginRes = await loginHandler(
+      new NextRequest("http://localhost:3000/api/auth/login", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": "10.99.1.11" },
+        body: JSON.stringify({
+          emailOrUsername: "adapter_p2022@xpenglish.vn",
+          password: "AdapterSecret1!",
+        }),
+      })
+    );
+    const loginJson = await loginRes.json();
+    expect(loginRes.status).toBe(200);
+    expect(loginJson.success).toBe(true);
+    expect(loginJson.user.id).toBe("usr_adapter_p2022");
+
+    // OAuth lookup with opaque P2022 (not available) on Profile also recovers cleanly
+    mockPrisma.profile.findFirst
+      .mockRejectedValueOnce(makeP2022Error("(not available)", "Profile"))
+      .mockResolvedValueOnce({
+        id: "usr_gg_adapter",
+        email: "adapter_oauth@gmail.com",
+        username: "adapter_oauth",
+        fullName: "OAuth Adapter",
+        role: "USER",
+        passwordHash: null,
+        totalXp: 10,
+        minutesStudied: 5,
+        avatarUrl: null,
+      });
+
+    const oauthRes = await resolveOrCreateOAuthProfile({
+      provider: "google",
+      providerUserId: "gg_adapter",
+      email: "adapter_oauth@gmail.com",
+      hasVerifiedEmail: true,
+      displayName: "OAuth Adapter",
+    });
+    expect(oauthRes.profile.id).toBe("usr_gg_adapter");
+
+    // If fallback query itself fails with opaque P2022 (genuinely missing base column), do NOT swallow -> 500
+    mockPrisma.profile.findFirst
+      .mockRejectedValueOnce(makeP2022Error("(not available)", "Profile"))
+      .mockRejectedValueOnce(makeP2022Error("(not available)", "Profile"));
+
+    const brokenRes = await loginHandler(
+      new NextRequest("http://localhost:3000/api/auth/login", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": "10.99.1.12" },
+        body: JSON.stringify({
+          emailOrUsername: "broken_adapter@xpenglish.vn",
+          password: "AdapterSecret1!",
+        }),
+      })
+    );
+    expect(brokenRes.status).toBe(500);
   });
 });
