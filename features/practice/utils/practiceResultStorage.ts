@@ -215,15 +215,6 @@ export function loadPracticeResultSnapshot(
   }
 }
 
-export function clearPracticeResultSnapshot(): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.sessionStorage.removeItem(PRACTICE_RESULT_SESSION_KEY);
-  } catch {
-    // Ignore storage removal errors
-  }
-}
-
 export function hasExplicitPracticeResultQuery(searchParams: URLSearchParams): boolean {
   return Boolean(
     searchParams.get("theme") ||

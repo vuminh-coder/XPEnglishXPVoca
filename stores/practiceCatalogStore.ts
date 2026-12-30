@@ -129,7 +129,7 @@ export const usePracticeCatalogStore = create<PracticeCatalogStoreState>((set, g
     const { forceRefresh = false, themeId = null, level = null } = options;
     const cacheKey = themeId ? `theme_${themeId}` : level ? `level_${level}` : "default";
 
-    const { customVocabsCache, practiceVocabs, practiceVocabsTimestamp } = get();
+    const { customVocabsCache, practiceVocabsTimestamp } = get();
     const cachedEntry = customVocabsCache[cacheKey];
     const hasCache = Boolean(cachedEntry && cachedEntry.data && cachedEntry.data.length > 0);
     const stale = cachedEntry ? isPracticeEntryStale(cachedEntry.timestamp) : isPracticeEntryStale(practiceVocabsTimestamp);
