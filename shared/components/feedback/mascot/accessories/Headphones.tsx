@@ -27,7 +27,7 @@ export function Headphones({
   view = "front",
   shouldAnimate,
 }: HeadphonesProps) {
-  const { primary, secondary, accent, highlight, neutral } = BRAND_COLOR_SYSTEM;
+  const { secondary, accent, highlight, neutral } = BRAND_COLOR_SYSTEM;
   const isThreeQuarter = view === "three-quarter";
 
   const bandTone = accentScheme?.trimTone ?? accent.base;
