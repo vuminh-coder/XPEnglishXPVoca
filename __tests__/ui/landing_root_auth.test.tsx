@@ -186,6 +186,14 @@ describe("Root Landing Page (/) First-Visit Auth & 10s Study Card Behavior", () 
     expect(document.documentElement.getAttribute("data-theme-id")).toBe("dark");
 
     expect(mockReplace).not.toHaveBeenCalled();
+
+    // Unboxed Hairline Desk Layout (zero heavy boxy wrapper on HeroQuickStudyCard)
+    expect(card.className).toContain("border-y");
+    expect(card.className).toContain("divide-y");
+    expect(card.className).not.toContain("rounded-3xl");
+    expect(card.className).not.toContain("bg-surface");
+    expect(screen.getByText("Ngày 21")).toBeInTheDocument();
+    expect(screen.getByText("Hệ sinh thái luyện tập")).toBeInTheDocument();
   });
 
   it("stays on LandingPage (/) when stale localStorage active_userId exists but server session is absent", () => {

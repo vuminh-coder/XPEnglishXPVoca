@@ -45,7 +45,7 @@ const VOCAB_TRACKS = [
     name: "Phụ đề video YouTube và tệp .SRT",
     meta: "Tra và lưu từ trực tiếp khi đang xem",
     href: "/myvideo",
-    dot: "bg-brand",
+    dot: "bg-[var(--color-accent-ai)]",
   },
 ] as const;
 
@@ -55,6 +55,8 @@ const CAPABILITIES = [
     desc: "Nghe chép chính tả và nhại giọng theo từng câu phụ đề song ngữ trên video YouTube thực tế.",
     href: "/study/listening-speaking",
     cta: "Mở phòng nghe nói",
+    iconBg: "bg-brand-tint",
+    iconColor: "text-brand-text",
     Icon: Headphones,
   },
   {
@@ -62,6 +64,8 @@ const CAPABILITIES = [
     desc: "Luyện phản xạ theo tình huống đời thực, nhận sửa lỗi câu sai và gợi ý diễn đạt tự nhiên hơn.",
     href: "/ai/conversation",
     cta: "Bắt đầu hội thoại AI",
+    iconBg: "bg-[var(--color-accent-ai)]/12",
+    iconColor: "text-[var(--color-accent-ai)]",
     Icon: MessageSquare,
   },
   {
@@ -69,6 +73,8 @@ const CAPABILITIES = [
     desc: "Đánh giá nhanh đầu vào và làm bài thi bấm giờ sát cấu trúc đề TOEIC hoặc IELTS.",
     href: "/study/exam-prep",
     cta: "Mở phòng thi thử",
+    iconBg: "bg-emerald-tint",
+    iconColor: "text-emerald-text",
     Icon: Target,
   },
   {
@@ -76,6 +82,8 @@ const CAPABILITIES = [
     desc: "Kiểm tra tốc độ nhớ từ qua các ván đối kháng ngắn và duy trì nhịp học hằng ngày.",
     href: "/study/pvp",
     cta: "Vào đấu trường",
+    iconBg: "bg-amber-tint",
+    iconColor: "text-amber-text",
     Icon: Swords,
   },
 ] as const;
@@ -300,21 +308,27 @@ export default function LandingPage() {
         )}
       </AnimatePresence>
 
-      {/* BAND 1: LIVE 10-SECOND STUDY ENTRY HERO (Mobile-First, No Vanity Stats) */}
+      {/* BAND 1: UNBOXED EDITORIAL SPLIT HERO (Matching AuthSplitShell & Dashboard Split Desk) */}
       <section className="pt-20 pb-8 md:pt-24 md:pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 xl:gap-12 items-center">
-          {/* Left Hero Copy + Single Flat Primary Pill CTA */}
-          <div className="lg:col-span-5 text-left space-y-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-14 items-center">
+          {/* Left Column: Editorial Kicker, Display Headline & Primary CTA */}
+          <div className="lg:col-span-6 text-left space-y-6">
             <div className="space-y-3">
-              <h1 className="text-[1.75rem] sm:text-4xl xl:text-[2.375rem] font-display font-bold leading-[1.24] tracking-[-0.02em] text-main max-w-[24ch]">
-                Nghe tiếng Anh thật, nhớ từ ngay trong 10 giây
+              <span className="inline-block text-[0.6875rem] font-extrabold uppercase tracking-[0.12em] text-brand-text">
+                Học qua ngữ cảnh · Lặp lại ngắt quãng
+              </span>
+              <h1 className="text-[1.75rem] sm:text-4xl xl:text-[2.25rem] font-display font-black leading-[1.18] tracking-tight text-main max-w-[24ch]">
+                Nghe tiếng Anh thật,
+                <span className="block mt-1 text-brand-text">
+                  nhớ từ ngay trong 10 giây
+                </span>
               </h1>
-              <p className="text-[0.9375rem] text-sub font-normal leading-[1.55] max-w-[54ch]">
-                Ôn lặp ngắt quãng đúng lúc chuẩn bị quên, kết hợp nghe chép phụ đề YouTube và hội thoại AI 1-1 ngay trên điện thoại.
+              <p className="text-sm sm:text-[0.9375rem] text-sub font-normal leading-relaxed max-w-[50ch]">
+                Ôn lặp ngắt quãng SM-2 đúng lúc chuẩn bị quên, kết hợp nghe chép phụ đề YouTube và hội thoại AI 1-1 ngay trên điện thoại.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-3">
               {hasAuthenticatedUser ? (
                 <Link
                   href="/dashboard"
@@ -343,70 +357,108 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Right: Memorable Centerpiece — Live Interactive 10s Flashcard */}
-          <div className="lg:col-span-7 w-full">
+          {/* Right Column: Focal Interactive Study Panel */}
+          <div className="lg:col-span-6 w-full">
             <HeroQuickStudyCard />
           </div>
         </div>
       </section>
 
-      {/* BAND 2: UNBOXED METHOD & VOCABULARY LIBRARY */}
+      {/* BAND 2: UNBOXED HAIRLINE DESK GRID (Matching DashboardFrame Architecture) */}
       <section
         id="features"
-        className="scroll-mt-16 py-10 md:py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full border-t border-theme space-y-10"
+        className="scroll-mt-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full pb-10 md:pb-14 space-y-10"
       >
-        {/* Part 1: SRS Curve & Hairline Vocab Directory */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-10 border-b border-theme items-start">
+        {/* Part 1: 2-Column Hairline Desk Split (SM-2 Curve & Vocab Directory) */}
+        <div className="border-y border-theme grid grid-cols-1 lg:grid-cols-12 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-[var(--xp-border)]">
           {/* Left 6 cols: Forgetting Curve directly on canvas */}
-          <div className="lg:col-span-6 space-y-4">
+          <div className="lg:col-span-6 py-7 sm:py-8 lg:pr-8 flex flex-col justify-between space-y-5">
             <div className="space-y-1.5">
+              <span className="inline-block text-[0.6875rem] font-extrabold uppercase tracking-[0.1em] text-brand-text">
+                Phương pháp ghi nhớ
+              </span>
               <h2 className="text-lg sm:text-[1.25rem] font-display font-bold text-main tracking-tight">
                 Nhắc ôn đúng nhịp chuẩn bị quên (SM-2)
               </h2>
-              <p className="text-sm font-normal text-sub leading-[1.55] max-w-[60ch]">
+              <p className="text-sm font-normal text-sub leading-[1.55] max-w-[58ch]">
                 Thuật toán tính lịch ôn tập riêng cho từng từ vựng theo mức độ nhớ của bạn, tránh học dồn rồi quên sau vài ngày.
               </p>
             </div>
 
-            <div className="pt-2 space-y-3">
-              <div className="h-24 w-full">
-                <svg
-                  className="w-full h-full"
-                  viewBox="0 0 360 90"
-                  preserveAspectRatio="none"
-                  aria-label="Đồ thị lặp lại ngắt quãng SRS"
-                >
-                  <path
-                    d="M 8 14 Q 68 74 124 84"
-                    fill="transparent"
-                    className="stroke-[var(--color-danger-text)] opacity-75"
-                    strokeWidth="2"
-                    strokeDasharray="4"
-                  />
-                  <path
-                    d="M 8 14 Q 44 58 84 19 M 84 19 Q 140 62 178 24 M 178 24 Q 248 56 346 28"
-                    fill="transparent"
-                    className="stroke-[var(--color-primary-text)]"
-                    strokeWidth="2.4"
-                  />
-                  <circle
-                    cx="84"
-                    cy="19"
-                    r="4"
-                    className="fill-[var(--color-success-text)] stroke-[var(--color-background)]"
-                    strokeWidth="2"
-                  />
-                  <circle
-                    cx="178"
-                    cy="24"
-                    r="4"
-                    className="fill-[var(--color-success-text)] stroke-[var(--color-background)]"
-                    strokeWidth="2"
-                  />
-                </svg>
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <div className="h-24 w-full">
+                  <svg
+                    className="w-full h-full"
+                    viewBox="0 0 360 90"
+                    preserveAspectRatio="none"
+                    aria-label="Đồ thị lặp lại ngắt quãng SRS"
+                  >
+                    <line
+                      x1="0"
+                      y1="22"
+                      x2="360"
+                      y2="22"
+                      className="stroke-[var(--xp-border)]"
+                      strokeWidth="1"
+                      strokeDasharray="2 4"
+                    />
+                    <line
+                      x1="0"
+                      y1="52"
+                      x2="360"
+                      y2="52"
+                      className="stroke-[var(--xp-border)]"
+                      strokeWidth="1"
+                      strokeDasharray="2 4"
+                    />
+                    <line
+                      x1="0"
+                      y1="82"
+                      x2="360"
+                      y2="82"
+                      className="stroke-[var(--xp-border)]"
+                      strokeWidth="1"
+                    />
+                    <path
+                      d="M 8 14 Q 68 74 124 84"
+                      fill="transparent"
+                      className="stroke-[var(--color-danger-text)] opacity-75"
+                      strokeWidth="2"
+                      strokeDasharray="4"
+                    />
+                    <path
+                      d="M 8 14 Q 44 58 84 19 M 84 19 Q 140 62 178 24 M 178 24 Q 248 56 346 28"
+                      fill="transparent"
+                      className="stroke-[var(--color-primary-text)]"
+                      strokeWidth="2.4"
+                    />
+                    <circle
+                      cx="84"
+                      cy="19"
+                      r="4"
+                      className="fill-[var(--color-success-text)] stroke-[var(--color-background)]"
+                      strokeWidth="2"
+                    />
+                    <circle
+                      cx="178"
+                      cy="24"
+                      r="4"
+                      className="fill-[var(--color-success-text)] stroke-[var(--color-background)]"
+                      strokeWidth="2"
+                    />
+                  </svg>
+                </div>
+
+                <div className="flex items-center justify-between text-[0.6875rem] font-medium text-muted-theme tabular-nums">
+                  <span>Ngày 1</span>
+                  <span>Ngày 3</span>
+                  <span>Ngày 7</span>
+                  <span>Ngày 21</span>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-theme text-xs font-medium">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-theme text-xs font-medium">
                 <div className="flex items-center gap-5">
                   <span className="text-crimson-text inline-flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[var(--color-danger-text)]" />
@@ -440,14 +492,17 @@ export default function LandingPage() {
           </div>
 
           {/* Right 6 cols: Hairline Vocab Catalog Directory */}
-          <div id="vocab-library" className="scroll-mt-20 lg:col-span-6 space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="space-y-1">
+          <div id="vocab-library" className="scroll-mt-20 lg:col-span-6 py-7 sm:py-8 lg:pl-8 space-y-4 flex flex-col justify-between">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="space-y-1.5">
+                <span className="inline-block text-[0.6875rem] font-extrabold uppercase tracking-[0.1em] text-brand-text">
+                  Tài nguyên học tập
+                </span>
                 <h2 className="text-lg sm:text-[1.25rem] font-display font-bold text-main tracking-tight flex items-center gap-2">
                   <BookOpen className="w-4.5 h-4.5 text-brand-text shrink-0" aria-hidden="true" />
                   <span>Kho từ vựng và phụ đề cá nhân</span>
                 </h2>
-                <p className="text-sm font-normal text-sub max-w-[54ch]">
+                <p className="text-sm font-normal text-sub max-w-[52ch]">
                   Chọn bộ từ học thuật chuẩn hóa hoặc tự lưu trực tiếp từ video YouTube bạn đang xem.
                 </p>
               </div>
@@ -460,12 +515,12 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            <div className="divide-y divide-theme border-y border-theme">
+            <div className="divide-y divide-theme border-t border-theme">
               {VOCAB_TRACKS.map((track) => (
                 <Link
                   key={track.name}
                   href={track.href}
-                  className="py-3 px-2 -mx-2 rounded-xl flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 group hover:bg-surface-hover/60 hover:text-brand-text transition-colors"
+                  className="py-3.5 px-2.5 -mx-2.5 rounded-xl flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 group hover:bg-surface-hover/60 hover:text-brand-text transition-colors"
                 >
                   <span className="text-sm font-semibold text-main group-hover:text-brand-text inline-flex items-center gap-2.5 min-w-0 sm:truncate">
                     <span className={`w-2 h-2 rounded-full shrink-0 ${track.dot}`} />
@@ -480,33 +535,57 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Part 2: 4 Unboxed Study Studio Entry Points */}
-        <div
-          id="capabilities"
-          className="scroll-mt-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"
-        >
-          {CAPABILITIES.map(({ title, desc, href, cta, Icon }) => (
-            <div key={title} className="space-y-3 flex flex-col justify-between">
-              <div className="space-y-2.5">
-                <div className="w-9 h-9 rounded-xl bg-brand-tint text-brand-text flex items-center justify-center">
-                  <Icon className="w-4.5 h-4.5" aria-hidden="true" />
-                </div>
-                <h3 className="text-base font-display font-bold text-main">
-                  {title}
-                </h3>
-                <p className="text-sm font-normal text-sub leading-[1.55]">
-                  {desc}
-                </p>
-              </div>
-              <Link
-                href={href}
-                className="min-h-11 sm:min-h-0 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-brand-text hover:underline pt-1 w-fit group"
-              >
-                <span>{cta}</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </Link>
+        {/* Part 2: Unboxed 4-Column Capabilities Strip with Semantic 60-30-10 Accents */}
+        <div id="capabilities" className="scroll-mt-20 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div className="space-y-1">
+              <span className="inline-block text-[0.6875rem] font-extrabold uppercase tracking-[0.1em] text-brand-text">
+                Hệ sinh thái luyện tập
+              </span>
+              <h2 className="text-lg sm:text-[1.25rem] font-display font-bold text-main tracking-tight">
+                Kết nối liền mạch mọi kỹ năng trong một tài khoản
+              </h2>
             </div>
-          ))}
+            <Link
+              href="/roadmap"
+              className="min-h-11 sm:min-h-0 inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-brand-text hover:underline shrink-0 w-fit"
+            >
+              <span>Xem lộ trình cá nhân</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-y border-theme divide-y sm:divide-y-0 lg:divide-x divide-[var(--xp-border)]">
+            {CAPABILITIES.map(({ title, desc, href, cta, iconBg, iconColor, Icon }, idx) => (
+              <div
+                key={title}
+                className={`py-6 sm:p-6 lg:first:pl-0 lg:last:pr-0 space-y-3 flex flex-col justify-between ${
+                  idx % 2 === 1 ? "sm:border-l lg:border-l-0 border-theme" : ""
+                } ${idx >= 2 ? "sm:border-t lg:border-t-0 border-theme" : ""}`}
+              >
+                <div className="space-y-2.5">
+                  <div
+                    className={`w-9 h-9 rounded-xl ${iconBg} ${iconColor} flex items-center justify-center`}
+                  >
+                    <Icon className="w-4.5 h-4.5" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-base font-display font-bold text-main">
+                    {title}
+                  </h3>
+                  <p className="text-sm font-normal text-sub leading-[1.55]">
+                    {desc}
+                  </p>
+                </div>
+                <Link
+                  href={href}
+                  className="min-h-11 sm:min-h-0 inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-brand-text hover:underline pt-1 w-fit group"
+                >
+                  <span>{cta}</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </Link>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

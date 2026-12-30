@@ -82,12 +82,12 @@ export function AuthSplitShell({
         <div className="flex items-center gap-2 min-w-0">
           <Link
             href="/"
-            className="text-[0.9375rem] sm:text-lg font-black text-main flex items-center gap-1 sm:gap-1.5 font-display tracking-tight hover:opacity-85 transition-opacity whitespace-nowrap"
+            className="text-[1.0625rem] sm:text-[1.125rem] font-bold text-main flex items-center gap-1.5 whitespace-nowrap font-display leading-snug py-0.5 tracking-tight select-none hover:opacity-85 transition-opacity shrink-0"
             title={chrome.brandTitle}
           >
-            <span className="text-brand-text">XP</span> English
-            <span className="text-amber-500 font-normal">|</span>
-            <span className="text-amber-500">XP Voca</span>
+            <span>XP English</span>
+            <span className="text-muted-theme font-normal">|</span>
+            <span className="text-brand-text">XP Voca</span>
           </Link>
         </div>
 
@@ -193,10 +193,10 @@ export function AuthSplitShell({
       {/* Hairline Footer */}
       <footer className="w-full flex flex-col sm:flex-row justify-between items-center gap-2 sm:gap-0 px-4 sm:px-8 lg:px-10 py-4 border-t border-theme bg-navbar backdrop-blur-md z-10 text-center sm:text-left select-none">
         <div className="hidden sm:flex items-center gap-2">
-          <div className="text-xs sm:text-sm font-black text-main flex items-center gap-1 font-display tracking-tight">
-            <span className="text-brand-text">XP</span> English
-            <span className="text-amber-500 font-normal">|</span>
-            <span className="text-amber-500">XP Voca</span>
+          <div className="text-xs sm:text-sm font-bold text-main flex items-center gap-1.5 whitespace-nowrap font-display leading-snug py-0.5 tracking-tight select-none">
+            <span>XP English</span>
+            <span className="text-muted-theme font-normal">|</span>
+            <span className="text-brand-text">XP Voca</span>
           </div>
         </div>
         <p className="text-xs font-medium text-sub w-full sm:w-auto text-center sm:text-right">

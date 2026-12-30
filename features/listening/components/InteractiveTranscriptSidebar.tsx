@@ -7,7 +7,6 @@ import {
   Check,
   ChevronRight,
   Sparkles,
-  Volume2,
   ListOrdered,
   RefreshCw,
   Clock,
@@ -20,10 +19,6 @@ import {
 import { LessonCoverImage } from "@/shared/components/feedback/LessonCoverImage";
 import { RecommendationCardsSkeleton, TranscriptSentencesSkeleton } from "./LoadingSkeletons";
 import type { TranscriptSentence } from "../utils/listeningParser";
-import {
-  extractDistinctDialogueSpeakers,
-  normalizeDialogueSpeakerName,
-} from "../utils/dialogueSpeakers";
 
 export interface KeyVocabItem {
   word: string;
@@ -100,9 +95,6 @@ function InteractiveTranscriptSidebarComponent({
   onReplaySentence,
   onNextSentence,
   onResetProgress,
-  keyVocabularies = [],
-  grammarNotes = [],
-  onWordClick,
   isPlaying = false,
   className = "",
   recommendedLessons = [],
@@ -116,32 +108,8 @@ function InteractiveTranscriptSidebarComponent({
   practiceMode = "listening",
   initialShowAllTexts = false,
 }: InteractiveTranscriptSidebarProps) {
-  // Tabs: "transcript" (Phụ đề) vs "vocab" (Từ vựng & Ngữ pháp) vs "tips" (Gợi ý bài học)
-  const [activeTab, setActiveTab] = useState<"transcript" | "vocab" | "tips">("transcript");
-  const distinctSpeakers = React.useMemo(
-    () => extractDistinctDialogueSpeakers(transcript),
-    [transcript]
-  );
-  const isDialogue = distinctSpeakers.length >= 2;
-  const renderSpeakerTag = (speaker?: string | null) => {
-    if (!isDialogue) return null;
-    const cleanSpeaker = normalizeDialogueSpeakerName(speaker);
-    if (!cleanSpeaker) return null;
-    const speakerIdx = distinctSpeakers.indexOf(cleanSpeaker);
-    const toneClass =
-      speakerIdx === 0
-        ? "bg-brand-tint text-brand-text border-brand/20"
-        : speakerIdx === 1
-          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20"
-          : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20";
-    return (
-      <span
-        className={`px-1.5 py-0.5 rounded-md border text-[0.65625rem] font-bold font-sans ${toneClass}`}
-      >
-        {cleanSpeaker}
-      </span>
-    );
-  };
+  // Tabs: "transcript" (Phụ đề) vs "tips" (Gợi ý bài học)
+  const [activeTab, setActiveTab] = useState<"transcript" | "tips">("transcript");
   const [showAllTexts, setShowAllTexts] = useState<boolean>(() => {
     if (typeof initialShowAllTexts === "boolean") {
       return initialShowAllTexts;
@@ -151,7 +119,6 @@ function InteractiveTranscriptSidebarComponent({
 
   // Khi showProgressHeader = false (như ở chế độ Đọc hiểu video không có header tiến độ), luôn luôn hiện đầy đủ câu và phụ đề dịch
   const effectiveShowAllTexts = !showProgressHeader ? true : showAllTexts;
-  const [playingWord, setPlayingWord] = useState<string | null>(null);
 
   const handleToggleShowAllTexts = () => {
     setShowAllTexts((prev) => !prev);
@@ -188,13 +155,13 @@ function InteractiveTranscriptSidebarComponent({
     <div
       className={`w-full h-full bg-transparent flex flex-col overflow-hidden font-sans ${className}`}
     >
-      {/* 1. TOP TABS: PHỤ ĐỀ vs TỪ VỰNG vs GỢI Ý BÀI HỌC (Dashboard Underline Tab Grammar) */}
-      <div className="flex items-center border-b border-theme px-5 pt-2.5 gap-5 sm:gap-6 shrink-0 overflow-x-auto hide-scrollbar">
+      {/* 1. TOP TABS: PHỤ ĐỀ vs GỢI Ý BÀI HỌC (Dashboard Underline Tab Grammar) */}
+      <div className="flex items-center border-b border-theme px-5 pt-2.5 gap-6 sm:gap-7 shrink-0">
         {/* Tab 1: Phụ đề */}
         <button
           type="button"
           onClick={() => setActiveTab("transcript")}
-          className={`min-h-[44px] sm:min-h-0 pt-1 pb-2.5 text-sm flex items-center gap-2 cursor-pointer select-none transition-colors border-b-2 -mb-px shrink-0 ${
+          className={`min-h-[44px] sm:min-h-0 pt-1 pb-2.5 text-sm flex items-center gap-2 cursor-pointer select-none transition-colors border-b-2 -mb-px ${
             activeTab === "transcript"
               ? "border-brand text-brand-text font-extrabold"
               : "border-transparent font-semibold text-sub hover:text-main"
@@ -204,30 +171,11 @@ function InteractiveTranscriptSidebarComponent({
           <span>Phụ đề</span>
         </button>
 
-        {/* Tab 2: Từ vựng */}
-        <button
-          type="button"
-          onClick={() => setActiveTab("vocab")}
-          className={`min-h-[44px] sm:min-h-0 pt-1 pb-2.5 text-sm flex items-center gap-1.5 cursor-pointer select-none transition-colors border-b-2 -mb-px shrink-0 ${
-            activeTab === "vocab"
-              ? "border-brand text-brand-text font-extrabold"
-              : "border-transparent font-semibold text-sub hover:text-main"
-          }`}
-        >
-          <BookOpen className="w-4 h-4 shrink-0" />
-          <span>Từ vựng</span>
-          {keyVocabularies.length > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full text-[0.65625rem] font-mono font-bold bg-surface-hover text-sub tabular-nums">
-              {keyVocabularies.length}
-            </span>
-          )}
-        </button>
-
-        {/* Tab 3: Gợi ý bài học */}
+        {/* Tab 2: Gợi ý bài học */}
         <button
           type="button"
           onClick={() => setActiveTab("tips")}
-          className={`min-h-[44px] sm:min-h-0 pt-1 pb-2.5 text-sm flex items-center gap-2 cursor-pointer select-none transition-colors border-b-2 -mb-px shrink-0 ${
+          className={`min-h-[44px] sm:min-h-0 pt-1 pb-2.5 text-sm flex items-center gap-2 cursor-pointer select-none transition-colors border-b-2 -mb-px ${
             activeTab === "tips"
               ? "border-brand text-brand-text font-extrabold"
               : "border-transparent font-semibold text-sub hover:text-main"
@@ -384,7 +332,6 @@ function InteractiveTranscriptSidebarComponent({
                           >
                             #{idx + 1}
                           </span>
-                          {renderSpeakerTag(sentence.speaker)}
 
                           {/* Huy hiệu thời gian Timestamp */}
                           {showTimestamps && timeText && (
@@ -515,7 +462,6 @@ function InteractiveTranscriptSidebarComponent({
                           <span className="text-sm font-mono font-semibold text-main">
                             #{idx + 1}
                           </span>
-                          {renderSpeakerTag(sentence.speaker)}
 
                           {showTimestamps && timeText && (
                             <span className="inline-flex items-center gap-1 font-mono text-[0.6875rem] font-medium text-sub">
@@ -606,7 +552,6 @@ function InteractiveTranscriptSidebarComponent({
                         <span className="text-sm font-mono font-semibold text-sub group-hover:text-main transition-colors">
                           #{idx + 1}
                         </span>
-                        {renderSpeakerTag(sentence.speaker)}
 
                         {showTimestamps && timeText && (
                           <span className="inline-flex items-center gap-1 font-mono text-[0.6875rem] font-medium text-sub">
@@ -674,156 +619,8 @@ function InteractiveTranscriptSidebarComponent({
             )}
           </div>
         </motion.div>
-      ) : activeTab === "vocab" ? (
-        /* TAB TỪ VỰNG & GHI CHÚ NGỮ PHÁP */
-        <motion.div
-          key="vocab-tab-content"
-          initial={{ opacity: 0, x: 6 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -6 }}
-          transition={{ duration: 0.18, ease: "easeOut" }}
-          className="flex-1 flex flex-col min-h-0 overflow-hidden"
-        >
-          <div className="flex items-center justify-between gap-2 px-5 pt-3 pb-2.5 border-b border-theme shrink-0">
-            <div className="flex items-center gap-2 text-xs sm:text-[0.8125rem] font-bold text-main min-w-0">
-              <BookOpen className="w-4 h-4 text-brand-text shrink-0" />
-              <span className="truncate">Từ vựng &amp; Ngữ pháp trọng tâm</span>
-            </div>
-            <span className="text-xs font-mono font-semibold text-sub tabular-nums shrink-0">
-              {keyVocabularies.length} từ
-            </span>
-          </div>
-
-          <div className="flex-1 overflow-y-auto hide-scrollbar divide-y divide-[var(--xp-border)] pb-24">
-            {keyVocabularies.length === 0 && (!grammarNotes || grammarNotes.length === 0) ? (
-              <div className="p-8 text-center text-muted-theme text-xs font-medium space-y-2">
-                <BookOpen className="w-8 h-8 opacity-40 mx-auto" />
-                <p>Bài học này chưa có thẻ từ vựng đính kèm.</p>
-              </div>
-            ) : (
-              <>
-                {keyVocabularies.map((item, vIdx) => {
-                  const meaningText = (item.meaning || item.vietnamese || "").trim();
-                  const isActiveWord = playingWord === item.word;
-                  return (
-                    <div
-                      key={`${item.word}-${vIdx}`}
-                      className="px-5 py-3.5 space-y-1.5 hover:bg-surface-hover/50 transition-colors"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2 flex-wrap min-w-0">
-                          <span lang="en" className="text-sm font-extrabold text-main">
-                            {item.word}
-                          </span>
-                          {item.pos && (
-                            <span className="px-1.5 py-0.5 rounded-md bg-surface-hover border border-theme text-[0.65625rem] font-semibold text-sub">
-                              {item.pos}
-                            </span>
-                          )}
-                          {item.ipa && (
-                            <span className="text-xs font-mono text-sub">{item.ipa}</span>
-                          )}
-                        </div>
-
-                        {onWordClick && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPlayingWord(item.word);
-                              onWordClick(item.word);
-                              window.setTimeout(() => setPlayingWord(null), 900);
-                            }}
-                            className={`p-1.5 rounded-xl border transition-colors cursor-pointer shrink-0 ${
-                              isActiveWord
-                                ? "bg-brand-tint border-brand/40 text-brand-text"
-                                : "bg-surface-input border-theme text-sub hover:text-brand-text hover:bg-surface"
-                            }`}
-                            title={`Tra và nghe phát âm "${item.word}"`}
-                            aria-label={`Tra từ ${item.word}`}
-                          >
-                            <Volume2 className="w-3.5 h-3.5 stroke-[2]" />
-                          </button>
-                        )}
-                      </div>
-
-                      {meaningText && (
-                        <p className="text-xs sm:text-[0.8125rem] font-semibold text-main leading-relaxed">
-                          {meaningText}
-                        </p>
-                      )}
-
-                      {(item.detailMeaning || item.englishDef)?.trim() && (
-                        <p className="text-[11px] sm:text-xs text-sub leading-relaxed">
-                          {(item.detailMeaning || item.englishDef)?.trim()}
-                        </p>
-                      )}
-
-                      {Array.isArray(item.collocations) && item.collocations.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-0.5">
-                          {item.collocations.map((colloc, cIdx) => (
-                            <button
-                              key={`${colloc}-${cIdx}`}
-                              type="button"
-                              onClick={() => onWordClick?.(colloc)}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-hover/80 border border-theme text-[11px] font-medium text-brand-text hover:border-brand/50 transition-colors cursor-pointer"
-                              title={`Nghe cụm "${colloc}"`}
-                              aria-label={`Nghe cụm ${colloc}`}
-                            >
-                              <Volume2 className="w-2.5 h-2.5 shrink-0 opacity-75" />
-                              <span>{colloc}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-
-                      {item.example && (
-                        <p
-                          lang="en"
-                          className="pl-3 py-0.5 border-l-2 border-brand/45 text-xs text-sub font-medium italic leading-relaxed"
-                        >
-                          {item.example}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-
-                {grammarNotes && grammarNotes.length > 0 && (
-                  <div className="px-5 py-4 space-y-3 bg-surface-hover/25">
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-text">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                      <span>Ghi chú ngữ pháp ({grammarNotes.length})</span>
-                    </div>
-                    <div className="space-y-3">
-                      {grammarNotes.map((note, nIdx) => (
-                        <div
-                          key={nIdx}
-                          className="p-3 rounded-xl bg-surface border border-theme space-y-1"
-                        >
-                          {note.title && (
-                            <p className="text-xs sm:text-[0.8125rem] font-bold text-main">
-                              {note.title}
-                            </p>
-                          )}
-                          {note.explanation && (
-                            <p className="text-xs text-sub leading-relaxed">{note.explanation}</p>
-                          )}
-                          {note.example && (
-                            <p lang="en" className="text-xs text-brand-text font-medium italic pt-0.5">
-                              E.g., {note.example}
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </motion.div>
       ) : (
-        /* 3. TAB 3: CHUYÊN BIỆT GỢI Ý BÀI HỌC */
+        /* 3. TAB 2: CHUYÊN BIỆT GỢI Ý BÀI HỌC */
         <motion.div
           key="tips-tab-content"
           initial={{ opacity: 0, x: 6 }}

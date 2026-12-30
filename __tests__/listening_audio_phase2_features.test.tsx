@@ -60,46 +60,57 @@ describe("Audio Mode Phase 2 Enhancements", () => {
     ]);
   });
 
-  it("renders 'Từ vựng' tab with vocab items, grammar notes, word click, and dialogue speaker badges", async () => {
-    const onWordClick = vi.fn();
-    render(
+  it("keeps InteractiveTranscriptSidebar in classic 2-tab layout (Phụ đề & Gợi ý bài học) without Từ vựng tab or speaker badges across both listening and video/dictation modes", async () => {
+    const sampleTranscript = [
+      {
+        id: "s1",
+        speaker: "Emma",
+        startTime: 0,
+        endTime: 3,
+        text: "Let's catch up soon.",
+        vietnamese: "Hẹn sớm hàn huyên nhé.",
+        translation: "Hẹn sớm hàn huyên nhé.",
+        ipa: "/lets kætʃ ʌp suːn/",
+      },
+      {
+        id: "s2",
+        speaker: "Jack",
+        startTime: 3,
+        endTime: 6,
+        text: "Sounds great!",
+        vietnamese: "Nghe hay đấy!",
+        translation: "Nghe hay đấy!",
+        ipa: "/saʊndz ɡreɪt/",
+      },
+    ];
+    const sampleVocabs = [
+      {
+        word: "catch up",
+        pos: "phrasal verb",
+        ipa: "/kætʃ ʌp/",
+        vietnamese: "hàn huyên, cập nhật tình hình",
+        example: "Let's catch up over coffee.",
+      },
+    ];
+    const sampleRecs = [
+      {
+        id: "listen_dl_012",
+        title: "Ordering at a Neighborhood Cafe",
+        category: "Đời sống",
+        level: "A2",
+        duration: "2:45",
+        totalSentences: 10,
+      },
+    ];
+
+    const { rerender } = render(
       <InteractiveTranscriptSidebar
-        transcript={[
-          {
-            id: "s1",
-            speaker: "Emma",
-            startTime: 0,
-            endTime: 3,
-            text: "Let's catch up soon.",
-            vietnamese: "Hẹn sớm hàn huyên nhé.",
-            translation: "Hẹn sớm hàn huyên nhé.",
-            ipa: "/lets kætʃ ʌp suːn/",
-          },
-          {
-            id: "s2",
-            speaker: "Jack",
-            startTime: 3,
-            endTime: 6,
-            text: "Sounds great!",
-            vietnamese: "Nghe hay đấy!",
-            translation: "Nghe hay đấy!",
-            ipa: "/saʊndz ɡreɪt/",
-          },
-        ]}
+        practiceMode="dictation"
+        transcript={sampleTranscript}
         currentIndex={0}
         completedSentences={{}}
         onSelectSentence={() => {}}
-        keyVocabularies={[
-          {
-            word: "catch up",
-            pos: "phrasal verb",
-            ipa: "/kætʃ ʌp/",
-            vietnamese: "hàn huyên, cập nhật tình hình",
-            detailMeaning: "Trò chuyện tâm tình để cập nhật cuộc sống cho nhau sau thời gian dài.",
-            collocations: ["catch up over coffee", "catch up soon"],
-            example: "Let's catch up over coffee.",
-          },
-        ]}
+        keyVocabularies={sampleVocabs}
         grammarNotes={[
           {
             title: "Let's + V-inf",
@@ -107,24 +118,37 @@ describe("Audio Mode Phase 2 Enhancements", () => {
             example: "Let's catch up soon.",
           },
         ]}
-        onWordClick={onWordClick}
+        recommendedLessons={sampleRecs}
+        onWordClick={() => {}}
       />
     );
 
-    expect(screen.getAllByText("Emma").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Jack").length).toBeGreaterThan(0);
+    // Classic 2-tab bar only, no inline Emma/Jack badges on rows
+    expect(screen.getByRole("button", { name: /^Phụ đề$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Gợi ý bài học/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Từ vựng/i })).not.toBeInTheDocument();
+    expect(screen.queryByText("Emma")).not.toBeInTheDocument();
+    expect(screen.queryByText("Jack")).not.toBeInTheDocument();
+    expect(screen.getByText("#1")).toBeInTheDocument();
+    expect(screen.getByText("#2")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Từ vựng/i }));
-    expect(await screen.findByText("catch up")).toBeInTheDocument();
-    expect(screen.getByText("hàn huyên, cập nhật tình hình")).toBeInTheDocument();
-    expect(screen.getByText("Trò chuyện tâm tình để cập nhật cuộc sống cho nhau sau thời gian dài.")).toBeInTheDocument();
-    expect(screen.getByText("Let's + V-inf")).toBeInTheDocument();
+    // Verify Video Comprehension mode (practiceMode="listening") shares the identical 2-tab layout
+    rerender(
+      <InteractiveTranscriptSidebar
+        practiceMode="listening"
+        transcript={sampleTranscript}
+        currentIndex={0}
+        completedSentences={{}}
+        onSelectSentence={() => {}}
+        recommendedLessons={sampleRecs}
+      />
+    );
+    expect(screen.queryByRole("button", { name: /Từ vựng/i })).not.toBeInTheDocument();
+    expect(screen.queryByText("Emma")).not.toBeInTheDocument();
+    expect(screen.queryByText("Jack")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Tra từ catch up/i }));
-    expect(onWordClick).toHaveBeenCalledWith("catch up");
-
-    fireEvent.click(screen.getByRole("button", { name: /Nghe cụm catch up over coffee/i }));
-    expect(onWordClick).toHaveBeenCalledWith("catch up over coffee");
+    fireEvent.click(screen.getByRole("button", { name: /Gợi ý bài học/i }));
+    expect(await screen.findByText("Ordering at a Neighborhood Cafe")).toBeInTheDocument();
   });
 
   it("completes an AudioComprehensionQuizModal flow with explanations, XP persistence callback, and summary score", async () => {

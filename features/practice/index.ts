@@ -15,6 +15,8 @@ export * from "./components/PracticeSpeakingArena";
 export * from "./components/PracticeBottomBar";
 export * from "./components/PracticeCompanionSpeech";
 export * from "./components/PracticeScoreCard";
+export * from "./components/skeletons/PracticeResultSkeleton";
+export * from "./utils/practiceResultStorage";
 export * from "./components/VocabSentenceCatalogHub";
 export * from "./components/UnifiedVocabSentenceStudio";
 export * from "./components/VocabSentenceOrchestrator";

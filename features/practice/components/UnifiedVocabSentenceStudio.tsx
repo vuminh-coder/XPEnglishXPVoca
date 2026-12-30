@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -37,7 +37,14 @@ import { PracticeQuizArena } from "./PracticeQuizArena";
 import { PracticeFlashcardArena } from "./PracticeFlashcardArena";
 import { PracticeWritingArena } from "./PracticeWritingArena";
 import { PracticeSpeakingArena } from "./PracticeSpeakingArena";
-import { PracticeScoreCard } from "./PracticeScoreCard";
+import { PracticeResultSkeleton } from "./skeletons/PracticeResultSkeleton";
+import {
+  buildPracticeContextKey,
+  buildPracticeResultUrl,
+  buildStudioLaunchUrl,
+  savePracticeResultSnapshot,
+  type PracticeResultQueryInput,
+} from "../utils/practiceResultStorage";
 import { PracticeCompanionSpeech } from "./PracticeCompanionSpeech";
 import { PracticeBottomBar } from "./PracticeBottomBar";
 import {
@@ -320,6 +327,141 @@ export function UnifiedVocabSentenceStudio({
     handleNextQuestion: session.handleNextQuestion,
   });
 
+  // Redirect completed vocab/checkpoint studio session to `/vocabulary/result`
+  const displayTopic = session.topicLabel || session.currentWord?.topic;
+  const displayLevel = session.levelLabel || session.currentWord?.level;
+
+  const scorecardReturnHref =
+    session.isCheckpoint &&
+    session.isCheckpointPassed &&
+    returnTarget.isFromRoadmap &&
+    session.roadmapUnitNumber
+      ? buildRoadmapReturnUrl(Math.min(24, session.roadmapUnitNumber + 1))
+      : returnTarget.href;
+
+  const hasRedirectedResultRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const isVocabStudioActive = activeMacroTab === "vocab" || session.isCheckpoint;
+    if (!isVocabStudioActive || !session.isCompleted || session.vocabs.length === 0) {
+      hasRedirectedResultRef.current = null;
+      return;
+    }
+
+    const resolvedThemeId = themeParam || contextualDeck.themeId || null;
+    const explicitMode = searchParams.get("mode");
+    const explicitSubMode = searchParams.get("subMode");
+    const resolvedSubMode =
+      explicitMode === "checkpoint"
+        ? "checkpoint"
+        : session.subMode !== "quiz"
+        ? session.subMode
+        : explicitSubMode;
+    const levelQuery = searchParams.get("level");
+    const completionKey = `${urlKey}|${session.vocabs.length}|${session.sessionCorrectCount}|${session.totalEarnedXp}|${session.currentPart}`;
+
+    if (hasRedirectedResultRef.current === completionKey) return;
+    hasRedirectedResultRef.current = completionKey;
+
+    const queryInput: PracticeResultQueryInput = {
+      theme: deckParam ? themeParam : resolvedThemeId,
+      deck: deckParam,
+      unit: unitParam,
+      tab: activeMacroTab,
+      mode: explicitMode,
+      subMode: resolvedSubMode,
+      part: session.currentPart,
+      totalParts: session.totalParts,
+      seed: seedParam,
+      level: levelQuery,
+      from: fromParam,
+      total: session.vocabs.length,
+      correct: session.sessionCorrectCount,
+      xp: session.totalEarnedXp,
+      time: session.elapsedTime,
+      basePath,
+    };
+
+    const nextPartUrl =
+      session.hasNextPart && session.nextPartNumber
+        ? buildStudioLaunchUrl(queryInput, session.nextPartNumber)
+        : undefined;
+
+    savePracticeResultSnapshot({
+      version: 1,
+      createdAt: Date.now(),
+      contextKey: buildPracticeContextKey({
+        theme: queryInput.theme,
+        deck: queryInput.deck,
+        unit: queryInput.unit,
+        part: queryInput.part,
+        mode: queryInput.mode,
+        subMode: queryInput.subMode,
+      }),
+      themeId: resolvedThemeId,
+      deckId: deckParam,
+      unitNumber: session.roadmapUnitNumber,
+      tab: activeMacroTab,
+      subMode: resolvedSubMode,
+      mode: explicitMode,
+      seed: seedParam,
+      level: levelQuery,
+      from: fromParam,
+      topicLabel: displayTopic || contextualDeck.topicLabel || "Luyện từ vựng",
+      levelLabel: displayLevel || contextualDeck.levelLabel || "A1",
+      totalWords: session.vocabs.length,
+      correctCount: session.sessionCorrectCount,
+      totalEarnedXp: session.totalEarnedXp,
+      elapsedTime: session.elapsedTime,
+      currentPart: session.currentPart,
+      totalParts: session.totalParts,
+      hasNextPart: session.hasNextPart,
+      nextPartNumber: session.nextPartNumber,
+      isCheckpoint: session.isCheckpoint,
+      isCheckpointPassed: session.isCheckpointPassed,
+      characterIdx:
+        companionOrder[session.vocabs.length % companionOrder.length] ?? 0,
+      studioUrl: buildStudioLaunchUrl(queryInput),
+      nextPartUrl,
+      roadmapReturnUrl: scorecardReturnHref,
+      returnLabel: returnTarget.label,
+    });
+
+    router.replace(buildPracticeResultUrl(queryInput));
+  }, [
+    activeMacroTab,
+    session.isCompleted,
+    session.vocabs.length,
+    session.sessionCorrectCount,
+    session.totalEarnedXp,
+    session.elapsedTime,
+    session.currentPart,
+    session.totalParts,
+    session.hasNextPart,
+    session.nextPartNumber,
+    session.isCheckpoint,
+    session.isCheckpointPassed,
+    session.roadmapUnitNumber,
+    session.subMode,
+    urlKey,
+    themeParam,
+    deckParam,
+    unitParam,
+    seedParam,
+    fromParam,
+    searchParams,
+    contextualDeck.themeId,
+    contextualDeck.topicLabel,
+    contextualDeck.levelLabel,
+    displayTopic,
+    displayLevel,
+    scorecardReturnHref,
+    returnTarget.label,
+    companionOrder,
+    basePath,
+    router,
+  ]);
+
   // ── BRANCH A: WORD LINK STUDIO MODE ──
   if (activeMacroTab === "word-link" && !session.isCheckpoint) {
     return (
@@ -449,16 +591,7 @@ export function UnifiedVocabSentenceStudio({
     }
   };
 
-  const displayTopic = session.topicLabel || session.currentWord?.topic;
-  const displayLevel = session.levelLabel || session.currentWord?.level;
-
-  const scorecardReturnHref =
-    session.isCheckpoint &&
-    session.isCheckpointPassed &&
-    returnTarget.isFromRoadmap &&
-    session.roadmapUnitNumber
-      ? buildRoadmapReturnUrl(Math.min(24, session.roadmapUnitNumber + 1))
-      : returnTarget.href;
+  // Context labels derived above early studio returns for unified header & result handoff
 
   return (
     <div className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
@@ -771,31 +904,7 @@ export function UnifiedVocabSentenceStudio({
             )}
           </div>
         ) : (
-          <PracticeScoreCard
-            totalWords={session.vocabs.length}
-            totalEarnedXp={session.totalEarnedXp}
-            elapsedTime={session.elapsedTime}
-            formatElapsedTime={session.formatElapsedTime}
-            correctCount={session.sessionCorrectCount}
-            onRestartSession={session.handleRestartSession}
-            currentPart={session.currentPart}
-            totalParts={session.totalParts}
-            hasNextPart={session.hasNextPart}
-            nextPartNumber={session.nextPartNumber}
-            onNextPart={
-              session.hasNextPart && session.nextPartNumber
-                ? () => handleSelectPart(session.nextPartNumber!)
-                : undefined
-            }
-            isCheckpoint={session.isCheckpoint}
-            isCheckpointPassed={session.isCheckpointPassed}
-            roadmapReturnUrl={scorecardReturnHref}
-            returnLabel={returnTarget.label}
-            unitNumber={session.roadmapUnitNumber}
-            characterIdx={
-              companionOrder[session.vocabs.length % companionOrder.length]
-            }
-          />
+          <PracticeResultSkeleton hideHeader />
         )}
       </div>
 

@@ -162,4 +162,23 @@ describe("Auth Pages (/login & /register Unboxed Split UI)", () => {
       expect(combined).not.toContain(banned);
     }
   });
+
+  it("renders LoginPage header and footer brand wordmark matching Sidebar styling", () => {
+    const { container } = render(<LoginPage />);
+
+    const headerBrandLink = screen.getByRole("link", { name: /XP English\s*\|\s*XP Voca/i });
+    expect(headerBrandLink).toHaveAttribute("href", "/");
+    expect(headerBrandLink.className).toContain("font-bold");
+    expect(headerBrandLink.className).toContain("font-display");
+    expect(headerBrandLink.className).toContain("leading-snug");
+    expect(headerBrandLink.className).toContain("tracking-tight");
+    expect(headerBrandLink.className).not.toContain("font-black");
+    expect(headerBrandLink.innerHTML).not.toContain("text-amber-500");
+    expect(headerBrandLink.querySelector(".text-muted-theme")).toHaveTextContent("|");
+    expect(headerBrandLink.querySelector(".text-brand-text")).toHaveTextContent("XP Voca");
+
+    const footerBrand = container.querySelector("footer");
+    expect(footerBrand?.innerHTML).not.toContain("text-amber-500");
+    expect(footerBrand?.querySelector(".text-brand-text")).toHaveTextContent("XP Voca");
+  });
 });

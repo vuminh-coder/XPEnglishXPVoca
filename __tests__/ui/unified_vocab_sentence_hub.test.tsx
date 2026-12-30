@@ -129,7 +129,6 @@ import VocabularyUnifiedPage from "@/app/(dashboard)/vocabulary/page";
 import WordLinkClient from "@/app/(dashboard)/study/word-link/WordLinkClient";
 import SentenceBuilderClient from "@/app/(dashboard)/study/sentence-builder/SentenceBuilderClient";
 import { useUiStore } from "@/stores/uiStore";
-import { PracticeScoreCard } from "@/features/practice/components/PracticeScoreCard";
 import {
   resolveThemeDeck,
   resolveSmartDeck,
@@ -436,55 +435,5 @@ describe("Unified Luyện Từ & Câu Hub + 100dvh Focus Studio", () => {
     const roadmapExitBtn = screen.getByRole("button", { name: /Tiếp tục Lộ trình/i });
     fireEvent.click(roadmapExitBtn);
     expect(navMocks.push).toHaveBeenCalledWith("/roadmap?unit=4");
-  });
-
-  it("6. PracticeScoreCard keeps 3D Mascot above a unified Dashboard-style summary sheet with hairline metrics and single Primary CTA", () => {
-    const onRestart = vi.fn();
-    const onNextPart = vi.fn();
-    const { container } = render(
-      <PracticeScoreCard
-        totalWords={15}
-        totalEarnedXp={150}
-        elapsedTime={69}
-        formatElapsedTime={(s) =>
-          `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`
-        }
-        correctCount={15}
-        currentPart={1}
-        totalParts={2}
-        hasNextPart={true}
-        nextPartNumber={2}
-        onRestartSession={onRestart}
-        onNextPart={onNextPart}
-      />
-    );
-
-    expect(container.querySelector('[data-testid="companion-mascot-3d"]')).not.toBeNull();
-    const sheet = screen.getByTestId("practice-summary-sheet");
-    expect(sheet.className).toContain("rounded-2xl");
-    expect(sheet.className).toContain("bg-surface");
-    expect(sheet.className).toContain("divide-y");
-
-    expect(screen.getByText("Hoàn thành Phần 1/2")).toBeInTheDocument();
-    expect(screen.getByText("15/15 từ vựng")).toBeInTheDocument();
-    expect(screen.getByText("Tổng kết buổi luyện tập")).toBeInTheDocument();
-    expect(screen.getByText("+150")).toBeInTheDocument();
-    expect(screen.getByText("100%")).toBeInTheDocument();
-    expect(screen.getByText("01:09")).toBeInTheDocument();
-
-    // No separate 3 pastel boxes; single hairline divide-x strip
-    expect(sheet.innerHTML).not.toContain("bg-amber-50/75");
-    expect(sheet.innerHTML).not.toContain("bg-emerald-50/75");
-
-    const restartBtn = screen.getByRole("button", { name: "Luyện lại phần này" });
-    const nextBtn = screen.getByRole("button", { name: "Sang Phần 2" });
-    expect(nextBtn.className).toContain("bg-brand");
-    expect(nextBtn.className).not.toContain("uppercase");
-    expect(restartBtn.className).not.toContain("uppercase");
-
-    fireEvent.click(restartBtn);
-    fireEvent.click(nextBtn);
-    expect(onRestart).toHaveBeenCalledTimes(1);
-    expect(onNextPart).toHaveBeenCalledTimes(1);
   });
 });

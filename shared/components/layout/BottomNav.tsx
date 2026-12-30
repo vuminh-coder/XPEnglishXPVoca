@@ -46,7 +46,7 @@ export default function BottomNav() {
     pathname?.startsWith("/study/listening") ||
     pathname?.startsWith("/study/shadowing") ||
     pathname?.startsWith("/study/reading") ||
-    pathname?.startsWith("/vocabulary") ||
+    (pathname?.startsWith("/vocabulary") && !pathname.startsWith("/vocabulary/result")) ||
     pathname?.startsWith("/study/practice") ||
     pathname?.startsWith("/study/sentence-builder") ||
     pathname?.startsWith("/study/word-link")
