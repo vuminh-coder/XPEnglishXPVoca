@@ -283,7 +283,6 @@ export async function hydrateSkillMinutesFromBackend(
         const dailyMinKey = `xp_voca_daily_minutes_${effectiveUserId}_${skillKey}`;
 
         const localMap = sanitizeMinutesMap(localStorage.getItem(localKey));
-        const dailyMap = sanitizeMinutesMap(localStorage.getItem(dailyMinKey));
 
         const mergedMap: Record<string, number> = { ...localMap };
         for (const [dt, mins] of Object.entries(dbDateMap)) {
