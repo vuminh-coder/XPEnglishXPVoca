@@ -5,9 +5,6 @@
 // ============================================================
 
 import {
-  GrammarExample,
-  GrammarMistake,
-  GrammarUsage,
   GrammarLesson,
 } from "../types/grammarTypes";
 

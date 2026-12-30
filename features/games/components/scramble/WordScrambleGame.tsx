@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowLeft,
   Zap,
   Timer,
   Flame,
@@ -392,7 +391,6 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
   }
 
   const currentWord = words[current];
-  const placedText = placedTiles.map((t) => t.char).join("");
 
   return (
     <div className="space-y-4 sm:space-y-5 select-none w-full max-w-4xl">

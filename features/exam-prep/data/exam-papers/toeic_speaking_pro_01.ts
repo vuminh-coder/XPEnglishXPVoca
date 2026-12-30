@@ -1,4 +1,4 @@
-import { ExamPaper, ExamQuestion } from "./types";
+import { ExamPaper } from "./types";
 
 export const toeicSpeakingPro01Paper: ExamPaper = {
   id: "toeic_speaking_pro_01",

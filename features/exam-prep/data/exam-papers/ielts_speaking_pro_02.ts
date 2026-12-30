@@ -1,4 +1,4 @@
-import { ExamPaper, ExamQuestion } from "./types";
+import { ExamPaper } from "./types";
 
 export const ieltsSpeakingPro02Paper: ExamPaper = {
   id: "ielts_speaking_pro_02",

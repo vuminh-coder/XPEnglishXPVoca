@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
-  ArrowLeft,
   Layers,
   RotateCcw,
   Volume2,
@@ -11,7 +10,6 @@ import {
   Timer,
   Sparkles,
 } from "lucide-react";
-import { Badge } from "@/shared/components/ui/Badge";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { MemoryCard, GameReviewItem } from "../../types";
 import { gameAudio } from "../../utils/gameAudio";

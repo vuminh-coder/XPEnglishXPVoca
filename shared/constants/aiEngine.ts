@@ -7,10 +7,6 @@
  */
 export const DEFAULT_GEMINI_PRIMARY_MODEL = "gemini-2.5-flash" as const;
 export const DEFAULT_GEMINI_FALLBACK_MODEL = "gemini-2.5-flash-lite" as const;
-export const DEFAULT_GEMINI_MODELS = [
-  DEFAULT_GEMINI_PRIMARY_MODEL,
-  DEFAULT_GEMINI_FALLBACK_MODEL,
-] as const;
 
 function readEnvModel(key: string): string {
   if (typeof process === "undefined" || !process.env) return "";
@@ -32,4 +28,3 @@ export const GEMINI_MODELS: readonly string[] =
 /** Neutral UI product label (no model version exposed on user-facing surfaces) */
 export const AI_ENGINE_UI_LABEL = "Trợ lý AI" as const;
 export const AI_HUB_ENGINE_BADGE = AI_ENGINE_UI_LABEL;
-export const AI_CONVERSATION_TUTOR_BADGE = AI_ENGINE_UI_LABEL;

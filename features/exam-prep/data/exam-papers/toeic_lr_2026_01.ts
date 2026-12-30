@@ -749,7 +749,7 @@ const buildToeicLR01Questions = (): ExamQuestion[] => {
         }
       ];
 
-      part6Sets.forEach((set, setIndex) => {
+      part6Sets.forEach((set) => {
         set.questions.forEach((qItem) => {
           qs.push({
             id: `tlr1_q${qItem.blank}`,

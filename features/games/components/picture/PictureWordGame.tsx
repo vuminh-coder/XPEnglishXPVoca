@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowLeft,
   Timer,
   Zap,
   Flame,
@@ -14,14 +13,12 @@ import {
   CheckCircle2,
   XCircle,
   HelpCircle,
-  Eye,
   Maximize2,
 } from "lucide-react";
-import Image from "next/image";
 import { Badge } from "@/shared/components/ui/Badge";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { PictureQuizQuestion, GameReviewItem } from "../../types";
-import { VISUAL_VOCAB_BANK, VisualVocabItem } from "../../data/visualVocabBank";
+import { VISUAL_VOCAB_BANK } from "../../data/visualVocabBank";
 import { gameAudio } from "../../utils/gameAudio";
 import { triggerHaptic } from "../../utils/gameFx";
 import { GameResultScreen } from "../shared/GameResultScreen";

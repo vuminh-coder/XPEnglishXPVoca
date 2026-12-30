@@ -3,14 +3,12 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowLeft,
   Timer,
   Zap,
   Flame,
   Volume2,
   VolumeX,
   RotateCcw,
-  Sparkles,
   CheckCircle2,
   XCircle,
 } from "lucide-react";

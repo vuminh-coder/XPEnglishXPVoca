@@ -147,7 +147,6 @@ export default function AiConversationPage() {
     sessionId,
     elapsedTime,
     setElapsedTime,
-    setIsSessionCompleted,
     isHistoryDrawerOpen,
     setIsHistoryDrawerOpen,
     pastSessions,

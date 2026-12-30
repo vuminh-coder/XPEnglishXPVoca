@@ -7,7 +7,6 @@ import {
   writeSessionSwr,
 } from "@/shared/lib/sessionSwr";
 import {
-  clearUserStudyRoomLocalStorageKeys,
   isAuthenticatedStorageUser,
   resolveActiveStorageUserId,
 } from "@/shared/utils/storageKeys";
@@ -538,11 +537,6 @@ export function getInitialRoomMessagesProbe(roomId?: string): RoomMessage[] {
   }
 
   return [];
-}
-
-/** Clears scoped study-room localStorage keys belonging to a user on logout. */
-export function clearUserStudyRoomLocalStorage(userId?: string | null): void {
-  clearUserStudyRoomLocalStorageKeys(userId);
 }
 
 export const useStudyRoomStore = create<StudyRoomStoreState>((set, get) => ({
