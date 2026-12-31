@@ -48,17 +48,8 @@ export function MyVideoHeaderSkeleton() {
             <LinkIcon className="w-4 h-4 text-muted-theme shrink-0" aria-hidden="true" />
             <ShimmerText className="h-3.5 w-64 max-w-full" />
           </div>
-          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between xl:justify-end gap-3 shrink-0">
-            <div className="h-9 w-28 rounded-full border border-theme bg-surface-input px-3 flex items-center">
-              <ShimmerText className="h-3.5 w-16" />
-            </div>
-            <span className="hidden sm:inline-block h-4 w-px bg-[var(--xp-border)]" aria-hidden="true" />
-            <div className="inline-flex items-center gap-2.5 text-xs font-semibold text-sub">
-              <span>Dễ</span>
-              <span>Vừa</span>
-              <span>Khó</span>
-            </div>
-            <span className="h-10 px-4 rounded-full bg-brand/90 text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center gap-1.5">
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-3 shrink-0">
+            <span className="h-10 px-5 rounded-full bg-brand/90 text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center gap-1.5">
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Nhập Video</span>
             </span>

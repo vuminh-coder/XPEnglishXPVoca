@@ -11,7 +11,6 @@ import {
   ExternalLink,
   Star,
   Trash2,
-  Clock,
 } from "lucide-react";
 import { YouTubeVideoItem, extractYouTubeStartTimestamp } from "@/stores/videoStore";
 
@@ -28,8 +27,6 @@ interface VideoPlayerStudioProps {
   jumpToNextSubtitle: () => void;
   isLoopingSentence: boolean;
   toggleLoopSentence: () => void;
-  subtitleSyncOffset?: number;
-  setSubtitleSyncOffset?: (offset: number) => void;
   playbackSpeed: number;
   changePlaybackSpeed: (speed: number) => void;
   toggleFavorite: (id: string) => void;
@@ -43,14 +40,20 @@ const CATEGORY_LABELS_VI: Record<string, string> = {
   "TED Talks": "TED Talks",
   Movies: "Phim ảnh",
   News: "Tin tức",
-  "IELTS/TOEIC": "IELTS/TOEIC",
+  "IELTS/TOEIC": "IELTS / TOEIC",
   General: "Tổng hợp",
 };
 
 const LEVEL_LABELS_VI: Record<string, string> = {
-  Easy: "Cơ bản",
+  Easy: "Dễ",
   Medium: "Trung bình",
-  Hard: "Nâng cao",
+  Hard: "Khó",
+};
+
+const LEVEL_BADGE_CLASS: Record<string, string> = {
+  Easy: "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-text",
+  Medium: "bg-brand-tint text-brand-text",
+  Hard: "bg-amber-50 dark:bg-amber-950/60 text-amber-text",
 };
 
 const subscribeOriginNoop = () => () => {};
@@ -69,8 +72,6 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
   jumpToNextSubtitle,
   isLoopingSentence,
   toggleLoopSentence,
-  subtitleSyncOffset = 0,
-  setSubtitleSyncOffset,
   playbackSpeed,
   changePlaybackSpeed,
   toggleFavorite,
@@ -186,49 +187,8 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
           </button>
         </div>
 
-        {/* Right: Hairline Subtitle Sync Calibration + Speed Switcher */}
+        {/* Right: Speed Switcher */}
         <div className="flex items-center gap-3 shrink-0">
-          {setSubtitleSyncOffset && (
-            <div
-              role="group"
-              aria-label="Hiệu chỉnh độ trễ phụ đề"
-              className="inline-flex items-center gap-0.5 rounded-full border border-theme bg-surface-input px-1.5 py-0.5 text-xs font-sans tabular-nums"
-              title="Chỉnh lệch giờ phụ đề (-0.5s / +0.5s, bấm số ở giữa để đặt lại 0)"
-            >
-              <Clock className="w-3.5 h-3.5 text-sub mx-1 shrink-0" strokeWidth={1.85} aria-hidden="true" />
-              <button
-                type="button"
-                onClick={() => setSubtitleSyncOffset(subtitleSyncOffset - 0.5)}
-                disabled={subtitleSyncOffset <= -5}
-                aria-label="Lùi phụ đề 0.5 giây"
-                className="px-1.5 py-1 rounded-full text-sub hover:text-main hover:bg-surface-hover cursor-pointer disabled:opacity-40 transition-colors font-semibold"
-              >
-                -0.5s
-              </button>
-              <button
-                type="button"
-                onClick={() => setSubtitleSyncOffset(0)}
-                aria-label="Đặt lại độ trễ phụ đề về 0"
-                className={`px-1.5 py-1 rounded-full cursor-pointer transition-colors font-bold ${
-                  subtitleSyncOffset !== 0 ? "text-brand-text bg-brand-tint" : "text-main"
-                }`}
-              >
-                {subtitleSyncOffset > 0
-                  ? `+${subtitleSyncOffset.toFixed(1)}s`
-                  : `${subtitleSyncOffset.toFixed(1)}s`}
-              </button>
-              <button
-                type="button"
-                onClick={() => setSubtitleSyncOffset(subtitleSyncOffset + 0.5)}
-                disabled={subtitleSyncOffset >= 5}
-                aria-label="Đẩy phụ đề sớm 0.5 giây"
-                className="px-1.5 py-1 rounded-full text-sub hover:text-main hover:bg-surface-hover cursor-pointer disabled:opacity-40 transition-colors font-semibold"
-              >
-                +0.5s
-              </button>
-            </div>
-          )}
-
           <div
             role="group"
             aria-label="Tốc độ phát video"
@@ -259,12 +219,16 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
       {/* Open Editorial Title & Minimal Actions Row (No Inner Card Boxes) */}
       <div className="pt-3 space-y-1.5">
         <div className="flex items-center justify-between gap-2 flex-nowrap">
-          <div className="flex items-center gap-1.5 text-xs text-sub font-medium min-w-0 flex-1">
+          <div className="flex items-center gap-2 text-xs text-sub font-medium min-w-0 flex-1">
             <span className="font-semibold text-brand-text shrink-0">
               {CATEGORY_LABELS_VI[activeVideo.category] || activeVideo.category}
             </span>
             <span className="text-muted-theme shrink-0">·</span>
-            <span className="font-mono font-semibold text-amber-600 dark:text-amber-400 shrink-0">
+            <span
+              className={`px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold shrink-0 ${
+                LEVEL_BADGE_CLASS[activeVideo.level] || LEVEL_BADGE_CLASS.Medium
+              }`}
+            >
               {LEVEL_LABELS_VI[activeVideo.level] || activeVideo.level}
             </span>
             <span className="text-muted-theme shrink-0 hidden sm:inline">·</span>

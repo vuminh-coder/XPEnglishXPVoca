@@ -30,6 +30,7 @@ import {
   MYVIDEO_DEFAULT_LIBRARY_LIMIT,
   type MyVideoCardItem,
 } from "../data/myVideoTaxonomy";
+import { formatCompactVideoDuration } from "../utils/videoMetadataHelper";
 import { MyVideoCardShimmer, MyVideoLibrarySkeleton } from "./skeletons/MyVideoLibrarySkeleton";
 
 interface VideoLibraryGridProps {
@@ -81,9 +82,15 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 const LEVEL_LABELS_VI: Record<string, string> = {
-  Easy: "Cơ bản",
+  Easy: "Dễ",
   Medium: "Trung bình",
-  Hard: "Nâng cao",
+  Hard: "Khó",
+};
+
+const LEVEL_BADGE_CLASS: Record<string, string> = {
+  Easy: "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-text",
+  Medium: "bg-brand-tint text-brand-text",
+  Hard: "bg-amber-50 dark:bg-amber-950/60 text-amber-text",
 };
 
 export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
@@ -188,7 +195,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
             </div>
 
             <span className="absolute right-2 bottom-2 px-1.5 py-0.5 rounded bg-slate-950/80 text-white text-[0.6875rem] font-mono font-bold tabular-nums">
-              {video.duration}
+              {formatCompactVideoDuration(video.duration)}
             </span>
 
             {showPersonalProgress && video.progressPercent > 0 && (
@@ -204,11 +211,11 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
           {/* Open Editorial Metadata & Title */}
           <div className="pt-2.5 space-y-1 w-full min-w-0">
             <div className="flex items-center gap-1.5 h-4 text-[0.6875rem] sm:text-xs font-medium text-sub min-w-0">
-              <span className="font-mono font-bold text-brand-text shrink-0">
-                {LEVEL_LABELS_VI[video.level] || video.level}
+              <span className="font-semibold text-brand-text shrink-0">
+                {CATEGORY_LABELS[video.category] || video.category}
               </span>
-              <span className="text-muted-theme">·</span>
-              <span className="truncate">{CATEGORY_LABELS[video.category] || video.category}</span>
+              <span className="text-muted-theme shrink-0">·</span>
+              <span className="truncate">{video.authorName}</span>
               {showPersonalProgress && video.progressPercent > 0 && (
                 <span className="ml-auto font-mono font-bold tabular-nums text-brand-text shrink-0">
                   {video.progressPercent}%
@@ -222,15 +229,22 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
           </div>
         </button>
 
-        {/* Subtle Sibling Footer Row (Channel + Quick Favorite/Delete) */}
-        <div className="pt-1 flex items-center justify-between gap-2 text-xs text-sub">
-          <span className="truncate">
-            {isActive ? (
-              <span className="font-semibold text-brand-text">Đang phát</span>
-            ) : (
-              video.authorName
+        {/* Subtle Sibling Footer Row (Level Pill + Playing Status / Quick Favorite & Delete) */}
+        <div className="pt-1.5 flex items-center justify-between gap-2 text-xs text-sub">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span
+              className={`px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold shrink-0 ${
+                LEVEL_BADGE_CLASS[video.level] || LEVEL_BADGE_CLASS.Medium
+              }`}
+            >
+              {LEVEL_LABELS_VI[video.level] || video.level}
+            </span>
+            {isActive && (
+              <span className="text-[0.6875rem] font-semibold text-brand-text truncate">
+                · Đang phát
+              </span>
             )}
-          </span>
+          </div>
 
           <div className="flex items-center gap-1 shrink-0">
             <button

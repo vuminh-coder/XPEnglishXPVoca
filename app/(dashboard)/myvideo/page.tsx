@@ -31,6 +31,11 @@ import {
   syncBrowserMyVideoUrl,
 } from "@/features/myvideo/utils/myVideoUrl";
 import {
+  classifyVideoDeterministically,
+  classifyVideoWithAiFallback,
+  formatCompactVideoDuration,
+} from "@/features/myvideo/utils/videoMetadataHelper";
+import {
   MyVideoWorkspaceSkeleton,
   MyVideoLibrarySkeleton,
 } from "@/features/myvideo/components/skeletons";
@@ -68,7 +73,6 @@ export default function MyVideoPage() {
     updateProgress,
     updateVideoSubtitles,
     fetchVideoDetail,
-    setVideoSyncOffset,
     session: videoSession,
   } = useVideoStore();
 
@@ -81,8 +85,6 @@ export default function MyVideoPage() {
 
   // YouTube Link Import State
   const [youtubeInput, setYoutubeInput] = useState("");
-  const [importCategory, setImportCategory] = useState<YouTubeVideoItem["category"]>("Communication");
-  const [importLevel, setImportLevel] = useState<YouTubeVideoItem["level"]>("Medium");
   const [isImporting, setIsImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [isRescueSrtOpen, setIsRescueSrtOpen] = useState(false);
@@ -767,8 +769,6 @@ export default function MyVideoPage() {
     toggleLoopSentence,
     playbackSpeed,
     changePlaybackSpeed,
-    subtitleSyncOffset,
-    setSubtitleSyncOffset,
     activeSubIndex,
     activeWordIndex,
     isCueSpeaking,
@@ -781,14 +781,6 @@ export default function MyVideoPage() {
     activeVideo,
     currentSubIndex: exerciseSubIndex,
     initialSyncOffset: persistedSyncOffset,
-    onSyncOffsetChange: useCallback(
-      (nextOffset: number) => {
-        if (activeVideo?.id) {
-          setVideoSyncOffset(activeVideo.id, nextOffset);
-        }
-      },
-      [activeVideo, setVideoSyncOffset]
-    ),
     onSubIndexChange: (index) => {
       // Never yank the active dictation cue while learner is typing a draft answer
       if (rightPanelTabRef.current === "dictation" && isDictationDirtyRef.current) {
@@ -1123,15 +1115,23 @@ export default function MyVideoPage() {
           return;
         }
 
+        const { category: detectedCategory, level: detectedLevel } =
+          await classifyVideoWithAiFallback({
+            videoId,
+            title,
+            authorName,
+            subtitles: storeSubtitles,
+          });
+
         const newVideo: YouTubeVideoItem = {
           id: videoId,
           youtubeUrl: `https://www.youtube.com/watch?v=${videoId}`,
           title,
           authorName,
           thumbnailUrl: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
-          duration: fullResult.stats.totalDurationStr,
-          category: importCategory,
-          level: importLevel,
+          duration: formatCompactVideoDuration(fullResult.stats.totalDurationStr),
+          category: detectedCategory,
+          level: detectedLevel,
           savedAt: new Date().toISOString().split("T")[0],
           progressPercent: 0,
           isFavorite: false,
@@ -1163,8 +1163,6 @@ export default function MyVideoPage() {
     },
     [
       savedVideos,
-      importCategory,
-      importLevel,
       addVideo,
       selectVideoAndOpenSubtitles,
       scrollToWorkspaceTop,
@@ -1227,6 +1225,9 @@ export default function MyVideoPage() {
       }
     } catch {}
 
+    const { category: detectedCategory, level: detectedLevel } =
+      classifyVideoDeterministically({ videoId, title, authorName });
+
     const shellVideo: YouTubeVideoItem = {
       id: videoId,
       youtubeUrl: `https://www.youtube.com/watch?v=${videoId}`,
@@ -1234,8 +1235,8 @@ export default function MyVideoPage() {
       authorName,
       thumbnailUrl: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
       duration: "03:00",
-      category: importCategory,
-      level: importLevel,
+      category: detectedCategory,
+      level: detectedLevel,
       savedAt: new Date().toISOString().split("T")[0],
       progressPercent: 0,
       isFavorite: false,
@@ -1253,8 +1254,6 @@ export default function MyVideoPage() {
   }, [
     youtubeInput,
     savedVideos,
-    importCategory,
-    importLevel,
     addVideo,
     setActiveVideo,
   ]);
@@ -1588,10 +1587,6 @@ export default function MyVideoPage() {
           <YouTubeImportDeck
             youtubeInput={youtubeInput}
             setYoutubeInput={setYoutubeInput}
-            importCategory={importCategory}
-            setImportCategory={setImportCategory}
-            importLevel={importLevel}
-            setImportLevel={setImportLevel}
             isImporting={isImporting}
             importError={importError}
             setImportError={setImportError}
@@ -1648,8 +1643,6 @@ export default function MyVideoPage() {
               jumpToNextSubtitle={jumpToNextSubtitle}
               isLoopingSentence={isLoopingSentence}
               toggleLoopSentence={toggleLoopSentence}
-              subtitleSyncOffset={subtitleSyncOffset}
-              setSubtitleSyncOffset={setSubtitleSyncOffset}
               playbackSpeed={playbackSpeed}
               changePlaybackSpeed={changePlaybackSpeed}
               toggleFavorite={toggleFavorite}
@@ -1755,7 +1748,22 @@ export default function MyVideoPage() {
         onImportSuccess={(subs: SubtitleSentence[]) => {
           if (!activeVideo) return;
           updateVideoSubtitles(activeVideo.id, subs);
-          setActiveVideo({ ...activeVideo, subtitles: subs });
+          const lastEnd = subs.length > 0 ? subs[subs.length - 1]?.endTime : 0;
+          const nextDuration =
+            lastEnd > 0 ? formatCompactVideoDuration(lastEnd) : formatCompactVideoDuration(activeVideo.duration);
+          const classified = classifyVideoDeterministically({
+            videoId: activeVideo.id,
+            title: activeVideo.title,
+            authorName: activeVideo.authorName,
+            subtitles: subs,
+          });
+          setActiveVideo({
+            ...activeVideo,
+            subtitles: subs,
+            duration: nextDuration,
+            category: classified.category,
+            level: classified.level,
+          });
           setRightPanelTab("subtitles");
         }}
         addToast={addToast}

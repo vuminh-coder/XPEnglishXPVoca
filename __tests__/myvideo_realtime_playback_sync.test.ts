@@ -16,6 +16,11 @@ import {
   sanitizeMyVideoQueryId,
   syncBrowserMyVideoUrl,
 } from "@/features/myvideo/utils/myVideoUrl";
+import {
+  classifyVideoDeterministically,
+  formatCompactVideoDuration,
+} from "@/features/myvideo/utils/videoMetadataHelper";
+import { VideoLibraryGrid } from "@/features/myvideo/components/VideoLibraryGrid";
 import { backgroundWebSpeechTranscriber } from "@/features/shadowing/services/webSpeechTranscriber";
 import type { YouTubeVideoItem } from "@/stores/videoStore";
 
@@ -282,12 +287,15 @@ describe("Real useYouTubePlayerSync Hook Verification", () => {
     expect(onSubIndexChange).toHaveBeenCalledWith(1);
   });
 
-  it("renders VideoPlayerStudio sync offset controls, immediate widget iframe handshake, and dock without Track/SRT/Export buttons", () => {
-    const setSyncSpy = vi.fn();
+  it("renders VideoPlayerStudio without +-0.5s bar, displays compact durations, and renders dock cleanly without Track/SRT/Export", () => {
+    const changeSpeedSpy = vi.fn();
     const onIframeReadySpy = vi.fn();
     const video = createVideo("uiModal0001", [
       { id: "m1", startTime: 0.0, endTime: 4.0, textEn: "Sample cue", textVn: "Mẫu", dictationWord: "Sample" },
     ]);
+    video.duration = "00:24:21.120";
+    video.level = "Easy";
+    video.category = "IELTS/TOEIC";
     const iframeRef = React.createRef<HTMLIFrameElement>();
 
     const { container } = render(
@@ -302,10 +310,8 @@ describe("Real useYouTubePlayerSync Hook Verification", () => {
         jumpToNextSubtitle: vi.fn(),
         isLoopingSentence: false,
         toggleLoopSentence: vi.fn(),
-        subtitleSyncOffset: 0.5,
-        setSubtitleSyncOffset: setSyncSpy,
         playbackSpeed: 1,
-        changePlaybackSpeed: vi.fn(),
+        changePlaybackSpeed: changeSpeedSpy,
         toggleFavorite: vi.fn(),
         onDeleteVideo: vi.fn(),
         addToast: vi.fn(),
@@ -323,12 +329,48 @@ describe("Real useYouTubePlayerSync Hook Verification", () => {
       expect(onIframeReadySpy).toHaveBeenCalledTimes(2);
     }
 
-    fireEvent.click(screen.getByLabelText("Đẩy phụ đề sớm 0.5 giây"));
-    expect(setSyncSpy).toHaveBeenCalledWith(1);
+    expect(screen.queryByLabelText("Hiệu chỉnh độ trễ phụ đề")).toBeNull();
+    expect(screen.queryByLabelText("Đẩy phụ đề sớm 0.5 giây")).toBeNull();
+    expect(screen.getByText("IELTS / TOEIC")).toBeInTheDocument();
+    expect(screen.getByText("Dễ")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByLabelText("Đặt lại độ trễ phụ đề về 0"));
-    expect(setSyncSpy).toHaveBeenCalledWith(0);
+    fireEvent.click(screen.getByRole("button", { name: "1.25x" }));
+    expect(changeSpeedSpy).toHaveBeenCalledWith(1.25);
 
+    cleanup();
+
+    render(
+      React.createElement(VideoLibraryGrid, {
+        videos: [
+          {
+            id: video.id,
+            youtubeUrl: video.youtubeUrl,
+            title: video.title,
+            authorName: video.authorName,
+            thumbnailUrl: video.thumbnailUrl,
+            duration: "00:24:21.120",
+            category: "IELTS/TOEIC",
+            level: "Easy",
+            savedAt: "2026-12-31",
+            progressPercent: 1,
+            isFavorite: false,
+          },
+        ],
+        activeVideoId: video.id,
+        searchQuery: "",
+        setSearchQuery: vi.fn(),
+        selectedFilter: "all",
+        setSelectedFilter: vi.fn(),
+        selectedCategory: "Tất cả",
+        setSelectedCategory: vi.fn(),
+        onSelectVideo: vi.fn(),
+        onToggleFavorite: vi.fn(),
+        onRemoveVideo: vi.fn(),
+      })
+    );
+
+    expect(screen.getByText("24:21")).toBeInTheDocument();
+    expect(screen.getByText("Dễ")).toBeInTheDocument();
     cleanup();
 
     render(
@@ -412,7 +454,29 @@ describe("Real useYouTubePlayerSync Hook Verification", () => {
     cleanup();
   });
 
-  it("builds and syncs /myvideo/watch?v=<id> URLs cleanly", () => {
+  it("builds and syncs /myvideo/watch?v=<id> URLs, formats compact durations, and classifies category & difficulty automatically", () => {
+    expect(formatCompactVideoDuration("00:24:21.120")).toBe("24:21");
+    expect(formatCompactVideoDuration("00:40:09.983")).toBe("40:09");
+    expect(formatCompactVideoDuration("01:05:12.400")).toBe("1:05:12");
+    expect(formatCompactVideoDuration("15:04")).toBe("15:04");
+
+    const ieltsClass = classifyVideoDeterministically({
+      title: "Luyện nghe tiếng Anh thụ động-IELTS|I'm Mary",
+      authorName: "I'm Mary",
+    });
+    expect(ieltsClass.category).toBe("IELTS/TOEIC");
+
+    const slowVlogClass = classifyVideoDeterministically({
+      title: "Vlog Chậm Rãi - Cách miêu tả thành phố | Học tiếng Anh",
+      authorName: "What's Up English",
+      subtitles: [
+        { startTime: 0, endTime: 4, textEn: "The streets are so busy today." },
+        { startTime: 4, endTime: 9, textEn: "I walk past small coffee shops." },
+      ],
+    });
+    expect(slowVlogClass.category).toBe("Communication");
+    expect(slowVlogClass.level).toBe("Easy");
+
     expect(sanitizeMyVideoQueryId("XFYhwRAKuQc")).toBe("XFYhwRAKuQc");
     expect(sanitizeMyVideoQueryId("https://youtu.be/XFYhwRAKuQc")).toBe("XFYhwRAKuQc");
     expect(sanitizeMyVideoQueryId("../bad/path")).toBeNull();

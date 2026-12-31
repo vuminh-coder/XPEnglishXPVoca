@@ -23,6 +23,7 @@ import {
   getMyVideoCardsCacheKey,
   invalidateMyVideoServerCaches,
 } from "@/features/myvideo/utils/myVideoServerCache";
+import { formatCompactVideoDuration } from "@/features/myvideo/utils/videoMetadataHelper";
 
 const VALID_VIDEO_ID_RE = /^[A-Za-z0-9_-]{4,50}$/;
 const MAX_SAVED_VIDEOS_PER_USER = 150;
@@ -137,7 +138,7 @@ function mapDbVideoToCard(row: any): MyVideoCardItem {
     title: row.title,
     authorName: row.authorName || "YouTube Creator",
     thumbnailUrl: sanitizeSafeThumbnailUrl(row.thumbnailUrl, row.videoId),
-    duration: row.durationStr || "03:00",
+    duration: formatCompactVideoDuration(row.durationStr || "03:00"),
     category: VALID_CATEGORIES.has(row.category) ? row.category : "General",
     level: VALID_LEVELS.has(row.level) ? row.level : "Medium",
     savedAt: row.createdAt ? new Date(row.createdAt).toISOString() : new Date().toISOString(),
@@ -470,7 +471,9 @@ export async function POST(request: Request) {
   const thumbnailUrl = sanitizeSafeThumbnailUrl(body.thumbnailUrl, videoId);
   const category = VALID_CATEGORIES.has(body.category) ? body.category : "General";
   const level = VALID_LEVELS.has(body.level) ? body.level : "Medium";
-  const durationStr = sanitizeInput(String(body.duration || "03:00")).slice(0, 20) || "03:00";
+  const durationStr =
+    formatCompactVideoDuration(sanitizeInput(String(body.duration || "03:00"))).slice(0, 20) ||
+    "03:00";
   const progressPercent = Math.max(0, Math.min(100, Math.round(Number(body.progressPercent) || 0)));
   const lastSubIndex = Math.max(0, Math.round(Number(body.lastSubIndex) || 0));
   const isFavorite = Boolean(body.isFavorite);
