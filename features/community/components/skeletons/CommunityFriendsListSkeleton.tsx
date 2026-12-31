@@ -42,7 +42,7 @@ export function CommunityFriendsListSkeleton({
             <ShimmerCircle size="w-10 h-10" className="shrink-0" />
             <div className="space-y-1.5 min-w-0">
               <ShimmerBox className="h-4 w-32 rounded" />
-              <ShimmerBox className="h-3.5 w-24 rounded opacity-80" />
+              <ShimmerBox className="h-3.5 w-24 rounded" />
             </div>
           </div>
 

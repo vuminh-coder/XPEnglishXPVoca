@@ -12,6 +12,7 @@ import {
 } from "@/features/myvideo/hooks/useVideoExercises";
 import { useWordLookup } from "@/features/myvideo/hooks/useWordLookup";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
+import { SrtImportModal } from "@/features/myvideo/components/modals/SrtImportModal";
 import { useUserStore } from "@/stores/userStore";
 import { useVideoStore, type YouTubeVideoItem } from "@/stores/videoStore";
 
@@ -239,14 +240,21 @@ describe("MyVideo Exercises, Word Lookup DB Sync & /api/myvideo Integration", ()
       await screen.findByRole("button", { name: /Tạo Bộ Thẻ & Bài Tập AI Ngay/i })
     ).toBeInTheDocument();
 
-    // Open Rescue SRT/Transcript Modal and confirm 3rd tab "Transcript thật" renders
-    const srtBtn = screen.getByTitle(/Nhập file \.SRT \/ \.VTT/i);
-    fireEvent.click(srtBtn);
+    unmount();
+
+    // Render SrtImportModal directly and confirm 3rd tab "Transcript thật" renders
+    render(
+      <SrtImportModal
+        isOpen={true}
+        onClose={vi.fn()}
+        activeVideo={makeTestVideo("vidSrtTab1")}
+        onImportSuccess={vi.fn()}
+        addToast={vi.fn()}
+      />
+    );
     expect(await screen.findByRole("button", { name: /Transcript thật/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Transcript thật/i }));
     expect(screen.getByLabelText(/Dán Transcript thật từ YouTube/i)).toBeInTheDocument();
-
-    unmount();
   });
 
   it("enforces auth and CRUD ownership on /api/myvideo GET/POST", async () => {

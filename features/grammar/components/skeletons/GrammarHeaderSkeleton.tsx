@@ -25,7 +25,7 @@ export function GrammarHeaderSkeleton() {
         </p>
       </div>
 
-      <span className="inline-flex items-center justify-center gap-1.5 h-10 px-5 rounded-full bg-brand/85 text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 opacity-85">
+      <span className="inline-flex items-center justify-center gap-1.5 h-10 px-5 rounded-full bg-brand/90 text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0">
         <span>Tiếp tục lộ trình</span>
         <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       </span>

@@ -10,20 +10,15 @@ import {
 
 export default function ShopLoading() {
   return (
-    <div className="min-h-screen bg-canvas space-y-6 pb-20 font-sans select-none">
+    <div className="min-h-screen bg-canvas space-y-6 pb-24 sm:pb-12 font-sans select-none">
       {/* Top Header Bar */}
       <AppTopHeaderSkeleton
         tabWidths={["w-24", "w-24", "w-20"]}
         showGamificationStats
       />
 
-      {/* Main Content Container */}
-      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div className="space-y-1.5">
-          <ShimmerText className="h-8 w-56 rounded-xl" />
-          <ShimmerText className="h-4 w-80 max-w-full rounded-lg opacity-75" />
-        </div>
-
+      {/* Main Content Container (1:1 parity with ShopPage — no phantom hero title) */}
+      <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-6">
         {/* 1. BENTO GRID LAYOUT (7/12 Left Catalog + 5/12 Right Inventory) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-4">

@@ -20,7 +20,7 @@ export function ExamHubHeaderSkeleton() {
         </span>
       </div>
 
-      <span className="hidden lg:flex h-9 px-4 rounded-full bg-brand/85 text-[var(--color-primary-contrast)] text-xs sm:text-[0.8125rem] items-center gap-1.5 font-semibold shrink-0 opacity-85">
+      <span className="hidden lg:flex h-9 px-4 rounded-full bg-brand/90 text-[var(--color-primary-contrast)] text-xs sm:text-[0.8125rem] items-center gap-1.5 font-semibold shrink-0">
         <Wand2 className="w-3.5 h-3.5" aria-hidden="true" />
         <span>Tạo Đề Mới AI</span>
       </span>

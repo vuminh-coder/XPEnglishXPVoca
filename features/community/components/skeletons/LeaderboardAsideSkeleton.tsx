@@ -24,11 +24,11 @@ export function LeaderboardUserStatusSkeleton() {
         className="skeleton-row grid grid-cols-2 gap-3 pt-1"
       >
         <div className="space-y-1.5">
-          <ShimmerBox className="h-4 w-20 rounded opacity-75" />
+          <ShimmerBox className="h-4 w-20 rounded" />
           <ShimmerBox className="h-7 w-14 rounded" />
         </div>
         <div className="space-y-1.5">
-          <ShimmerBox className="h-4 w-20 rounded opacity-75" />
+          <ShimmerBox className="h-4 w-20 rounded" />
           <ShimmerBox className="h-7 w-20 rounded" />
         </div>
       </div>
@@ -54,8 +54,18 @@ export function LeaderboardSeasonSkeleton() {
         <ShimmerBox className="h-4 w-20 rounded shrink-0" />
       </div>
 
-      <div style={{ "--d": "120ms" } as CSSProperties} className="skeleton-row">
-        <ShimmerBox className="h-14 w-full rounded" />
+      <div
+        style={{ "--d": "120ms" } as CSSProperties}
+        className="skeleton-row py-1.5 flex items-center justify-between gap-3"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <ShimmerBox className="w-10 h-10 rounded-xl shrink-0" />
+          <div className="space-y-1.5 min-w-0">
+            <ShimmerBox className="h-4 w-28 rounded" />
+            <ShimmerBox className="h-3 w-20 rounded" />
+          </div>
+        </div>
+        <ShimmerBox className="h-6 w-16 rounded-full shrink-0" />
       </div>
 
       <div className="space-y-1.5 pt-1">

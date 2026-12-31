@@ -52,8 +52,8 @@ export function MyVideoCardShimmer({
             {"\u00A0"}
           </span>
           <div className="absolute inset-0 flex flex-col justify-around py-0.5">
-            <ShimmerBox className="h-3.5 w-full rounded-md" />
-            <ShimmerBox className="h-3.5 w-4/5 rounded-md opacity-75" />
+            <ShimmerText className="h-3.5 w-full" />
+            <ShimmerText className="h-3.5 w-4/5" />
           </div>
         </div>
       </div>

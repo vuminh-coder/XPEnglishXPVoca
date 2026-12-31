@@ -104,7 +104,10 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
       ) : (
         <div className="animate-section-reveal space-y-4">
           <div className="space-y-2.5 pt-0.5">
-            <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center">
+            <ul
+              aria-label="Lịch điểm danh 7 ngày trong tuần"
+              className="flex items-start justify-between gap-1 sm:gap-2 text-center"
+            >
               {weekDays.map((wd, i) => {
                 const isCheckedIn = wd.status === "checked_in";
                 const isLearnedOnly = wd.status === "learned";
@@ -122,9 +125,9 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
                   : "Chưa học";
 
                 return (
-                  <div
+                  <li
                     key={wd.dateStr || i}
-                    className="flex flex-col items-center gap-1.5 relative cursor-default"
+                    className="flex flex-col items-center gap-1.5 relative cursor-default shrink-0"
                     title={
                       isMilestoneDay
                         ? "Mốc tuần: Học đủ 7 ngày nhận thêm 100 Vàng"
@@ -146,6 +149,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
                     </span>
 
                     <div
+                      role="img"
                       aria-label={`${wd.day}: ${stateText}`}
                       className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border transition-colors ${
                         isCheckedIn
@@ -177,21 +181,27 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
                         <Gift className="w-3.5 h-3.5" aria-hidden="true" />
                       ) : null}
                     </div>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
 
             {/* Legend separating shape: Checkmark = Checked in, Dot = Learned */}
-            <div className="flex items-center justify-center gap-4 text-[0.75rem] text-sub">
-              <span className="inline-flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-emerald-text stroke-[2.5]" aria-hidden="true" />
-                <span>Đã điểm danh</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-amber-accent inline-block" aria-hidden="true" />
-                <span>Đã học</span>
-              </span>
+            <div className="space-y-1 text-center">
+              <div className="flex items-center justify-center gap-4 text-[0.75rem] text-sub">
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="w-3.5 h-3.5 text-emerald-text stroke-[2.5]" aria-hidden="true" />
+                  <span>Đã điểm danh</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-amber-accent inline-block" aria-hidden="true" />
+                  <span>Đã học</span>
+                </span>
+              </div>
+              <p className="text-xs text-sub">
+                Mốc tuần Chủ nhật: học đủ 7 ngày nhận thêm{" "}
+                <strong className="font-semibold text-amber-text">100 Vàng</strong>
+              </p>
             </div>
           </div>
 

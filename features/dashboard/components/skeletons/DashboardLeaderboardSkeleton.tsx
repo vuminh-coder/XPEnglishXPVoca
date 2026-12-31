@@ -66,7 +66,7 @@ export function DashboardLeaderboardSkeleton({
 
         <Link
           href="/community/leaderboard"
-          className="text-xs font-semibold text-brand-text hover:underline shrink-0 whitespace-nowrap"
+          className="inline-flex items-center min-h-[2.75rem] sm:min-h-0 px-2 -mx-2 text-xs font-semibold text-brand-text hover:underline shrink-0 whitespace-nowrap"
         >
           Xem toàn bảng
         </Link>
@@ -79,7 +79,7 @@ export function DashboardLeaderboardSkeleton({
             return (
               <span
                 key={tab}
-                className={`pb-2 text-xs border-b-2 -mb-px whitespace-nowrap ${
+                className={`inline-flex items-center min-h-[2.75rem] sm:min-h-0 pt-1.5 pb-2 px-1 text-xs border-b-2 -mb-px whitespace-nowrap ${
                   isActive
                     ? "border-brand text-brand-text font-semibold"
                     : "border-transparent text-sub font-medium"
@@ -93,7 +93,7 @@ export function DashboardLeaderboardSkeleton({
 
         <div className="flex items-center gap-3.5 sm:gap-5 shrink-0">
           <span
-            className={`pb-2 text-xs flex items-center gap-1.5 border-b-2 -mb-px whitespace-nowrap ${
+            className={`min-h-[2.75rem] sm:min-h-0 pt-1.5 pb-2 text-xs flex items-center gap-1.5 border-b-2 -mb-px whitespace-nowrap ${
               leaderboardCriterion === "time"
                 ? "border-brand text-brand-text font-semibold"
                 : "border-transparent text-sub font-medium"
@@ -103,7 +103,7 @@ export function DashboardLeaderboardSkeleton({
             <span>Thời gian</span>
           </span>
           <span
-            className={`pb-2 text-xs flex items-center gap-1.5 border-b-2 -mb-px whitespace-nowrap ${
+            className={`min-h-[2.75rem] sm:min-h-0 pt-1.5 pb-2 px-1 text-xs flex items-center gap-1.5 border-b-2 -mb-px whitespace-nowrap ${
               leaderboardCriterion === "xp"
                 ? "border-brand text-brand-text font-semibold"
                 : "border-transparent text-sub font-medium"

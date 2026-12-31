@@ -184,8 +184,7 @@ export const toeicMiniSpeed01Paper: ExamPaper = {
           options: [
             { key: "A", text: item.opts[0].text },
             { key: "B", text: item.opts[1].text },
-            { key: "C", text: item.opts[2].text },
-            { key: "D", text: "(Not Applicable in Part 2)" }
+            { key: "C", text: item.opts[2].text }
           ],
           correctAnswer: item.a,
           explanation: item.exp

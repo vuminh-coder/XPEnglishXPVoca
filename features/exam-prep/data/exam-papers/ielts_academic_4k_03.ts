@@ -360,6 +360,7 @@ This technological vigilance is particularly urgent given that climate change po
         partNumber: 11,
         partTitle: "IELTS Writing Task 1: Academic Report (Comparative Line Graph)",
         section: "WRITING",
+        imageUrl: "/images/exams/charts/ielts_plastic_waste_line.svg",
         writingPrompt:
           "The line graph below shows the volume of global municipal solid plastic waste produced (in millions of metric tons) and the proportions recycled, incinerated for energy, and discarded in landfills between 1990 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. (Write at least 150 words. Time suggested: 20 minutes).",
         minWordCount: 150,

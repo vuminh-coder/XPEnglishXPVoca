@@ -113,7 +113,7 @@ export function AiCoachPane({
             <ShimmerText className="h-3.5 w-40 rounded" />
             <ShimmerText className="h-3.5 w-full rounded" />
             <ShimmerText className="h-3.5 w-5/6 rounded" />
-            <ShimmerText className="h-3.5 w-2/3 rounded opacity-75" />
+            <ShimmerText className="h-3.5 w-2/3 rounded" />
           </div>
         ) : aiResponse ? (
           <div className="rounded-[20px] bg-surface-input border border-theme p-4 sm:p-5 space-y-2.5">

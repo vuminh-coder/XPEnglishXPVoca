@@ -246,6 +246,12 @@ describe("Exam Prep Horizontal Carousel, Top-Down Reveal & 7-Rule SWR Cache", ()
     const sec1 = container.querySelector('[data-exam-category="toeic-lr"]') as HTMLElement;
     expect(sec1).toBeTruthy();
     expect(sec1.className).toContain("border-0");
+    expect(within(sec1).queryByText("TOEIC L&R")).toBeNull();
+    expect(within(container).queryByText("IELTS")).toBeNull();
+    expect(within(container).queryByText("SPEAKING & WRITING")).toBeNull();
+    expect(container.querySelector(".lucide-headphones")).toBeInTheDocument();
+    expect(container.querySelector(".lucide-graduation-cap")).toBeInTheDocument();
+    expect(container.querySelector(".lucide-mic")).toBeInTheDocument();
     const cards = sec1.querySelectorAll('[data-testid="exam-card-skeleton"]');
     expect(cards.length).toBe(5);
     const delays = Array.from(cards).map((el) =>

@@ -2,8 +2,8 @@
  * AI Transcript Alignment & Bilingual Subtitle Builder
  * NOTE: Never fabricates/hallucinates subtitles from a video's title alone.
  * Requires an authentic `rawTranscript` pasted by the learner (or external ASR text),
- * aligns into natural sentences using Gemini when configured or deterministic punctuation splitting,
- * and normalizes + translates EN->VI cleanly.
+ * preserves real YouTube transcript drawer timestamps (`0:05`, `[0:05]`, `1:02:15`) when present,
+ * otherwise aligns deterministically or via Gemini, and normalizes + translates EN->VI cleanly.
  */
 
 import {
@@ -15,6 +15,7 @@ import {
   NormalizedCue,
 } from "@/features/listening/services/subtitleNormalizer";
 import { translateMissingVietnameseBatch } from "@/features/listening/services/subtitleTranslateHelper";
+import { SERVER_SUBTITLE_TRANSLATE_OPTIONS } from "@/features/listening/services/serverSubtitleTranslator";
 import { GEMINI_MODELS } from "@/shared/constants/aiEngine";
 import { buildGeminiEndpointUrl, buildGeminiRequestInit } from "@/infrastructure/security/aiGuard";
 
@@ -35,6 +36,7 @@ export interface GenerateAiSubtitlesParams {
   videoTitle: string;
   authorName?: string;
   rawTranscript?: string;
+  durationSeconds?: number;
 }
 
 export class RawTranscriptRequiredError extends Error {
@@ -47,11 +49,151 @@ export class RawTranscriptRequiredError extends Error {
   }
 }
 
+function parseClockToSeconds(clockStr: string): number | null {
+  const parts = clockStr.trim().split(":").map((p) => Number(p));
+  if (parts.some((n) => !Number.isFinite(n) || n < 0)) return null;
+  if (parts.length === 2) {
+    const [m, s] = parts;
+    if (s >= 60) return null;
+    return m * 60 + s;
+  }
+  if (parts.length === 3) {
+    const [h, m, s] = parts;
+    if (m >= 60 || s >= 60) return null;
+    return h * 3600 + m * 60 + s;
+  }
+  return null;
+}
+
+/**
+ * Extracts real timestamps from YouTube "Show transcript" copy-paste formats:
+ * - Standalone clock line: `0:05\nWelcome back`
+ * - Prefixed clock line: `[0:05] Welcome back` / `0:05 Welcome back`
+ */
+export function parseTimestampedTranscriptCues(rawTranscript: string): NormalizedCue[] | null {
+  const lines = rawTranscript
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  if (lines.length < 2) return null;
+
+  const standaloneClockRe = /^[\[(]?(\d{1,2}:\d{2}(?::\d{2})?)[\])]?$/;
+  const prefixedClockRe = /^[\[(]?(\d{1,2}:\d{2}(?::\d{2})?)[\])]?(?:\s+[-–:]?\s*|\s+)(.+)$/;
+
+  const entries: { startTime: number; text: string }[] = [];
+  let pendingStart: number | null = null;
+
+  for (const line of lines) {
+    const standaloneMatch = line.match(standaloneClockRe);
+    if (standaloneMatch) {
+      const sec = parseClockToSeconds(standaloneMatch[1]);
+      if (sec !== null) {
+        pendingStart = sec;
+        continue;
+      }
+    }
+
+    const prefixedMatch = line.match(prefixedClockRe);
+    if (prefixedMatch) {
+      const sec = parseClockToSeconds(prefixedMatch[1]);
+      const text = prefixedMatch[2].trim();
+      if (sec !== null && text) {
+        entries.push({ startTime: sec, text });
+        pendingStart = null;
+        continue;
+      }
+    }
+
+    if (pendingStart !== null) {
+      entries.push({ startTime: pendingStart, text: line });
+      pendingStart = null;
+    } else if (entries.length > 0) {
+      entries[entries.length - 1].text = `${entries[entries.length - 1].text} ${line}`.trim();
+    }
+  }
+
+  if (entries.length < 2) return null;
+
+  const cues: NormalizedCue[] = [];
+  for (let i = 0; i < entries.length; i++) {
+    const startTime = parseFloat(entries[i].startTime.toFixed(3));
+    const nextStart = i + 1 < entries.length ? entries[i + 1].startTime : null;
+    const rawGap = nextStart !== null && nextStart > startTime ? nextStart - startTime : 3.8;
+    const duration = parseFloat(Math.min(10.0, Math.max(0.8, rawGap)).toFixed(3));
+    const endTime = parseFloat((startTime + duration).toFixed(3));
+
+    cues.push({
+      startTime,
+      endTime,
+      duration,
+      textEn: entries[i].text,
+    });
+  }
+
+  return cues;
+}
+
+function scaleCuesToDuration(cues: NormalizedCue[], durationSeconds?: number): NormalizedCue[] {
+  if (!durationSeconds || !Number.isFinite(durationSeconds) || durationSeconds < 15 || cues.length < 4) {
+    return cues;
+  }
+  const totalWords = cues.reduce((sum, c) => sum + c.textEn.split(/\s+/).filter(Boolean).length, 0);
+  if (totalWords < 40) return cues;
+
+  const lastEnd = cues[cues.length - 1].endTime;
+  const targetSpan = Math.max(10, durationSeconds - 1.0);
+  const ratio = targetSpan / Math.max(1, lastEnd);
+  if (ratio >= 0.85 && ratio <= 1.15) return cues;
+
+  const clampedRatio = Math.min(2.2, Math.max(0.55, ratio));
+  let cursor = 0.5;
+  return cues.map((cue) => {
+    const scaledDur = parseFloat(
+      Math.min(8.5, Math.max(1.4, cue.duration * clampedRatio)).toFixed(3)
+    );
+    const startTime = parseFloat(cursor.toFixed(3));
+    const endTime = parseFloat((startTime + scaledDur).toFixed(3));
+    cursor = endTime + 0.12;
+    return {
+      ...cue,
+      startTime,
+      endTime,
+      duration: scaledDur,
+    };
+  });
+}
+
 /**
  * Deterministically segments authentic raw transcript text into natural sentences
  * with proportional spoken timestamps (~2.4 words/sec) and batch EN->VI translation.
  */
-async function buildDeterministicAlignedSubtitles(rawTranscript: string): Promise<AiGeneratedSubtitleItem[]> {
+async function buildDeterministicAlignedSubtitles(
+  rawTranscript: string,
+  durationSeconds?: number
+): Promise<AiGeneratedSubtitleItem[]> {
+  const timestampedCues = parseTimestampedTranscriptCues(rawTranscript);
+  if (timestampedCues) {
+    const normalized = normalizeSubtitlePipeline(timestampedCues, []);
+    const translated = await translateMissingVietnameseBatch(
+      normalized,
+      SERVER_SUBTITLE_TRANSLATE_OPTIONS
+    );
+    return translated.map((item, idx) => ({
+      id: idx + 1,
+      start: formatTimestampMs(item.startTime),
+      end: formatTimestampMs(item.endTime),
+      duration: item.duration,
+      english: item.textEn,
+      vietnamese: item.textVn,
+      dictationWord: extractDictationWord(item.textEn),
+      startSeconds: item.startTime,
+      isAiGenerated: false,
+    }));
+  }
+
   const cleanedLines = rawTranscript
     .replace(/\r\n/g, "\n")
     .replace(/\r/g, "\n")
@@ -61,7 +203,6 @@ async function buildDeterministicAlignedSubtitles(rawTranscript: string): Promis
 
   const sentenceChunks: string[] = [];
   for (const line of cleanedLines) {
-    // Split line by sentence terminators while keeping natural phrasing
     const parts = line
       .split(/(?<=[.!?])\s+/)
       .map((s) => s.trim())
@@ -93,8 +234,12 @@ async function buildDeterministicAlignedSubtitles(rawTranscript: string): Promis
     };
   });
 
-  const normalized = normalizeSubtitlePipeline(rawCues, []);
-  const translated = await translateMissingVietnameseBatch(normalized);
+  const scaledCues = scaleCuesToDuration(rawCues, durationSeconds);
+  const normalized = normalizeSubtitlePipeline(scaledCues, []);
+  const translated = await translateMissingVietnameseBatch(
+    normalized,
+    SERVER_SUBTITLE_TRANSLATE_OPTIONS
+  );
 
   return translated.map((item, idx) => ({
     id: idx + 1,
@@ -109,10 +254,6 @@ async function buildDeterministicAlignedSubtitles(rawTranscript: string): Promis
   }));
 }
 
-/**
- * Aligns an authentic `rawTranscript` into timed bilingual subtitles.
- * Throws `RawTranscriptRequiredError` if `rawTranscript` is empty/missing (never hallucinates from video title).
- */
 function splitTranscriptIntoChunks(raw: string, maxChars = 5500, maxChunks = 3): string[] {
   if (raw.length <= maxChars) return [raw];
   const chunks: string[] = [];
@@ -138,11 +279,33 @@ export async function generateAiSubtitlesForVideo({
   videoTitle,
   authorName = "YouTube Creator",
   rawTranscript,
+  durationSeconds,
 }: GenerateAiSubtitlesParams): Promise<AiGeneratedSubtitleItem[]> {
   void videoId;
   const cleanTranscript = rawTranscript?.trim() || "";
   if (cleanTranscript.length < 10) {
     throw new RawTranscriptRequiredError();
+  }
+
+  // Prefer exact genuine YouTube transcript drawer timestamps whenever pasted
+  const timestampedCues = parseTimestampedTranscriptCues(cleanTranscript);
+  if (timestampedCues) {
+    const normalized = normalizeSubtitlePipeline(timestampedCues, []);
+    const translated = await translateMissingVietnameseBatch(
+      normalized,
+      SERVER_SUBTITLE_TRANSLATE_OPTIONS
+    );
+    return translated.map((item, idx) => ({
+      id: idx + 1,
+      start: formatTimestampMs(item.startTime),
+      end: formatTimestampMs(item.endTime),
+      duration: item.duration,
+      english: item.textEn,
+      vietnamese: item.textVn,
+      dictationWord: extractDictationWord(item.textEn),
+      startSeconds: item.startTime,
+      isAiGenerated: false,
+    }));
   }
 
   const { getServerGeminiApiKey } = await import("@/infrastructure/security/aiGuard");
@@ -257,8 +420,12 @@ Requirements:
         }
       }
 
-      const normalized = normalizeSubtitlePipeline(allCues, allVnPairs);
-      const withVn = await translateMissingVietnameseBatch(normalized);
+      const scaled = scaleCuesToDuration(allCues, durationSeconds);
+      const normalized = normalizeSubtitlePipeline(scaled, allVnPairs);
+      const withVn = await translateMissingVietnameseBatch(
+        normalized,
+        SERVER_SUBTITLE_TRANSLATE_OPTIONS
+      );
       return withVn.map((item, idx) => ({
         id: idx + 1,
         start: formatTimestampMs(item.startTime),
@@ -273,5 +440,5 @@ Requirements:
     }
   }
 
-  return await buildDeterministicAlignedSubtitles(cleanTranscript);
+  return await buildDeterministicAlignedSubtitles(cleanTranscript, durationSeconds);
 }

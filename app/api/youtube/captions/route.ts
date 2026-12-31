@@ -67,8 +67,9 @@ async function getOrFetchCaptions(
   preferredLang?: string,
   includeAiPunctuation = false
 ): Promise<CaptionsFetchOutcome> {
-  const cacheKey = `${videoId}:${preferredLang || "default"}`;
-  const flightKey = `${cacheKey}:${includeAiPunctuation ? "ai" : "raw"}`;
+  const modeSuffix = includeAiPunctuation ? "ai" : "raw";
+  const cacheKey = `${videoId}:${preferredLang || "default"}:${modeSuffix}`;
+  const flightKey = cacheKey;
 
   const existing = inFlightCaptionsMap.get(flightKey);
   if (existing) {
@@ -166,8 +167,13 @@ async function handleCaptionsRequest(
   }
 
   const cleanLang = sanitizePreferredLang(preferredLang);
-  const cacheKey = `${videoId}:${cleanLang || "default"}`;
-  const cached = captionServerCache.get(cacheKey);
+  const modeSuffix = includeAiPunctuation ? "ai" : "raw";
+  const baseCacheKey = `${videoId}:${cleanLang || "default"}`;
+  const cacheKey = `${baseCacheKey}:${modeSuffix}`;
+  const aiCacheKey = `${baseCacheKey}:ai`;
+  const cached =
+    captionServerCache.get(cacheKey) ??
+    (!includeAiPunctuation ? captionServerCache.get(aiCacheKey) : undefined);
   if (!forceRefresh && cached && Date.now() < cached.expiresAt) {
     return NextResponse.json(cached.data, { headers: { "X-Cache": "HIT" } });
   }
@@ -175,7 +181,11 @@ async function handleCaptionsRequest(
   if (!forceRefresh) {
     try {
       const { sharedStore } = await import("@/infrastructure/cache/sharedStore");
-      const distributed = await sharedStore.get<CaptionsApiPayload>(`yt_captions_v2:${cacheKey}`);
+      const distributed =
+        (await sharedStore.get<CaptionsApiPayload>(`yt_captions_v2:${cacheKey}`)) ??
+        (!includeAiPunctuation
+          ? await sharedStore.get<CaptionsApiPayload>(`yt_captions_v2:${aiCacheKey}`)
+          : null);
       if (distributed && Array.isArray(distributed.subtitles) && distributed.subtitles.length > 0) {
         setCaptionCache(cacheKey, distributed, CACHE_TTL_MS);
         return NextResponse.json(distributed, { headers: { "X-Cache": "DISTRIBUTED_HIT" } });
@@ -184,7 +194,7 @@ async function handleCaptionsRequest(
   }
 
   // Wait on coalesced in-flight request if not forcing refresh
-  const flightKey = `${cacheKey}:${includeAiPunctuation ? "ai" : "raw"}`;
+  const flightKey = cacheKey;
   if (!forceRefresh && inFlightCaptionsMap.has(flightKey)) {
     try {
       const coalesced = await inFlightCaptionsMap.get(flightKey);

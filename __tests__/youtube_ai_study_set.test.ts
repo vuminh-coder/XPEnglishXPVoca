@@ -1,4 +1,8 @@
 import { POST } from "@/app/api/youtube/study-set/route";
+import {
+  generateHeuristicStudySet,
+  sampleSubtitlesEvenly,
+} from "@/features/myvideo/services/videoStudySetHelpers";
 import { batchSaveFlashcardsToNotebook } from "@/features/myvideo/services/videoAiStudySetService";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useUserStore } from "@/stores/userStore";
@@ -236,6 +240,43 @@ describe("YouTube AI Study Set Generator (Flashcards & Quiz Engine)", () => {
 
       const learned = useVocabularyStore.getState().learned;
       expect(learned.length).toBe(2);
+    });
+  });
+
+  describe("Study Set Helpers: Sampling & Heuristic Quality", () => {
+    it("samples long transcripts evenly from intro to conclusion up to maxItems", () => {
+      const longSubs = Array.from({ length: 120 }, (_, i) => ({
+        startTime: i * 5,
+        textEn: `Sentence number ${i} discussing English progress.`,
+      }));
+      const sampled = sampleSubtitlesEvenly(longSubs, 60);
+
+      expect(sampled.length).toBe(60);
+      expect(sampled[0].textEn).toContain("Sentence number 0");
+      expect(sampled[sampled.length - 1].textEn).toContain("Sentence number 119");
+      expect(sampled.some((s) => s.textEn.includes("Sentence number 60"))).toBe(true);
+    });
+
+    it("avoids fake /word/ IPA and fixed index 0 answers in heuristic study set fallback", () => {
+      const sampleSubs = [
+        { textEn: "Practice microservices orchestration across resilient clusters." },
+        { textEn: "Observability telemetry measures latency across production workloads." },
+        { textEn: "Determinism guarantees reproducible builds throughout software deployments." },
+        { textEn: "Clean architecture helps teams deliver reliable features every morning." },
+      ];
+
+      const set = generateHeuristicStudySet("vidStudyQuality1", "Architecture & Practice", sampleSubs);
+      expect(set.flashcards.length).toBeGreaterThanOrEqual(4);
+
+      const unknownCard = set.flashcards.find((c) => c.word.toLowerCase() === "microservices");
+      expect(unknownCard).toBeDefined();
+      expect(unknownCard?.phonetic).toBe("");
+
+      const knownCard = set.flashcards.find((c) => c.word.toLowerCase() === "practice");
+      expect(knownCard?.phonetic).toBe("/ˈpræk.tɪs/");
+
+      expect(set.quizzes.length).toBeGreaterThanOrEqual(3);
+      expect(set.quizzes.every((q) => q.correctAnswerIndex === 0)).toBe(false);
     });
   });
 });

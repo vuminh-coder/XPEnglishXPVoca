@@ -166,8 +166,7 @@ export const toeicLr202604Paper: ExamPaper = {
         options: [
           { key: "A", text: item.opts[0].text },
           { key: "B", text: item.opts[1].text },
-          { key: "C", text: item.opts[2].text },
-          { key: "D", text: "(Not Applicable in Part 2)" }
+          { key: "C", text: item.opts[2].text }
         ] as any,
         correctAnswer: item.a as any,
         explanation: item.exp

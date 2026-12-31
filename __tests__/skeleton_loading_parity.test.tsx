@@ -237,4 +237,174 @@ describe("Loading & Skeleton Parity Suite (All 55 Routes)", () => {
     expect(verify.container.querySelectorAll(".rounded-full.bg-surface.border-theme").length).toBe(0);
     verify.unmount();
   });
+
+  it("11. Audited route & feature skeletons have zero solid white/pale shimmer blocks and preserve 1:1 structural wrappers", async () => {
+    const assertCleanShimmers = (container: HTMLElement, label: string) => {
+      const shimmers = Array.from(container.querySelectorAll('[class*="animate-shimmer"]'));
+      expect(shimmers.length, `${label} should render shimmer bones`).toBeGreaterThan(0);
+      for (const el of shimmers) {
+        expect(el.className, `${label} leaked pale surface fill onto shimmer`).not.toMatch(
+          /\bbg-(?:surface(?:-input|-hover)?|canvas-subtle|brand-tint|amber-tint|crimson-tint)\b/
+        );
+        expect(el.className, `${label} leaked opaque bg-white onto shimmer`).not.toMatch(
+          /\bbg-white(?!\/)/
+        );
+      }
+    };
+
+    const [
+      { default: GamesLoading },
+      { default: PvpLoading },
+      { default: RoomsLoading },
+      { default: MyVocabLoadingPage },
+      { default: OnboardingLoading },
+      { default: AdminLoading },
+      { default: ShopLoading },
+      { default: PremiumLoading },
+      { default: PremiumCheckoutLoading },
+      { default: PremiumPrivacyLoading },
+      { default: PremiumTermsLoading },
+      { default: PrivacyLoading },
+      { default: TermsLoading },
+      { default: CommunityLoading },
+      { default: FriendsLoading },
+      { default: GroupsLoading },
+      { default: LeaderboardLoading },
+      { default: DashboardLoading },
+      { default: ProfileLoading },
+      { default: AchievementsLoading },
+      { default: SettingsLoading },
+      { default: AnalyticsLoading },
+      { default: RoadmapLoading },
+      { default: StudyLoading },
+      { default: ReviewLoading },
+      { default: VocabDetailLoading },
+      { default: VocabularyResultLoading },
+      { default: GrammarLoading },
+      { default: GrammarDetailLoading },
+      { default: ReadingLoading },
+      { default: ReadingPracticeLoading },
+      { default: AiHubLoading },
+      { default: AiConvLoading },
+      { default: AiResultLoading },
+      { default: LoadingSpinner },
+      { DictationWorkspaceLoadingSkeleton },
+      { ShadowingSentenceLoadingSkeleton },
+      { ReadingDictionarySkeleton },
+      { LeaderboardAsideSkeleton },
+      { ExamPrepSkeleton },
+    ] = await Promise.all([
+      import("@/app/(dashboard)/study/games/loading"),
+      import("@/app/(dashboard)/study/pvp/loading"),
+      import("@/app/(dashboard)/study/rooms/loading"),
+      import("@/app/(dashboard)/myvocab/loading"),
+      import("@/app/(dashboard)/onboarding/loading"),
+      import("@/app/(dashboard)/admin/loading"),
+      import("@/app/(dashboard)/shop/loading"),
+      import("@/app/(dashboard)/premium/loading"),
+      import("@/app/(dashboard)/premium/checkout/loading"),
+      import("@/app/(dashboard)/premium/privacy/loading"),
+      import("@/app/(dashboard)/premium/terms/loading"),
+      import("@/app/privacy/loading"),
+      import("@/app/terms/loading"),
+      import("@/app/(dashboard)/community/loading"),
+      import("@/app/(dashboard)/community/friends/loading"),
+      import("@/app/(dashboard)/community/groups/loading"),
+      import("@/app/(dashboard)/community/leaderboard/loading"),
+      import("@/app/(dashboard)/dashboard/loading"),
+      import("@/app/(dashboard)/profile/loading"),
+      import("@/app/(dashboard)/profile/achievements/loading"),
+      import("@/app/(dashboard)/settings/loading"),
+      import("@/app/(dashboard)/analytics/loading"),
+      import("@/app/(dashboard)/roadmap/loading"),
+      import("@/app/(dashboard)/study/loading"),
+      import("@/app/(dashboard)/review/loading"),
+      import("@/app/(dashboard)/vocabulary/[id]/loading"),
+      import("@/app/(dashboard)/vocabulary/result/loading"),
+      import("@/app/(dashboard)/study/grammar/loading"),
+      import("@/app/(dashboard)/study/grammar/[id]/loading"),
+      import("@/app/(dashboard)/study/reading/loading"),
+      import("@/app/(dashboard)/study/reading/[id]/loading"),
+      import("@/app/(dashboard)/ai/loading"),
+      import("@/app/(dashboard)/ai/conversation/loading"),
+      import("@/app/(dashboard)/ai/conversation/result/loading"),
+      import("@/shared/components/feedback/LoadingSpinner"),
+      import("@/features/listening/components/LoadingSkeletons"),
+      import("@/features/shadowing/components/LoadingSkeletons"),
+      import("@/features/reading/components/skeletons/ReadingStudioWorkspaceSkeleton"),
+      import("@/features/community/components/skeletons/LeaderboardAsideSkeleton"),
+      import("@/features/exam-prep/components/ExamPrepSkeleton"),
+    ]);
+
+    const games = render(<GamesLoading />);
+    expect(games.container.querySelector("dl.grid-cols-2.sm\\:grid-cols-4")).toBeTruthy();
+    expect(games.container.querySelector(".bg-surface-input")).toBeTruthy();
+    assertCleanShimmers(games.container, "GamesLoading");
+    games.unmount();
+
+    const shop = render(<ShopLoading />);
+    expect(shop.container.innerHTML).toContain("2xl:max-w-[1760px]");
+    expect(shop.container.querySelector(".h-8.w-56")).toBeNull();
+    assertCleanShimmers(shop.container, "ShopLoading");
+    shop.unmount();
+
+    const myvocab = render(<MyVocabLoadingPage />);
+    expect(myvocab.container.querySelector(".bg-surface-input")).toBeTruthy();
+    assertCleanShimmers(myvocab.container, "MyVocabLoading");
+    myvocab.unmount();
+
+    for (const [label, node] of [
+      ["CommunityLoading", <CommunityLoading key="comm" />],
+      ["FriendsLoading", <FriendsLoading key="fr" />],
+      ["GroupsLoading", <GroupsLoading key="grp" />],
+      ["LeaderboardLoading", <LeaderboardLoading key="lb" />],
+    ] as const) {
+      const rendered = render(node);
+      expect(rendered.container.querySelector(".bg-navbar.sticky.lg\\:hidden")).toBeTruthy();
+      assertCleanShimmers(rendered.container, label);
+      rendered.unmount();
+    }
+
+    for (const [label, node] of [
+      ["PvpLoading", <PvpLoading key="pvp" />],
+      ["RoomsLoading", <RoomsLoading key="rooms" />],
+      ["OnboardingLoading", <OnboardingLoading key="onb" />],
+      ["AdminLoading", <AdminLoading key="adm" />],
+      ["PremiumLoading", <PremiumLoading key="prem" />],
+      ["PremiumCheckoutLoading", <PremiumCheckoutLoading key="pchk" />],
+      ["PremiumPrivacyLoading", <PremiumPrivacyLoading key="ppriv" />],
+      ["PremiumTermsLoading", <PremiumTermsLoading key="pterm" />],
+      ["PrivacyLoading", <PrivacyLoading key="priv" />],
+      ["TermsLoading", <TermsLoading key="terms" />],
+      ["DashboardLoading", <DashboardLoading key="dash" />],
+      ["ProfileLoading", <ProfileLoading key="prof" />],
+      ["AchievementsLoading", <AchievementsLoading key="ach" />],
+      ["SettingsLoading", <SettingsLoading key="set" />],
+      ["AnalyticsLoading", <AnalyticsLoading key="ana" />],
+      ["RoadmapLoading", <RoadmapLoading key="road" />],
+      ["StudyLoading", <StudyLoading key="study" />],
+      ["ReviewLoading", <ReviewLoading key="rev" />],
+      ["VocabDetailLoading", <VocabDetailLoading key="vd" />],
+      ["VocabularyResultLoading", <VocabularyResultLoading key="vres" />],
+      ["GrammarLoading", <GrammarLoading key="gram" />],
+      ["GrammarDetailLoading", <GrammarDetailLoading key="gramd" />],
+      ["ReadingLoading", <ReadingLoading key="read" />],
+      ["ReadingPracticeLoading", <ReadingPracticeLoading key="readp" />],
+      ["AiHubLoading", <AiHubLoading key="ai" />],
+      ["AiConvLoading", <AiConvLoading key="aic" />],
+      ["AiResultLoading", <AiResultLoading key="air" />],
+      ["LoadingSpinner", <LoadingSpinner key="spin" />],
+      ["DictationWorkspaceLoadingSkeleton", <DictationWorkspaceLoadingSkeleton key="dict" />],
+      ["ShadowingSentenceLoadingSkeleton", <ShadowingSentenceLoadingSkeleton key="shad" />],
+      ["ReadingDictionarySkeleton", <ReadingDictionarySkeleton key="rdict" />],
+      ["LeaderboardAsideSkeleton", <LeaderboardAsideSkeleton key="lba" />],
+      ["ExamWorkspaceSpeaking", <ExamPrepSkeleton key="exsp" mode="WORKSPACE" skill="SPEAKING" />],
+      ["ExamWorkspaceWriting", <ExamPrepSkeleton key="exwr" mode="WORKSPACE" skill="WRITING" />],
+      ["ExamResultSkeleton", <ExamPrepSkeleton key="exres" mode="REPORT" />],
+    ] as const) {
+      const rendered = render(node);
+      assertCleanShimmers(rendered.container, label);
+      rendered.unmount();
+    }
+  });
 });

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Search } from "lucide-react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 
 const CATEGORY_TABS = [
   "Tất cả bài đọc",
@@ -25,7 +25,7 @@ export function ReadingHeaderSkeleton() {
             Đọc hiểu
           </h1>
           <span aria-busy="true" className="inline-flex items-center">
-            <ShimmerBox className="h-4 w-24 rounded-full opacity-75" />
+            <ShimmerText className="h-4 w-24 rounded-full" />
           </span>
         </div>
       </div>
@@ -57,7 +57,7 @@ export function ReadingHeaderSkeleton() {
               className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-theme pointer-events-none"
               aria-hidden="true"
             />
-            <ShimmerBox className="h-3.5 w-32 rounded" />
+            <ShimmerText className="h-3.5 w-32" />
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { YouTubeVideoItem } from "@/stores/videoStore";
+import { YouTubeVideoItem, extractYouTubeStartTimestamp } from "@/stores/videoStore";
 import { calculateCharacterWeightedWordIndex } from "@/features/listening/services/youtubeSubtitleParser";
 
 /**
@@ -21,6 +21,8 @@ const ALLOWED_YT_ORIGINS = new Set([
 export interface UseYouTubePlayerSyncProps {
   activeVideo: YouTubeVideoItem | null;
   currentSubIndex?: number;
+  initialSyncOffset?: number;
+  onSyncOffsetChange?: (offsetSec: number) => void;
   onSubIndexChange?: (index: number) => void;
   onNewSubtitleCaptured?: (rawItem: any) => void;
   addToast: (toast: { type: "info" | "success" | "warning" | "error"; title: string; message: string }) => void;
@@ -29,6 +31,8 @@ export interface UseYouTubePlayerSyncProps {
 export function useYouTubePlayerSync({
   activeVideo,
   currentSubIndex,
+  initialSyncOffset = 0,
+  onSyncOffsetChange,
   onSubIndexChange,
   onNewSubtitleCaptured,
   addToast,
@@ -42,13 +46,16 @@ export function useYouTubePlayerSync({
   const lastSeekTimestampRef = useRef<number>(0);
   const targetSeekTimeRef = useRef<number>(-1);
   const lastAppliedSpeedRef = useRef<number>(1.0);
+  const keepaliveTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Callback refs to avoid stale closures in sync loop
   const onSubIndexChangeRef = useRef(onSubIndexChange);
   const onNewSubtitleCapturedRef = useRef(onNewSubtitleCaptured);
+  const currentSubIndexRef = useRef(currentSubIndex);
   useEffect(() => {
     onSubIndexChangeRef.current = onSubIndexChange;
     onNewSubtitleCapturedRef.current = onNewSubtitleCaptured;
+    currentSubIndexRef.current = currentSubIndex;
   });
 
   // Playback States
@@ -60,7 +67,7 @@ export function useYouTubePlayerSync({
   const [activeWordIndex, setActiveWordIndex] = useState<number>(0);
   const [isCueSpeaking, setIsCueSpeaking] = useState<boolean>(false);
   const [loadedChunkCount, setLoadedChunkCount] = useState<number>(1);
-  const [subtitleSyncOffset, setSubtitleSyncOffset] = useState<number>(0.0);
+  const [subtitleSyncOffset, setSubtitleSyncOffsetState] = useState<number>(initialSyncOffset);
 
   // Refs for real-time sync loop — consolidated single effect to sync all refs
   const subtitleSyncOffsetRef = useRef(subtitleSyncOffset);
@@ -77,7 +84,24 @@ export function useYouTubePlayerSync({
     loadedChunkCountRef.current = loadedChunkCount;
   });
 
-  // YouTube PostMessage command helper
+  // Load persisted per-video sync offset whenever active video changes
+  useEffect(() => {
+    const normalized = Math.max(-5, Math.min(5, Math.round((initialSyncOffset || 0) * 10) / 10));
+    subtitleSyncOffsetRef.current = normalized;
+    setSubtitleSyncOffsetState(normalized);
+  }, [activeVideo?.id, initialSyncOffset]);
+
+  const setSubtitleSyncOffset = useCallback(
+    (nextValue: number) => {
+      const clamped = Math.max(-5, Math.min(5, Math.round(nextValue * 10) / 10));
+      subtitleSyncOffsetRef.current = clamped;
+      setSubtitleSyncOffsetState(clamped);
+      onSyncOffsetChange?.(clamped);
+    },
+    [onSyncOffsetChange]
+  );
+
+  // YouTube PostMessage command & widget handshake helpers
   const sendYtCommand = useCallback((func: string, args: any[] = []) => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
       iframeRef.current.contentWindow.postMessage(
@@ -87,10 +111,58 @@ export function useYouTubePlayerSync({
     }
   }, []);
 
-  // Re-apply playback speed cleanly whenever active video switches
+  const sendListeningPing = useCallback(() => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage(
+        JSON.stringify({ event: "listening", id: 1, channel: "widget" }),
+        "https://www.youtube.com"
+      );
+    } catch {}
+  }, []);
+
+  const startListeningKeepalive = useCallback(() => {
+    if (keepaliveTimerRef.current) {
+      clearInterval(keepaliveTimerRef.current);
+      keepaliveTimerRef.current = null;
+    }
+    if (!iframeRef.current || !activeVideo?.id) return;
+
+    sendListeningPing();
+    keepaliveTimerRef.current = setInterval(() => {
+      if (ytListenerRegisteredRef.current) {
+        if (keepaliveTimerRef.current) {
+          clearInterval(keepaliveTimerRef.current);
+          keepaliveTimerRef.current = null;
+        }
+        return;
+      }
+      sendListeningPing();
+    }, 300);
+  }, [activeVideo?.id, sendListeningPing]);
+
+  const handleIframeReady = useCallback(() => {
+    ytListenerRegisteredRef.current = false;
+    startListeningKeepalive();
+  }, [startListeningKeepalive]);
+
+  // Reset timeline & re-apply handshake cleanly whenever active video switches
   useEffect(() => {
+    const startSec = activeVideo?.youtubeUrl
+      ? extractYouTubeStartTimestamp(activeVideo.youtubeUrl)
+      : 0;
     lastAppliedSpeedRef.current = 1.0;
-  }, [activeVideo?.id]);
+    ytListenerRegisteredRef.current = false;
+    ytPlayerTimeRef.current = startSec;
+    currentTimeRef.current = startSec;
+    ytPlayerStateRef.current = -1;
+    ytTimeLastUpdatedRef.current = -1;
+    targetSeekTimeRef.current = -1;
+    isPlayingRef.current = false;
+    setIsPlaying(false);
+    setCurrentTime(startSec);
+  }, [activeVideo?.id, activeVideo?.youtubeUrl]);
 
   const flushInterpolatedTime = useCallback((now: number) => {
     const isActivelyAdvancing =
@@ -126,6 +198,9 @@ export function useYouTubePlayerSync({
       lastSeekTimestampRef.current = Date.now();
       targetSeekTimeRef.current = targetSub.startTime;
 
+      if (!ytListenerRegisteredRef.current) {
+        sendListeningPing();
+      }
       sendYtCommand("seekTo", [targetSub.startTime, true]);
       sendYtCommand("playVideo");
       if (playbackSpeedRef.current !== 1.0) {
@@ -135,7 +210,7 @@ export function useYouTubePlayerSync({
       isPlayingRef.current = true;
       setIsPlaying(true);
     },
-    [activeVideo, sendYtCommand]
+    [activeVideo, sendYtCommand, sendListeningPing]
   );
 
   const jumpToRandomSubtitle = useCallback(() => {
@@ -159,6 +234,9 @@ export function useYouTubePlayerSync({
       isPlayingRef.current = false;
       setIsPlaying(false);
     } else {
+      if (!ytListenerRegisteredRef.current) {
+        sendListeningPing();
+      }
       sendYtCommand("playVideo");
       if (playbackSpeedRef.current !== 1.0) {
         sendYtCommand("setPlaybackRate", [playbackSpeedRef.current]);
@@ -168,7 +246,7 @@ export function useYouTubePlayerSync({
       setIsPlaying(true);
       ytTimeLastUpdatedRef.current = now;
     }
-  }, [sendYtCommand, flushInterpolatedTime]);
+  }, [sendYtCommand, sendListeningPing, flushInterpolatedTime]);
 
   const pauseVideo = useCallback(() => {
     const now = typeof performance !== "undefined" ? performance.now() : Date.now();
@@ -225,11 +303,19 @@ export function useYouTubePlayerSync({
   // YouTube postMessage handshake & state listener with origin & source validation
   useEffect(() => {
     const parseYtState = (val: any): number | null => {
-      if (typeof val === "number") return val;
-      if (typeof val === "string" && !isNaN(Number(val))) return Number(val);
-      if (val && typeof val.playerState === "number") return val.playerState;
-      if (val && typeof val.playerState === "string" && !isNaN(Number(val.playerState))) {
-        return Number(val.playerState);
+      if (typeof val === "number" && Number.isFinite(val)) return val;
+      if (typeof val === "string") {
+        const trimmed = val.trim();
+        if (trimmed !== "" && !isNaN(Number(trimmed))) return Number(trimmed);
+      }
+      if (val && typeof val === "object") {
+        if (typeof val.playerState === "number" && Number.isFinite(val.playerState)) {
+          return val.playerState;
+        }
+        if (typeof val.playerState === "string") {
+          const trimmed = val.playerState.trim();
+          if (trimmed !== "" && !isNaN(Number(trimmed))) return Number(trimmed);
+        }
       }
       return null;
     };
@@ -247,6 +333,20 @@ export function useYouTubePlayerSync({
       try {
         const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
         const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+
+        if (data?.event === "onReady") {
+          ytListenerRegisteredRef.current = true;
+          if (targetSeekTimeRef.current >= 0) {
+            sendYtCommand("seekTo", [targetSeekTimeRef.current, true]);
+          }
+          if (isPlayingRef.current) {
+            sendYtCommand("playVideo");
+            if (playbackSpeedRef.current !== 1.0) {
+              lastAppliedSpeedRef.current = playbackSpeedRef.current;
+              sendYtCommand("setPlaybackRate", [playbackSpeedRef.current]);
+            }
+          }
+        }
 
         const state = parseYtState(data?.info) ?? parseYtState(data);
         if (state !== null) {
@@ -312,29 +412,19 @@ export function useYouTubePlayerSync({
     return () => window.removeEventListener("message", handleYTMessage);
   }, [sendYtCommand, flushInterpolatedTime]);
 
-  // Register YouTube listener with keepalive handshake
+  // Register YouTube listener with keepalive handshake whenever activeVideo or mounted iframe becomes ready
   useEffect(() => {
-    if (!iframeRef.current || !activeVideo) return;
-    ytListenerRegisteredRef.current = false;
-
-    const sendListeningPing = () => {
-      try {
-        iframeRef.current?.contentWindow?.postMessage(
-          JSON.stringify({ event: "listening", id: "yt-player" }),
-          "https://www.youtube.com"
-        );
-      } catch {}
-    };
-
-    sendListeningPing();
-    const keepalive = setInterval(() => {
-      if (!ytListenerRegisteredRef.current) {
-        sendListeningPing();
+    if (!activeVideo?.id) return;
+    if (iframeRef.current) {
+      startListeningKeepalive();
+    }
+    return () => {
+      if (keepaliveTimerRef.current) {
+        clearInterval(keepaliveTimerRef.current);
+        keepaliveTimerRef.current = null;
       }
-    }, 1000);
-
-    return () => clearInterval(keepalive);
-  }, [activeVideo?.id]);
+    };
+  }, [activeVideo?.id, startListeningKeepalive]);
 
   // Real-time synchronization loop without 28.6Hz React full-page currentTime re-render storms
   useEffect(() => {
@@ -365,9 +455,10 @@ export function useYouTubePlayerSync({
         }
 
         // 1. Sentence loop runs against real audio `nextTime` BEFORE +400ms lookahead can advance activeSubIndex
+        const liveCurrentSub = currentSubIndexRef.current;
         const targetLoopIdx =
-          typeof currentSubIndex === "number" && currentSubIndex >= 0
-            ? currentSubIndex
+          typeof liveCurrentSub === "number" && liveCurrentSub >= 0
+            ? liveCurrentSub
             : activeSubIndexRef.current;
         const loopCue = subs[targetLoopIdx];
 
@@ -500,10 +591,11 @@ export function useYouTubePlayerSync({
     return () => {
       if (timer) clearInterval(timer);
     };
-  }, [activeVideo?.id, activeVideo?.subtitles, isLoopingSentence, currentSubIndex, sendYtCommand]);
+  }, [activeVideo?.id, activeVideo?.subtitles, isLoopingSentence, sendYtCommand]);
 
   return {
     iframeRef,
+    handleIframeReady,
     isPlaying,
     setIsPlaying,
     isLoopingSentence,

@@ -67,12 +67,12 @@ export function EditorialTileSkeleton({
         <ShimmerBox className="h-3 w-28 rounded-full" />
         <div className="space-y-1.5">
           <ShimmerBox className="h-3.5 w-full rounded-md" />
-          <ShimmerBox className="h-3.5 w-4/5 rounded-md opacity-75" />
+          <ShimmerBox className="h-3.5 w-4/5 rounded-md" />
         </div>
-        <ShimmerBox className="h-3 w-20 rounded-full opacity-75" />
+        <ShimmerBox className="h-3 w-20 rounded-full" />
         {includeActionsRow && (
           <div className="pt-0.5 flex items-center justify-between gap-2">
-            <ShimmerBox className="h-3 w-16 rounded-full opacity-75" />
+            <ShimmerBox className="h-3 w-16 rounded-full" />
             <ShimmerBox className="h-3 w-14 rounded-full bg-brand/20" />
           </div>
         )}
@@ -157,7 +157,7 @@ export function EditorialMediaTile({
               </span>
             ) : isCompleted ? (
               <span
-                className="ml-auto inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 font-semibold shrink-0"
+                className="ml-auto inline-flex items-center gap-0.5 text-emerald-text font-semibold shrink-0"
                 title="Đã hoàn thành"
               >
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -166,7 +166,7 @@ export function EditorialMediaTile({
             ) : (
               inProgressText && (
                 <span
-                  className="ml-auto inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-semibold shrink-0 tabular-nums"
+                  className="ml-auto inline-flex items-center gap-0.5 text-amber-text font-semibold shrink-0 tabular-nums"
                   title={`Đang học · ${inProgressText}`}
                 >
                   <span className="hidden sm:inline">Đang học · {inProgressText}</span>

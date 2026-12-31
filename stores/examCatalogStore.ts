@@ -11,6 +11,7 @@ import {
   normalizeExamCategorySlug,
   pickExamPaperCatalogCard,
 } from "@/features/exam-prep/data/examCatalogTaxonomy";
+import { mergeDbQuestionsWithMock } from "@/features/exam-prep/utils/examQuestionMerger";
 import {
   ExamResultSummary,
   UserExamAnswers,
@@ -244,6 +245,7 @@ export interface ExamCatalogFilters {
   searchQuery: string;
   configMode: "PRESET" | "AI_GEN";
   activeSkills: SkillType[];
+  aiExamType: "TOEIC" | "IELTS";
   aiTopic: string;
   aiTargetScore: string;
   aiQuestionCount: number;
@@ -256,6 +258,7 @@ export const DEFAULT_EXAM_FILTERS: ExamCatalogFilters = {
   searchQuery: "",
   configMode: "PRESET",
   activeSkills: ["LISTENING", "READING", "SPEAKING", "WRITING"],
+  aiExamType: "TOEIC",
   aiTopic: "Business & Travel",
   aiTargetScore: "700+",
   aiQuestionCount: 20,
@@ -361,6 +364,7 @@ interface ExamCatalogStoreState {
   setConfigMode: (mode: "PRESET" | "AI_GEN") => void;
   setActiveSkills: (skills: SkillType[]) => void;
   toggleSkill: (skill: SkillType) => void;
+  setAiExamType: (examType: "TOEIC" | "IELTS") => void;
   setAiTopic: (topic: string) => void;
   setAiTargetScore: (score: string) => void;
   setAiQuestionCount: (count: number) => void;
@@ -823,13 +827,14 @@ export const useExamCatalogStore = create<ExamCatalogStoreState>((set, get) => (
         if (res.ok) {
           const data = await res.json();
           if (data?.exam) {
+            const incomingQuestions =
+              Array.isArray(data.exam.questions) && data.exam.questions.length > 0
+                ? mergeDbQuestionsWithMock(data.exam.questions, mockMatch)
+                : mockMatch?.questions || [];
             const resolvedPaper: ExamPaper = {
               ...mockMatch,
               ...data.exam,
-              questions:
-                data.exam.questions && data.exam.questions.length > 0
-                  ? data.exam.questions
-                  : mockMatch?.questions || [],
+              questions: incomingQuestions,
             };
             const now = Date.now();
             set((state) => ({
@@ -994,6 +999,15 @@ export const useExamCatalogStore = create<ExamCatalogStoreState>((set, get) => (
         },
       };
     }),
+
+  setAiExamType: (examType) =>
+    set((state) => ({
+      filters: {
+        ...state.filters,
+        aiExamType: examType,
+        aiTargetScore: examType === "IELTS" ? "Band 7.0" : "700+",
+      },
+    })),
 
   setAiTopic: (topic) =>
     set((state) => ({ filters: { ...state.filters, aiTopic: topic } })),

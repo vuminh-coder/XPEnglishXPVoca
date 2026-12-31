@@ -68,6 +68,7 @@ export interface MyVideoSessionState {
   selectedCategory: string;
   selectedFilter: MyVideoFilterType;
   videoExercisePositions: Record<string, number>;
+  subtitleSyncOffsetsByVideo: Record<string, number>;
 }
 
 export const DEFAULT_MYVIDEO_SESSION: MyVideoSessionState = {
@@ -78,6 +79,7 @@ export const DEFAULT_MYVIDEO_SESSION: MyVideoSessionState = {
   selectedCategory: "Tất cả",
   selectedFilter: "all",
   videoExercisePositions: {},
+  subtitleSyncOffsetsByVideo: {},
 };
 
 export interface CachedMyVideoEntry<T> {
@@ -265,6 +267,37 @@ export function getMyVideosStorageKey(userId?: string | null): string {
 function getDeletedVideosStorageKey(userId?: string | null): string {
   const uid = userId?.trim() || "guest";
   return `xp_voca_my_videos_deleted_${uid}`;
+}
+
+function getSyncOffsetsStorageKey(userId?: string | null): string {
+  const uid = userId?.trim() || "guest";
+  return `xp_voca_myvideo_sync_offsets_${uid}`;
+}
+
+function readSyncOffsetsFromStorage(userId?: string | null): Record<string, number> {
+  if (typeof window === "undefined" || typeof localStorage?.getItem !== "function") return {};
+  try {
+    const raw = localStorage.getItem(getSyncOffsetsStorageKey(userId));
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const clean: Record<string, number> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (typeof v === "number" && Number.isFinite(v)) {
+        clean[k] = Math.max(-5, Math.min(5, Math.round(v * 10) / 10));
+      }
+    }
+    return clean;
+  } catch {
+    return {};
+  }
+}
+
+function writeSyncOffsetsToStorage(userId: string, offsets: Record<string, number>) {
+  if (typeof window === "undefined" || typeof localStorage?.setItem !== "function") return;
+  try {
+    localStorage.setItem(getSyncOffsetsStorageKey(userId), JSON.stringify(offsets));
+  } catch {}
 }
 
 export function clearUserMyVideoLocalStorage(userId?: string | null): void {
@@ -476,6 +509,7 @@ interface VideoState {
   setSession: (session: Partial<MyVideoSessionState>) => void;
   resetSession: () => void;
   setVideoExercisePosition: (videoId: string, subIndex: number) => void;
+  setVideoSyncOffset: (videoId: string, offsetSec: number) => void;
 }
 
 export const useVideoStore = create<VideoState>((set, get) => {
@@ -609,10 +643,18 @@ export const useVideoStore = create<VideoState>((set, get) => {
           MYVIDEO_CARDS_SESSION_KEY
         )
       );
+      const storedOffsets = readSyncOffsetsFromStorage(get().activeUserId);
       set((state) => ({
         hasClientHydratedSession: true,
         workspaceEntryByKey: { ...wsMap, ...state.workspaceEntryByKey },
         cardsEntryByKey: { ...cardsMap, ...state.cardsEntryByKey },
+        session: {
+          ...state.session,
+          subtitleSyncOffsetsByVideo: {
+            ...storedOffsets,
+            ...state.session.subtitleSyncOffsetsByVideo,
+          },
+        },
       }));
     },
 
@@ -719,6 +761,11 @@ export const useVideoStore = create<VideoState>((set, get) => {
       if (typeof window !== "undefined") {
         removeSessionSwr(MYVIDEO_WORKSPACE_SESSION_KEY);
         removeSessionSwr(MYVIDEO_CARDS_SESSION_KEY);
+        try {
+          if (typeof localStorage?.removeItem === "function") {
+            localStorage.removeItem(getSyncOffsetsStorageKey(uid));
+          }
+        } catch {}
       }
       set({
         activeUserId: uid,
@@ -772,18 +819,49 @@ export const useVideoStore = create<VideoState>((set, get) => {
       }
     },
 
+    setVideoSyncOffset: (videoId, offsetSec) => {
+      if (!videoId) return;
+      const clamped = Math.max(-5, Math.min(5, Math.round(offsetSec * 10) / 10));
+      const uid = get().activeUserId || "guest";
+      set((state) => {
+        const nextOffsets = { ...state.session.subtitleSyncOffsetsByVideo };
+        if (clamped === 0) {
+          delete nextOffsets[videoId];
+        } else {
+          nextOffsets[videoId] = clamped;
+        }
+        writeSyncOffsetsToStorage(uid, nextOffsets);
+        return {
+          session: {
+            ...state.session,
+            subtitleSyncOffsetsByVideo: nextOffsets,
+          },
+        };
+      });
+    },
+
     loadSavedVideos: (userId) => {
       const uid = userId?.trim() || get().activeUserId || "guest";
       const isSwitchingUser = uid !== get().activeUserId;
       const deletedIds = readDeletedIds(uid);
+      const storedOffsets = readSyncOffsetsFromStorage(uid);
       if (isSwitchingUser) {
         set({
           activeUserId: uid,
           deletedVideoIds: deletedIds,
-          session: { ...DEFAULT_MYVIDEO_SESSION },
+          session: { ...DEFAULT_MYVIDEO_SESSION, subtitleSyncOffsetsByVideo: storedOffsets },
         });
       } else {
-        set({ deletedVideoIds: deletedIds });
+        set((state) => ({
+          deletedVideoIds: deletedIds,
+          session: {
+            ...state.session,
+            subtitleSyncOffsetsByVideo: {
+              ...storedOffsets,
+              ...state.session.subtitleSyncOffsetsByVideo,
+            },
+          },
+        }));
       }
 
       if (typeof window !== "undefined") {

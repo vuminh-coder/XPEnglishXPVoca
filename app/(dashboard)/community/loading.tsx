@@ -1,5 +1,6 @@
 import React from "react";
 import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
+import { AppTopHeaderSkeleton } from "@/shared/components/feedback/AppTopHeaderSkeleton";
 import { CommunityHeaderSkeleton } from "@/features/community/components/CommunitySkeletonParts";
 import {
   CommunityFeedPostsSkeleton,
@@ -14,6 +15,12 @@ export default function CommunityFeedLoading() {
       aria-busy="true"
       aria-label="Đang tải bảng tin cộng đồng"
     >
+      <AppTopHeaderSkeleton
+        className="lg:hidden"
+        showGamificationStats={false}
+        showMobileSearch={false}
+        rightMobilePillWidth="w-9 rounded-full"
+      />
       <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
         <CommunityHeaderSkeleton titleWidth="w-56" actionWidth="w-40" />
 
@@ -24,7 +31,10 @@ export default function CommunityFeedLoading() {
               <ShimmerBox className="h-3.5 w-36 rounded" />
               <div className="flex items-start gap-3">
                 <ShimmerCircle size="w-9 h-9" />
-                <ShimmerBox className="h-[4.375rem] flex-1 rounded-xl border border-theme" />
+                <div className="h-[4.375rem] flex-1 rounded-xl border border-theme bg-surface-input p-3 space-y-2">
+                  <ShimmerBox className="h-3.5 w-52 max-w-full rounded" />
+                  <ShimmerBox className="h-3 w-36 max-w-full rounded" />
+                </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 pl-0 sm:pl-12">
                 <div className="flex flex-wrap gap-2">

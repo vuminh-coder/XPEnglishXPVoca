@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 import { ListeningCategoryChipsSkeleton } from "./ListeningCategoryChipsSkeleton";
 
 export interface ListeningToolbarSkeletonProps {
@@ -25,7 +25,7 @@ export function ListeningToolbarSkeleton({ variant }: ListeningToolbarSkeletonPr
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
         <div className="h-9 flex-1 md:max-w-md rounded-full bg-surface-input border border-theme px-4 flex items-center gap-2.5">
           <Search className="w-4 h-4 text-muted-theme shrink-0" aria-hidden="true" />
-          <ShimmerBox className="h-3.5 w-48 max-w-full rounded" />
+          <ShimmerText className="h-3.5 w-48 max-w-full" />
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap shrink-0">
@@ -44,7 +44,7 @@ export function ListeningToolbarSkeleton({ variant }: ListeningToolbarSkeletonPr
 
           <div className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-theme bg-surface-input shrink-0">
             <SlidersHorizontal className="w-3.5 h-3.5 text-muted-theme shrink-0" aria-hidden="true" />
-            <ShimmerBox className="h-3.5 w-20 rounded" />
+            <ShimmerText className="h-3.5 w-20" />
           </div>
         </div>
       </div>

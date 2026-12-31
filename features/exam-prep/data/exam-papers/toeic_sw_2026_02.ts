@@ -316,6 +316,8 @@ In conclusion, leveraging modern cloud collaboration tools for permanent remote 
       section: "WRITING",
       imageUrl: "https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=800&q=80",
       writingPrompt: "Write ONE sentence based on the picture using the two provided words: assemble / robotic",
+      minWordCount: 8,
+      sampleEssay: "Automated robotic arms assemble precision electronic components on the high-tech factory conveyor belt.",
       questionText: "Question 12 (Writing Q1): Write a grammatical sentence using the words 'assemble' and 'robotic'.",
       options: [
             { key: "A", text: "Check grammar rules" },
@@ -336,6 +338,8 @@ In conclusion, leveraging modern cloud collaboration tools for permanent remote 
       section: "WRITING",
       imageUrl: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80",
       writingPrompt: "Write ONE sentence based on the picture using the two provided words: wear / while",
+      minWordCount: 8,
+      sampleEssay: "The laboratory researchers wear sterile protective suits while conducting cleanroom experiments.",
       questionText: "Question 13 (Writing Q2): Write a grammatical sentence using the words 'wear' and 'while'.",
       options: [
             { key: "A", text: "Submit written sentence" },
@@ -356,6 +360,8 @@ In conclusion, leveraging modern cloud collaboration tools for permanent remote 
       section: "WRITING",
       imageUrl: "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=800&q=80",
       writingPrompt: "Write ONE sentence based on the picture using the two provided words: dock / cargo",
+      minWordCount: 8,
+      sampleEssay: "A massive container vessel is docked at the international harbor to unload freight cargo.",
       questionText: "Question 14 (Writing Q3): Write a grammatical sentence using the words 'dock' and 'cargo'.",
       options: [
             { key: "A", text: "Check grammar rules" },
@@ -376,6 +382,8 @@ In conclusion, leveraging modern cloud collaboration tools for permanent remote 
       section: "WRITING",
       imageUrl: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=800&q=80",
       writingPrompt: "Write ONE sentence based on the picture using the two provided words: brainstorm / because",
+      minWordCount: 8,
+      sampleEssay: "The software development team is brainstorming at the whiteboard because they are designing a new mobile application.",
       questionText: "Question 15 (Writing Q4): Write a grammatical sentence using the words 'brainstorm' and 'because'.",
       options: [
             { key: "A", text: "Check grammar rules" },
@@ -396,6 +404,8 @@ In conclusion, leveraging modern cloud collaboration tools for permanent remote 
       section: "WRITING",
       imageUrl: "https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=800&q=80",
       writingPrompt: "Write ONE sentence based on the picture using the two provided words: plug in / before",
+      minWordCount: 8,
+      sampleEssay: "The driver plugs in the electric vehicle at the charging station before entering the office building.",
       questionText: "Question 16 (Writing Q5): Write a grammatical sentence using the words 'plug in' and 'before'.",
       options: [
             { key: "A", text: "Check grammar rules" },
@@ -420,6 +430,23 @@ In conclusion, leveraging modern cloud collaboration tools for permanent remote 
         "From: Arthur Pendelton, Director of Clinical Operations, St. Jude Biomedical Research\nTo: Commercial Accounts Directorate, Precision BioTech Solutions\nDate: November 3, 2026\nSubject: Critical Shipment Delay — Order #PB-88419 (Diagnostic Microfluidic Chips)\n\nDear Precision BioTech Team,\n\nI am writing to express our extreme concern regarding Purchase Order #PB-88419 for 500 units of custom diagnostic microfluidic chips, originally guaranteed for delivery on November 2nd. Our clinical oncology trial is scheduled to begin this Friday, and without these specialized chips, patient screening will be severely compromised.\n\nYour online tracking portal indicates that the shipment has been held in customs clearance in Frankfurt with no updated estimated time of arrival.\n\nPlease clarify immediately: (1) what specific regulatory issue caused this customs delay, (2) what expedited measures your logistics team is taking to ensure delivery before Thursday at 5:00 PM, and (3) what commercial compensation or fee adjustment will be provided for this breach of our service level agreement.\n\nI await your urgent response.\n\nSincerely,\nArthur Pendelton\nDirector of Clinical Operations",
       writingPrompt:
         "Respond to the customer's urgent email complaint as the Senior Customer Success Manager at Precision BioTech Solutions.\nIn your email, you must:\n• Acknowledge the delay and offer a sincere professional apology\n• Explain the customs clearance bottleneck and detail the expedited priority air re-routing in progress\n• Provide a concrete delivery confirmation timeline and offer a 15% billing credit on the invoice.",
+      minWordCount: 80,
+      sampleEssay: `Dear Mr. Pendelton,
+
+Thank you for contacting Precision BioTech Solutions. I sincerely apologize for the distress and operational uncertainty caused by the delay of Purchase Order #PB-88419. We fully recognize the critical nature of your clinical oncology trials and are treating this matter with the highest priority.
+
+Regarding the customs delay in Frankfurt, German customs authorities conducted an unscheduled randomized documentation audit for specialized medical polymer imports. Our European regulatory compliance team has already submitted the verified export certificates, and the shipment cleared customs at 8:30 AM CET today.
+
+To ensure your team receives the microfluidic chips well in advance of your Friday deadline, we have upgraded your consignment to a dedicated chartered express courier with MediFlight Express. The shipment departed Frankfurt at 11:00 AM and is guaranteed for delivery directly to your Cambridge laboratory tomorrow, Wednesday, November 4th, by 2:00 PM—well before your 5:00 PM Thursday threshold.
+
+Furthermore, in acknowledgment of this inconvenience and in accordance with our Service Level Agreement, we have applied a 15% billing credit ($4,200) to Invoice #INV-88419 and waived all freight shipping charges.
+
+Please do not hesitate to contact me directly at extension 402 if you require real-time transit telemetry updates.
+
+Sincerely,
+Elena Rostova
+Senior Customer Success Manager
+Precision BioTech Solutions`,
       questionText: "Question 17 (Writing Q6): Write a professional business email response addressing all 3 customer requirements.",
       options: [
             { key: "A", text: "Submit email response for AI evaluation" },
@@ -457,6 +484,26 @@ Precision BioTech Solutions"`
         "From: Human Resources Directorate, Global Technology Partners\nTo: All Department Team Leads\nDate: November 6, 2026\nSubject: Feedback Request — Draft Corporate Remote Work & Wellness Policy 2027\n\nDear Team Leads,\n\nAs our organization prepares to finalize our comprehensive Global Workplace & Employee Wellness Policy for fiscal year 2027, executive leadership is seeking constructive feedback from all department leads.\n\nWe want to ensure that our revised telecommuting frameworks, mental health support programs, and ergonomic equipment subsidies genuinely empower employee productivity and well-being.\n\nPlease reply to this email with your feedback by November 15th, addressing:\n1. Your recommendations regarding flexible core working hours for cross-timezone teams\n2. Suggested enhancements to our digital mental health and wellness stipends\n3. Practical guidelines for home office ergonomic workstation reimbursements\n\nThank you for your valuable leadership insights.\n\nWarm regards,\nDavid Sterling\nVice President of Global Human Resources",
       writingPrompt:
         "Respond to David Sterling's email as the Lead Engineering Manager.\nIn your email, you must address all three requested areas:\n• Recommend a 4-hour synchronized core working window with flexible peripheral hours\n• Propose a $1,200 annual flexible wellness stipend covering gym, meditation apps, and counseling\n• Suggest an upfront $1,000 ergonomic home office equipment reimbursement process with digital receipt uploads.",
+      minWordCount: 80,
+      sampleEssay: `Dear Mr. Sterling,
+
+Thank you for the opportunity to contribute feedback on the draft 2027 Corporate Remote Work & Wellness Policy. On behalf of the engineering department, I would like to offer the following constructive recommendations:
+
+1. Flexible Core Working Hours:
+To effectively support cross-timezone collaboration between our teams in San Francisco, London, and Tokyo, I propose instituting a standardized 4-hour synchronized core window (from 10:00 AM to 2:00 PM local time). Outside of this mandatory collaboration window, engineers should enjoy full autonomy to organize their remaining working hours, maximizing asynchronous focus and personal flexibility.
+
+2. Comprehensive Wellness Stipend:
+I recommend consolidating disparate wellness benefits into a single, flexible $1,200 annual Employee Wellness Stipend. This allowance should empower personnel to invest in their holistic health, encompassing gym memberships, mindfulness meditation subscriptions, and confidential one-on-one mental health counseling sessions.
+
+3. Streamlined Ergonomic Reimbursement:
+To prevent musculoskeletal strain among remote staff, we should establish an upfront $1,000 Home Ergonomics Grant for new hires and remote workers. Employees could purchase certified ergonomic chairs, standing desks, and monitor arms through an automated expense portal featuring instant digital receipt uploads and 48-hour direct deposit reimbursement.
+
+I believe integrating these measures will significantly boost workforce retention and talent attraction across our global engineering hubs.
+
+Best regards,
+Michael Zhang
+Lead Engineering Manager
+Global Technology Partners`,
       questionText: "Question 18 (Writing Q7): Write a constructive HR policy feedback email addressing all 3 prompt directives.",
       options: [
             { key: "A", text: "Review policy suggestion templates" },

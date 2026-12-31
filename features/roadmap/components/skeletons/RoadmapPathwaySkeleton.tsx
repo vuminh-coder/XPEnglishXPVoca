@@ -195,7 +195,7 @@ export function RoadmapPathwaySkeleton({ startUnitNumber = 1 }: RoadmapPathwaySk
                               }`}
                             />
                             <ShimmerBox
-                              className={`hidden sm:block h-3 rounded opacity-70 ${
+                              className={`hidden sm:block h-3 rounded ${
                                 isCheckpoint ? "w-24" : "w-20"
                               }`}
                             />

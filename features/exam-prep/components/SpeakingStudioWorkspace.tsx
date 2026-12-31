@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect, useRef, useCallback, useId } from "react";
 import Image from "next/image";
-import { Mic, Volume2, RotateCcw, Award, Square, VolumeX } from "lucide-react";
+import { Mic, Volume2, RotateCcw, Award, Square, VolumeX, ImageOff } from "lucide-react";
 import { ExamQuestion } from "@/features/exam-prep";
-import { safeSpeakText, stopTTS, unlockMobileAudio } from "@/shared/utils/mobileAudio";
+import { speakLessonText, stopTTS } from "@/shared/utils/ttsEngine";
+import { unlockMobileAudio } from "@/shared/utils/mobileAudio";
 
 interface SpeechMetrics {
   fluency: string;
@@ -48,6 +49,7 @@ function computeSpeakingMetrics(transcript: string): SpeechMetrics {
 }
 
 export interface SpeakingStudioWorkspaceProps {
+  examType?: "IELTS" | "TOEIC";
   question: ExamQuestion;
   currentQuestionIndex: number;
   totalQuestions: number;
@@ -55,6 +57,7 @@ export interface SpeakingStudioWorkspaceProps {
 }
 
 export function SpeakingStudioWorkspace({
+  examType = "TOEIC",
   question,
   currentQuestionIndex,
   onSelectAnswer,
@@ -71,8 +74,12 @@ export function SpeakingStudioWorkspace({
   const [transcriptText, setTranscriptText] = useState<string>("");
   const [recordError, setRecordError] = useState<string | null>(null);
   const [isPlayingGuide, setIsPlayingGuide] = useState<boolean>(false);
+  const [failedImageId, setFailedImageId] = useState<string | null>(null);
   const recognitionRef = useRef<{ stop?: () => void; start?: () => void } | null>(null);
   const transcriptRef = useRef<string>("");
+
+  const prepDurationSeconds = question.preparationTimeSeconds || 45;
+  const isIelts = examType === "IELTS";
 
   if (question.id !== prevQuestionId) {
     setPrevQuestionId(question.id);
@@ -219,7 +226,13 @@ export function SpeakingStudioWorkspace({
     } else {
       const textToRead = question.passageText || question.speakingPrompt || question.questionText;
       setIsPlayingGuide(true);
-      safeSpeakText(textToRead, { lang: "en-US", rate: 0.95 });
+      speakLessonText(textToRead, {
+        lessonId: question.id,
+        accent: isIelts ? "en-GB" : "en-US",
+        rate: 0.95,
+        onEnd: () => setIsPlayingGuide(false),
+        onError: () => setIsPlayingGuide(false),
+      });
     }
   };
 
@@ -283,14 +296,24 @@ export function SpeakingStudioWorkspace({
 
         {question.imageUrl && (
           <div className="w-full max-w-md mx-auto aspect-[4/3] max-h-[15rem] sm:max-h-[17.5rem] rounded-xl overflow-hidden border border-theme bg-canvas-subtle relative flex items-center justify-center">
-            <Image
-              src={question.imageUrl}
-              alt={`Speaking Task Picture ${currentQuestionIndex + 1}`}
-              fill
-              sizes="(max-width: 768px) 100vw, 450px"
-              unoptimized
-              className="object-contain object-center select-none"
-            />
+            {failedImageId !== question.id ? (
+              <Image
+                src={question.imageUrl}
+                alt={`Speaking Task Picture ${currentQuestionIndex + 1}`}
+                fill
+                sizes="(max-width: 768px) 100vw, 450px"
+                unoptimized
+                onError={() => setFailedImageId(question.id)}
+                className="object-contain object-center select-none"
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-2 p-4 text-center text-muted-theme">
+                <ImageOff className="w-7 h-7 opacity-60" />
+                <span className="text-xs font-medium font-sans">
+                  Hình ảnh minh họa tạm thời chưa tải được.
+                </span>
+              </div>
+            )}
           </div>
         )}
 
@@ -317,7 +340,7 @@ export function SpeakingStudioWorkspace({
             </div>
 
             <span className="px-3 py-0.5 rounded-full bg-amber-400/20 dark:bg-amber-400/10 text-amber-800 dark:text-amber-300 text-[0.6875rem] font-bold font-sans">
-              Chuẩn ETS
+              {isIelts ? "Chuẩn IELTS" : "Chuẩn ETS"}
             </span>
           </div>
 
@@ -339,7 +362,7 @@ export function SpeakingStudioWorkspace({
                 style={{
                   width: `${Math.min(
                     100,
-                    (prepSecondsRemaining / (question.preparationTimeSeconds || 45)) * 100,
+                    (prepSecondsRemaining / prepDurationSeconds) * 100,
                   )}%`,
                 }}
               />
@@ -348,7 +371,12 @@ export function SpeakingStudioWorkspace({
 
           {/* Pro-Tip Advice Banner */}
           <div className="p-3 rounded-[16px] bg-surface/90 text-xs text-sub font-sans leading-relaxed text-center">
-            💡 <span className="font-bold text-main">Chiến thuật 45s:</span> Đọc lướt nhanh nội dung, xác định các từ khóa trọng tâm, ngắt cụm hơi và sẵn sàng mở giọng tự tin.
+            💡 <span className="font-bold text-main">Chiến thuật {prepDurationSeconds}s:</span>{" "}
+            {isIelts
+              ? question.partNumber === 2
+                ? "Ghi chú nhanh 3–4 từ khóa theo các gợi ý trên Cue Card, chia bố cục Mở – Thân – Kết cho bài nói 2 phút."
+                : "Đọc kỹ câu hỏi trọng tâm, chuẩn bị 1 luận điểm trực diện kèm ví dụ thực tế ngắn gọn."
+              : "Đọc lướt nhanh nội dung, xác định các từ khóa trọng tâm, ngắt cụm hơi và sẵn sàng mở giọng tự tin."}
           </div>
 
           {/* Primary Action Button */}

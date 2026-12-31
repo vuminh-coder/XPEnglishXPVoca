@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import {
   AppTopHeaderSkeleton,
   ShimmerBox,
@@ -28,7 +29,11 @@ export default function MyVocabLoading() {
             </div>
           </div>
 
-          <ShimmerBox className="h-8 w-64 sm:w-72 rounded-xl border border-theme" />
+          <div className="h-8 w-64 sm:w-72 rounded-xl bg-canvas-subtle border border-theme px-3 flex items-center justify-between gap-2">
+            <ShimmerText className="h-3.5 w-20" />
+            <ShimmerBox className="w-20 sm:w-24 h-2 rounded-full" />
+            <ShimmerText className="h-3.5 w-8" />
+          </div>
         </div>
 
         {/* 2. Dòng 2: 5 Tab Filter Pills Row */}
@@ -42,15 +47,22 @@ export default function MyVocabLoading() {
               />
             ))}
           </div>
-          <ShimmerBox className="h-5 w-28 rounded-md hidden sm:block mr-2 shrink-0" />
+          <ShimmerText className="h-4 w-28 hidden sm:block mr-2 shrink-0" />
         </div>
 
         {/* 3. Dòng 3: Search Box + Actions */}
         <div className="p-2 sm:p-2.5 rounded-2xl bg-surface border border-theme shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <ShimmerBox className="h-9 flex-1 max-w-xl border border-theme rounded-xl" />
+          <div className="h-9 flex-1 max-w-xl border border-theme bg-surface-input rounded-xl px-3.5 flex items-center gap-2">
+            <Search className="w-4 h-4 text-muted-theme shrink-0" aria-hidden="true" />
+            <ShimmerText className="h-3.5 w-52 max-w-full" />
+          </div>
           <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-            <ShimmerBox className="h-9 w-28 border border-theme rounded-xl" />
-            <ShimmerBox className="h-9 w-9 border border-theme rounded-xl shrink-0" />
+            <div className="h-9 w-28 border border-theme bg-surface rounded-xl px-3 flex items-center justify-center">
+              <ShimmerText className="h-3.5 w-16" />
+            </div>
+            <div className="h-9 w-9 border border-theme bg-surface rounded-xl flex items-center justify-center shrink-0">
+              <ShimmerBox className="w-4 h-4 rounded" />
+            </div>
           </div>
         </div>
 

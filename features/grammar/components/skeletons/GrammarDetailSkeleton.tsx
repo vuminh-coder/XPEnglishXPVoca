@@ -110,7 +110,7 @@ export function GrammarDetailSkeleton() {
                 <ShimmerCircle className="w-8 h-8 shrink-0" />
                 <div className="space-y-1.5 flex-1">
                   <ShimmerText className="h-4 w-32 rounded" />
-                  <ShimmerText className="h-3 w-44 rounded opacity-75" />
+                  <ShimmerText className="h-3 w-44 rounded" />
                 </div>
               </div>
 
@@ -128,7 +128,7 @@ export function GrammarDetailSkeleton() {
 
               <div className="pt-3 border-t border-theme flex items-center gap-2">
                 <div className="h-10 sm:h-9.5 flex-1 rounded-full bg-surface-input border border-theme px-4 flex items-center">
-                  <ShimmerBox className="h-3.5 w-36 rounded" />
+                  <ShimmerText className="h-3.5 w-36 rounded" />
                 </div>
                 <span className="w-10 h-10 sm:w-9.5 sm:h-9.5 rounded-full bg-surface-input border border-theme text-muted-theme flex items-center justify-center shrink-0">
                   <Send className="w-4 h-4" aria-hidden="true" />

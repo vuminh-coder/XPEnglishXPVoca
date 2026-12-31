@@ -131,7 +131,7 @@ export const UserAvatar = ({
       <div
         role="status"
         aria-label="Đang tải ảnh đại diện"
-        className={`${sizeClass} rounded-full bg-canvas-subtle animate-pulse shrink-0 aspect-square border border-theme ${className}`}
+        className={`${sizeClass} rounded-full bg-slate-900/[0.11] dark:bg-slate-100/[0.13] animate-pulse shrink-0 aspect-square border border-theme ${className}`}
       />
     );
   }
@@ -145,13 +145,14 @@ export const UserAvatar = ({
         {!isLoaded && (
           <span
             aria-hidden="true"
-            className="absolute inset-0 rounded-full bg-canvas-subtle animate-pulse"
+            className="absolute inset-0 rounded-full bg-slate-900/[0.11] dark:bg-slate-100/[0.13] animate-pulse"
           />
         )}
         <img
           ref={imgRef}
           src={rawSrc}
           alt={cleanName}
+          decoding="async"
           referrerPolicy="no-referrer"
           onLoad={() => setLoadedSrc(rawSrc)}
           onError={() => setErroredSrc(rawSrc)}

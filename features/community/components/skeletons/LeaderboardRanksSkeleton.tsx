@@ -36,12 +36,12 @@ export function LeaderboardRanksSkeleton() {
               <ShimmerCircle size="w-9 h-9" className="shrink-0" />
               <div className="space-y-0.5 min-w-0">
                 <ShimmerBox className="h-[1.125rem] w-32 rounded" />
-                <ShimmerBox className="h-3.5 w-20 rounded opacity-75" />
+                <ShimmerBox className="h-3.5 w-20 rounded" />
               </div>
             </div>
             <div className="space-y-0.5 text-right shrink-0 flex flex-col items-end">
               <ShimmerBox className="h-[1.125rem] w-16 rounded" />
-              <ShimmerBox className="h-3.5 w-12 rounded opacity-75" />
+              <ShimmerBox className="h-3.5 w-12 rounded" />
             </div>
           </div>
         ))}

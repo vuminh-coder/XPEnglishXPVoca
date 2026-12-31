@@ -17,6 +17,7 @@ import {
   Search,
 } from "lucide-react";
 import { YouTubeVideoItem } from "@/stores/videoStore";
+import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 
 interface CategoryOption {
   value: YouTubeVideoItem["category"];
@@ -455,12 +456,12 @@ export function YouTubeImportDeck({
             className="py-2.5 pl-3 border-l-2 border-brand space-y-2 select-none"
           >
             <div className="flex items-center justify-between gap-3">
-              <div className="h-3.5 w-64 max-w-full rounded-md bg-brand/20 animate-pulse" />
-              <div className="h-3 w-20 rounded bg-surface-hover animate-pulse shrink-0" />
+              <ShimmerText className="h-3.5 w-64 max-w-full bg-brand/25" />
+              <ShimmerText className="h-3 w-20 shrink-0" />
             </div>
             <div className="space-y-1.5">
-              <div className="h-3 w-full max-w-xl rounded bg-surface-hover animate-pulse" />
-              <div className="h-3 w-4/5 max-w-md rounded bg-surface-hover/80 animate-pulse" />
+              <ShimmerText className="h-3 w-full max-w-xl" />
+              <ShimmerText className="h-3 w-4/5 max-w-md" />
             </div>
           </div>
         )}

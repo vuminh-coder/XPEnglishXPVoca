@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useId, useState } from "react";
-import { Wand2, Send, RefreshCw, BookOpen, ChevronDown, ChevronUp, Award } from "lucide-react";
+import { Wand2, Send, RefreshCw, BookOpen, ChevronDown, ChevronUp, Award, ImageOff } from "lucide-react";
 import { ExamQuestion } from "@/features/exam-prep";
 import { useNotificationStore } from "@/stores/notificationStore";
 
@@ -40,6 +40,7 @@ export function WritingStudioWorkspace({
   const [isEvaluating, setIsEvaluating] = useState<boolean>(false);
   const [evaluation, setEvaluation] = useState<WritingEvaluationResult | null>(null);
   const [showSample, setShowSample] = useState<boolean>(false);
+  const [failedImageId, setFailedImageId] = useState<string | null>(null);
 
   if (question.id !== prevQuestionId) {
     setPrevQuestionId(question.id);
@@ -49,7 +50,17 @@ export function WritingStudioWorkspace({
   }
 
   const wordCount = essayText.trim().split(/\s+/).filter(Boolean).length;
-  const targetWordCount = question.minWordCount || (question.partNumber === 6 ? 20 : question.partNumber === 7 ? 120 : 300);
+  const defaultWordCount =
+    examType === "IELTS"
+      ? question.partNumber === 1
+        ? 150
+        : 250
+      : question.partNumber <= 5
+        ? 15
+        : question.partNumber === 6 || question.partNumber === 2
+          ? 120
+          : 300;
+  const targetWordCount = question.minWordCount || defaultWordCount;
   const progressPercent = Math.min(100, Math.round((wordCount / targetWordCount) * 100));
 
   const handleEvaluate = async () => {
@@ -111,28 +122,33 @@ export function WritingStudioWorkspace({
         </p>
 
         {question.imageUrl && (
-          <div className="w-full max-w-md mx-auto aspect-[4/3] max-h-[15rem] sm:max-h-[17.5rem] rounded-xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 relative flex items-center justify-center">
-            <img
-              src={question.imageUrl}
-              alt={`Writing Task Image ${currentQuestionIndex + 1} / ${totalQuestions}`}
-              className="w-full h-full object-contain object-center select-none"
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src =
-                  "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=80";
-              }}
-            />
+          <div className="w-full max-w-md mx-auto aspect-[4/3] max-h-[16rem] sm:max-h-[19rem] rounded-xl overflow-hidden border border-theme bg-surface relative flex items-center justify-center p-1">
+            {failedImageId !== question.id ? (
+              <img
+                src={question.imageUrl}
+                alt={`Writing Task Visual ${currentQuestionIndex + 1} / ${totalQuestions}`}
+                className="w-full h-full object-contain object-center select-none"
+                onError={() => setFailedImageId(question.id)}
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-2 p-4 text-center text-muted-theme">
+                <ImageOff className="w-7 h-7 opacity-60" />
+                <span className="text-xs font-medium font-sans">
+                  Không thể tải biểu đồ / hình ảnh minh họa.
+                </span>
+              </div>
+            )}
           </div>
         )}
 
         {question.passageText && (
-          <div className="p-4 rounded-xl bg-slate-50/75 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm font-mono leading-relaxed text-slate-900 dark:text-slate-100 whitespace-pre-line select-text">
+          <div className="p-4 rounded-xl bg-surface-input border border-theme text-xs sm:text-sm font-sans leading-relaxed text-main whitespace-pre-line select-text">
             {question.passageText}
           </div>
         )}
 
         {question.sampleEssay && (
-          <div className="border-t border-slate-200/75 dark:border-slate-800 pt-2.5 space-y-2">
+          <div className="border-t border-theme pt-2.5 space-y-2">
             <button
               type="button"
               onClick={() => setShowSample(!showSample)}
@@ -141,13 +157,13 @@ export function WritingStudioWorkspace({
             >
               <span className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4" />
-                <span>Tham Khảo Bài Mẫu • Sample Essay</span>
+                <span>Tham Khảo Bài Mẫu (Khuyến nghị tự viết trước)</span>
               </span>
               {showSample ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
 
             {showSample && (
-              <div className="border-l-2 border-purple-400 pl-3.5 py-1 text-xs sm:text-[0.8125rem] text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed font-sans">
+              <div className="border-l-2 border-purple-400 pl-3.5 py-1 text-xs sm:text-[0.8125rem] text-main whitespace-pre-line leading-relaxed font-sans">
                 {question.sampleEssay}
               </div>
             )}

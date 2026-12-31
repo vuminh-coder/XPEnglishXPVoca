@@ -335,13 +335,14 @@ function isValidTimedTextPayload(text: string): boolean {
  * instead of violating CORS against youtube.com directly in the browser.
  */
 async function clientFetchWithProxies(urls: string[]): Promise<string> {
-  // Tier 0: Same-Origin Proxy (/api/youtube/subtitles/proxy) — cap to top candidate to avoid duplicate 429 loops
-  for (const url of urls.slice(0, 1)) {
+  // Tier 0: Same-Origin Proxy (/api/youtube/subtitles/proxy) — try json3 -> srv1 -> raw before public CORS proxies
+  for (const url of urls) {
     if (!isAllowedYouTubeTimedTextUrl(url)) continue;
     try {
       const res = await fetch(`/api/youtube/subtitles/proxy?url=${encodeURIComponent(url)}`, {
-        signal: AbortSignal.timeout(6000),
+        signal: AbortSignal.timeout(5500),
       });
+      if (res.status === 429) break;
       if (res.ok) {
         const text = await res.text();
         if (isValidTimedTextPayload(text)) {

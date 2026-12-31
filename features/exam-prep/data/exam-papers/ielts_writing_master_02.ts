@@ -18,6 +18,7 @@ export const ieltsWritingMaster02Paper: ExamPaper = {
       partNumber: 1,
       partTitle: "IELTS Academic Writing Task 1: Mixed Charts (Global Greenhouse Emissions & Renewable Share)",
       section: "WRITING",
+      imageUrl: "/images/exams/charts/ielts_emissions_renewables_mix.svg",
       writingPrompt:
         "The line graph below shows global greenhouse gas emissions (in gigatonnes of CO2 equivalent) from 2000 to 2025 with projections to 2030, while the bar chart illustrates the share of renewable electricity generation across four regions in 2010 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. (Write at least 150 words. Time suggested: 20 minutes).",
       minWordCount: 150,

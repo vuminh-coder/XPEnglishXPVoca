@@ -11,6 +11,11 @@ import { DashboardAiTutorWidget } from "@/features/dashboard/components/Dashboar
 import { DashboardQuickActionsGrid } from "@/features/dashboard/components/DashboardQuickActionsGrid";
 import { DashboardStreakStudio } from "@/features/dashboard/components/DashboardStreakStudio";
 import { DashboardWidgetErrorBoundary } from "@/shared/components/feedback/DashboardWidgetErrorBoundary";
+import { DashboardFrame } from "@/features/dashboard/components/DashboardFrame";
+import {
+  DashboardHeroGreetingSkeleton,
+  DashboardMissionDeckSkeleton,
+} from "@/features/dashboard/components/skeletons";
 import DashboardLoading from "@/app/(dashboard)/dashboard/loading";
 import { useDashboardOverview } from "@/features/dashboard/hooks/useDashboardOverview";
 
@@ -613,5 +618,107 @@ describe("Dashboard Remediation Suite (M01-M14 & Folio Design)", () => {
     const zeroText = zeroGreeting.container.textContent || "";
     expect(zeroText).toMatch(/0\s*ngày liên tiếp/);
     expect(zeroText).toMatch(/0h\s*0m/);
+  });
+
+  it("Audit Remediation: zero svg[role='img'] interactive children, valid ShimmerText span nesting, semantic streak list, and crimson error tokens", () => {
+    const { container } = render(
+      <DashboardFrame
+        header={<div />}
+        hero={<DashboardHeroGreetingSkeleton />}
+        mission={<DashboardMissionDeckSkeleton withCardBorder />}
+        skillChart={
+          <DashboardSkillChartCard
+            activeSkillTab="dictation"
+            setActiveSkillTab={vi.fn()}
+            isLoadingChart={true}
+            skillWeeklyChartData={[
+              { day: "T2", minutes: 10 },
+              { day: "T3", minutes: 0 },
+              { day: "T4", minutes: 0 },
+              { day: "T5", minutes: 0 },
+              { day: "T6", minutes: 0 },
+              { day: "T7", minutes: 0 },
+              { day: "CN", minutes: 0 },
+            ]}
+          />
+        }
+        aiTutor={<div />}
+        quickActionsInline={<div />}
+        quickActionsMobile={<div />}
+        streak={
+          <DashboardStreakStudio
+            user={{ currentStreak: 2 }}
+            weekDays={[
+              { day: "T2", status: "checked_in", dateStr: "2026-12-28" },
+              { day: "T3", status: "learned", dateStr: "2026-12-29" },
+              { day: "T4", status: "current", dateStr: "2026-12-30" },
+              { day: "T5", status: "pending", dateStr: "2026-12-31" },
+              { day: "T6", status: "pending", dateStr: "2027-01-01" },
+              { day: "T7", status: "pending", dateStr: "2027-01-02" },
+              { day: "CN", status: "pending", dateStr: "2027-01-03" },
+            ]}
+            isLoadingCheckin={false}
+            isCheckedInToday={false}
+            isCheckingIn={false}
+            handleCheckIn={vi.fn()}
+          />
+        }
+        leaderboard={<div />}
+        dailyQuests={<div />}
+      />
+    );
+
+    // 1. No div nested inside span or h1
+    expect(container.querySelectorAll("span div").length).toBe(0);
+    expect(container.querySelectorAll("h1 div").length).toBe(0);
+
+    // 2. DashboardFrame omits root select-none and avoids doubled pb-24
+    const frameRoot = container.firstElementChild as HTMLElement;
+    expect(frameRoot.className).not.toContain("select-none");
+    expect(frameRoot.className).not.toContain("pb-24");
+
+    // 3. Semantic streak <ul>/<li> list + visible milestone caption
+    const streakList = container.querySelector('ul[aria-label="Lịch điểm danh 7 ngày trong tuần"]');
+    expect(streakList).not.toBeNull();
+    expect(streakList?.querySelectorAll("li").length).toBe(7);
+    expect(container.textContent).toContain("100 Vàng");
+
+    // 4. SkillChart SVG hides visual hitboxes from assistive tech so only 7 buttons exist in tab order
+    cleanup();
+    const chartRender = render(
+      <DashboardSkillChartCard
+        activeSkillTab="dictation"
+        setActiveSkillTab={vi.fn()}
+        isLoadingChart={false}
+        skillWeeklyChartData={[
+          { day: "T2", minutes: 10 },
+          { day: "T3", minutes: 20 },
+          { day: "T4", minutes: 0 },
+          { day: "T5", minutes: 0 },
+          { day: "T6", minutes: 0 },
+          { day: "T7", minutes: 0 },
+          { day: "CN", minutes: 0 },
+        ]}
+      />
+    );
+    const svg = chartRender.container.querySelector("svg") as SVGElement;
+    expect(svg.getAttribute("aria-hidden")).toBe("true");
+    expect(svg.getAttribute("role")).toBeNull();
+    expect(svg.querySelectorAll('[role="button"], [tabindex]').length).toBe(0);
+    expect(chartRender.container.querySelectorAll("button[aria-label*='phút luyện tập']").length).toBe(7);
+
+    // 5. Error boundary uses semantic crimson-* tokens instead of rose-*
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    function Boom(): React.ReactNode {
+      throw new Error("Boom");
+    }
+    const errRender = render(
+      <DashboardWidgetErrorBoundary widgetName="Test">
+        <Boom />
+      </DashboardWidgetErrorBoundary>
+    );
+    expect(errRender.container.innerHTML).toContain("bg-crimson-tint");
+    expect(errRender.container.innerHTML).not.toMatch(/\brose-\d+/);
+    spy.mockRestore();
   });
 });

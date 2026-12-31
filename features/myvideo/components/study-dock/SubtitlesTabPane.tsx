@@ -60,7 +60,9 @@ export function SubtitlesTabPane({
   }, [activeSubIndex, subViewMode]);
 
   const hasAiSubtitles = activeVideo.subtitles.some(
-    (s) => s.id.startsWith("ai_") || (s as any).isAiGenerated
+    (s) =>
+      (typeof s?.id === "string" && s.id.startsWith("ai_")) ||
+      Boolean((s as { isAiGenerated?: boolean })?.isAiGenerated)
   );
 
   return (
@@ -120,7 +122,7 @@ export function SubtitlesTabPane({
 
               return (
                 <motion.div
-                  key={sub.id}
+                  key={`${String(sub.id ?? cueIndex)}_${cueIndex}`}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{
                     opacity: isActiveSpeaking ? 1 : isFocused ? 1 : isNext1 ? 0.85 : 0.65,
@@ -160,7 +162,7 @@ export function SubtitlesTabPane({
 
                       return (
                         <button
-                          key={`${sub.id}_w_${wordIdx}`}
+                          key={`${String(sub.id ?? cueIndex)}_w_${wordIdx}`}
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
@@ -199,7 +201,7 @@ export function SubtitlesTabPane({
 
             return (
               <div
-                key={sub.id}
+                key={`${String(sub.id ?? i)}_${i}`}
                 ref={(el) => {
                   subItemRefs.current[i] = el;
                 }}
@@ -234,7 +236,7 @@ export function SubtitlesTabPane({
 
                     return (
                       <button
-                        key={`${sub.id}_full_w_${idx}`}
+                        key={`${String(sub.id ?? i)}_full_w_${idx}`}
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();

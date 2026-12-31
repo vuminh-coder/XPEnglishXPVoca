@@ -8,8 +8,6 @@ import {
   Menu,
   ArrowLeft,
   User,
-  LogOut,
-  Bot,
   Search,
   X,
   Coins,
@@ -17,9 +15,7 @@ import {
 } from "lucide-react";
 import { useUiStore } from "@/stores/uiStore";
 import { useUserStore } from "@/stores/userStore";
-import { useAiChatbotStore } from "@/stores/aiChatbotStore";
 import { UserAvatar } from "@/shared/components/feedback/UserAvatar";
-import { ThemeMenuSublist } from "@/shared/components/feedback/ThemeSelector";
 
 /* =========================================================================
    1. REUSABLE PILL HELPER SUB-COMPONENTS
@@ -191,10 +187,7 @@ export function AppTopHeader({
   const { toggleSidebar } = useUiStore();
   const user = useUserStore((s) => s.user);
   const hasCheckedSession = useUserStore((s) => s.hasCheckedSession);
-  const logout = useUserStore((s) => s.logout);
   const isSessionLoading = !user && !hasCheckedSession;
-  const isAiDismissed = useAiChatbotStore((s) => s.isDismissed);
-  const isAiActive = !isAiDismissed;
 
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
@@ -283,7 +276,7 @@ export function AppTopHeader({
         {!onBack && (
           <Link
             href="/dashboard"
-            className="sm:hidden flex items-center gap-1 shrink-0 select-none"
+            className="sm:hidden flex items-center gap-1 min-h-[2.75rem] px-1 -ml-1 shrink-0 select-none"
             title="Trang chủ XP English"
           >
             <span className="text-[0.875rem] font-bold text-main flex items-center gap-1 font-display tracking-tight whitespace-nowrap">
@@ -402,9 +395,10 @@ export function AppTopHeader({
             className={`flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:ring-2 hover:ring-brand/30 transition-all cursor-pointer active:scale-95 shrink-0 ${
               showUserMenu ? "ring-2 ring-brand" : ""
             }`}
+            aria-label="Menu tài khoản"
             title="Menu tài khoản"
             aria-expanded={showUserMenu}
-            aria-haspopup="menu"
+            aria-controls={showUserMenu ? "app-header-user-menu" : undefined}
           >
             <UserAvatar
               avatarUrl={user?.avatarUrl || user?.imageUrl || (user as any)?.avatar}
@@ -422,13 +416,16 @@ export function AppTopHeader({
           <AnimatePresence>
             {showUserMenu && (
               <motion.div
+                id="app-header-user-menu"
+                role="region"
+                aria-label="Menu tài khoản"
                 initial={{ opacity: 0, y: 6, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 6, scale: 0.96 }}
                 transition={{ duration: 0.15, ease: "easeOut" }}
-                className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain p-1.5 sm:p-2 rounded-2xl bg-surface border border-theme shadow-[var(--shadow-modal)] space-y-1 select-none z-[9999]"
+                className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-[1.25rem] bg-surface border border-theme shadow-[var(--shadow-modal)] select-none z-[9999]"
               >
-                {/* 0. Mini User Profile Summary Header */}
+                {/* 0. Unboxed User Profile Summary Header */}
                 {(() => {
                   const emailPrefix = user?.email && user.email.includes("@") ? user.email.split("@")[0] : "";
                   const isStrippedUsername = Boolean(
@@ -439,7 +436,7 @@ export function AppTopHeader({
                     : (user?.username || emailPrefix || "learner");
 
                   return (
-                    <div className="p-2.5 rounded-xl bg-canvas-subtle border border-theme flex items-center gap-2.5">
+                    <div className="px-3.5 py-3 border-b border-theme flex items-center gap-2.5">
                       <UserAvatar
                         avatarUrl={user?.avatarUrl || user?.imageUrl || (user as any)?.avatar}
                         imageUrl={user?.imageUrl}
@@ -447,7 +444,7 @@ export function AppTopHeader({
                         emoji={user?.avatarEmoji}
                         name={userName}
                         size="w-9 h-9"
-                        className="ring-2 ring-theme shadow-2xs"
+                        className="ring-1 ring-theme"
                         loading={isSessionLoading}
                       />
                       <div className="min-w-0 flex-1">
@@ -458,109 +455,33 @@ export function AppTopHeader({
                           @{displayHandle}
                         </p>
                       </div>
-                      <span className="px-2 py-0.5 rounded-md text-xs font-semibold tabular-nums bg-brand-tint text-brand-text border border-brand-subtle shrink-0">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums bg-brand-tint text-brand-text shrink-0">
                         Cấp {user?.level || 1}
                       </span>
                     </div>
                   );
                 })()}
 
-                {/* 1. Hồ sơ cá nhân */}
-                <Link
-                  href="/profile"
-                  onClick={() => setShowUserMenu(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[0.8125rem] text-main hover:bg-surface-hover transition-colors cursor-pointer"
-                >
-                  <User className="w-4 h-4 text-sub stroke-[1.8]" />
-                  <span>Hồ sơ cá nhân</span>
-                </Link>
+                {/* 1 & 2. Navigation Links */}
+                <div className="p-1.5 space-y-0.5">
+                  <Link
+                    href="/profile"
+                    onClick={() => setShowUserMenu(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 min-h-[2.75rem] sm:min-h-0 rounded-[0.875rem] font-medium text-[0.8125rem] text-main hover:bg-surface-hover transition-colors cursor-pointer"
+                  >
+                    <User className="w-4 h-4 text-sub stroke-[1.8]" />
+                    <span>Hồ sơ cá nhân</span>
+                  </Link>
 
-                {/* 2. Cài đặt tài khoản */}
-                <Link
-                  href="/settings"
-                  onClick={() => setShowUserMenu(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[0.8125rem] text-main hover:bg-surface-hover transition-colors cursor-pointer"
-                >
-                  <Settings className="w-4 h-4 text-sub stroke-[1.8]" />
-                  <span>Cài đặt tài khoản</span>
-                </Link>
-
-                {/* Divider */}
-                <div className="my-1 border-t border-theme" />
-
-                {/* 3. Theme Selector (Mode + Palette) */}
-                <div className="px-1 py-1 space-y-1.5">
-                  <span className="block px-0.5 text-xs font-semibold text-main">
-                    Giao diện
-                  </span>
-                  <ThemeMenuSublist compact />
+                  <Link
+                    href="/settings"
+                    onClick={() => setShowUserMenu(false)}
+                    className="flex items-center gap-2.5 px-3 py-2 min-h-[2.75rem] sm:min-h-0 rounded-[0.875rem] font-medium text-[0.8125rem] text-main hover:bg-surface-hover transition-colors cursor-pointer"
+                  >
+                    <Settings className="w-4 h-4 text-sub stroke-[1.8]" />
+                    <span>Cài đặt tài khoản</span>
+                  </Link>
                 </div>
-
-                {/* 4. Khôi phục / Bật tắt Trợ lý AI XP Mentor (Nút Bật/Tắt Toggle Switch) */}
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => {
-                    useAiChatbotStore.getState().setIsDismissed(!isAiDismissed);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      useAiChatbotStore.getState().setIsDismissed(!isAiDismissed);
-                    }
-                  }}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-[0.8125rem] text-main hover:bg-surface-hover transition-colors cursor-pointer select-none group"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Bot className="w-4 h-4 text-brand-text stroke-[1.8] shrink-0" />
-                    <span className="whitespace-nowrap">Trợ lý XP Mentor</span>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span
-                      className={`text-xs font-semibold transition-colors ${
-                        isAiActive
-                          ? "text-brand-text font-bold"
-                          : "text-muted-theme"
-                      }`}
-                    >
-                      {isAiActive ? "Bật" : "Tắt"}
-                    </span>
-                    {/* Modern iOS / Tailwind Toggle Switch */}
-                    <div
-                      aria-label="Bật tắt trợ lý XP Mentor"
-                      role="switch"
-                      aria-checked={isAiActive}
-                      className={`relative w-8 h-4.5 rounded-full p-0.5 transition-colors duration-200 ease-in-out shrink-0 ${
-                        isAiActive
-                          ? "bg-brand"
-                          : "bg-theme-strong"
-                      }`}
-                    >
-                      <div
-                        className={`w-3.5 h-3.5 rounded-full bg-[var(--color-primary-contrast)] shadow-xs transform transition-transform duration-200 ease-in-out ${
-                          isAiActive ? "translate-x-3.5" : "translate-x-0"
-                        }`}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Divider */}
-                <div className="my-1 border-t border-theme" />
-
-                {/* 5. Logout Action */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowUserMenu(false);
-                    logout();
-                  }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[0.8125rem] text-crimson-text hover:bg-crimson-tint transition-colors cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4 text-crimson-text stroke-[1.8]" />
-                  <span>Đăng xuất</span>
-                </button>
               </motion.div>
             )}
           </AnimatePresence>

@@ -1,5 +1,5 @@
 import { PrismaClient } from "@prisma/client";
-import { MOCK_EXAM_PAPERS, ExamPaper } from "@/features/exam-prep/data/exam-papers";
+import { MOCK_EXAM_PAPERS } from "@/features/exam-prep/data/exam-papers";
 
 /**
  * Seeds standardized Exam Papers, Exam Sections, and Questions into PostgreSQL database.
@@ -58,63 +58,82 @@ export async function seedExamsData(prisma: PrismaClient) {
       },
     });
 
-    // 3. Group questions by section/part
-    const sectionMap = new Map<number, { name: string; sectionType: string; questions: any[] }>();
+    // 3. Group questions by skill + part number to avoid cross-skill Part 1 collisions
+    const sectionMap = new Map<
+      string,
+      { partNum: number; name: string; sectionType: string; questions: any[] }
+    >();
 
     paper.questions.forEach((q, idx) => {
       const partNum = q.partNumber || 1;
       const partName = q.partTitle || `Part ${partNum}`;
       const secType = (q.section || "READING").toLowerCase();
+      const mapKey = `${secType}_${partNum}`;
 
-      if (!sectionMap.has(partNum)) {
-        sectionMap.set(partNum, {
+      if (!sectionMap.has(mapKey)) {
+        sectionMap.set(mapKey, {
+          partNum,
           name: partName,
           sectionType: secType,
           questions: [],
         });
       }
 
-      sectionMap.get(partNum)!.questions.push({ ...q, globalIndex: idx + 1 });
+      sectionMap.get(mapKey)!.questions.push({ ...q, globalIndex: idx + 1 });
     });
 
     // 4. Create Sections & Questions
-    for (const [partNum, secData] of sectionMap.entries()) {
-      const sectionId = `${paper.id}_part_${partNum}`;
+    for (const [secKey, secData] of sectionMap.entries()) {
+      const sectionId = `${paper.id}_${secKey}`;
+      const passages = secData.questions
+        .map((item) => item.passageText)
+        .filter((p): p is string => typeof p === "string" && p.trim().length > 0);
+      const uniquePassages = Array.from(new Set(passages));
+      const sharedPassageText = uniquePassages.length === 1 ? uniquePassages[0] : null;
 
       await prisma.examSection.upsert({
         where: { id: sectionId },
         update: {
           name: secData.name,
           sectionType: secData.sectionType,
-          orderIndex: partNum,
+          orderIndex: secData.partNum,
+          passageText: sharedPassageText,
         },
         create: {
           id: sectionId,
           examId: dbExam.id,
           name: secData.name,
           sectionType: secData.sectionType,
-          orderIndex: partNum,
+          orderIndex: secData.partNum,
+          passageText: sharedPassageText,
         },
       });
 
-      const questionData = secData.questions.map((q, qIdx) => ({
-        id: q.id,
-        sectionId,
-        questionType:
-          q.section === "SPEAKING"
-            ? "speaking"
-            : q.section === "WRITING"
-            ? "writing"
-            : "multiple_choice",
-        content: q.questionText || `Question ${q.globalIndex}`,
-        options: q.options ? JSON.parse(JSON.stringify(q.options)) : null,
-        correctAnswer: q.correctAnswer || null,
-        explanation: q.explanation || null,
-        audioUrl: q.audioUrl || null,
-        imageUrl: q.imageUrl || null,
-        points: 1,
-        orderIndex: q.globalIndex || qIdx + 1,
-      }));
+      const questionData = secData.questions.map((q, qIdx) => {
+        const cleanOptions = Array.isArray(q.options)
+          ? q.options.filter(
+              (opt: any) => !/\(not applicable in part 2\)/i.test(String(opt?.text || "")),
+            )
+          : null;
+        return {
+          id: q.id,
+          sectionId,
+          questionType:
+            q.section === "SPEAKING"
+              ? "speaking"
+              : q.section === "WRITING"
+              ? "writing"
+              : "multiple_choice",
+          content: q.questionText || q.speakingPrompt || q.writingPrompt || `Question ${q.globalIndex}`,
+          options: cleanOptions ? JSON.parse(JSON.stringify(cleanOptions)) : null,
+          correctAnswer: q.correctAnswer || null,
+          explanation: q.explanation || null,
+          audioUrl: q.audioUrl || null,
+          imageUrl: q.imageUrl || null,
+          points: 1,
+          orderIndex: q.globalIndex || qIdx + 1,
+        };
+      });
 
       await prisma.question.createMany({
         data: questionData,

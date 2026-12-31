@@ -1,6 +1,7 @@
 import {
   AppTopHeaderSkeleton,
   ShimmerBox,
+  ShimmerCircle,
   ShimmerText,
 } from "@/shared/components/feedback/SkeletonLoaders";
 
@@ -22,7 +23,7 @@ export default function PvpLoading() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div className="space-y-2">
               <ShimmerText className="h-3 w-40 rounded" />
-              <ShimmerBox className="h-8 w-80 max-w-full rounded-lg" />
+              <ShimmerText className="h-8 w-80 max-w-full rounded-lg" />
               <ShimmerText className="h-4 w-[27.5rem] max-w-full rounded" />
             </div>
             <div className="flex items-center gap-6 shrink-0">
@@ -61,7 +62,7 @@ export default function PvpLoading() {
                   >
                     <ShimmerBox className="w-5 h-5 rounded" />
                     <ShimmerText className="h-4 w-24 rounded" />
-                    <ShimmerText className="h-3 w-full rounded opacity-75" />
+                    <ShimmerText className="h-3 w-full rounded" />
                   </div>
                 ))}
               </div>
@@ -77,7 +78,7 @@ export default function PvpLoading() {
                     className="p-4 rounded-xl border border-theme bg-surface space-y-2"
                   >
                     <ShimmerText className="h-4 w-20 rounded" />
-                    <ShimmerText className="h-3 w-4/5 rounded opacity-75" />
+                    <ShimmerText className="h-3 w-4/5 rounded" />
                   </div>
                 ))}
               </div>
@@ -94,8 +95,18 @@ export default function PvpLoading() {
             </div>
             <div className="space-y-3 divide-y divide-[var(--xp-border)]">
               {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="pt-3 first:pt-0">
-                  <ShimmerBox className="h-11 rounded-lg" />
+                <div
+                  key={i}
+                  className="pt-3 first:pt-0 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ShimmerCircle className="w-8 h-8 shrink-0" />
+                    <div className="space-y-1.5 min-w-0">
+                      <ShimmerText className="h-3.5 w-28" />
+                      <ShimmerText className="h-2.5 w-20" />
+                    </div>
+                  </div>
+                  <ShimmerBox className="h-6 w-16 rounded-full shrink-0" />
                 </div>
               ))}
             </div>

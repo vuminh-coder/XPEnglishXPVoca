@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     if ("errorResponse" in guard) return guard.errorResponse;
 
     const body = await req.json();
-    const { videoId: rawVideoId, videoTitle, authorName, rawTranscript } = body || {};
+    const { videoId: rawVideoId, videoTitle, authorName, rawTranscript, durationSeconds } = body || {};
     const { extractYouTubeVideoId } = await import("@/features/listening/utils/videoUrlHelper");
     const videoId = typeof rawVideoId === "string" ? extractYouTubeVideoId(rawVideoId) : null;
 
@@ -41,12 +41,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const parsedDuration =
+      typeof durationSeconds === "number" && Number.isFinite(durationSeconds) && durationSeconds > 0
+        ? durationSeconds
+        : undefined;
+
     const subtitles = await generateAiSubtitlesForVideo({
       videoId,
       videoTitle: videoTitle || "Video Học Tiếng Anh YouTube",
       authorName: authorName || "YouTube Creator",
       rawTranscript,
+      durationSeconds: parsedDuration,
     });
+
+    const isAiAligned = subtitles.some((s) => Boolean(s.isAiGenerated));
 
     return NextResponse.json({
       success: true,
@@ -56,7 +64,7 @@ export async function POST(req: NextRequest) {
       subtitles,
       totalCount: subtitles.length,
       hasCaptions: true,
-      isAiGenerated: true,
+      isAiGenerated: isAiAligned,
     });
   } catch (error: any) {
     if (error instanceof RawTranscriptRequiredError) {

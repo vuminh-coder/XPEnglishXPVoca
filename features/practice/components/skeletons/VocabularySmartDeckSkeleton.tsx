@@ -2,7 +2,7 @@
 
 import React from "react";
 import { AlertCircle, ArrowRight, BookMarked, ChevronRight, Compass, Shuffle } from "lucide-react";
-import { ShimmerBox, ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 
 const SMART_DRILL_ROWS = [
   {
@@ -42,16 +42,16 @@ export function VocabularySmartDeckSkeleton() {
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-text">
             <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <ShimmerBox className="h-3.5 w-36 rounded" />
+            <ShimmerText className="h-3.5 w-36" />
           </div>
-          <ShimmerBox className="h-6 w-56 max-w-full rounded-md" />
+          <ShimmerText className="h-6 w-56 max-w-full rounded-md" />
           <p className="text-xs sm:text-sm text-sub leading-relaxed">
             Tiếp tục bài đang học theo chế độ ôn từ để giữ nhịp lộ trình.
           </p>
         </div>
 
         <div>
-          <span className="inline-flex items-center justify-center gap-1.5 h-9 px-5 rounded-full bg-brand/85 text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold opacity-85">
+          <span className="inline-flex items-center justify-center gap-1.5 h-9 px-5 rounded-full bg-brand/90 text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold">
             <span>Tiếp tục lộ trình</span>
             <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           </span>

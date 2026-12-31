@@ -27,7 +27,7 @@ export function StudyRoomsCardsSkeleton({ count = 6 }: { count?: number }) {
             <ShimmerText className="h-6 w-3/4 rounded-lg" />
             <div className="space-y-1.5">
               <ShimmerText className="h-3.5 w-full rounded-md" />
-              <ShimmerText className="h-3.5 w-4/5 rounded-md opacity-75" />
+              <ShimmerText className="h-3.5 w-4/5 rounded-md" />
             </div>
           </div>
           <div className="pt-3 border-t border-theme flex items-center justify-between">

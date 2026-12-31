@@ -268,8 +268,11 @@ describe("useSmoothHorizontalCarousel & 60fps Card Media Optimizations", () => {
     expect(scrollToSpy).toHaveBeenCalledWith({ left: 1020, behavior: "auto" });
   });
 
-  it("uses compositor-only classes, overscroll-x-contain, async image decoding, and drops scroll-smooth conflicts", () => {
+  it("uses compositor-only classes, overscroll-x-contain, horizontal ring gutter, async image decoding, and drops scroll-smooth conflicts", () => {
     expect(SMOOTH_CAROUSEL_TRACK_CLASS).toContain("overscroll-x-contain");
+    expect(SMOOTH_CAROUSEL_TRACK_CLASS).toContain("px-2");
+    expect(SMOOTH_CAROUSEL_TRACK_CLASS).toContain("-mx-2");
+    expect(SMOOTH_CAROUSEL_TRACK_CLASS).toContain("scroll-px-2");
     expect(SMOOTH_CAROUSEL_TRACK_CLASS).not.toContain("scroll-smooth");
 
     const { container: vocabContainer } = render(

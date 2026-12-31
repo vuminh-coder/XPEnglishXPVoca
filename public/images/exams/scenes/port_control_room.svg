@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" role="img" aria-label="Port Operations Control Room">
+  <defs>
+    <style>
+      .t { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .ax { font-size: 11px; font-weight: 600; fill: #334155; }
+      .val { font-size: 11px; font-weight: 700; fill: #0f172a; }
+      .lbl { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .small { font-size: 10.5px; font-weight: 500; fill: #475569; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b4ea2" />
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="520" rx="14" fill="#ffffff" />
+  <rect x="1" y="1" width="798" height="518" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="32" y="38" class="t title">Port Operations Control Room</text>
+  <text x="32" y="58" class="t sub">TOEIC Visual Task Reference — CONTROL ROOM</text>
+  <line x1="32" y1="72" x2="768" y2="72" stroke="#e2e8f0" stroke-width="1" />
+  
+    <rect x="36" y="88" width="728" height="320" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+    <rect x="65" y="118" width="670" height="26" rx="4" fill="#1e293b" />
+   <rect x="90" y="150" width="180" height="110" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+   <circle cx="180" cy="205" r="34" fill="none" stroke="#10b981" stroke-width="1.5" /><line x1="180" y1="205" x2="205" y2="180" stroke="#10b981" stroke-width="2" />
+   <rect x="310" y="150" width="180" height="110" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+   <rect x="330" y="170" width="55" height="24" fill="#0b4ea2" /><rect x="395" y="170" width="70" height="24" fill="#f59e0b" /><rect x="330" y="205" width="135" height="32" fill="#1e3a8a" />
+   <rect x="530" y="150" width="180" height="110" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+   <polyline points="545,235 585,190 630,210 690,175" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+   <rect x="70" y="325" width="660" height="58" rx="6" fill="#94a3b8" />
+   <circle cx="180" cy="290" r="18" fill="#334155" /><path d="M 154 342 C 154 310, 206 310, 206 342 Z" fill="#0b4ea2" /><path d="M 160 290 A 20 20 0 0 1 200 290" fill="none" stroke="#f59e0b" stroke-width="3" /><circle cx="400" cy="290" r="18" fill="#334155" /><path d="M 374 342 C 374 310, 426 310, 426 342 Z" fill="#0b4ea2" /><path d="M 380 290 A 20 20 0 0 1 420 290" fill="none" stroke="#f59e0b" stroke-width="3" /><circle cx="620" cy="290" r="18" fill="#334155" /><path d="M 594 342 C 594 310, 646 310, 646 342 Z" fill="#0b4ea2" /><path d="M 600 290 A 20 20 0 0 1 640 290" fill="none" stroke="#f59e0b" stroke-width="3" />
+    <rect x="36" y="422" width="728" height="64" rx="10" fill="#ffffff" stroke="#e2e8f0" />
+    <rect x="52" y="438" width="118" height="28" rx="14" fill="#0b4ea2" />
+    <text x="111" y="456" text-anchor="middle" class="t val" style="fill:#ffffff">CONTROL ROOM</text>
+    <text x="186" y="450" class="t lbl">Port Operations Control Room</text>
+    <text x="186" y="468" class="t small">Three operators with headsets monitoring vessel tracking maps, container yard layouts &amp; radar.</text>
+  
+</svg>

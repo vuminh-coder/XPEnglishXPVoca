@@ -93,7 +93,7 @@ export const toeicListeningMaster01Paper: ExamPaper = {
       {
         id: "tlm1_q6",
         text: "Look at the photograph marked No. 6 in your test book.",
-        img: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&auto=format&fit=crop&q=80",
+        img: "/images/exams/scenes/delegates_kiosk_checkin.svg",
         audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
         opts: [
           { key: "A", text: "Campers are setting up a tent in a dense forest." },
@@ -266,8 +266,7 @@ export const toeicListeningMaster01Paper: ExamPaper = {
         options: [
           { key: "A", text: item.opts[0].text },
           { key: "B", text: item.opts[1].text },
-          { key: "C", text: item.opts[2].text },
-          { key: "D", text: "(Not Applicable in Part 2)" }
+          { key: "C", text: item.opts[2].text }
         ] as any,
         correctAnswer: item.a as any,
         explanation: item.exp

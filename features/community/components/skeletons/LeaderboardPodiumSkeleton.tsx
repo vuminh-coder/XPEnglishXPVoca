@@ -59,7 +59,7 @@ export function LeaderboardPodiumSkeleton() {
             </div>
 
             <div className="pt-2 border-t border-theme/60 flex items-center justify-between gap-2">
-              <ShimmerBox className="h-4 w-16 rounded opacity-75" />
+              <ShimmerBox className="h-4 w-16 rounded" />
               <ShimmerBox className="h-[1.0625rem] sm:h-[1.125rem] w-14 rounded" />
             </div>
           </div>

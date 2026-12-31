@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "features/dashboard/components/DashboardSkillChartCard.tsx"
+        ],
+        "createdAt": "2026-12-31T12:08:43.722Z",
+        "reason": "Agent: rounded-t-md rounds only top focus-ring corners while border-b-2 sits on the square bottom underline tab edge"
+      }
+    ]
+  }
+}

@@ -36,7 +36,16 @@ export function AdminDashboardSectionsSkeleton() {
           </div>
           <ShimmerBox className="h-8 w-20 rounded-xl shrink-0" />
         </div>
-        <ShimmerBox className="h-18 w-full rounded-xl" />
+        <div className="p-3.5 rounded-xl bg-canvas-subtle border border-theme flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1.5 min-w-0">
+            <ShimmerBox className="h-4 w-44 max-w-full rounded" />
+            <ShimmerBox className="h-3 w-56 max-w-full rounded" />
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <ShimmerBox className="h-8 w-20 rounded-xl" />
+            <ShimmerBox className="h-8 w-20 rounded-xl bg-emerald-500/20" />
+          </div>
+        </div>
       </Card>
 
       {/* 7-day DAU Bar Chart (lg:col-span-2) + Theme Content Overview (lg:col-span-1) */}
@@ -81,7 +90,9 @@ export function AdminDashboardSectionsSkeleton() {
             {[1, 2, 3, 4, 5].map((f) => (
               <div key={f} className="space-y-1.5">
                 <ShimmerBox className="h-3 w-24 rounded" />
-                <ShimmerBox className="h-10 w-full rounded-xl" />
+                <div className="h-10 w-full rounded-xl bg-surface-input border border-theme px-3.5 flex items-center">
+                  <ShimmerBox className="h-3.5 w-36 max-w-full rounded" />
+                </div>
               </div>
             ))}
             <ShimmerBox className="h-10 w-full rounded-xl bg-brand/25" />
@@ -91,11 +102,23 @@ export function AdminDashboardSectionsSkeleton() {
         <Card variant="bezel" noPadding className="lg:col-span-2 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <ShimmerBox className="h-5 w-32 sm:w-44 rounded-lg" />
-            <ShimmerBox className="h-9 w-28 sm:w-48 rounded-xl" />
+            <div className="h-9 w-28 sm:w-48 rounded-xl bg-surface-input border border-theme px-3 flex items-center">
+              <ShimmerBox className="h-3 w-24 max-w-full rounded" />
+            </div>
           </div>
           <div className="space-y-2.5">
             {[1, 2, 3, 4, 5, 6].map((row) => (
-              <ShimmerBox key={row} className="h-12 w-full rounded-xl" />
+              <div
+                key={row}
+                className="h-12 w-full rounded-xl bg-canvas-subtle border border-theme px-4 flex items-center justify-between gap-4"
+              >
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <ShimmerBox className="h-5 w-14 rounded-md bg-brand/20 shrink-0" />
+                  <ShimmerBox className="h-3.5 w-40 max-w-full rounded" />
+                </div>
+                <ShimmerBox className="hidden sm:block h-3.5 w-20 rounded shrink-0" />
+                <ShimmerBox className="h-7 w-16 rounded-lg shrink-0" />
+              </div>
             ))}
           </div>
         </Card>

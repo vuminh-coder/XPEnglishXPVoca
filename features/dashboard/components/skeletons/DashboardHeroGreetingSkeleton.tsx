@@ -25,7 +25,7 @@ export function DashboardHeroGreetingSkeleton({
             <h1 className="text-[1.125rem] sm:text-2xl font-bold tracking-tight text-main font-display leading-[1.28]">
               <span>
                 Chào{" "}
-                <ShimmerText className="inline-block h-[1.125rem] sm:h-5 w-28 sm:w-36 align-middle" />
+                <ShimmerText as="span" className="inline-block h-[1.125rem] sm:h-5 w-28 sm:w-36 align-middle" />
                 , tiếp tục buổi học hôm nay
               </span>
             </h1>

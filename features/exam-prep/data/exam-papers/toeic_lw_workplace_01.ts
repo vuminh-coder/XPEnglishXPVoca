@@ -433,6 +433,7 @@ export const toeicLwWorkplace01Paper: ExamPaper = {
       {
         id: "tlwc1_q51",
         title: "Write a Sentence (Lab Research Photograph)",
+        img: "/images/exams/scenes/scientist_spectrometer.svg",
         prompt: "Write ONE sentence based on the picture using the two words provided: 'scientist' / 'spectrometer'.",
         sample: "The senior biomedical scientist is meticulously calibrating the high-resolution mass spectrometer inside the sterile research laboratory.",
         minWords: 8
@@ -440,6 +441,7 @@ export const toeicLwWorkplace01Paper: ExamPaper = {
       {
         id: "tlwc1_q52",
         title: "Write a Sentence (Cryogenic Storage Photograph)",
+        img: "/images/exams/scenes/vaccine_vials_freezer.svg",
         prompt: "Write ONE sentence based on the picture using the two words provided: 'vial' / 'store'.",
         sample: "Sterile vaccine vials are systematically stored inside ultra-low temperature cryogenic freezers to preserve their biological stability.",
         minWords: 8
@@ -447,6 +449,7 @@ export const toeicLwWorkplace01Paper: ExamPaper = {
       {
         id: "tlwc1_q53",
         title: "Write a Sentence (Executive Boardroom Photograph)",
+        img: "/images/exams/scenes/executives_boardroom.svg",
         prompt: "Write ONE sentence based on the picture using the two words provided: 'executive' / 'discuss'.",
         sample: "Corporate executives are gathered around the boardroom table to discuss the preliminary results of the Phase III clinical trial.",
         minWords: 8
@@ -454,6 +457,7 @@ export const toeicLwWorkplace01Paper: ExamPaper = {
       {
         id: "tlwc1_q54",
         title: "Write a Sentence (Bioreactor Monitoring Photograph)",
+        img: "/images/exams/scenes/biotech_technician_monitor.svg",
         prompt: "Write ONE sentence based on the picture using the two words provided: 'technician' / 'monitor'.",
         sample: "A specialized bioprocess technician is continuously monitoring real-time pH and oxygen telemetry on the digital bioreactor display.",
         minWords: 8
@@ -461,6 +465,7 @@ export const toeicLwWorkplace01Paper: ExamPaper = {
       {
         id: "tlwc1_q55",
         title: "Write a Sentence (Medical Symposium Photograph)",
+        img: "/images/exams/scenes/delegates_kiosk_checkin.svg",
         prompt: "Write ONE sentence based on the picture using the two words provided: 'delegate' / 'register'.",
         sample: "International medical delegates are registering for the oncology summit at the electronic reception kiosks in the main lobby.",
         minWords: 8
@@ -494,6 +499,7 @@ export const toeicLwWorkplace01Paper: ExamPaper = {
         partNumber: 5,
         partTitle: `TOEIC Writing: ${wItem.title}`,
         section: "WRITING",
+        imageUrl: "img" in wItem ? wItem.img : undefined,
         writingPrompt: wItem.prompt,
         minWordCount: wItem.minWords,
         sampleEssay: wItem.sample,

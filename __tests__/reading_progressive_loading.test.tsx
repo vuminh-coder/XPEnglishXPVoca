@@ -271,6 +271,10 @@ describe("Reading Staged Framed Skeleton, Top-Down Carousels & 7-Rule SWR Cache"
     expect(screen.getByText("Cơ bản (A1-A2)")).toBeInTheDocument();
     expect(screen.getByText("Bài đọc cơ bản & giao tiếp")).toBeInTheDocument();
     expect(screen.getByText("Bài đọc học thuật & chuyên sâu")).toBeInTheDocument();
+    expect(screen.queryByText("A1 - A2")).toBeNull();
+    expect(screen.queryByText("B1 - C2")).toBeNull();
+    expect(container.querySelector(".lucide-book-open")).toBeInTheDocument();
+    expect(container.querySelector(".lucide-graduation-cap")).toBeInTheDocument();
     expect(container.querySelectorAll('[aria-busy="true"]').length).toBeGreaterThanOrEqual(4);
 
     const strips = container.querySelectorAll(".skeleton-row");

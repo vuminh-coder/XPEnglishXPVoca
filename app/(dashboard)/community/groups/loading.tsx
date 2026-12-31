@@ -1,5 +1,6 @@
 import React from "react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { AppTopHeaderSkeleton } from "@/shared/components/feedback/AppTopHeaderSkeleton";
 import { CommunityHeaderSkeleton } from "@/features/community/components/CommunitySkeletonParts";
 import { CommunityGroupsListSkeleton } from "@/features/community/components/skeletons";
 
@@ -10,6 +11,12 @@ export default function GroupsLoading() {
       aria-busy="true"
       aria-label="Đang tải câu lạc bộ và nhóm học"
     >
+      <AppTopHeaderSkeleton
+        className="lg:hidden"
+        showGamificationStats={false}
+        showMobileSearch={false}
+        rightMobilePillWidth="w-9 rounded-full"
+      />
       <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
         <CommunityHeaderSkeleton titleWidth="w-60" actionWidth="w-36" />
 
@@ -33,7 +40,20 @@ export default function GroupsLoading() {
           <div className="lg:col-span-4 lg:border-l border-slate-200/80 dark:border-slate-800/80 lg:pl-7 space-y-5 divide-y divide-slate-200/70 dark:divide-slate-800/70 [&>*:not(:first-child)]:pt-5">
             <div className="space-y-3">
               <ShimmerBox className="h-4 w-32 rounded" />
-              <ShimmerBox className="h-16 w-full rounded-lg" />
+              <div className="space-y-2">
+                {[0, 1].map((g) => (
+                  <div
+                    key={g}
+                    className="p-2.5 rounded-lg border border-theme bg-surface flex items-center justify-between gap-2.5"
+                  >
+                    <div className="space-y-1.5 min-w-0">
+                      <ShimmerBox className="h-3.5 w-32 rounded" />
+                      <ShimmerBox className="h-2.5 w-20 rounded" />
+                    </div>
+                    <ShimmerBox className="h-5 w-12 rounded-full shrink-0" />
+                  </div>
+                ))}
+              </div>
             </div>
             <div className="space-y-2.5">
               <ShimmerBox className="h-4 w-40 rounded" />

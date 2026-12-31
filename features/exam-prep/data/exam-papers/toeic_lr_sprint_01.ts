@@ -110,8 +110,7 @@ export const toeicLrSprint01Paper: ExamPaper = {
         options: [
           { key: "A", text: item.opts[0].text },
           { key: "B", text: item.opts[1].text },
-          { key: "C", text: item.opts[2].text },
-          { key: "D", text: "(Not Applicable in Part 2)" }
+          { key: "C", text: item.opts[2].text }
         ] as any,
         correctAnswer: item.a as any,
         explanation: `🎯 **Đáp án đúng: ${item.a}** (${item.opts.find(o => o.key === item.a)?.text || ''})\n\n🔍 **Dịch câu hỏi & các phương án:**\n- **Hỏi:** ${item.q}\n- (A) ${item.opts[0].text}\n- (B) ${item.opts[1].text}\n- (C) ${item.opts[2].text}\n\n💡 **Phân tích chiến lược ETS:** ${item.exp}`

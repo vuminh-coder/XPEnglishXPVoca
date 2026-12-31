@@ -58,7 +58,7 @@ export function ConversationTopBarSkeleton() {
             <span>Lịch sử</span>
           </div>
 
-          <div className="h-9 px-4 rounded-full bg-emerald-accent/80 text-[var(--color-primary-contrast)] font-semibold text-xs inline-flex items-center gap-1.5 whitespace-nowrap opacity-85">
+          <div className="h-9 px-4 rounded-full bg-emerald-accent/90 text-[var(--color-primary-contrast)] font-semibold text-xs inline-flex items-center gap-1.5 whitespace-nowrap">
             <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.2] shrink-0" aria-hidden="true" />
             <span>Chấm điểm bài nói</span>
           </div>
@@ -91,7 +91,7 @@ export function ConversationTopBarSkeleton() {
               <span>Mục tiêu</span>
               <ShimmerBox className="h-3 w-6 rounded" />
             </div>
-            <div className="h-9 px-3.5 rounded-full bg-emerald-accent/80 text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center gap-1 shrink-0 opacity-85">
+            <div className="h-9 px-3.5 rounded-full bg-emerald-accent/90 text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center gap-1 shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Chấm điểm bài nói</span>
             </div>

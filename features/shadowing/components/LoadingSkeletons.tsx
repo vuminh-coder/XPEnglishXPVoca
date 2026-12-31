@@ -9,30 +9,13 @@ import {
 import React from "react";
 import {
   AppTopHeaderSkeleton,
+  ShimmerBox,
   ShimmerCircle,
+  ShimmerText,
 } from "@/shared/components/feedback/SkeletonLoaders";
 import { JAGGED_ACOUSTIC_SPEECH_SPIKES_95 } from "@/features/listening/components/StudioWaveformCard";
 
-/**
- * High-End Shimmer Skeleton Box helper
- */
-export function ShimmerBox({
-  className = "",
-  style,
-}: {
-  className?: string;
-  style?: React.CSSProperties;
-}) {
-  const hasCustomRounding = className.includes("rounded");
-  return (
-    <div
-      style={style}
-      className={`relative overflow-hidden bg-slate-200/80 dark:bg-slate-800/80 ${
-        hasCustomRounding ? "" : "rounded-lg"
-      } before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent ${className}`}
-    />
-  );
-}
+export { ShimmerBox, ShimmerCircle, ShimmerText };
 
 /**
  * Skeleton cho trang Shadowing Audio dạng LISTING (/study/shadowing/audio hoặc ?mode=shadowing)
@@ -69,17 +52,19 @@ function ShadowingDeckSkeleton() {
       <div className="space-y-2 pt-0">
         <div className="flex items-center gap-1.5 px-0.5">
           <ShimmerBox className="w-3.5 h-3.5 rounded" />
-          <ShimmerBox className="h-3.5 w-48 rounded" />
+          <ShimmerText className="h-3.5 w-48" />
         </div>
 
         <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-canvas-subtle border border-theme overflow-hidden">
           <div className="flex flex-nowrap items-center overflow-hidden gap-1.5 sm:gap-2 py-1.5 px-1.5">
             {[52, 76, 88, 48, 36, 62, 68, 56, 72, 46].map((w, idx) => (
-              <ShimmerBox
+              <div
                 key={idx}
                 style={{ width: `${w}px` }}
-                className="h-8.5 sm:h-9 rounded-lg border border-theme bg-surface shrink-0"
-              />
+                className="h-8.5 sm:h-9 rounded-lg border border-theme bg-surface px-2 flex items-center justify-center shrink-0"
+              >
+                <ShimmerText className="h-3 w-full" />
+              </div>
             ))}
           </div>
         </div>
@@ -101,13 +86,13 @@ function ShadowingDeckSkeleton() {
       <div className="pt-2.5 mt-1 border-t border-theme space-y-2.5">
         <div className="flex items-center justify-between gap-2 border-b border-theme pb-2">
           <div className="flex items-center gap-4">
-            <ShimmerBox className="h-4 w-16 rounded" />
-            <ShimmerBox className="h-4 w-20 rounded opacity-60" />
+            <ShimmerText className="h-4 w-16" />
+            <ShimmerText className="h-4 w-20" />
           </div>
-          <ShimmerBox className="h-4 w-14 rounded opacity-60" />
+          <ShimmerText className="h-4 w-14" />
         </div>
         <div className="pl-3.5 pr-3 py-2 border-l-2 border-brand/60 bg-brand-tint rounded-r-xl">
-          <ShimmerBox className="h-4 w-4/5 rounded" />
+          <ShimmerText className="h-4 w-4/5" />
         </div>
       </div>
     </>
@@ -316,8 +301,8 @@ function ShadowingTranscriptSidebarSkeleton() {
               <ShimmerBox className="w-7 h-7 rounded-xl" />
             </div>
             <div className="space-y-1.5 pt-0.5">
-              <ShimmerBox className="h-3.5 w-full rounded" />
-              <ShimmerBox className="h-3 w-4/5 rounded opacity-60" />
+              <ShimmerText className="h-3.5 w-full" />
+              <ShimmerText className="h-3 w-4/5" />
             </div>
           </div>
         ))}
@@ -343,15 +328,15 @@ export function RecommendationCardsSkeleton({ count = 3 }: { count?: number }) {
 
           <div className="flex-1 min-w-0 flex flex-col justify-between space-y-1.5">
             <div className="flex items-center justify-between gap-1.5">
-              <ShimmerBox className="h-3.5 w-20 rounded" />
-              <ShimmerBox className="h-3.5 w-10 rounded" />
+              <ShimmerText className="h-3.5 w-20" />
+              <ShimmerText className="h-3.5 w-10" />
             </div>
             <div className="space-y-1">
-              <ShimmerBox className="h-3.5 w-full rounded" />
-              <ShimmerBox className="h-3.5 w-4/5 rounded" />
+              <ShimmerText className="h-3.5 w-full" />
+              <ShimmerText className="h-3.5 w-4/5" />
             </div>
             <div className="flex items-center justify-between pt-0.5">
-              <ShimmerBox className="h-3.5 w-24 rounded" />
+              <ShimmerText className="h-3.5 w-24" />
               <ShimmerBox className="h-7 w-14 rounded-full" />
             </div>
           </div>
@@ -377,14 +362,14 @@ export function TranscriptSentencesSkeleton({ count = 6 }: { count?: number }) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <ShimmerCircle className="w-5.5 h-5.5" />
-              <ShimmerBox className="h-4 w-8 rounded" />
-              {i === 0 && <ShimmerBox className="h-4 w-16 rounded opacity-70" />}
+              <ShimmerText className="h-4 w-8" />
+              {i === 0 && <ShimmerText className="h-4 w-16" />}
             </div>
             <ShimmerBox className="w-6 h-6 rounded-xl" />
           </div>
           <div className="space-y-1.5 pt-0.5">
-            <ShimmerBox className="h-3.5 w-full rounded" />
-            <ShimmerBox className="h-3.5 w-3/4 rounded" />
+            <ShimmerText className="h-3.5 w-full" />
+            <ShimmerText className="h-3.5 w-3/4" />
           </div>
         </div>
       ))}
@@ -568,17 +553,19 @@ export function ShadowingSentenceLoadingSkeleton() {
     <div className="space-y-2 pt-0 select-none">
       <div className="flex items-center gap-1.5 px-0.5">
         <ShimmerBox className="w-3.5 h-3.5 rounded" />
-        <ShimmerBox className="h-3.5 w-48 rounded" />
+        <ShimmerText className="h-3.5 w-48" />
       </div>
 
       <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-canvas-subtle border border-theme overflow-hidden">
         <div className="flex flex-nowrap items-center overflow-hidden gap-1.5 sm:gap-2 py-1.5 px-1.5">
           {[52, 76, 88, 48, 36, 62, 68, 56, 72, 46].map((w, idx) => (
-            <ShimmerBox
+            <div
               key={idx}
               style={{ width: `${w}px` }}
-              className="h-8.5 sm:h-9 rounded-lg border border-theme shrink-0"
-            />
+              className="h-8.5 sm:h-9 rounded-lg border border-theme bg-surface px-2 flex items-center justify-center shrink-0"
+            >
+              <ShimmerText className="h-3 w-full" />
+            </div>
           ))}
         </div>
       </div>
@@ -586,13 +573,13 @@ export function ShadowingSentenceLoadingSkeleton() {
       <div className="pt-2.5 mt-1 border-t border-theme space-y-2.5">
         <div className="flex items-center justify-between gap-2 border-b border-theme pb-2">
           <div className="flex items-center gap-4">
-            <ShimmerBox className="h-4 w-16 rounded" />
-            <ShimmerBox className="h-4 w-20 rounded opacity-60" />
+            <ShimmerText className="h-4 w-16" />
+            <ShimmerText className="h-4 w-20" />
           </div>
-          <ShimmerBox className="h-4 w-14 rounded opacity-60" />
+          <ShimmerText className="h-4 w-14" />
         </div>
         <div className="pl-3.5 pr-3 py-2 border-l-2 border-brand/60 bg-brand-tint rounded-r-xl">
-          <ShimmerBox className="h-4 w-4/5 rounded" />
+          <ShimmerText className="h-4 w-4/5" />
         </div>
       </div>
     </div>

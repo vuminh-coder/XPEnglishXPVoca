@@ -11,7 +11,10 @@ export function CheckoutBodySkeleton() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start select-none">
       {/* Left Column (5/12): Segmented Cycle Switcher + Summary Card */}
       <div className="lg:col-span-5 space-y-4">
-        <ShimmerBox className="h-11 rounded-xl" />
+        <div className="h-11 rounded-xl bg-surface border border-theme p-1 grid grid-cols-2 gap-1">
+          <ShimmerBox className="h-full rounded-lg bg-brand/25" />
+          <ShimmerBox className="h-full rounded-lg" />
+        </div>
         <div className="rounded-2xl bg-surface border border-theme p-5 sm:p-6 space-y-4">
           <ShimmerBox className="h-6 w-40 rounded" />
           <ShimmerBox className="h-9 w-36 rounded-lg" />

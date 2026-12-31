@@ -177,7 +177,7 @@ export const toeicReadingMaster01Paper: ExamPaper = {
         partNumber: 5,
         partTitle: "Reading Part 5: Incomplete Sentences",
         section: "READING",
-        questionText: `Question ${idx + 101}: ${item.q}`,
+        questionText: `Question ${idx + 1}: ${item.q}`,
         options: item.opts as any,
         correctAnswer: item.a as any,
         explanation: item.exp
@@ -669,7 +669,7 @@ export const toeicReadingMaster01Paper: ExamPaper = {
           partTitle: `Reading Part 7: ${passageSet.type}`,
           section: "READING",
           passageText: passageSet.passage,
-          questionText: `Question ${p7Num}: ${item.q}`,
+          questionText: `Question ${p7Num - 100}: ${item.q}`,
           options: item.opts as any,
           correctAnswer: item.a as any,
           explanation: item.exp

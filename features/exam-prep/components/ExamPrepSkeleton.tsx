@@ -182,7 +182,10 @@ export function SpeakingWorkspaceSkeleton() {
           <ShimmerBox className="w-full max-w-xs h-1.5 rounded-full" />
         </div>
 
-        <ShimmerBox className="h-12 w-full rounded-[16px]" />
+        <div className="rounded-[16px] border border-theme bg-canvas-subtle p-3.5 space-y-2">
+          <ShimmerText className="h-3.5 w-11/12" />
+          <ShimmerText className="h-3.5 w-3/4" />
+        </div>
 
         <div className="flex justify-center pt-1">
           <ShimmerBox className="w-full sm:w-52 h-11 rounded-full bg-amber-500/30" />
@@ -228,10 +231,10 @@ export function WritingWorkspaceSkeleton() {
         </div>
 
         <div className="min-h-[11.25rem] sm:min-h-[13.75rem] rounded-[20px] bg-surface-input border border-theme p-3.5 space-y-3">
-          <ShimmerText className="h-4 w-full opacity-40" />
-          <ShimmerText className="h-4 w-11/12 opacity-40" />
-          <ShimmerText className="h-4 w-4/5 opacity-40" />
-          <ShimmerText className="h-4 w-3/4 opacity-40" />
+          <ShimmerText className="h-4 w-full" />
+          <ShimmerText className="h-4 w-11/12" />
+          <ShimmerText className="h-4 w-4/5" />
+          <ShimmerText className="h-4 w-3/4" />
         </div>
 
         <div className="flex items-center justify-between pt-0.5">
@@ -266,7 +269,9 @@ export function ExamWorkspaceSkeleton({
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <ShimmerBox className="h-7 w-20 rounded-full hidden lg:block" />
-            <ShimmerBox className="h-8 w-24 rounded-full bg-surface-hover" />
+            <div className="h-8 w-24 rounded-full border border-theme bg-surface px-3 flex items-center justify-center">
+              <ShimmerText className="h-3 w-14" />
+            </div>
           </div>
         </header>
 
@@ -317,44 +322,48 @@ export function ExamResultSkeleton() {
         hideOnMediumIndices={[2]}
       />
 
-      <main className="flex-1 w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-4 sm:py-6 space-y-4 sm:space-y-5">
+      <main className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
         {/* 1. Micro Hero & Desktop Controls */}
         <div className="px-0.5 py-1 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             <ShimmerCircle className="w-5 h-5 bg-brand/25 shrink-0" />
             <div className="space-y-1.5 min-w-0">
-              <ShimmerText className="h-3 w-44 sm:w-64" />
-              <ShimmerText className="h-5 w-60 sm:w-80" />
+              <ShimmerText className="h-3 w-36 sm:w-44" />
+              <ShimmerText className="h-5 w-56 sm:w-72" />
             </div>
           </div>
-          <div className="hidden lg:flex items-center gap-3 shrink-0">
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
             <ShimmerBox className="h-9 w-72 rounded-full" />
             <ShimmerBox className="h-9 w-28 rounded-full" />
-            <ShimmerBox className="h-9 w-24 rounded-full bg-brand/25" />
+            <ShimmerBox className="h-9 w-20 rounded-full" />
           </div>
         </div>
 
-        {/* 2. Hero Score Radial Gauge Banner */}
-        <div className="p-4 sm:p-6 rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/20 via-[var(--color-primary-hover)]/15 to-[var(--xp-surface)] border border-brand-subtle shadow-md">
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 sm:gap-6">
-            <div className="flex items-center gap-4 sm:gap-5">
-              <ShimmerCircle className="w-[5.75rem] h-[5.75rem] sm:w-24 sm:h-24 bg-brand/20 border-4 border-brand/40 shrink-0" />
-              <div className="space-y-2">
-                <ShimmerBox className="h-4 w-36 rounded-md bg-amber-400/30" />
-                <ShimmerText className="h-8 w-36 sm:w-48" />
-                <ShimmerText className="h-3.5 w-44 sm:w-56 opacity-75" />
+        {/* 2. Folio Paper Summary Sheet (Flat hairline split matching ResultScoreOverviewTab) */}
+        <div className="rounded-2xl bg-surface border border-theme grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[var(--xp-border)]">
+          <div className="lg:col-span-8 p-5 sm:p-6 flex items-center gap-5 sm:gap-6">
+            <ShimmerCircle className="w-24 h-24 sm:w-[6.5rem] sm:h-[6.5rem] border-4 border-theme shrink-0" />
+            <div className="space-y-2 flex-1 min-w-0">
+              <ShimmerText className="h-3 w-36" />
+              <ShimmerText className="h-8 w-36 sm:w-48" />
+              <ShimmerText className="h-3.5 w-48 sm:w-64" />
+            </div>
+          </div>
+
+          <div className="lg:col-span-4 p-5 sm:p-6 flex flex-col justify-center gap-3.5">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <ShimmerText className="h-3 w-16" />
+                <ShimmerText className="h-5 w-20" />
+              </div>
+              <div className="space-y-1.5">
+                <ShimmerText className="h-3 w-16" />
+                <ShimmerText className="h-5 w-20" />
               </div>
             </div>
-
-            <div className="flex flex-col gap-2 shrink-0">
-              <div className="grid grid-cols-2 gap-2">
-                <ShimmerBox className="h-8 w-32 rounded-xl bg-surface-hover" />
-                <ShimmerBox className="h-8 w-32 rounded-xl bg-surface-hover" />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <ShimmerBox className="h-8 w-32 rounded-xl bg-emerald-500/20" />
-                <ShimmerBox className="h-8 w-32 rounded-xl bg-amber-500/20" />
-              </div>
+            <div className="pt-3 border-t border-theme flex items-center justify-between gap-4">
+              <ShimmerText className="h-3.5 w-24" />
+              <ShimmerText className="h-3.5 w-24" />
             </div>
           </div>
         </div>

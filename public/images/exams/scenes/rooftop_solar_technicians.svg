@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" role="img" aria-label="Technicians Installing Rooftop Solar Panels">
+  <defs>
+    <style>
+      .t { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .ax { font-size: 11px; font-weight: 600; fill: #334155; }
+      .val { font-size: 11px; font-weight: 700; fill: #0f172a; }
+      .lbl { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .small { font-size: 10.5px; font-weight: 500; fill: #475569; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b4ea2" />
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="520" rx="14" fill="#ffffff" />
+  <rect x="1" y="1" width="798" height="518" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="32" y="38" class="t title">Technicians Installing Rooftop Solar Panels</text>
+  <text x="32" y="58" class="t sub">TOEIC Visual Task Reference — CLEAN ENERGY</text>
+  <line x1="32" y1="72" x2="768" y2="72" stroke="#e2e8f0" stroke-width="1" />
+  
+    <rect x="36" y="88" width="728" height="320" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+    <rect x="65" y="135" width="70" height="175" fill="#cbd5e1" /><rect x="155" y="110" width="90" height="200" fill="#94a3b8" /><rect x="595" y="120" width="85" height="190" fill="#cbd5e1" /><rect x="695" y="150" width="45" height="160" fill="#94a3b8" />
+   <polygon points="90,340 710,340 660,398 40,398" fill="#475569" />
+   <polygon points="220,250 385,250 355,335 190,335" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2" />
+   <polygon points="415,250 580,250 550,335 385,335" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2" />
+   <circle cx="170" cy="240" r="15" fill="#334155" /><path d="M 153 236 A 17 17 0 0 1 187 236 Z" fill="#facc15" /><rect x="152" y="258" width="36" height="58" rx="6" fill="#0b4ea2" /><line x1="158" y1="262" x2="182" y2="305" stroke="#f97316" stroke-width="4" />
+   <circle cx="620" cy="245" r="15" fill="#334155" /><path d="M 603 241 A 17 17 0 0 1 637 241 Z" fill="#facc15" /><rect x="602" y="263" width="36" height="55" rx="6" fill="#0b4ea2" /><line x1="608" y1="266" x2="632" y2="308" stroke="#f97316" stroke-width="4" />
+    <rect x="36" y="422" width="728" height="64" rx="10" fill="#ffffff" stroke="#e2e8f0" />
+    <rect x="52" y="438" width="118" height="28" rx="14" fill="#10b981" />
+    <text x="111" y="456" text-anchor="middle" class="t val" style="fill:#ffffff">CLEAN ENERGY</text>
+    <text x="186" y="450" class="t lbl">Technicians Installing Rooftop Solar Panels</text>
+    <text x="186" y="468" class="t small">Two technicians wearing safety helmets and harnesses assembling photovoltaic panels with skyline behind.</text>
+  
+</svg>

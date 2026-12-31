@@ -32,8 +32,14 @@ export default function DashboardLayout({
     }
   }, []);
 
+  const isExamResultRoute = Boolean(
+    pathname?.startsWith("/study/exam-prep/result") ||
+    (pathname?.startsWith("/study/exam-prep/") && pathname.endsWith("/result"))
+  );
+
   const isExamWorkspaceActive =
-    (pathname === "/study/exam-prep" || pathname?.startsWith("/study/exams")) &&
+    !isExamResultRoute &&
+    (pathname?.startsWith("/study/exam-prep") || pathname?.startsWith("/study/exams")) &&
     sidebarCollapsed;
 
   const isClientStudioRoute = Boolean(

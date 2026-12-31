@@ -1,5 +1,6 @@
 import React from "react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { AppTopHeaderSkeleton } from "@/shared/components/feedback/AppTopHeaderSkeleton";
 import { CommunityHeaderSkeleton } from "@/features/community/components/CommunitySkeletonParts";
 import { CommunityFriendsListSkeleton } from "@/features/community/components/skeletons";
 
@@ -10,6 +11,12 @@ export default function FriendsLoading() {
       aria-busy="true"
       aria-label="Đang tải danh sách bạn đồng hành"
     >
+      <AppTopHeaderSkeleton
+        className="lg:hidden"
+        showGamificationStats={false}
+        showMobileSearch={false}
+        rightMobilePillWidth="w-9 rounded-full"
+      />
       <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
         <CommunityHeaderSkeleton titleWidth="w-60" actionWidth="w-36" />
 
@@ -18,7 +25,9 @@ export default function FriendsLoading() {
             <div className="space-y-2">
               <ShimmerBox className="h-3.5 w-44 rounded" />
               <div className="flex flex-col sm:flex-row gap-2">
-                <ShimmerBox className="h-9 flex-1 rounded-xl" />
+                <div className="h-9 flex-1 rounded-xl border border-theme bg-surface-input px-3.5 flex items-center">
+                  <ShimmerBox className="h-3.5 w-44 max-w-full rounded" />
+                </div>
                 <ShimmerBox className="h-9 w-full sm:w-32 rounded-xl" />
               </div>
             </div>

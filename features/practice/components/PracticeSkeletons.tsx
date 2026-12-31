@@ -188,10 +188,12 @@ export function PracticeSentenceBuilderSkeleton() {
 
           <div className="flex flex-wrap justify-center gap-2 sm:gap-2.5 px-1 py-1 shrink-0">
             {["w-16", "w-24", "w-14", "w-28", "w-20", "w-24", "w-16"].map((wClass, idx) => (
-              <ShimmerBox
+              <div
                 key={idx}
-                className={`${wClass} h-10 sm:h-11 rounded-xl border border-theme`}
-              />
+                className={`${wClass} h-10 sm:h-11 rounded-xl border border-theme bg-surface px-3 flex items-center`}
+              >
+                <ShimmerBox className="h-3 w-full rounded" />
+              </div>
             ))}
           </div>
         </div>

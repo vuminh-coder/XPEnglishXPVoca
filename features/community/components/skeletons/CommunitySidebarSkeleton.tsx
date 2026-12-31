@@ -61,7 +61,7 @@ export function SidebarGroupsSkeletonRows() {
         >
           <div className="space-y-1.5 min-w-0 flex-1">
             <ShimmerBox className="h-3.5 w-36 max-w-full rounded" />
-            <ShimmerBox className="h-3 w-24 rounded opacity-80" />
+            <ShimmerBox className="h-3 w-24 rounded" />
           </div>
           <ShimmerBox className="h-7 w-[4.5rem] rounded-lg shrink-0" />
         </div>

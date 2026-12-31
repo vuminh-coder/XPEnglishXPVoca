@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Search } from "lucide-react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerBox, ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 
 const GRAMMAR_LEVEL_TABS = [
   { id: "all", label: "Tất cả", countWidth: 18 },
@@ -54,7 +54,7 @@ export function GrammarToolbarSkeleton() {
             aria-hidden="true"
             className="w-3.5 h-3.5 text-muted-theme absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
           />
-          <ShimmerBox className="h-3.5 w-40 max-w-full rounded" />
+          <ShimmerText className="h-3.5 w-40 max-w-full" />
         </div>
       </div>
     </div>

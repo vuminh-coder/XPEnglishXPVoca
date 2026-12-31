@@ -19,12 +19,12 @@ export function ConversationStreamSkeleton() {
         <div className="mb-4 pb-4 border-b border-theme space-y-2 text-left">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <ShimmerBox className="h-3.5 w-28 rounded" />
-            <ShimmerBox className="h-3.5 w-24 rounded opacity-75" />
-            <ShimmerBox className="h-3.5 w-20 rounded opacity-75" />
+            <ShimmerBox className="h-3.5 w-24 rounded" />
+            <ShimmerBox className="h-3.5 w-20 rounded" />
           </div>
           <ShimmerBox className="h-7 w-56 max-w-full rounded-lg" />
           <ShimmerBox className="h-4 w-80 max-w-full rounded" />
-          <ShimmerBox className="h-3.5 w-64 max-w-full rounded opacity-80" />
+          <ShimmerBox className="h-3.5 w-64 max-w-full rounded" />
         </div>
 
         {/* Borderless Messenger AI Bubble + 28px Bottom Avatar */}

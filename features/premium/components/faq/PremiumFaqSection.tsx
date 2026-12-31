@@ -149,9 +149,16 @@ export function PremiumOrdersPanel({
               </Link>
             </div>
           ) : isLoadingOrders ? (
-            <div className="space-y-2.5" aria-busy="true">
-              <ShimmerBox className="h-12 w-full rounded-lg" />
-              <ShimmerBox className="h-12 w-full rounded-lg" />
+            <div className="divide-y divide-[var(--xp-border)] border-t border-theme" aria-busy="true">
+              {[0, 1].map((row) => (
+                <div key={row} className="py-3 flex items-center justify-between gap-3">
+                  <div className="space-y-1.5 min-w-0">
+                    <ShimmerBox className="h-4 w-36 rounded" />
+                    <ShimmerBox className="h-3 w-24 rounded" />
+                  </div>
+                  <ShimmerBox className="h-6 w-20 rounded-full shrink-0" />
+                </div>
+              ))}
             </div>
           ) : ordersError ? (
             <div

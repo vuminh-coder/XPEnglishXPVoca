@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
+  Bot,
   CheckCircle2,
   Download,
   GraduationCap,
@@ -17,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
+import { useAiChatbotStore } from "@/stores/aiChatbotStore";
 import { useProfileCatalogStore } from "@/stores/profileCatalogStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { isSyntheticOAuthEmail } from "@/infrastructure/auth/emailVerificationClient";
@@ -171,6 +173,8 @@ export default function SettingsPage() {
   const { user, isAuthenticated, updateUserStats, logout, deleteAccount, checkSession } =
     useUserStore();
   const { addToast } = useNotificationStore();
+  const isAiDismissed = useAiChatbotStore((s) => s.isDismissed);
+  const isAiActive = !isAiDismissed;
   const [isExportingData, setIsExportingData] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [localOverrideState, setLocalOverrideState] = useState<{
@@ -510,7 +514,7 @@ export default function SettingsPage() {
                   )}
                 </div>
 
-                <div className="pt-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="py-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <GraduationCap className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
                     <h2 className="text-sm font-semibold text-main">
@@ -525,6 +529,37 @@ export default function SettingsPage() {
                     Làm lại bài kiểm tra đầu vào
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </Link>
+                </div>
+
+                <div className="pt-4 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Bot className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <h2 className="text-sm font-semibold text-main">
+                        Trợ lý XP Mentor
+                      </h2>
+                      <p className="text-xs text-sub">
+                        Hiển thị nút trò chuyện AI nhanh trên màn hình học
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={isAiActive}
+                    aria-label="Bật/tắt Trợ lý XP Mentor"
+                    onClick={() => useAiChatbotStore.getState().setIsDismissed(!isAiDismissed)}
+                    className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2 ${
+                      isAiActive ? "bg-brand" : "bg-[var(--color-track)]"
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-[var(--color-primary-contrast)] shadow-xs transition-transform ${
+                        isAiActive ? "translate-x-5" : "translate-x-0"
+                      }`}
+                    />
+                  </button>
                 </div>
               </section>
             </div>

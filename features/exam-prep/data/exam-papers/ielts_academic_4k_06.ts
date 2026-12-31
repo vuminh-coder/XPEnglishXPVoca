@@ -400,6 +400,7 @@ Finally, reallocating national defense expenditures toward collaborative scienti
       partNumber: 11,
       partTitle: "IELTS Academic Writing Task 1: Tokamak Nuclear Fusion Cycle Process Diagram",
       section: "WRITING",
+      imageUrl: "/images/exams/charts/ielts_tokamak_fusion_cycle.svg",
       writingPrompt:
         "The diagram illustrates the sequential operational cycle of a magnetic confinement Tokamak nuclear fusion power generation system. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. (Write at least 150 words. Time suggested: 20 minutes).",
       minWordCount: 150,

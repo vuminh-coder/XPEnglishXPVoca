@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" role="img" aria-label="Cross-Laminated Timber (CLT) Manufacturing &amp; Lifecycle Carbon Balance">
+  <defs>
+    <style>
+      .t { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .ax { font-size: 11px; font-weight: 600; fill: #334155; }
+      .val { font-size: 11px; font-weight: 700; fill: #0f172a; }
+      .lbl { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .small { font-size: 10.5px; font-weight: 500; fill: #475569; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b4ea2" />
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="520" rx="14" fill="#ffffff" />
+  <rect x="1" y="1" width="798" height="518" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="32" y="38" class="t title">Cross-Laminated Timber (CLT) Manufacturing &amp; Lifecycle Carbon Balance</text>
+  <text x="32" y="58" class="t sub">Automated production flow and CO2 footprint vs traditional concrete construction</text>
+  <line x1="32" y1="72" x2="768" y2="72" stroke="#e2e8f0" stroke-width="1" />
+  <rect x="32" y="105" width="130" height="110" rx="10" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5" /><circle cx="52" cy="127" r="11" fill="#0b4ea2" /><text x="52" y="131" text-anchor="middle" class="t val" style="fill:#ffffff">1</text><text x="44" y="155" class="t lbl">Certified Forestry</text><text x="44" y="175" class="t small">Sustainable spruce</text><text x="44" y="191" class="t small">&amp; pine harvesting</text><line x1="164" y1="160" x2="182" y2="160" stroke="#0b4ea2" stroke-width="2" marker-end="url(#arrow)" /><rect x="184" y="105" width="130" height="110" rx="10" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5" /><circle cx="204" cy="127" r="11" fill="#0b4ea2" /><text x="204" y="131" text-anchor="middle" class="t val" style="fill:#ffffff">2</text><text x="196" y="155" class="t lbl">Saw &amp; Kiln Drying</text><text x="196" y="175" class="t small">Debarked, sawn,</text><text x="196" y="191" class="t small">kiln-dried to 12%</text><text x="196" y="207" class="t small">moisture content</text><line x1="316" y1="160" x2="334" y2="160" stroke="#0b4ea2" stroke-width="2" marker-end="url(#arrow)" /><rect x="336" y="105" width="130" height="110" rx="10" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5" /><circle cx="356" cy="127" r="11" fill="#0b4ea2" /><text x="356" y="131" text-anchor="middle" class="t val" style="fill:#ffffff">3</text><text x="348" y="155" class="t lbl">Stress Grading</text><text x="348" y="175" class="t small">Visual &amp; ultrasonic</text><text x="348" y="191" class="t small">defect screening</text><line x1="468" y1="160" x2="486" y2="160" stroke="#0b4ea2" stroke-width="2" marker-end="url(#arrow)" /><rect x="488" y="105" width="130" height="110" rx="10" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5" /><circle cx="508" cy="127" r="11" fill="#0b4ea2" /><text x="508" y="131" text-anchor="middle" class="t val" style="fill:#ffffff">4</text><text x="500" y="155" class="t lbl">90° Layering</text><text x="500" y="175" class="t small">Non-toxic PUR glue</text><text x="500" y="191" class="t small">orthogonal plies</text><line x1="620" y1="160" x2="638" y2="160" stroke="#0b4ea2" stroke-width="2" marker-end="url(#arrow)" /><rect x="640" y="105" width="130" height="110" rx="10" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5" /><circle cx="660" cy="127" r="11" fill="#0b4ea2" /><text x="660" y="131" text-anchor="middle" class="t val" style="fill:#ffffff">5</text><text x="652" y="155" class="t lbl">Press &amp; CNC Mill</text><text x="652" y="175" class="t small">Hydraulic pressing</text><text x="652" y="191" class="t small">robotic cutting</text><rect x="32" y="248" width="738" height="242" rx="12" fill="#f8fafc" stroke="#cbd5e1" /><text x="52" y="276" class="t lbl" style="font-size:14px">Lifecycle Net Carbon Footprint Comparison (kg CO2 per m³ of structural material)</text><line x1="500" y1="305" x2="500" y2="455" stroke="#475569" stroke-width="1.5" /><text x="500" y="472" text-anchor="middle" class="t ax">0 kg CO2/m³</text><rect x="130" y="325" width="370" height="44" rx="6" fill="#10b981" /><text x="52" y="352" class="t lbl">CLT Timber</text><text x="315" y="352" text-anchor="middle" class="t val" style="fill:#ffffff">-1,000 kg CO2 (Carbon Sink / Sequestered)</text><rect x="500" y="395" width="148" height="44" rx="6" fill="#e11d48" /><text x="52" y="422" class="t lbl">Concrete</text><text x="660" y="422" class="t val" style="fill:#be123c">+400 kg CO2 (Net Emitted)</text>
+</svg>

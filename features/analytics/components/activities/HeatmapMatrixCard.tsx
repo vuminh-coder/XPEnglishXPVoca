@@ -182,7 +182,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = React.memo(({
                               {Array.from({ length: 7 }).map((_, dIdx) => (
                                 <div
                                   key={dIdx}
-                                  className="w-3 h-3 sm:w-3.5 sm:h-3.5 2xl:w-4 2xl:h-4 rounded-[3px] relative overflow-hidden bg-surface/85 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/60 dark:before:via-white/10 before:to-transparent"
+                                  className="w-3 h-3 sm:w-3.5 sm:h-3.5 2xl:w-4 2xl:h-4 rounded-[3px] relative overflow-hidden bg-slate-900/[0.09] dark:bg-slate-100/[0.11] before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/60 dark:before:via-white/10 before:to-transparent"
                                 />
                               ))}
                             </div>

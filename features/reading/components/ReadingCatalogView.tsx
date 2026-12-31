@@ -22,6 +22,7 @@ import {
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { StudySuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ReadingCategoryHeading } from "@/features/reading/components/ReadingCategoryIcon";
 import {
   READING_PASSAGES_DATA,
   ReadingPassage,
@@ -1148,7 +1149,7 @@ export function ReadingCatalogView() {
             </h1>
             {isHeaderStatsLoading ? (
               <span aria-busy="true" className="inline-flex items-center">
-                <ShimmerBox className="h-4 w-24 rounded-full opacity-75" />
+                <ShimmerBox className="h-4 w-24 rounded-full" />
               </span>
             ) : (
               <span className="text-xs font-medium text-sub tabular-nums">
@@ -1311,6 +1312,19 @@ export function ReadingCatalogView() {
                   ? buildCategoryHref(cat.slug)
                   : undefined;
 
+              const headerLeft = (
+                <ReadingCategoryHeading
+                  slug={cat.slug}
+                  title={cat.title}
+                  totalCount={
+                    isRevealed && secState.status === "success"
+                      ? sectionTotal
+                      : undefined
+                  }
+                  isCountLoading={!isRevealed}
+                />
+              );
+
               return (
                 <div
                   key={cat.slug}
@@ -1319,21 +1333,8 @@ export function ReadingCatalogView() {
                 >
                   {!isRevealed ? (
                     <section className="space-y-3 min-w-0">
-                      <div className="flex items-center justify-between gap-2 sm:gap-4">
-                        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full font-mono font-bold text-xs whitespace-nowrap shrink-0 border ${
-                              cat.badgeVariant === "blue"
-                                ? "bg-brand-tint text-brand-text border-brand-subtle"
-                                : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/60"
-                            }`}
-                          >
-                            {cat.badge}
-                          </span>
-                          <h2 className="text-[0.9375rem] sm:text-lg font-bold text-main font-display tracking-tight truncate">
-                            {cat.title}
-                          </h2>
-                        </div>
+                      <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-8">
+                        {headerLeft}
 
                         <div className="flex items-center gap-1.5 shrink-0">
                           <span aria-busy="true" className="mr-1 inline-flex">
@@ -1355,21 +1356,8 @@ export function ReadingCatalogView() {
                     </section>
                   ) : secState.status === "error" ? (
                     <section className="space-y-3 min-w-0">
-                      <div className="flex items-center justify-between gap-2 sm:gap-4">
-                        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full font-mono font-bold text-xs whitespace-nowrap shrink-0 border ${
-                              cat.badgeVariant === "blue"
-                                ? "bg-brand-tint text-brand-text border-brand-subtle"
-                                : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/60"
-                            }`}
-                          >
-                            {cat.badge}
-                          </span>
-                          <h2 className="text-[0.9375rem] sm:text-lg font-bold text-main font-display tracking-tight truncate">
-                            {cat.title}
-                          </h2>
-                        </div>
+                      <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-8">
+                        {headerLeft}
                       </div>
                       <div
                         role="alert"
@@ -1394,19 +1382,8 @@ export function ReadingCatalogView() {
                     </section>
                   ) : sectionPassages.length === 0 ? (
                     <section className="space-y-3 min-w-0">
-                      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full font-mono font-bold text-xs whitespace-nowrap shrink-0 border ${
-                            cat.badgeVariant === "blue"
-                              ? "bg-brand-tint text-brand-text border-brand-subtle"
-                              : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/60"
-                          }`}
-                        >
-                          {cat.badge}
-                        </span>
-                        <h2 className="text-[0.9375rem] sm:text-lg font-bold text-main font-display tracking-tight truncate">
-                          {cat.title}
-                        </h2>
+                      <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-8">
+                        {headerLeft}
                       </div>
                       <p className="text-xs text-sub py-4">
                         Mục này chưa có bài đọc nào.
@@ -1418,9 +1395,7 @@ export function ReadingCatalogView() {
                       className="animate-section-reveal"
                     >
                       <HorizontalReadingRow
-                        badgeText={cat.badge}
-                        badgeVariant={cat.badgeVariant}
-                        title={cat.title}
+                        headerLeft={headerLeft}
                         passages={sectionPassages}
                         totalCount={sectionTotal}
                         hasMore={sectionHasMore}
@@ -1486,9 +1461,7 @@ function ReadingEmptyState({
 }
 
 interface HorizontalReadingRowProps {
-  badgeText: string;
-  badgeVariant: "blue" | "indigo";
-  title: string;
+  headerLeft: React.ReactNode;
   passages: ReadingPassageCatalogCard[];
   totalCount: number;
   hasMore: boolean;
@@ -1505,9 +1478,7 @@ interface HorizontalReadingRowProps {
 }
 
 function HorizontalReadingRow({
-  badgeText,
-  badgeVariant,
-  title,
+  headerLeft,
   passages,
   totalCount,
   hasMore,
@@ -1562,21 +1533,8 @@ function HorizontalReadingRow({
 
   return (
     <section className="space-y-3 min-w-0">
-      <div className="flex items-center justify-between gap-2 sm:gap-4">
-        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-          <span
-            className={`px-2.5 py-0.5 rounded-full font-mono font-bold text-xs whitespace-nowrap shrink-0 border ${
-              badgeVariant === "blue"
-                ? "bg-brand-tint text-brand-text border-brand-subtle"
-                : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/60"
-            }`}
-          >
-            {badgeText}
-          </span>
-          <h2 className="text-[0.9375rem] sm:text-lg font-bold text-main font-display tracking-tight truncate">
-            {title}
-          </h2>
-        </div>
+      <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-8">
+        {headerLeft}
 
         {/* Horizontal Carousel Navigation Controls + Optional View All */}
         <div className="flex items-center gap-1.5 shrink-0">

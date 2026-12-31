@@ -26,15 +26,15 @@ export function GameCatalogCardsSkeleton({ count = 9 }: { count?: number }) {
             </div>
             <div className="space-y-1.5">
               <ShimmerText className="h-5 w-44 rounded-lg" />
-              <ShimmerText className="h-3.5 w-36 rounded-md opacity-80" />
-              <ShimmerText className="h-3 w-full rounded-md opacity-70" />
-              <ShimmerText className="h-3 w-5/6 rounded-md opacity-60" />
+              <ShimmerText className="h-3.5 w-36 rounded-md" />
+              <ShimmerText className="h-3 w-full rounded-md" />
+              <ShimmerText className="h-3 w-5/6 rounded-md" />
             </div>
           </div>
 
           <div className="pt-3 mt-1 border-t border-theme flex items-center justify-between gap-2">
             <ShimmerText className="h-3.5 w-20 rounded-md" />
-            <ShimmerBox className="h-4 w-24 rounded-md" />
+            <ShimmerText className="h-4 w-24 rounded-md" />
           </div>
         </div>
       ))}

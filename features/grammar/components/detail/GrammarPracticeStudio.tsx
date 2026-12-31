@@ -10,7 +10,7 @@ import {
 import { GrammarQuizCard } from "./GrammarQuizCard";
 import { GrammarResultReview } from "./GrammarResultReview";
 import { GrammarAiCompanion } from "./GrammarAiCompanion";
-import { ShimmerBox, ShimmerText } from "@/shared/components/feedback/SkeletonLoaders";
+import { ShimmerBox, ShimmerCircle, ShimmerText } from "@/shared/components/feedback/SkeletonLoaders";
 
 export interface GrammarPracticeStudioProps {
   topic: GrammarTopic;
@@ -53,12 +53,18 @@ function QuizSkeleton() {
 
       <div className="space-y-2">
         <ShimmerText className="h-6 w-11/12" />
-        <ShimmerText className="h-6 w-2/3 opacity-80" />
+        <ShimmerText className="h-6 w-2/3" />
       </div>
 
       <div className="space-y-2.5">
         {[1, 2, 3, 4].map((i) => (
-          <ShimmerBox key={i} className="h-12 w-full rounded-xl" />
+          <div
+            key={i}
+            className="h-12 w-full rounded-xl border border-theme bg-surface px-4 flex items-center gap-3"
+          >
+            <ShimmerCircle className="w-6 h-6 shrink-0" />
+            <ShimmerText className="h-4 w-3/4" />
+          </div>
         ))}
       </div>
     </div>

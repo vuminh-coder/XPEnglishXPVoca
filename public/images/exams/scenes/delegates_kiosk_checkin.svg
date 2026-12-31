@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" role="img" aria-label="Conference Delegates Checking In at Self-Service Kiosks">
+  <defs>
+    <style>
+      .t { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .ax { font-size: 11px; font-weight: 600; fill: #334155; }
+      .val { font-size: 11px; font-weight: 700; fill: #0f172a; }
+      .lbl { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .small { font-size: 10.5px; font-weight: 500; fill: #475569; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b4ea2" />
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="520" rx="14" fill="#ffffff" />
+  <rect x="1" y="1" width="798" height="518" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="32" y="38" class="t title">Conference Delegates Checking In at Self-Service Kiosks</text>
+  <text x="32" y="58" class="t sub">TOEIC Visual Task Reference — EVENT CHECK-IN</text>
+  <line x1="32" y1="72" x2="768" y2="72" stroke="#e2e8f0" stroke-width="1" />
+  
+    <rect x="36" y="88" width="728" height="320" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+    <rect x="180" y="128" width="110" height="245" rx="10" fill="#1e293b" /><rect x="195" y="145" width="80" height="105" rx="4" fill="#38bdf8" />
+   <rect x="215" y="165" width="40" height="40" fill="#0f172a" /><rect x="223" y="173" width="24" height="24" fill="#ffffff" />
+   <rect x="490" y="128" width="110" height="245" rx="10" fill="#1e293b" /><rect x="505" y="145" width="80" height="105" rx="4" fill="#38bdf8" />
+   <circle cx="330" cy="200" r="20" fill="#334155" /><rect x="302" y="224" width="56" height="118" rx="8" fill="#0b4ea2" /><line x1="304" y1="255" x2="265" y2="232" stroke="#0b4ea2" stroke-width="10" stroke-linecap="round" />
+   <circle cx="645" cy="205" r="20" fill="#334155" /><rect x="617" y="229" width="56" height="113" rx="8" fill="#e11d48" /><line x1="619" y1="255" x2="578" y2="232" stroke="#e11d48" stroke-width="10" stroke-linecap="round" />
+    <rect x="36" y="422" width="728" height="64" rx="10" fill="#ffffff" stroke="#e2e8f0" />
+    <rect x="52" y="438" width="118" height="28" rx="14" fill="#0b4ea2" />
+    <text x="111" y="456" text-anchor="middle" class="t val" style="fill:#ffffff">EVENT CHECK-IN</text>
+    <text x="186" y="450" class="t lbl">Conference Delegates Checking In at Self-Service Kiosks</text>
+    <text x="186" y="468" class="t small">Cue words: delegate / register (and QR badge scanning at kiosk)</text>
+  
+</svg>

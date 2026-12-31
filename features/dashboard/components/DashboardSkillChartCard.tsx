@@ -301,7 +301,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
             <span className="text-[0.6875rem] sm:text-xs font-medium text-sub block tabular-nums">
               Tổng cộng:{" "}
               {isLoadingChart ? (
-                <ShimmerText className="inline-block h-3.5 w-14 bg-brand/20 align-middle" />
+                <ShimmerText as="span" className="inline-block h-3.5 w-14 bg-brand/20 align-middle" />
               ) : (
                 <strong
                   suppressHydrationWarning
@@ -381,7 +381,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   nextBtn?.focus();
                 }
               }}
-              className={`relative shrink-0 pb-2.5 pt-1.5 px-0.5 sm:px-1 text-xs sm:text-[0.8125rem] transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] rounded-t-md ${
+              className={`relative shrink-0 min-h-[2.75rem] sm:min-h-0 pb-2.5 pt-1.5 px-0.5 sm:px-1 text-xs sm:text-[0.8125rem] transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] rounded-t-md ${
                 isActive
                   ? "border-brand text-brand-text font-bold"
                   : "border-transparent text-sub hover:text-main font-semibold"
@@ -422,8 +422,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
               width="100%"
               height={DASHBOARD_CHART_HEIGHT}
               className="block overflow-visible select-none"
-              role="img"
-              aria-label="Thời lượng luyện tập trong tuần"
+              aria-hidden="true"
             >
               <defs>
                 <linearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%">
@@ -556,7 +555,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                 </g>
               )}
 
-              {/* Column Pointer & Keyboard Hitboxes */}
+              {/* Column Pointer Hitboxes (Keyboard & Screen-Reader controls live on the 7 HTML buttons below) */}
               {animatedPoints.map((p, idx) =>
                 p.isFuture ? (
                   <rect
@@ -571,24 +570,16 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                 ) : (
                   <rect
                     key={`col-hitbox-${idx}`}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`${p.day}${p.isToday ? " (Hôm nay)" : ""}: ${p.minutes} phút luyện tập`}
+                    aria-hidden="true"
                     x={padLeft + idx * colWidth}
                     y="0"
                     width={colWidth}
                     height={DASHBOARD_CHART_HEIGHT}
                     fill="transparent"
-                    className="cursor-pointer focus:outline-none focus-visible:fill-[var(--color-primary-tint)]"
+                    className="cursor-pointer"
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onMouseLeave={() => setHoveredIdx(null)}
                     onClick={() => handleSelectDay(idx)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        handleSelectDay(idx);
-                      }
-                    }}
                   />
                 )
               )}
@@ -613,6 +604,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   disabled={isFuture}
                   aria-disabled={isFuture}
                   aria-pressed={isFuture ? undefined : isSelected}
+                  aria-label={`${d.day}${isToday ? " (Hôm nay)" : ""}: ${d.minutes} phút luyện tập`}
                   data-future-day={isFuture ? "true" : undefined}
                   onMouseEnter={() => {
                     if (!isFuture) setHoveredIdx(i);
@@ -621,7 +613,10 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   onClick={() => handleSelectDay(i)}
                   onKeyDown={(e) => {
                     if (isFuture) return;
-                    if (e.key === "ArrowRight") {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleSelectDay(i);
+                    } else if (e.key === "ArrowRight") {
                       e.preventDefault();
                       focusDayButton(i + 1);
                     } else if (e.key === "ArrowLeft") {
@@ -635,9 +630,9 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                       focusDayButton(normalizedWeekData.length - 1);
                     }
                   }}
-                  className={`min-h-[2.375rem] sm:min-h-[2.25rem] min-w-0 py-1.5 px-1 rounded-t-md text-center transition-all font-sans text-[0.6875rem] sm:text-xs tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  className={`min-h-[2.75rem] sm:min-h-[2.25rem] min-w-0 py-1.5 px-1 rounded-t-md text-center transition-all font-sans text-[0.6875rem] sm:text-xs tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                     isFuture
-                      ? "text-muted-theme/55 font-normal border-b-2 border-transparent cursor-not-allowed opacity-65"
+                      ? "text-muted-theme font-normal border-b-2 border-transparent cursor-not-allowed opacity-60"
                       : isSelected
                       ? isToday
                         ? "text-[var(--color-warning-text)] font-bold border-b-2 border-[var(--color-warning)] bg-[var(--color-warning-tint)]/70 cursor-pointer"
@@ -678,7 +673,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
 
         <Link
           href={subAction.href}
-          className={`group shrink-0 inline-flex items-center gap-1 py-1 rounded-md text-xs sm:text-[0.8125rem] font-bold hover:underline cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${subAction.linkClass}`}
+          className={`group shrink-0 inline-flex items-center gap-1 min-h-[2.75rem] sm:min-h-0 py-1 px-2 -mx-2 rounded-md text-xs sm:text-[0.8125rem] font-bold hover:underline cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${subAction.linkClass}`}
         >
           <span>{subAction.ctaLabel}</span>
           <ArrowRight

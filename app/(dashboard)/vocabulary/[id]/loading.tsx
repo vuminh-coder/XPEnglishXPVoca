@@ -72,7 +72,7 @@ export default function VocabDetailLoading() {
                 <ShimmerText className="h-10 sm:h-11 w-48 rounded-lg" />
                 <ShimmerBox className="h-9 w-28 rounded-full" />
               </div>
-              <ShimmerText className="h-3.5 w-44 rounded opacity-75" />
+              <ShimmerText className="h-3.5 w-44 rounded" />
             </div>
 
             {/* Bottom Card Navigation & Shortcut Hints */}
@@ -82,7 +82,7 @@ export default function VocabDetailLoading() {
               <ShimmerBox className="h-10 w-24 rounded-full" />
             </div>
             <div className="hidden sm:flex items-center justify-center gap-4 pt-1">
-              <ShimmerText className="h-3 w-64 rounded opacity-70" />
+              <ShimmerText className="h-3 w-64 rounded" />
             </div>
           </div>
 

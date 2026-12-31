@@ -6,149 +6,20 @@ import type {
 } from "@/shared/types";
 import { GEMINI_MODELS } from "@/shared/constants/aiEngine";
 import { buildGeminiEndpointUrl, buildGeminiRequestInit } from "@/infrastructure/security/aiGuard";
-import { escapeRegExp, sanitizeInput } from "@/infrastructure/security/validation";
+import { sanitizeInput } from "@/infrastructure/security/validation";
 import { consumeDailyCounterQuota } from "@/infrastructure/security/telemetryGuard";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
+import {
+  generateHeuristicStudySet,
+  sampleSubtitlesEvenly,
+  type StudySetSubtitleInput,
+} from "@/features/myvideo/services/videoStudySetHelpers";
 
 const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
 const VALID_VIDEO_ID_RE = /^[A-Za-z0-9_-]{4,50}$/;
 const MAX_DAILY_STUDY_SET_AI = 25;
 
 export type { GeneratedFlashcard, GeneratedQuiz, VideoStudySetResponse };
-
-interface SubtitleItem {
-  textEn: string;
-  textVn?: string;
-  startTime?: number;
-}
-
-// Smart heuristic fallback generator when Gemini API is unavailable or rate limited
-function generateHeuristicStudySet(
-  videoId: string,
-  videoTitle: string,
-  subtitles: SubtitleItem[]
-): VideoStudySetResponse {
-  const commonStopWords = new Set([
-    "the", "and", "that", "have", "for", "not", "with", "you", "this", "but", "his", "from",
-    "they", "say", "her", "she", "will", "one", "all", "would", "there", "their", "what",
-    "out", "about", "who", "get", "which", "go", "me", "when", "make", "can", "like", "time",
-    "no", "just", "him", "know", "take", "people", "into", "year", "your", "good", "some",
-    "could", "them", "see", "other", "than", "then", "now", "look", "only", "come", "its",
-    "over", "think", "also", "back", "after", "use", "two", "how", "our", "work", "first",
-    "well", "way", "even", "new", "want", "because", "any", "these", "give", "day", "most", "us"
-  ]);
-
-  const candidateWordsMap = new Map<string, { sentence: string; translation: string }>();
-
-  for (const item of subtitles) {
-    const text = item.textEn || "";
-    const words = text.match(/[A-Za-z]{4,}/g) || [];
-    for (const w of words) {
-      const lower = w.toLowerCase();
-      if (!commonStopWords.has(lower) && !candidateWordsMap.has(lower)) {
-        candidateWordsMap.set(lower, {
-          sentence: text,
-          translation: item.textVn || "Câu trích dẫn từ video",
-        });
-      }
-      if (candidateWordsMap.size >= 12) break;
-    }
-    if (candidateWordsMap.size >= 12) break;
-  }
-
-  // Pre-curated academic/everyday enrichments for standard fallback words
-  const enrichmentDict: Record<string, { ipa: string; pos: string; def: string; tip: string }> = {
-    english: { ipa: "/ˈɪŋ.ɡlɪʃ/", pos: "noun", def: "Tiếng Anh; ngôn ngữ toàn cầu", tip: "Luyện nghe hàng ngày để ngấm ngữ điệu tự nhiên" },
-    practice: { ipa: "/ˈpræk.tɪs/", pos: "verb / noun", def: "Thực hành, luyện tập thường xuyên", tip: "Practice makes perfect (Có công mài sắt có ngày nên kim)" },
-    listen: { ipa: "/ˈlɪs.ən/", pos: "verb", def: "Lắng nghe một cách chủ động", tip: "Luôn đi kèm giới từ 'to': listen to podcasts" },
-    conversation: { ipa: "/ˌkɒn.vəˈseɪ.ʃən/", pos: "noun", def: "Cuộc đối thoại, giao tiếp", tip: "Cụm hay gặp: carry on a conversation (tiếp nối cuộc trò chuyện)" },
-    vocabulary: { ipa: "/vəˈkæb.jə.lər.i/", pos: "noun", def: "Vốn từ vựng", tip: "Học từ theo cụm ngữ cảnh thay vì học từ đơn lẻ" },
-    pronunciation: { ipa: "/prəˌnʌn.siˈeɪ.ʃən/", pos: "noun", def: "Cách phát âm chuẩn", tip: "Chú ý trọng âm từ và nối âm (linking sounds)" },
-    fluency: { ipa: "/ˈfluː.ən.si/", pos: "noun", def: "Sự lưu loát, trôi chảy khi nói", tip: "Nói đều đặn không sợ sai để tăng tốc độ phản xạ" },
-    communicate: { ipa: "/kəˈmjuː.nɪ.keɪt/", pos: "verb", def: "Giao tiếp, truyền tải thông điệp", tip: "Communicate with someone (Giao tiếp với ai đó)" },
-    important: { ipa: "/ɪmˈpɔː.tənt/", pos: "adj", def: "Quan trọng, có ý nghĩa cốt lõi", tip: "Đồng nghĩa: essential, crucial, vital" },
-    understand: { ipa: "/ˌʌn.dəˈstænd/", pos: "verb", def: "Thấu hiểu, nắm bắt ý nghĩa", tip: "Make oneself understood (Làm cho người khác hiểu mình)" },
-  };
-
-  const flashcards: GeneratedFlashcard[] = [];
-  let index = 1;
-
-  for (const [word, context] of candidateWordsMap.entries()) {
-    const meta = enrichmentDict[word] || {
-      ipa: `/${word}/`,
-      pos: "vocabulary",
-      def: `Từ vựng chủ chốt xuất hiện trong bài giảng: ${word}`,
-      tip: `Ghi nhớ ngữ cảnh: "${context.sentence}"`,
-    };
-
-    flashcards.push({
-      id: `fc_${videoId}_${index}`,
-      word: word.charAt(0).toUpperCase() + word.slice(1),
-      phonetic: meta.ipa,
-      pos: meta.pos,
-      definitionVn: meta.def,
-      contextSentence: context.sentence,
-      contextTranslation: context.translation,
-      memoryTip: meta.tip,
-    });
-    index++;
-    if (flashcards.length >= 8) break;
-  }
-
-  // Fallback quizzes based on extracted words
-  const quizzes: GeneratedQuiz[] = [];
-  if (flashcards.length >= 4) {
-    quizzes.push({
-      id: `qz_${videoId}_1`,
-      question: `Trong ngữ cảnh video, từ "${flashcards[0]?.word}" có nghĩa là gì?`,
-      options: [
-        flashcards[0]?.definitionVn || "Nghĩa A",
-        "Trạng thái thư giãn sau giờ học",
-        "Hành động suy đoán không có căn cứ",
-        "Kế hoạch dài hạn trong tương lai",
-      ],
-      correctAnswerIndex: 0,
-      explanation: `Từ "${flashcards[0]?.word}" được sử dụng trong video với nghĩa: "${flashcards[0]?.definitionVn}". Ngữ cảnh câu: "${flashcards[0]?.contextSentence}".`,
-    });
-
-    quizzes.push({
-      id: `qz_${videoId}_2`,
-      question: `Điền từ thích hợp vào chỗ trống dựa theo nội dung video: "${flashcards[1]?.contextSentence.replace(new RegExp(escapeRegExp(flashcards[1]?.word || ""), "i"), "_____")}"`,
-      options: [
-        flashcards[1]?.word || "Word B",
-        "yesterday",
-        "impossible",
-        "something",
-      ],
-      correctAnswerIndex: 0,
-      explanation: `Từ chính xác được người nói phát âm trong video là "${flashcards[1]?.word}".`,
-    });
-
-    quizzes.push({
-      id: `qz_${videoId}_3`,
-      question: `Từ "${flashcards[2]?.word}" thuộc từ loại nào?`,
-      options: [
-        "Tính từ (Adjective)",
-        flashcards[2]?.pos?.includes("noun") ? "Danh từ (Noun)" : (flashcards[2]?.pos || "Từ vựng"),
-        "Giới từ (Preposition)",
-        "Liên từ (Conjunction)",
-      ],
-      correctAnswerIndex: 1,
-      explanation: `Từ "${flashcards[2]?.word}" có từ loại là: ${flashcards[2]?.pos}.`,
-    });
-  }
-
-  return {
-    summary: {
-      en: `This video (${videoTitle || "English Lesson"}) provides practical spoken English expressions and real-world pronunciation patterns.`,
-      vn: `Video bài học (${videoTitle || "Bài học Tiếng Anh"}) cung cấp các cụm từ giao tiếp thực tế và ngữ điệu tự nhiên của người bản xứ.`,
-    },
-    flashcards,
-    quizzes,
-    totalWords: flashcards.length,
-    sourceVideoId: videoId,
-  };
-}
 
 export const maxDuration = 60;
 
@@ -203,7 +74,9 @@ export async function POST(req: NextRequest) {
     const rawVideoId = typeof body?.videoId === "string" ? body.videoId.trim() : "";
     const videoId = VALID_VIDEO_ID_RE.test(rawVideoId) ? rawVideoId : "";
     const videoTitle = sanitizeInput(String(body?.videoTitle || "English Lesson")).slice(0, 200);
-    const subtitles = Array.isArray(body?.subtitles) ? (body.subtitles as SubtitleItem[]) : [];
+    const subtitles = Array.isArray(body?.subtitles)
+      ? (body.subtitles as StudySetSubtitleInput[])
+      : [];
 
     if (!videoId || subtitles.length === 0) {
       return NextResponse.json(
@@ -212,8 +85,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Enforce bounded transcript excerpts to prevent prompt bloat / quota drainage
-    const sampledSubs = subtitles.slice(0, 60).map((s) => ({
+    // Distribute up to 60 sampled lines evenly across long transcripts before sending to Gemini
+    const sampledSubs = sampleSubtitlesEvenly(subtitles, 60).map((s) => ({
       ...s,
       textEn: typeof s?.textEn === "string" ? s.textEn.trim().slice(0, 250) : "",
     }));

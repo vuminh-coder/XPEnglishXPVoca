@@ -544,5 +544,26 @@ describe("YouTube Subtitle Extraction, Normalization & Anti-Hallucination Suite"
       expect(aligned[5].textEn).toBe("Thank you.");
       expect(aligned[5].textVn).toBe("Xin cảm ơn.");
     });
+
+    it("falls back cleanly to options.fallbackTranslator when GTX hits HTTP 429 and never echoes English", async () => {
+      const gtx429Spy = vi.fn(async () => new Response("Rate Limited", { status: 429 }));
+      vi.stubGlobal("fetch", gtx429Spy);
+
+      const fallbackSpy = vi.fn(async (texts: string[]) =>
+        texts.map((t) => (t.includes("Hello") ? "Xin chào các bạn." : null))
+      );
+
+      const translated = await translateMissingVietnameseBatch(
+        [
+          { textEn: "Hello everyone.", textVn: "" },
+          { textEn: "Unmapped fallback phrase.", textVn: "" },
+        ],
+        { fallbackTranslator: fallbackSpy }
+      );
+
+      expect(fallbackSpy).toHaveBeenCalledTimes(1);
+      expect(translated[0].textVn).toBe("Xin chào các bạn.");
+      expect(translated[1].textVn).toBe("");
+    });
   });
 });

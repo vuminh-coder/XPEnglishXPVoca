@@ -42,10 +42,10 @@ export class DashboardWidgetErrorBoundary extends React.Component<
       return (
         <div
           role="alert"
-          className="p-4 sm:p-5 rounded-2xl bg-surface border border-rose-200/80 dark:border-rose-900/50 shadow-sm flex items-center justify-between gap-3"
+          className="p-4 sm:p-5 rounded-2xl bg-surface border border-[var(--color-danger)]/30 shadow-sm flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-crimson-tint text-crimson-text flex items-center justify-center shrink-0">
               <AlertTriangle className="w-4 h-4 stroke-[2.2]" />
             </div>
             <div className="min-w-0">

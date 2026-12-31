@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { BookOpen, Brain, Sparkles, Upload, Download } from "lucide-react";
+import { BookOpen, Brain, Sparkles } from "lucide-react";
 import { YouTubeVideoItem } from "@/stores/videoStore";
 import { WordLookupData } from "./shared/WordLookupCard";
 import { SubtitlesTabPane } from "./study-dock/SubtitlesTabPane";
@@ -39,8 +39,6 @@ export interface InteractiveStudyDockProps {
   shadowingScore: number | null;
   toggleShadowingRecord: () => void;
   studySetHook?: ReturnType<typeof useVideoStudySet>;
-  onOpenSrtImport?: () => void;
-  onOpenExportModal?: () => void;
 }
 
 /**
@@ -76,8 +74,6 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
   shadowingScore,
   toggleShadowingRecord,
   studySetHook,
-  onOpenSrtImport,
-  onOpenExportModal,
 }) => {
   return (
     <aside className="flex flex-col h-full lg:relative min-h-[26.25rem] lg:min-h-0 lg:border-l lg:border-slate-200/80 lg:dark:border-slate-800 lg:pl-6 pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-200/80 dark:border-slate-800">
@@ -129,35 +125,6 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
               </button>
             )}
           </div>
-
-          {(onOpenSrtImport || (onOpenExportModal && activeVideo.subtitles.length > 0)) && (
-            <div className="flex items-center gap-1.5 shrink-0">
-              {onOpenSrtImport && (
-                <button
-                  type="button"
-                  onClick={onOpenSrtImport}
-                  title="Nhập file .SRT / .VTT hoặc dán Transcript thật"
-                  aria-label="Nhập phụ đề SRT hoặc VTT"
-                  className="w-8 h-8 2xl:w-auto 2xl:px-3 rounded-full border border-theme bg-surface-input/70 text-[0.6875rem] font-bold text-sub hover:text-main hover:bg-surface-hover transition-colors inline-flex items-center justify-center gap-1 cursor-pointer shrink-0"
-                >
-                  <Upload className="w-3.5 h-3.5 shrink-0" />
-                  <span className="hidden 2xl:inline">SRT</span>
-                </button>
-              )}
-              {onOpenExportModal && activeVideo.subtitles.length > 0 && (
-                <button
-                  type="button"
-                  onClick={onOpenExportModal}
-                  title="Xuất phụ đề (.SRT / .VTT / .JSON)"
-                  aria-label="Xuất phụ đề SRT, VTT, JSON"
-                  className="w-8 h-8 2xl:w-auto 2xl:px-3 rounded-full border border-theme bg-surface-input/70 text-[0.6875rem] font-bold text-sub hover:text-main hover:bg-surface-hover transition-colors inline-flex items-center justify-center gap-1 cursor-pointer shrink-0"
-                >
-                  <Download className="w-3.5 h-3.5 shrink-0" />
-                  <span className="hidden 2xl:inline">Xuất</span>
-                </button>
-              )}
-            </div>
-          )}
         </div>
 
         {/* Scrollable Editorial Study Area */}

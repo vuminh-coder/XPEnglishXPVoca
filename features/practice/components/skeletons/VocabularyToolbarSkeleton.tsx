@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Search } from "lucide-react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 
 const FILTER_TABS = [
   { id: "all", label: "Tất cả" },
@@ -45,7 +45,7 @@ export function VocabularyToolbarSkeleton() {
             aria-hidden="true"
             className="w-4 h-4 text-muted-theme absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
           />
-          <ShimmerBox className="h-3.5 w-44 max-w-full rounded" />
+          <ShimmerText className="h-3.5 w-44 max-w-full" />
         </div>
       </div>
     </div>

@@ -2,11 +2,20 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { renderHook, act } from "@testing-library/react";
+import React from "react";
+import { renderHook, act, render, screen, fireEvent, cleanup } from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
 import {
   useYouTubePlayerSync,
   SUBTITLE_AUDIO_ANTICIPATION_LEAD_SEC,
 } from "@/features/myvideo/hooks/useYouTubePlayerSync";
+import { VideoPlayerStudio } from "@/features/myvideo/components/VideoPlayerStudio";
+import { InteractiveStudyDock } from "@/features/myvideo/components/InteractiveStudyDock";
+import {
+  buildMyVideoWatchUrl,
+  sanitizeMyVideoQueryId,
+  syncBrowserMyVideoUrl,
+} from "@/features/myvideo/utils/myVideoUrl";
 import { backgroundWebSpeechTranscriber } from "@/features/shadowing/services/webSpeechTranscriber";
 import type { YouTubeVideoItem } from "@/stores/videoStore";
 
@@ -184,5 +193,235 @@ describe("Real useYouTubePlayerSync Hook Verification", () => {
       vi.advanceTimersByTime(2000);
     });
     expect(result.current.getCurrentTime()).toBeCloseTo(beforeBuffer, 1);
+  });
+
+  it("initializes, clamps [-5, +5], and persists manual subtitleSyncOffset updates", () => {
+    const addToast = vi.fn();
+    const onSyncOffsetChange = vi.fn();
+    const video = createVideo("syncOff0001", [
+      { id: "o1", startTime: 0.0, endTime: 4.0, textEn: "Cue one", textVn: "Một", dictationWord: "one" },
+      { id: "o2", startTime: 4.0, endTime: 8.0, textEn: "Cue two", textVn: "Hai", dictationWord: "two" },
+    ]);
+
+    const { result } = renderHook(() =>
+      useYouTubePlayerSync({
+        activeVideo: video,
+        initialSyncOffset: 1.5,
+        onSyncOffsetChange,
+        addToast,
+      })
+    );
+
+    expect(result.current.subtitleSyncOffset).toBe(1.5);
+
+    act(() => {
+      result.current.setSubtitleSyncOffset(9.4);
+    });
+    expect(result.current.subtitleSyncOffset).toBe(5);
+    expect(onSyncOffsetChange).toHaveBeenCalledWith(5);
+
+    act(() => {
+      result.current.setSubtitleSyncOffset(-8.2);
+    });
+    expect(result.current.subtitleSyncOffset).toBe(-5);
+    expect(onSyncOffsetChange).toHaveBeenCalledWith(-5);
+  });
+
+  it("registers widget listening handshake when handleIframeReady runs after initial mount and advances subtitles on infoDelivery", () => {
+    const addToast = vi.fn();
+    const onSubIndexChange = vi.fn();
+    const postMessageSpy = vi.fn();
+    const video = createVideo("syncFlow001", [
+      { id: "c1", startTime: 0.0, endTime: 4.0, textEn: "First cue here.", textVn: "Một", dictationWord: "First" },
+      { id: "c2", startTime: 4.0, endTime: 8.5, textEn: "Second cue runs with time.", textVn: "Hai", dictationWord: "Second" },
+    ]);
+
+    const { result } = renderHook(() =>
+      useYouTubePlayerSync({
+        activeVideo: video,
+        onSubIndexChange,
+        addToast,
+      })
+    );
+
+    // Simulate iframe attaching after initial mount (browser onLoad / effect callback)
+    (result.current.iframeRef as any).current = { contentWindow: { postMessage: postMessageSpy } };
+    act(() => {
+      result.current.handleIframeReady();
+    });
+
+    const listeningPings = postMessageSpy.mock.calls.filter((call) => {
+      try {
+        const payload = JSON.parse(String(call[0]));
+        return payload.event === "listening" && payload.channel === "widget";
+      } catch {
+        return false;
+      }
+    });
+    expect(listeningPings.length).toBeGreaterThanOrEqual(1);
+
+    // Blank info string must NOT be parsed as playerState=0 (Ended)
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          origin: "https://www.youtube.com",
+          data: JSON.stringify({ event: "infoDelivery", info: { playerState: 1, currentTime: 4.8 } }),
+        })
+      );
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          origin: "https://www.youtube.com",
+          data: JSON.stringify({ event: "ping", info: "" }),
+        })
+      );
+      vi.advanceTimersByTime(60);
+    });
+
+    expect(result.current.isPlaying).toBe(true);
+    expect(result.current.activeSubIndex).toBe(1);
+    expect(onSubIndexChange).toHaveBeenCalledWith(1);
+  });
+
+  it("renders VideoPlayerStudio sync offset controls, immediate widget iframe handshake, and dock without Track/SRT/Export buttons", () => {
+    const setSyncSpy = vi.fn();
+    const onIframeReadySpy = vi.fn();
+    const video = createVideo("uiModal0001", [
+      { id: "m1", startTime: 0.0, endTime: 4.0, textEn: "Sample cue", textVn: "Mẫu", dictationWord: "Sample" },
+    ]);
+    const iframeRef = React.createRef<HTMLIFrameElement>();
+
+    const { container } = render(
+      React.createElement(VideoPlayerStudio, {
+        activeVideo: video,
+        iframeRef,
+        onIframeReady: onIframeReadySpy,
+        isPlaying: false,
+        togglePlayPause: vi.fn(),
+        jumpToRandomSubtitle: vi.fn(),
+        jumpToPrevSubtitle: vi.fn(),
+        jumpToNextSubtitle: vi.fn(),
+        isLoopingSentence: false,
+        toggleLoopSentence: vi.fn(),
+        subtitleSyncOffset: 0.5,
+        setSubtitleSyncOffset: setSyncSpy,
+        playbackSpeed: 1,
+        changePlaybackSpeed: vi.fn(),
+        toggleFavorite: vi.fn(),
+        onDeleteVideo: vi.fn(),
+        addToast: vi.fn(),
+      })
+    );
+
+    const iframeEl = container.querySelector("iframe#yt-player");
+    expect(iframeEl).not.toBeNull();
+    expect(iframeEl?.getAttribute("src")).toContain("enablejsapi=1");
+    expect(iframeEl?.getAttribute("src")).toContain("widgetid=1");
+    expect(onIframeReadySpy).toHaveBeenCalledTimes(1);
+
+    if (iframeEl) {
+      fireEvent.load(iframeEl);
+      expect(onIframeReadySpy).toHaveBeenCalledTimes(2);
+    }
+
+    fireEvent.click(screen.getByLabelText("Đẩy phụ đề sớm 0.5 giây"));
+    expect(setSyncSpy).toHaveBeenCalledWith(1);
+
+    fireEvent.click(screen.getByLabelText("Đặt lại độ trễ phụ đề về 0"));
+    expect(setSyncSpy).toHaveBeenCalledWith(0);
+
+    cleanup();
+
+    render(
+      React.createElement(InteractiveStudyDock, {
+        activeVideo: video,
+        rightPanelTab: "subtitles",
+        setRightPanelTab: vi.fn(),
+        wordLookupData: null,
+        setWordLookupData: vi.fn(),
+        handleWordClick: vi.fn(),
+        handleSaveWordToNotebook: vi.fn(),
+        subViewMode: "rolling",
+        setSubViewMode: vi.fn(),
+        activeSubIndex: 0,
+        activeWordIndex: 0,
+        isCueSpeaking: false,
+        handleSeekTo: vi.fn(),
+        currentSubIndex: 0,
+        setCurrentSubIndex: vi.fn(),
+        dictationInput: "",
+        setDictationInput: vi.fn(),
+        dictationAnswered: false,
+        dictationCorrect: null,
+        showHint: false,
+        setShowHint: vi.fn(),
+        handleCheckDictation: vi.fn(),
+        handleNextDictation: vi.fn(),
+        isRecording: false,
+        waveformBars: [40, 60, 50],
+        shadowingScore: null,
+        toggleShadowingRecord: vi.fn(),
+      })
+    );
+
+    expect(screen.queryByLabelText("Đổi track phụ đề YouTube")).toBeNull();
+    expect(screen.queryByLabelText("Nhập phụ đề SRT hoặc VTT")).toBeNull();
+    expect(screen.queryByLabelText("Xuất phụ đề SRT, VTT, JSON")).toBeNull();
+    cleanup();
+  });
+
+  it("safely renders SubtitlesTabPane when DB/legacy subtitles have numeric or missing s.id", () => {
+    const legacyVideo = createVideo("legacyDb001", [
+      { id: 1 as unknown as string, startTime: 0, endTime: 4, textEn: "Legacy DB cue one.", textVn: "Một", dictationWord: "Legacy" },
+      { id: undefined as unknown as string, startTime: 4, endTime: 8, textEn: "Legacy DB cue two.", textVn: "Hai", dictationWord: "cue" },
+    ]);
+
+    render(
+      React.createElement(InteractiveStudyDock, {
+        activeVideo: legacyVideo,
+        rightPanelTab: "subtitles",
+        setRightPanelTab: vi.fn(),
+        wordLookupData: null,
+        setWordLookupData: vi.fn(),
+        handleWordClick: vi.fn(),
+        handleSaveWordToNotebook: vi.fn(),
+        subViewMode: "rolling",
+        setSubViewMode: vi.fn(),
+        activeSubIndex: 0,
+        activeWordIndex: 0,
+        isCueSpeaking: false,
+        handleSeekTo: vi.fn(),
+        currentSubIndex: 0,
+        setCurrentSubIndex: vi.fn(),
+        dictationInput: "",
+        setDictationInput: vi.fn(),
+        dictationAnswered: false,
+        dictationCorrect: null,
+        showHint: false,
+        setShowHint: vi.fn(),
+        handleCheckDictation: vi.fn(),
+        handleNextDictation: vi.fn(),
+        isRecording: false,
+        waveformBars: [40, 60, 50],
+        shadowingScore: null,
+        toggleShadowingRecord: vi.fn(),
+      })
+    );
+
+    expect(screen.getByText("Một")).toBeInTheDocument();
+    expect(screen.getByText("Hai")).toBeInTheDocument();
+    cleanup();
+  });
+
+  it("builds and syncs /myvideo/watch?v=<id> URLs cleanly", () => {
+    expect(sanitizeMyVideoQueryId("XFYhwRAKuQc")).toBe("XFYhwRAKuQc");
+    expect(sanitizeMyVideoQueryId("https://youtu.be/XFYhwRAKuQc")).toBe("XFYhwRAKuQc");
+    expect(sanitizeMyVideoQueryId("../bad/path")).toBeNull();
+    expect(buildMyVideoWatchUrl("XFYhwRAKuQc")).toBe("/myvideo/watch?v=XFYhwRAKuQc");
+
+    syncBrowserMyVideoUrl("XFYhwRAKuQc", "push");
+    expect(`${window.location.pathname}${window.location.search}`).toBe(
+      "/myvideo/watch?v=XFYhwRAKuQc"
+    );
+    window.history.replaceState(null, "", "/");
   });
 });

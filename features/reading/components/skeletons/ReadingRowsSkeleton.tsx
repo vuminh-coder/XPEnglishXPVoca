@@ -2,7 +2,8 @@
 
 import React, { type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerBox, ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ReadingCategoryHeading } from "@/features/reading/components/ReadingCategoryIcon";
 import {
   READING_CATEGORY_META,
   READING_CATEGORY_ORDER,
@@ -40,14 +41,14 @@ export function ReadingCardShimmer({
               {"\u00A0"}
             </span>
             <div className="absolute inset-0 flex flex-col justify-around py-0.5">
-              <ShimmerBox className="h-3.5 w-full rounded-md" />
-              <ShimmerBox className="h-3.5 w-4/5 rounded-md opacity-75" />
+              <ShimmerText className="h-3.5 w-full" />
+              <ShimmerText className="h-3.5 w-4/5" />
             </div>
           </div>
         </div>
 
         <div className="flex items-center h-4">
-          <ShimmerBox className="h-3 w-24 rounded-full opacity-70" />
+          <ShimmerText className="h-3 w-24 rounded-full" />
         </div>
       </div>
     </div>
@@ -90,24 +91,11 @@ export function ReadingCategorySectionSkeleton({
   from?: number;
 }) {
   const meta = READING_CATEGORY_META[slug];
-  const badgeClass =
-    meta.badgeVariant === "blue"
-      ? "bg-brand-tint text-brand-text border-brand-subtle"
-      : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/60";
 
   return (
     <section className="space-y-3 min-w-0">
-      <div className="flex items-center justify-between gap-2 sm:gap-4">
-        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-          <span
-            className={`px-2.5 py-0.5 rounded-full font-mono font-bold text-xs whitespace-nowrap shrink-0 border ${badgeClass}`}
-          >
-            {meta.badge}
-          </span>
-          <h2 className="text-[0.9375rem] sm:text-lg font-bold text-main font-display tracking-tight truncate">
-            {meta.title}
-          </h2>
-        </div>
+      <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-8">
+        <ReadingCategoryHeading slug={slug} title={meta.title} />
 
         <div className="flex items-center gap-1.5 shrink-0">
           <span aria-busy="true" className="mr-1 inline-flex">
@@ -128,8 +116,8 @@ export function ReadingCategorySectionSkeleton({
 }
 
 /**
- * Framed shelf skeleton for `/study/reading`: keeps `A1 - A2` / `B1 - C2` section badges,
- * titles, and bordered carousel navigation arrows mounted immediately while shimmering inner 16:10 tiles
+ * Framed shelf skeleton for `/study/reading`: keeps unboxed section icons, titles,
+ * and bordered carousel navigation arrows mounted immediately while shimmering inner 16:10 tiles
  * with staggered top-down delays.
  */
 export function ReadingRowsSkeleton() {

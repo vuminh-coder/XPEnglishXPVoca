@@ -41,7 +41,7 @@ export function MyVocabCardsSkeleton({ count = MYVOCAB_SKELETON_ROWS.length }: {
 
             <div className="space-y-1">
               <ShimmerText className="h-4 w-4/5 rounded-md" />
-              <ShimmerText className="h-3 w-3/5 rounded-md opacity-75" />
+              <ShimmerText className="h-3 w-3/5 rounded-md" />
             </div>
 
             <div className="pt-2 border-t border-dashed border-theme flex items-center justify-between gap-2">

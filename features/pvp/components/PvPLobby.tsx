@@ -178,9 +178,15 @@ export function PvPLobby({
 
         {/* Unboxed 4-Column Combat Stats Strip */}
         {isLoadingHistory ? (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map((i) => (
-              <ShimmerBox key={i} className="h-12 rounded-lg" />
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-4 sm:gap-0 sm:divide-x divide-[var(--xp-border)] pt-2">
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className={i === 0 ? "sm:pr-6 space-y-2" : i === 3 ? "sm:pl-6 space-y-2" : "sm:px-6 space-y-2"}
+              >
+                <ShimmerBox className="h-3 w-20 rounded" />
+                <ShimmerBox className="h-7 w-16 rounded-md" />
+              </div>
             ))}
           </div>
         ) : (
@@ -424,9 +430,18 @@ export function PvPLobby({
           </div>
 
           {isLoadingHistory ? (
-            <div className="space-y-3">
+            <div className="divide-y divide-[var(--xp-border)] border-y border-theme">
               {[1, 2, 3, 4].map((i) => (
-                <ShimmerBox key={i} className="h-10 rounded" />
+                <div key={i} className="py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ShimmerBox className="h-5 w-14 rounded-md shrink-0" />
+                    <ShimmerBox className="h-4 w-28 rounded" />
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <ShimmerBox className="h-3.5 w-12 rounded" />
+                    <ShimmerBox className="h-3 w-10 rounded hidden sm:block" />
+                  </div>
+                </div>
               ))}
             </div>
           ) : recentMatches.length === 0 ? (

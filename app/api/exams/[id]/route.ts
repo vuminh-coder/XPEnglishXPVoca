@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { MOCK_EXAM_PAPERS } from "@/features/exam-prep/data/exam-papers";
+import { mergeDbQuestionsWithMock } from "@/features/exam-prep/utils/examQuestionMerger";
 
 export async function GET(
   request: Request,
@@ -70,18 +71,19 @@ export async function GET(
           id: q.id,
           partNumber: sec.orderIndex,
           partTitle: sec.name,
-          section: sec.sectionType.toUpperCase(),
+          section: sec.sectionType.toUpperCase() as "LISTENING" | "READING" | "SPEAKING" | "WRITING",
           audioUrl: q.audioUrl || undefined,
           imageUrl: q.imageUrl || undefined,
           passageText: sec.passageText || undefined,
           questionText: q.content,
-          options: q.options || [],
-          correctAnswer: q.correctAnswer,
+          options: (Array.isArray(q.options) ? q.options : []) as any[],
+          correctAnswer: (q.correctAnswer as "A" | "B" | "C" | "D") || "A",
           explanation: q.explanation || "",
         }))
       );
 
       const matchingMock = MOCK_EXAM_PAPERS.find((p) => p.id === dbExam.id);
+      const mergedQuestions = mergeDbQuestionsWithMock(flattenedQuestions, matchingMock);
 
       return NextResponse.json(
         {
@@ -89,18 +91,18 @@ export async function GET(
           source: "database",
           exam: {
             id: dbExam.id,
-            title: dbExam.title,
-            description: dbExam.description,
+            title: matchingMock?.title || dbExam.title,
+            description: matchingMock?.description || dbExam.description,
             type: matchingMock?.type || (dbExam.examType?.name === "IELTS" ? "IELTS_FULL" : "TOEIC_LR"),
-            level: dbExam.difficulty >= 4 ? "Advanced" : dbExam.difficulty === 3 ? "Intermediate" : "Beginner",
-            timeLimitMinutes: dbExam.duration,
-            totalQuestions: dbExam.totalQuestions,
-            maxScore: dbExam.examType?.name === "IELTS" ? 9.0 : 990,
+            level: matchingMock?.level || (dbExam.difficulty >= 4 ? "Advanced" : dbExam.difficulty === 3 ? "Intermediate" : "Beginner"),
+            timeLimitMinutes: matchingMock?.timeLimitMinutes || dbExam.duration,
+            totalQuestions: matchingMock?.totalQuestions || dbExam.totalQuestions,
+            maxScore: matchingMock?.maxScore || (dbExam.examType?.name === "IELTS" ? 9.0 : 990),
             categoryBadge: matchingMock?.categoryBadge || (dbExam.examType?.name === "IELTS" ? "IELTS Academic" : "ETS TOEIC L&R"),
             tags: matchingMock?.tags || [dbExam.examType?.name || "TOEIC", "Standardized Exam"],
             supportedSkills: matchingMock?.supportedSkills || ["LISTENING", "READING"],
             sections: dbExam.sections,
-            questions: flattenedQuestions,
+            questions: mergedQuestions,
           },
         },
         {

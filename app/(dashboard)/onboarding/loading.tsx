@@ -39,10 +39,13 @@ export default function OnboardingLoading() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {Array.from({ length: 4 }).map((_, i) => (
-                <ShimmerBox
+                <div
                   key={i}
-                  className="h-13 w-full rounded-xl border border-theme"
-                />
+                  className="h-13 w-full rounded-xl border border-theme bg-surface px-4 flex items-center gap-3"
+                >
+                  <ShimmerBox className="w-5 h-5 rounded-md shrink-0" />
+                  <ShimmerBox className="h-3.5 w-32 rounded" />
+                </div>
               ))}
             </div>
             <div className="pt-4 border-t border-theme flex flex-col sm:flex-row sm:items-center justify-between gap-3">

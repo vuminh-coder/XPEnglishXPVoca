@@ -73,11 +73,17 @@ export function ShimmerCircle({
 export function ShimmerText({
   className = "h-4 w-24",
   style,
+  as: Component = "div",
 }: {
   className?: string;
   style?: React.CSSProperties;
+  as?: "div" | "span";
 }) {
+  const inlineClass =
+    Component === "span" && !/\b(?:inline|inline-block|block|flex|inline-flex)\b/.test(className)
+      ? `inline-block ${className}`.trim()
+      : className;
   return (
-    <div style={style} className={resolveBoneClasses(className, "rounded-md")} />
+    <Component style={style} className={resolveBoneClasses(inlineClass, "rounded-md")} />
   );
 }

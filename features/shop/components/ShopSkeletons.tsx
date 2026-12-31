@@ -26,7 +26,7 @@ export function ShopCatalogCardsSkeleton({ count = 4 }: { count?: number }) {
                 <ShimmerText className="h-4 w-44 rounded-md" />
                 <ShimmerBox className="h-4 w-20 rounded-md" />
               </div>
-              <ShimmerText className="h-3.5 w-full rounded-md opacity-75" />
+              <ShimmerText className="h-3.5 w-full rounded-md" />
             </div>
           </div>
 
@@ -58,7 +58,7 @@ export function ShopInventorySkeleton() {
           <ShimmerBox className="w-12 h-12 rounded-xl shrink-0" />
           <div className="space-y-1.5 flex-1">
             <ShimmerText className="h-4 w-32 rounded-md" />
-            <ShimmerText className="h-3 w-28 rounded-md opacity-75" />
+            <ShimmerText className="h-3 w-28 rounded-md" />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-theme">

@@ -37,7 +37,7 @@ export function DashboardAiTutorSkeleton({
         {["w-20", "w-24", "w-28"].map((chipWidth, idx) => (
           <div
             key={idx}
-            className="min-h-[2.25rem] sm:min-h-0 px-3.5 py-1.5 rounded-full bg-surface-input border border-theme flex items-center"
+            className="min-h-[2.75rem] sm:min-h-0 px-3.5 py-1.5 rounded-full bg-surface-input border border-theme flex items-center"
           >
             <ShimmerText className={`h-3.5 ${chipWidth}`} />
           </div>

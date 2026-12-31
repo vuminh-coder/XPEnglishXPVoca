@@ -180,7 +180,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
                 key={chip}
                 type="button"
                 onClick={() => setAiQuestion(chip)}
-                className="min-h-[2.25rem] sm:min-h-0 px-3.5 py-1.5 rounded-full bg-surface-input hover:bg-surface border border-theme hover:border-theme-strong text-sub hover:text-main text-xs font-medium transition-colors cursor-pointer max-w-full text-left leading-tight"
+                className="min-h-[2.75rem] sm:min-h-0 px-3.5 py-1.5 rounded-full bg-surface-input hover:bg-surface border border-theme hover:border-theme-strong text-sub hover:text-main text-xs font-medium transition-colors cursor-pointer max-w-full text-left leading-tight"
               >
                 {chip}
               </button>
@@ -229,7 +229,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
                 <button
                   type="button"
                   onClick={() => speakLessonText(aiAnswer, { rate: 1.0 })}
-                  className="min-h-[2.25rem] sm:min-h-0 px-3 py-1 rounded-full bg-surface border border-theme text-brand-text hover:bg-surface-hover text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                  className="min-h-[2.75rem] sm:min-h-0 px-3 py-1 rounded-full bg-surface border border-theme text-brand-text hover:bg-surface-hover text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                   title="Nghe phát âm"
                 >
                   <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { RefreshCw, Search } from "lucide-react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 
 const CATEGORY_TABS = [
   "Tất cả bộ đề",
@@ -43,7 +43,7 @@ export function ExamFilterToolbarSkeleton() {
               className="w-4 h-4 text-muted-theme absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
-            <ShimmerBox className="h-3.5 w-28 max-w-full rounded" />
+            <ShimmerText className="h-3.5 w-28 max-w-full" />
           </div>
 
           <span

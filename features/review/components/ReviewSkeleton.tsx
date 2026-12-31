@@ -33,7 +33,11 @@ export function ReviewSkeleton() {
             </div>
           </div>
 
-          <ShimmerBox className="h-8 w-56 sm:w-72 rounded-xl" />
+          <div className="h-8 w-56 sm:w-72 rounded-xl bg-surface border-[1.5px] border-theme px-3 flex items-center justify-between gap-2.5 shadow-2xs">
+            <ShimmerText className="h-3.5 w-16" />
+            <ShimmerText className="h-3.5 w-8" />
+            <ShimmerBox className="w-16 sm:w-20 h-2 rounded-full" />
+          </div>
         </div>
 
         {/* ─── 2. MAIN BENTO GRID (CALENDAR 7/12 & PROFICIENCY 5/12) ─── */}
@@ -47,7 +51,7 @@ export function ReviewSkeleton() {
                     <ShimmerBox className="w-10 h-10 rounded-xl shrink-0" />
                     <div className="space-y-1.5">
                       <ShimmerText className="h-5 w-36 sm:w-44" />
-                      <ShimmerText className="h-3 w-28 sm:w-36 opacity-70" />
+                      <ShimmerText className="h-3 w-28 sm:w-36" />
                     </div>
                   </div>
 
@@ -93,7 +97,7 @@ export function ReviewSkeleton() {
                     <ShimmerBox className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl shrink-0" />
                     <div className="space-y-1">
                       <ShimmerText className="h-3.5 w-32 sm:w-36" />
-                      <ShimmerText className="h-2.5 w-24 opacity-70" />
+                      <ShimmerText className="h-2.5 w-24" />
                     </div>
                   </div>
                   <ShimmerText className="h-3.5 w-10" />
@@ -155,7 +159,9 @@ export function ReviewSkeleton() {
 
           {/* 4-Chip Filtering Toolbar (p-2 sm:p-2.5) */}
           <div className="p-2 sm:p-2.5 rounded-xl bg-canvas-subtle border border-theme flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-            <ShimmerBox className="h-9 flex-1 max-w-md rounded-xl" />
+            <div className="h-9 flex-1 max-w-md rounded-xl border border-theme bg-surface-input px-3 flex items-center">
+              <ShimmerText className="h-3.5 w-44 max-w-full" />
+            </div>
             <div className="flex items-center gap-1.5 flex-wrap">
               <ShimmerBox className="h-7 w-18 rounded-lg" />
               <ShimmerBox className="h-7 w-22 rounded-lg" />
@@ -186,7 +192,7 @@ export function ReviewSkeleton() {
 
                 <div className="space-y-1">
                   <ShimmerText className="h-4 w-4/5" />
-                  <ShimmerText className="h-3 w-3/5 opacity-70" />
+                  <ShimmerText className="h-3 w-3/5" />
                 </div>
 
                 <div className="pt-2.5 border-t border-theme flex items-center justify-between">
@@ -238,7 +244,7 @@ export function ReviewWordCardsSkeleton({ count = 4 }: { count?: number }) {
 
           <div className="space-y-1">
             <ShimmerText className="h-4 w-4/5" />
-            <ShimmerText className="h-3 w-3/5 opacity-70" />
+            <ShimmerText className="h-3 w-3/5" />
           </div>
 
           <div className="pt-2.5 border-t border-theme flex items-center justify-between">

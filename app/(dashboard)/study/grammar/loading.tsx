@@ -16,7 +16,7 @@ export default function GrammarLoading() {
       />
 
       {/* Main Content — exact 1:1 framed skeletons matching GrammarCatalogPage */}
-      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-4 sm:pt-5 lg:pt-7 pb-16 space-y-5">
+      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-4 sm:pt-5 lg:pt-7 pb-24 md:pb-16 space-y-5">
         <GrammarHeaderSkeleton />
         <GrammarToolbarSkeleton />
         <GrammarRowsSkeleton />

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" role="img" aria-label="Cosmic Microwave Background Spectrum: COBE/FIRAS vs 2.725 K Planck Model">
+  <defs>
+    <style>
+      .t { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .ax { font-size: 11px; font-weight: 600; fill: #334155; }
+      .val { font-size: 11px; font-weight: 700; fill: #0f172a; }
+      .lbl { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .small { font-size: 10.5px; font-weight: 500; fill: #475569; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b4ea2" />
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="520" rx="14" fill="#ffffff" />
+  <rect x="1" y="1" width="798" height="518" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="32" y="38" class="t title">Cosmic Microwave Background Spectrum: COBE/FIRAS vs 2.725 K Planck Model</text>
+  <text x="32" y="58" class="t sub">Observational satellite intensity data fitting theoretical blackbody curve (error bars within line width)</text>
+  <line x1="32" y1="72" x2="768" y2="72" stroke="#e2e8f0" stroke-width="1" />
+  <line x1="95" y1="435" x2="740" y2="435" stroke="#94a3b8" /><text x="85" y="439" text-anchor="end" class="t ax">0</text><line x1="95" y1="360" x2="740" y2="360" stroke="#e2e8f0" /><text x="85" y="364" text-anchor="end" class="t ax">100</text><line x1="95" y1="285" x2="740" y2="285" stroke="#e2e8f0" /><text x="85" y="289" text-anchor="end" class="t ax">200</text><line x1="95" y1="210" x2="740" y2="210" stroke="#e2e8f0" /><text x="85" y="214" text-anchor="end" class="t ax">300</text><line x1="95" y1="135" x2="740" y2="135" stroke="#e2e8f0" /><text x="85" y="139" text-anchor="end" class="t ax">400</text><text x="95" y="457" text-anchor="middle" class="t ax">2</text><text x="224" y="457" text-anchor="middle" class="t ax">6</text><text x="353" y="457" text-anchor="middle" class="t ax">10</text><text x="482" y="457" text-anchor="middle" class="t ax">14</text><text x="611" y="457" text-anchor="middle" class="t ax">18</text><text x="740" y="457" text-anchor="middle" class="t ax">22</text><path d="M 95.0 431.3 L 159.5 366.0 L 224.0 266.3 L 288.5 176.3 L 336.9 146.3 L 385.3 168.8 L 449.8 232.5 L 514.3 311.3 L 578.8 376.5 L 611.0 401.3 L 675.5 424.5 L 740.0 433.5" fill="none" stroke="#0b4ea2" stroke-width="3.2" /><rect x="91.5" y="427.75" width="7" height="7" rx="1" fill="#e11d48" /><rect x="156" y="362.5" width="7" height="7" rx="1" fill="#e11d48" /><rect x="220.5" y="262.75" width="7" height="7" rx="1" fill="#e11d48" /><rect x="285" y="172.75" width="7" height="7" rx="1" fill="#e11d48" /><rect x="333.375" y="142.75" width="7" height="7" rx="1" fill="#e11d48" /><rect x="381.75" y="165.25" width="7" height="7" rx="1" fill="#e11d48" /><rect x="446.25000000000006" y="228.99999999999997" width="7" height="7" rx="1" fill="#e11d48" /><rect x="510.75" y="307.75" width="7" height="7" rx="1" fill="#e11d48" /><rect x="575.25" y="373" width="7" height="7" rx="1" fill="#e11d48" /><rect x="607.5" y="397.75" width="7" height="7" rx="1" fill="#e11d48" /><rect x="672" y="421" width="7" height="7" rx="1" fill="#e11d48" /><rect x="736.5" y="430" width="7" height="7" rx="1" fill="#e11d48" /><line x1="336.875" y1="146.25" x2="391.875" y2="128.25" stroke="#334155" stroke-dasharray="3,2" /><text x="396.875" y="132.25" class="t val" style="fill:#0b4ea2">Peak: 385 MJy/sr @ 9.5 cm⁻¹ (~1 mm)</text><text x="415" y="476" text-anchor="middle" class="t ax">Frequency (waves per centimeter, cm⁻¹)</text><text x="32" y="280" transform="rotate(-90 32 280)" text-anchor="middle" class="t ax">Spectral Brightness (MJy/sr)</text><line x1="485" y1="96" x2="515" y2="96" stroke="#0b4ea2" stroke-width="3" /><text x="522" y="100" class="t small">Planck Curve (T = 2.725 K)</text><rect x="655" y="92" width="8" height="8" fill="#e11d48" /><text x="670" y="100" class="t small">COBE/FIRAS Data</text>
+</svg>

@@ -17,6 +17,8 @@ export interface ExamConfiguratorBannerProps {
   setConfigMode: (mode: "PRESET" | "AI_GEN") => void;
   activeSkills: SkillType[];
   onToggleSkill: (skill: SkillType) => void;
+  aiExamType: "TOEIC" | "IELTS";
+  setAiExamType: (type: "TOEIC" | "IELTS") => void;
   aiTopic: string;
   setAiTopic: (topic: string) => void;
   aiTargetScore: string;
@@ -30,6 +32,8 @@ export interface ExamConfiguratorBannerProps {
 export function ExamConfiguratorBanner({
   configMode,
   setConfigMode,
+  aiExamType,
+  setAiExamType,
   aiTopic,
   setAiTopic,
   aiTargetScore,
@@ -39,6 +43,18 @@ export function ExamConfiguratorBanner({
   isAiGenerating,
   onGenerateAiExam,
 }: ExamConfiguratorBannerProps) {
+  const scoreOptions =
+    aiExamType === "IELTS"
+      ? [
+          { id: "Band 5.5", label: "Band 5.5", sub: "Cơ bản" },
+          { id: "Band 7.0", label: "Band 7.0", sub: "Khá" },
+          { id: "Band 8.5", label: "Band 8.5", sub: "Nâng cao" },
+        ]
+      : [
+          { id: "500+", label: "500+", sub: "Cơ bản" },
+          { id: "700+", label: "700+", sub: "Khá" },
+          { id: "900+", label: "900+", sub: "Nâng cao" },
+        ];
   return (
     <AnimatePresence initial={false}>
       {configMode === "AI_GEN" && (
@@ -85,6 +101,27 @@ export function ExamConfiguratorBanner({
               </div>
 
               <div className="flex items-center gap-2">
+                <div
+                  role="group"
+                  aria-label="Chọn chuẩn bài thi AI"
+                  className="inline-flex items-center p-0.5 rounded-full bg-surface-input border border-theme text-[0.6875rem] font-semibold font-sans"
+                >
+                  {(["TOEIC", "IELTS"] as const).map((format) => (
+                    <button
+                      key={format}
+                      type="button"
+                      onClick={() => setAiExamType(format)}
+                      className={`px-3 py-1 rounded-full cursor-pointer transition-colors ${
+                        aiExamType === format
+                          ? "bg-brand text-[var(--color-primary-contrast)] font-bold"
+                          : "text-sub hover:text-main"
+                      }`}
+                    >
+                      {format}
+                    </button>
+                  ))}
+                </div>
+
                 <span className="text-[0.6875rem] font-bold font-sans px-3 py-1 rounded-full bg-brand-tint text-brand-text border border-brand-subtle items-center gap-1.5 hidden sm:inline-flex">
                   <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
                   AI Adaptive Engine
@@ -154,11 +191,7 @@ export function ExamConfiguratorBanner({
                   <span>Thang điểm mục tiêu:</span>
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
-                  {[
-                    { id: "500+", label: "500+", sub: "Cơ bản" },
-                    { id: "700+", label: "700+", sub: "Khá" },
-                    { id: "900+", label: "900+", sub: "Nâng cao" },
-                  ].map((opt) => (
+                  {scoreOptions.map((opt) => (
                     <button
                       key={opt.id}
                       type="button"

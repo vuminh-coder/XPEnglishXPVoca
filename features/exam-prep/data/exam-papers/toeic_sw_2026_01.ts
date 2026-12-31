@@ -375,6 +375,7 @@ In conclusion, investing in mandatory quarterly development seminars brings trem
       section: "WRITING",
       imageUrl: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=800&q=80",
       writingPrompt: "Write ONE sentence based on the picture using the TWO words provided: [manager / explain].",
+      minWordCount: 8,
       questionText: "Question 12 (Writing Q1): Write one grammatically accurate sentence using the prompt words: 'manager' and 'explain'.",
       sampleEssay: "The project manager is explaining the quarterly financial report to her colleagues using a laptop.",
       options: [
@@ -404,6 +405,7 @@ In conclusion, investing in mandatory quarterly development seminars brings trem
       section: "WRITING",
       imageUrl: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
       writingPrompt: "Write ONE sentence based on the picture using the TWO words provided: [warehouse / operate].",
+      minWordCount: 8,
       questionText: "Question 13 (Writing Q2): Write one sentence using the prompt words: 'warehouse' and 'operate'.",
       sampleEssay: "A certified technician is operating a forklift to move heavy cargo pallets inside the logistics warehouse.",
       options: [
@@ -432,6 +434,7 @@ In conclusion, investing in mandatory quarterly development seminars brings trem
       section: "WRITING",
       imageUrl: "https://images.unsplash.com/photo-1556740758-90de374c12ad?auto=format&fit=crop&w=800&q=80",
       writingPrompt: "Write ONE sentence based on the picture using the TWO words provided: [customer / credit card].",
+      minWordCount: 8,
       questionText: "Question 14 (Writing Q3): Write one sentence using the prompt words: 'customer' and 'credit card'.",
       sampleEssay: "A customer is paying for her retail purchase by inserting a credit card into the payment terminal.",
       options: [
@@ -460,6 +463,7 @@ In conclusion, investing in mandatory quarterly development seminars brings trem
       section: "WRITING",
       imageUrl: "https://images.unsplash.com/photo-1541888946425-d0fbb18086f6?auto=format&fit=crop&w=800&q=80",
       writingPrompt: "Write ONE sentence based on the picture using the TWO words provided: [inspect / blueprint].",
+      minWordCount: 8,
       questionText: "Question 15 (Writing Q4): Write one sentence using the prompt words: 'inspect' and 'blueprint'.",
       sampleEssay: "Two civil engineers wearing protective hard hats are inspecting architectural blueprints at the construction site.",
       options: [
@@ -488,6 +492,7 @@ In conclusion, investing in mandatory quarterly development seminars brings trem
       section: "WRITING",
       imageUrl: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
       writingPrompt: "Write ONE sentence based on the picture using the TWO words provided: [meeting / discuss].",
+      minWordCount: 8,
       questionText: "Question 16 (Writing Q5): Write one sentence using the prompt words: 'meeting' and 'discuss'.",
       sampleEssay: "During the weekly department meeting, colleagues are actively discussing strategic business targets.",
       options: [
@@ -516,6 +521,7 @@ In conclusion, investing in mandatory quarterly development seminars brings trem
       section: "WRITING",
       passageText: "FROM: Helen Keller, Purchasing Supervisor\nTO: Customer Support, Apex Office Supplies\nDATE: October 14, 2026\nSUBJECT: Inquiry regarding Bulk Order #AP-9021\n\nDear Apex Customer Support Team,\n\nI recently submitted order #AP-9021 for 45 ergonomic office chairs and 10 conference tables for our regional branch in Austin. However, I have not yet received a tracking confirmation email or an estimated delivery date. Could you please provide an update on the dispatch status of this shipment? In addition, we would like to know if it is possible to split the delivery into two separate installments.\n\nThank you for your prompt assistance.\n\nSincerely,\nHelen Keller\nHorizon Media Ltd.",
       writingPrompt: "Respond to the email as customer service specialist Alex Morgan. In your response, address TWO things: 1. Provide the shipping status and estimated arrival date. 2. Explain the policy regarding split deliveries.",
+      minWordCount: 80,
       questionText: "Question 17 (Writing Q6): Write a professional business reply email addressing all customer inquiries thoroughly.",
       sampleEssay: `Dear Ms. Keller,
 
@@ -557,6 +563,7 @@ Apex Office Supplies`,
       section: "WRITING",
       passageText: "FROM: Daniel Thorne, Event Director\nTO: Catering Department, Grand Palace Hotel\nDATE: October 18, 2026\nSUBJECT: Catering arrangements for Annual Charity Gala\n\nDear Catering Team,\n\nWe are hosting our Annual Charity Gala at the Grand Ballroom on December 5th with approximately 250 attendees. We would like to finalize our dinner menu selections. Could you please provide your vegetarian and gluten-free dietary options? Additionally, could you confirm the deadline for submitting final guest count figures and any deposit payment requirements?\n\nBest regards,\nDaniel Thorne\nChildren's Hope Foundation",
       writingPrompt: "Respond to the email as catering coordinator Sophia Martinez. In your response, provide: 1. Dietary menu choices available. 2. Guest headcount deadline and deposit requirements.",
+      minWordCount: 80,
       questionText: "Question 18 (Writing Q7): Write a formal reply email detailing banquet menu options and booking timelines.",
       sampleEssay: `Dear Mr. Thorne,
 

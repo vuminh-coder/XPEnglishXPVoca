@@ -270,7 +270,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                             ch.coinReward
                           )
                         }
-                        className="px-3.5 py-1.5 text-xs font-semibold bg-emerald-accent hover:bg-[var(--color-success-hover)] text-[var(--color-primary-contrast)] rounded-full transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
+                        className="min-h-[2.75rem] sm:min-h-0 px-3.5 py-1.5 inline-flex items-center justify-center text-xs font-semibold bg-emerald-accent hover:bg-[var(--color-success-hover)] text-[var(--color-primary-contrast)] rounded-full transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
                       >
                         {isClaiming ? "Đang nhận..." : "Nhận thưởng"}
                       </button>
@@ -329,16 +329,18 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
               ? (QUEST_CONFIG[completedQuest.id] || DEFAULT_QUEST_META).barGradient
               : "bg-canvas-subtle";
 
+            const segmentLabel = completedQuest
+              ? `Đã hoàn thành: ${completedQuest.title}`
+              : `Nhiệm vụ ${idx + 1}/${segmentCount} chưa hoàn thành`;
+
             return (
               <div
                 key={idx}
-                title={
-                  completedQuest
-                    ? `Đã hoàn thành: ${completedQuest.title}`
-                    : `Nhiệm vụ ${idx + 1}/${segmentCount} chưa hoàn thành`
-                }
+                title={segmentLabel}
                 className={`h-2 rounded-full transition-colors duration-300 ${segmentColorClass}`}
-              />
+              >
+                <span className="sr-only">{segmentLabel}</span>
+              </div>
             );
           })}
         </div>

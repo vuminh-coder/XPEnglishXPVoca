@@ -92,7 +92,7 @@ export const EXAM_CATEGORY_META: Record<
     badgeClass:
       "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/40",
     title: "IELTS Academic & General Full Test",
-    description: "Luyện đề IELTS Academic & General TrainingListening, Reading và Full Combo",
+    description: "Luyện đề IELTS Academic & General Training Listening, Reading và Full Combo",
     orderIndex: 1,
   },
   "speaking-writing": {

@@ -11,6 +11,7 @@ import {
   ExternalLink,
   Star,
   Trash2,
+  Clock,
 } from "lucide-react";
 import { YouTubeVideoItem, extractYouTubeStartTimestamp } from "@/stores/videoStore";
 
@@ -19,6 +20,7 @@ import { Toast } from "@/stores/notificationStore";
 interface VideoPlayerStudioProps {
   activeVideo: YouTubeVideoItem;
   iframeRef: React.RefObject<HTMLIFrameElement | null>;
+  onIframeReady?: () => void;
   isPlaying: boolean;
   togglePlayPause: () => void;
   jumpToRandomSubtitle: () => void;
@@ -51,9 +53,15 @@ const LEVEL_LABELS_VI: Record<string, string> = {
   Hard: "Nâng cao",
 };
 
+const subscribeOriginNoop = () => () => {};
+const getClientOriginSnapshot = () =>
+  typeof window !== "undefined" ? window.location.origin : "";
+const getServerOriginSnapshot = () => "";
+
 export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
   activeVideo,
   iframeRef,
+  onIframeReady,
   isPlaying,
   togglePlayPause,
   jumpToRandomSubtitle,
@@ -61,16 +69,25 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
   jumpToNextSubtitle,
   isLoopingSentence,
   toggleLoopSentence,
+  subtitleSyncOffset = 0,
+  setSubtitleSyncOffset,
   playbackSpeed,
   changePlaybackSpeed,
   toggleFavorite,
   onDeleteVideo,
 }) => {
   const startTimestamp = extractYouTubeStartTimestamp(activeVideo.youtubeUrl);
-  const [clientOrigin, setClientOrigin] = React.useState<string | null>(null);
+  const clientOrigin = React.useSyncExternalStore(
+    subscribeOriginNoop,
+    getClientOriginSnapshot,
+    getServerOriginSnapshot
+  );
+
   React.useEffect(() => {
-    setClientOrigin(window.location.origin);
-  }, []);
+    if (clientOrigin && iframeRef.current) {
+      onIframeReady?.();
+    }
+  }, [clientOrigin, activeVideo.id, iframeRef, onIframeReady]);
 
   return (
     <div className="flex flex-col">
@@ -78,9 +95,11 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
       <div className="relative aspect-video w-full max-h-[21.25rem] sm:max-h-[25rem] lg:max-h-[26.875rem] rounded-2xl bg-slate-950 overflow-hidden group flex items-center justify-center ring-1 ring-slate-900/10 dark:ring-white/10">
         {clientOrigin ? (
           <iframe
+            key={activeVideo.id}
             id="yt-player"
             ref={iframeRef}
-            src={`https://www.youtube.com/embed/${activeVideo.id}?enablejsapi=1&controls=1&rel=0&playsinline=1${
+            onLoad={() => onIframeReady?.()}
+            src={`https://www.youtube.com/embed/${activeVideo.id}?enablejsapi=1&widgetid=1&controls=1&rel=0&playsinline=1${
               startTimestamp > 0 ? `&start=${startTimestamp}` : ""
             }&origin=${encodeURIComponent(clientOrigin)}`}
             title={activeVideo.title}
@@ -167,30 +186,73 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
           </button>
         </div>
 
-        {/* Right: Unboxed Inline Speed Switcher (Matches Dễ / TB / Khó & Studio Underline Style) */}
-        <div
-          role="group"
-          aria-label="Tốc độ phát video"
-          className="flex items-center gap-2 sm:gap-2.5 shrink-0"
-        >
-          {[0.75, 1.0, 1.25, 1.5].map((speed) => {
-            const isActive = playbackSpeed === speed;
-            return (
+        {/* Right: Hairline Subtitle Sync Calibration + Speed Switcher */}
+        <div className="flex items-center gap-3 shrink-0">
+          {setSubtitleSyncOffset && (
+            <div
+              role="group"
+              aria-label="Hiệu chỉnh độ trễ phụ đề"
+              className="inline-flex items-center gap-0.5 rounded-full border border-theme bg-surface-input px-1.5 py-0.5 text-xs font-sans tabular-nums"
+              title="Chỉnh lệch giờ phụ đề (-0.5s / +0.5s, bấm số ở giữa để đặt lại 0)"
+            >
+              <Clock className="w-3.5 h-3.5 text-sub mx-1 shrink-0" strokeWidth={1.85} aria-hidden="true" />
               <button
-                key={speed}
                 type="button"
-                aria-pressed={isActive}
-                onClick={() => changePlaybackSpeed(speed)}
-                className={`min-h-[2.25rem] sm:min-h-0 px-1 sm:px-0 py-1 text-xs font-mono tabular-nums transition-colors cursor-pointer border-b-2 ${
-                  isActive
-                    ? "border-brand text-brand-text font-bold"
-                    : "border-transparent font-medium text-sub hover:text-main"
+                onClick={() => setSubtitleSyncOffset(subtitleSyncOffset - 0.5)}
+                disabled={subtitleSyncOffset <= -5}
+                aria-label="Lùi phụ đề 0.5 giây"
+                className="px-1.5 py-1 rounded-full text-sub hover:text-main hover:bg-surface-hover cursor-pointer disabled:opacity-40 transition-colors font-semibold"
+              >
+                -0.5s
+              </button>
+              <button
+                type="button"
+                onClick={() => setSubtitleSyncOffset(0)}
+                aria-label="Đặt lại độ trễ phụ đề về 0"
+                className={`px-1.5 py-1 rounded-full cursor-pointer transition-colors font-bold ${
+                  subtitleSyncOffset !== 0 ? "text-brand-text bg-brand-tint" : "text-main"
                 }`}
               >
-                {speed}x
+                {subtitleSyncOffset > 0
+                  ? `+${subtitleSyncOffset.toFixed(1)}s`
+                  : `${subtitleSyncOffset.toFixed(1)}s`}
               </button>
-            );
-          })}
+              <button
+                type="button"
+                onClick={() => setSubtitleSyncOffset(subtitleSyncOffset + 0.5)}
+                disabled={subtitleSyncOffset >= 5}
+                aria-label="Đẩy phụ đề sớm 0.5 giây"
+                className="px-1.5 py-1 rounded-full text-sub hover:text-main hover:bg-surface-hover cursor-pointer disabled:opacity-40 transition-colors font-semibold"
+              >
+                +0.5s
+              </button>
+            </div>
+          )}
+
+          <div
+            role="group"
+            aria-label="Tốc độ phát video"
+            className="flex items-center gap-2 sm:gap-2.5 shrink-0"
+          >
+            {[0.75, 1.0, 1.25, 1.5].map((speed) => {
+              const isActive = playbackSpeed === speed;
+              return (
+                <button
+                  key={speed}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => changePlaybackSpeed(speed)}
+                  className={`min-h-[2.25rem] sm:min-h-0 px-1 sm:px-0 py-1 text-xs font-sans tabular-nums transition-colors cursor-pointer border-b-2 ${
+                    isActive
+                      ? "border-brand text-brand-text font-bold"
+                      : "border-transparent font-medium text-sub hover:text-main"
+                  }`}
+                >
+                  {speed}x
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

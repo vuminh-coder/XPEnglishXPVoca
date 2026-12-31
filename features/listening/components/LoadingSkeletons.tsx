@@ -2,7 +2,9 @@
 import React from "react";
 import {
   AppTopHeaderSkeleton,
+  ShimmerBox,
   ShimmerCircle,
+  ShimmerText,
 } from "@/shared/components/feedback/SkeletonLoaders";
 import { JAGGED_ACOUSTIC_SPEECH_SPIKES_95 } from "./StudioWaveformCard";
 import { ListeningHeaderSkeleton } from "./skeletons/ListeningHeaderSkeleton";
@@ -10,26 +12,7 @@ import { ListeningToolbarSkeleton } from "./skeletons/ListeningToolbarSkeleton";
 import { AudioCatalogSectionsSkeleton } from "./skeletons/AudioTopicSkeletons";
 import { VideoCatalogSectionsSkeleton } from "./skeletons/VideoCategorySkeletons";
 
-/**
- * High-End Shimmer Skeleton Box helper (re-used across Listening components).
- */
-export function ShimmerBox({
-  className = "",
-  style,
-}: {
-  className?: string;
-  style?: React.CSSProperties;
-}) {
-  const hasCustomRounding = className.includes("rounded");
-  return (
-    <div
-      style={style}
-      className={`relative overflow-hidden bg-slate-200/80 dark:bg-slate-800/80 ${
-        hasCustomRounding ? "" : "rounded-lg"
-      } before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent ${className}`}
-    />
-  );
-}
+export { ShimmerBox, ShimmerCircle, ShimmerText };
 
 /**
  * Skeleton cho trang Listening Audio dạng LISTING (/study/listening-speaking/audio, /study/dictation/audio)
@@ -338,8 +321,8 @@ function TranscriptSidebarSkeleton() {
               <ShimmerBox className="w-7 h-7 rounded-xl" />
             </div>
             <div className="space-y-1.5 pt-0.5">
-              <ShimmerBox className="h-3.5 w-full rounded" />
-              <ShimmerBox className="h-3 w-4/5 rounded opacity-60" />
+              <ShimmerText className="h-3.5 w-full" />
+              <ShimmerText className="h-3 w-4/5" />
             </div>
           </div>
         ))}
@@ -510,17 +493,19 @@ export function DictationWorkspaceLoadingSkeleton() {
     <div className="space-y-2 font-sans select-none">
       <div className="space-y-1.5 pt-0">
         <div className="flex items-center justify-between px-1">
-          <ShimmerBox className="h-3.5 w-28 rounded" />
-          <ShimmerBox className="h-3.5 w-20 rounded" />
+          <ShimmerText className="h-3.5 w-28" />
+          <ShimmerText className="h-3.5 w-20" />
         </div>
         <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-canvas-subtle border border-theme overflow-hidden">
           <div className="flex flex-nowrap items-center overflow-hidden gap-1.5 sm:gap-2 py-1.5 px-1.5">
             {[65, 45, 80, 50, 70, 40, 95, 60, 55, 75, 45].map((w, idx) => (
-              <ShimmerBox
+              <div
                 key={idx}
-                className="h-8.5 sm:h-9 rounded-lg border border-theme bg-surface shrink-0"
                 style={{ width: w }}
-              />
+                className="h-8.5 sm:h-9 rounded-lg border border-theme bg-surface px-2 flex items-center justify-center shrink-0"
+              >
+                <ShimmerText className="h-3 w-full" />
+              </div>
             ))}
           </div>
         </div>
@@ -530,12 +515,14 @@ export function DictationWorkspaceLoadingSkeleton() {
         <div className="flex items-center justify-between px-0.5">
           <div className="flex items-center gap-1.5">
             <ShimmerBox className="w-3.5 h-3.5 rounded-md" />
-            <ShimmerBox className="h-3.5 w-40 rounded" />
+            <ShimmerText className="h-3.5 w-40" />
           </div>
-          <ShimmerBox className="h-3 w-44 rounded hidden sm:inline-block opacity-60" />
+          <ShimmerText className="h-3 w-44 hidden sm:inline-block" />
         </div>
 
-        <ShimmerBox className="h-11 sm:h-12 w-full rounded-xl border border-theme" />
+        <div className="h-11 sm:h-12 w-full rounded-xl border border-theme bg-surface-input px-3.5 flex items-center">
+          <ShimmerText className="h-3.5 w-3/5" />
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
@@ -581,8 +568,8 @@ export function QuestionBentoCardSkeleton() {
 
       {/* 2. Question Headline */}
       <div className="pt-0 pb-0.5 space-y-2">
-        <ShimmerBox className="h-6 sm:h-7 w-11/12 rounded-lg" />
-        <ShimmerBox className="h-6 sm:h-7 w-3/4 rounded-lg" />
+        <ShimmerText className="h-6 sm:h-7 w-11/12 rounded-lg" />
+        <ShimmerText className="h-6 sm:h-7 w-3/4 rounded-lg" />
       </div>
 
       {/* 3. Multiple Choice Options */}
@@ -593,14 +580,14 @@ export function QuestionBentoCardSkeleton() {
             className="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border border-theme bg-surface flex items-center gap-3 sm:gap-3.5"
           >
             <ShimmerBox className="w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-lg shrink-0" />
-            <ShimmerBox className={`h-5 rounded-md ${widthCls}`} />
+            <ShimmerText className={`h-4 ${widthCls}`} />
           </div>
         ))}
       </div>
 
       {/* 4. Action Footer */}
       <div className="pt-2 sm:pt-2.5 border-t border-theme flex items-center justify-between gap-3">
-        <ShimmerBox className="h-3.5 w-36 rounded" />
+        <ShimmerText className="h-3.5 w-36" />
         <ShimmerBox className="h-9.5 w-32 rounded-xl bg-brand/25" />
       </div>
     </div>

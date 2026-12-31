@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerBox, ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 import {
   EDITORIAL_GRID_5_CLASS,
   EDITORIAL_PAGE_SIZE,
@@ -52,7 +52,7 @@ export function MediaCardSkeletonBase({
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-y-0 left-0 right-0 flex items-center"
               >
-                <ShimmerBox className="h-3.5 w-full rounded-md" />
+                <ShimmerText className="h-3.5 w-full" />
               </span>
             </div>
             <div className="relative">
@@ -61,7 +61,7 @@ export function MediaCardSkeletonBase({
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-y-0 left-0 right-0 flex items-center"
               >
-                <ShimmerBox className="h-3.5 w-4/5 rounded-md opacity-75" />
+                <ShimmerText className="h-3.5 w-4/5" />
               </span>
             </div>
           </div>
@@ -74,7 +74,7 @@ export function MediaCardSkeletonBase({
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 left-0 flex items-center"
           >
-            <ShimmerBox className="h-3 w-20 rounded-full opacity-75" />
+            <ShimmerText className="h-3 w-20 rounded-full" />
           </span>
         </div>
       </div>

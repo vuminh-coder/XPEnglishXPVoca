@@ -181,7 +181,7 @@ export function GrammarTopicCardShimmer({
               aria-hidden="true"
               className="pointer-events-none absolute inset-y-0 left-0 right-0 flex items-center"
             >
-              <ShimmerText className="h-3.5 w-3/4 opacity-80" />
+              <ShimmerText className="h-3.5 w-3/4" />
             </span>
           </div>
         </div>
@@ -193,7 +193,7 @@ export function GrammarTopicCardShimmer({
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 left-0 right-0 flex items-center"
           >
-            <ShimmerText className="h-3 w-2/3 opacity-75" />
+            <ShimmerText className="h-3 w-2/3" />
           </span>
         </div>
       </div>

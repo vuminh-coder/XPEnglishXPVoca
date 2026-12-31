@@ -1378,9 +1378,7 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
                 <span>{topic.name}</span>
                 <span
                   className={`font-mono text-[0.6875rem] tabular-nums ${
-                    isActive
-                      ? "text-white/80"
-                      : "text-slate-400 dark:text-slate-500"
+                    isActive ? "text-white/80" : "text-muted-theme"
                   }`}
                 >
                   {displayCount}
@@ -1402,7 +1400,7 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
               className={`w-3.5 h-3.5 shrink-0 ${
                 effectiveSelectedTopic === "completed"
                   ? "text-white"
-                  : "text-emerald-600 dark:text-emerald-400"
+                  : "text-emerald-text"
               }`}
             />
             <span>Đã hoàn thành</span>
@@ -1410,7 +1408,7 @@ export const AudioCatalogBrowseView: React.FC<AudioCatalogBrowseViewProps> = ({
               className={`font-mono text-[0.6875rem] tabular-nums ${
                 effectiveSelectedTopic === "completed"
                   ? "text-white/80"
-                  : "text-slate-400 dark:text-slate-500"
+                  : "text-muted-theme"
               }`}
             >
               {completedLessonsCount}

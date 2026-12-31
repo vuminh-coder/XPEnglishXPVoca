@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" role="img" aria-label="Miyawaki Ultra-Dense Urban Forest Cultivation Process">
+  <defs>
+    <style>
+      .t { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .ax { font-size: 11px; font-weight: 600; fill: #334155; }
+      .val { font-size: 11px; font-weight: 700; fill: #0f172a; }
+      .lbl { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .small { font-size: 10.5px; font-weight: 500; fill: #475569; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b4ea2" />
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="520" rx="14" fill="#ffffff" />
+  <rect x="1" y="1" width="798" height="518" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="32" y="38" class="t title">Miyawaki Ultra-Dense Urban Forest Cultivation Process</text>
+  <text x="32" y="58" class="t sub">Five ecological stages transforming compacted soil into a self-sustaining native canopy within 3 years</text>
+  <line x1="32" y1="72" x2="768" y2="72" stroke="#e2e8f0" stroke-width="1" />
+  <rect x="35" y="112" width="228" height="135" rx="12" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5" /><text x="49" y="136" class="t ax" style="fill:#0b4ea2">PHASE 1</text><text x="49" y="158" class="t lbl">Phytosociological Soil Survey</text><text x="49" y="180" class="t small">Botanists test local soil chemistry</text><text x="49" y="198" class="t small">and map native climax tree profiles</text><rect x="286" y="112" width="228" height="135" rx="12" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5" /><text x="300" y="136" class="t ax" style="fill:#0b4ea2">PHASE 2</text><text x="300" y="158" class="t lbl">1m Excavation &amp; Amendment</text><text x="300" y="180" class="t small">Topsoil excavated to 1m depth,</text><text x="300" y="198" class="t small">blended with organic biomass,</text><text x="300" y="216" class="t small">perforated husks &amp; mycorrhizae</text><rect x="537" y="112" width="228" height="135" rx="12" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5" /><text x="551" y="136" class="t ax" style="fill:#0b4ea2">PHASE 3</text><text x="551" y="158" class="t lbl">Ultra-Dense Native Planting</text><text x="551" y="180" class="t small">30–40 complementary native species</text><text x="551" y="198" class="t small">planted at high density:</text><text x="551" y="216" class="t small">3–5 saplings per square meter</text><rect x="145" y="295" width="245" height="145" rx="12" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5" /><text x="159" y="319" class="t ax" style="fill:#0b4ea2">PHASE 4 (24–36 MONTHS)</text><text x="159" y="341" class="t lbl">Mulching &amp; Active Care</text><text x="159" y="363" class="t small">Thick straw mulch locks moisture</text><text x="159" y="381" class="t small">&amp; suppresses weeds; routine</text><text x="159" y="399" class="t small">watering &amp; weeding for 2–3 yrs</text><rect x="430" y="295" width="245" height="145" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" /><text x="444" y="319" class="t ax" style="fill:#047857">PHASE 5 (YEAR 3+)</text><text x="444" y="341" class="t lbl">Self-Sustaining Forest</text><text x="444" y="363" class="t small">Interlocking root network &amp;</text><text x="444" y="381" class="t small">multi-layer canopy: zero human</text><text x="444" y="399" class="t small">maintenance; high carbon sink</text><line x1="263" y1="180" x2="284" y2="180" stroke="#0b4ea2" stroke-width="2" marker-end="url(#arrow)" /><line x1="514" y1="180" x2="535" y2="180" stroke="#0b4ea2" stroke-width="2" marker-end="url(#arrow)" /><path d="M 651 247 L 651 272 L 267 272 L 267 292" fill="none" stroke="#0b4ea2" stroke-width="2" marker-end="url(#arrow)" /><line x1="390" y1="368" x2="428" y2="368" stroke="#0b4ea2" stroke-width="2" marker-end="url(#arrow)" />
+</svg>

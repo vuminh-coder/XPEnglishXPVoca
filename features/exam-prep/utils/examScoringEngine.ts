@@ -181,7 +181,8 @@ export function calculateExamResult(
   activeQuestions.forEach((q, idx) => {
     const userChoice = userAnswers[q.id];
     const isSkipped = userChoice === undefined;
-    const isCorrect = !isSkipped && userChoice === q.correctAnswer;
+    const isConstructiveSkill = q.section === "SPEAKING" || q.section === "WRITING";
+    const isCorrect = !isSkipped && (isConstructiveSkill ? true : userChoice === q.correctAnswer);
     const isFlagged = !!(flaggedQuestions && flaggedQuestions[q.id]);
     
     if (q.section === "SPEAKING") {
@@ -224,7 +225,11 @@ export function calculateExamResult(
       isSkipped,
       isFlagged,
       question: q,
-      explanation: q.explanation || `Đáp án đúng là ${q.correctAnswer}.`
+      explanation:
+        q.explanation ||
+        (isConstructiveSkill
+          ? "Nhiệm vụ Speaking/Writing được ghi nhận hoàn thành và đánh giá theo tiêu chí thực hành."
+          : `Đáp án đúng là ${q.correctAnswer}.`),
     });
   });
 

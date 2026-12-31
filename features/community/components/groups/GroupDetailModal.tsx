@@ -223,7 +223,15 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
             <div className="space-y-4">
               <div className="p-4 rounded-xl bg-canvas-subtle space-y-3">
                 <ShimmerBox className="h-4 w-40 rounded" />
-                <ShimmerBox className="h-32 w-full rounded-lg" />
+                <div className="h-32 w-full rounded-lg flex items-end justify-between gap-2.5 pt-4 px-2">
+                  {[45, 70, 55, 85, 60, 95, 50].map((pct, idx) => (
+                    <ShimmerBox
+                      key={idx}
+                      className="flex-1 rounded-t-md"
+                      style={{ height: `${pct}%` }}
+                    />
+                  ))}
+                </div>
               </div>
               <div className="space-y-2">
                 {[1, 2, 3].map((i) => (

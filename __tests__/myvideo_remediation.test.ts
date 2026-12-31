@@ -93,6 +93,8 @@ import {
   DELETE as deleteMyVideo,
 } from "@/app/api/myvideo/route";
 import { POST as postStudySet } from "@/app/api/youtube/study-set/route";
+import { GET as getCaptions } from "@/app/api/youtube/captions/route";
+import { computeShadowingAccuracyScore } from "@/features/myvideo/hooks/useVideoExercises";
 
 describe("MyVideo MV-01 Server Security, Rate Limits, Quota & Fail-Closed 503", () => {
   const prevGeminiKey = process.env.GEMINI_API_KEY;
@@ -459,5 +461,106 @@ describe("MyVideo MV-01 Server Security, Rate Limits, Quota & Fail-Closed 503", 
     expect(fallbackBody.flashcards.length).toBeGreaterThan(0);
     expect(Array.isArray(fallbackBody.quizzes)).toBe(true);
     expect(fallbackBody.summary).toBeDefined();
+  });
+
+  it("isolates :raw and :ai cache keys on GET /api/youtube/captions so guests do not poison authenticated AI cache", async () => {
+    const timedtextJson3 = JSON.stringify({
+      events: [
+        { tStartMs: 1000, dDurationMs: 2500, segs: [{ utf8: "Hello friends." }] },
+        { tStartMs: 4000, dDurationMs: 2500, segs: [{ utf8: "Let us learn deeply." }] },
+      ],
+    });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/youtubei/v1/player")) {
+          return new Response(
+            JSON.stringify({
+              playabilityStatus: { status: "OK" },
+              videoDetails: {
+                videoId: "isoCache001",
+                title: "Isolation Check",
+                author: "Tester",
+                lengthSeconds: "120",
+              },
+              captions: {
+                playerCaptionsTracklistRenderer: {
+                  captionTracks: [
+                    {
+                      baseUrl: "https://www.youtube.com/api/timedtext?v=isoCache001&lang=en",
+                      languageCode: "en",
+                      name: { simpleText: "English" },
+                      isTranslatable: true,
+                    },
+                  ],
+                },
+              },
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        if (url.includes("/api/timedtext")) {
+          return new Response(timedtextJson3, {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        if (url.includes("translate.googleapis.com")) {
+          return new Response(
+            JSON.stringify([
+              [["[[0]] Chào các bạn.\n[[1]] Hãy học sâu nhé."]],
+            ]),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        return new Response("Not Found", { status: 404 });
+      })
+    );
+
+    mockAuth.userId = null;
+    const guestRes = await getCaptions(
+      new NextRequest("http://localhost/api/youtube/captions?videoId=isoCache001")
+    );
+    expect(guestRes.status).toBe(200);
+    expect(guestRes.headers.get("X-Cache")).toBe("MISS");
+    expect(mockSharedMemory.has("yt_captions_v2:isoCache001:default:raw")).toBe(true);
+    expect(mockSharedMemory.has("yt_captions_v2:isoCache001:default:ai")).toBe(false);
+
+    // Authenticated request must NOT receive guest :raw cache as HIT; it populates :ai independently
+    mockAuth.userId = "user_cap_iso_1";
+    const authRes = await getCaptions(
+      new NextRequest("http://localhost/api/youtube/captions?videoId=isoCache001")
+    );
+    expect(authRes.status).toBe(200);
+    expect(authRes.headers.get("X-Cache")).toBe("MISS");
+    expect(mockSharedMemory.has("yt_captions_v2:isoCache001:default:ai")).toBe(true);
+
+    // Second authenticated request hits :ai cleanly
+    const authHitRes = await getCaptions(
+      new NextRequest("http://localhost/api/youtube/captions?videoId=isoCache001")
+    );
+    expect(authHitRes.headers.get("X-Cache")).toBe("HIT");
+  });
+
+  it("scores shadowing using LCS word order (penalizing scrambled words below XP threshold)", () => {
+    const exact = computeShadowingAccuracyScore(
+      "I love learning English every day",
+      "I love learning English every day"
+    );
+    expect(exact.score).toBe(100);
+    expect(exact.matchedWords).toBe(6);
+
+    const scrambled = computeShadowingAccuracyScore(
+      "I love learning English every day",
+      "day every English learning love I"
+    );
+    expect(scrambled.matchedWords).toBe(1);
+    expect(scrambled.score).toBeLessThan(50);
+
+    const silent = computeShadowingAccuracyScore("I love learning English", "   ");
+    expect(silent.score).toBe(0);
+    expect(silent.matchedWords).toBe(0);
   });
 });

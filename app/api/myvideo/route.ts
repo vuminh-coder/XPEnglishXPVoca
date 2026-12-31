@@ -82,12 +82,16 @@ const VALID_LEVELS = new Set(["Easy", "Medium", "Hard"]);
 function normalizeSubtitlesPayload(raw: unknown): any[] {
   if (!Array.isArray(raw)) return [];
   const trimmed = raw.slice(0, 2500).map((s: any, idx: number) => ({
-    id: typeof s?.id === "number" ? s.id : idx + 1,
+    id:
+      typeof s?.id === "string" && s.id.trim().length > 0
+        ? s.id.trim().slice(0, 80)
+        : String(typeof s?.id === "number" ? s.id : idx + 1),
     startTime: Number.isFinite(s?.startTime) ? Number(s.startTime) : 0,
     endTime: Number.isFinite(s?.endTime) ? Number(s.endTime) : 3,
     textEn: typeof s?.textEn === "string" ? s.textEn.slice(0, 600) : "",
     textVn: typeof s?.textVn === "string" ? s.textVn.slice(0, 600) : "",
     dictationWord: typeof s?.dictationWord === "string" ? s.dictationWord.slice(0, 80) : "",
+    ...(typeof s?.isAiGenerated === "boolean" ? { isAiGenerated: s.isAiGenerated } : {}),
     ...(Array.isArray(s?.wordTimings) ? { wordTimings: s.wordTimings.slice(0, 40) } : {}),
   }));
 
@@ -145,9 +149,17 @@ function mapDbVideoToCard(row: any): MyVideoCardItem {
 }
 
 function mapDbVideoToClient(row: any) {
+  const rawSubs = Array.isArray(row.subtitlesJson) ? row.subtitlesJson : [];
+  const subtitles = rawSubs.map((s: any, idx: number) => ({
+    ...s,
+    id:
+      typeof s?.id === "string" && s.id.trim().length > 0
+        ? s.id
+        : String(s?.id ?? idx + 1),
+  }));
   return {
     ...mapDbVideoToCard(row),
-    subtitles: Array.isArray(row.subtitlesJson) ? row.subtitlesJson : [],
+    subtitles,
     studySet: row.studySetJson && typeof row.studySetJson === "object" ? row.studySetJson : null,
   };
 }

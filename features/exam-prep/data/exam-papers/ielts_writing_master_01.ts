@@ -19,6 +19,7 @@ export const ieltsWritingMaster01Paper: ExamPaper = {
       partNumber: 1,
       partTitle: "Task 1: Academic Report — Renewable Energy Generation (2015-2025)",
       section: "WRITING",
+      imageUrl: "/images/exams/charts/ielts_renewable_energy_bar.svg",
       writingPrompt:
         "The bar chart below compares renewable electricity output (in Terawatt-hours, TWh) across Germany, China, the United States, and Brazil between 2015 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. (Write at least 150 words. Suggested time: 20 minutes).",
       minWordCount: 150,

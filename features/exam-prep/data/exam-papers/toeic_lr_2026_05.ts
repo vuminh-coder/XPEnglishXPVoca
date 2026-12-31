@@ -213,10 +213,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "By next Wednesday afternoon."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "A",
@@ -242,10 +238,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "About thirty-five minutes long."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "B",
@@ -271,10 +263,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "They will appear in this month's direct deposit on Friday."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "C",
@@ -300,10 +288,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "Turn right down the corridor."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "A",
@@ -329,10 +313,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "About forty pages long."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "B",
@@ -358,10 +338,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "The legal department sent the revised draft to the landlord yesterday."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "C",
@@ -387,10 +363,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "Ten miles north of the city."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "A",
@@ -416,10 +388,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "Because of heavy traffic congestion."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "B",
@@ -445,10 +413,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "Our internal team has the requisite certifications for this project."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "C",
@@ -474,10 +438,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "One hundred and fifty units."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "A",
@@ -503,10 +463,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "Around twenty thousand dollars."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "B",
@@ -532,10 +488,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "At the security reception desk near the main lobby entrance."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "C",
@@ -561,10 +513,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "To the finance director."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "A",
@@ -590,10 +538,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "Green energy initiatives."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "B",
@@ -619,10 +563,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "She reviewed and executed the final document this morning."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "C",
@@ -648,10 +588,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "Yes, it is very clean."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "A",
@@ -677,10 +613,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "Because of new labor compliance laws."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "B",
@@ -706,10 +638,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "No, the benefits coordinator extended it until next Tuesday."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "C",
@@ -735,10 +663,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "By express international courier."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "A",
@@ -764,10 +688,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "Flight departure at 8:00 AM."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "B",
@@ -793,10 +713,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "By deploying an automated AI routing assistant to categorize inquiries."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "C",
@@ -822,10 +738,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "In auditorium hall B."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "A",
@@ -851,10 +763,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "Five hundred sheets of recycled paper."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "B",
@@ -880,10 +788,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "Yes, I uploaded all scanned receipts to the accounting portal this morning."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "C",
@@ -909,10 +813,6 @@ export const toeicLr202605Paper: ExamPaper = {
       {
         "key": "C",
         "text": "Twelve board directors attended."
-      },
-      {
-        "key": "D",
-        "text": "(Not Applicable in Part 2)"
       }
     ],
     "correctAnswer": "A",

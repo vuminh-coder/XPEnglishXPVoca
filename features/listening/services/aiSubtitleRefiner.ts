@@ -204,19 +204,24 @@ export async function refineUnpunctuatedAsrSubtitles(cues: NormalizedCue[]): Pro
   }
   if (curBatch.length > 0) cueBatches.push(curBatch);
 
-  // Skip overly long transcripts (> 12 batches) to stay within serverless latency budget
-  if (cueBatches.length > 8) {
-    return cues;
+  // Process up to 16 batches (~3,500 words) in bounded concurrency waves of 4,
+  // preserving untouched tail cues safely if a video is longer.
+  const targetBatches = cueBatches.slice(0, 16);
+  const untouchedTail = cueBatches.slice(16).flat();
+  const refinedWaves: NormalizedCue[][] = [];
+
+  for (let i = 0; i < targetBatches.length; i += 4) {
+    const wave = targetBatches.slice(i, i + 4);
+    const waveResults = await Promise.all(
+      wave.map(async (batch) => {
+        const tokens = extractTokensWithTimings(batch);
+        if (tokens.length < 6) return batch;
+        const refined = await refineChunkWithGemini(tokens, apiKey);
+        return refined || batch;
+      })
+    );
+    refinedWaves.push(...waveResults);
   }
 
-  const batchResults = await Promise.all(
-    cueBatches.map(async (batch) => {
-      const tokens = extractTokensWithTimings(batch);
-      if (tokens.length < 6) return batch;
-      const refined = await refineChunkWithGemini(tokens, apiKey);
-      return refined || batch;
-    })
-  );
-
-  return finalizeSubtitleTimeline(batchResults.flat());
+  return finalizeSubtitleTimeline([...refinedWaves.flat(), ...untouchedTail]);
 }

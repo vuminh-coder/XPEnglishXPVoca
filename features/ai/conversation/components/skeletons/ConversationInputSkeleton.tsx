@@ -24,7 +24,7 @@ export function ConversationInputSkeleton() {
 
         {/* Single-Row Messenger Pill Composer */}
         <div className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-full bg-brand/75 text-[var(--color-primary-contrast)] flex items-center justify-center shrink-0 opacity-85">
+          <div className="w-10 h-10 rounded-full bg-brand/90 text-[var(--color-primary-contrast)] flex items-center justify-center shrink-0">
             <Mic className="w-4 h-4 stroke-[2]" aria-hidden="true" />
           </div>
 

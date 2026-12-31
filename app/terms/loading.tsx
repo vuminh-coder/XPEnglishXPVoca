@@ -1,5 +1,5 @@
 import React from "react";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerBox, ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 
 export default function LegalDocumentLoading() {
   return (
@@ -16,21 +16,21 @@ export default function LegalDocumentLoading() {
 
         <div className="space-y-3">
           <ShimmerBox className="h-7 w-48 rounded-xl bg-brand/20" />
-          <ShimmerBox className="h-9 w-4/5 rounded-xl" />
-          <ShimmerBox className="h-4 w-full max-w-2xl rounded" />
+          <ShimmerText className="h-9 w-4/5 rounded-xl" />
+          <ShimmerText className="h-4 w-full max-w-2xl" />
         </div>
 
         <div className="p-6 sm:p-8 bg-surface border border-theme rounded-2xl shadow-md space-y-6">
           {[1, 2, 3, 4, 5].map((idx) => (
             <div key={idx} className="space-y-2.5">
-              <ShimmerBox className="h-5 w-60 rounded" />
-              <ShimmerBox className="h-4 w-full rounded" />
-              <ShimmerBox className="h-4 w-11/12 rounded" />
+              <ShimmerText className="h-5 w-60" />
+              <ShimmerText className="h-4 w-full" />
+              <ShimmerText className="h-4 w-11/12" />
             </div>
           ))}
         </div>
 
-        <ShimmerBox className="h-4 w-72 mx-auto rounded" />
+        <ShimmerText className="h-4 w-72 mx-auto" />
       </div>
     </div>
   );

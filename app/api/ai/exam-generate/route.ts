@@ -14,6 +14,7 @@ import {
   sanitizePromptField,
   signAiExamSnapshot,
 } from "@/features/exam-prep/utils/examServerSecurity";
+import { buildCuratedFallbackExamQuestions } from "@/features/exam-prep/utils/aiFallbackExamBuilder";
 
 const GEMINI_TIMEOUT_MS = 15_000;
 
@@ -35,31 +36,27 @@ export async function POST(req: Request) {
       : 20;
 
     const apiKey = getServerGeminiApiKey();
-    let parsedData: { title?: string; questions?: any[] } | null = null;
+    let parsedData: { title?: string; questions?: any[]; paperType?: string } | null = null;
 
     if (!apiKey) {
+      const curated = buildCuratedFallbackExamQuestions(safeExamType, rawTopic, safeCount);
       parsedData = {
-        title: `AI Generated ${safeExamType} Test - ${rawTopic}`,
-        questions: Array.from({ length: Math.min(safeCount, 20) }).map((_, idx) => ({
-          id: `ai_q${idx + 1}`,
-          partNumber: 5,
-          partTitle: "Part 5: Incomplete Sentences",
-          section: "READING",
-          questionText: `Question ${idx + 1}: The management team will review the proposal for ${rawTopic} before final approval.`,
-          options: [
-            { key: "A", text: "prior to" },
-            { key: "B", text: "instead" },
-            { key: "C", text: "ahead" },
-            { key: "D", text: "because" },
-          ],
-          correctAnswer: "A",
-          explanation:
-            "Cụm giới từ 'prior to' + V-ing/N mang nghĩa 'trước khi'. Cấu trúc phù hợp với ngữ cảnh câu hỏi.",
-        })),
+        title: `AI Curated ${safeExamType} Practice - ${rawTopic}`,
+        questions: curated.questions,
+        paperType: curated.paperType,
       };
     } else {
-      const prompt = `You are a professional test developer for ${safeExamType} English exams.
-Generate a structured JSON containing ${safeCount} authentic multiple-choice exam questions for topic "${rawTopic}", target score "${rawTargetScore}".
+      const formatInstructions =
+        safeExamType === "IELTS"
+          ? `Create IELTS Academic Reading & Listening MCQ items grouped around authentic passages ("passageText" >= 80 words for reading sets). Avoid Part 5 blanks.`
+          : `Mix TOEIC Part 5 grammar/vocabulary sentences and Part 6/7 workplace passages ("passageText" when Part 6/7).`;
+      const prompt = `You are a senior psychometric test developer for ${safeExamType} exams.
+Generate a JSON payload containing ${safeCount} distinct, authentic multiple-choice questions on topic "${rawTopic}", target level "${rawTargetScore}".
+${formatInstructions}
+IMPORTANT QUALITY RULES:
+1. Every question MUST be unique (no repeated sentences) with 4 plausible options A/B/C/D of balanced length.
+2. Distribute "correctAnswer" fairly across A, B, C, and D (never repeat only A).
+3. Include concise Vietnamese "explanation" referencing exact evidence or grammar rules.
 
 Return ONLY valid JSON matching this exact structure (NO MARKDOWN BACKTICKS):
 {
@@ -67,9 +64,10 @@ Return ONLY valid JSON matching this exact structure (NO MARKDOWN BACKTICKS):
   "questions": [
     {
       "id": "q1",
-      "partNumber": 5,
-      "partTitle": "Part 5: Incomplete Sentences",
+      "partNumber": ${safeExamType === "IELTS" ? 1 : 5},
+      "partTitle": "${safeExamType === "IELTS" ? "Reading Passage 1" : "Part 5: Incomplete Sentences"}",
       "section": "READING",
+      "passageText": "${safeExamType === "IELTS" ? "Short academic passage providing verifiable context..." : ""}",
       "questionText": "The management team will review the proposal...",
       "options": [
         { "key": "A", "text": "prior to" },
@@ -127,14 +125,26 @@ Return ONLY valid JSON matching this exact structure (NO MARKDOWN BACKTICKS):
       }
     }
 
-    if (!parsedData || !Array.isArray(parsedData.questions)) {
-      return NextResponse.json(
-        { success: false, error: "Không thể khởi tạo đề thi AI lúc này." },
-        { status: 502, headers: EXAM_NO_STORE_HEADERS }
-      );
+    if (!parsedData || !Array.isArray(parsedData.questions) || parsedData.questions.length === 0) {
+      const curatedFallback = buildCuratedFallbackExamQuestions(safeExamType, rawTopic, safeCount);
+      if (curatedFallback.questions.length > 0) {
+        parsedData = {
+          title: `AI Curated ${safeExamType} Practice - ${rawTopic}`,
+          questions: curatedFallback.questions,
+          paperType: curatedFallback.paperType,
+        };
+      } else {
+        return NextResponse.json(
+          { success: false, error: "Không thể khởi tạo đề thi AI lúc này." },
+          { status: 502, headers: EXAM_NO_STORE_HEADERS }
+        );
+      }
     }
 
     const examId = `ai_exam_${crypto.randomUUID()}`;
+    const generatedQuestions = Array.isArray(parsedData.questions) ? parsedData.questions : [];
+    const resolvedPaperType =
+      parsedData.paperType || (safeExamType === "IELTS" ? "IELTS_READING" : "TOEIC_MINI");
     const safeTitle = sanitizePromptField(
       parsedData.title,
       `AI Generated ${safeExamType} Test - ${rawTopic}`,
@@ -142,7 +152,7 @@ Return ONLY valid JSON matching this exact structure (NO MARKDOWN BACKTICKS):
     );
 
     const answerKey: Record<string, string> = {};
-    parsedData.questions.forEach((q: any, idx: number) => {
+    generatedQuestions.forEach((q: any, idx: number) => {
       const qId = typeof q?.id === "string" && q.id.trim() ? q.id.trim() : `ai_q${idx + 1}`;
       const ans = typeof q?.correctAnswer === "string" ? q.correctAnswer.trim().toUpperCase() : "A";
       q.id = qId;
@@ -154,7 +164,7 @@ Return ONLY valid JSON matching this exact structure (NO MARKDOWN BACKTICKS):
       examId,
       userId: authGuard.userId,
       title: safeTitle,
-      examType: safeExamType === "IELTS" ? "IELTS_MINI" : "TOEIC_MINI",
+      examType: resolvedPaperType,
       answerKey,
     });
 
@@ -168,7 +178,7 @@ Return ONLY valid JSON matching this exact structure (NO MARKDOWN BACKTICKS):
               examId,
               userId: authGuard.userId,
               title: safeTitle,
-              examType: safeExamType === "IELTS" ? "IELTS_MINI" : "TOEIC_MINI",
+              examType: resolvedPaperType,
               answerKey,
             }),
             expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1000),
@@ -178,7 +188,7 @@ Return ONLY valid JSON matching this exact structure (NO MARKDOWN BACKTICKS):
               examId,
               userId: authGuard.userId,
               title: safeTitle,
-              examType: safeExamType === "IELTS" ? "IELTS_MINI" : "TOEIC_MINI",
+              examType: resolvedPaperType,
               answerKey,
             }),
             expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1000),
@@ -195,8 +205,9 @@ Return ONLY valid JSON matching this exact structure (NO MARKDOWN BACKTICKS):
         data: {
           examId,
           aiExamToken,
+          paperType: resolvedPaperType,
           title: safeTitle,
-          questions: parsedData.questions,
+          questions: generatedQuestions,
         },
       },
       { status: 200, headers: EXAM_NO_STORE_HEADERS }

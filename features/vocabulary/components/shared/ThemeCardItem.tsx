@@ -195,7 +195,7 @@ export function ThemeCardItemShimmer({
           <ShimmerText className="h-3.5 w-3/5 rounded sm:hidden" />
         </div>
         <div className="h-4 flex items-center">
-          <ShimmerText className="h-3 w-2/3 rounded opacity-75" />
+          <ShimmerText className="h-3 w-2/3 rounded" />
         </div>
       </div>
     </div>

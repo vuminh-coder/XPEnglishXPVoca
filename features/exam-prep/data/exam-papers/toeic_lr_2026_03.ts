@@ -89,7 +89,7 @@ export const toeicLr202603Paper: ExamPaper = {
         },
         {
           id: "tlr3_q6",
-          imageUrl: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80",
+          imageUrl: "/images/exams/scenes/seminar_participants_rows.svg",
           audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
           questionText: "Look at the picture marked No. 6 in your test book.",
           options: [
@@ -161,8 +161,7 @@ export const toeicLr202603Paper: ExamPaper = {
           options: [
             { key: "A", text: item.opts[0].text },
             { key: "B", text: item.opts[1].text },
-            { key: "C", text: item.opts[2].text },
-            { key: "D", text: "(Not Applicable in Part 2)" }
+            { key: "C", text: item.opts[2].text }
           ],
           correctAnswer: item.a,
           explanation: item.exp

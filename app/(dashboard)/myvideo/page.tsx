@@ -18,10 +18,7 @@ import {
   type MyVideoCardItem,
 } from "@/features/myvideo/data/myVideoTaxonomy";
 import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
-import {
-  processHighPrecisionSubtitles,
-  buildSubtitleArtifactsFromItems,
-} from "@/features/listening/services/youtubeSubtitleService";
+import { processHighPrecisionSubtitles } from "@/features/listening/services/youtubeSubtitleService";
 import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
@@ -29,6 +26,10 @@ import { ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 import { Video, Layers, Play, AlertCircle, RefreshCw } from "lucide-react";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
 import { afterAbove, topDown } from "@/shared/lib/topDown";
+import {
+  readMyVideoIdFromLocation,
+  syncBrowserMyVideoUrl,
+} from "@/features/myvideo/utils/myVideoUrl";
 import {
   MyVideoWorkspaceSkeleton,
   MyVideoLibrarySkeleton,
@@ -41,7 +42,6 @@ import {
   VideoLibraryGrid,
   YouTubeImportDeck,
   SrtImportModal,
-  SubtitleExportModal,
   useYouTubePlayerSync,
   useVideoExercises,
   useWordLookup,
@@ -68,6 +68,8 @@ export default function MyVideoPage() {
     updateProgress,
     updateVideoSubtitles,
     fetchVideoDetail,
+    setVideoSyncOffset,
+    session: videoSession,
   } = useVideoStore();
 
   const isAuthenticatedUser = Boolean(
@@ -84,7 +86,6 @@ export default function MyVideoPage() {
   const [isImporting, setIsImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [isRescueSrtOpen, setIsRescueSrtOpen] = useState(false);
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const playerWorkspaceRef = useRef<HTMLDivElement>(null);
   const isHydratedRef = useRef(false);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -95,6 +96,8 @@ export default function MyVideoPage() {
   const hasLoadedCardsOnceRef = useRef(false);
   const lastCardsUserRef = useRef<string | null | undefined>(cacheUserId);
   const inFlightLoadMoreRef = useRef<Set<string>>(new Set());
+  const urlVideoIdOnMountRef = useRef<string | null>(readMyVideoIdFromLocation());
+  const autoImportedUrlIdsRef = useRef<Set<string>>(new Set());
 
   // Master Video Player State
   const [activeVideo, setActiveVideoState] = useState<YouTubeVideoItem | null>(() => {
@@ -307,7 +310,9 @@ export default function MyVideoPage() {
     const { signal } = controller;
     const currentWsGen = ++wsGenRef.current;
 
+    const liveUrlVideoId = readMyVideoIdFromLocation() || urlVideoIdOnMountRef.current;
     const preferredId =
+      liveUrlVideoId ||
       useVideoStore.getState().session.activeVideoId ||
       (isHydratedRef.current ? activeVideoIdRef.current : null) ||
       null;
@@ -321,6 +326,10 @@ export default function MyVideoPage() {
         const currentList = useVideoStore.getState().savedVideos;
         const { session } = useVideoStore.getState();
         const chosen =
+          (liveUrlVideoId
+            ? currentList.find((v) => v.id === liveUrlVideoId) ||
+              PRESET_YOUTUBE_VIDEOS.find((v) => v.id === liveUrlVideoId)
+            : undefined) ||
           (session.activeVideoId
             ? currentList.find((v) => v.id === session.activeVideoId)
             : undefined) ||
@@ -336,7 +345,9 @@ export default function MyVideoPage() {
 
       const wsSnapshot =
         store.getCachedWorkspaceSnapshot({ userId: cacheUserId, videoId: preferredId }) ||
-        store.getCachedWorkspaceSnapshot({ userId: cacheUserId, videoId: null });
+        (!liveUrlVideoId
+          ? store.getCachedWorkspaceSnapshot({ userId: cacheUserId, videoId: null })
+          : null);
 
       if (wsSnapshot && workspaceRetryNonce === 0) {
         const wsCard = wsSnapshot.data.videoCard;
@@ -744,13 +755,20 @@ export default function MyVideoPage() {
     rightPanelTabRef.current = rightPanelTab;
   }, [rightPanelTab]);
 
+  const persistedSyncOffset = activeVideo?.id
+    ? videoSession.subtitleSyncOffsetsByVideo?.[activeVideo.id] ?? 0
+    : 0;
+
   const {
     iframeRef,
+    handleIframeReady,
     isPlaying,
     isLoopingSentence,
     toggleLoopSentence,
     playbackSpeed,
     changePlaybackSpeed,
+    subtitleSyncOffset,
+    setSubtitleSyncOffset,
     activeSubIndex,
     activeWordIndex,
     isCueSpeaking,
@@ -762,6 +780,15 @@ export default function MyVideoPage() {
   } = useYouTubePlayerSync({
     activeVideo,
     currentSubIndex: exerciseSubIndex,
+    initialSyncOffset: persistedSyncOffset,
+    onSyncOffsetChange: useCallback(
+      (nextOffset: number) => {
+        if (activeVideo?.id) {
+          setVideoSyncOffset(activeVideo.id, nextOffset);
+        }
+      },
+      [activeVideo, setVideoSyncOffset]
+    ),
     onSubIndexChange: (index) => {
       // Never yank the active dictation cue while learner is typing a draft answer
       if (rightPanelTabRef.current === "dictation" && isDictationDirtyRef.current) {
@@ -842,21 +869,6 @@ export default function MyVideoPage() {
     addToast,
   });
 
-  const activeSubtitleResult = useMemo(() => {
-    if (!isExportModalOpen || !activeVideo || activeVideo.subtitles.length === 0) return null;
-    return buildSubtitleArtifactsFromItems(
-      activeVideo.id,
-      activeVideo.subtitles.map((s) => ({
-        startTime: s.startTime,
-        endTime: s.endTime,
-        textEn: s.textEn,
-        textVn: s.textVn,
-        dictationWord: s.dictationWord,
-        wordTimings: s.wordTimings,
-      }))
-    ).fullResult;
-  }, [isExportModalOpen, activeVideo]);
-
   // Select video & reset sub-states
   const selectVideoAndOpenSubtitles = useCallback(
     (video: YouTubeVideoItem) => {
@@ -880,6 +892,17 @@ export default function MyVideoPage() {
     jumpToSubtitleIndex(Math.min(activeVideo.subtitles.length - 1, currentIdx + 1));
   }, [activeVideo, activeSubIndex, currentSubIndex, jumpToSubtitleIndex]);
 
+  const scrollToWorkspaceTop = useCallback(() => {
+    setTimeout(() => {
+      const el = playerWorkspaceRef.current;
+      if (el && typeof el.scrollIntoView === "function") {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }, 40);
+  }, []);
+
   const handleDeleteVideo = useCallback(
     (id: string) => {
       const nextVideos = savedVideos.filter((v) => v.id !== id);
@@ -888,15 +911,17 @@ export default function MyVideoPage() {
       setTotalVideoCount((prev) => Math.max(0, prev - 1));
       if (nextVideos.length > 0) {
         selectVideoAndOpenSubtitles(nextVideos[0]);
+        syncBrowserMyVideoUrl(nextVideos[0].id, "replace");
       } else {
         setActiveVideo(null);
+        syncBrowserMyVideoUrl(null, "replace");
       }
     },
     [savedVideos, removeVideo, selectVideoAndOpenSubtitles, setActiveVideo]
   );
 
   const handleSelectVideoWithScroll = useCallback(
-    (cardOrVideo: MyVideoCardItem | YouTubeVideoItem) => {
+    (cardOrVideo: MyVideoCardItem | YouTubeVideoItem, syncUrl = true) => {
       const store = useVideoStore.getState();
       const existingFull =
         store.videoDetailsById[cardOrVideo.id] ||
@@ -912,14 +937,11 @@ export default function MyVideoPage() {
           };
 
       selectVideoAndOpenSubtitles(optimisticVideo);
+      if (syncUrl) {
+        syncBrowserMyVideoUrl(optimisticVideo.id, "push");
+      }
       setMobileViewMode("player");
-      setTimeout(() => {
-        if (playerWorkspaceRef.current) {
-          playerWorkspaceRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-      }, 40);
+      scrollToWorkspaceTop();
 
       if (optimisticVideo.subtitles.length === 0) {
         void fetchVideoDetail(cardOrVideo.id, cacheUserId).then((fullVideo) => {
@@ -929,7 +951,13 @@ export default function MyVideoPage() {
         });
       }
     },
-    [selectVideoAndOpenSubtitles, fetchVideoDetail, cacheUserId, setActiveVideo]
+    [
+      selectVideoAndOpenSubtitles,
+      scrollToWorkspaceTop,
+      fetchVideoDetail,
+      cacheUserId,
+      setActiveVideo,
+    ]
   );
 
   // Keyboard shortcuts listener — ref pattern to mount window listener once
@@ -960,7 +988,7 @@ export default function MyVideoPage() {
       dictationInput,
       rightPanelTab,
       wordLookupData,
-      isModalOpen: isRescueSrtOpen || isExportModalOpen,
+      isModalOpen: isRescueSrtOpen,
       togglePlayPause,
       toggleLoopSentence,
       jumpToRandomSubtitle,
@@ -1037,25 +1065,25 @@ export default function MyVideoPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [setRightPanelTab]);
 
-  // Handle YouTube URL Import (memoized — MED-04 fix)
-  const handleImportYouTube = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
-      if (!youtubeInput || !youtubeInput.trim()) {
-        setImportError("Vui lòng dán đường dẫn video YouTube");
-        return;
-      }
-
-      const videoId = extractYouTubeId(youtubeInput);
-      if (!videoId) {
-        setImportError(
-          "Đường dẫn YouTube không hợp lệ. Vui lòng nhập link chuẩn (VD: https://www.youtube.com/watch?v=...)"
-        );
-        return;
-      }
-
-      if (savedVideos.some((v) => v.id === videoId)) {
-        setImportError("Video này đã có trong danh sách của bạn rồi!");
+  const importVideoByYouTubeId = useCallback(
+    async (
+      videoId: string,
+      options?: { silentIfDuplicate?: boolean; urlSyncMode?: "push" | "replace" }
+    ) => {
+      const existingSaved = savedVideos.find((v) => v.id === videoId);
+      if (existingSaved) {
+        selectVideoAndOpenSubtitles(existingSaved);
+        syncBrowserMyVideoUrl(existingSaved.id, options?.urlSyncMode || "push");
+        setYoutubeInput("");
+        setImportError(null);
+        scrollToWorkspaceTop();
+        if (!options?.silentIfDuplicate) {
+          addToast({
+            type: "info",
+            title: "Đã mở video từ thư viện",
+            message: existingSaved.title,
+          });
+        }
         return;
       }
 
@@ -1115,14 +1143,12 @@ export default function MyVideoPage() {
         setTotalVideoCount((c) => c + 1);
         setYoutubeInput("");
         setActiveVideo(newVideo);
+        syncBrowserMyVideoUrl(newVideo.id, options?.urlSyncMode || "push");
         resetPlayerSync();
         resetExercises();
         resetWordLookup();
         setRightPanelTab("subtitles");
-
-        setTimeout(() => {
-          playerWorkspaceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 40);
+        scrollToWorkspaceTop();
 
         addToast({
           type: "success",
@@ -1136,11 +1162,12 @@ export default function MyVideoPage() {
       }
     },
     [
-      youtubeInput,
       savedVideos,
       importCategory,
       importLevel,
       addVideo,
+      selectVideoAndOpenSubtitles,
+      scrollToWorkspaceTop,
       setActiveVideo,
       setRightPanelTab,
       resetPlayerSync,
@@ -1148,6 +1175,28 @@ export default function MyVideoPage() {
       resetWordLookup,
       addToast,
     ]
+  );
+
+  // Handle YouTube URL Import (memoized — MED-04 fix)
+  const handleImportYouTube = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!youtubeInput || !youtubeInput.trim()) {
+        setImportError("Vui lòng dán đường dẫn video YouTube");
+        return;
+      }
+
+      const videoId = extractYouTubeId(youtubeInput);
+      if (!videoId) {
+        setImportError(
+          "Đường dẫn YouTube không hợp lệ. Vui lòng nhập link chuẩn (VD: https://www.youtube.com/watch?v=...)"
+        );
+        return;
+      }
+
+      await importVideoByYouTubeId(videoId, { urlSyncMode: "push" });
+    },
+    [youtubeInput, importVideoByYouTubeId]
   );
 
   // Rescue fallback: add video shell with empty subtitles so learner can import .SRT / .VTT directly
@@ -1158,6 +1207,7 @@ export default function MyVideoPage() {
     const existing = savedVideos.find((v) => v.id === videoId);
     if (existing) {
       setActiveVideo(existing);
+      syncBrowserMyVideoUrl(existing.id, "push");
       setImportError(null);
       setIsRescueSrtOpen(true);
       return;
@@ -1196,6 +1246,7 @@ export default function MyVideoPage() {
     setLibraryCards((prev) => [pickMyVideoCardItem(shellVideo), ...prev]);
     setTotalVideoCount((c) => c + 1);
     setActiveVideo(shellVideo);
+    syncBrowserMyVideoUrl(shellVideo.id, "push");
     setYoutubeInput("");
     setImportError(null);
     setIsRescueSrtOpen(true);
@@ -1207,6 +1258,50 @@ export default function MyVideoPage() {
     addVideo,
     setActiveVideo,
   ]);
+
+  // Auto-load shared/bookmarked `/myvideo/watch?v=<id>` when video is not yet in saved library
+  useEffect(() => {
+    const urlId = readMyVideoIdFromLocation() || urlVideoIdOnMountRef.current;
+    if (!urlId || workspaceStatus !== "ready") return;
+    if (activeVideoIdRef.current === urlId) {
+      urlVideoIdOnMountRef.current = null;
+      return;
+    }
+    if (autoImportedUrlIdsRef.current.has(urlId)) return;
+
+    autoImportedUrlIdsRef.current.add(urlId);
+    urlVideoIdOnMountRef.current = null;
+    void importVideoByYouTubeId(urlId, {
+      silentIfDuplicate: true,
+      urlSyncMode: "replace",
+    });
+  }, [workspaceStatus, importVideoByYouTubeId]);
+
+  // Keep Browser Back/Forward (`popstate`) in sync with `/myvideo/watch?v=<id>`
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handlePopState = () => {
+      const targetId = readMyVideoIdFromLocation();
+      if (!targetId || targetId === activeVideoIdRef.current) return;
+      const store = useVideoStore.getState();
+      const matched =
+        store.videoDetailsById[targetId] ||
+        store.savedVideos.find((v) => v.id === targetId) ||
+        PRESET_YOUTUBE_VIDEOS.find((p) => p.id === targetId);
+      if (matched) {
+        handleSelectVideoWithScroll(matched, false);
+      } else {
+        void fetchVideoDetail(targetId, cacheUserId).then((fetched) => {
+          if (fetched) {
+            handleSelectVideoWithScroll(fetched, false);
+          }
+        });
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [handleSelectVideoWithScroll, fetchVideoDetail, cacheUserId]);
 
   // Horizontal 2D on-demand loader: ONLY triggered when user swipes/clicks right in Library carousel
   const loadMoreLibraryCards = useCallback(
@@ -1545,6 +1640,7 @@ export default function MyVideoPage() {
             <VideoPlayerStudio
               activeVideo={activeVideo}
               iframeRef={iframeRef}
+              onIframeReady={handleIframeReady}
               isPlaying={isPlaying}
               togglePlayPause={togglePlayPause}
               jumpToRandomSubtitle={jumpToRandomSubtitle}
@@ -1552,6 +1648,8 @@ export default function MyVideoPage() {
               jumpToNextSubtitle={jumpToNextSubtitle}
               isLoopingSentence={isLoopingSentence}
               toggleLoopSentence={toggleLoopSentence}
+              subtitleSyncOffset={subtitleSyncOffset}
+              setSubtitleSyncOffset={setSubtitleSyncOffset}
               playbackSpeed={playbackSpeed}
               changePlaybackSpeed={changePlaybackSpeed}
               toggleFavorite={toggleFavorite}
@@ -1591,8 +1689,6 @@ export default function MyVideoPage() {
               shadowingScore={shadowingScore}
               toggleShadowingRecord={toggleShadowingRecord}
               studySetHook={studySetHook}
-              onOpenSrtImport={() => setIsRescueSrtOpen(true)}
-              onOpenExportModal={() => setIsExportModalOpen(true)}
             />
           </div>
         )}
@@ -1662,15 +1758,6 @@ export default function MyVideoPage() {
           setActiveVideo({ ...activeVideo, subtitles: subs });
           setRightPanelTab("subtitles");
         }}
-        addToast={addToast}
-      />
-
-      {/* Bilingual Export Modal (.SRT / .VTT / .JSON) */}
-      <SubtitleExportModal
-        isOpen={isExportModalOpen}
-        onClose={() => setIsExportModalOpen(false)}
-        activeSubtitleResult={activeSubtitleResult}
-        videoTitle={activeVideo?.title || "Subtitles"}
         addToast={addToast}
       />
     </div>

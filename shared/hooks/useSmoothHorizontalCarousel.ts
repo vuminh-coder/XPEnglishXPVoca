@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type React from "react";
 
 export const SMOOTH_CAROUSEL_TRACK_CLASS =
-  "flex items-start sm:items-stretch gap-4 sm:gap-5 overflow-x-auto overscroll-x-contain touch-pan-y touch-pan-x no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1 -my-1 snap-x snap-mandatory";
+  "flex items-start sm:items-stretch gap-4 sm:gap-5 overflow-x-auto overscroll-x-contain touch-pan-y touch-pan-x no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1 -my-1 px-2 -mx-2 scroll-px-2 snap-x snap-mandatory";
 
 export const SMOOTH_CAROUSEL_SLIDE_CLASS =
   "contents sm:grid sm:w-full sm:min-w-full sm:shrink-0 sm:snap-start sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 sm:gap-4 xl:gap-5 sm:[contain:layout_style]";
@@ -20,6 +20,15 @@ const EDGE_EPSILON_PX = 8;
 
 function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
+}
+
+function getTrackContentWidth(el: HTMLElement): number {
+  if (typeof window === "undefined" || typeof window.getComputedStyle !== "function") {
+    return el.clientWidth;
+  }
+  const style = window.getComputedStyle(el);
+  const padX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+  return Math.max(0, el.clientWidth - padX);
 }
 
 function isReducedMotionPreferred(): boolean {
@@ -177,12 +186,13 @@ export function useSmoothHorizontalCarousel({
 
     if (clientWidth > 0) {
       const gap = mobile ? 16 : 20;
-      const page = Math.round(scrollLeft / (clientWidth + gap));
+      const contentWidth = getTrackContentWidth(el) || clientWidth;
+      const page = Math.round(scrollLeft / (contentWidth + gap));
       const clamped = Math.max(0, Math.min(maxSteps - 1, page));
       setCurrentPage((prev) => (prev === clamped ? prev : clamped));
       if (scrollLeft > EDGE_EPSILON_PX) {
         const triggerIndex =
-          !mobile && pagesCount <= 3 && scrollLeft >= clientWidth * 0.25
+          !mobile && pagesCount <= 3 && scrollLeft >= contentWidth * 0.25
             ? Math.max(clamped, 1)
             : clamped;
         maybePrefetchRef.current(triggerIndex, mobile);
@@ -269,13 +279,21 @@ export function useSmoothHorizontalCarousel({
         maybePrefetchRef.current(clamped, mobile);
       }
 
-      let rawTargetLeft = clamped * (el.clientWidth + gap);
+      const contentWidth = getTrackContentWidth(el) || el.clientWidth;
+      let rawTargetLeft = clamped * (contentWidth + gap);
       if (mobile) {
-        const cardEl = el.querySelectorAll<HTMLElement>("[data-carousel-item='true']")[clamped];
-        if (cardEl) rawTargetLeft = cardEl.offsetLeft;
+        const cardEls = el.querySelectorAll<HTMLElement>("[data-carousel-item='true']");
+        const firstCard = cardEls[0];
+        const cardEl = cardEls[clamped];
+        if (cardEl && firstCard) {
+          rawTargetLeft = Math.max(0, cardEl.offsetLeft - firstCard.offsetLeft);
+        }
       } else {
+        const firstSlide = el.children[0] as HTMLElement | undefined;
         const slideEl = el.children[clamped] as HTMLElement | undefined;
-        if (slideEl) rawTargetLeft = slideEl.offsetLeft;
+        if (slideEl && firstSlide) {
+          rawTargetLeft = Math.max(0, slideEl.offsetLeft - firstSlide.offsetLeft);
+        }
       }
 
       const maxScrollLeft = Math.max(0, el.scrollWidth - el.clientWidth);

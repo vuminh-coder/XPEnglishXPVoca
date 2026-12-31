@@ -2,11 +2,13 @@
 
 import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerBox, ShimmerCircle, ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 import {
   EXAM_CATEGORY_META,
   EXAM_CATEGORY_ORDER,
+  type ExamCategorySlug,
 } from "@/features/exam-prep/data/examCatalogTaxonomy";
+import { ExamCategoryHeading } from "@/features/exam-prep/components/hub/ExamSectionIcon";
 
 const EDITORIAL_GRID_5_CLASS =
   "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 xl:gap-x-5 gap-y-6";
@@ -52,7 +54,7 @@ export function ExamPaperCardShimmer({
               aria-hidden="true"
               className="pointer-events-none absolute inset-y-0 left-0 right-0 flex items-center"
             >
-              <ShimmerBox className="h-3.5 w-11/12 rounded-md" />
+              <ShimmerText className="h-3.5 w-11/12 rounded-md" />
             </span>
           </div>
           <div className="relative">
@@ -61,7 +63,7 @@ export function ExamPaperCardShimmer({
               aria-hidden="true"
               className="pointer-events-none absolute inset-y-0 left-0 right-0 flex items-center"
             >
-              <ShimmerBox className="h-3.5 w-3/4 rounded-md opacity-75" />
+              <ShimmerText className="h-3.5 w-3/4 rounded-md" />
             </span>
           </div>
         </div>
@@ -73,8 +75,8 @@ export function ExamPaperCardShimmer({
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 left-0 right-0 pt-0.5 flex items-center justify-between gap-2"
           >
-            <ShimmerBox className="h-3 w-24 rounded-full opacity-75" />
-            <ShimmerBox className="h-3 w-12 rounded-full opacity-75" />
+            <ShimmerText className="h-3 w-24 rounded-full" />
+            <ShimmerText className="h-3 w-12 rounded-full" />
           </span>
         </div>
       </div>
@@ -129,21 +131,19 @@ export function ExamSectionCardsSkeleton({
 }
 
 /**
- * Framed unboxed Exam category section skeleton preserving badge, title, and carousel chevron space.
+ * Framed unboxed Exam category section skeleton preserving unboxed icon, title, and carousel chevron space.
  */
 export function ExamCategorySectionSkeleton({
   slug,
-  badge,
-  badgeClass,
   title,
+  totalCount,
   rows = 8,
   from = 0,
   showViewAllPlaceholder = false,
 }: {
-  slug: string;
-  badge: string;
-  badgeClass: string;
+  slug: ExamCategorySlug;
   title: string;
+  totalCount?: number;
   rows?: number;
   from?: number;
   showViewAllPlaceholder?: boolean;
@@ -157,19 +157,12 @@ export function ExamCategorySectionSkeleton({
     >
       <div className="flex items-center justify-between gap-2 sm:gap-4 min-h-8">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-          <span
-            className={`px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold font-sans uppercase tracking-wide border shrink-0 ${badgeClass}`}
-          >
-            {badge}
-          </span>
-          <h2 className="text-[0.9375rem] sm:text-lg font-extrabold text-main font-display truncate">
-            {title}
-          </h2>
+          <ExamCategoryHeading slug={slug} title={title} totalCount={totalCount} />
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
           {showViewAllPlaceholder && (
-            <ShimmerBox className="h-6 w-20 rounded-full opacity-50" />
+            <ShimmerText className="h-5 w-20 rounded-full" />
           )}
           {usesCarousel && (
             <div className="flex items-center gap-1.5 shrink-0 opacity-40" aria-hidden="true">
@@ -196,7 +189,7 @@ export function ExamCategorySectionSkeleton({
 
 /**
  * Framed 3-row 5-column carousel shelf skeleton (`loading.tsx`) for `/study/exam-prep`.
- * Keeps section badges, row titles, and circular carousel controls visible immediately.
+ * Keeps section icons, row titles, and circular carousel controls visible immediately.
  */
 export function ExamCategoryRowsSkeleton() {
   return (
@@ -207,8 +200,6 @@ export function ExamCategoryRowsSkeleton() {
           <ExamCategorySectionSkeleton
             key={slug}
             slug={slug}
-            badge={meta.badge}
-            badgeClass={meta.badgeClass}
             title={meta.title}
             rows={15}
             from={idx * 5}

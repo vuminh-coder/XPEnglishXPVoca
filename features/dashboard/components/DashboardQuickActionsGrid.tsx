@@ -78,7 +78,7 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
         </h3>
         <Link
           href="/vocabulary"
-          className="text-xs font-semibold text-brand-text hover:underline cursor-pointer shrink-0"
+          className="inline-flex items-center min-h-[2.75rem] sm:min-h-0 px-2 -mx-2 text-xs font-semibold text-brand-text hover:underline cursor-pointer shrink-0"
         >
           Xem tất cả phòng luyện
         </Link>

@@ -21,9 +21,12 @@ export function DashboardStreakStudioSkeleton({
 }: DashboardStreakStudioSkeletonProps) {
   const stepperAndLegend = (
     <div aria-busy="true" className="space-y-2.5 pt-0.5">
-      <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center">
+      <ul
+        aria-label="Lịch điểm danh 7 ngày trong tuần"
+        className="flex items-start justify-between gap-1 sm:gap-2 text-center"
+      >
         {WEEK_DAY_LABELS.map((label) => (
-          <div key={label} className="flex flex-col items-center gap-1.5">
+          <li key={label} className="flex flex-col items-center gap-1.5 shrink-0">
             <span className="text-xs font-medium text-muted-theme tabular-nums">
               {label}
             </span>
@@ -31,19 +34,25 @@ export function DashboardStreakStudioSkeleton({
               size="w-7 h-7 sm:w-8 sm:h-8"
               className="border border-theme"
             />
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
 
-      <div className="flex items-center justify-center gap-4 text-[0.75rem] text-sub">
-        <span className="inline-flex items-center gap-1.5">
-          <Check className="w-3.5 h-3.5 text-emerald-text stroke-[2.5]" aria-hidden="true" />
-          <span>Đã điểm danh</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-amber-accent inline-block" aria-hidden="true" />
-          <span>Đã học</span>
-        </span>
+      <div className="space-y-1 text-center">
+        <div className="flex items-center justify-center gap-4 text-[0.75rem] text-sub">
+          <span className="inline-flex items-center gap-1.5">
+            <Check className="w-3.5 h-3.5 text-emerald-text stroke-[2.5]" aria-hidden="true" />
+            <span>Đã điểm danh</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-amber-accent inline-block" aria-hidden="true" />
+            <span>Đã học</span>
+          </span>
+        </div>
+        <p className="text-xs text-sub">
+          Mốc tuần Chủ nhật: học đủ 7 ngày nhận thêm{" "}
+          <strong className="font-semibold text-amber-text">100 Vàng</strong>
+        </p>
       </div>
     </div>
   );

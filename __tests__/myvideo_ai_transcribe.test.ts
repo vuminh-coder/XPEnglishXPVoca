@@ -74,4 +74,86 @@ describe("MyVideo Transcript Alignment Engine (Anti-Hallucination Policy)", () =
       }
     }
   });
+
+  it("preserves copy-pasted YouTube drawer timestamps and bracket timestamps instead of proportionally overwriting them", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new Error("Offline unit test translation mock"))
+    );
+    delete process.env.GEMINI_API_KEY;
+
+    const drawerTranscript = [
+      "0:05",
+      "Welcome back to our engineering channel.",
+      "0:18",
+      "Today we inspect latency bottlenecks step by step.",
+      "1:02",
+      "Let us benchmark the hot path first.",
+    ].join("\n");
+
+    const drawerResult = await generateAiSubtitlesForVideo({
+      videoId: "tsDrawer001",
+      videoTitle: "Drawer Test",
+      rawTranscript: drawerTranscript,
+      durationSeconds: 90,
+    });
+
+    expect(drawerResult.length).toBe(3);
+    expect(drawerResult[0].startSeconds).toBeCloseTo(5, 1);
+    expect(drawerResult[1].startSeconds).toBeCloseTo(18, 1);
+    expect(drawerResult[2].startSeconds).toBeCloseTo(62, 1);
+
+    const bracketTranscript = [
+      "[0:08] Clear pronunciation builds listener confidence.",
+      "[0:25] Practice shadowing difficult phrases slowly.",
+    ].join("\n");
+
+    const bracketResult = await generateAiSubtitlesForVideo({
+      videoId: "tsBrack0001",
+      videoTitle: "Bracket Test",
+      rawTranscript: bracketTranscript,
+    });
+
+    expect(bracketResult.length).toBe(2);
+    expect(bracketResult[0].startSeconds).toBeCloseTo(8, 1);
+    expect(bracketResult[1].startSeconds).toBeCloseTo(25, 1);
+  });
+
+  it("proportionally scales untimed raw transcripts across durationSeconds when provided", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new Error("Offline unit test translation mock"))
+    );
+    delete process.env.GEMINI_API_KEY;
+
+    const untimed = [
+      "First sentence introduces the architecture goals clearly for every team member.",
+      "Second sentence explains how distributed caches improve median request latency significantly.",
+      "Third sentence compares sequential decoding against pipelined transcript alignment strategies.",
+      "Fourth sentence demonstrates practical pronunciation drills for clear spoken communication.",
+      "Fifth sentence highlights concrete examples from real engineering reviews across projects.",
+      "Sixth sentence concludes with actionable study steps learners can practice every morning.",
+    ].join(" ");
+
+    const unscaled = await generateAiSubtitlesForVideo({
+      videoId: "scaleDur000",
+      videoTitle: "Baseline Untimed Test",
+      rawTranscript: untimed,
+    });
+
+    const scaled = await generateAiSubtitlesForVideo({
+      videoId: "scaleDur001",
+      videoTitle: "Duration Scale Test",
+      rawTranscript: untimed,
+      durationSeconds: 60,
+    });
+
+    expect(unscaled.length).toBeGreaterThanOrEqual(4);
+    expect(scaled.length).toBe(unscaled.length);
+    const unscaledEnd =
+      unscaled[unscaled.length - 1].startSeconds + unscaled[unscaled.length - 1].duration;
+    const scaledEnd = scaled[scaled.length - 1].startSeconds + scaled[scaled.length - 1].duration;
+    expect(scaledEnd).toBeGreaterThan(unscaledEnd * 1.4);
+    expect(scaledEnd).toBeLessThanOrEqual(60);
+  });
 });

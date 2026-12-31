@@ -41,6 +41,7 @@ export function ExamQuestionWorkspace({
         {/* 1. LISTENING WORKSPACE */}
         {question.section === "LISTENING" && (
           <ListeningWorkspace
+            examType={examType}
             question={question}
             currentQuestionIndex={currentQuestionIndex}
             totalQuestions={totalQuestions}
@@ -63,6 +64,7 @@ export function ExamQuestionWorkspace({
         {/* 3. SPEAKING AI STUDIO WORKSPACE */}
         {question.section === "SPEAKING" && (
           <SpeakingStudioWorkspace
+            examType={examType}
             question={question}
             currentQuestionIndex={currentQuestionIndex}
             totalQuestions={totalQuestions}

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ArrowLeft, BookOpen, HelpCircle, Search } from "lucide-react";
-import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerBox, ShimmerCircle, ShimmerText } from "@/shared/components/feedback/ShimmerSkeleton";
 
 /**
  * Framed Studio top/tabs/body + right dock skeleton for `/study/reading/[id]`.
@@ -54,16 +54,16 @@ export function ReadingStudioWorkspaceSkeleton() {
               </div>
 
               <div className="space-y-3">
-                <ShimmerBox className="h-4 w-full rounded" />
-                <ShimmerBox className="h-4 w-[95%] rounded" />
-                <ShimmerBox className="h-4 w-[90%] rounded" />
-                <ShimmerBox className="h-4 w-[70%] rounded" />
+                <ShimmerText className="h-4 w-full" />
+                <ShimmerText className="h-4 w-[95%]" />
+                <ShimmerText className="h-4 w-[90%]" />
+                <ShimmerText className="h-4 w-[70%]" />
               </div>
 
               <div className="space-y-3 pt-2">
-                <ShimmerBox className="h-4 w-full rounded" />
-                <ShimmerBox className="h-4 w-[96%] rounded" />
-                <ShimmerBox className="h-4 w-[88%] rounded" />
+                <ShimmerText className="h-4 w-full" />
+                <ShimmerText className="h-4 w-[96%]" />
+                <ShimmerText className="h-4 w-[88%]" />
               </div>
             </div>
           </div>
@@ -96,16 +96,22 @@ export function ReadingStudioWorkspaceSkeleton() {
                   ))}
                 </div>
               </div>
-              <ShimmerBox className="h-5 w-4/5 rounded-lg" />
+              <ShimmerText className="h-5 w-4/5" />
               <div className="space-y-2">
                 {[1, 2, 3, 4].map((i) => (
-                  <ShimmerBox key={i} className="h-11 w-full rounded-[20px]" />
+                  <div
+                    key={i}
+                    className="h-11 w-full rounded-[20px] border border-theme bg-surface px-3.5 flex items-center gap-2.5"
+                  >
+                    <ShimmerCircle size="w-5 h-5" />
+                    <ShimmerText className="h-3.5 w-3/4" />
+                  </div>
                 ))}
               </div>
             </div>
           </div>
           <div className="px-4 py-3 border-t border-theme">
-            <div className="h-9 w-full rounded-full bg-brand/80 text-white text-xs font-bold flex items-center justify-center opacity-85">
+            <div className="h-9 w-full rounded-full bg-brand/90 text-white text-xs font-bold flex items-center justify-center">
               Kiểm tra đáp án
             </div>
           </div>
@@ -123,7 +129,10 @@ export function ReadingDictionarySkeleton() {
     <div aria-busy="true" className="py-8 space-y-4">
       <ShimmerBox className="h-6 w-36 rounded-lg" />
       <ShimmerBox className="h-4 w-24 rounded-lg" />
-      <ShimmerBox className="h-20 w-full rounded-2xl border border-theme" />
+      <div className="rounded-2xl border border-theme bg-surface p-4 space-y-2">
+        <ShimmerBox className="h-3.5 w-full rounded" />
+        <ShimmerBox className="h-3.5 w-5/6 rounded" />
+      </div>
     </div>
   );
 }

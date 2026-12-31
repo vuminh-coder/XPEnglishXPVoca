@@ -102,7 +102,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
                 type="button"
                 aria-expanded={isDescExpanded}
                 onClick={() => setIsDescExpanded((prev) => !prev)}
-                className="mt-1 text-xs font-semibold text-brand-text hover:underline cursor-pointer rounded"
+                className="mt-1 inline-flex items-center min-h-[2.75rem] sm:min-h-0 px-2 -mx-2 -my-1.5 sm:my-0 text-xs font-semibold text-brand-text hover:underline cursor-pointer rounded"
               >
                 {isDescExpanded ? "Thu gọn" : "Xem thêm"}
               </button>

@@ -381,6 +381,7 @@ Nevertheless, international regulatory frameworks must evolve rapidly. As privat
       partNumber: 11,
       partTitle: "IELTS Writing Task 1: Academic Report (Pie Charts & Bar Chart)",
       section: "WRITING",
+      imageUrl: "/images/exams/charts/ielts_energy_mix_charts.svg",
       writingPrompt:
         "The charts below show the global energy generation mix (by percentage of total electricity produced) across five energy sources in 2010 and 2025, along with total global electrical output in Terawatt-hours (TWh). Summarise the information by selecting and reporting the main features, and make comparisons where relevant. (Write at least 150 words. Time suggested: 20 minutes).",
       minWordCount: 150,

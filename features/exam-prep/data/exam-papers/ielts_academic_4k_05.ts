@@ -387,6 +387,7 @@ Therefore, the global community must establish a robust multilateral governance 
       partNumber: 11,
       partTitle: "IELTS Writing Task 1: Academic Report (Process Flow Diagram & Life-Cycle Carbon Balance)",
       section: "WRITING",
+      imageUrl: "/images/exams/charts/ielts_clt_carbon_process.svg",
       writingPrompt:
         "The diagram below illustrates the industrial manufacturing process of Cross-Laminated Timber (CLT) and its lifecycle carbon footprint compared to traditional concrete production. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. (Write at least 150 words. Time suggested: 20 minutes).",
       minWordCount: 150,

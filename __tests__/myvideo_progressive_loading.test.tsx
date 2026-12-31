@@ -65,6 +65,7 @@ describe("MyVideo (/myvideo) Staged Framed Skeleton & Top-Down Hydration", () =>
   });
 
   afterEach(() => {
+    window.history.replaceState(null, "", "/");
     useVideoStore.setState({
       hydrateUserVideos: origHydrate,
       savedVideos: PRESET_YOUTUBE_VIDEOS,
@@ -473,6 +474,54 @@ describe("MyVideo (/myvideo) Staged Framed Skeleton & Top-Down Hydration", () =>
       const bizReq = signals.find((s) => s.url.includes("category=Business"));
       expect(bizReq?.signal?.aborted).toBe(true);
       expect(screen.getByText("TED Final")).toBeInTheDocument();
+    });
+  });
+
+  it("updates browser URL to /myvideo/watch?v=<id> when selecting a card or importing a YouTube URL", async () => {
+    window.history.replaceState(null, "", "/myvideo");
+    const sampleVid = PRESET_YOUTUBE_VIDEOS[0];
+    const secondVid = PRESET_YOUTUBE_VIDEOS[1] || {
+      ...sampleVid,
+      id: "XFYhwRAKuQc",
+      youtubeUrl: "https://www.youtube.com/watch?v=XFYhwRAKuQc",
+      title: "Selected Lesson XFY",
+    };
+
+    useUserStore.setState({
+      user: null,
+      isAuthenticated: false,
+      hasCheckedSession: true,
+      isCheckingSession: false,
+    });
+    useVideoStore.setState({
+      savedVideos: [sampleVid, secondVid],
+      isHydratingVideos: false,
+    });
+
+    render(<MyVideoPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText(secondVid.title)).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText(secondVid.title));
+    await waitFor(() => {
+      expect(`${window.location.pathname}${window.location.search}`).toBe(
+        `/myvideo/watch?v=${secondVid.id}`
+      );
+    });
+
+    // Submitting a pasted URL for an existing or newly imported video also updates URL to /myvideo/watch?v=<id>
+    const input = screen.getByPlaceholderText(/Dán link YouTube/i);
+    fireEvent.change(input, {
+      target: { value: `https://www.youtube.com/watch?v=${sampleVid.id}` },
+    });
+    fireEvent.submit(input.closest("form")!);
+
+    await waitFor(() => {
+      expect(`${window.location.pathname}${window.location.search}`).toBe(
+        `/myvideo/watch?v=${sampleVid.id}`
+      );
     });
   });
 });

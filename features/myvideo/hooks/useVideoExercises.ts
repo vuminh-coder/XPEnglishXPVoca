@@ -37,6 +37,63 @@ interface SpeechRecognitionLike {
 }
 
 /**
+ * Computes word-order-sensitive shadowing score using Longest Common Subsequence (LCS)
+ * rather than unordered bag-of-words so scrambled words cannot inflate pronunciation score.
+ */
+export function computeShadowingAccuracyScore(
+  targetSentence: string,
+  spokenTranscript: string
+): { score: number; matchedWords: number; totalTargetWords: number } {
+  const normalize = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, "")
+      .split(/\s+/)
+      .filter(Boolean);
+
+  const targetWords = normalize(targetSentence);
+  const spokenWords = normalize(spokenTranscript);
+  const totalTargetWords = targetWords.length;
+
+  if (totalTargetWords === 0 || spokenWords.length === 0) {
+    return { score: 0, matchedWords: 0, totalTargetWords };
+  }
+
+  const m = spokenWords.length;
+  const dp = new Array<number>(m + 1).fill(0);
+  for (let i = 1; i <= totalTargetWords; i++) {
+    let prev = 0;
+    for (let j = 1; j <= m; j++) {
+      const temp = dp[j];
+      if (targetWords[i - 1] === spokenWords[j - 1]) {
+        dp[j] = prev + 1;
+      } else {
+        dp[j] = Math.max(dp[j], dp[j - 1]);
+      }
+      prev = temp;
+    }
+  }
+
+  const lcsCount = dp[m];
+  if (lcsCount === 0) {
+    return { score: 0, matchedWords: 0, totalTargetWords };
+  }
+
+  const wordOrderAccuracy = lcsCount / totalTargetWords;
+  const lengthRatio = Math.max(
+    0,
+    1 - Math.abs(spokenWords.length - totalTargetWords) / totalTargetWords
+  );
+
+  const score = Math.min(
+    100,
+    Math.round((wordOrderAccuracy * 0.75 + lengthRatio * 0.25) * 100)
+  );
+
+  return { score, matchedWords: lcsCount, totalTargetWords };
+}
+
+/**
  * Resolves the real dictation target word inside `textEn`.
  * Prevents placeholder fallbacks (e.g. "vocabulary") from creating an un-blankable sentence.
  */
@@ -316,35 +373,10 @@ export function useVideoExercises({
         return;
       }
 
-      const normalize = (s: string) =>
-        s
-          .toLowerCase()
-          .replace(/[^a-z0-9\s]/g, "")
-          .split(/\s+/)
-          .filter(Boolean);
-      const targetWords = normalize(targetSentence);
-      const spokenWords = normalize(spoken);
-
-      let matchedCount = 0;
-      const remainingTargetWords = [...targetWords];
-      for (const sw of spokenWords) {
-        const idx = remainingTargetWords.indexOf(sw);
-        if (idx !== -1) {
-          matchedCount++;
-          remainingTargetWords.splice(idx, 1);
-        }
-      }
-
-      const wordAccuracy = targetWords.length > 0 ? matchedCount / targetWords.length : 0;
-      const lengthRatio =
-        targetWords.length > 0
-          ? Math.max(0, 1 - Math.abs(spokenWords.length - targetWords.length) / targetWords.length)
-          : 0;
-
-      const calculatedScore =
-        matchedCount === 0
-          ? 0
-          : Math.min(100, Math.round((wordAccuracy * 0.75 + lengthRatio * 0.25) * 100));
+      const {
+        score: calculatedScore,
+        matchedWords: matchedCount,
+      } = computeShadowingAccuracyScore(targetSentence, spoken);
 
       setShadowingScore(calculatedScore);
       const activeIdx = activeVideo?.subtitles[activeSubIndex] ? activeSubIndex : currentSubIndex;
@@ -403,8 +435,8 @@ export function useVideoExercises({
 
       addToast({
         type: "warning",
-        title: "Không hỗ trợ thu âm",
-        message: "Vui lòng dùng trình duyệt Chrome hoặc Edge.",
+        title: "Trình duyệt chưa hỗ trợ thu âm",
+        message: "Tính năng này chỉ hoạt động trên Chrome hoặc Edge. Hãy chuyển sang tab Chép chính tả để luyện tập.",
       });
     }
   }, [

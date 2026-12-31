@@ -19,7 +19,7 @@ export function MyVideoWorkspaceSkeleton() {
 
       {/* LEFT COLUMN: VIDEO PLAYER STAGE */}
       <div aria-busy="true" className="flex flex-col">
-        <div className="aspect-video w-full max-h-[21.25rem] sm:max-h-[25rem] lg:max-h-[26.875rem] rounded-2xl bg-surface-hover flex items-center justify-center">
+        <div className="aspect-video w-full max-h-[21.25rem] sm:max-h-[25rem] lg:max-h-[26.875rem] rounded-2xl bg-canvas-subtle border border-theme flex items-center justify-center">
           <ShimmerCircle className="w-14 h-14 sm:w-16 sm:h-16 bg-brand/25" />
         </div>
 
@@ -90,7 +90,7 @@ export function MyVideoWorkspaceSkeleton() {
               >
                 <ShimmerBox className="h-3.5 w-14 rounded bg-brand/20" />
                 <ShimmerText className="h-4 w-full rounded" />
-                <ShimmerText className="h-3.5 w-4/5 rounded opacity-75" />
+                <ShimmerText className="h-3.5 w-4/5 rounded" />
               </div>
             ))}
           </div>

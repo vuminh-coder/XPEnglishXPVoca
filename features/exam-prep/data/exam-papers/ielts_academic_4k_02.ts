@@ -359,6 +359,7 @@ However, governments must avoid dogmatic stagnation. Rather than choosing betwee
         partNumber: 11,
         partTitle: "IELTS Writing Task 1: Academic Report (Process Diagram)",
         section: "WRITING",
+        imageUrl: "/images/exams/charts/ielts_desalination_process.svg",
         writingPrompt:
           "The diagram illustrates the industrial process of desalinating seawater using reverse osmosis technology to produce potable drinking water. Summarise the information by selecting and reporting the main features, and make comparisons where relevant. (Write at least 150 words. Time suggested: 20 minutes).",
         minWordCount: 150,

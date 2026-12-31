@@ -8,6 +8,10 @@ export interface TranslatableTextItem {
   textVn?: string;
 }
 
+export interface SubtitleTranslateOptions {
+  fallbackTranslator?: (texts: string[]) => Promise<(string | null)[]>;
+}
+
 const MAX_ENCODED_QUERY_LENGTH = 1350;
 const MAX_ITEMS_PER_CHUNK = 12;
 
@@ -92,7 +96,8 @@ async function translateChunkWithGtx(texts: string[]): Promise<(string | null)[]
  * If translation fails upstream, preserves "" instead of echoing English text into `textVn`.
  */
 export async function translateMissingVietnameseBatch<T extends TranslatableTextItem>(
-  items: T[]
+  items: T[],
+  options?: SubtitleTranslateOptions
 ): Promise<T[]> {
   if (!Array.isArray(items) || items.length === 0) return [];
 
@@ -152,6 +157,49 @@ export async function translateMissingVietnameseBatch<T extends TranslatableText
       });
     });
     consecutiveEmptyPasses = sliceSuccess === 0 ? consecutiveEmptyPasses + 1 : 0;
+  }
+
+  const remainingIndices = missingIndices.filter((idx) => !translatedMap.has(idx));
+  if (remainingIndices.length > 0 && typeof options?.fallbackTranslator === "function") {
+    const FALLBACK_CHUNK_SIZE = 25;
+    const fallbackBatches: { indices: number[]; texts: string[] }[] = [];
+    for (let i = 0; i < remainingIndices.length; i += FALLBACK_CHUNK_SIZE) {
+      const sliceIndices = remainingIndices.slice(i, i + FALLBACK_CHUNK_SIZE);
+      fallbackBatches.push({
+        indices: sliceIndices,
+        texts: sliceIndices.map((origIdx) => items[origIdx].textEn.trim()),
+      });
+    }
+
+    let consecutiveFallbackEmpty = 0;
+    for (let b = 0; b < fallbackBatches.length; b += 2) {
+      if (consecutiveFallbackEmpty >= 2) break;
+      const wave = fallbackBatches.slice(b, b + 2);
+      const waveResults = await Promise.all(
+        wave.map(async (batch) => {
+          try {
+            return await options.fallbackTranslator!(batch.texts);
+          } catch {
+            return batch.texts.map(() => null);
+          }
+        })
+      );
+
+      let waveSuccess = 0;
+      wave.forEach((batch, wIdx) => {
+        const list = waveResults[wIdx];
+        if (!Array.isArray(list)) return;
+        batch.indices.forEach((origIdx, iIdx) => {
+          const rawVal = typeof list[iIdx] === "string" ? list[iIdx]!.trim() : "";
+          const srcEn = items[origIdx].textEn.trim().toLowerCase();
+          if (rawVal && rawVal.toLowerCase() !== srcEn) {
+            translatedMap.set(origIdx, rawVal);
+            waveSuccess++;
+          }
+        });
+      });
+      consecutiveFallbackEmpty = waveSuccess === 0 ? consecutiveFallbackEmpty + 1 : 0;
+    }
   }
 
   return items.map((item, idx) => {

@@ -43,7 +43,7 @@ export function PracticeResultSkeleton({
         {!hideHeader && (
           <div className="hidden lg:flex items-center justify-between gap-4 pb-2">
             <ShimmerText className="h-5 w-44" />
-            <ShimmerText className="h-5 w-52 opacity-80" />
+            <ShimmerText className="h-5 w-52" />
           </div>
         )}
 
@@ -57,7 +57,7 @@ export function PracticeResultSkeleton({
             <div className="space-y-2 flex flex-col items-center w-full">
               <ShimmerText className="h-3.5 w-36 bg-emerald-500/20" />
               <ShimmerText className="h-8 w-64 sm:w-80" />
-              <ShimmerText className="h-4 w-56 sm:w-72 opacity-80" />
+              <ShimmerText className="h-4 w-56 sm:w-72" />
             </div>
 
             {/* Dashboard-style 3-column divide-x metrics strip */}

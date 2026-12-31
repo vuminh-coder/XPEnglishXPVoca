@@ -1,7 +1,6 @@
 import React from "react";
 import {
   Layers,
-  ListFilter,
   CheckCircle2,
   XCircle,
   AlertCircle,
@@ -13,10 +12,13 @@ import {
   Pause,
   Play,
   Check,
+  X,
   Copy,
-  Sparkles,
+  BookOpen,
+  Wand2,
   RefreshCw,
-  Brain,
+  Lightbulb,
+  Sparkles,
 } from "lucide-react";
 import { ExamQuestion } from "@/features/exam-prep/data/exam-papers/types";
 import { ExamResultSummary } from "@/features/exam-prep/utils/examScoringEngine";
@@ -63,380 +65,272 @@ export function ResultQuestionReviewTab({
   const q = currentQRes?.question;
   const aiExplain = q ? aiExplainMap[q.id] : undefined;
 
+  const flaggedCount = examResult.questionResults.filter((item) => item.isFlagged).length;
+
+  const filterChips: Array<{
+    id: "ALL" | "CORRECT" | "INCORRECT" | "SKIPPED" | "FLAGGED";
+    label: string;
+    count: number;
+    Icon?: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  }> = [
+    { id: "ALL", label: "Tất cả", count: examResult.questionResults.length },
+    { id: "CORRECT", label: "Đúng", count: examResult.correctCount, Icon: CheckCircle2 },
+    { id: "INCORRECT", label: "Sai", count: examResult.incorrectCount, Icon: XCircle },
+    { id: "SKIPPED", label: "Bỏ qua", count: examResult.skippedCount, Icon: AlertCircle },
+    { id: "FLAGGED", label: "Đánh dấu", count: flaggedCount, Icon: Star },
+  ];
+
+  const filteredQuestions = examResult.questionResults.filter((qItem) => {
+    const matchesStatus =
+      reviewFilter === "ALL" ||
+      (reviewFilter === "CORRECT" && qItem.isCorrect) ||
+      (reviewFilter === "INCORRECT" && !qItem.isCorrect && !qItem.isSkipped) ||
+      (reviewFilter === "SKIPPED" && qItem.isSkipped) ||
+      (reviewFilter === "FLAGGED" && qItem.isFlagged);
+    const matchesPart =
+      reviewPartFilter === "ALL" || qItem.partNumber === reviewPartFilter;
+    return matchesStatus && matchesPart;
+  });
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-      {/* ========================================================= */}
-      {/* LEFT COLUMN: STICKY QUESTION NAVIGATOR (lg:col-span-4) */}
-      {/* ========================================================= */}
-      <div className="lg:col-span-4 lg:sticky lg:top-4 max-h-[calc(100vh-80px)] overflow-y-auto space-y-3 pr-0.5">
-        <div className="p-3.5 sm:p-4 rounded-xl bg-surface border border-theme shadow-2xs space-y-3.5">
-          {/* 1. Refined Navigator Header with Icon Well */}
-          <div className="flex items-center justify-between border-b border-theme pb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-brand-tint text-brand-text flex items-center justify-center shadow-2xs">
-                <Layers className="w-4 h-4" strokeWidth={2} />
-              </div>
-              <div>
-                <h3 className="text-xs sm:text-[0.8125rem] font-bold text-main font-display">
-                  Điều Hướng Câu Hỏi
-                </h3>
-              </div>
-            </div>
-            <span className="px-2 py-0.5 rounded-md bg-canvas-subtle text-sub text-xs font-mono font-bold border border-theme">
-              {examResult.questionResults.length} câu
-            </span>
+    <div className="rounded-2xl bg-surface border border-theme grid grid-cols-1 lg:grid-cols-12 items-start divide-y lg:divide-y-0 lg:divide-x divide-[var(--xp-border)]">
+      {/* LEFT PANE: QUESTION NAVIGATOR (Flat panel matching ExamDesktopAnswerSheet) */}
+      <div className="lg:col-span-4 lg:sticky lg:top-4 divide-y divide-[var(--xp-border)]">
+        {/* 1. Header */}
+        <div className="px-4 py-3.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Layers className="w-4 h-4 text-brand-text shrink-0" strokeWidth={1.85} aria-hidden="true" />
+            <h2 className="text-sm font-bold text-main font-display truncate">
+              Điều hướng câu hỏi
+            </h2>
           </div>
+          <span className="text-xs font-medium text-sub font-sans tabular-nums shrink-0">
+            {examResult.questionResults.length} câu
+          </span>
+        </div>
 
-          {/* 2. Structured Filter Buttons (Balanced Layout with Clear Lucide Icons) */}
+        {/* 2. Filters */}
+        <div className="p-4 space-y-3.5">
           <div className="space-y-2">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-sans">
-              Lọc trạng thái câu hỏi:
+            <span className="text-xs font-semibold text-sub block font-sans">
+              Lọc theo trạng thái
             </span>
-
-            {/* Top full-width button for 'Tất cả câu hỏi' */}
-            <button
-              type="button"
-              onClick={() => setReviewFilter("ALL")}
-              className={`w-full px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-between font-sans ${
-                reviewFilter === "ALL"
-                  ? "bg-brand font-bold text-white"
-                  : "bg-canvas-subtle text-main border border-theme hover:bg-surface-hover font-semibold"
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <ListFilter
-                  className={`w-4 h-4 ${reviewFilter === "ALL" ? "text-white" : "text-brand-text"}`}
-                  strokeWidth={2}
-                />
-                <span>Tất cả câu hỏi</span>
-              </div>
-              <span
-                className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md ${
-                  reviewFilter === "ALL"
-                    ? "bg-white/20 text-white"
-                    : "bg-surface-hover text-sub"
-                }`}
-              >
-                {examResult.questionResults.length}
-              </span>
-            </button>
-
-            {/* 2x2 Balanced Grid for 4 Status States */}
-            <div className="grid grid-cols-2 gap-1.5">
-              {/* Đúng */}
-              <button
-                type="button"
-                onClick={() => setReviewFilter("CORRECT")}
-                className={`px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-between font-sans ${
-                  reviewFilter === "CORRECT"
-                    ? "bg-emerald-600 font-bold text-white"
-                    : "bg-canvas-subtle text-main border border-theme hover:bg-surface-hover font-semibold"
-                }`}
-              >
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <CheckCircle2
-                    className={`w-3.5 h-3.5 shrink-0 ${reviewFilter === "CORRECT" ? "text-white" : "text-emerald-600 dark:text-emerald-400"}`}
-                    strokeWidth={2.2}
-                  />
-                  <span className="truncate">Đúng</span>
-                </div>
-                <span
-                  className={`text-xs font-mono font-bold px-1.5 py-0.2 rounded-md ${
-                    reviewFilter === "CORRECT"
-                      ? "bg-white/20 text-white"
-                      : "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
-                  }`}
-                >
-                  {examResult.correctCount}
-                </span>
-              </button>
-
-              {/* Sai */}
-              <button
-                type="button"
-                onClick={() => setReviewFilter("INCORRECT")}
-                className={`px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-between font-sans ${
-                  reviewFilter === "INCORRECT"
-                    ? "bg-[#e11d48] font-bold text-white"
-                    : "bg-canvas-subtle text-main border border-theme hover:bg-surface-hover font-semibold"
-                }`}
-              >
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <XCircle
-                    className={`w-3.5 h-3.5 shrink-0 ${reviewFilter === "INCORRECT" ? "text-white" : "text-rose-600 dark:text-rose-400"}`}
-                    strokeWidth={2.2}
-                  />
-                  <span className="truncate">Sai</span>
-                </div>
-                <span
-                  className={`text-[0.6875rem] font-mono font-bold px-1.5 py-0.2 rounded-md ${
-                    reviewFilter === "INCORRECT"
-                      ? "bg-white/20 text-white"
-                      : "bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300"
-                  }`}
-                >
-                  {examResult.incorrectCount}
-                </span>
-              </button>
-
-              {/* Bỏ qua */}
-              <button
-                type="button"
-                onClick={() => setReviewFilter("SKIPPED")}
-                className={`px-2.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-between border font-sans ${
-                  reviewFilter === "SKIPPED"
-                    ? "bg-slate-700 text-white border-slate-700 shadow-2xs font-bold"
-                    : "bg-canvas-subtle text-main border-theme hover:bg-surface-hover"
-                }`}
-              >
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <AlertCircle
-                    className={`w-3.5 h-3.5 shrink-0 ${reviewFilter === "SKIPPED" ? "text-white" : "text-slate-400"}`}
-                    strokeWidth={2}
-                  />
-                  <span className="truncate">Bỏ qua</span>
-                </div>
-                <span
-                  className={`text-[0.6875rem] font-mono font-bold px-1.5 py-0.2 rounded-md ${
-                    reviewFilter === "SKIPPED"
-                      ? "bg-white/20 text-white"
-                      : "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400"
-                  }`}
-                >
-                  {examResult.skippedCount}
-                </span>
-              </button>
-
-              {/* Đánh dấu */}
-              <button
-                type="button"
-                onClick={() => setReviewFilter("FLAGGED")}
-                className={`px-2.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-between border font-sans ${
-                  reviewFilter === "FLAGGED"
-                    ? "bg-amber-400 text-slate-950 border-amber-400 shadow-2xs font-bold"
-                    : "bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-700"
-                }`}
-              >
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <Star
-                    className={`w-3.5 h-3.5 shrink-0 ${reviewFilter === "FLAGGED" ? "fill-slate-950 text-slate-950" : "fill-amber-400 text-amber-500"}`}
-                    strokeWidth={2}
-                  />
-                  <span className="truncate">Đánh dấu</span>
-                </div>
-                <span
-                  className={`text-[0.6875rem] font-mono font-bold px-1.5 py-0.2 rounded-md ${
-                    reviewFilter === "FLAGGED"
-                      ? "bg-black/20 text-slate-950"
-                      : "bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300"
-                  }`}
-                >
-                  {examResult.questionResults.filter((item) => item.isFlagged).length}
-                </span>
-              </button>
+            <div className="flex flex-wrap gap-1.5">
+              {filterChips.map(({ id, label, count, Icon }) => {
+                const isActive = reviewFilter === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setReviewFilter(id)}
+                    aria-pressed={isActive}
+                    className={`px-2.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1 border font-sans tabular-nums ${
+                      isActive
+                        ? "bg-brand text-[var(--color-primary-contrast)] border-brand"
+                        : "bg-surface-input text-sub border-theme hover:text-main hover:border-theme-strong"
+                    }`}
+                  >
+                    {Icon && (
+                      <Icon
+                        className={`w-3.5 h-3.5 shrink-0 ${
+                          isActive ? "text-[var(--color-primary-contrast)]" : "text-sub"
+                        }`}
+                        strokeWidth={1.85}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>
+                      {label} ({count})
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* 3. Part Selector Dropdown */}
           <div className="space-y-1.5">
-            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wider block font-sans">
-              Chọn phần thi (Part):
+            <label
+              htmlFor="review-part-filter-select"
+              className="text-xs font-semibold text-sub block font-sans"
+            >
+              Phần thi (Part)
             </label>
             <div className="relative">
               <select
+                id="review-part-filter-select"
                 value={reviewPartFilter}
                 onChange={(e) =>
                   setReviewPartFilter(
-                    e.target.value === "ALL"
-                      ? "ALL"
-                      : Number(e.target.value),
+                    e.target.value === "ALL" ? "ALL" : Number(e.target.value),
                   )
                 }
-                className="w-full px-3 py-2 rounded-lg bg-surface-input border border-theme text-xs font-semibold text-main cursor-pointer outline-none focus:ring-1 focus:ring-brand transition-all appearance-none pr-8 font-sans"
+                className="w-full px-3 py-2 rounded-lg bg-surface-input border border-theme text-xs font-semibold text-main cursor-pointer outline-none focus:ring-1 focus:ring-brand transition-colors appearance-none pr-8 font-sans"
               >
                 <option value="ALL">
                   Tất cả các Part ({examResult.totalQuestions} câu)
                 </option>
                 {examResult.partAnalysis.map((p) => (
                   <option key={p.partNumber} value={p.partNumber}>
-                    {p.partTitle} ({p.correctCount}/{p.totalQuestions} câu
-                    đúng)
+                    {p.partTitle} ({p.correctCount}/{p.totalQuestions} đúng)
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown
+                className="w-4 h-4 text-sub absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                strokeWidth={1.85}
+                aria-hidden="true"
+              />
             </div>
           </div>
+        </div>
 
-          {/* 4. 6-Column Palette Matrix (Styled matching the live exam answer sheet UI) */}
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
-            {/* 3 Segmented Legend Badges with Live Counts */}
-            <div className="grid grid-cols-3 gap-1 sm:gap-1.5">
-              <div className="px-1.5 py-1 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
-                <CheckCircle2 className="w-3 h-3 shrink-0 text-emerald-600 dark:text-emerald-400 stroke-[2.2]" />
-                <span>Đúng: <strong className="font-mono font-bold text-xs">{examResult.correctCount}</strong></span>
-              </div>
-              <div className="px-1.5 py-1 rounded-lg bg-rose-500/10 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/25 text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
-                <XCircle className="w-3 h-3 shrink-0 text-rose-600 dark:text-rose-400 stroke-[2.2]" />
-                <span>Sai: <strong className="font-mono font-bold text-xs">{examResult.incorrectCount}</strong></span>
-              </div>
-              <div className="px-1.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-700 text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
-                <AlertCircle className="w-3 h-3 shrink-0 text-slate-500 dark:text-slate-400 stroke-[2.2]" />
-                <span>Bỏ qua: <strong className="font-mono font-bold text-xs">{examResult.skippedCount}</strong></span>
-              </div>
-            </div>
+        {/* 3. Answer Palette Matrix (Unboxed circular chips matching live ExamAnswerSheet) */}
+        <div className="p-4">
+          {filteredQuestions.length > 0 ? (
+            <div className="max-h-[21rem] overflow-y-auto pr-0.5 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700 scrollbar-track-transparent">
+              <div className="grid grid-cols-6 gap-1.5">
+                {filteredQuestions.map((qRes) => {
+                  const isSelected = qRes.questionNumber - 1 === selectedReviewQIndex;
+                  const userChoice = qRes.userChoice;
+                  const isAnswered = !qRes.isSkipped;
+                  const isFlagged = qRes.isFlagged;
 
-            <div className="max-h-[23.75rem] overflow-y-auto p-1.5 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700 scrollbar-track-transparent bg-slate-50/80 dark:bg-slate-950/80 rounded-xl border border-slate-200/70 dark:border-slate-800">
-              <div className="grid grid-cols-5 sm:grid-cols-6 gap-1.5">
-                {examResult.questionResults
-                  .filter((qItem) => {
-                    const matchesStatus =
-                      reviewFilter === "ALL" ||
-                      (reviewFilter === "CORRECT" && qItem.isCorrect) ||
-                      (reviewFilter === "INCORRECT" &&
-                        !qItem.isCorrect &&
-                        !qItem.isSkipped) ||
-                      (reviewFilter === "SKIPPED" && qItem.isSkipped) ||
-                      (reviewFilter === "FLAGGED" && qItem.isFlagged);
-                    const matchesPart =
-                      reviewPartFilter === "ALL" ||
-                      qItem.partNumber === reviewPartFilter;
-                    return matchesStatus && matchesPart;
-                  })
-                  .map((qRes) => {
-                    const isSelected =
-                      qRes.questionNumber - 1 === selectedReviewQIndex;
-                    const userChoice = qRes.userChoice;
-                    const isAnswered = !qRes.isSkipped;
-                    const isFlagged = qRes.isFlagged;
+                  let chipStyle = "text-sub hover:bg-surface-hover";
+                  if (isFlagged) {
+                    chipStyle = "bg-amber-tint text-amber-text ring-1 ring-amber-accent/40";
+                  } else if (qRes.isCorrect) {
+                    chipStyle = "bg-emerald-tint text-emerald-text";
+                  } else if (!qRes.isCorrect && isAnswered) {
+                    chipStyle = "bg-crimson-tint text-crimson-text";
+                  }
 
-                    let btnStyle =
-                      "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800";
-                    if (isFlagged) {
-                      btnStyle =
-                        "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 ring-1 ring-amber-300/80 dark:ring-amber-700/60";
-                    } else if (qRes.isCorrect) {
-                      btnStyle =
-                        "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300";
-                    } else if (!qRes.isCorrect && isAnswered) {
-                      btnStyle =
-                        "bg-rose-50 dark:bg-rose-950/60 text-[#e11d48] dark:text-rose-300";
-                    }
+                  if (isSelected) {
+                    chipStyle += " ring-2 ring-brand";
+                  }
 
-                    if (isSelected) {
-                      btnStyle +=
-                        " ring-2 ring-brand z-10";
-                    }
-
-                    return (
-                      <button
-                        key={qRes.questionId}
-                        type="button"
-                        onClick={() =>
-                          setSelectedReviewQIndex(
-                            qRes.questionNumber - 1,
-                          )
-                        }
-                        className={`h-8 rounded-md text-xs font-bold font-mono transition-colors cursor-pointer flex items-center justify-center gap-0.5 relative tabular-nums ${btnStyle}`}
-                        title={`Câu ${qRes.questionNumber}: ${qRes.isCorrect ? "Đúng" : qRes.isSkipped ? "Bỏ qua" : "Sai"}`}
-                      >
-                        <span>{qRes.questionNumber}</span>
-                        {userChoice && (
-                          <span className="text-[0.625rem] font-extrabold opacity-80">
-                            {userChoice}
-                          </span>
-                        )}
-                        {isFlagged && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 absolute top-1 right-1" />
-                        )}
-                      </button>
-                    );
-                  })}
+                  return (
+                    <button
+                      key={qRes.questionId}
+                      type="button"
+                      onClick={() => setSelectedReviewQIndex(qRes.questionNumber - 1)}
+                      className={`h-8 rounded-full text-xs font-bold font-sans transition-colors cursor-pointer flex items-center justify-center gap-0.5 relative tabular-nums ${chipStyle}`}
+                      title={`Câu ${qRes.questionNumber}: ${
+                        qRes.isCorrect ? "Đúng" : qRes.isSkipped ? "Bỏ qua" : "Sai"
+                      }`}
+                    >
+                      <span>{qRes.questionNumber}</span>
+                      {userChoice && (
+                        <span className="text-[0.6875rem] font-extrabold opacity-85">
+                          {userChoice}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
-          </div>
+          ) : (
+            <p className="text-xs text-sub text-center py-4 font-sans">
+              Không có câu hỏi nào khớp bộ lọc đang chọn.
+            </p>
+          )}
+        </div>
 
-          {/* 5. Footer Status Pill */}
-          <div className="p-2.5 rounded-lg bg-canvas-subtle border border-theme flex items-center justify-between text-xs font-sans">
-            <span className="text-sub font-medium">
-              Đang chọn xem:
-            </span>
-            <span className="font-bold text-brand-text bg-brand-tint px-2.5 py-0.5 rounded-md border border-brand-subtle font-mono">
-              Câu {selectedReviewQIndex + 1} /{" "}
-              {examResult.totalQuestions}
-            </span>
-          </div>
+        {/* 4. Compact Footer Line */}
+        <div className="px-4 py-3 flex items-center justify-between text-xs font-sans tabular-nums">
+          <span className="text-sub font-medium">Đang xem</span>
+          <span className="font-bold text-brand-text">
+            Câu {selectedReviewQIndex + 1} / {examResult.totalQuestions}
+          </span>
         </div>
       </div>
 
-      {/* ========================================================= */}
-      {/* RIGHT COLUMN: RICH QUESTION DEEP INSPECTOR (lg:col-span-8) */}
-      {/* ========================================================= */}
-      <div className="lg:col-span-8 space-y-4">
+      {/* RIGHT PANE: QUESTION INSPECTOR & DEEP EXPLANATION */}
+      <div className="lg:col-span-8 p-5 sm:p-6">
         {currentQRes && q && (
-          <div className="p-4 sm:p-6 rounded-xl bg-surface border border-theme shadow-2xs space-y-4">
-            {/* Header: Question Status Strip */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-theme pb-3.5">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-3 py-1 rounded-md bg-brand text-white text-xs font-black font-sans">
-                  CÂU {currentQRes.questionNumber} /{" "}
-                  {examResult.totalQuestions}
+          <div className="space-y-5">
+            {/* Header Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3.5 border-b border-theme">
+              <div className="flex items-center gap-2 flex-wrap text-xs font-sans">
+                <span className="font-bold text-brand-text tabular-nums">
+                  Câu {currentQRes.questionNumber}/{examResult.totalQuestions}
                 </span>
-                <span className="px-2.5 py-1 rounded-md bg-surface-hover text-main text-xs font-bold font-sans">
-                  {currentQRes.partTitle}
-                </span>
-                <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text border border-brand-subtle text-[0.625rem] font-black font-sans uppercase">
-                  {currentQRes.section}
-                </span>
+                <span className="text-sub" aria-hidden="true">·</span>
+                <span className="font-medium text-main">{currentQRes.partTitle}</span>
+                <span className="text-sub" aria-hidden="true">·</span>
+                <span className="text-sub font-medium">{currentQRes.section}</span>
                 {currentQRes.isFlagged && (
-                  <span className="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-700 dark:text-amber-300 border border-amber-400/30 text-xs font-bold flex items-center gap-1 font-sans">
-                    ⭐ Đã đánh dấu
-                  </span>
+                  <>
+                    <span className="text-sub" aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-amber-text">
+                      <Star
+                        className="w-3.5 h-3.5 fill-[var(--color-warning)] text-amber-text"
+                        strokeWidth={1.85}
+                        aria-hidden="true"
+                      />
+                      <span>Đã đánh dấu</span>
+                    </span>
+                  </>
                 )}
               </div>
 
-              {/* Result Tag */}
               <div>
-                {currentQRes.isCorrect ? (
-                  <span className="px-3 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40 text-xs font-black flex items-center gap-1.5 shadow-2xs font-sans">
-                    <CheckCircle2 className="w-4 h-4" /> CHÍNH XÁC (+5
-                    Điểm)
-                  </span>
-                ) : currentQRes.isSkipped ? (
-                  <span className="px-3 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 font-sans">
-                    <AlertCircle className="w-4 h-4" /> CHƯA TRẢ LỜI (0
-                    Điểm)
-                  </span>
-                ) : (
-                  <span className="px-3 py-1 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/40 text-xs font-black flex items-center gap-1.5 shadow-2xs font-sans">
-                    <XCircle className="w-4 h-4" /> CHƯA CHÍNH XÁC
-                  </span>
-                )}
+                {(() => {
+                  const isConstructive =
+                    q.section === "SPEAKING" || q.section === "WRITING";
+                  if (currentQRes.isCorrect) {
+                    return (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-text font-sans">
+                        <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+                        <span>
+                          {isConstructive ? "Đã hoàn thành" : "Chính xác (+5 điểm)"}
+                        </span>
+                      </span>
+                    );
+                  }
+                  if (currentQRes.isSkipped) {
+                    return (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sub font-sans">
+                        <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+                        <span>
+                          {isConstructive ? "Chưa thực hiện" : "Chưa trả lời (0 điểm)"}
+                        </span>
+                      </span>
+                    );
+                  }
+                  return (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-crimson-text font-sans">
+                      <XCircle className="w-4 h-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+                      <span>Chưa chính xác</span>
+                    </span>
+                  );
+                })()}
               </div>
             </div>
 
-            {/* Image Preview if available */}
+            {/* Image Preview */}
             {q.imageUrl && (
-              <div className="max-w-md mx-auto rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 shadow-xs">
+              <div className="max-w-md mx-auto">
                 <img
                   src={q.imageUrl}
                   alt="Exam illustration"
-                  className="w-full h-auto object-cover max-h-60 rounded-xl"
+                  className="w-full h-auto object-cover max-h-60 rounded-xl border border-theme"
                 />
               </div>
             )}
 
-            {/* Audio Player Studio with Waveform & Transcript Toggle */}
+            {/* Audio Player & Editorial Transcript Quote */}
             {q.audioUrl && (
-              <div className="p-3.5 rounded-xl bg-brand-tint border border-brand-subtle space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+              <div className="space-y-3">
+                <div className="p-3.5 rounded-xl bg-canvas-subtle border border-theme flex flex-wrap items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2">
                     <Headphones
                       className="w-4 h-4 text-brand-text shrink-0"
-                      strokeWidth={1.8}
+                      strokeWidth={1.85}
+                      aria-hidden="true"
                     />
-                    <span className="text-xs font-bold text-slate-900 dark:text-white font-display">
-                      Audio Bài Nghe Câu {currentQRes.questionNumber}
+                    <span className="text-xs font-bold text-main font-sans">
+                      Audio câu {currentQRes.questionNumber}
                     </span>
                   </div>
 
@@ -444,185 +338,205 @@ export function ResultQuestionReviewTab({
                     {q.passageText && (
                       <button
                         type="button"
-                        onClick={() =>
-                          setShowReviewTranscript(!showReviewTranscript)
-                        }
-                        className="px-2.5 py-1 rounded-md bg-surface text-main text-xs font-bold border border-theme cursor-pointer shadow-2xs hover:bg-surface-hover transition-colors font-sans"
+                        onClick={() => setShowReviewTranscript(!showReviewTranscript)}
+                        className="px-3 py-1.5 rounded-full bg-surface text-main text-xs font-semibold border border-theme cursor-pointer hover:border-theme-strong transition-colors font-sans"
                       >
-                        {showReviewTranscript
-                          ? "Ẩn Lời Thoại"
-                          : "Xem Lời Thoại • Transcript"}
+                        {showReviewTranscript ? "Ẩn lời thoại" : "Xem lời thoại"}
                       </button>
                     )}
 
                     <button
                       type="button"
-                      onClick={() =>
-                        onPlayReviewAudio(q.audioUrl!, q.id)
-                      }
-                      className="px-3.5 py-1.5 rounded-md bg-brand hover:bg-brand-hover text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs font-sans"
+                      onClick={() => onPlayReviewAudio(q.audioUrl!, q.id)}
+                      className="px-3.5 py-1.5 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors font-sans"
                     >
                       {playingAudioId === q.id ? (
-                        <Pause className="w-3.5 h-3.5" />
+                        <Pause className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
                       ) : (
-                        <Play className="w-3.5 h-3.5" />
+                        <Play className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
                       )}
                       <span>
-                        {playingAudioId === q.id
-                          ? "Tạm Dừng"
-                          : "Phát Lại Audio"}
+                        {playingAudioId === q.id ? "Tạm dừng" : "Phát lại audio"}
                       </span>
                     </button>
                   </div>
                 </div>
 
                 {showReviewTranscript && q.passageText && (
-                  <div className="p-3 rounded-xl bg-surface/95 border border-brand-subtle text-xs sm:text-[0.8125rem] font-sans text-main leading-relaxed whitespace-pre-line select-text">
-                    <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-theme">
-                      <span className="text-[0.65625rem] font-bold uppercase text-brand-text font-mono">
-                        Phụ đề âm thanh (Transcript):
+                  <div className="border-l-2 border-brand-subtle pl-4 py-1 space-y-2 text-xs sm:text-sm font-sans text-main leading-relaxed whitespace-pre-line select-text">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-brand-text">
+                        Phụ đề âm thanh (Transcript)
                       </span>
                       <button
                         type="button"
                         onClick={onCopyTranscript}
-                        className="px-2 py-0.5 rounded-md bg-canvas-subtle border border-theme text-[0.625rem] font-bold text-sub flex items-center gap-1 hover:bg-surface-hover hover:text-main cursor-pointer transition-colors"
+                        className="px-2.5 py-1 rounded-full bg-surface-input border border-theme text-xs font-semibold text-sub flex items-center gap-1 hover:text-main hover:border-theme-strong cursor-pointer transition-colors"
                       >
                         {copiedTranscript ? (
                           <>
-                            <Check className="w-3 h-3 text-emerald-500" />
-                            <span className="text-emerald-600">Đã chép</span>
+                            <Check className="w-3.5 h-3.5 text-emerald-text" strokeWidth={2} aria-hidden="true" />
+                            <span className="text-emerald-text">Đã chép</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3 h-3" />
+                            <Copy className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
                             <span>Sao chép</span>
                           </>
                         )}
                       </button>
                     </div>
-                    {q.passageText}
+                    <div>{q.passageText}</div>
                   </div>
                 )}
               </div>
             )}
 
-            {/* Reading Passage View if available */}
+            {/* Reading Passage */}
             {q.passageText && !q.audioUrl && (
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-white/10 space-y-1.5">
-                <span className="text-[0.6875rem] font-bold uppercase text-slate-400 tracking-wider font-sans">
-                  Đoạn văn đọc hiểu / Văn bản tham chiếu:
+              <div className="p-4 rounded-xl bg-canvas-subtle border border-theme space-y-1.5">
+                <span className="text-xs font-semibold text-sub block font-sans">
+                  Văn bản đọc hiểu tham chiếu
                 </span>
-                <p className="text-xs sm:text-[0.875rem] text-slate-800 dark:text-slate-200 font-sans leading-relaxed whitespace-pre-line select-text">
+                <p className="text-xs sm:text-sm text-main font-sans leading-relaxed whitespace-pre-line select-text">
                   {q.passageText}
                 </p>
               </div>
             )}
 
-            {/* Question Text */}
-            <div className="space-y-1.5 pt-1">
-              <span className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wider font-sans">
-                Nội dung câu hỏi:
+            {/* Question Prompt */}
+            <div className="space-y-1.5">
+              <span className="text-xs font-semibold text-sub block font-sans">
+                Nội dung câu hỏi
               </span>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug font-sans select-text">
+              <h2 className="text-base sm:text-lg font-bold text-main leading-snug font-display select-text">
                 {q.questionText}
-              </h3>
+              </h2>
             </div>
 
-            {/* Options Matrix (A, B, C, D) */}
-            <div className="space-y-2 pt-1">
-              <span className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wider font-sans">
-                Các lựa chọn & So sánh phương án:
-              </span>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {q.options.map((opt) => {
-                  const isCorrectOpt = opt.key === q.correctAnswer;
-                  const isUserPicked =
-                    currentQRes.userChoice === opt.key;
-
-                  let cardStyle =
-                    "bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300";
-                  if (isCorrectOpt) {
-                    cardStyle =
-                      "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-900 dark:text-emerald-100 ring-1 ring-emerald-500 shadow-2xs";
-                  } else if (isUserPicked && !isCorrectOpt) {
-                    cardStyle =
-                      "bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-900 dark:text-rose-100 ring-1 ring-rose-500 shadow-2xs";
-                  }
-
-                  return (
-                    <div
-                      key={opt.key}
-                      className={`px-4 py-3.5 rounded-[20px] border text-xs sm:text-[0.875rem] leading-relaxed flex items-baseline gap-3 transition-all select-text ${cardStyle}`}
-                    >
-                      <span
-                        className={`text-[0.9375rem] sm:text-base font-extrabold font-sans shrink-0 tabular-nums ${
-                          isCorrectOpt
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : isUserPicked
-                              ? "text-rose-600 dark:text-rose-400"
-                              : "text-sub"
-                        }`}
-                      >
-                        {opt.key}
+            {/* Speaking/Writing or MCQ Options */}
+            {q.section === "SPEAKING" || q.section === "WRITING" ? (
+              <div className="space-y-4">
+                {(q.speakingPrompt || q.writingPrompt) && (
+                  <div className="p-4 rounded-xl bg-canvas-subtle border border-theme space-y-1.5">
+                    <span className="text-xs font-semibold text-sub font-sans block">
+                      Yêu cầu nhiệm vụ ({q.section === "SPEAKING" ? "Speaking" : "Writing"})
+                    </span>
+                    <p className="text-xs sm:text-sm text-main font-medium leading-relaxed whitespace-pre-line font-sans">
+                      {q.speakingPrompt || q.writingPrompt}
+                    </p>
+                    {q.minWordCount && (
+                      <span className="inline-block text-xs font-semibold text-brand-text font-sans">
+                        Tối thiểu: {q.minWordCount} từ
                       </span>
+                    )}
+                  </div>
+                )}
 
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium font-sans">{opt.text}</p>
-                        {isCorrectOpt && (
-                          <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[0.625rem] font-bold tracking-wider font-sans">
-                            ✓ ĐÁP ÁN CHÍNH XÁC
-                          </span>
-                        )}
-                        {isUserPicked && !isCorrectOpt && (
-                          <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[0.625rem] font-bold tracking-wider font-sans">
-                            ✗ BẠN ĐÃ CHỌN
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+                {q.sampleEssay && (
+                  <div className="border-l-2 border-brand-subtle pl-4 py-1 space-y-1.5">
+                    <span className="text-xs font-semibold text-brand-text font-sans block">
+                      Bài mẫu tham khảo (Model Response)
+                    </span>
+                    <p className="text-xs sm:text-sm text-main font-normal leading-relaxed whitespace-pre-line font-sans select-text">
+                      {q.sampleEssay}
+                    </p>
+                  </div>
+                )}
               </div>
-            </div>
+            ) : (
+              <div className="space-y-2">
+                <span className="text-xs font-semibold text-sub block font-sans">
+                  Các lựa chọn
+                </span>
 
-            {/* DEEP EXPLANATION VAULT */}
-            <div className="p-4 sm:p-5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300/80 dark:border-amber-500/30 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {q.options
+                    .filter((opt) => !/\(not applicable in part 2\)/i.test(opt.text || ""))
+                    .map((opt) => {
+                      const isCorrectOpt = opt.key === q.correctAnswer;
+                      const isUserPicked = currentQRes.userChoice === opt.key;
+
+                      let cardStyle =
+                        "bg-surface-input border-theme text-main";
+                      if (isCorrectOpt) {
+                        cardStyle =
+                          "bg-emerald-tint/60 border-[var(--color-success)] text-main";
+                      } else if (isUserPicked && !isCorrectOpt) {
+                        cardStyle =
+                          "bg-crimson-tint/60 border-[var(--color-danger)] text-main";
+                      }
+
+                      return (
+                        <div
+                          key={opt.key}
+                          className={`px-4 py-3 rounded-xl border text-xs sm:text-sm leading-relaxed flex items-baseline gap-3 select-text ${cardStyle}`}
+                        >
+                          <span
+                            className={`text-sm sm:text-base font-bold font-sans shrink-0 tabular-nums ${
+                              isCorrectOpt
+                                ? "text-emerald-text"
+                                : isUserPicked
+                                  ? "text-crimson-text"
+                                  : "text-sub"
+                            }`}
+                          >
+                            {opt.key}
+                          </span>
+
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium font-sans">{opt.text}</p>
+                            {isCorrectOpt && (
+                              <span className="inline-flex items-center gap-1 mt-1 text-xs font-semibold text-emerald-text font-sans">
+                                <Check className="w-3.5 h-3.5" strokeWidth={2.2} aria-hidden="true" />
+                                <span>Đáp án đúng</span>
+                              </span>
+                            )}
+                            {isUserPicked && !isCorrectOpt && (
+                              <span className="inline-flex items-center gap-1 mt-1 text-xs font-semibold text-crimson-text font-sans">
+                                <X className="w-3.5 h-3.5" strokeWidth={2.2} aria-hidden="true" />
+                                <span>Bạn đã chọn</span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
+            )}
+
+            {/* Editorial Explanation Section (Flat hairline flow, zero stacked colored boxes or emoji) */}
+            <div className="pt-4 border-t border-theme space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-500" />
-                  <h4 className="text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-200 font-display">
-                    Lý Do & Lời Giải Chuyên Sâu
-                  </h4>
+                  <BookOpen className="w-4 h-4 text-brand-text shrink-0" strokeWidth={1.85} aria-hidden="true" />
+                  <h3 className="text-sm sm:text-base font-bold text-main font-display">
+                    Lý do & lời giải chi tiết
+                  </h3>
                 </div>
 
-                {/* Ask AI Coach Button */}
                 <button
                   type="button"
-                  onClick={() =>
-                    onRequestAiExplanation(
-                      q,
-                      currentQRes.userChoice,
-                    )
-                  }
+                  onClick={() => onRequestAiExplanation(q, currentQRes.userChoice)}
                   disabled={aiExplain?.loading}
-                  className="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50 font-sans"
+                  className="px-3.5 py-1.5 rounded-full bg-surface-input border border-theme hover:border-brand text-brand-text text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50 font-sans"
                 >
                   {aiExplain?.loading ? (
                     <>
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      <span>AI Đang Phân Tích...</span>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" strokeWidth={1.85} aria-hidden="true" />
+                      <span>Đang phân tích...</span>
                     </>
                   ) : (
                     <>
-                      <Brain className="w-3.5 h-3.5" />
-                      <span>Hỏi AI Giải Thích Thêm</span>
+                      <Wand2 className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
+                      <span>Hỏi AI giải thích thêm</span>
                     </>
                   )}
                 </button>
               </div>
 
-              <div className="text-xs sm:text-[0.84375rem] text-slate-800 dark:text-slate-200 leading-relaxed font-sans select-text">
+              <div className="text-xs sm:text-sm text-main leading-relaxed font-sans select-text">
                 <FormattedExplanation
                   content={
                     q.explanation ||
@@ -632,35 +546,43 @@ export function ResultQuestionReviewTab({
                 />
               </div>
 
-              {/* AI Enhanced Breakdown View if loaded */}
+              {aiExplain?.error && (
+                <p className="text-xs font-medium text-crimson-text font-sans">
+                  {aiExplain.error}
+                </p>
+              )}
+
               {aiExplain?.data && (
-                <div className="mt-3 pt-3 border-t border-amber-300/60 dark:border-white/10 space-y-2 text-xs">
-                  <div className="p-3 rounded-xl bg-surface border border-amber-200/70 dark:border-theme space-y-1">
-                    <span className="font-bold text-brand-text block font-sans">
-                      ✨ Dẫn chứng & Nguyên lý cốt lõi:
+                <div className="pt-3 border-t border-theme space-y-3 text-xs sm:text-sm font-sans">
+                  <div className="border-l-2 border-brand-subtle pl-3.5 space-y-1">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-text">
+                      <Sparkles className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
+                      <span>Dẫn chứng & nguyên lý cốt lõi</span>
                     </span>
-                    <p className="text-sub leading-relaxed font-sans select-text">
+                    <p className="text-sub leading-relaxed select-text">
                       {aiExplain.data.coreReason}
                     </p>
                   </div>
 
                   {aiExplain.data.trapAnalysis && (
-                    <div className="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40 space-y-1">
-                      <span className="font-bold text-rose-600 dark:text-rose-400 block font-sans">
-                        ⚠️ Cảnh báo bẫy thi & Phương án gây nhiễu:
+                    <div className="border-l-2 border-[var(--color-danger)] pl-3.5 space-y-1">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-crimson-text">
+                        <AlertCircle className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
+                        <span>Cảnh báo bẫy thi & phương án nhiễu</span>
                       </span>
-                      <p className="text-sub leading-relaxed font-sans select-text">
+                      <p className="text-sub leading-relaxed select-text">
                         {aiExplain.data.trapAnalysis}
                       </p>
                     </div>
                   )}
 
                   {aiExplain.data.grammarTip && (
-                    <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/40 space-y-1">
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400 block font-sans">
-                        💡 Mẹo làm bài nhanh & Công thức ghi nhớ:
+                    <div className="border-l-2 border-[var(--color-success)] pl-3.5 space-y-1">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-text">
+                        <Lightbulb className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
+                        <span>Mẹo làm bài & ghi nhớ nhanh</span>
                       </span>
-                      <p className="text-sub leading-relaxed font-sans select-text">
+                      <p className="text-sub leading-relaxed select-text">
                         {aiExplain.data.grammarTip}
                       </p>
                     </div>
@@ -669,48 +591,41 @@ export function ResultQuestionReviewTab({
               )}
             </div>
 
-            {/* Stepper Navigation Buttons */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-theme">
+            {/* Stepper Navigation Buttons (Single primary CTA on right) */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-theme">
               <button
                 type="button"
                 disabled={selectedReviewQIndex === 0}
                 onClick={() =>
-                  setSelectedReviewQIndex((prev) =>
-                    Math.max(0, prev - 1),
-                  )
+                  setSelectedReviewQIndex((prev) => Math.max(0, prev - 1))
                 }
-                className="min-h-[2.25rem] px-4 py-2 rounded-full bg-surface-input text-xs font-semibold text-main hover:bg-surface border border-theme cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-all font-sans"
+                className="min-h-[2.25rem] px-4 py-2 rounded-full bg-surface-input text-xs font-semibold text-main hover:bg-surface-hover border border-theme cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-colors font-sans"
               >
-                <ChevronLeft className="w-4 h-4" /> Câu Trước
+                <ChevronLeft className="w-4 h-4" strokeWidth={1.85} aria-hidden="true" />
+                <span>Câu trước</span>
               </button>
 
               <div className="text-center font-sans">
-                <span className="text-xs font-bold text-sub font-mono">
-                  {selectedReviewQIndex + 1} /{" "}
-                  {examResult.questionResults.length}
+                <span className="text-xs font-bold text-main tabular-nums">
+                  {selectedReviewQIndex + 1} / {examResult.questionResults.length}
                 </span>
-                <span className="hidden sm:block text-[0.625rem] text-muted-theme font-medium">
-                  (Dùng phím ← / → để chuyển câu)
+                <span className="hidden sm:block text-[0.6875rem] text-sub font-medium">
+                  Dùng phím ← / → để chuyển câu
                 </span>
               </div>
 
               <button
                 type="button"
-                disabled={
-                  selectedReviewQIndex ===
-                  examResult.questionResults.length - 1
-                }
+                disabled={selectedReviewQIndex === examResult.questionResults.length - 1}
                 onClick={() =>
                   setSelectedReviewQIndex((prev) =>
-                    Math.min(
-                      examResult.questionResults.length - 1,
-                      prev + 1,
-                    ),
+                    Math.min(examResult.questionResults.length - 1, prev + 1),
                   )
                 }
-                className="min-h-[2.25rem] px-4 py-2 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-all font-sans"
+                className="min-h-[2.25rem] px-4 py-2 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-colors font-sans"
               >
-                Câu Tiếp Theo <ChevronRight className="w-4 h-4" />
+                <span>Câu tiếp theo</span>
+                <ChevronRight className="w-4 h-4" strokeWidth={1.85} aria-hidden="true" />
               </button>
             </div>
           </div>

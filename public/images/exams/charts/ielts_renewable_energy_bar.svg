@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" role="img" aria-label="Renewable Electricity Output by Country (2015 vs 2025)">
+  <defs>
+    <style>
+      .t { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+      .title { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 12px; font-weight: 500; fill: #475569; }
+      .ax { font-size: 11px; font-weight: 600; fill: #334155; }
+      .val { font-size: 11px; font-weight: 700; fill: #0f172a; }
+      .lbl { font-size: 12px; font-weight: 600; fill: #1e293b; }
+      .small { font-size: 10.5px; font-weight: 500; fill: #475569; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b4ea2" />
+    </marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="520" rx="14" fill="#ffffff" />
+  <rect x="1" y="1" width="798" height="518" rx="13" fill="none" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="32" y="38" class="t title">Renewable Electricity Output by Country (2015 vs 2025)</text>
+  <text x="32" y="58" class="t sub">Measured in Terawatt-hours (TWh) across China, the United States, Brazil, and Germany</text>
+  <line x1="32" y1="72" x2="768" y2="72" stroke="#e2e8f0" stroke-width="1" />
+  <line x1="85" y1="440" x2="750" y2="440" stroke="#94a3b8" stroke-width="1.5" /><text x="75" y="444" text-anchor="end" class="t ax">0</text><line x1="85" y1="360" x2="750" y2="360" stroke="#e2e8f0" stroke-width="1" /><text x="75" y="364" text-anchor="end" class="t ax">400</text><line x1="85" y1="280" x2="750" y2="280" stroke="#e2e8f0" stroke-width="1" /><text x="75" y="284" text-anchor="end" class="t ax">800</text><line x1="85" y1="200" x2="750" y2="200" stroke="#e2e8f0" stroke-width="1" /><text x="75" y="204" text-anchor="end" class="t ax">1200</text><line x1="85" y1="120" x2="750" y2="120" stroke="#e2e8f0" stroke-width="1" /><text x="75" y="124" text-anchor="end" class="t ax">1600</text><rect x="139" y="340" width="40" height="100" rx="4" fill="#60a5fa" /><text x="159" y="333" text-anchor="middle" class="t val">500</text><rect x="189" y="140" width="40" height="300" rx="4" fill="#0b4ea2" /><text x="209" y="133" text-anchor="middle" class="t val">1500</text><text x="185" y="462" text-anchor="middle" class="t lbl">China</text><rect x="299" y="370" width="40" height="70" rx="4" fill="#60a5fa" /><text x="319" y="363" text-anchor="middle" class="t val">350</text><rect x="349" y="304" width="40" height="136" rx="4" fill="#0b4ea2" /><text x="369" y="297" text-anchor="middle" class="t val">680</text><text x="345" y="462" text-anchor="middle" class="t lbl">United States</text><rect x="459" y="396" width="40" height="44" rx="4" fill="#60a5fa" /><text x="479" y="389" text-anchor="middle" class="t val">220</text><rect x="509" y="364" width="40" height="76" rx="4" fill="#0b4ea2" /><text x="529" y="357" text-anchor="middle" class="t val">380</text><text x="505" y="462" text-anchor="middle" class="t lbl">Brazil</text><rect x="619" y="412" width="40" height="28" rx="4" fill="#60a5fa" /><text x="639" y="405" text-anchor="middle" class="t val">140</text><rect x="669" y="382" width="40" height="58" rx="4" fill="#0b4ea2" /><text x="689" y="375" text-anchor="middle" class="t val">290</text><text x="665" y="462" text-anchor="middle" class="t lbl">Germany</text><text x="32" y="280" transform="rotate(-90 32 280)" text-anchor="middle" class="t ax">Output (TWh)</text><rect x="530" y="92" width="14" height="14" rx="3" fill="#60a5fa" /><text x="550" y="103" class="t lbl">2015</text><rect x="615" y="92" width="14" height="14" rx="3" fill="#0b4ea2" /><text x="635" y="103" class="t lbl">2025</text>
+</svg>

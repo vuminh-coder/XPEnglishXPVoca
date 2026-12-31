@@ -24,6 +24,7 @@ import {
 } from "@/features/listening/services/subtitleNormalizer";
 import { refineUnpunctuatedAsrSubtitles } from "@/features/listening/services/aiSubtitleRefiner";
 import { translateMissingVietnameseBatch } from "@/features/listening/services/subtitleTranslateHelper";
+import { SERVER_SUBTITLE_TRANSLATE_OPTIONS } from "@/features/listening/services/serverSubtitleTranslator";
 import { fetchLrclibSyncedLyrics } from "@/features/listening/services/lrclibLyricsService";
 
 export interface ExtractedTrackMeta {
@@ -897,7 +898,7 @@ export async function extractYouTubeCaptionsOnServer(
       }
 
       const withVn = includeVietnamese
-        ? await translateMissingVietnameseBatch(aligned)
+        ? await translateMissingVietnameseBatch(aligned, SERVER_SUBTITLE_TRANSLATE_OPTIONS)
         : aligned;
 
       const subtitles: NormalizedCaptionLine[] = withVn.map((item, idx) => ({
@@ -988,7 +989,9 @@ export async function extractYouTubeCaptionsOnServer(
           textEn: it.textEn,
         }));
         const aligned = normalizeSubtitlePipeline(rawEn, []);
-        const withVn = includeVietnamese ? await translateMissingVietnameseBatch(aligned) : aligned;
+        const withVn = includeVietnamese
+          ? await translateMissingVietnameseBatch(aligned, SERVER_SUBTITLE_TRANSLATE_OPTIONS)
+          : aligned;
         const subtitles: NormalizedCaptionLine[] = withVn.map((item, idx) => ({
           id: idx + 1,
           start: formatTimestampMs(item.startTime),

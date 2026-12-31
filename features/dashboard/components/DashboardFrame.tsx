@@ -37,12 +37,12 @@ export function DashboardFrame({
 
   return (
     <div
-      className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none pb-24 md:pb-12"
+      className="w-full min-h-screen bg-canvas flex flex-col font-sans"
       suppressHydrationWarning
     >
       {header}
 
-      <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 sm:pb-16 space-y-5 sm:space-y-6">
+      <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 md:pb-10 space-y-5 sm:space-y-6">
         {/* 1. Hero Greeting & Light Metric Strip */}
         <section aria-label="Tổng quan học viên">{hero}</section>
 

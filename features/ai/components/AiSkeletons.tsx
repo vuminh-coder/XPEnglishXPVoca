@@ -148,7 +148,7 @@ export function AiConversationResultSkeleton() {
             <div className="space-y-2.5">
               <ShimmerBox className="h-4 w-64 rounded" />
               <div className="flex items-baseline gap-3">
-                <ShimmerBox className="h-11 w-24 rounded-lg opacity-80" />
+                <ShimmerBox className="h-11 w-24 rounded-lg" />
                 <ShimmerBox className="h-5 w-20 rounded" />
               </div>
             </div>
@@ -174,7 +174,10 @@ export function AiConversationResultSkeleton() {
         {/* Editorial Coach Tip */}
         <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme shadow-xs space-y-2.5">
           <ShimmerBox className="h-3.5 w-44 rounded" />
-          <ShimmerBox className="h-10 w-full rounded-md" />
+          <div className="space-y-2">
+            <ShimmerBox className="h-3.5 w-full rounded" />
+            <ShimmerBox className="h-3.5 w-5/6 rounded" />
+          </div>
         </div>
 
         {/* Grammar Corrections & Collapsible Transcript Bar */}
@@ -196,7 +199,7 @@ export function AiConversationResultSkeleton() {
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
           <ShimmerBox className="h-9 sm:w-36 w-full rounded-lg" />
           <ShimmerBox className="h-9 sm:w-32 w-full rounded-lg" />
-          <ShimmerBox className="h-9 sm:w-40 w-full rounded-lg opacity-80" />
+          <ShimmerBox className="h-9 sm:w-40 w-full rounded-lg" />
         </div>
       </div>
     </div>

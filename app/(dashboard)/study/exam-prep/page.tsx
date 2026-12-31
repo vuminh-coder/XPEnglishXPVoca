@@ -16,11 +16,6 @@ import {
   normalizeExamCategorySlug,
 } from "@/features/exam-prep";
 import { isAuthenticatedUserId } from "@/shared/utils/authIdentity";
-import {
-  calculateExamResult,
-  ExamResultSummary,
-  UserExamAnswers,
-} from "@/features/exam-prep/utils/examScoringEngine";
 import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useUiStore } from "@/stores/uiStore";
@@ -36,14 +31,11 @@ import {
 import { ExamConfiguratorBanner } from "@/features/exam-prep/components/hub/ExamConfiguratorBanner";
 import { ExamFilterToolbar } from "@/features/exam-prep/components/hub/ExamFilterToolbar";
 import { ExamPaperCard } from "@/features/exam-prep/components/hub/ExamPaperCard";
-import { ExamWorkspaceTopBar } from "@/features/exam-prep/components/workspace/ExamWorkspaceTopBar";
-import { ExamQuestionWorkspace } from "@/features/exam-prep/components/workspace/ExamQuestionWorkspace";
+import { ExamCategoryHeading } from "@/features/exam-prep/components/hub/ExamSectionIcon";
 import {
-  ExamDesktopAnswerSheet,
-  ExamMobileAnswerDrawer,
-} from "@/features/exam-prep/components/workspace/ExamAnswerSheet";
-import { ExamMobileThumbBar } from "@/features/exam-prep/components/workspace/ExamMobileThumbBar";
-import { ExamSubmitConfirmModal } from "@/features/exam-prep/components/shared/ExamSubmitConfirmModal";
+  persistAiExamPaper,
+} from "@/features/exam-prep/utils/examPaperLookup";
+import { ExamLiveWorkspaceView } from "@/features/exam-prep/components/ExamLiveWorkspaceView";
 import {
   buildExamCategoriesSwrKey,
   buildExamCategoryPageCacheKey,
@@ -96,9 +88,6 @@ function ExamPrepContent() {
     isAuthenticated,
     hasCheckedSession,
     isCheckingSession,
-    awardXp,
-    awardCoins,
-    addPracticeTime,
   } = useUserStore();
   const isAuthResolved =
     hasCheckedSession || (isAuthenticated && isAuthenticatedUserId(user?.id));
@@ -126,12 +115,12 @@ function ExamPrepContent() {
     fetchExamDetail,
     startExam,
     quitExamToHub,
-    setLastSubmittedResult,
     setFilterType,
     setSelectedCategory: setStoreSelectedCategory,
     setSearchQuery,
     setConfigMode,
     toggleSkill,
+    setAiExamType,
     setAiTopic,
     setAiTargetScore,
     setAiQuestionCount,
@@ -144,6 +133,7 @@ function ExamPrepContent() {
     searchQuery,
     configMode,
     activeSkills,
+    aiExamType,
     aiTopic,
     aiTargetScore,
     aiQuestionCount,
@@ -207,25 +197,8 @@ function ExamPrepContent() {
     [setStoreSelectedCategory, buildCategoryHref]
   );
 
-  // Live Workspace Local Run State
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
-  const [userAnswers, setUserAnswers] = useState<UserExamAnswers>({});
-  const [flaggedQuestions, setFlaggedQuestions] = useState<
-    Record<string, boolean>
-  >({});
-  const [secondsRemaining, setSecondsRemaining] = useState<number>(0);
-  const [timeSpentSeconds, setTimeSpentSeconds] = useState<number>(0);
-  const [showSubmitConfirmModal, setShowSubmitConfirmModal] =
-    useState<boolean>(false);
-  const [showAnswerSheet, setShowAnswerSheet] = useState<boolean>(true);
-  const [showMobileWorkspaceSheet, setShowMobileWorkspaceSheet] =
-    useState<boolean>(false);
-
-  // AI Generation & Submit Locks
+  // AI Generation State
   const [isAiGenerating, setIsAiGenerating] = useState<boolean>(false);
-  const [isSubmittingExam, setIsSubmittingExam] = useState<boolean>(false);
-  const autoSubmitRef = useRef<() => void>(() => {});
-  const autoSubmittedForExamRef = useRef<string | null>(null);
 
   const isDefaultCarouselMode =
     filterType === "ALL" &&
@@ -999,320 +972,48 @@ function ExamPrepContent() {
     return offsets;
   }, [orderedCategories]);
 
-  // Submit Exam and Persist Results
-  const handleSubmitExam = async () => {
-    if (!selectedExam || isSubmittingExam) return;
-    setIsSubmittingExam(true);
-
-    const result = calculateExamResult(
-      selectedExam,
-      userAnswers,
-      timeSpentSeconds,
-    );
-
-    const isRealUser = Boolean(
-      user?.id &&
-        user.id !== "local_user" &&
-        !user.id.startsWith("local_user") &&
-        !user.id.startsWith("guest")
-    );
-    const uid =
-      (isRealUser ? user?.id?.trim() : "") ||
-      (typeof window !== "undefined"
-        ? window.localStorage?.getItem("xp_voca_active_userId")?.trim()
-        : "") ||
-      "local_user";
-
-    setLastSubmittedResult(result, selectedExam, uid);
-    setShowSubmitConfirmModal(false);
-
-    // Save to user-scoped SessionStorage for Result Page
-    try {
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem(
-          `xp_latest_exam_result_${uid}`,
-          JSON.stringify({
-            ownerUserId: uid,
-            result,
-            paper: selectedExam,
-          }),
-        );
-      }
-    } catch (e) {
-      console.warn("Session storage save error:", e);
-    }
-
-    // Award XP & Coins locally only for Guest sessions; authenticated sessions sync authoritatively from /api/exams/attempts
-    if (!isRealUser) {
-      if (awardXp && result.xpAwarded) {
-        awardXp(result.xpAwarded);
-      }
-      if (awardCoins && result.coinsAwarded) {
-        awardCoins(result.coinsAwarded);
-      }
-      if (addPracticeTime && timeSpentSeconds > 0) {
-        const isIeltsSpeaking =
-          selectedExam.type.includes("IELTS") &&
-          selectedExam.title.toLowerCase().includes("speaking");
-        const isIeltsWriting =
-          selectedExam.type.includes("IELTS") &&
-          selectedExam.title.toLowerCase().includes("writing");
-        const examSkill = isIeltsSpeaking ? "speaking" : isIeltsWriting ? "writing" : "dictation";
-        addPracticeTime(Math.max(1, Math.round(timeSpentSeconds / 60)), examSkill);
-      }
-    }
-
-    let persistedOk = !isRealUser;
-    let finalXpToast = result.xpAwarded;
-    let finalCoinsToast = result.coinsAwarded;
-    let errorToastMsg: string | null = null;
-
-    if (isRealUser) {
-      try {
-        const res = await fetch("/api/exams/attempts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            examId: selectedExam.id,
-            aiExamToken: selectedExam.aiExamToken,
-            examTitle: selectedExam.title,
-            examType: selectedExam.type,
-            totalScore: result.scaledScore,
-            maxScore: result.maxScore,
-            accuracyPercent: result.accuracyPercent,
-            timeSpentSeconds,
-            scaledScore: result.scaledScore,
-            listeningScore: result.listeningScore,
-            readingScore: result.readingScore,
-            speakingScore: result.speakingScore,
-            writingScore: result.writingScore,
-            answers: result.questionResults.map((qr) => ({
-              questionId: qr.questionId,
-              userChoice: qr.userChoice,
-              isCorrect: qr.isCorrect,
-              section: qr.section,
-            })),
-          }),
-        });
-        const json = await res.json().catch(() => ({}));
-        if (res.ok && json?.success) {
-          persistedOk = true;
-          finalXpToast = typeof json.xpAwarded === "number" ? json.xpAwarded : result.xpAwarded;
-          finalCoinsToast =
-            typeof json.coinsAwarded === "number" ? json.coinsAwarded : result.coinsAwarded;
-          const syncedResult: ExamResultSummary = {
-            ...result,
-            scaledScore: typeof json.verifiedScore === "number" ? json.verifiedScore : result.scaledScore,
-            accuracyPercent:
-              typeof json.accuracyPercent === "number" ? json.accuracyPercent : result.accuracyPercent,
-            xpAwarded: finalXpToast,
-            coinsAwarded: finalCoinsToast,
-          };
-          setLastSubmittedResult(syncedResult, selectedExam, uid);
-          try {
-            if (typeof window !== "undefined") {
-              sessionStorage.setItem(
-                `xp_latest_exam_result_${uid}`,
-                JSON.stringify({
-                  ownerUserId: uid,
-                  result: syncedResult,
-                  paper: selectedExam,
-                })
-              );
-            }
-          } catch {}
-          if (json?.profile) {
-            useUserStore.getState().updateUserStats({
-              totalXp: json.profile.totalXp,
-              level: json.profile.level,
-              title: json.profile.title,
-              coins: json.profile.coins,
-              minutesStudied: json.profile.minutesStudied,
-            });
-            useUserStore.getState().syncStreak(true);
-          }
-        } else {
-          errorToastMsg =
-            json?.error || "Không thể lưu điểm thi lên máy chủ lúc này.";
-        }
-      } catch {
-        errorToastMsg = "Lỗi kết nối máy chủ khi nộp bài thi.";
-      }
-    }
-
-    if (errorToastMsg) {
-      addToast({
-        type: "warning",
-        title: "Chưa lưu được lên máy chủ",
-        message: `${errorToastMsg} Điểm xem trước: ${result.scaledScore}/${result.maxScore}.`,
-      });
-    } else if (persistedOk) {
-      addToast({
-        type: "success",
-        title:
-          finalXpToast > 0
-            ? `Nộp bài thành công! +${finalXpToast} XP (+${finalCoinsToast} Vàng)`
-            : "Nộp bài thành công!",
-        message: `Điểm: ${result.scaledScore}/${result.maxScore} • Đang mở phân tích...`,
-      });
-    }
-
-    setIsSubmittingExam(false);
-    markExamCachesStale(selectedExam.id);
-
-    // Navigate to dedicated result dashboard
-    const examIndex = MOCK_EXAM_PAPERS.findIndex((p) => p.id === selectedExam.id);
-    const idParam = examIndex >= 0 ? (examIndex + 1).toString() : selectedExam.id;
-    router.push(`/study/exam-prep/result?id=${encodeURIComponent(idParam)}`);
-  };
-
-  // Auto Submit when Time Expires
-  const handleAutoSubmitExam = () => {
-    addToast({
-      type: "warning",
-      title: "Hết giờ làm bài!",
-      message: "Đang tự động nộp bài và tính điểm...",
-    });
-    void handleSubmitExam();
-  };
-
+  // Automatically reset sidebar collapse and bottom nav on Hub mount
   useEffect(() => {
-    autoSubmitRef.current = handleAutoSubmitExam;
-  });
-
-  // Select Option
-  const handleSelectAnswer = (questionId: string, choice?: string) => {
-    setUserAnswers((prev) => {
-      if (!choice) {
-        const next = { ...prev };
-        delete next[questionId];
-        return next;
-      }
-      return {
-        ...prev,
-        [questionId]: choice as "A" | "B" | "C" | "D",
-      };
-    });
-  };
-
-  // Countdown Timer (interval keyed strictly to activeMode without per-second teardown)
-  useEffect(() => {
-    if (activeMode !== "WORKSPACE") return;
-    const timer = setInterval(() => {
-      setSecondsRemaining((prev) => (prev <= 1 ? 0 : prev - 1));
-      setTimeSpentSeconds((prev) => prev + 1);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [activeMode]);
-
-  useEffect(() => {
-    if (
-      activeMode === "WORKSPACE" &&
-      selectedExam &&
-      secondsRemaining === 0 &&
-      timeSpentSeconds > 0 &&
-      autoSubmittedForExamRef.current !== selectedExam.id
-    ) {
-      autoSubmittedForExamRef.current = selectedExam.id;
-      autoSubmitRef.current();
-    }
-  }, [activeMode, selectedExam, secondsRemaining, timeSpentSeconds]);
-
-  // Automatically manage sidebar collapse and hide mobile bottom nav in Focus Exam Workspace
-  useEffect(() => {
-    const isWorkspace = activeMode === "WORKSPACE";
-    setSidebarCollapsed(isWorkspace);
-    setHideBottomNav(isWorkspace);
+    const isLegacyInlineWorkspace = Boolean(idParam) && activeMode === "WORKSPACE";
+    setSidebarCollapsed(isLegacyInlineWorkspace);
+    setHideBottomNav(isLegacyInlineWorkspace);
     return () => {
       setSidebarCollapsed(false);
       setHideBottomNav(false);
     };
-  }, [activeMode, setSidebarCollapsed, setHideBottomNav]);
-
-  // Active Questions filtered by selected skills (Fallback to all questions if matching)
-  const filteredQuestions = useMemo(
-    () =>
-      selectedExam
-        ? selectedExam.questions.filter(
-            (q) => activeSkills.length === 0 || activeSkills.includes(q.section),
-          )
-        : [],
-    [selectedExam, activeSkills],
-  );
-
-  // Keyboard Shortcuts for Options in Workspace
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (activeMode === "WORKSPACE" && selectedExam) {
-        const currentQ = filteredQuestions[currentQuestionIndex];
-        if (
-          !currentQ ||
-          currentQ.section === "SPEAKING" ||
-          currentQ.section === "WRITING"
-        )
-          return;
-
-        if (e.key === "1" || e.key.toUpperCase() === "A")
-          handleSelectAnswer(currentQ.id, "A");
-        if (e.key === "2" || e.key.toUpperCase() === "B")
-          handleSelectAnswer(currentQ.id, "B");
-        if (e.key === "3" || e.key.toUpperCase() === "C")
-          handleSelectAnswer(currentQ.id, "C");
-        if (e.key === "4" || e.key.toUpperCase() === "D")
-          handleSelectAnswer(currentQ.id, "D");
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [
-    activeMode,
-    selectedExam,
-    currentQuestionIndex,
-    filteredQuestions,
-  ]);
+  }, [idParam, activeMode, setSidebarCollapsed, setHideBottomNav]);
 
   // Toggle Skill Selection
   const handleToggleSkill = (skill: SkillType) => {
     toggleSkill(skill);
   };
 
-  // Start Exam (resolves full questions synchronously from examDetailCache/MOCK_EXAM_PAPERS or fetches /api/exams/[id])
+  // Navigate cleanly to dedicated /study/exam-prep/[id] workspace route when launching an exam
   const handleStartExam = (paperOrCard: ExamPaper | ExamPaperCatalogCard) => {
-    const storeState = useExamCatalogStore.getState();
     const hasQuestions =
       "questions" in paperOrCard &&
       Array.isArray(paperOrCard.questions) &&
       paperOrCard.questions.length > 0;
-    const cachedFull = hasQuestions
-      ? (paperOrCard as ExamPaper)
-      : storeState.examDetailCache[paperOrCard.id]?.data ||
-        MOCK_EXAM_PAPERS.find((p) => p.id === paperOrCard.id);
 
-    if (cachedFull && cachedFull.questions && cachedFull.questions.length > 0) {
-      autoSubmittedForExamRef.current = null;
-      startExam(cachedFull);
-      setCurrentQuestionIndex(0);
-      setUserAnswers({});
-      setFlaggedQuestions({});
-      setSecondsRemaining(cachedFull.timeLimitMinutes * 60);
-      setTimeSpentSeconds(0);
-      return;
+    if (hasQuestions) {
+      const fullPaper = paperOrCard as ExamPaper;
+      if (fullPaper.id.startsWith("ai_exam_")) {
+        persistAiExamPaper(fullPaper);
+      }
+      useExamCatalogStore.setState((state) => ({
+        examDetailCache: {
+          ...state.examDetailCache,
+          [fullPaper.id]: {
+            data: fullPaper,
+            timestamp: Date.now(),
+            isStale: false,
+            userId: cacheUserId,
+          },
+        },
+      }));
     }
 
-    void fetchExamDetail(paperOrCard.id).then((resolved) => {
-      const targetPaper: ExamPaper = resolved || {
-        ...(paperOrCard as ExamPaperCatalogCard),
-        questions: [],
-      };
-      autoSubmittedForExamRef.current = null;
-      startExam(targetPaper);
-      setCurrentQuestionIndex(0);
-      setUserAnswers({});
-      setFlaggedQuestions({});
-      setSecondsRemaining(targetPaper.timeLimitMinutes * 60);
-      setTimeSpentSeconds(0);
-    });
+    router.push(`/study/exam-prep/${encodeURIComponent(paperOrCard.id)}`);
   };
 
   useEffect(() => {
@@ -1328,25 +1029,19 @@ function ExamPrepContent() {
     if (!selectedExam || selectedExam.id !== expectedId) {
       void fetchExamDetail(idParam).then((paper) => {
         if (paper) {
-          handleStartExam(paper);
+          startExam(paper);
         }
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idParam, selectedExam, fetchExamDetail]);
 
-  // Toggle Flag Question
-  const handleToggleFlag = (questionId: string) => {
-    setFlaggedQuestions((prev) => ({
-      ...prev,
-      [questionId]: !prev[questionId],
-    }));
-  };
-
-  // Return to Hub
+  // Return to Hub from legacy ?id= inline mode
   const handleReturnToHub = () => {
     quitExamToHub();
-    setShowSubmitConfirmModal(false);
+    if (idParam) {
+      router.push("/study/exam-prep");
+    }
   };
 
 
@@ -1362,7 +1057,7 @@ function ExamPrepContent() {
           topic: aiTopic,
           targetScore: aiTargetScore,
           questionCount: aiQuestionCount,
-          examType: "TOEIC",
+          examType: aiExamType,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -1374,18 +1069,24 @@ function ExamPrepContent() {
           typeof data.data.examId === "string" && data.data.examId.startsWith("ai_exam_")
             ? data.data.examId
             : `ai_exam_${Date.now()}`;
+        const resolvedType =
+          typeof data.data.paperType === "string"
+            ? data.data.paperType
+            : aiExamType === "IELTS"
+              ? "IELTS_READING"
+              : "TOEIC_MINI";
         const newPaper: ExamPaper = {
           id: signedExamId,
           aiExamToken: typeof data.data.aiExamToken === "string" ? data.data.aiExamToken : undefined,
-          title: data.data.title || `AI Generated Test - ${aiTopic}`,
-          type: "TOEIC_MINI",
+          title: data.data.title || `AI Generated ${aiExamType} Test - ${aiTopic}`,
+          type: resolvedType,
           level: "Intermediate",
-          timeLimitMinutes: Math.ceil(aiQuestionCount * 0.8),
+          timeLimitMinutes: Math.ceil(aiQuestionCount * (aiExamType === "IELTS" ? 1.5 : 0.8)),
           totalQuestions: data.data.questions.length,
-          maxScore: 990,
-          description: `Đề thi ngẫu nhiên AI tạo theo chủ đề ${aiTopic} • Mục tiêu ${aiTargetScore}.`,
+          maxScore: aiExamType === "IELTS" ? 9.0 : 990,
+          description: `Đề thi ${aiExamType} AI tạo theo chủ đề ${aiTopic} • Mục tiêu ${aiTargetScore}.`,
           categoryBadge: "AI Generated",
-          tags: ["AI", aiTopic, "Custom"],
+          tags: ["AI", aiExamType, aiTopic, "Custom"],
           supportedSkills: activeSkills,
           questions: data.data.questions,
         };
@@ -1409,19 +1110,7 @@ function ExamPrepContent() {
       ? categorySummaryData.totalExams
       : examPapers.length;
 
-  // Time formatter
-  const formatTime = (totalSec: number) => {
-    const hrs = Math.floor(totalSec / 3600);
-    const mins = Math.floor((totalSec % 3600) / 60);
-    const secs = totalSec % 60;
-    if (hrs > 0) {
-      return `${hrs.toString().padStart(2, "0")}:${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-    }
-    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-  };
-
-  const currentQ = filteredQuestions[currentQuestionIndex];
-  const isWorkspaceActive = activeMode === "WORKSPACE" && Boolean(selectedExam);
+  const isWorkspaceActive = Boolean(idParam) && activeMode === "WORKSPACE" && Boolean(selectedExam);
 
   return (
     <PageEntranceWrapper
@@ -1509,6 +1198,8 @@ function ExamPrepContent() {
               setConfigMode={setConfigMode}
               activeSkills={activeSkills}
               onToggleSkill={handleToggleSkill}
+              aiExamType={aiExamType}
+              setAiExamType={setAiExamType}
               aiTopic={aiTopic}
               setAiTopic={setAiTopic}
               aiTargetScore={aiTargetScore}
@@ -1571,19 +1262,11 @@ function ExamPrepContent() {
                   );
 
                   const headerLeft = (
-                    <>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold font-sans uppercase tracking-wide border shrink-0 ${cat.badgeClass}`}
-                      >
-                        {cat.badge}
-                      </span>
-                      <h2 className="text-[0.9375rem] sm:text-lg font-extrabold text-main font-display truncate">
-                        {cat.title}
-                      </h2>
-                      <span className="text-xs font-medium text-sub tabular-nums shrink-0">
-                        ({displayedTotal})
-                      </span>
-                    </>
+                    <ExamCategoryHeading
+                      slug={cat.slug}
+                      title={cat.title}
+                      totalCount={displayedTotal}
+                    />
                   );
 
                   if (!isRevealed) {
@@ -1591,9 +1274,8 @@ function ExamPrepContent() {
                       <ExamCategorySectionSkeleton
                         key={cat.slug}
                         slug={cat.slug}
-                        badge={cat.badge}
-                        badgeClass={cat.badgeClass}
                         title={cat.title}
+                        totalCount={displayedTotal}
                         rows={expectedRows}
                         from={staggerOffsets[idx] || 0}
                         showViewAllPlaceholder={cat.examsCount > EXAM_SECTION_PAGE_SIZE}
@@ -1785,101 +1467,16 @@ function ExamPrepContent() {
       )}
 
       {/* ========================================================================= */}
-      {/* MODE 2: LIVE TEST WORKSPACE (BORDERLESS STUDIO + SLIM RIGHT DOCK LIKE /study/reading/[id]) */}
+      {/* MODE 2: LEGACY ?id= INLINE FALLBACK WORKSPACE */}
       {/* ========================================================================= */}
       {isWorkspaceActive && selectedExam && (
-        <div className="w-full min-h-[100dvh] lg:h-[100dvh] lg:max-h-[100dvh] flex flex-col lg:overflow-hidden bg-canvas animate-section-reveal">
-          <div className="flex-1 min-h-0 flex flex-col lg:flex-row min-w-0 lg:overflow-hidden">
-            {/* LEFT PANEL: STICKY 52PX TOPBAR + SCROLLABLE QUESTION STUDIO */}
-            <section className="flex flex-col flex-1 min-w-0 h-full min-h-0 bg-canvas relative lg:overflow-hidden">
-              <ExamWorkspaceTopBar
-                selectedExam={selectedExam}
-                secondsRemaining={secondsRemaining}
-                formatTime={formatTime}
-                showAnswerSheet={showAnswerSheet}
-                setShowAnswerSheet={setShowAnswerSheet}
-                onRequestSubmitConfirm={() => setShowSubmitConfirmModal(true)}
-              />
-
-              <div className="flex-1 min-h-0 lg:overflow-y-auto px-3 sm:px-6 lg:px-10 py-4 sm:py-6 pb-24 lg:pb-8">
-                {currentQ && (
-                  <ExamQuestionWorkspace
-                    examType={selectedExam.type.includes("IELTS") ? "IELTS" : "TOEIC"}
-                    question={currentQ}
-                    currentQuestionIndex={currentQuestionIndex}
-                    totalQuestions={filteredQuestions.length}
-                    answeredCount={Object.keys(userAnswers).length}
-                    userChoice={userAnswers[currentQ.id]}
-                    onSelectAnswer={(choice) => handleSelectAnswer(currentQ.id, choice)}
-                    isFlagged={!!flaggedQuestions[currentQ.id]}
-                    onToggleFlag={() => handleToggleFlag(currentQ.id)}
-                    onPrevQuestion={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
-                    onNextQuestion={() =>
-                      setCurrentQuestionIndex((prev) =>
-                        Math.min(filteredQuestions.length - 1, prev + 1),
-                      )
-                    }
-                    onRequestSubmit={() => setShowSubmitConfirmModal(true)}
-                  />
-                )}
-              </div>
-            </section>
-
-            {/* RIGHT PANEL: FULL-HEIGHT FLUSH SLIM ANSWER DOCK (1 COLUMN LIKE /study/reading/[id]) */}
-            {showAnswerSheet && (
-              <ExamDesktopAnswerSheet
-                questions={filteredQuestions}
-                currentQuestionIndex={currentQuestionIndex}
-                onSelectQuestion={(idx) => setCurrentQuestionIndex(idx)}
-                userAnswers={userAnswers}
-                flaggedQuestions={flaggedQuestions}
-              />
-            )}
-          </div>
-
-          {/* 📱 MOBILE BOTTOM SHEET ANSWER DRAWER (< 1024px) */}
-          <ExamMobileAnswerDrawer
-            isOpen={showMobileWorkspaceSheet}
-            onClose={() => setShowMobileWorkspaceSheet(false)}
-            questions={filteredQuestions}
-            currentQuestionIndex={currentQuestionIndex}
-            onSelectQuestion={(idx) => setCurrentQuestionIndex(idx)}
-            userAnswers={userAnswers}
-            flaggedQuestions={flaggedQuestions}
-          />
-
-          {/* 📱 MOBILE PINNED TO BOTTOM THUMB-ZONE NAVIGATION BAR */}
-          {currentQ && (
-            <ExamMobileThumbBar
-              currentQuestionIndex={currentQuestionIndex}
-              totalQuestions={filteredQuestions.length}
-              isFlagged={!!flaggedQuestions[currentQ.id]}
-              onToggleFlag={() => handleToggleFlag(currentQ.id)}
-              onPrevQuestion={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
-              onNextQuestion={() =>
-                setCurrentQuestionIndex((prev) =>
-                  Math.min(filteredQuestions.length - 1, prev + 1),
-                )
-              }
-              onOpenSheet={() => setShowMobileWorkspaceSheet(true)}
-              onRequestSubmit={() => setShowSubmitConfirmModal(true)}
-              answeredCount={Object.keys(userAnswers).length}
-            />
-          )}
-        </div>
+        <ExamLiveWorkspaceView
+          examId={selectedExam.id}
+          initialPaper={selectedExam}
+          activeSkillsOverride={activeSkills}
+          onQuitToHub={handleReturnToHub}
+        />
       )}
-
-      {/* SUBMIT & EXIT CONFIRMATION MODAL */}
-      <ExamSubmitConfirmModal
-        isOpen={showSubmitConfirmModal}
-        onClose={() => setShowSubmitConfirmModal(false)}
-        onQuit={handleReturnToHub}
-        onSubmit={handleSubmitExam}
-        isSubmitting={isSubmittingExam}
-        answeredCount={Object.keys(userAnswers).length}
-        totalCount={filteredQuestions.length}
-        flaggedCount={Object.values(flaggedQuestions).filter(Boolean).length}
-      />
     </PageEntranceWrapper>
   );
 }

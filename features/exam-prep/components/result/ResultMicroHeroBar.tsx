@@ -1,5 +1,5 @@
 import React from "react";
-import { Award, RotateCcw, BarChart3, BookOpen, Brain } from "lucide-react";
+import { Award, RotateCcw, BarChart3, BookOpen, Target } from "lucide-react";
 import { ExamPaper } from "@/features/exam-prep/data/exam-papers/types";
 
 export interface ResultMicroHeroBarProps {
@@ -22,58 +22,68 @@ export function ResultMicroHeroBar({
   const tabs: Array<{
     id: "OVERVIEW" | "REVIEW" | "DIAGNOSTIC";
     label: string;
-    icon: React.ReactNode;
+    Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   }> = [
     {
       id: "OVERVIEW",
-      label: "1. Điểm Số",
-      icon: <BarChart3 className="w-3.5 h-3.5 text-brand-text" />,
+      label: "1. Điểm số",
+      Icon: BarChart3,
     },
     {
       id: "REVIEW",
-      label: "2. Lời Giải",
-      icon: <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
+      label: "2. Lời giải",
+      Icon: BookOpen,
     },
     {
       id: "DIAGNOSTIC",
-      label: "3. Lộ Trình AI",
-      icon: <Brain className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />,
+      label: "3. Lộ trình",
+      Icon: Target,
     },
   ];
 
   return (
     <div className="px-0.5 py-1 flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-2.5 min-w-0">
-        <Award className="w-5 h-5 text-brand-text shrink-0" strokeWidth={2} />
+      <div className="flex items-center gap-3 min-w-0">
+        <Award className="w-5 h-5 text-brand-text shrink-0" strokeWidth={1.85} aria-hidden="true" />
         <div className="min-w-0">
-          <div className="text-[0.65625rem] font-semibold text-brand-text uppercase tracking-wider font-sans truncate">
-            Báo Cáo Kết Quả • Xem Lại Lời Giải
+          <div className="text-xs font-semibold text-brand-text font-sans truncate">
+            Báo cáo kết quả bài thi
           </div>
-          <h1 className="text-sm sm:text-base lg:text-lg font-extrabold text-main font-display truncate">
+          <h1 className="text-base sm:text-xl lg:text-[1.375rem] font-bold text-main font-display tracking-tight truncate">
             {examTitle}
           </h1>
         </div>
       </div>
 
-      {/* Desktop Inline Report Tabs + Primary Actions (since AppTopHeader is lg:hidden) */}
-      <div className="hidden lg:flex items-center gap-3 shrink-0">
+      {/* Desktop Inline Report Tabs + Secondary Actions */}
+      <div className="hidden lg:flex items-center gap-2.5 shrink-0">
         {setReportTab && (
-          <div className="p-1 rounded-full bg-surface-input border border-theme inline-flex items-center gap-1">
-            {tabs.map((tab) => {
-              const active = reportTab === tab.id;
+          <div
+            role="tablist"
+            aria-label="Chế độ xem kết quả"
+            className="p-1 rounded-full bg-canvas-subtle border border-theme inline-flex items-center gap-1"
+          >
+            {tabs.map(({ id, label, Icon }) => {
+              const active = reportTab === id;
               return (
                 <button
-                  key={tab.id}
+                  key={id}
                   type="button"
-                  onClick={() => setReportTab(tab.id)}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setReportTab(id)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
                     active
-                      ? "bg-surface text-main"
+                      ? "bg-surface text-main shadow-2xs"
                       : "text-sub hover:text-main"
                   }`}
                 >
-                  {tab.icon}
-                  <span>{tab.label}</span>
+                  <Icon
+                    className={`w-3.5 h-3.5 shrink-0 ${active ? "text-brand-text" : "text-sub"}`}
+                    strokeWidth={1.85}
+                    aria-hidden="true"
+                  />
+                  <span>{label}</span>
                 </button>
               );
             })}
@@ -83,19 +93,19 @@ export function ResultMicroHeroBar({
         <button
           type="button"
           onClick={onReturnToHub}
-          className="px-4 py-2 rounded-full bg-surface-input border border-theme text-main text-xs font-semibold hover:bg-surface cursor-pointer transition-colors flex items-center justify-center font-sans active:scale-95 shrink-0"
+          className="px-4 py-2 rounded-full bg-surface-input border border-theme text-main text-xs font-semibold hover:bg-surface hover:border-theme-strong cursor-pointer transition-colors flex items-center justify-center font-sans shrink-0"
         >
-          ← Danh Sách Đề
+          ← Danh sách đề
         </button>
 
         {selectedExam && onRetakeExam && (
           <button
             type="button"
             onClick={() => onRetakeExam(selectedExam)}
-            className="px-4.5 py-2 rounded-full bg-brand hover:bg-brand-hover active:scale-95 text-[var(--color-primary-contrast)] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer font-sans transition-all shrink-0"
+            className="px-4 py-2 rounded-full bg-surface-input border border-brand-subtle hover:bg-brand-tint text-brand-text text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer font-sans transition-colors shrink-0"
           >
-            <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
-            <span>Thi Lại</span>
+            <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+            <span>Thi lại</span>
           </button>
         )}
       </div>
@@ -105,7 +115,7 @@ export function ResultMicroHeroBar({
         <button
           type="button"
           onClick={onReturnToHub}
-          className="px-3 py-1.5 rounded-full bg-surface-input text-[0.6875rem] font-semibold text-main border border-theme"
+          className="px-3 py-1.5 rounded-full bg-surface-input text-xs font-semibold text-main border border-theme"
         >
           ← Đề
         </button>
@@ -113,10 +123,10 @@ export function ResultMicroHeroBar({
           <button
             type="button"
             onClick={() => onRetakeExam(selectedExam)}
-            className="px-3.5 py-1.5 rounded-full bg-brand text-[var(--color-primary-contrast)] text-[0.6875rem] font-bold flex items-center gap-1"
+            className="px-3.5 py-1.5 rounded-full bg-surface-input border border-brand-subtle text-brand-text text-xs font-semibold flex items-center gap-1"
           >
-            <RotateCcw className="w-3 h-3" />
-            <span>Thi Lại</span>
+            <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.85} aria-hidden="true" />
+            <span>Thi lại</span>
           </button>
         )}
       </div>

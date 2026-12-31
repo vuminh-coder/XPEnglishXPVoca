@@ -30,7 +30,7 @@ export function CommunityFeedPostsSkeleton({ rows = FEED_POST_ROWS.length }: { r
               <ShimmerCircle size="w-9 h-9" className="shrink-0" />
               <div className="space-y-1.5 min-w-0">
                 <ShimmerBox className="h-3.5 w-32 rounded" />
-                <ShimmerBox className="h-2.5 w-24 rounded opacity-80" />
+                <ShimmerBox className="h-2.5 w-24 rounded" />
               </div>
             </div>
             <ShimmerBox className="h-5 w-16 rounded-full shrink-0" />
